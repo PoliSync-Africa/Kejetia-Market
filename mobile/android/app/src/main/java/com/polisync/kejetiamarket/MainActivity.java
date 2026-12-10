@@ -1,16 +1,20 @@
 package com.polisync.kejetiamarket;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.webkit.GeolocationPermissions;
 import android.webkit.SafeBrowsingResponse;
 import android.webkit.SslErrorHandler;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -22,6 +26,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.content.ClipData;
 import android.net.http.SslError;
 
 import java.util.Locale;
@@ -31,9 +36,15 @@ public final class MainActivity extends Activity {
     private static final String HOME_URL = "https://kejetiaonlinemall.com/";
     private static final String PRIMARY_HOST = "kejetiaonlinemall.com";
     private static final String WWW_HOST = "www.kejetiaonlinemall.com";
+    private static final int REQUEST_LOCATION_PERMISSION = 4101;
+    private static final int REQUEST_FILE_PICKER = 4102;
 
     private WebView webView;
     private View errorPanel;
+    private GeolocationPermissions.Callback pendingGeolocationCallback;
+    private String pendingGeolocationOrigin;
+    private ValueCallback<Uri[]> pendingFileChooserCallback;
+    private boolean pendingFileChooserMultiple;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,11 +63,49 @@ public final class MainActivity extends Activity {
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setSupportMultipleWindows(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        settings.setGeolocationEnabled(false);
+        settings.setGeolocationEnabled(true);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             settings.setSafeBrowsingEnabled(true);
         }
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                Uri uri = Uri.parse(origin);
+                if (!isKejetiaHost(uri)) {
+                    callback.invoke(origin, false, false);
+                    return;
+                }
+                boolean hasLocationPermission = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                        || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+                if (hasLocationPermission) {
+                    callback.invoke(origin, true, false);
+                    return;
+                }
+                pendingGeolocationOrigin = origin;
+                pendingGeolocationCallback = callback;
+                requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, REQUEST_LOCATION_PERMISSION);
+            }
+
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
+                if (pendingFileChooserCallback != null) pendingFileChooserCallback.onReceiveValue(null);
+                pendingFileChooserCallback = filePathCallback;
+                pendingFileChooserMultiple = fileChooserParams != null && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE;
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_MIME_TYPES, allowedUploadMimeTypes(fileChooserParams));
+                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, pendingFileChooserMultiple);
+                try {
+                    startActivityForResult(intent, REQUEST_FILE_PICKER);
+                    return true;
+                } catch (ActivityNotFoundException ignored) {
+                    pendingFileChooserCallback = null;
+                    filePathCallback.onReceiveValue(null);
+                    return false;
+                }
+            }
+        });
         webView.setWebViewClient(new RestrictedNavigationClient());
         root.addView(webView, new FrameLayout.LayoutParams(-1, -1));
 
@@ -100,6 +149,24 @@ public final class MainActivity extends Activity {
         if (port != -1 && port != 443) return false;
         String host = uri.getHost();
         return host != null && (PRIMARY_HOST.equalsIgnoreCase(host) || WWW_HOST.equalsIgnoreCase(host));
+    }
+
+    private String[] allowedUploadMimeTypes(WebChromeClient.FileChooserParams params) {
+        java.util.LinkedHashSet<String> types = new java.util.LinkedHashSet<>();
+        if (params != null && params.getAcceptTypes() != null) {
+            for (String raw : params.getAcceptTypes()) {
+                if (raw == null) continue;
+                for (String candidate : raw.split(",")) {
+                    String type = candidate.trim().toLowerCase(Locale.ROOT);
+                    if (type.startsWith("image/") || type.startsWith("video/")) types.add(type);
+                }
+            }
+        }
+        if (types.isEmpty()) {
+            types.add("image/*");
+            types.add("video/*");
+        }
+        return types.toArray(new String[0]);
     }
 
     private boolean isSafeExternalUri(Uri uri) {
@@ -153,6 +220,39 @@ public final class MainActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_LOCATION_PERMISSION && pendingGeolocationCallback != null) {
+            boolean granted = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                    || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+            pendingGeolocationCallback.invoke(pendingGeolocationOrigin, granted, false);
+            pendingGeolocationCallback = null;
+            pendingGeolocationOrigin = null;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_FILE_PICKER && pendingFileChooserCallback != null) {
+            Uri[] results = null;
+            if (resultCode == RESULT_OK && data != null) {
+                ClipData clipData = data.getClipData();
+                if (clipData != null) {
+                    int count = pendingFileChooserMultiple ? clipData.getItemCount() : Math.min(1, clipData.getItemCount());
+                    results = new Uri[count];
+                    for (int i = 0; i < count; i++) results[i] = clipData.getItemAt(i).getUri();
+                } else if (data.getData() != null) {
+                    results = new Uri[]{data.getData()};
+                }
+            }
+            pendingFileChooserCallback.onReceiveValue(results);
+            pendingFileChooserCallback = null;
+            pendingFileChooserMultiple = false;
+        }
+    }
+
+    @Override
     protected void onSaveInstanceState(Bundle outState) {
         if (webView != null) webView.saveState(outState);
         super.onSaveInstanceState(outState);
@@ -166,6 +266,15 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (pendingGeolocationCallback != null) {
+            pendingGeolocationCallback.invoke(pendingGeolocationOrigin, false, false);
+            pendingGeolocationCallback = null;
+            pendingGeolocationOrigin = null;
+        }
+        if (pendingFileChooserCallback != null) {
+            pendingFileChooserCallback.onReceiveValue(null);
+            pendingFileChooserCallback = null;
+        }
         if (webView != null) {
             webView.stopLoading();
             webView.setWebChromeClient(null);
