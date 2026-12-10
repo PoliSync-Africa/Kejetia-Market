@@ -11,6 +11,7 @@ private enum KejetiaSite {
 
     static func allowsInApp(_ url: URL) -> Bool {
         guard url.scheme?.lowercased() == "https",
+              (url.port == nil || url.port == 443),
               let host = url.host?.lowercased() else { return false }
         return allowedHosts.contains(host)
     }
@@ -69,6 +70,7 @@ private struct HostedKejetiaWebView: UIViewRepresentable {
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
+        webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
         webView.load(URLRequest(url: KejetiaSite.home, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30))
         return webView
@@ -81,13 +83,24 @@ private struct HostedKejetiaWebView: UIViewRepresentable {
         }
     }
 
-    final class Coordinator: NSObject, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         @Binding private var hasLoadError: Bool
         var lastReloadToken: UUID
 
         init(hasLoadError: Binding<Bool>, initialReloadToken: UUID) {
             _hasLoadError = hasLoadError
             lastReloadToken = initialReloadToken
+        }
+
+        func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                     for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+            guard let url = navigationAction.request.url else { return nil }
+            if KejetiaSite.allowsInApp(url) {
+                webView.load(navigationAction.request)
+            } else if KejetiaSite.allowsExternalOpen(url) {
+                UIApplication.shared.open(url, options: [:])
+            }
+            return nil
         }
 
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
