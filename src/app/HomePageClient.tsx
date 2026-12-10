@@ -2033,23 +2033,17 @@ export default function HomePage() {
               aria-expanded={megaMenuOpen}
               aria-controls="kejetia-category-mega-menu"
               onClick={() => {
-                if (!megaMenuOpen) setMegaMenuActiveCategory("Featured");
-                toggleDropdownByUser("megaCategories", megaMenuOpen, setMegaMenuOpen);
-                if (pinnedDropdownsRef.current.has("megaCategories") && megaMenuOpen) {
-                  pinnedDropdownsRef.current.delete("megaCategories");
-                  setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");
-                } else {
+                const nextOpen = !megaMenuOpen;
+
+                if (nextOpen) {
+                  setMegaMenuActiveCategory("Featured");
                   pinnedDropdownsRef.current.add("megaCategories");
-                  if (!megaMenuOpen) setMegaMenuActiveCategory("Featured");
-                  setMegaMenuOpen(true);
+                } else {
+                  pinnedDropdownsRef.current.delete("megaCategories");
                 }
-                setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
-                setLanguageMenuOpen(false); pinnedDropdownsRef.current.delete("languageMenu");
-                setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
-                setMegaMenuOpen((open) => {
-                  if (!open) setMegaMenuActiveCategory("Featured");
-                  return !open;
-                });
+
+                setMegaMenuOpen(nextOpen);
+
                 setHeaderFiltersOpen(false);
                 pinnedDropdownsRef.current.delete("filters");
                 setLanguageMenuOpen(false);
