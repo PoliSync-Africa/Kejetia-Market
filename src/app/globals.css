@@ -13419,3 +13419,236 @@ html body .storefront-rebuild-v1 .campaign-seller-ctas.container {
 .conversation-starter-chip:hover,.conversation-starter-chip:focus-visible{background:#ffe8d9;border-color:var(--brand-orange);transform:translateY(-1px);outline:none}
 .conversation-starter-chip:focus-visible{box-shadow:0 0 0 3px var(--brand-orange-ring)}
 @media(prefers-reduced-motion:reduce){.conversation-starter-chip{transition:none}.conversation-starters-rail{scroll-behavior:auto}}
+
+
+/* Homepage footer reliability + modern responsive layout (Dec 2026).
+   Keep the footer in normal document flow so it never depends on a click,
+   hydration side-effect, or scroll-triggered reveal to become visible. */
+html body main.storefront-rebuild-v1 > footer.kejetia-approved-footer {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  float: none !important;
+  clear: both !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 56px 0 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  clip: auto !important;
+  clip-path: none !important;
+  content-visibility: visible !important;
+  contain: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  animation: none !important;
+  background: #171b22 !important;
+  color: #f8fafc !important;
+  border-top: 4px solid #FF5A00 !important;
+  z-index: auto !important;
+}
+html body main.storefront-rebuild-v1 > footer.kejetia-approved-footer *,
+html body main.storefront-rebuild-v1 > footer.kejetia-approved-footer *::before,
+html body main.storefront-rebuild-v1 > footer.kejetia-approved-footer *::after {
+  box-sizing: border-box;
+}
+.kejetia-approved-footer .kejetia-footer-main {
+  display: grid !important;
+  grid-template-columns: minmax(220px, 1.5fr) repeat(3, minmax(145px, .8fr)) minmax(220px, 1.2fr) !important;
+  align-items: start !important;
+  gap: clamp(22px, 3vw, 44px) !important;
+  width: min(100% - 48px, 1480px) !important;
+  max-width: 1480px !important;
+  margin-inline: auto !important;
+  padding: 54px 0 42px !important;
+}
+.kejetia-approved-footer .kejetia-footer-brand,
+.kejetia-approved-footer .kejetia-footer-column,
+.kejetia-approved-footer .kejetia-footer-newsletter {
+  display: flex !important;
+  min-width: 0 !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 13px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  color: #f8fafc !important;
+}
+.kejetia-approved-footer .footer-brand-name {
+  display: flex !important;
+  align-items: baseline !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  margin: 0 !important;
+  font-size: clamp(22px, 2vw, 29px) !important;
+  font-weight: 900 !important;
+  letter-spacing: -.055em !important;
+  line-height: 1.1 !important;
+}
+.kejetia-approved-footer .footer-brand-kejetia { color: #FF5A00 !important; }
+.kejetia-approved-footer .footer-brand-market { color: #fff !important; }
+.kejetia-approved-footer .footer-brand-tagline {
+  color: #cbd5e1 !important;
+  font-size: .62em !important;
+  letter-spacing: .12em !important;
+}
+.kejetia-approved-footer .kejetia-footer-brand > p,
+.kejetia-approved-footer .kejetia-footer-newsletter > p {
+  max-width: 36ch !important;
+  margin: 0 !important;
+  color: #cbd5e1 !important;
+  font-size: 13px !important;
+  line-height: 1.75 !important;
+}
+.kejetia-approved-footer .kejetia-footer-column h2,
+.kejetia-approved-footer .kejetia-footer-social h2,
+.kejetia-approved-footer .kejetia-footer-newsletter h2 {
+  margin: 0 0 4px !important;
+  color: #fff !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  letter-spacing: -.01em !important;
+}
+.kejetia-approved-footer .kejetia-footer-column > a {
+  display: inline-flex !important;
+  min-height: 24px !important;
+  align-items: center !important;
+  color: #cbd5e1 !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+  text-decoration: none !important;
+  overflow-wrap: anywhere !important;
+  transition: color .16s ease !important;
+}
+.kejetia-approved-footer .kejetia-footer-column > a:hover,
+.kejetia-approved-footer .kejetia-footer-column > a:focus-visible,
+.kejetia-approved-footer .kejetia-footer-bottom nav a:hover {
+  color: #FF5A00 !important;
+}
+.kejetia-approved-footer .kejetia-footer-social {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  margin-top: 10px !important;
+}
+.kejetia-approved-footer .kejetia-footer-social-icons {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 9px !important;
+}
+.kejetia-approved-footer .kejetia-footer-social-icons > a,
+.kejetia-approved-footer .kejetia-footer-social-icons > span {
+  display: grid !important;
+  width: 38px !important;
+  height: 38px !important;
+  place-items: center !important;
+  border: 1px solid #39414d !important;
+  border-radius: 0 !important;
+  background: #232a34 !important;
+}
+.kejetia-approved-footer .kejetia-footer-social-icons img { display: block; max-width: 20px; max-height: 20px; }
+.kejetia-approved-footer .kejetia-footer-payment-copy { margin: 0 !important; color: #cbd5e1 !important; font-size: 12px !important; line-height: 1.65 !important; }
+.kejetia-approved-footer .kejetia-footer-payments {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+.kejetia-approved-footer .kejetia-footer-payments > span {
+  display: inline-flex !important;
+  min-height: 34px !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  padding: 4px 8px !important;
+  border: 1px solid #424b58 !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  color: #20252b !important;
+  font-size: 10px !important;
+  line-height: 1.15 !important;
+}
+.kejetia-approved-footer .kejetia-footer-payments > span small { color: #374151 !important; font-size: 9px !important; }
+.kejetia-approved-footer .kejetia-footer-newsletter {
+  padding: 20px !important;
+  border: 1px solid #39414d !important;
+  border-top: 3px solid #FF5A00 !important;
+  background: #1d232c !important;
+}
+.kejetia-approved-footer .kejetia-footer-newsletter .kejetia-newsletter-contact { font-size: 11px !important; }
+.kejetia-approved-footer .kejetia-newsletter-email-link {
+  display: inline-flex !important;
+  min-height: 42px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 15px !important;
+  background: #FF5A00 !important;
+  color: #fff !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  text-decoration: none !important;
+}
+.kejetia-approved-footer .kejetia-footer-newsletter > small { color: #aeb8c5 !important; font-size: 10px !important; line-height: 1.6 !important; }
+.kejetia-approved-footer .kejetia-footer-bottom {
+  display: flex !important;
+  width: min(100% - 48px, 1480px) !important;
+  max-width: 1480px !important;
+  min-height: 68px !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 14px 24px !important;
+  margin-inline: auto !important;
+  padding: 18px 0 calc(18px + env(safe-area-inset-bottom)) !important;
+  border-top: 1px solid #39414d !important;
+  color: #aeb8c5 !important;
+  font-size: 11px !important;
+}
+.kejetia-approved-footer .kejetia-footer-bottom nav {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 18px !important;
+}
+.kejetia-approved-footer .kejetia-footer-bottom nav a {
+  color: #e2e8f0 !important;
+  font-size: 11px !important;
+  text-decoration: none !important;
+}
+@media (max-width: 1100px) {
+  .kejetia-approved-footer .kejetia-footer-main {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 30px !important;
+  }
+  .kejetia-approved-footer .kejetia-footer-brand { grid-column: span 2; }
+  .kejetia-approved-footer .kejetia-footer-newsletter { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  html body main.storefront-rebuild-v1 > footer.kejetia-approved-footer { margin-top: 34px !important; }
+  .kejetia-approved-footer .kejetia-footer-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 28px 18px !important;
+    width: calc(100% - 32px) !important;
+    padding: 34px 0 28px !important;
+  }
+  .kejetia-approved-footer .kejetia-footer-brand,
+  .kejetia-approved-footer .kejetia-footer-newsletter { grid-column: 1 / -1; }
+  .kejetia-approved-footer .kejetia-footer-column h2 { font-size: 13px !important; }
+  .kejetia-approved-footer .kejetia-footer-column > a { font-size: 12px !important; }
+  .kejetia-approved-footer .kejetia-footer-newsletter { padding: 17px !important; }
+  .kejetia-approved-footer .kejetia-footer-bottom {
+    width: calc(100% - 32px) !important;
+    align-items: flex-start !important;
+    flex-direction: column !important;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kejetia-approved-footer *,
+  .kejetia-approved-footer *::before,
+  .kejetia-approved-footer *::after { transition: none !important; animation: none !important; }
+}
