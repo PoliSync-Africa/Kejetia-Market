@@ -1,0 +1,4 @@
+/* Hide only the visible previous/next arrows in homepage sponsored/product carousels. */
+.storefront-rebuild-v1 .campaign-sponsored-controls .campaign-carousel-controls {
+  display: none !important;
+}
