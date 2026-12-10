@@ -6729,3 +6729,10 @@ html body main.storefront-rebuild-v1 #products .product-card-actions > button sv
     transform: none !important;
   }
 }
+
+/* Desktop catalogue must remain four columns even on wide displays. */
+@media (min-width: 981px) {
+  html body main.storefront-rebuild-v1 #products .product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
