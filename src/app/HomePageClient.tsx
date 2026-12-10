@@ -2581,8 +2581,6 @@ torSignInPrompt sessionState={accountAuthLoading ? "checking" : isAuthenticated 
 
 
       
-      {false && (
-        <>
 <footer id="help" className="footer footer-premium kejetia-approved-footer">
   <div className="container kejetia-footer-main">
     <section className="kejetia-footer-brand" aria-label="Kejetia Online Mall">
