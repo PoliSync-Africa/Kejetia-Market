@@ -1009,10 +1009,60 @@ export default function HomePage() {
     };
   }, [spotlightCollection, spotlightRefreshVersion]);
 
+  async function contactSellerOnWhatsApp(product: MarketplaceProduct) {
+    if (product.id.startsWith("d") && /demo/i.test(product.seller || "")) {
+      setNotice("This is a clearly labelled demo sample; it has no real vendor or WhatsApp contact.");
+      return;
+    }
+    const popup = window.open("about:blank", "_blank");
+    if (popup) popup.opener = null;
+    try {
+      const response = await fetch("/api/products/" + encodeURIComponent(product.id), { cache: "no-store" });
+      const payload = await response.json().catch(() => ({})) as {
+        vendorContact?: { phone?: string; whatsappPhone?: string; whatsappSameAsPhone?: boolean };
+      };
+      if (!response.ok || !payload.vendorContact) throw new Error("Seller contact details are not available for this listing yet.");
+      const contact = payload.vendorContact;
+      const rawNumber = contact.whatsappPhone || (contact.whatsappSameAsPhone ? contact.phone : "");
+      let number = String(rawNumber || "").replace(/\\D/g, "");
+      if (number.startsWith("00")) number = number.slice(2);
+      if (number.startsWith("0") && number.length === 10) number = "233" + number.slice(1);
+      if (!/^\\d{8,15}$/.test(number)) throw new Error("The seller has not provided a valid WhatsApp number.");
+      const productUrl = new URL(window.location.origin + "/");
+      productUrl.searchParams.set("product", product.id);
+      productUrl.hash = "products";
+      const message = [
+        "Hello, I’m interested in " + product.name + " on Kejetia Online Mall.",
+        "Listed price: " + ghanaCedis(productPricing(product).price),
+        "Product link: " + productUrl.toString(),
+        "Is this product currently available? Please confirm availability, final price, delivery and payment details."
+      ].join("\\n");
+      const whatsappUrl = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
+      if (popup) popup.location.href = whatsappUrl;
+      else window.location.assign(whatsappUrl);
+    } catch (error) {
+      if (popup) popup.close();
+      setNotice(error instanceof Error ? error.message : "WhatsApp contact is temporarily unavailable.");
+    }
+  }
+
   const displayedProducts = useMemo(() => {
     if (spotlightCollection === "featured") return filtered;
     return spotlightProducts;
   }, [filtered, spotlightCollection, spotlightProducts]);
+  useEffect(() => {
+    if (catalogueStatus !== "loaded" || typeof window === "undefined") return;
+    const requestedProductId = new URLSearchParams(window.location.search).get("product");
+    if (!requestedProductId) return;
+    const requestedProduct = catalogue.find((product) => product.id === requestedProductId);
+    if (requestedProduct) {
+      setSelectedProduct(requestedProduct);
+      setActivePhoto(0);
+      setSelectedSize("");
+      setSelectedColor("");
+    }
+  }, [catalogue, catalogueStatus]);
+
   const activeCollectionStatus = spotlightCollection === "featured" ? catalogueStatus : spotlightStatus;
   const activeCollectionHasMore = spotlightCollection === "featured" ? catalogueHasMore : spotlightHasMore;
 
@@ -2270,9 +2320,32 @@ export default function HomePage() {
           {displayedProducts.map((product) => {
           const productRecord = product as typeof product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
           
-          return <article key={product.id} className="product-card" role="button" tabIndex={0} aria-label={`${t("viewProductDetails")} ${product.name}`} onClick={() => { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} onKeyDown={(event) => { if(event.key === "Enter" || event.key === " "){ event.preventDefault(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); } }}>
-            <div className={`product-image ${typeof productRecord.stock === "number" && productRecord.stock < 1 ? "product-image-sold-out" : ""}`}><MarketplaceImage src={product.image} alt={product.name} loading="lazy" />{typeof productRecord.stock === "number" && productRecord.stock < 1 ? <span className="product-badge sold-out-badge">{t("soldOut")}</span> : <>{spotlightCollection === "featured" && product.featured === true && <span className="product-badge featured-product-badge">Featured</span>}{productPricing(product).hasDiscount && <span className="product-badge discount-percentage-badge">{productPricing(product).discountPercent}% OFF</span>}{activePromotionLabel(productRecord.promotion) && <span className="product-badge">{activePromotionLabel(productRecord.promotion)}</span>}{!productPricing(product).hasDiscount && !activePromotionLabel(productRecord.promotion) && product.badge && <span className="product-badge">{product.badge}</span>}</>}{typeof productRecord.stock === "number" && productRecord.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">{t("soldOut")}</span>}<button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? t("removeSaved") : t("saveProduct")} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button></div>
-            <div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3>{product.reviews > 0 && product.rating > 0 ? <div className="rating"><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></div> : <div className="rating rating-unrated"><span>{t("newListing")}</span></div>}<div className="product-price"><b>{ghanaCedis(productPricing(product).price)}</b>{productPricing(product).hasDiscount && <del>{ghanaCedis(productPricing(product).listPrice)}</del>}</div>{(product as MarketplaceProduct).storeName?.trim() && <button type="button" className="seller-name seller-store-search" onClick={(event) => { event.stopPropagation(); const store = (product as MarketplaceProduct).storeName?.trim(); if (store) { setSearch(store); refreshCatalogueWithFilters({}, store); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }} aria-label={`Find products from ${(product as MarketplaceProduct).storeName}`}><Store size={12} /> {(product as MarketplaceProduct).storeName}</button>}{(product as MarketplaceProduct).sellerBusinessVerified && <span title={t("verifiedBusiness")} aria-label={t("verifiedBusiness")} style={{ display: "inline-flex", alignItems: "center", gap: 3, margin: "4px 0", padding: "3px 7px", borderRadius: 999, background: "#e7f6ec", color: "#176b3a", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}><BadgeCheck size={12}/> {t("verifiedBusiness")}</span>}</div>
+          return <article key={product.id} className="product-card" data-product-id={product.id}>
+            <div className={`product-image ${typeof productRecord.stock === "number" && productRecord.stock < 1 ? "product-image-sold-out" : ""}`}>
+              <button type="button" className="product-image-open" onClick={() => { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} aria-label={`View ${product.name}`}>
+                <MarketplaceImage src={product.image} alt={product.name} loading="lazy" />
+              </button>
+              {typeof productRecord.stock === "number" && productRecord.stock < 1 ? <span className="product-badge sold-out-badge">{t("soldOut")}</span> : <>{spotlightCollection === "featured" && product.featured === true && <span className="product-badge featured-product-badge">Featured</span>}{productPricing(product).hasDiscount && <span className="product-badge discount-percentage-badge">{productPricing(product).discountPercent}% OFF</span>}{activePromotionLabel(productRecord.promotion) && <span className="product-badge">{activePromotionLabel(productRecord.promotion)}</span>}{!productPricing(product).hasDiscount && !activePromotionLabel(productRecord.promotion) && product.badge && <span className="product-badge">{product.badge}</span>}</>}
+              {typeof productRecord.stock === "number" && productRecord.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">{t("soldOut")}</span>}
+              <button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? t("removeSaved") : t("saveProduct")} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button>
+            </div>
+            <div className="product-info">
+              <span className="product-category">{product.category}</span>
+              <button type="button" className="product-title-button" onClick={() => { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}>{product.name}</button>
+              <div className="rating rating-unrated">{product.reviews > 0 && product.rating > 0 ? <><Star size={14} fill="currentColor" /> <b>{product.rating.toFixed(1)}</b> <span>({product.reviews})</span></> : <span>{t("newListing")}</span>}</div>
+              <div className="product-price"><b>{ghanaCedis(productPricing(product).price)}</b>{productPricing(product).hasDiscount && <del>{ghanaCedis(productPricing(product).listPrice)}</del>}</div>
+              <div className="product-seller-details">
+                <span className="seller-store-label"><Store size={13} /> Store: <strong>{product.storeName?.trim() || "Store details not provided"}</strong></span>
+                <span className="seller-name">Vendor: <strong>{product.seller || "Marketplace vendor"}</strong>{product.sellerBusinessVerified && <BadgeCheck size={13} aria-label={t("verifiedBusiness")} />}</span>
+              </div>
+              <p className="product-description-preview">{product.description?.trim() || "The vendor has not added a description yet. Contact the vendor to confirm product details and availability."}</p>
+              <div className="product-card-actions">
+                {product.id.startsWith("d") && /demo/i.test(product.seller || "") ?
+                  <button type="button" className="product-whatsapp-button is-demo" disabled title="Demo samples do not have real seller contact details"><MessageCircle size={15} /> Demo only</button> :
+                  <button type="button" className="product-whatsapp-button" onClick={(event) => { event.stopPropagation(); void contactSellerOnWhatsApp(product); }}><MessageCircle size={15} /> WhatsApp seller</button>}
+                <button type="button" className="product-details-button" onClick={(event) => { event.stopPropagation(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}>View details <ChevronRight size={15} /></button>
+              </div>
+            </div>
           </article>;
         })}
         </div>{activeCollectionHasMore && <div className="catalogue-pagination"><button type="button" className="button button-primary" onClick={() => void (spotlightCollection === "featured" ? loadMoreProducts() : loadMoreSpotlightProducts())} disabled={spotlightCollection === "featured" ? catalogueLoadingMore : spotlightLoadingMore} aria-busy={spotlightCollection === "featured" ? catalogueLoadingMore : spotlightLoadingMore}>{(spotlightCollection === "featured" ? catalogueLoadingMore : spotlightLoadingMore) ? <><LoaderCircle size={16} className="search-spin"/> Loading products…</> : "Load more products"}</button></div>}</> : <div className="empty-state">
