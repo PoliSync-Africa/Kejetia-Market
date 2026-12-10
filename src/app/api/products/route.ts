@@ -44,9 +44,10 @@ const DEMO_CATALOGUE_TEMPLATES = [
   { name: "Fashion Accessories", category: "Fashion", price: 160, image: "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=900&q=80", brand: "Sample Style" }
 ] as const;
 
-// One hundred explicitly labelled visual samples; never persisted to MongoDB.
-// The samples are used only by the pre-existing safe empty-catalogue fallback.
-const DEMO_CATALOGUE_PRODUCTS = Array.from({ length: 100 }, (_, index) => {
+// Ten curated, explicitly labelled visual samples; never persisted to MongoDB.
+// They demonstrate the PRD's product, category, pricing, description and store fields
+// while clearly identifying that no real vendor or contact details are attached.
+const DEMO_CATALOGUE_PRODUCTS = Array.from({ length: 10 }, (_, index) => {
   const template = DEMO_CATALOGUE_TEMPLATES[index % DEMO_CATALOGUE_TEMPLATES.length];
   const sampleNumber = index + 1;
   return {
@@ -54,7 +55,7 @@ const DEMO_CATALOGUE_PRODUCTS = Array.from({ length: 100 }, (_, index) => {
     name: `DEMO — ${template.name} · Sample ${sampleNumber}`,
     category: template.category,
     price: template.price + Math.floor(index / DEMO_CATALOGUE_TEMPLATES.length) * 10,
-    description: "DEMO SAMPLE ONLY — this is illustrative catalogue content, not a real listing or offer. Replace it with an approved vendor listing.",
+    description: `DEMO SAMPLE ONLY — illustrative ${template.category.toLowerCase()} listing for the Kejetia Online Mall catalogue preview. This is not a real offer; replace it with an approved vendor listing. Buyers contact real vendors directly to confirm availability, delivery and final details.`,
     images: [template.image],
     brand: template.brand,
     rating: 0,
