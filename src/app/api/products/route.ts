@@ -14,6 +14,75 @@ function escapeRegex(value: string) {
 const MAX_CATALOGUE_OFFSET = 10_000;
 const MAX_CATALOGUE_PRICE = 1_000_000_000;
 
+// These examples are visual-only: never written to MongoDB and only returned
+// for unfiltered catalogue pages when no eligible real listings exist.
+const DEMO_CATALOGUE_TEMPLATES = [
+  { name: "Android Smartphone", category: "Phones & tablets", price: 1899, image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80", brand: "Sample Electronics" },
+  { name: "Wireless Headphones", category: "Computing", price: 450, image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80", brand: "Sample Audio" },
+  { name: "Everyday Handbag", category: "Fashion", price: 280, image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80", brand: "Sample Fashion" },
+  { name: "Kitchen Blender", category: "Appliances", price: 620, image: "https://images.unsplash.com/photo-1570222094114-d054a817e56b?auto=format&fit=crop&w=900&q=80", brand: "Sample Home" },
+  { name: "Living Room Sofa", category: "Furniture", price: 3400, image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=80", brand: "Sample Living" },
+  { name: "Laptop Computer", category: "Computing", price: 5200, image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=80", brand: "Sample Tech" },
+  { name: "Women's Dress", category: "Fashion", price: 320, image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=80", brand: "Sample Style" },
+  { name: "Home Decor Lamp", category: "Home & living", price: 210, image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=80", brand: "Sample Home" },
+  { name: "Running Sneakers", category: "Shoes & accessories", price: 390, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80", brand: "Sample Active" },
+  { name: "Classic Wristwatch", category: "Jewelry & watches", price: 550, image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80", brand: "Sample Time" },
+  { name: "Digital Camera", category: "Electronics", price: 2450, image: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=900&q=80", brand: "Sample Imaging" },
+  { name: "Casual Jacket", category: "Fashion", price: 480, image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80", brand: "Sample Style" },
+  { name: "Women's Shoes", category: "Shoes & accessories", price: 260, image: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=900&q=80", brand: "Sample Footwear" },
+  { name: "Travel Backpack", category: "Bags & luggage", price: 340, image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80", brand: "Sample Travel" },
+  { name: "Fragrance Gift Set", category: "Beauty", price: 310, image: "https://images.unsplash.com/photo-1547887538-e3a2f32cb1cc?auto=format&fit=crop&w=900&q=80", brand: "Sample Beauty" },
+  { name: "Skincare Essentials", category: "Beauty", price: 195, image: "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?auto=format&fit=crop&w=900&q=80", brand: "Sample Care" },
+  { name: "Accent Chair", category: "Furniture", price: 980, image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=80", brand: "Sample Living" },
+  { name: "Decorative Vase", category: "Home & living", price: 145, image: "https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=900&q=80", brand: "Sample Home" },
+  { name: "Beauty Care Set", category: "Beauty", price: 225, image: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=900&q=80", brand: "Sample Care" },
+  { name: "Modern Lounge Chair", category: "Furniture", price: 1250, image: "https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=900&q=80", brand: "Sample Living" },
+  { name: "Bedroom Furniture", category: "Furniture", price: 2850, image: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=900&q=80", brand: "Sample Living" },
+  { name: "Reusable Water Bottle", category: "Sports & outdoors", price: 85, image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=900&q=80", brand: "Sample Active" },
+  { name: "Mobile Phone Accessory", category: "Phones & tablets", price: 95, image: "https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?auto=format&fit=crop&w=900&q=80", brand: "Sample Electronics" },
+  { name: "Wireless Speaker", category: "Electronics", price: 420, image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=900&q=80", brand: "Sample Audio" },
+  { name: "Fashion Accessories", category: "Fashion", price: 160, image: "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=900&q=80", brand: "Sample Style" }
+] as const;
+
+// One hundred explicitly labelled visual samples; never persisted to MongoDB.
+// The samples are used only by the pre-existing safe empty-catalogue fallback.
+const DEMO_CATALOGUE_PRODUCTS = Array.from({ length: 100 }, (_, index) => {
+  const template = DEMO_CATALOGUE_TEMPLATES[index % DEMO_CATALOGUE_TEMPLATES.length];
+  const sampleNumber = index + 1;
+  return {
+    _id: `d${String(sampleNumber).padStart(23, "0")}`,
+    name: `DEMO — ${template.name} · Sample ${sampleNumber}`,
+    category: template.category,
+    price: template.price + Math.floor(index / DEMO_CATALOGUE_TEMPLATES.length) * 10,
+    description: "DEMO SAMPLE ONLY — this is illustrative catalogue content, not a real listing or offer. Replace it with an approved vendor listing.",
+    images: [template.image],
+    brand: template.brand,
+    rating: 0,
+    reviews: 0,
+    stock: 1,
+    seller: "Demo only — no real vendor",
+    sellerName: "Demo only — no real vendor",
+    sellerStoreName: "DEMO STORE — NOT A REAL VENDOR",
+    sellerBusinessVerified: false,
+    condition: "Demo",
+    badge: "DEMO ONLY"
+  };
+});
+
+function demoCatalogueResponse(limit: number, offset: number) {
+  const items = DEMO_CATALOGUE_PRODUCTS.slice(offset, offset + limit);
+  const nextOffset = offset + items.length;
+  const hasMore = nextOffset < DEMO_CATALOGUE_PRODUCTS.length;
+  return NextResponse.json({
+    items,
+    brands: [],
+    source: "demo",
+    isDemo: true,
+    configured: true,
+    pagination: { offset, limit, hasMore, nextOffset: hasMore ? nextOffset : null, total: DEMO_CATALOGUE_PRODUCTS.length }
+  }, { headers: { "Cache-Control": "no-store" } });
+}
+
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get("q")?.trim().slice(0, 100) || "";
   const category = request.nextUrl.searchParams.get("category")?.trim().slice(0, 80) || "";
@@ -68,6 +137,9 @@ export async function GET(request: NextRequest) {
   const rawOffset = Number(request.nextUrl.searchParams.get("offset") || 0);
   // Bound offsets to discourage expensive scans while allowing normal catalogue browsing.
   const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.min(MAX_CATALOGUE_OFFSET, Math.floor(rawOffset))) : 0;
+  const canUseDemoCatalogue = !query && !category && !businessType && !brand &&
+    minPrice === null && maxPrice === null && minRating === null && !stockStatus && !dealsOnly && !spotlight;
+
 
   if (!process.env.MONGODB_URI) {
     return NextResponse.json(
@@ -125,6 +197,7 @@ export async function GET(request: NextRequest) {
 
     // Never expose active product records from unapproved, suspended, or profile-less sellers.
     if (!approvedSellerIds.length) {
+      if (canUseDemoCatalogue) return demoCatalogueResponse(limit, offset);
       return NextResponse.json(
         {
           items: [],
@@ -337,6 +410,7 @@ export async function GET(request: NextRequest) {
     const items = pageItems.slice(0, limit);
     const nextOffset = offset + items.length;
     const total = Number(aggregation?.total?.[0]?.total || 0);
+    if (total === 0 && canUseDemoCatalogue) return demoCatalogueResponse(limit, offset);
     const brands = brandRows
       .map((brandResult) => String(brandResult._id || "").trim())
       .filter((value) => value.length > 0);
