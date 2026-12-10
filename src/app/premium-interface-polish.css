@@ -5979,3 +5979,122 @@ html body main.storefront-rebuild-v1 .market-announcement-promo,
 html body main.storefront-rebuild-v1 .market-announcement-service-item {
   border-radius: 0 !important;
 }
+
+
+/* Professional compact header: balanced sizing, consistent vertical alignment,
+   and a single proportional desktop row. */
+@media (min-width: 1281px) {
+  html body main.storefront-rebuild-v1 .header-main.container {
+    min-height: 62px !important;
+    height: auto !important;
+    padding: 6px 14px !important;
+    gap: clamp(8px, .65vw, 12px) !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .workspace-menu-row,
+  html body main.storefront-rebuild-v1 .header-main > .workspace-menu-toggle {
+    flex: 0 0 36px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .brand-logo-link {
+    flex: 0 0 136px !important;
+    width: 136px !important;
+    min-width: 136px !important;
+    max-width: 136px !important;
+    align-items: center !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .brand-logo-link .kejetia-official-logo {
+    max-width: 136px !important;
+    max-height: 38px !important;
+    width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .search-bar {
+    flex: 1 1 320px !important;
+    min-width: 220px !important;
+    max-width: 460px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .search-bar input {
+    min-height: 38px !important;
+    height: 38px !important;
+    font-size: 13px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .search-bar button,
+  html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap {
+    flex: 0 0 88px !important;
+    width: 88px !important;
+    min-width: 88px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap .header-filter-button {
+    width: 88px !important;
+    min-width: 88px !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 0 8px !important;
+    gap: 5px !important;
+    font-size: 12px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions {
+    flex: 1 1 540px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 610px !important;
+    gap: clamp(3px, .35vw, 7px) !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-support-action {
+    min-height: 38px !important;
+    padding: 2px 3px !important;
+    gap: 2px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-avatar-fallback),
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-support-action > span,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .account-profile-label {
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+    font-weight: 600 !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions svg {
+    width: 17px !important;
+    height: 17px !important;
+    flex-basis: 17px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions > .storefront-language-wrap {
+    flex: 0 1 108px !important;
+    width: 108px !important;
+    min-width: 86px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-button {
+    min-height: 36px !important;
+    font-size: 11px !important;
+    gap: 4px !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1280px) {
+  html body main.storefront-rebuild-v1 .header-main.container {
+    padding: 6px 10px !important;
+    gap: 7px !important;
+    min-height: 60px !important;
+  }
+  html body main.storefront-rebuild-v1 .brand-logo-link .kejetia-official-logo {
+    max-height: 36px !important;
+  }
+  html body main.storefront-rebuild-v1 .search-bar {
+    min-height: 38px !important;
+  }
+}
