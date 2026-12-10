@@ -30,6 +30,6 @@ test("demo catalogue contains 100 labelled samples and preserves the safe fallba
   assert.match(api, /Array\.from\(\{ length: 100 \}/);
   assert.match(api, /DEMO SAMPLE ONLY/);
   assert.match(api, /DEMO STORE — NOT A REAL VENDOR/);
-  assert.match(api, /offset === 0 && !query && !category && !businessType && !brand/);
+  assert.match(api, /const canUseDemoCatalogue = !query && !category && !businessType && !brand/);
   assert.match(api, /if \(total === 0 && canUseDemoCatalogue\) return demoCatalogueResponse\(limit, offset\);/);
 });
