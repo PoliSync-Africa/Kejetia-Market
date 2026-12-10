@@ -55,18 +55,18 @@ const DEMO_CATALOGUE_PRODUCTS = Array.from({ length: 10 }, (_, index) => {
     name: `DEMO — ${template.name} · Sample ${sampleNumber}`,
     category: template.category,
     price: template.price + Math.floor(index / DEMO_CATALOGUE_TEMPLATES.length) * 10,
-    description: `DEMO SAMPLE ONLY — illustrative ${template.category.toLowerCase()} listing for the Kejetia Online Mall catalogue preview. This is not a real offer; replace it with an approved vendor listing. Buyers contact real vendors directly to confirm availability, delivery and final details.`,
+    description: "Demo",
     images: [template.image],
     brand: template.brand,
     rating: 0,
     reviews: 0,
     stock: 1,
-    seller: "Demo only — no real vendor",
-    sellerName: "Demo only — no real vendor",
-    sellerStoreName: "DEMO STORE — NOT A REAL VENDOR",
+    seller: "Demo",
+    sellerName: "Demo",
+    sellerStoreName: "Demo",
     sellerBusinessVerified: false,
     condition: "Demo",
-    badge: "DEMO ONLY"
+    badge: "Demo"
   };
 });
 
