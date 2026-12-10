@@ -4,10 +4,17 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const dashboard = read("../src/app/super-admin/page.tsx");
+const availableStatuses = new Set(
+  dashboard.match(/const available = \[([^\]]*)\]\.includes\(panel\.status\)/)?.[1]
+    ?.match(/"([^"]+)"/g)
+    ?.map((status) => status.slice(1, -1)) ?? []
+);
 
 test("Super Admin dashboard exposes the existing sensitive-action security control", () => {
   assert.ok(dashboard.includes('href: "/super-admin/step-up"') && dashboard.includes('status: "Security control"'));
-  assert.ok(dashboard.includes('["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access"]'));
+  for (const status of ["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access", "Campaign approval"]) {
+    assert.ok(availableStatuses.has(status), `Expected available panel status ${status}`);
+  }
 });
 
 test("all four operational panels link to implemented pages and protected APIs", () => {
@@ -25,7 +32,9 @@ test("all four operational panels link to implemented pages and protected APIs",
     assert.doesNotThrow(() => read(panel.api), `Expected API route for ${panel.path}`);
     assert.ok(read(panel.api).includes("getCurrentSuperAdmin({ requireRecentMfa: true })"), `${panel.path} API must require recent MFA`);
   }
-  assert.ok(dashboard.includes('["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access"]'));
+  for (const status of ["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access", "Campaign approval"]) {
+    assert.ok(availableStatuses.has(status), `Expected available panel status ${status}`);
+  }
 });
 
 test("product moderation requires a reason and writes an audit record transactionally", () => {

@@ -45,10 +45,13 @@ h1,h2,h3,p{margin-top:0}
 .hero h1 em,.deal-inner h2 em{font-style:normal;color:var(--green)}
 .hero-copy>p{color:#6f756c;font-size:15px;line-height:1.8;max-width:410px;margin-bottom:26px}
 .hero-buttons{display:flex;align-items:center;flex-wrap:wrap;gap:22px}
-.button{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 19px;border-radius:9px;border:0;font-weight:700;font-size:12px;cursor:pointer;transition:transform .18s,background .18s}
-.button:hover{transform:translateY(-2px)}
-.button-primary{background:var(--green);color:white}
-.button-primary:hover{background:var(--green-dark)}
+.button{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border:1px solid var(--brand-orange-contrast);border-radius:999px;background:var(--brand-orange);color:#fff;font-weight:600;font-size:12px;line-height:1.2;cursor:pointer;position:relative;text-align:center;text-decoration:none;transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease,border-color .16s ease;box-shadow:0 1px 2px rgba(23,27,36,.08);-webkit-tap-highlight-color:transparent}
+.button:hover{transform:translateY(-1px);background:var(--brand-orange-hover);border-color:var(--brand-orange-hover);box-shadow:0 3px 10px rgba(255,90,0,.18)}
+.button:active{transform:translateY(0);box-shadow:inset 0 1px 3px rgba(0,0,0,.14)}
+.button:focus-visible{outline:3px solid var(--brand-orange-ring);outline-offset:3px}
+.button:disabled,.button[aria-disabled="true"]{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.button-primary{background:var(--brand-orange);border-color:var(--brand-orange-contrast);color:#fff}
+.button-primary:hover{background:var(--brand-orange-hover);border-color:var(--brand-orange-hover)}
 .text-link,.section-link{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-size:11px;font-weight:700}
 .hero-proof{display:flex;gap:20px;margin-top:32px;color:#72796d;font-size:10px}
 .hero-proof span{display:flex;gap:7px;align-items:center}.hero-proof svg{color:var(--green)}
@@ -139,7 +142,7 @@ h1,h2,h3,p{margin-top:0}
 .seller-square{position:absolute;width:42px;height:42px;border-radius:10px;background:#e6d8bb;bottom:6px;left:9%;transform:rotate(15deg)}
 .seller-copy h2{font:800 33px/1.2 Arial, Helvetica, sans-serif;letter-spacing:-1.6px;margin:12px 0}
 .seller-copy p{max-width:460px;color:#72776d;font-size:12px;line-height:1.8}
-.button-dark{background:#202b23;color:white;margin-top:6px}
+.button-dark{background:var(--brand-orange);border-color:var(--brand-orange-contrast);color:#fff;margin-top:6px}
 .seller-copy>small{display:block;color:#81877a;font-size:9px;line-height:1.6;margin-top:13px}
 .trust-strip{background:#f0eee6;border-block:1px solid #e8e5da}
 .trust-inner{padding:25px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
@@ -193,8 +196,10 @@ h1,h2,h3,p{margin-top:0}
 .account-type>span{width:100%;font-weight:700;color:#4c554d}
 .account-type button{border:1px solid #dedbd1;border-radius:9px;background:#fff;padding:10px 12px;display:flex;align-items:center;gap:7px;font-size:10px;cursor:pointer}
 .account-type button.selected{border-color:var(--green);color:var(--green);background:#eef3e7}
-.button-soft{background:#eef2e8;color:var(--green)}
-.button-danger{background:#fff0ec;color:#a75040}
+.button-soft{background:var(--brand-orange-tint);border-color:var(--brand-orange-tint-border);color:var(--brand-orange-contrast)}
+.button-soft:hover{background:#ffe3d2;border-color:var(--brand-orange-contrast);color:var(--brand-orange-contrast)}
+.button-danger{background:#fff0ec;border-color:#f1c8be;color:#a75040}
+.button-danger:hover{background:#ffe3dc;border-color:#dca79a;color:#8f3d31}
 .button.full{width:100%}
 .form-message{margin-top:12px;padding:12px 13px;border-radius:9px;background:#eef3e8;color:var(--green);font-size:11px;line-height:1.5}
 .signed-in-badge,.order-status{display:inline-flex;align-items:center;border-radius:50px;background:#eaf1df;color:var(--green);padding:6px 9px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.8px}
@@ -13704,3 +13709,55 @@ html body main.storefront-rebuild-v1 .campaign-deal-tile,
 html body main.storefront-rebuild-v1 .campaign-seller-cta {
   overflow: hidden;
 }
+
+
+/* Sponsored campaign banner: accessible contrast and solid colours. */
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) {
+  background: #fff7ed !important;
+  background-image: none !important;
+  border: 1px solid #fdba74 !important;
+  box-shadow: none !important;
+  color: #111827 !important;
+}
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-copy,
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-copy strong,
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-copy > span {
+  color: #111827 !important;
+  text-shadow: none !important;
+}
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-copy small.campaign-paid-label {
+  color: #9a3412 !important;
+}
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-cta {
+  background: #ffcf00 !important;
+  background-image: none !important;
+  color: #171717 !important;
+  border: 1px solid #171717 !important;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .22) !important;
+}
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-cta:hover,
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-cta:focus-visible {
+  background: #f5c400 !important;
+  background-image: none !important;
+  color: #111827 !important;
+}
+html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-placeholder {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) {
+    align-items: flex-start !important;
+    flex-wrap: wrap !important;
+    gap: 14px !important;
+    padding: 18px !important;
+  }
+  html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-copy {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-cta {
+    align-self: flex-start !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce){.button{transition:none}.button:hover,.button:active{transform:none}}

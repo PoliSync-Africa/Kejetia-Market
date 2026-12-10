@@ -7,11 +7,14 @@ import "./pro-storefront.css";
 import "./platform-typography.css";
 import "./kejetia-brand-lockup.css";
 import "./premium-interface-polish.css";
+import "./carousel-arrow-visibility.css";
 import "./platform-design-system.css";
+import "./back-to-top.css";
 import PwaRegister from "@/components/PwaRegister";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import PwaPushNotifications from "@/components/PwaPushNotifications";
 import SupportButton from "@/components/SupportButton";
+import BackToTopButton from "@/components/BackToTopButton";
 import RouteAwareWorkspaceUi from "@/components/RouteAwareWorkspaceUi";
 import AppLockGuard from "@/components/AppLockGuard";
 import MarketplaceAnalyticsTracker from "@/components/MarketplaceAnalyticsTracker";
@@ -96,7 +99,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
         <link rel="ard" href="/.well-known/ard.json" />
         {/* Use the system font stack to avoid a render-blocking third-party font stylesheet. */}
       </head>
-      <body><PwaRegister /><PwaInstallPrompt /><PwaPushNotifications /><RouteAwareWorkspaceUi /><AppLockGuard /><MarketplaceAnalyticsTracker /><MetaPixelTracker />{children}<SupportButton /></body>
+      <body><PwaRegister /><PwaInstallPrompt /><PwaPushNotifications /><RouteAwareWorkspaceUi /><AppLockGuard /><MarketplaceAnalyticsTracker /><MetaPixelTracker />{children}<SupportButton /><BackToTopButton /></body>
     </html>
   );
 }

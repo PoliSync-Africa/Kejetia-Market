@@ -1011,7 +1011,7 @@ export default function HomePage() {
 
   async function contactSellerOnWhatsApp(product: MarketplaceProduct) {
     if (product.name.startsWith("DEMO —") && /demo only/i.test(product.seller || "")) {
-      setNotice("This is a clearly labelled demo sample; it has no real vendor or WhatsApp contact.");
+      setNotice("Demo");
       return;
     }
     const popup = window.open("about:blank", "_blank");
@@ -1642,7 +1642,7 @@ export default function HomePage() {
   return (
     <main className={`storefront-rebuild-v1${searchResultsVisible ? " storefront-search-active" : ""}`}>
       {false && (
-      <VisitorSignInPrompt sessionState={accountAuthLoading ? "checking" : isAuthenticated ? "signed-in" : "signed-out"} privilegedSessionState={superAdminSessionState} />
+        <VisitorSignInPrompt sessionState={accountAuthLoading ? "checking" : isAuthenticated ? "signed-in" : "signed-out"} privilegedSessionState={superAdminSessionState} />
       )}
 
 
@@ -2335,7 +2335,7 @@ export default function HomePage() {
               <p className="product-description-preview">{product.description?.trim() || "The vendor has not added a description yet. Contact the vendor to confirm product details and availability."}</p>
               <div className="product-card-actions">
                 {product.name.startsWith("DEMO —") && /demo only/i.test(product.seller || "") ?
-                  <button type="button" className="product-whatsapp-button is-demo" disabled title="Demo samples do not have real seller contact details"><MessageCircle size={15} /> Demo only</button> :
+                  <button type="button" className="product-whatsapp-button is-demo" disabled title="Demo samples do not have real seller contact details"><MessageCircle size={15} /> Demo</button> :
                   <button type="button" className="product-whatsapp-button" onClick={(event) => { event.stopPropagation(); void contactSellerOnWhatsApp(product); }}><MessageCircle size={15} /> WhatsApp seller</button>}
                 <button type="button" className="product-details-button" onClick={(event) => { event.stopPropagation(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}>View details <ArrowRight size={15} /></button>
               </div>
@@ -2575,7 +2575,8 @@ export default function HomePage() {
       
 
 
-      <footer id="help" className="footer footer-premium kejetia-approved-footer">
+      
+<footer id="help" className="footer footer-premium kejetia-approved-footer">
   <div className="container kejetia-footer-main">
     <section className="kejetia-footer-brand" aria-label="Kejetia Online Mall">
       <div className="footer-brand-name" role="img" aria-label="Kejetia Online Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">ONLINE</span><span className="footer-brand-tagline">MALL</span></div>
@@ -2586,7 +2587,7 @@ export default function HomePage() {
           <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support" title="WhatsApp"><img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="" width="20" height="20" loading="lazy" /></a>
           <span role="img" aria-label="Facebook" title="Facebook"><img src="https://cdn.simpleicons.org/facebook/1877F2" alt="" width="20" height="20" loading="lazy" /></span>
           <span role="img" aria-label="X" title="X"><img src="https://cdn.simpleicons.org/x/FFFFFF" alt="" width="18" height="18" loading="lazy" /></span>
-          <span role="img" aria-label="TikTok" title="TikTok"><img src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="" width="20" height="20" loading="lazy" /></span>
+          <a href="https://www.tiktok.com/@kejetia.online.ma?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><img src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="" width="20" height="20" loading="lazy" /></a>
           <span role="img" aria-label="Instagram" title="Instagram"><img src="https://cdn.simpleicons.org/instagram/E4405F" alt="" width="20" height="20" loading="lazy" /></span>
           <span role="img" aria-label="LinkedIn" title="LinkedIn"><img src="https://cdn.simpleicons.org/linkedin/0A66C2" alt="" width="20" height="20" loading="lazy" /></span>
         </div>
@@ -2623,9 +2624,9 @@ export default function HomePage() {
     <section className="kejetia-footer-newsletter" aria-labelledby="kejetia-footer-newsletter-title">
       <h2 id="kejetia-footer-newsletter-title">Stay in the loop</h2>
       <p>Get marketplace news, new features and promotional updates.</p>
-      <p className="kejetia-newsletter-contact">To ask about marketplace updates, email us and include “Newsletter” in the subject.</p>
-      <a className="kejetia-newsletter-email-link" href="mailto:info@kejetiaonlinemall.com?subject=Newsletter%20updates">Email us about updates</a>
-      <small>We’ll confirm subscription options by email. No subscription is created by clicking this link.</small>
+      <p className="kejetia-newsletter-contact">Newsletter sign-up is not available yet. Contact support for marketplace updates.</p>
+      <a className="kejetia-newsletter-email-link" href="mailto:support@kejetiaonlinemall.com?subject=Newsletter%20updates">Contact support about updates</a>
+      <small>No subscription is created by clicking this link.</small>
     </section>
   </div>
   <div className="container kejetia-footer-bottom">
@@ -2633,6 +2634,8 @@ export default function HomePage() {
     <nav aria-label="Legal links"><Link href="/policies">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/cookies">Cookie preferences</Link></nav>
   </div>
 </footer>
+
+
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label={t("closeMessage")} onClick={() => setNotice("")}><X size={16} /></button></div>}
       <nav className="mobile-bottom-nav" aria-label="Account and marketplace shortcuts">
         <Link

@@ -1,0 +1,35 @@
+.kejetia-back-to-top {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 10050;
+  display: inline-flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: #ff5a00;
+  color: #fff;
+  box-shadow: 0 5px 18px rgb(0 0 0 / 22%);
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.kejetia-back-to-top:hover {
+  background: #e84f00;
+  box-shadow: 0 7px 22px rgb(0 0 0 / 28%);
+  transform: translateY(-2px);
+}
+
+.kejetia-back-to-top:focus-visible {
+  outline: 3px solid #222;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kejetia-back-to-top {
+    transition: none;
+  }
+}
