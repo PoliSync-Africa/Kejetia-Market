@@ -1046,6 +1046,29 @@ export default function HomePage() {
     }
   }
 
+  async function callSeller(product: MarketplaceProduct) {
+    if (product.name.startsWith("DEMO —") && /demo only/i.test(product.seller || "")) {
+      setNotice("Demo samples do not have real seller contact details.");
+      return;
+    }
+    try {
+      const response = await fetch("/api/products/" + encodeURIComponent(product.id), { cache: "no-store" });
+      const payload = await response.json().catch(() => ({})) as {
+        vendorContact?: { phone?: string };
+      };
+      const rawNumber = payload.vendorContact?.phone || "";
+      let number = String(rawNumber).replace(/\D/g, "");
+      if (number.startsWith("00")) number = number.slice(2);
+      if (number.startsWith("0") && number.length === 10) number = "233" + number.slice(1);
+      if (!response.ok || !payload.vendorContact || !/^\d{8,15}$/.test(number)) {
+        throw new Error("Seller call details are not available for this listing yet.");
+      }
+      window.location.assign("tel:+" + number);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Calling this seller is temporarily unavailable.");
+    }
+  }
+
   const displayedProducts = useMemo(() => {
     if (spotlightCollection === "featured") return filtered;
     return spotlightProducts;
@@ -2333,11 +2356,10 @@ export default function HomePage() {
                 <span className="seller-name">Vendor: <strong>{product.seller || "Marketplace vendor"}</strong>{product.sellerBusinessVerified && <BadgeCheck size={13} aria-label={t("verifiedBusiness")} />}</span>
               </div>
               <p className="product-description-preview">{product.description?.trim() || "The vendor has not added a description yet. Contact the vendor to confirm product details and availability."}</p>
-              <div className="product-card-actions">
-                {product.name.startsWith("DEMO —") && /demo only/i.test(product.seller || "") ?
-                  <button type="button" className="product-whatsapp-button is-demo" disabled title="Demo samples do not have real seller contact details"><MessageCircle size={15} /> Demo</button> :
-                  <button type="button" className="product-whatsapp-button" onClick={(event) => { event.stopPropagation(); void contactSellerOnWhatsApp(product); }}><MessageCircle size={15} /> WhatsApp seller</button>}
-                <button type="button" className="product-details-button" onClick={(event) => { event.stopPropagation(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}>View details <ArrowRight size={15} /></button>
+              <div className="product-card-actions" aria-label="Seller contact and listing actions">
+                <button type="button" className="product-whatsapp-button" onClick={(event) => { event.stopPropagation(); void contactSellerOnWhatsApp(product); }}><MessageCircle size={13} /> WhatsApp</button>
+                <button type="button" className="product-call-button" onClick={(event) => { event.stopPropagation(); void callSeller(product); }}><Phone size={13} /> Call</button>
+                <button type="button" className="product-details-button" onClick={(event) => { event.stopPropagation(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}>Details <ArrowRight size={13} /></button>
               </div>
             </div>
           </article>;
