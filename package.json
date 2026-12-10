@@ -9,11 +9,6 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "mobile:add": "npx cap add android && npx cap add ios",
-    "mobile:sync": "npx cap sync",
-    "mobile:open:android": "npx cap open android",
-    "mobile:open:ios": "npx cap open ios",
-    "mobile:build": "npm run build && npx cap sync",
     "prepare:lockfile": "npm install --package-lock-only --ignore-scripts",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "seller:store-name:migrate": "node scripts/migrate-seller-store-name-index.mjs",
@@ -23,7 +18,11 @@
     "test:payout-accounting": "node --experimental-strip-types --test tests/seller-payout-accounting.test.mjs",
     "test:payout-accounting:integration": "node --experimental-strip-types --test tests/seller-payout-accounting.integration.test.mjs",
     "predev": "node scripts/prepare-brand-assets.mjs",
-    "prebuild": "node scripts/prepare-brand-assets.mjs"
+    "prebuild": "node scripts/prepare-brand-assets.mjs",
+    "mobile:test:security": "node --test tests/mobile-hosted-wrapper-security.test.mjs",
+    "mobile:android:build": "gradle -p mobile/android assembleDebug",
+    "mobile:ios:generate": "cd mobile/ios && xcodegen generate --spec project.yml",
+    "mobile:ios:open": "cd mobile/ios && open KejetiaMobile.xcodeproj"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1170.0",
