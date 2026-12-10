@@ -6387,3 +6387,13 @@ html body main.storefront-rebuild-v1 > #products.product-section .product-grid {
   .storefront-rebuild-v1 #products .product-whatsapp-button,
   .storefront-rebuild-v1 #products .product-details-button { min-height: 38px; }
 }
+
+.storefront-rebuild-v1 #products button.seller-store-label {
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.storefront-rebuild-v1 #products button.seller-store-label:hover strong { color: #c44700; text-decoration: underline; }
