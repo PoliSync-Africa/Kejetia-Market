@@ -6584,10 +6584,17 @@ html body main.storefront-rebuild-v1 #products .product-call-button {
   background: #eff8f2 !important;
   color: #17663a !important;
 }
+html body main.storefront-rebuild-v1 #products .product-call-button,
 html body main.storefront-rebuild-v1 #products .product-details-button {
-  border-color: #e0e5e8 !important;
-  background: #fff !important;
-  color: #343b43 !important;
+  border-color: #168a48 !important;
+  background: #168a48 !important;
+  color: #fff !important;
+}
+html body main.storefront-rebuild-v1 #products .product-call-button:hover,
+html body main.storefront-rebuild-v1 #products .product-details-button:hover {
+  border-color: #116c38 !important;
+  background: #116c38 !important;
+  color: #fff !important;
 }
 @media (max-width: 1350px) {
   html body main.storefront-rebuild-v1 #products .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
