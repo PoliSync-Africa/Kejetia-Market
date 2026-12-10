@@ -1642,7 +1642,7 @@ export default function HomePage() {
   return (
     <main className={`storefront-rebuild-v1${searchResultsVisible ? " storefront-search-active" : ""}`}>
       {false && (
-      <VisitorSignInPrompt sessionState={accountAuthLoading ? "checking" : isAuthenticated ? "signed-in" : "signed-out"} privilegedSessionState={superAdminSessionState} />
+        <VisitorSignInPrompt sessionState={accountAuthLoading ? "checking" : isAuthenticated ? "signed-in" : "signed-out"} privilegedSessionState={superAdminSessionState} />
       )}
 
 
