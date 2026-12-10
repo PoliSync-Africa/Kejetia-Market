@@ -2,7 +2,8 @@
 
 import { FormEvent, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Bot, Headphones, Mail, MessageCircle, Send, Sparkles } from "lucide-react";
+import { ArrowLeft, Bot, Headphones, Mail, MessageCircle, Sparkles } from "lucide-react";
+import { AIChatInput } from "@/components/ui/ai-chat-input";
 
 type ChatMessage = { role: "user" | "assistant"; text: string };
 
@@ -92,10 +93,9 @@ export default function KejetiaAiSupportPage() {
           {messages.length === 1 && <div style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "0 18px 16px" }}>
             {quickQuestions.map(question => <button type="button" key={question} onClick={() => setDraft(question)} style={{ background: "#fff", border: "1px solid #e5e5e5", borderRadius: 20, padding: "8px 11px", fontSize: 12, color: "#555", cursor: "pointer" }}>{question}</button>)}
           </div>}
-          <form onSubmit={sendMessage} style={{ padding: 14, borderTop: "1px solid #eee", display: "flex", gap: 9, alignItems: "center" }}>
-            <input aria-label="Ask Kejetia AI a question" value={draft} onChange={event => setDraft(event.target.value)} placeholder="Type your question…" maxLength={600} style={{ flex: 1, minWidth: 0, border: "1px solid #ddd", borderRadius: 8, padding: "12px 13px", fontSize: 14, outlineColor: "#f97316" }} />
-            <button type="submit" disabled={busy || draft.trim().length < 2} aria-label="Send question" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, border: 0, borderRadius: 8, background: busy || draft.trim().length < 2 ? "#f5b18b" : "#f97316", color: "#fff", padding: "12px 15px", cursor: busy ? "wait" : "pointer", fontSize: 13 }}><Send size={16} /> Ask</button>
-          </form>
+          <div style={{ padding: 14, borderTop: "1px solid #eee" }}>
+            <AIChatInput value={draft} onChange={setDraft} onSubmit={sendMessage} busy={busy} />
+          </div>
           {error && <p role="status" style={{ margin: "0 18px 14px", fontSize: 12, color: "#9a3412" }}>{error}</p>}
         </section>
         <section style={{ marginTop: 14, padding: 16, border: "1px solid #e8e8e8", borderRadius: 10, background: "#fff" }}>
