@@ -45,6 +45,7 @@ public final class MainActivity extends Activity {
     private String pendingGeolocationOrigin;
     private ValueCallback<Uri[]> pendingFileChooserCallback;
     private boolean pendingFileChooserMultiple;
+    private String pendingFileChooserOrigin;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -88,8 +89,15 @@ public final class MainActivity extends Activity {
 
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
+                Uri pageUri = view == null || view.getUrl() == null ? null : Uri.parse(view.getUrl());
+                if (!isKejetiaHost(pageUri)) {
+                    filePathCallback.onReceiveValue(null);
+                    return true;
+                }
                 if (pendingFileChooserCallback != null) pendingFileChooserCallback.onReceiveValue(null);
                 pendingFileChooserCallback = filePathCallback;
+                pendingFileChooserOrigin = pageUri.getScheme() + "://" + pageUri.getHost().toLowerCase(Locale.ROOT)
+                        + (pageUri.getPort() == -1 ? "" : ":" + pageUri.getPort());
                 pendingFileChooserMultiple = fileChooserParams != null && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE;
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -149,6 +157,21 @@ public final class MainActivity extends Activity {
         if (port != -1 && port != 443) return false;
         String host = uri.getHost();
         return host != null && (PRIMARY_HOST.equalsIgnoreCase(host) || WWW_HOST.equalsIgnoreCase(host));
+    }
+
+    private boolean isSameAllowedOrigin(String expectedOrigin, Uri currentUri) {
+        if (expectedOrigin == null || !isKejetiaHost(currentUri)) return false;
+        String currentOrigin = currentUri.getScheme() + "://" + currentUri.getHost().toLowerCase(Locale.ROOT)
+                + (currentUri.getPort() == -1 ? "" : ":" + currentUri.getPort());
+        return expectedOrigin.equalsIgnoreCase(currentOrigin);
+    }
+
+    private boolean isAllowedUploadUri(Uri uri) {
+        if (uri == null || !"content".equalsIgnoreCase(uri.getScheme())) return false;
+        String mimeType = getContentResolver().getType(uri);
+        if (mimeType == null) return false;
+        String normalizedType = mimeType.toLowerCase(Locale.ROOT);
+        return normalizedType.startsWith("image/") || normalizedType.startsWith("video/");
     }
 
     private String[] allowedUploadMimeTypes(WebChromeClient.FileChooserParams params) {
@@ -236,18 +259,25 @@ public final class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_FILE_PICKER && pendingFileChooserCallback != null) {
             Uri[] results = null;
-            if (resultCode == RESULT_OK && data != null) {
+            Uri currentUri = webView == null || webView.getUrl() == null ? null : Uri.parse(webView.getUrl());
+            boolean sameOrigin = isSameAllowedOrigin(pendingFileChooserOrigin, currentUri);
+            if (sameOrigin && resultCode == RESULT_OK && data != null) {
                 ClipData clipData = data.getClipData();
                 if (clipData != null) {
                     int count = pendingFileChooserMultiple ? clipData.getItemCount() : Math.min(1, clipData.getItemCount());
-                    results = new Uri[count];
-                    for (int i = 0; i < count; i++) results[i] = clipData.getItemAt(i).getUri();
-                } else if (data.getData() != null) {
+                    java.util.ArrayList<Uri> accepted = new java.util.ArrayList<>();
+                    for (int i = 0; i < count; i++) {
+                        Uri candidate = clipData.getItemAt(i).getUri();
+                        if (isAllowedUploadUri(candidate)) accepted.add(candidate);
+                    }
+                    results = accepted.toArray(new Uri[0]);
+                } else if (data.getData() != null && isAllowedUploadUri(data.getData())) {
                     results = new Uri[]{data.getData()};
                 }
             }
             pendingFileChooserCallback.onReceiveValue(results);
             pendingFileChooserCallback = null;
+            pendingFileChooserOrigin = null;
             pendingFileChooserMultiple = false;
         }
     }
@@ -274,6 +304,7 @@ public final class MainActivity extends Activity {
         if (pendingFileChooserCallback != null) {
             pendingFileChooserCallback.onReceiveValue(null);
             pendingFileChooserCallback = null;
+            pendingFileChooserOrigin = null;
         }
         if (webView != null) {
             webView.stopLoading();
