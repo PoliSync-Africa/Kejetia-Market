@@ -15,7 +15,7 @@ const MAX_CATALOGUE_OFFSET = 10_000;
 const MAX_CATALOGUE_PRICE = 1_000_000_000;
 
 // These examples are visual-only: never written to MongoDB and only returned
-// for an unfiltered first-page request when no eligible real listings exist.
+// for unfiltered catalogue pages when no eligible real listings exist.
 const DEMO_CATALOGUE_TEMPLATES = [
   { name: "Android Smartphone", category: "Phones & tablets", price: 1899, image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80", brand: "Sample Electronics" },
   { name: "Wireless Headphones", category: "Computing", price: 450, image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80", brand: "Sample Audio" },
@@ -70,13 +70,16 @@ const DEMO_CATALOGUE_PRODUCTS = Array.from({ length: 100 }, (_, index) => {
 });
 
 function demoCatalogueResponse(limit: number, offset: number) {
+  const items = DEMO_CATALOGUE_PRODUCTS.slice(offset, offset + limit);
+  const nextOffset = offset + items.length;
+  const hasMore = nextOffset < DEMO_CATALOGUE_PRODUCTS.length;
   return NextResponse.json({
-    items: DEMO_CATALOGUE_PRODUCTS.slice(offset, offset + limit),
+    items,
     brands: [],
     source: "demo",
     isDemo: true,
     configured: true,
-    pagination: { offset, limit, hasMore: false, nextOffset: null, total: DEMO_CATALOGUE_PRODUCTS.length }
+    pagination: { offset, limit, hasMore, nextOffset: hasMore ? nextOffset : null, total: DEMO_CATALOGUE_PRODUCTS.length }
   }, { headers: { "Cache-Control": "no-store" } });
 }
 
@@ -134,7 +137,7 @@ export async function GET(request: NextRequest) {
   const rawOffset = Number(request.nextUrl.searchParams.get("offset") || 0);
   // Bound offsets to discourage expensive scans while allowing normal catalogue browsing.
   const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.min(MAX_CATALOGUE_OFFSET, Math.floor(rawOffset))) : 0;
-  const canUseDemoCatalogue = offset === 0 && !query && !category && !businessType && !brand &&
+  const canUseDemoCatalogue = !query && !category && !businessType && !brand &&
     minPrice === null && maxPrice === null && minRating === null && !stockStatus && !dealsOnly && !spotlight;
 
 
