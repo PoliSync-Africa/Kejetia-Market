@@ -28,9 +28,9 @@ test("premium carousel themes use charcoal, white and orange, not red background
 test("demo catalogue contains exactly 10 curated labelled samples and preserves the safe fallback gate", async () => {
   const api = await readFile(new URL("../src/app/api/products/route.ts", import.meta.url), "utf8");
   assert.match(api, /Array\.from\(\{ length: 10 \}/);
-  assert.match(api, /DEMO SAMPLE ONLY/);
-  assert.match(api, /buyers contact real vendors directly/i);
-  assert.match(api, /DEMO STORE — NOT A REAL VENDOR/);
+  assert.match(api, /description: "Demo"/);
+  assert.match(api, /seller: "Demo"/);
+  assert.match(api, /sellerStoreName: "Demo"/);
   assert.match(api, /const canUseDemoCatalogue = !query && !category && !businessType && !brand/);
   assert.match(api, /if \(total === 0 && canUseDemoCatalogue\) return demoCatalogueResponse\(limit, offset\);/);
   assert.match(api, /const hasMore = nextOffset < DEMO_CATALOGUE_PRODUCTS.length/);
