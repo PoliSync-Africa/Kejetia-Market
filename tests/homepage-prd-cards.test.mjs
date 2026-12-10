@@ -27,3 +27,8 @@ test("demo products never offer a fake vendor WhatsApp link", async () => {
   assert.match(home, /product\.id\.startsWith\("d"\) && \/demo\/i\.test\(product\.seller \|\| ""\)/);
   assert.match(home, /Demo samples do not have real seller contact details/);
 });
+
+test("first homepage carousel click navigates to the catalogue without requiring a second click", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(home, /if \(slide\.href !== "#products"\) return; event\.preventDefault\(\); setSearchResultsVisible\(true\); window\.requestAnimationFrame\(\(\) => window\.requestAnimationFrame\(/);
+});
