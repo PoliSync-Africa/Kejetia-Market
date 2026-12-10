@@ -6624,3 +6624,108 @@ html body main.storefront-rebuild-v1 #products .product-details-button:hover {
   html body main.storefront-rebuild-v1 #products .product-card { transition: none !important; }
   html body main.storefront-rebuild-v1 #products .product-card:hover { transform: none !important; }
 }
+
+
+/* Premium product-card refinement — homepage only, existing marketplace behavior preserved. */
+html body main.storefront-rebuild-v1 #products .product-card {
+  min-width: 0 !important;
+  border: 1px solid #e7e7e7 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 2px 8px rgba(18, 24, 32, .045) !important;
+  overflow: hidden !important;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease !important;
+}
+html body main.storefront-rebuild-v1 #products .product-card:hover {
+  transform: translateY(-2px) !important;
+  border-color: #f4b58d !important;
+  box-shadow: 0 7px 18px rgba(18, 24, 32, .085) !important;
+}
+html body main.storefront-rebuild-v1 #products .product-image img {
+  transform: scale(1);
+  transition: transform 220ms ease;
+}
+html body main.storefront-rebuild-v1 #products .product-card:hover .product-image img {
+  transform: scale(1.025);
+}
+html body main.storefront-rebuild-v1 #products .product-info {
+  min-width: 0;
+}
+html body main.storefront-rebuild-v1 #products .product-title-button,
+html body main.storefront-rebuild-v1 #products .product-info h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+html body main.storefront-rebuild-v1 #products .product-card-actions {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: 5px !important;
+  width: 100%;
+  min-width: 0;
+  margin-top: auto;
+}
+html body main.storefront-rebuild-v1 #products .product-card-actions > button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  min-height: 36px !important;
+  padding: 6px 4px !important;
+  border: 1px solid #168a48 !important;
+  border-radius: 7px !important;
+  background: #168a48 !important;
+  color: #fff !important;
+  font-size: 10px !important;
+  font-weight: 750 !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  gap: 4px !important;
+}
+html body main.storefront-rebuild-v1 #products .product-card-actions > button:hover {
+  border-color: #116c38 !important;
+  background: #116c38 !important;
+  color: #fff !important;
+}
+html body main.storefront-rebuild-v1 #products .product-card-actions > button svg {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 #products .product-card { border-radius: 12px !important; }
+  html body main.storefront-rebuild-v1 #products .product-card-actions { gap: 3px !important; }
+  html body main.storefront-rebuild-v1 #products .product-card-actions > button {
+    min-height: 32px !important;
+    padding: 5px 2px !important;
+    font-size: 8px !important;
+    gap: 2px !important;
+  }
+  html body main.storefront-rebuild-v1 #products .product-card-actions > button svg {
+    width: 10px;
+    height: 10px;
+  }
+}
+@media (max-width: 380px) {
+  html body main.storefront-rebuild-v1 #products .product-card-actions > button {
+    font-size: 0 !important;
+    gap: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 #products .product-card-actions > button svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body main.storefront-rebuild-v1 #products .product-card,
+  html body main.storefront-rebuild-v1 #products .product-image img {
+    transition: none !important;
+  }
+  html body main.storefront-rebuild-v1 #products .product-card:hover,
+  html body main.storefront-rebuild-v1 #products .product-card:hover .product-image img {
+    transform: none !important;
+  }
+}
