@@ -1175,8 +1175,12 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
 .storefront-rebuild-v1 > .trust-strip {
   display: none !important;
 }
-.storefront-rebuild-v1:not(.storefront-search-active) > #products {
-  display: none !important;
+/* The homepage catalogue is part of the storefront, not a search-only view.
+   Keep it visible on first load and after refresh; search state only filters results. */
+.storefront-rebuild-v1 > #products {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
 .storefront-rebuild-v1.storefront-search-active > #products {
   display: block !important;
@@ -6207,5 +6211,20 @@ html body main.storefront-rebuild-v1 .header-main .header-actions .header-suppor
 html body main.storefront-rebuild-v1 .header-main .storefront-language-button,
 html body main.storefront-rebuild-v1 .header-main .workspace-menu-row,
 html body main.storefront-rebuild-v1 .header-main .workspace-menu-toggle {
+  border-radius: 0 !important;
+}
+
+
+/* Final, high-specificity storefront safeguards. Keep the catalogue rendered
+   regardless of search-active state and use straight edges throughout the header. */
+html body main.storefront-rebuild-v1 > #products.product-section {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+html body main.storefront-rebuild-v1 > header,
+html body main.storefront-rebuild-v1 > header *,
+html body main.storefront-rebuild-v1 .header-main,
+html body main.storefront-rebuild-v1 .header-main * {
   border-radius: 0 !important;
 }
