@@ -4699,6 +4699,91 @@ html body main.storefront-rebuild-v1 .header-actions .account-header-action.acco
   color: #ff5a00 !important;
 }
 
+/* Premium Kejetia carousel themes and restrained product-card finish.
+   Visual-only overrides: no changes to marketplace behavior or business rules. */
+.storefront-rebuild-v1 .fresh-home-card--charcoal {
+  background: #262626;
+}
+.storefront-rebuild-v1 .fresh-home-card--charcoal .fresh-home-card-shade {
+  background: linear-gradient(90deg, #262626 0%, #262626 72%, rgba(38, 38, 38, .94) 100%);
+}
+.storefront-rebuild-v1 .fresh-home-card--charcoal .fresh-home-card-copy > small {
+  color: #ff8a4c;
+}
+.storefront-rebuild-v1 .fresh-home-card--charcoal .fresh-home-card-copy > strong,
+.storefront-rebuild-v1 .fresh-home-card--charcoal .fresh-home-card-copy > span {
+  color: #ffffff;
+}
+.storefront-rebuild-v1 .fresh-home-card--charcoal .fresh-home-card-copy > b {
+  background: #ff5a00;
+  color: #ffffff;
+}
+.storefront-rebuild-v1 .fresh-home-card--white {
+  background: #ffffff;
+}
+.storefront-rebuild-v1 .fresh-home-card--white .fresh-home-card-shade {
+  background: linear-gradient(90deg, #ffffff 0%, #ffffff 72%, rgba(255, 255, 255, .94) 100%);
+}
+.storefront-rebuild-v1 .fresh-home-card--white .fresh-home-card-copy > small {
+  color: #c94700;
+}
+.storefront-rebuild-v1 .fresh-home-card--white .fresh-home-card-copy > strong {
+  color: #202124;
+}
+.storefront-rebuild-v1 .fresh-home-card--white .fresh-home-card-copy > span {
+  color: #4c5158;
+}
+.storefront-rebuild-v1 .fresh-home-card--white .fresh-home-card-copy > b {
+  background: #ff5a00;
+  color: #ffffff;
+}
+.storefront-rebuild-v1 .product-card {
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(20, 20, 20, .045);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.storefront-rebuild-v1 .product-card:hover,
+.storefront-rebuild-v1 .product-card:focus-visible {
+  border-color: #dedede;
+  box-shadow: 0 8px 22px rgba(20, 20, 20, .085);
+}
+.storefront-rebuild-v1 .product-image {
+  background: #f7f7f7;
+}
+.storefront-rebuild-v1 .product-image img {
+  object-fit: contain;
+}
+.storefront-rebuild-v1 .product-info {
+  padding: 12px 13px 14px;
+}
+.storefront-rebuild-v1 .product-info h3 {
+  color: #262626;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -.015em;
+}
+.storefront-rebuild-v1 .product-price b {
+  color: #ff5a00;
+  font-weight: 800;
+}
+.storefront-rebuild-v1 .product-badge.discount-percentage-badge {
+  background: #c62828;
+  color: #ffffff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .storefront-rebuild-v1 .fresh-home-card-image,
+  .storefront-rebuild-v1 .fresh-home-card-copy > b,
+  .storefront-rebuild-v1 .product-card {
+    transition: none !important;
+  }
+  .storefront-rebuild-v1 .fresh-home-card:hover .fresh-home-card-image {
+    transform: none !important;
+  }
+}
 
 /* Final approved dual-line announcement header: orange marquee above premium black ticker. */
 @keyframes kejetia-announcement-marquee-left {
