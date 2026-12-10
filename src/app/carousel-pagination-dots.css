@@ -1,0 +1,27 @@
+/* Keep carousel pagination compact and consistent across card/carousel surfaces. */
+.strip-ad-dots {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px !important;
+}
+
+.strip-ad-dots button:nth-child(n + 4) {
+  display: none !important;
+}
+
+.strip-ad-dots button {
+  flex: 0 0 8px;
+  width: 8px !important;
+  min-width: 8px !important;
+  height: 8px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+}
+
+.strip-ad-dots button[aria-current="true"],
+.strip-ad-dots button[aria-current=true] {
+  width: 20px !important;
+  flex-basis: 20px;
+  background: var(--brand-orange) !important;
+}
