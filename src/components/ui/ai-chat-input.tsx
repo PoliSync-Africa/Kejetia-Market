@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Mic, Paperclip, Send } from "lucide-react";
 
 const PLACEHOLDERS = [
-  "Ask Bernice to help you find a product",
+  "Ask Ama to help you find a product",
   "How do I contact a vendor?",
   "Help me use Kejetia Online Mall",
   "Mepa wo kyɛw, boa me",
