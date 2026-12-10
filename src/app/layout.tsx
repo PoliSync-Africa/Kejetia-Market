@@ -7,6 +7,7 @@ import "./pro-storefront.css";
 import "./platform-typography.css";
 import "./kejetia-brand-lockup.css";
 import "./premium-interface-polish.css";
+import "./carousel-arrow-visibility.css";
 import "./platform-design-system.css";
 import PwaRegister from "@/components/PwaRegister";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
