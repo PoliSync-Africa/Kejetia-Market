@@ -13652,3 +13652,55 @@ html body main.storefront-rebuild-v1 > footer.kejetia-approved-footer *::after {
   .kejetia-approved-footer *::before,
   .kejetia-approved-footer *::after { transition: none !important; animation: none !important; }
 }
+
+
+/* Homepage square-edge pass: use crisp, consistent corners across the storefront.
+   Intentional circular artwork (hero stamp, orbit, decorative dots and round avatars)
+   is preserved; cards, controls, banners, media frames and footer panels are square. */
+html body main.storefront-rebuild-v1 .header,
+html body main.storefront-rebuild-v1 .search-bar,
+html body main.storefront-rebuild-v1 .search-bar > button[type="submit"],
+html body main.storefront-rebuild-v1 .button,
+html body main.storefront-rebuild-v1 .category-tile,
+html body main.storefront-rebuild-v1 .category-icon,
+html body main.storefront-rebuild-v1 .hero-photo,
+html body main.storefront-rebuild-v1 .hero-photo-small,
+html body main.storefront-rebuild-v1 .hero-note,
+html body main.storefront-rebuild-v1 .note-check,
+html body main.storefront-rebuild-v1 .benefit-icon,
+html body main.storefront-rebuild-v1 .deal-tag,
+html body main.storefront-rebuild-v1 .product-card,
+html body main.storefront-rebuild-v1 .product-image,
+html body main.storefront-rebuild-v1 .product-badge,
+html body main.storefront-rebuild-v1 .quick-add,
+html body main.storefront-rebuild-v1 .heart-button,
+html body main.storefront-rebuild-v1 .product-controls select,
+html body main.storefront-rebuild-v1 .active-filters button,
+html body main.storefront-rebuild-v1 .empty-state,
+html body main.storefront-rebuild-v1 .seller-cta,
+html body main.storefront-rebuild-v1 .seller-circle,
+html body main.storefront-rebuild-v1 .campaign-premium-tile,
+html body main.storefront-rebuild-v1 .campaign-deal-tile,
+html body main.storefront-rebuild-v1 .campaign-savings-banner,
+html body main.storefront-rebuild-v1 .campaign-sponsored-section,
+html body main.storefront-rebuild-v1 .campaign-video-layout,
+html body main.storefront-rebuild-v1 .campaign-brand-grid > *,
+html body main.storefront-rebuild-v1 .campaign-seller-cta,
+html body main.storefront-rebuild-v1 .spotlight-collection-tabs > *,
+html body main.storefront-rebuild-v1 .kejetia-approved-footer .kejetia-footer-newsletter,
+html body main.storefront-rebuild-v1 .kejetia-approved-footer .kejetia-newsletter-email-link,
+html body main.storefront-rebuild-v1 .kejetia-approved-footer .kejetia-footer-social-icons > a,
+html body main.storefront-rebuild-v1 .kejetia-approved-footer .kejetia-footer-social-icons > span,
+html body main.storefront-rebuild-v1 .kejetia-approved-footer .kejetia-footer-payments > span {
+  border-radius: 0 !important;
+}
+
+/* Ensure product and campaign imagery aligns flush with the new square card frames. */
+html body main.storefront-rebuild-v1 .product-card,
+html body main.storefront-rebuild-v1 .product-image,
+html body main.storefront-rebuild-v1 .hero-photo,
+html body main.storefront-rebuild-v1 .campaign-premium-tile,
+html body main.storefront-rebuild-v1 .campaign-deal-tile,
+html body main.storefront-rebuild-v1 .campaign-seller-cta {
+  overflow: hidden;
+}
