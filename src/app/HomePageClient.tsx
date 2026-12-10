@@ -760,6 +760,39 @@ export default function HomePage() {
   const categoryRailRef = useRef<HTMLDivElement | null>(null);
   const [categoryRailPaused, setCategoryRailPaused] = useState(false);
   const t = (key: string) => translations[language][key] || translations.en[key] || key;
+  const conversationStarters = language === "tw"
+    ? ["Ade yi da so wɔ hɔ?","Mɛtumi ahu mfonini foforo?","Wobɛtumi atew boɔ no so?","Yɛbɛhyia wɔ he?","Wode bɛba me nkyɛn?","Ade yi tebea yɛ sɛn?","Mɛtumi anya boɔ pa?"]
+    : language === "fr"
+      ? ["Cet article est-il disponible ?","Puis-je voir plus de photos ?","Le prix est-il négociable ?","Où pouvons-nous nous rencontrer ?","Proposez-vous la livraison ?","Quel est son état ?","Un meilleur prix est-il possible ?"]
+      : ["Is this item still available?","Can I see more photos?","Is the price negotiable?","Where can we meet?","Do you offer delivery?","What condition is it in?","Can you offer a better price?"];
+  const conversationStarterRailRef = useRef<HTMLDivElement | null>(null);
+  const conversationStarterPauseRef = useRef(false);
+  const conversationStarterDirectionRef = useRef<1 | -1>(1);
+  const conversationStarterDragRef = useRef<{ x: number; left: number; moved: boolean }>({ x: 0, left: 0, moved: false });
+  const conversationStarterSuppressClickRef = useRef(false);
+  useEffect(() => {
+    const rail = conversationStarterRailRef.current;
+    if (!rail) return;
+    const timer = window.setInterval(() => {
+      if (conversationStarterPauseRef.current || document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const maxScroll = rail.scrollWidth - rail.clientWidth;
+      if (maxScroll <= 0) return;
+      if (rail.scrollLeft >= maxScroll - 1) conversationStarterDirectionRef.current = -1;
+      else if (rail.scrollLeft <= 1) conversationStarterDirectionRef.current = 1;
+      rail.scrollLeft = Math.max(0, Math.min(maxScroll, rail.scrollLeft + conversationStarterDirectionRef.current * 0.75));
+    }, 30);
+    return () => window.clearInterval(timer);
+  }, [selectedProduct?.id, language]);
+
+  useEffect(() => {
+    const finishConversationStarterDrag = () => {
+      if (conversationStarterDragRef.current.moved) conversationStarterSuppressClickRef.current = true;
+      conversationStarterDragRef.current.moved = false;
+      conversationStarterPauseRef.current = false;
+    };
+    window.addEventListener("mouseup", finishConversationStarterDrag);
+    return () => window.removeEventListener("mouseup", finishConversationStarterDrag);
+  }, []);
   const refreshCatalogue = (params: string) => {
     setVisualMatches(null);
     setCatalogueParams(params);
@@ -2384,6 +2417,59 @@ export default function HomePage() {
                 <section className="vendor-contact-panel" aria-label="Arrange purchase directly with seller">
                   <h3>{t("contactSellerHeading")}</h3>
                   <p>{t("contactSellerInstruction")}</p>
+                  <div className="conversation-starters-wrap">
+                    <p className="conversation-starters-label">{language === "tw" ? "Nsɛm a wobɛtumi abisa" : language === "fr" ? "Questions suggérées" : "Suggested questions"}</p>
+                    <div
+                      className="conversation-starters-rail"
+                      ref={conversationStarterRailRef}
+                      role="region"
+                      aria-label={language === "tw" ? "Nsɛm a wobɛtumi abisa adetɔnfoɔ" : language === "fr" ? "Questions à poser au vendeur" : "Suggested questions for the seller"}
+                      onMouseEnter={() => { conversationStarterPauseRef.current = true; }}
+                      onMouseLeave={() => {
+                        if (!conversationStarterDragRef.current.moved) conversationStarterPauseRef.current = false;
+                      }}
+                      onFocusCapture={() => { conversationStarterPauseRef.current = true; }}
+                      onBlurCapture={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) conversationStarterPauseRef.current = false;
+                      }}
+                      onTouchStart={() => { conversationStarterPauseRef.current = true; }}
+                      onTouchEnd={() => { conversationStarterPauseRef.current = false; }}
+                      onMouseDown={(event) => {
+                        if (event.button !== 0) return;
+                        const rail = conversationStarterRailRef.current;
+                        if (!rail) return;
+                        conversationStarterSuppressClickRef.current = false;
+                        conversationStarterDragRef.current = { x: event.clientX, left: rail.scrollLeft, moved: false };
+                        conversationStarterPauseRef.current = true;
+                      }}
+                      onMouseMove={(event) => {
+                        const drag = conversationStarterDragRef.current;
+                        const rail = conversationStarterRailRef.current;
+                        if (!rail || !(event.buttons & 1)) return;
+                        if (Math.abs(event.clientX - drag.x) > 5) drag.moved = true;
+                        if (drag.moved) rail.scrollLeft = drag.left - (event.clientX - drag.x);
+                      }}
+                      onMouseUp={() => {
+                        conversationStarterSuppressClickRef.current = conversationStarterDragRef.current.moved;
+                        conversationStarterDragRef.current.moved = false;
+                        conversationStarterPauseRef.current = false;
+                      }}
+                    >
+                      {conversationStarters.map((starter) => (
+                        <a
+                          className="conversation-starter-chip"
+                          key={starter}
+                          href={"/messages?productId=" + encodeURIComponent(detail.id) + "&suggestion=" + encodeURIComponent(starter)}
+                          onClick={(event) => {
+                            if (conversationStarterSuppressClickRef.current) {
+                              event.preventDefault();
+                              conversationStarterSuppressClickRef.current = false;
+                            }
+                          }}
+                        >{starter}</a>
+                      ))}
+                    </div>
+                  </div>
                   {vendorContact?.phone && <p className="vendor-contact-phone"><Phone size={15}/> <a href={"tel:" + (vendorContact?.phone ?? "")}>{vendorContact?.phone}</a></p>}
                   <div className="vendor-contact-actions">
                     {vendorContact?.phone && <a className="button button-primary" href={"tel:" + (vendorContact?.phone ?? "")}><Phone size={16}/> {t("callSeller")}</a>}

@@ -53,8 +53,10 @@ export default function MessagesClient() {
     const params = new URLSearchParams(window.location.search);
     const product = params.get("productId") || "";
     const conversation = params.get("conversationId") || "";
+    const suggestion = params.get("suggestion") || "";
     setProductId(product);
     setConversationId(conversation);
+    if (suggestion && product && !conversation) setDraft(suggestion.slice(0, 2000));
     void load(conversation ? "?conversationId=" + encodeURIComponent(conversation) : product ? "?productId=" + encodeURIComponent(product) : "");
   }, [load]);
 
