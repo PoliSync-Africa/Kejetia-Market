@@ -1010,7 +1010,7 @@ export default function HomePage() {
   }, [spotlightCollection, spotlightRefreshVersion]);
 
   async function contactSellerOnWhatsApp(product: MarketplaceProduct) {
-    if (product.id.startsWith("d") && /demo/i.test(product.seller || "")) {
+    if (product.name.startsWith("DEMO —") && /demo only/i.test(product.seller || "")) {
       setNotice("This is a clearly labelled demo sample; it has no real vendor or WhatsApp contact.");
       return;
     }
@@ -2340,7 +2340,7 @@ export default function HomePage() {
               </div>
               <p className="product-description-preview">{product.description?.trim() || "The vendor has not added a description yet. Contact the vendor to confirm product details and availability."}</p>
               <div className="product-card-actions">
-                {product.id.startsWith("d") && /demo/i.test(product.seller || "") ?
+                {product.name.startsWith("DEMO —") && /demo only/i.test(product.seller || "") ?
                   <button type="button" className="product-whatsapp-button is-demo" disabled title="Demo samples do not have real seller contact details"><MessageCircle size={15} /> Demo only</button> :
                   <button type="button" className="product-whatsapp-button" onClick={(event) => { event.stopPropagation(); void contactSellerOnWhatsApp(product); }}><MessageCircle size={15} /> WhatsApp seller</button>}
                 <button type="button" className="product-details-button" onClick={(event) => { event.stopPropagation(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}>View details <ChevronRight size={15} /></button>
