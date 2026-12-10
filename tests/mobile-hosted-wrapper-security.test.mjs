@@ -18,7 +18,8 @@ test("Android hosted wrapper restricts in-app navigation to exact HTTPS Kejetia 
   assert.match(android, /handler\.cancel\(\)/, "TLS certificate failures must be rejected");
   assert.match(android, /MIXED_CONTENT_NEVER_ALLOW/);
   assert.match(android, /setAllowFileAccess\(false\)/);
-  assert.match(android, /setAllowContentAccess\(true\)/);\n  assert.match(android, /ACTION_OPEN_DOCUMENT/);
+  assert.match(android, /setAllowContentAccess\(true\)/);
+  assert.match(android, /ACTION_OPEN_DOCUMENT/);
   assert.match(android, /onGeolocationPermissionsShowPrompt/);
   assert.match(android, /REQUEST_LOCATION_PERMISSION/);
   assert.match(android, /onShowFileChooser/);
