@@ -14,6 +14,30 @@ function escapeRegex(value: string) {
 const MAX_CATALOGUE_OFFSET = 10_000;
 const MAX_CATALOGUE_PRICE = 1_000_000_000;
 
+// These examples are visual-only: never written to MongoDB and only returned
+// for an unfiltered first-page request when no eligible real listings exist.
+const DEMO_CATALOGUE_PRODUCTS = [
+  { _id: "d00000000000000000000001", name: "DEMO — Android Smartphone", category: "Phones & tablets", price: 1899, description: "DEMO SAMPLE ONLY — this is not a real listing or offer. Replace it with an approved vendor listing.", images: ["https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80"], brand: "Sample Electronics", rating: 0, reviews: 0, stock: 1, seller: "Demo only — no real vendor", sellerName: "Demo only — no real vendor", sellerStoreName: "DEMO STORE — NOT A REAL VENDOR", sellerBusinessVerified: false, condition: "Demo", badge: "DEMO ONLY" },
+  { _id: "d00000000000000000000002", name: "DEMO — Wireless Headphones", category: "Computing", price: 450, description: "DEMO SAMPLE ONLY — this is not a real listing or offer. Replace it with an approved vendor listing.", images: ["https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80"], brand: "Sample Audio", rating: 0, reviews: 0, stock: 1, seller: "Demo only — no real vendor", sellerName: "Demo only — no real vendor", sellerStoreName: "DEMO STORE — NOT A REAL VENDOR", sellerBusinessVerified: false, condition: "Demo", badge: "DEMO ONLY" },
+  { _id: "d00000000000000000000003", name: "DEMO — Everyday Handbag", category: "Fashion", price: 280, description: "DEMO SAMPLE ONLY — this is not a real listing or offer. Replace it with an approved vendor listing.", images: ["https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80"], brand: "Sample Fashion", rating: 0, reviews: 0, stock: 1, seller: "Demo only — no real vendor", sellerName: "Demo only — no real vendor", sellerStoreName: "DEMO STORE — NOT A REAL VENDOR", sellerBusinessVerified: false, condition: "Demo", badge: "DEMO ONLY" },
+  { _id: "d00000000000000000000004", name: "DEMO — Kitchen Blender", category: "Appliances", price: 620, description: "DEMO SAMPLE ONLY — this is not a real listing or offer. Replace it with an approved vendor listing.", images: ["https://images.unsplash.com/photo-1570222094114-d054a817e56b?auto=format&fit=crop&w=900&q=80"], brand: "Sample Home", rating: 0, reviews: 0, stock: 1, seller: "Demo only — no real vendor", sellerName: "Demo only — no real vendor", sellerStoreName: "DEMO STORE — NOT A REAL VENDOR", sellerBusinessVerified: false, condition: "Demo", badge: "DEMO ONLY" },
+  { _id: "d00000000000000000000005", name: "DEMO — Living Room Sofa", category: "Furniture", price: 3400, description: "DEMO SAMPLE ONLY — this is not a real listing or offer. Replace it with an approved vendor listing.", images: ["https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=80"], brand: "Sample Living", rating: 0, reviews: 0, stock: 1, seller: "Demo only — no real vendor", sellerName: "Demo only — no real vendor", sellerStoreName: "DEMO STORE — NOT A REAL VENDOR", sellerBusinessVerified: false, condition: "Demo", badge: "DEMO ONLY" },
+  { _id: "d00000000000000000000006", name: "DEMO — Laptop Computer", category: "Computing", price: 5200, description: "DEMO SAMPLE ONLY — this is not a real listing or offer. Replace it with an approved vendor listing.", images: ["https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=80"], brand: "Sample Tech", rating: 0, reviews: 0, stock: 1, seller: "Demo only — no real vendor", sellerName: "Demo only — no real vendor", sellerStoreName: "DEMO STORE — NOT A REAL VENDOR", sellerBusinessVerified: false, condition: "Demo", badge: "DEMO ONLY" },
+  { _id: "d00000000000000000000007", name: "DEMO — Women's Dress", category: "Fashion", price: 320, description: "DEMO SAMPLE ONLY — this is not a real listing or offer. Replace it with an approved vendor listing.", images: ["https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=80"], brand: "Sample Style", rating: 0, reviews: 0, stock: 1, seller: "Demo only — no real vendor", sellerName: "Demo only — no real vendor", sellerStoreName: "DEMO STORE — NOT A REAL VENDOR", sellerBusinessVerified: false, condition: "Demo", badge: "DEMO ONLY" },
+  { _id: "d00000000000000000000008", name: "DEMO — Home Decor Lamp", category: "Home & living", price: 210, description: "DEMO SAMPLE ONLY — this is not a real listing or offer. Replace it with an approved vendor listing.", images: ["https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=80"], brand: "Sample Home", rating: 0, reviews: 0, stock: 1, seller: "Demo only — no real vendor", sellerName: "Demo only — no real vendor", sellerStoreName: "DEMO STORE — NOT A REAL VENDOR", sellerBusinessVerified: false, condition: "Demo", badge: "DEMO ONLY" }
+] as const;
+
+function demoCatalogueResponse(limit: number, offset: number) {
+  return NextResponse.json({
+    items: DEMO_CATALOGUE_PRODUCTS.slice(offset, offset + limit),
+    brands: [],
+    source: "demo",
+    isDemo: true,
+    configured: true,
+    pagination: { offset, limit, hasMore: false, nextOffset: null, total: DEMO_CATALOGUE_PRODUCTS.length }
+  }, { headers: { "Cache-Control": "no-store" } });
+}
+
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get("q")?.trim().slice(0, 100) || "";
   const category = request.nextUrl.searchParams.get("category")?.trim().slice(0, 80) || "";
@@ -68,6 +92,9 @@ export async function GET(request: NextRequest) {
   const rawOffset = Number(request.nextUrl.searchParams.get("offset") || 0);
   // Bound offsets to discourage expensive scans while allowing normal catalogue browsing.
   const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.min(MAX_CATALOGUE_OFFSET, Math.floor(rawOffset))) : 0;
+  const canUseDemoCatalogue = offset === 0 && !query && !category && !businessType && !brand &&
+    minPrice === null && maxPrice === null && minRating === null && !stockStatus && !dealsOnly && !spotlight;
+
 
   if (!process.env.MONGODB_URI) {
     return NextResponse.json(
@@ -125,6 +152,7 @@ export async function GET(request: NextRequest) {
 
     // Never expose active product records from unapproved, suspended, or profile-less sellers.
     if (!approvedSellerIds.length) {
+      if (canUseDemoCatalogue) return demoCatalogueResponse(limit, offset);
       return NextResponse.json(
         {
           items: [],
@@ -337,6 +365,7 @@ export async function GET(request: NextRequest) {
     const items = pageItems.slice(0, limit);
     const nextOffset = offset + items.length;
     const total = Number(aggregation?.total?.[0]?.total || 0);
+    if (total === 0 && canUseDemoCatalogue) return demoCatalogueResponse(limit, offset);
     const brands = brandRows
       .map((brandResult) => String(brandResult._id || "").trim())
       .filter((value) => value.length > 0);
