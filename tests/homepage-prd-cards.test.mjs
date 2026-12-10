@@ -24,7 +24,7 @@ test("homepage catalogue is visible independently of carousel/search interaction
 
 test("demo products never offer a fake vendor WhatsApp link", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(home, /product\.id\.startsWith\("d"\) && \/demo\/i\.test\(product\.seller \|\| ""\)/);
+  assert.match(home, /product\\.name\\.startsWith\\("DEMO —"\\) && \/demo only\/i\\.test\\(product\\.seller \\|\\| ""\\)/);
   assert.match(home, /Demo samples do not have real seller contact details/);
 });
 
