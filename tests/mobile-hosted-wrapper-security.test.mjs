@@ -19,6 +19,10 @@ test("Android hosted wrapper restricts in-app navigation to exact HTTPS Kejetia 
   assert.match(android, /MIXED_CONTENT_NEVER_ALLOW/);
   assert.match(android, /setAllowFileAccess\(false\)/);
   assert.match(android, /setAllowContentAccess\(false\)/);
+  assert.match(android, /onGeolocationPermissionsShowPrompt/);
+  assert.match(android, /REQUEST_LOCATION_PERMISSION/);
+  assert.match(android, /onShowFileChooser/);
+  assert.match(android, /types.add\("image\/\*"\)/);
   assert.doesNotMatch(android, /addJavascriptInterface\s*\(/);
 });
 
@@ -36,4 +40,5 @@ test("iOS hosted wrapper uses a strict HTTPS host allowlist and safe external sc
   assert.match(ios, /decisionHandler\(\.cancel\)/);
   assert.doesNotMatch(ios, /addScriptMessageHandler/);
   assert.match(plist, /NSAllowsArbitraryLoads<\/key>\s*<false\/>/);
+  assert.match(plist, /NSLocationWhenInUseUsageDescription/);
 });
