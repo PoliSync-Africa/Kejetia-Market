@@ -6228,3 +6228,172 @@ html body main.storefront-rebuild-v1 .header-main,
 html body main.storefront-rebuild-v1 .header-main * {
   border-radius: 0 !important;
 }
+
+
+/* PRD product-card contract: product details and seller contact are visible on
+   the card itself. The catalogue must not depend on a hero/carousel interaction. */
+html body main.storefront-rebuild-v1 > #products.product-section {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  content-visibility: visible !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  scroll-margin-top: 100px !important;
+}
+html body main.storefront-rebuild-v1 > #products.product-section .product-grid {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.storefront-rebuild-v1 #products .product-card {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100%;
+  border-radius: 0 !important;
+  overflow: hidden;
+}
+.storefront-rebuild-v1 #products .product-image {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 !important;
+}
+.storefront-rebuild-v1 #products .product-image-open {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0 !important;
+  background: transparent;
+  cursor: pointer;
+  z-index: 1;
+}
+.storefront-rebuild-v1 #products .product-image-open img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.storefront-rebuild-v1 #products .product-image .product-badge,
+.storefront-rebuild-v1 #products .product-image .heart-button,
+.storefront-rebuild-v1 #products .product-image .sold-out-overlay {
+  z-index: 2;
+}
+.storefront-rebuild-v1 #products .product-image .heart-button { border-radius: 0 !important; }
+.storefront-rebuild-v1 #products .product-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 14px !important;
+}
+.storefront-rebuild-v1 #products .product-title-button {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0 !important;
+  background: transparent;
+  color: #17191c;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.storefront-rebuild-v1 #products .product-seller-details {
+  display: grid;
+  gap: 5px;
+  color: #4b5563;
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.storefront-rebuild-v1 #products .seller-store-label,
+.storefront-rebuild-v1 #products .seller-name {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  color: #4b5563 !important;
+}
+.storefront-rebuild-v1 #products .seller-store-label strong,
+.storefront-rebuild-v1 #products .seller-name strong {
+  color: #20252b;
+  font-weight: 750;
+}
+.storefront-rebuild-v1 #products .product-description-preview {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: #5b6470;
+  font-size: 12px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.storefront-rebuild-v1 #products .product-card-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 5px;
+}
+.storefront-rebuild-v1 #products .product-whatsapp-button,
+.storefront-rebuild-v1 #products .product-details-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: 0 !important;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+.storefront-rebuild-v1 #products .product-whatsapp-button {
+  background: #168a48;
+  color: #fff;
+}
+.storefront-rebuild-v1 #products .product-whatsapp-button:hover { background: #116c38; }
+.storefront-rebuild-v1 #products .product-whatsapp-button.is-demo,
+.storefront-rebuild-v1 #products .product-whatsapp-button:disabled {
+  background: #e5e7eb;
+  color: #4b5563;
+  cursor: not-allowed;
+}
+.storefront-rebuild-v1 #products .product-details-button {
+  border-color: #d9dde2;
+  background: #fff;
+  color: #252a30;
+}
+.storefront-rebuild-v1 #products .product-details-button:hover {
+  border-color: #ff5a00;
+  color: #c44700;
+}
+@media (max-width: 760px) {
+  .storefront-rebuild-v1 #products .product-info { padding: 10px !important; gap: 7px; }
+  .storefront-rebuild-v1 #products .product-title-button { font-size: 13px; }
+  .storefront-rebuild-v1 #products .product-description-preview { font-size: 11px; -webkit-line-clamp: 3; }
+  .storefront-rebuild-v1 #products .product-card-actions { grid-template-columns: 1fr; }
+  .storefront-rebuild-v1 #products .product-whatsapp-button,
+  .storefront-rebuild-v1 #products .product-details-button { min-height: 38px; }
+}
+
+.storefront-rebuild-v1 #products button.seller-store-label {
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.storefront-rebuild-v1 #products button.seller-store-label:hover strong { color: #c44700; text-decoration: underline; }
