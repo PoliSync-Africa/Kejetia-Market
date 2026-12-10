@@ -7,7 +7,7 @@ const dashboard = read("../src/app/super-admin/page.tsx");
 
 test("Super Admin dashboard exposes the existing sensitive-action security control", () => {
   assert.ok(dashboard.includes('href: "/super-admin/step-up"') && dashboard.includes('status: "Security control"'));
-  assert.ok(dashboard.includes('["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access"]'));
+  assert.ok(dashboard.includes('["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access", "Campaign approval"]'));
 });
 
 test("all four operational panels link to implemented pages and protected APIs", () => {
@@ -25,7 +25,7 @@ test("all four operational panels link to implemented pages and protected APIs",
     assert.doesNotThrow(() => read(panel.api), `Expected API route for ${panel.path}`);
     assert.ok(read(panel.api).includes("getCurrentSuperAdmin({ requireRecentMfa: true })"), `${panel.path} API must require recent MFA`);
   }
-  assert.ok(dashboard.includes('["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access"]'));
+  assert.ok(dashboard.includes('["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access", "Campaign approval"]'));
 });
 
 test("product moderation requires a reason and writes an audit record transactionally", () => {
