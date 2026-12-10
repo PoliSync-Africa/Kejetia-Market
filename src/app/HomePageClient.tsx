@@ -2343,7 +2343,7 @@ export default function HomePage() {
                 {product.name.startsWith("DEMO —") && /demo only/i.test(product.seller || "") ?
                   <button type="button" className="product-whatsapp-button is-demo" disabled title="Demo samples do not have real seller contact details"><MessageCircle size={15} /> Demo only</button> :
                   <button type="button" className="product-whatsapp-button" onClick={(event) => { event.stopPropagation(); void contactSellerOnWhatsApp(product); }}><MessageCircle size={15} /> WhatsApp seller</button>}
-                <button type="button" className="product-details-button" onClick={(event) => { event.stopPropagation(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}>View details <ChevronRight size={15} /></button>
+                <button type="button" className="product-details-button" onClick={(event) => { event.stopPropagation(); setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}>View details <ArrowRight size={15} /></button>
               </div>
             </div>
           </article>;
