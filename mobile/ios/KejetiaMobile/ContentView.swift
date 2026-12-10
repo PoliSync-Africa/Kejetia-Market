@@ -59,7 +59,7 @@ private struct HostedKejetiaWebView: UIViewRepresentable {
     let reloadToken: UUID
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(hasLoadError: $hasLoadError)
+        Coordinator(hasLoadError: $hasLoadError, initialReloadToken: reloadToken)
     }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -83,10 +83,11 @@ private struct HostedKejetiaWebView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate {
         @Binding private var hasLoadError: Bool
-        var lastReloadToken = UUID()
+        var lastReloadToken: UUID
 
-        init(hasLoadError: Binding<Bool>) {
+        init(hasLoadError: Binding<Bool>, initialReloadToken: UUID) {
             _hasLoadError = hasLoadError
+            lastReloadToken = initialReloadToken
         }
 
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
