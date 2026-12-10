@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Compass, PackagePlus, ShoppingCart, Store } from "lucide-react";
+import { ArrowLeft, Compass, PackagePlus, ShoppingCart, Sparkles, Store, Tag } from "lucide-react";
 import { prepareImageFileForUpload } from "@/lib/image-client";
 import { formatGhanaMobileInput } from "@/lib/ghana-mobile";
 import VendorSubscriptionPanel from "@/components/VendorSubscriptionPanel";
@@ -194,6 +194,8 @@ export default function SellerPage() {
   const [product, setProduct] = useState<ProductForm>({ ...initialProduct });
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showManualListing, setShowManualListing] = useState(false);
+  const [showAiPlanNotice, setShowAiPlanNotice] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState<number | null>(null);
   const [certificateBusy, setCertificateBusy] = useState(false);
   const [businessDocumentBusy, setBusinessDocumentBusy] = useState(false);
@@ -1343,7 +1345,46 @@ export default function SellerPage() {
               </div>
             </div>
 
-            <form className="form-stack" onSubmit={addProduct}>
+            {!showManualListing ? (
+              <div className="seller-listing-choice-wrap">
+                <div className="seller-listing-choice-card seller-listing-choice-ai">
+                  <div className="seller-listing-choice-icon"><Sparkles size={23} aria-hidden="true" /></div>
+                  <div className="seller-listing-choice-content">
+                    <h3>Write with AI</h3>
+                    <p>Add product photos and a few notes. AI drafts a title, description, and category for you to review.</p>
+                    <small>Your listing is free to post. AI drafting requires a separate plan.</small>
+                    <button type="button" className="seller-listing-ai-button" onClick={() => setShowAiPlanNotice((shown) => !shown)} aria-expanded={showAiPlanNotice}>
+                      View AI plans
+                    </button>
+                    {showAiPlanNotice && (
+                      <div className="seller-listing-ai-notice" role="status">
+                        <strong>AI listing plans are not available here yet.</strong>
+                        <span>Posting a listing is free. You can continue with the manual form now; no AI plan is needed.</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="seller-listing-choice-card">
+                  <div className="seller-listing-choice-icon seller-listing-choice-icon-manual"><Tag size={23} aria-hidden="true" /></div>
+                  <div className="seller-listing-choice-content">
+                    <h3>Fill it in yourself</h3>
+                    <p>Go straight to the category and listing form. No AI plan is needed.</p>
+                    <button type="button" className="seller-listing-manual-button" onClick={() => { setShowAiPlanNotice(false); setShowManualListing(true); }}>
+                      Fill in manually
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="seller-listing-manual-heading">
+                  <div>
+                    <h3>Fill in your listing</h3>
+                    <p>Your listing is free to post. Add accurate details and genuine product photos.</p>
+                  </div>
+                  <button type="button" className="seller-listing-back-button" onClick={() => setShowManualListing(false)}>Back to options</button>
+                </div>
+                <form className="form-stack" onSubmit={addProduct}>
               <input
                 placeholder="Product name"
                 value={product.name}
@@ -1595,7 +1636,9 @@ export default function SellerPage() {
               <button className="button button-primary" disabled={busy}>
                 Save product
               </button>
-            </form>
+                </form>
+              </>
+            )}
           </section>
           </div>
         )}
