@@ -7,7 +7,7 @@ These native shells load the hosted Kejetia Online Mall website over HTTPS while
 - Android: minimal native WebView application in `android/`.
 - iOS: SwiftUI + WKWebView application in `ios/`, with an XcodeGen project specification.
 - Both shells allow in-app navigation only to the exact HTTPS Kejetia apex and `www` hosts. Other HTTPS, `mailto:`, and `tel:` links are handed to the operating system; unsupported schemes are blocked.
-- Android disables cleartext traffic, file/content access, mixed content, and multi-window JavaScript. TLS certificate failures are cancelled. No JavaScript bridge is exposed.
+- Android disables cleartext traffic, file:// access, mixed content, and multi-window JavaScript. Content URI access is enabled for permission-granted document-picker uploads; the picker is restricted to images/videos. TLS certificate failures are cancelled. No JavaScript bridge is exposed.
 - Seller location verification requests Android foreground location permission only when the hosted site asks for geolocation and only for the allowlisted Kejetia origin. Android file upload uses the system document picker and restricts selectable media to images/videos. iOS declares the location-use purpose; test its WebKit permission behavior on physical devices before relying on seller GPS verification.
 - iOS uses App Transport Security with arbitrary loads disabled and does not register a JavaScript message handler.
 
