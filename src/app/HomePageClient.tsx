@@ -783,6 +783,16 @@ export default function HomePage() {
     }, 30);
     return () => window.clearInterval(timer);
   }, [selectedProduct?.id, language]);
+
+  useEffect(() => {
+    const finishConversationStarterDrag = () => {
+      if (conversationStarterDragRef.current.moved) conversationStarterSuppressClickRef.current = true;
+      conversationStarterDragRef.current.moved = false;
+      conversationStarterPauseRef.current = false;
+    };
+    window.addEventListener("mouseup", finishConversationStarterDrag);
+    return () => window.removeEventListener("mouseup", finishConversationStarterDrag);
+  }, []);
   const refreshCatalogue = (params: string) => {
     setVisualMatches(null);
     setCatalogueParams(params);
@@ -2415,7 +2425,9 @@ export default function HomePage() {
                       role="region"
                       aria-label={language === "tw" ? "Nsɛm a wobɛtumi abisa adetɔnfoɔ" : language === "fr" ? "Questions à poser au vendeur" : "Suggested questions for the seller"}
                       onMouseEnter={() => { conversationStarterPauseRef.current = true; }}
-                      onMouseLeave={() => { conversationStarterPauseRef.current = false; }}
+                      onMouseLeave={() => {
+                        if (!conversationStarterDragRef.current.moved) conversationStarterPauseRef.current = false;
+                      }}
                       onFocusCapture={() => { conversationStarterPauseRef.current = true; }}
                       onBlurCapture={(event) => {
                         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) conversationStarterPauseRef.current = false;
