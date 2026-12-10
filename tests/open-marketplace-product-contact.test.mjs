@@ -54,7 +54,8 @@ test("seller contact includes a multilingual interactive conversation starter ra
   assert.match(homepage, /prefers-reduced-motion: reduce/, "automatic movement should respect reduced-motion preferences");
   assert.match(homepage, /conversationStarterDirectionRef\.current = -1/, "automatic movement should reverse at the end instead of jumping to the start");
   assert.match(homepage, /onFocusCapture=\{\(\) => \{ conversationStarterPauseRef\.current = true; \}\}/, "automatic movement should pause for keyboard focus");
-  assert.match(homepage, /onMouseLeave=\{\(\) => \{ conversationStarterPauseRef\.current = false; \}\}/, "leaving the rail should not erase drag state before mouseup");
+  assert.match(homepage, /onMouseLeave=\{\(\) => \{\s*if \(!conversationStarterDragRef\.current\.moved\) conversationStarterPauseRef\.current = false;/, "leaving during a drag should keep auto-scroll paused");
+  assert.match(homepage, /window\.addEventListener\("mouseup", finishConversationStarterDrag\)/, "releasing the mouse outside the rail should finish dragging");
   assert.match(homepage, /conversationStarterSuppressClickRef\.current = false;\s*conversationStarterDragRef\.current = \{ x: event\.clientX/, "a new drag should clear stale click suppression");
   assert.match(homepage, /&suggestion=/, "selected questions should be passed to the message composer");
 });
