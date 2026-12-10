@@ -4699,6 +4699,91 @@ html body main.storefront-rebuild-v1 .header-actions .account-header-action.acco
   color: #ff5a00 !important;
 }
 
+/* Premium Kejetia carousel themes and restrained product-card finish.
+   Visual-only overrides: no changes to marketplace behavior or business rules. */
+.storefront-rebuild-v1 .fresh-home-card--charcoal {
+  background: #262626;
+}
+.storefront-rebuild-v1 .fresh-home-card--charcoal .fresh-home-card-shade {
+  background: linear-gradient(90deg, #262626 0%, #262626 72%, rgba(38, 38, 38, .94) 100%);
+}
+.storefront-rebuild-v1 .fresh-home-card--charcoal .fresh-home-card-copy > small {
+  color: #ff8a4c;
+}
+.storefront-rebuild-v1 .fresh-home-card--charcoal .fresh-home-card-copy > strong,
+.storefront-rebuild-v1 .fresh-home-card--charcoal .fresh-home-card-copy > span {
+  color: #ffffff;
+}
+.storefront-rebuild-v1 .fresh-home-card--charcoal .fresh-home-card-copy > b {
+  background: #ff5a00;
+  color: #ffffff;
+}
+.storefront-rebuild-v1 .fresh-home-card--white {
+  background: #ffffff;
+}
+.storefront-rebuild-v1 .fresh-home-card--white .fresh-home-card-shade {
+  background: linear-gradient(90deg, #ffffff 0%, #ffffff 72%, rgba(255, 255, 255, .94) 100%);
+}
+.storefront-rebuild-v1 .fresh-home-card--white .fresh-home-card-copy > small {
+  color: #c94700;
+}
+.storefront-rebuild-v1 .fresh-home-card--white .fresh-home-card-copy > strong {
+  color: #202124;
+}
+.storefront-rebuild-v1 .fresh-home-card--white .fresh-home-card-copy > span {
+  color: #4c5158;
+}
+.storefront-rebuild-v1 .fresh-home-card--white .fresh-home-card-copy > b {
+  background: #ff5a00;
+  color: #ffffff;
+}
+.storefront-rebuild-v1 .product-card {
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(20, 20, 20, .045);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.storefront-rebuild-v1 .product-card:hover,
+.storefront-rebuild-v1 .product-card:focus-visible {
+  border-color: #dedede;
+  box-shadow: 0 8px 22px rgba(20, 20, 20, .085);
+}
+.storefront-rebuild-v1 .product-image {
+  background: #f7f7f7;
+}
+.storefront-rebuild-v1 .product-image img {
+  object-fit: contain;
+}
+.storefront-rebuild-v1 .product-info {
+  padding: 12px 13px 14px;
+}
+.storefront-rebuild-v1 .product-info h3 {
+  color: #262626;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -.015em;
+}
+.storefront-rebuild-v1 .product-price b {
+  color: #ff5a00;
+  font-weight: 800;
+}
+.storefront-rebuild-v1 .product-badge.discount-percentage-badge {
+  background: #c62828;
+  color: #ffffff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .storefront-rebuild-v1 .fresh-home-card-image,
+  .storefront-rebuild-v1 .fresh-home-card-copy > b,
+  .storefront-rebuild-v1 .product-card {
+    transition: none !important;
+  }
+  .storefront-rebuild-v1 .fresh-home-card:hover .fresh-home-card-image {
+    transform: none !important;
+  }
+}
 
 /* Final approved dual-line announcement header: orange marquee above premium black ticker. */
 @keyframes kejetia-announcement-marquee-left {
@@ -5967,88 +6052,160 @@ html body main.storefront-rebuild-v1 .market-announcement-service-item > svg {
 }
 
 
-/* Premium Kejetia carousel themes and restrained product-card finish.
-   Visual-only overrides: no changes to marketplace behavior or business rules. */
-.storefront-rebuild-v1 .fresh-home-card--charcoal {
-  background: #262626;
+/* User-approved visual adjustment: make the orange announcement banner and its
+   item boundaries square-edged, with no rounded corners. */
+html body main.storefront-rebuild-v1 .market-announcement-carousel,
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary,
+html body main.storefront-rebuild-v1 .market-announcement-lane-services,
+html body main.storefront-rebuild-v1 .market-announcement-marquee-track,
+html body main.storefront-rebuild-v1 .market-announcement-service-viewport,
+html body main.storefront-rebuild-v1 .market-announcement-service-track,
+html body main.storefront-rebuild-v1 .market-announcement-promo,
+html body main.storefront-rebuild-v1 .market-announcement-service-item {
+  border-radius: 0 !important;
 }
-.storefront-rebuild-v1 .fresh-home-card--charcoal .fresh-home-card-shade {
-  background: linear-gradient(90deg, #262626 0%, #262626 72%, rgba(38, 38, 38, .94) 100%);
-}
-.storefront-rebuild-v1 .fresh-home-card--charcoal .fresh-home-card-copy > small {
-  color: #ff8a4c;
-}
-.storefront-rebuild-v1 .fresh-home-card--charcoal .fresh-home-card-copy > strong,
-.storefront-rebuild-v1 .fresh-home-card--charcoal .fresh-home-card-copy > span {
-  color: #ffffff;
-}
-.storefront-rebuild-v1 .fresh-home-card--charcoal .fresh-home-card-copy > b {
-  background: #ff5a00;
-  color: #ffffff;
-}
-.storefront-rebuild-v1 .fresh-home-card--white {
-  background: #ffffff;
-}
-.storefront-rebuild-v1 .fresh-home-card--white .fresh-home-card-shade {
-  background: linear-gradient(90deg, #ffffff 0%, #ffffff 72%, rgba(255, 255, 255, .94) 100%);
-}
-.storefront-rebuild-v1 .fresh-home-card--white .fresh-home-card-copy > small {
-  color: #c94700;
-}
-.storefront-rebuild-v1 .fresh-home-card--white .fresh-home-card-copy > strong {
-  color: #202124;
-}
-.storefront-rebuild-v1 .fresh-home-card--white .fresh-home-card-copy > span {
-  color: #4c5158;
-}
-.storefront-rebuild-v1 .fresh-home-card--white .fresh-home-card-copy > b {
-  background: #ff5a00;
-  color: #ffffff;
-}
-.storefront-rebuild-v1 .product-card {
-  overflow: hidden;
-  background: #ffffff;
-  border: 1px solid #e8e8e8;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(20, 20, 20, .045);
-  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
-}
-.storefront-rebuild-v1 .product-card:hover,
-.storefront-rebuild-v1 .product-card:focus-visible {
-  border-color: #dedede;
-  box-shadow: 0 8px 22px rgba(20, 20, 20, .085);
-}
-.storefront-rebuild-v1 .product-image {
-  background: #f7f7f7;
-}
-.storefront-rebuild-v1 .product-image img {
-  object-fit: contain;
-}
-.storefront-rebuild-v1 .product-info {
-  padding: 12px 13px 14px;
-}
-.storefront-rebuild-v1 .product-info h3 {
-  color: #262626;
-  font-size: 14px;
-  font-weight: 650;
-  line-height: 1.4;
-  letter-spacing: -.015em;
-}
-.storefront-rebuild-v1 .product-price b {
-  color: #ff5a00;
-  font-weight: 800;
-}
-.storefront-rebuild-v1 .product-badge.discount-percentage-badge {
-  background: #c62828;
-  color: #ffffff;
-}
-@media (prefers-reduced-motion: reduce) {
-  .storefront-rebuild-v1 .fresh-home-card-image,
-  .storefront-rebuild-v1 .fresh-home-card-copy > b,
-  .storefront-rebuild-v1 .product-card {
-    transition: none !important;
+
+
+/* Professional compact header: balanced sizing, consistent vertical alignment,
+   and a single proportional desktop row. */
+@media (min-width: 1281px) {
+  html body main.storefront-rebuild-v1 .header-main.container {
+    min-height: 62px !important;
+    height: auto !important;
+    padding: 6px 14px !important;
+    gap: clamp(8px, .65vw, 12px) !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
   }
-  .storefront-rebuild-v1 .fresh-home-card:hover .fresh-home-card-image {
-    transform: none !important;
+  html body main.storefront-rebuild-v1 .header-main > .workspace-menu-row,
+  html body main.storefront-rebuild-v1 .header-main > .workspace-menu-toggle {
+    flex: 0 0 36px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
   }
+  html body main.storefront-rebuild-v1 .header-main > .brand-logo-link {
+    flex: 0 0 136px !important;
+    width: 136px !important;
+    min-width: 136px !important;
+    max-width: 136px !important;
+    align-items: center !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .brand-logo-link .kejetia-official-logo {
+    max-width: 136px !important;
+    max-height: 38px !important;
+    width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .search-bar {
+    flex: 1 1 320px !important;
+    min-width: 220px !important;
+    max-width: 460px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .search-bar input {
+    min-height: 38px !important;
+    height: 38px !important;
+    font-size: 13px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .search-bar button,
+  html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap {
+    flex: 0 0 88px !important;
+    width: 88px !important;
+    min-width: 88px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap .header-filter-button {
+    width: 88px !important;
+    min-width: 88px !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 0 8px !important;
+    gap: 5px !important;
+    font-size: 12px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions {
+    flex: 1 1 540px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 610px !important;
+    gap: clamp(3px, .35vw, 7px) !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-support-action {
+    min-height: 38px !important;
+    padding: 2px 3px !important;
+    gap: 2px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-avatar-fallback),
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-support-action > span,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .account-profile-label {
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+    font-weight: 600 !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions svg {
+    width: 17px !important;
+    height: 17px !important;
+    flex-basis: 17px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions > .storefront-language-wrap {
+    flex: 0 1 108px !important;
+    width: 108px !important;
+    min-width: 86px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-button {
+    min-height: 36px !important;
+    font-size: 11px !important;
+    gap: 4px !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1280px) {
+  html body main.storefront-rebuild-v1 .header-main.container {
+    padding: 6px 10px !important;
+    gap: 7px !important;
+    min-height: 60px !important;
+  }
+  html body main.storefront-rebuild-v1 .brand-logo-link .kejetia-official-logo {
+    max-height: 36px !important;
+  }
+  html body main.storefront-rebuild-v1 .search-bar {
+    min-height: 38px !important;
+  }
+}
+
+
+/* Homepage recovery: the product catalogue must be visible on initial page load,
+   not only after the search-active state is toggled by interaction. */
+html body main.storefront-rebuild-v1:not(.storefront-search-active) > #products.product-section {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Straight-edged storefront header: remove pill/rounded corners from the
+   header shell and its navigation controls while preserving their functions. */
+html body main.storefront-rebuild-v1 > header,
+html body main.storefront-rebuild-v1 .header,
+html body main.storefront-rebuild-v1 .header-main,
+html body main.storefront-rebuild-v1 .header-main.container,
+html body main.storefront-rebuild-v1 .header-main .brand-logo-link,
+html body main.storefront-rebuild-v1 .header-main .search-bar,
+html body main.storefront-rebuild-v1 .header-main .header-filter-button,
+html body main.storefront-rebuild-v1 .header-main .header-actions .header-action,
+html body main.storefront-rebuild-v1 .header-main .header-actions .header-support-action,
+html body main.storefront-rebuild-v1 .header-main .storefront-language-button,
+html body main.storefront-rebuild-v1 .header-main .workspace-menu-row,
+html body main.storefront-rebuild-v1 .header-main .workspace-menu-toggle {
+  border-radius: 0 !important;
 }
