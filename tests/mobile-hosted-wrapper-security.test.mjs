@@ -13,6 +13,7 @@ const plist = read("../mobile/ios/Info.plist");
 test("Android hosted wrapper restricts in-app navigation to exact HTTPS Kejetia hosts", () => {
   assert.match(android, /https:\/\/kejetiaonlinemall\.com\//);
   assert.match(android, /PRIMARY_HOST\.equalsIgnoreCase\(host\) \|\| WWW_HOST\.equalsIgnoreCase\(host\)/);
+  assert.match(android, /port != -1 && port != 443/);
   assert.match(android, /!"https"\.equalsIgnoreCase\(uri\.getScheme\(\)\)/);
   assert.match(android, /handler\.cancel\(\)/, "TLS certificate failures must be rejected");
   assert.match(android, /MIXED_CONTENT_NEVER_ALLOW/);
@@ -30,6 +31,7 @@ test("Android manifest disables cleartext and backup", () => {
 test("iOS hosted wrapper uses a strict HTTPS host allowlist and safe external schemes", () => {
   assert.match(ios, /url\.scheme\?\.lowercased\(\) == "https"/);
   assert.match(ios, /allowedHosts\.contains\(host\)/);
+  assert.match(ios, /url\.port == nil \|\| url\.port == 443/);
   assert.match(ios, /\["https", "mailto", "tel"\]/);
   assert.match(ios, /decisionHandler\(\.cancel\)/);
   assert.doesNotMatch(ios, /addScriptMessageHandler/);
