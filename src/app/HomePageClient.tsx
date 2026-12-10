@@ -1024,10 +1024,10 @@ export default function HomePage() {
       if (!response.ok || !payload.vendorContact) throw new Error("Seller contact details are not available for this listing yet.");
       const contact = payload.vendorContact;
       const rawNumber = contact.whatsappPhone || (contact.whatsappSameAsPhone ? contact.phone : "");
-      let number = String(rawNumber || "").replace(/\\D/g, "");
+      let number = String(rawNumber || "").replace(/\D/g, "");
       if (number.startsWith("00")) number = number.slice(2);
       if (number.startsWith("0") && number.length === 10) number = "233" + number.slice(1);
-      if (!/^\\d{8,15}$/.test(number)) throw new Error("The seller has not provided a valid WhatsApp number.");
+      if (!/^\d{8,15}$/.test(number)) throw new Error("The seller has not provided a valid WhatsApp number.");
       const productUrl = new URL(window.location.origin + "/");
       productUrl.searchParams.set("product", product.id);
       productUrl.hash = "products";
@@ -1036,7 +1036,7 @@ export default function HomePage() {
         "Listed price: " + ghanaCedis(productPricing(product).price),
         "Product link: " + productUrl.toString(),
         "Is this product currently available? Please confirm availability, final price, delivery and payment details."
-      ].join("\\n");
+      ].join("\n");
       const whatsappUrl = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
       if (popup) popup.location.href = whatsappUrl;
       else window.location.assign(whatsappUrl);
