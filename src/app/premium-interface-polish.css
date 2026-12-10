@@ -6597,7 +6597,7 @@ html body main.storefront-rebuild-v1 #products .product-details-button:hover {
   color: #fff !important;
 }
 @media (max-width: 1350px) {
-  html body main.storefront-rebuild-v1 #products .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  html body main.storefront-rebuild-v1 #products .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 }
 @media (max-width: 980px) {
   html body main.storefront-rebuild-v1 #products .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
