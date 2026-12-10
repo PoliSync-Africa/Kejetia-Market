@@ -109,6 +109,7 @@ public final class MainActivity extends Activity {
                     return true;
                 } catch (ActivityNotFoundException ignored) {
                     pendingFileChooserCallback = null;
+                    pendingFileChooserOrigin = null;
                     filePathCallback.onReceiveValue(null);
                     return false;
                 }
