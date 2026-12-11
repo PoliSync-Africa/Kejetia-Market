@@ -49,6 +49,11 @@ test("Next.js instrumentation initializes Sentry with supported, privacy-safe op
     assert.doesNotMatch(config, /ignoreErrors\s*:/);
     assert.match(config, /beforeSend\(event\)[\s\S]*?return event;/);
   }
+
+  // Diagnostics must be opt-in and must not be enabled by default.
+  assert.match(browser, /debug:\s*process\.env\.NEXT_PUBLIC_SENTRY_DEBUG === "true"/);
+  assert.match(server, /debug:\s*process\.env\.SENTRY_DEBUG === "true"/);
+  assert.match(edge, /debug:\s*process\.env\.SENTRY_DEBUG === "true"/);
 });
 
 test("Sentry integration uses the supported config import and preserves existing Next.js config", async () => {
