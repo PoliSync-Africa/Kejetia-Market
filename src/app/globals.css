@@ -13761,3 +13761,82 @@ html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spot
 }
 
 @media (prefers-reduced-motion: reduce){.button{transition:none}.button:hover,.button:active{transform:none}}
+
+
+/* Premium interface refinement — isolated review branch.
+   Keep the marketplace's orange identity while using crisp, square-edged chrome. */
+:root {
+  --kejetia-radius-control: 2px;
+  --kejetia-radius-card: 3px;
+  --kejetia-motion-fast: 140ms;
+  --kejetia-motion-standard: 200ms;
+}
+.header,
+.header-main,
+.category-nav,
+.top-strip,
+.strip-inner {
+  border-radius: 0 !important;
+}
+.header,
+.header-main,
+.category-nav,
+.top-strip,
+.strip-inner,
+.header * {
+  scroll-margin-top: 96px;
+}
+.header .brand-symbol {
+  border-radius: 2px !important;
+  transform: none !important;
+}
+.header .brand-symbol svg {
+  transform: none !important;
+}
+.header .search-bar,
+.header .search-bar > button[type="submit"],
+.header .icon-button,
+.header .header-action,
+.header .account-switcher,
+.header .account-switcher-trigger,
+.header .account-switcher-menu,
+.header .account-switcher-menu a,
+.header .category-nav a {
+  border-radius: 2px !important;
+}
+.header .search-bar:focus-within {
+  border-color: var(--brand-orange-contrast);
+  box-shadow: 0 0 0 2px var(--brand-orange-ring);
+}
+button,
+[role="button"],
+a.button,
+input,
+select,
+textarea {
+  transition:
+    color var(--kejetia-motion-fast) ease,
+    background-color var(--kejetia-motion-fast) ease,
+    border-color var(--kejetia-motion-fast) ease,
+    box-shadow var(--kejetia-motion-fast) ease,
+    transform var(--kejetia-motion-fast) ease;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--brand-orange-contrast);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
