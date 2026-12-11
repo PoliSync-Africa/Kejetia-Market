@@ -26,7 +26,7 @@ test("sitemap includes only canonical product slugs from active products and app
   assert.match(sitemap, /approvedSellerIds = approvedSellers\.flatMap\(\(seller\) => \[String\(seller\._id\), seller\._id\]\)/);
   assert.match(sitemap, /sellerId: \{ \$in: approvedSellerIds \}/);
   assert.match(sitemap, /slug: \{ \$type: "string", \$ne: "" \}/);
-  assert.match(sitemap, /catch \{/);
+  assert.match(sitemap, /catch(?: \(error\))? \{/);
 });
 
 test("product detail route validates slug and enforces public seller eligibility", () => {
