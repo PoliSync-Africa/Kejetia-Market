@@ -6856,3 +6856,212 @@ html body main.storefront-rebuild-v1 #products .product-card-actions > button sv
   .seller-listing-manual-button,
   .seller-listing-back-button { transition: none; }
 }
+
+
+/* Header icon clipping fix: reserve intrinsic space for controls and prevent nested flex/grid shrinkage. */
+html body main.storefront-rebuild-v1 .header-main {
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions {
+  min-width: max-content !important;
+  width: auto !important;
+  overflow: visible !important;
+  justify-self: end !important;
+  flex-shrink: 0 !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions > *,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-button {
+  min-width: 0 !important;
+  overflow: visible !important;
+  flex-shrink: 0 !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions svg,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .messages-head-icon svg,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .bag-icon svg {
+  display: block !important;
+  flex: 0 0 20px !important;
+  width: 20px !important;
+  min-width: 20px !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action > span,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger > span {
+  min-width: 0 !important;
+  max-width: none !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+@media (min-width: 1181px) {
+  html body main.storefront-rebuild-v1 .header-main {
+    grid-template-columns: 42px 150px minmax(180px, 1fr) auto max-content !important;
+    column-gap: clamp(8px, .9vw, 14px) !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  html body main.storefront-rebuild-v1 .header-main {
+    grid-template-columns: 38px 120px minmax(100px, 1fr) auto max-content !important;
+    column-gap: 8px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions {
+    gap: 8px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action > span:not(.messages-head-icon):not(.bag-icon),
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger > span,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-short {
+    display: none !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-button {
+    width: 38px !important;
+    min-width: 38px !important;
+    min-height: 40px !important;
+    padding: 4px !important;
+    justify-content: center !important;
+  }
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-main > .header-actions {
+    width: 100% !important;
+    min-width: 0 !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    overflow: visible !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions > .storefront-language-wrap,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions > .messages-header-action,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions > .notification-wrap,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions > .saved-wrap,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions > .account-switcher-wrap {
+    min-width: 0 !important;
+    overflow: visible !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-button {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding-inline: 0 !important;
+    overflow: visible !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions svg,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .messages-head-icon svg {
+    flex: 0 0 19px !important;
+    width: 19px !important;
+    min-width: 19px !important;
+    height: 19px !important;
+    min-height: 19px !important;
+  }
+}
+@media (max-width: 380px) {
+  html body main.storefront-rebuild-v1 .header-main > .header-actions {
+    gap: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-button {
+    gap: 3px !important;
+    padding-inline: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions svg,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .messages-head-icon svg {
+    flex-basis: 17px !important;
+    width: 17px !important;
+    min-width: 17px !important;
+    height: 17px !important;
+    min-height: 17px !important;
+  }
+}
+
+
+/* Follow-up: prevent the header grid itself from squeezing the action group at narrower desktop widths. */
+@media (min-width: 761px) and (max-width: 1180px) {
+  html body main.storefront-rebuild-v1 .header-main {
+    display: grid !important;
+    grid-template-columns: 38px minmax(100px, 132px) minmax(0, 1fr) !important;
+    grid-template-rows: auto auto auto !important;
+    column-gap: 10px !important;
+    row-gap: 9px !important;
+    align-items: center !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .workspace-menu-row {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .brand-logo-link {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 132px !important;
+    max-width: 100% !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-end !important;
+    gap: clamp(5px, .8vw, 9px) !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions > .storefront-language-wrap,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions > .messages-header-action,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions > .notification-wrap,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions > .saved-wrap,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions > .account-switcher-wrap {
+    display: flex !important;
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    justify-content: center !important;
+    overflow: visible !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-button {
+    display: inline-flex !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    min-height: 40px !important;
+    padding: 4px !important;
+    justify-content: center !important;
+    overflow: visible !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action > span:not(.messages-head-icon):not(.bag-icon),
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger > span,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-full,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-short {
+    display: none !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .search-bar {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+    justify-self: start !important;
+  }
+}
+@media (min-width: 1181px) {
+  html body main.storefront-rebuild-v1 .header-main > .header-actions {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-main > .header-actions {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
