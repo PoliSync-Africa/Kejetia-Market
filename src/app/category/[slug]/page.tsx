@@ -101,6 +101,17 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   const listings = await getListings(category.name);
   const siteUrl = getPublicSiteUrl();
   const canonical = new URL("/category/" + slug, siteUrl).toString();
+  const itemListStructuredData = listings.length ? {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: category.name + " listings in Ghana",
+    itemListElement: listings.map((product, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: product.name,
+      url: new URL("/product/" + encodeURIComponent(product.slug), siteUrl).toString(),
+    })),
+  } : null;
   const breadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -114,6 +125,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       <Script id="category-breadcrumb-structured-data" type="application/ld+json">
         {JSON.stringify(breadcrumb).replace(/</g, "\\u003c")}
       </Script>
+      {itemListStructuredData && <Script id="category-item-list-structured-data" type="application/ld+json">\n        {JSON.stringify(itemListStructuredData).replace(/</g, "\\\\u003c")}\n      </Script>}
       <nav aria-label="Breadcrumb" style={{ marginBottom: 18 }}><Link href="/">Home</Link> / {category.name}</nav>
       <header style={{ marginBottom: 28 }}>
         <p style={{ color: "#f05a00", fontWeight: 700, marginBottom: 8 }}>KEJETIA ONLINE MALL · GHANA</p>
