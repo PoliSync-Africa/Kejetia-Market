@@ -58,3 +58,16 @@ test("responsive horizontal logo variants are generated and size-checked", async
   assert.ok(logoLockup.includes('src="/kejetia-market-logo-380.webp"'));
   assert.ok(assertion.includes("kejetia-market-logo-${width}.webp"));
 });
+
+test("horizontal logo generation prefers the canonical source in clean checkouts", async () => {
+  const generator = await readFile(new URL("../scripts/prepare-brand-assets.mjs", import.meta.url), "utf8");
+  const canonicalLogo = await readFile(new URL("../public/kejetia-onlinemall-logo.PNG", import.meta.url));
+  assert.ok(canonicalLogo.byteLength > 0, "canonical logo source must exist in the repository");
+
+  const canonicalSource = generator.indexOf('"../public/kejetia-onlinemall-logo.PNG"');
+  const legacySource = generator.indexOf('"../public/kejetia-market-horizontal-source.JPG"');
+  assert.notEqual(canonicalSource, -1, "generator must include canonical logo source");
+  assert.notEqual(legacySource, -1, "generator must preserve legacy fallback");
+  assert.ok(canonicalSource < legacySource, "canonical source must be preferred over legacy fallback");
+  assert.match(generator, /Expected public\/kejetia-onlinemall-logo\.PNG/);
+});
