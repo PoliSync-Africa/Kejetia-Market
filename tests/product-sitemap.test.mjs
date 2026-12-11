@@ -9,9 +9,15 @@ const productLookup = read("../src/lib/public-product-page.ts");
 const siteUrl = read("../src/lib/site-url.ts");
 const robots = read("../src/app/robots.ts");
 const middleware = read("../src/middleware.ts");
+const layout = read("../src/app/layout.tsx");
 
 test("sitemap includes only canonical product slugs from active products and approved sellers", () => {
   assert.match(sitemap, /status: "active"/);
+  assert.ok(sitemap.includes('status: "approved"'));
+  assert.ok(sitemap.includes('businessType: { $in: ["retail", "wholesale", "suppliers", "manufacturers"] }'));
+  assert.ok(sitemap.includes("vendorSubscription: 1"));
+  assert.ok(sitemap.includes("periodEnd > now"));
+  assert.ok(sitemap.includes('["trial", "active"].includes(String(subscription?.status || ""))'));
   assert.match(sitemap, /role: "seller", sellerStatus: "approved"/);
   assert.match(sitemap, /PUBLIC_SLUG_PATTERN/);
   assert.match(sitemap, /new URL\(\`\/product\/\$\{encodeURIComponent\(slug\)\}\`, siteUrl\)/);
@@ -41,9 +47,27 @@ test("static sitemap pages, canonical domain, and robots discovery remain intact
 });
 
 
+test("product metadata uses the site title template and includes safe Product structured data", () => {
+  assert.match(productPage, /return \{\s*title,\s*description,/);
+  assert.doesNotMatch(productPage, /\$\{title\} \| Kejetia Market/);
+  assert.match(productPage, /alternates: \{ canonical \}/);
+  assert.match(productPage, /application\/ld\+json/);
+  assert.match(productPage, /"@type": "Product"/);
+  assert.match(productPage, /priceCurrency: "GHS"/);
+  assert.match(productPage, /JSON\.stringify\(structuredData\)\.replace/);
+  assert.match(productPage, /twitter: \{/);
+});
+
+
+test("root metadata declares the configured canonical production origin", () => {
+  assert.match(layout, /metadataBase: new URL\\(siteUrl\\)/);
+  assert.match(layout, /alternates: \\{ canonical: siteUrl \\}/);
+  assert.match(layout, /url: siteUrl/);
+});
+
 test("account utility pages are marked noindex and nofollow", () => {
   for (const path of ["../src/app/account/layout.tsx", "../src/app/settings/layout.tsx", "../src/app/cart/layout.tsx"]) {
-    const layout = read(path);
-    assert.match(layout, /robots: \{ index: false, follow: false \}/, "Missing noindex metadata in " + path);
+    const utilityLayout = read(path);
+    assert.match(utilityLayout, /robots: \\{ index: false, follow: false \\}/, "Missing noindex metadata in " + path);
   }
 });
