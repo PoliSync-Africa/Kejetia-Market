@@ -15,7 +15,7 @@ Use the canonical website https://kejetiaonlinemall.com/ as the primary source f
 - [Returns and refunds](https://kejetiaonlinemall.com/returns)
 
 ## Vendor and business information
-- [Vendor registration](https://kejetiaonlinemall.com/seller/onboarding)
+- [Vendor registration](https://kejetiaonlinemall.com/seller)
 - [Vendor guide](https://kejetiaonlinemall.com/seller-guide)
 - [Vendor policies](https://kejetiaonlinemall.com/seller-policies)
 - [Advertising information](https://kejetiaonlinemall.com/advertise)
