@@ -60,14 +60,14 @@ test("product metadata uses the site title template and includes safe Product st
 
 
 test("root metadata declares the configured canonical production origin", () => {
-  assert.match(layout, /metadataBase: new URL\\(siteUrl\\)/);
-  assert.match(layout, /alternates: \\{ canonical: siteUrl \\}/);
+  assert.match(layout, /metadataBase: new URL\(siteUrl\)/);
+  assert.match(layout, /alternates: \{ canonical: siteUrl \}/);
   assert.match(layout, /url: siteUrl/);
 });
 
 test("account utility pages are marked noindex and nofollow", () => {
   for (const path of ["../src/app/account/layout.tsx", "../src/app/settings/layout.tsx", "../src/app/cart/layout.tsx"]) {
     const utilityLayout = read(path);
-    assert.match(utilityLayout, /robots: \\{ index: false, follow: false \\}/, "Missing noindex metadata in " + path);
+    assert.match(utilityLayout, /robots: \{ index: false, follow: false \}/, "Missing noindex metadata in " + path);
   }
 });
