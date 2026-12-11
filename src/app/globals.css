@@ -3389,6 +3389,9 @@ a.text-link,a.section-link,.link-accent{color:var(--brand-orange)!important}
   .header-main > .header-actions { order: 5 !important; margin-left: auto !important; }
 }
 @media (max-width: 760px) {
+  .header-main > .header-filter-wrap {
+    display: none !important;
+  }
   .header-main {
     display: grid !important;
     grid-template-columns: 38px minmax(0, 1fr) !important;
@@ -13968,7 +13971,7 @@ textarea:focus-visible,
 /* Premium storefront header correction: preserve the official Kejetia logo and keep every shortcut visible. */
 .header-main {
   display: grid !important;
-  grid-template-columns: 42px 150px minmax(220px, 1fr) auto;
+  grid-template-columns: 42px 150px minmax(220px, 1fr) auto auto;
   align-items: center;
   column-gap: 14px;
   row-gap: 10px;
@@ -14017,8 +14020,14 @@ textarea:focus-visible,
   max-width: none;
   margin: 0;
 }
-.header-main > .header-actions {
+.header-main > .header-filter-wrap {
   grid-column: 4;
+  grid-row: 1;
+  min-width: 0;
+  margin: 0;
+}
+.header-main > .header-actions {
+  grid-column: 5;
   grid-row: 1;
   min-width: 0;
   max-width: 100%;
@@ -14058,7 +14067,7 @@ textarea:focus-visible,
 }
 @media (min-width: 761px) and (max-width: 1180px) {
   .header-main {
-    grid-template-columns: 38px 132px minmax(160px, 1fr) auto;
+    grid-template-columns: 38px 132px minmax(120px, 1fr) auto auto;
     column-gap: 10px;
   }
   .header-main > .workspace-menu-row,
@@ -14073,7 +14082,12 @@ textarea:focus-visible,
   .header-main > .brand-logo-link .kejetia-official-logo {
     max-height: 42px !important;
   }
+  .header-main > .header-filter-wrap {
+    grid-column: 4;
+    grid-row: 1;
+  }
   .header-main > .header-actions {
+    grid-column: 5;
     gap: 8px !important;
   }
   .header-main > .header-actions .header-action {
