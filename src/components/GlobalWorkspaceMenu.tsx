@@ -134,6 +134,7 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
               <Link href="/workspace" onClick={close}><ShoppingBag size={17} /> Workspace overview</Link>
               <Link href="/settings" onClick={close}><ShieldCheck size={17} /> Settings &amp; security</Link>
               <Link href="/orders" onClick={close}><PackageCheck size={17} /> Track my orders</Link>
+              <Link href="/direct-deals" onClick={close}><KeyRound size={17} /> Retrieve a direct deal</Link>
               <Link href="/advertiser/signup" onClick={close}><Sparkles size={17} /> Advertise with us</Link>
               <Link href="/privacy" onClick={close}><ShieldCheck size={17} /> Privacy policy</Link>
               <Link href="/terms" onClick={close}><PackageCheck size={17} /> Terms &amp; conditions</Link>

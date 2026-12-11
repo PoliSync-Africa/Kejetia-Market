@@ -18,10 +18,12 @@ await sharp(source)
 process.stdout.write("Generated public/kejetia-logo-square-112.webp (112x112)\n");
 
 // Generate responsive horizontal logo variants from the approved original artwork.
+// The canonical source path is included in this PR so clean merge-ref builds can generate variants.
 // Prefer the original upload name when present, but fall back to the canonical original
 // logo retained in the repository. This keeps clean builds working if the legacy file
 // with a colon in its name has been removed.
 const horizontalCandidates = [
+  "../public/kejetia-market-horizontal-source.JPG",
   "../public/public:kejetia-onlinemall-original-logo.PNG",
   "../public/kejetia-market-original-logo.JPG",
 ].map((path) => fileURLToPath(new URL(path, import.meta.url)));
@@ -29,7 +31,7 @@ const horizontalSource = horizontalCandidates.find((path) => existsSync(path));
 
 if (!horizontalSource) {
   throw new Error(
-    "No horizontal brand source found. Expected public/public:kejetia-onlinemall-original-logo.PNG or public/kejetia-market-original-logo.JPG.",
+    "No horizontal brand source found. Expected public/kejetia-market-horizontal-source.JPG or a retained legacy horizontal logo source.",
   );
 }
 
