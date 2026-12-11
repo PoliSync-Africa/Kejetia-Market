@@ -51,10 +51,23 @@ export async function verifyGoogleIdToken(token: string, clientId: string): Prom
       signal: AbortSignal.timeout(8000)
     });
     if (!response.ok) return null;
-    const jwks: { keys?: Array<Record<string, unknown> & { kid?: string }> } = await response.json();
+    type GoogleRsaJwk = {
+      kid?: string;
+      kty?: string;
+      use?: string;
+      n?: string;
+      e?: string;
+    };
+    const jwks = await response.json() as { keys?: GoogleRsaJwk[] };
     const jwk = jwks.keys?.find(key => key.kid === header.kid && key.kty === "RSA" && key.use === "sig");
-    if (!jwk) return null;
-    const publicKey = createPublicKey({ key: jwk, format: "jwk" });
+    if (!jwk || typeof jwk.n !== "string" || typeof jwk.e !== "string") return null;
+    // Pass only the RSA public-key parameters Node's JWK parser needs. The
+    // remote JWKS payload is untrusted JSON and must not be typed as a generic
+    // Record<string, unknown> at the crypto API boundary.
+    const publicKey = createPublicKey({
+      key: { kty: "RSA", n: jwk.n, e: jwk.e },
+      format: "jwk"
+    });
     const validSignature = verifySignature(
       "RSA-SHA256",
       Buffer.from(`${parts[0]}.${parts[1]}`),
