@@ -72,3 +72,16 @@ test("Categories strip remains visible in normal flow beneath the header", () =>
   const stripRules = css.slice(css.lastIndexOf("Keep the Categories strip in normal document flow"));
   assert.match(stripRules, /section\.trust-strip\.kejetia-benefits-strip\s*\{[\s\S]*?display: block !important;[\s\S]*?visibility: visible !important;[\s\S]*?height: 28px !important;[\s\S]*?background-color: #e5e7eb !important;/);
 });
+
+
+test("final override wins over platform design system desktop header flex rule", () => {
+  const css = readFileSync(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const finalRules = css.slice(css.lastIndexOf("Highest-priority header correction"));
+  assert.match(finalRules, /html body \.storefront-rebuild-v1 \.header \.header-main\.container\s*\{[\s\S]*?display: grid !important;[\s\S]*?grid-template-areas: "menu logo filter search actions" !important;/);
+  assert.match(finalRules, /html body main\.storefront-rebuild-v1 > section\.trust-strip\.kejetia-benefits-strip\s*\{[\s\S]*?display: block !important;[\s\S]*?visibility: visible !important;[\s\S]*?background-color: #e5e7eb !important;/);
+});
+
+test("Categories section has explicit visible grey layout styles in component markup", () => {
+  const source = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(source, /<section className="trust-strip kejetia-benefits-strip" aria-label="Why choose Kejetia Online Mall" style=\{\{[^}]*display: "block"[^}]*backgroundColor: "#e5e7eb"/);
+});
