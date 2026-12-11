@@ -26,6 +26,9 @@ test("sitemap emits absolute canonical URLs for a deliberate public-page allowli
   ];
   for (const path of publicPaths) assert.ok(sitemap.includes(path), `Missing expected public sitemap entry: ${path}`);
 
+  assert.ok(sitemap.includes('path: "/legal/returns"'), "Canonical returns policy must be listed");
+  assert.ok(!sitemap.includes('path: "/returns"'), "Redirect-only returns URL must not be listed");
+
   for (const privatePath of [
     'path: "/account"',
     'path: "/cart"',
