@@ -84,10 +84,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const category = findCategory(slug);
   if (!category) return { title: "Category not found", robots: { index: false, follow: false } };
   const canonical = new URL("/category/" + slug, getPublicSiteUrl()).toString();
+  const listings = await getListings(category.name);
   return {
     title: category.name + " in Ghana",
     description: "Explore current " + category.name.toLowerCase() + " listings from eligible vendors on Kejetia Online Mall in Ghana. Check each listing for current price and availability.",
     alternates: { canonical },
+    ...(listings.length ? {} : { robots: { index: false, follow: true } }),
     openGraph: { title: category.name + " in Ghana", url: canonical, description: "Discover current " + category.name.toLowerCase() + " listings on Kejetia Online Mall.", type: "website" },
   };
 }
