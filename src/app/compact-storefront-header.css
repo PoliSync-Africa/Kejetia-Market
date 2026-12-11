@@ -1122,3 +1122,69 @@ html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-stri
     padding: 0 !important;
   }
 }
+
+
+/* Highest-priority header correction. platform-design-system.css contains a
+   more-specific desktop flex rule, so explicitly override its exact selector. */
+@media (min-width: 1281px) {
+  html body .storefront-rebuild-v1 .header .header-main.container {
+    display: grid !important;
+    grid-template-columns: 44px 160px 104px minmax(240px, 1fr) minmax(300px, 390px) !important;
+    grid-template-areas: "menu logo filter search actions" !important;
+    flex-direction: initial !important;
+    flex-wrap: initial !important;
+    justify-content: initial !important;
+    align-items: center !important;
+    gap: 12px !important;
+    column-gap: 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 68px !important;
+    height: auto !important;
+    padding: 8px clamp(16px, 2.6vw, 44px) !important;
+    box-sizing: border-box !important;
+  }
+  html body .storefront-rebuild-v1 .header .header-main.container > .workspace-menu-row { grid-area: menu !important; }
+  html body .storefront-rebuild-v1 .header .header-main.container > .brand-logo-link { grid-area: logo !important; width: 160px !important; max-width: 160px !important; min-width: 0 !important; }
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap { grid-area: filter !important; width: 100% !important; min-width: 0 !important; }
+  html body .storefront-rebuild-v1 .header .header-main.container > .search-bar { grid-area: search !important; flex: initial !important; width: 100% !important; min-width: 0 !important; max-width: none !important; margin: 0 !important; }
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions { grid-area: actions !important; display: flex !important; justify-content: flex-end !important; gap: 8px !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+}
+
+/* This rule intentionally matches the storefront's exact direct-child section. */
+html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+  inset: auto !important;
+  float: none !important;
+  clear: both !important;
+  transform: none !important;
+  content-visibility: visible !important;
+  width: 100% !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #e5e7eb !important;
+  background-color: #e5e7eb !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  z-index: 3 !important;
+}
+html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip > .container.trust-inner {
+  display: flex !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 clamp(16px, 2.6vw, 44px) !important;
+  background: #e5e7eb !important;
+}
