@@ -183,6 +183,25 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Consolidate the www host on the configured canonical production origin.
+  // This is limited to safe page navigations; API, framework, and static asset
+  // requests retain their existing routing and origin-protection behavior.
+  const forwardedPublicHost = request.headers.get("x-forwarded-host")?.toLowerCase();
+  const publicRequestHost = forwardedPublicHost?.split(":")[0] ?? request.nextUrl.hostname.toLowerCase();
+  if (
+    process.env.NODE_ENV === "production" &&
+    publicRequestHost === "www.kejetiaonlinemall.com" &&
+    ["GET", "HEAD"].includes(request.method.toUpperCase()) &&
+    !pathname.startsWith("/api/") &&
+    !pathname.startsWith("/_next/")
+  ) {
+    const canonicalUrl = new URL(
+      `${request.nextUrl.pathname}${request.nextUrl.search}`,
+      "https://kejetiaonlinemall.com",
+    );
+    return NextResponse.redirect(canonicalUrl, 308);
+  }
+
   // Old bookmarks and links sometimes use Render's direct hostname. Redirect
   // browser page navigations to the public custom domain rather than showing a
   // confusing 403. This is deliberately limited to GET/HEAD page requests and
