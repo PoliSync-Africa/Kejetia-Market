@@ -6,6 +6,11 @@ import { categories } from "../data/products";
 
 const publicRoutes = [
   { path: "/", changeFrequency: "daily", priority: 1 },
+  { path: "/about", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/buyer-safety", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/contact", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/faq", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/shopping-in-ghana", changeFrequency: "monthly", priority: 0.8 },
   { path: "/advertise", changeFrequency: "weekly", priority: 0.7 },
   { path: "/advertiser-legal", changeFrequency: "monthly", priority: 0.3 },
   { path: "/cookies", changeFrequency: "yearly", priority: 0.2 },
