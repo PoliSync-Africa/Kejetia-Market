@@ -125,7 +125,9 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       <Script id="category-breadcrumb-structured-data" type="application/ld+json">
         {JSON.stringify(breadcrumb).replace(/</g, "\\u003c")}
       </Script>
-      {itemListStructuredData && <Script id="category-item-list-structured-data" type="application/ld+json">\n        {JSON.stringify(itemListStructuredData).replace(/</g, "\\\\u003c")}\n      </Script>}
+      {itemListStructuredData && <Script id="category-item-list-structured-data" type="application/ld+json">
+        {JSON.stringify(itemListStructuredData).replace(/</g, "\\u003c")}
+      </Script>}
       <nav aria-label="Breadcrumb" style={{ marginBottom: 18 }}><Link href="/">Home</Link> / {category.name}</nav>
       <header style={{ marginBottom: 28 }}>
         <p style={{ color: "#f05a00", fontWeight: 700, marginBottom: 8 }}>KEJETIA ONLINE MALL · GHANA</p>
