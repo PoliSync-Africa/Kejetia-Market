@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -61,19 +62,41 @@ test("unsafe browser requests reject cross-origin and null origins", () => {
   assert.match(middleware, /\["GET", "HEAD", "OPTIONS"\]/);
 });
 
-test("client entrypoints never embed private server credentials", () => {
+test("client module graph never embeds private server credentials", () => {
   const forbidden = /process\.env\.(?:MONGODB_URI|PAYSTACK_SECRET_KEY|R2_SECRET_ACCESS_KEY|ORIGIN_VERIFY_SECRET|CRON_SECRET|EMAIL_VERIFICATION_CODE_PEPPER)/;
-  const files = [
+  const candidates = [
     ...sourceFiles("src/app", new Set([".tsx"])),
     ...sourceFiles("src/components", new Set([".tsx"]))
   ];
-  for (const path of files) {
+  const srcRoot = fileURLToPath(new URL("../src/", import.meta.url));
+  const visited = new Set();
+  const pending = candidates.filter(path => /^\s*["']use client["'];?/m.test(readFileSync(path, "utf8")));
+
+  function resolveLocalImport(fromFile, specifier) {
+    let base;
+    if (specifier.startsWith("@/")) base = resolve(srcRoot, specifier.slice(2));
+    else if (specifier.startsWith(".")) base = resolve(dirname(fromFile), specifier);
+    else return null;
+
+    const possibilities = [base, ...[".tsx", ".ts", ".jsx", ".js"].map(ext => base + ext),
+      ...["index.tsx", "index.ts", "index.jsx", "index.js"].map(name => resolve(base, name))];
+    return possibilities.find(path => existsSync(path)) ?? null;
+  }
+
+  while (pending.length) {
+    const path = pending.pop();
+    if (visited.has(path)) continue;
+    visited.add(path);
     const source = readFileSync(path, "utf8");
-    // App Router pages/layouts are Server Components by default. Only files
-    // declaring the client boundary are browser entrypoints; scanning every
-    // TSX file incorrectly rejects legitimate server-only environment access.
-    if (!/^\s*["']use client["'];?/m.test(source)) continue;
-    assert.doesNotMatch(source, forbidden, "Private environment variable referenced in client entrypoint: " + path);
+    assert.doesNotMatch(source, forbidden, "Private environment variable referenced in client module graph: " + path);
+
+    // Next.js treats local modules imported by a client entrypoint as part of
+    // that client bundle, even when the imported file lacks its own directive.
+    const importPattern = /(?:\bfrom\s*|\bimport\s*)["']([^"']+)["']/g;
+    for (const match of source.matchAll(importPattern)) {
+      const localPath = resolveLocalImport(path, match[1]);
+      if (localPath && !visited.has(localPath)) pending.push(localPath);
+    }
   }
 });
 
