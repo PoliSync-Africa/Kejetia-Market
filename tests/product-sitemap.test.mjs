@@ -12,6 +12,11 @@ const middleware = read("../src/middleware.ts");
 
 test("sitemap includes only canonical product slugs from active products and approved sellers", () => {
   assert.match(sitemap, /status: "active"/);
+  assert.ok(sitemap.includes('status: "approved"'));
+  assert.ok(sitemap.includes('businessType: { $in: ["retail", "wholesale", "suppliers", "manufacturers"] }'));
+  assert.ok(sitemap.includes("vendorSubscription: 1"));
+  assert.ok(sitemap.includes("periodEnd > now"));
+  assert.ok(sitemap.includes('["trial", "active"].includes(String(subscription?.status || ""))'));
   assert.match(sitemap, /role: "seller", sellerStatus: "approved"/);
   assert.match(sitemap, /PUBLIC_SLUG_PATTERN/);
   assert.match(sitemap, /new URL\(\`\/product\/\$\{encodeURIComponent\(slug\)\}\`, siteUrl\)/);
