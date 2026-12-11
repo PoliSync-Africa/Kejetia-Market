@@ -55,7 +55,6 @@ export async function POST(request: Request) {
       const candidate = generateDirectDealCode();
       const candidateHash = hashDirectDealCode(candidate);
       const existing = await db.collection("direct_deals").findOne({
-        buyerId: buyer._id,
         codeHash: candidateHash,
         codeExpiresAt: { $gt: new Date() }
       }, { projection: { _id: 1 } });
