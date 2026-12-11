@@ -125,12 +125,6 @@ export default function RootLayout(props: { children: React.ReactNode }) {
     <html lang="en">
       <head>
         <link rel="ard" href="/.well-known/ard.json" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(siteStructuredData).replace(/</g, "\\u003c"),
-          }}
-        />
         {/* Use the system font stack to avoid a render-blocking third-party font stylesheet. */}
       </head>
       <body><PwaRegister /><PwaInstallPrompt /><PwaPushNotifications /><RouteAwareWorkspaceUi /><AppLockGuard /><MarketplaceAnalyticsTracker /><MetaPixelTracker />{children}<SupportButton /><BackToTopButton /></body>
