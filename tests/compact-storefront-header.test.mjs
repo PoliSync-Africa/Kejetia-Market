@@ -85,3 +85,23 @@ test("Categories section has explicit visible grey layout styles in component ma
   const source = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   assert.match(source, /<section className="trust-strip kejetia-benefits-strip" aria-label="Why choose Kejetia Online Mall" style=\{\{[^}]*display: "block"[^}]*backgroundColor: "#e5e7eb"/);
 });
+
+
+test("Categories strip is structurally inside the sticky header and directly follows its navigation", () => {
+  const source = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const headerOpen = source.indexOf("<header className=\\"header\\">");
+  const headerClose = source.indexOf("</header>", headerOpen);
+  const stripStart = source.indexOf('<section className="trust-strip kejetia-benefits-strip"', headerOpen);
+  const stripEnd = source.indexOf("</section>", stripStart);
+  const heroStart = source.indexOf('<section className="fresh-home-hero"', stripEnd);
+  assert.ok(headerOpen >= 0 && headerClose > headerOpen, "header element must exist");
+  assert.ok(stripStart > headerOpen && stripStart < headerClose, "Categories strip must be inside the sticky header");
+  assert.ok(stripEnd < headerClose && heroStart > headerClose, "Categories strip must precede the hero and remain inside the header");
+});
+
+test("structural Categories strip styles target the header child and bound desktop search tracks", () => {
+  const css = readFileSync(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const rules = css.slice(css.lastIndexOf("Structural header correction"));
+  assert.match(rules, /header\.header > section\.trust-strip\.kejetia-benefits-strip\s*\{[\s\S]*?display: block !important;[\s\S]*?height: 28px !important;[\s\S]*?background-color: #e5e7eb !important;/);
+  assert.match(rules, /grid-template-columns: 42px 165px 110px minmax\(260px, 1fr\) minmax\(340px, 420px\) !important;/);
+});
