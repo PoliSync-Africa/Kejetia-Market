@@ -39,3 +39,17 @@ test("static sitemap pages, canonical domain, and robots discovery remain intact
   assert.match(robots, /sitemap:\s*`\$\{siteUrl\}\/sitemap\.xml`/);
   assert.match(middleware, /"\/sitemap\.xml"/);
 });
+
+
+test("homepage emits crawlable links only for active products with approved subscribed vendors", () => {
+  const homepage = read("../src/app/page.tsx");
+  const homepageClient = read("../src/app/HomePageClient.tsx");
+  assert.match(homepage, /getHomepageProductLinks/);
+  assert.match(homepage, /status: "approved", businessType: \{ \$in: allowedBusinessTypes \}/);
+  assert.match(homepage, /\["trial", "active"\]\.includes\(String\(subscription\?\.status \|\| ""\)\)/);
+  assert.match(homepage, /role: "seller", sellerStatus: "approved"/);
+  assert.match(homepage, /status: "active", sellerId: \{ \$in: approvedSellerIds \}/);
+  assert.match(homepage, /limit\(12\)/);
+  assert.match(homepageClient, /seo-listing-links/);
+  assert.match(homepageClient, /href=\{\`\/product\/\$\{encodeURIComponent\(item\.slug\)\}\`\}/);
+});
