@@ -636,3 +636,16 @@ test("category strip is deep grey, overlays the hero edge, and keeps its menu ab
   assert.match(finalLayeringFix, /kejetia-category-mega-trigger[\s\S]*?z-index: 10042 !important[\s\S]*?pointer-events: auto !important/);
   assert.match(finalLayeringFix, /kejetia-category-mega-menu[\s\S]*?z-index: 10040 !important[\s\S]*?pointer-events: auto !important/);
 });
+
+
+test("final compact header override wins over pale-grey strip rules and preserves hover-open click pinning", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const finalOverride = css.slice(css.lastIndexOf("/* FINAL live fix: compact-storefront-header.css"));
+  assert.match(finalOverride, /background-color: #343a40 !important/);
+  assert.match(finalOverride, /margin: 0 0 -28px !important/);
+  assert.match(finalOverride, /z-index: 10030 !important/);
+  assert.match(finalOverride, /kejetia-category-mega-menu[\s\S]*?z-index: 10040 !important[\s\S]*?pointer-events: auto !important/);
+  assert.match(home, /const shouldClose = megaMenuOpen && pinnedDropdownsRef\.current\.has\("megaCategories"\)/);
+  assert.match(home, /const nextOpen = !shouldClose/);
+});
