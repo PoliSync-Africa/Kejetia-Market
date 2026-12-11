@@ -9,6 +9,7 @@ const productLookup = read("../src/lib/public-product-page.ts");
 const siteUrl = read("../src/lib/site-url.ts");
 const robots = read("../src/app/robots.ts");
 const middleware = read("../src/middleware.ts");
+const homepageSeo = read("../src/lib/homepage-seo-products.ts");
 
 test("sitemap includes only canonical product slugs from active products and approved sellers", () => {
   assert.match(sitemap, /status: "active"/);
@@ -55,4 +56,19 @@ test("product metadata uses the site title template and includes safe Product st
   assert.match(productPage, /priceCurrency: "GHS"/);
   assert.match(productPage, /JSON\.stringify\(structuredData\)\.replace/);
   assert.match(productPage, /twitter: \{/);
+});
+
+test("homepage emits crawlable links only for active products with approved subscribed vendors", () => {
+  const homepage = read("../src/app/page.tsx");
+  const homepageClient = read("../src/app/HomePageClient.tsx");
+  assert.match(homepage, /getHomepageProductLinks/);
+  assert.match(homepageSeo, /status: "approved", businessType: \{ \$in: allowedBusinessTypes \}/);
+  assert.match(homepageSeo, /\["trial", "active"\]\.includes\(String\(subscription\?\.status \|\| ""\)\)/);
+  assert.match(homepageSeo, /role: "seller", sellerStatus: "approved"/);
+  assert.match(homepageSeo, /status: "active"/);
+  assert.match(homepageSeo, /sellerId: \{ \$in: approvedSellerIds \}/);
+  assert.match(homepageSeo, /limit\(12\)/);
+  assert.doesNotMatch(homepage, /MONGODB_URI|process\.env/);
+  assert.match(homepageClient, /seo-listing-links/);
+  assert.match(homepageClient, /href=\{\`\/product\/\$\{encodeURIComponent\(item\.slug\)\}\`\}/);
 });
