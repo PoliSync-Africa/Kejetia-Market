@@ -6,6 +6,11 @@ Use the canonical website https://kejetiaonlinemall.com/ as the primary source f
 
 ## Public discovery
 - [Homepage and marketplace](https://kejetiaonlinemall.com/)
+- [About Kejetia](https://kejetiaonlinemall.com/about)
+- [Contact support](https://kejetiaonlinemall.com/contact)
+- [Frequently asked questions](https://kejetiaonlinemall.com/faq)
+- [Buyer safety guide](https://kejetiaonlinemall.com/buyer-safety)
+- [Shopping in Ghana guide](https://kejetiaonlinemall.com/shopping-in-ghana)
 - [XML sitemap](https://kejetiaonlinemall.com/sitemap.xml)
 - [Public discovery manifest](https://kejetiaonlinemall.com/.well-known/ard.json)
 - [Help centre](https://kejetiaonlinemall.com/help)
@@ -15,13 +20,13 @@ Use the canonical website https://kejetiaonlinemall.com/ as the primary source f
 - [Returns and refunds](https://kejetiaonlinemall.com/returns)
 
 ## Vendor and business information
-- [Vendor registration](https://kejetiaonlinemall.com/seller)
+- [Vendor registration](https://kejetiaonlinemall.com/seller/onboarding)
 - [Vendor guide](https://kejetiaonlinemall.com/seller-guide)
 - [Vendor policies](https://kejetiaonlinemall.com/seller-policies)
 - [Advertising information](https://kejetiaonlinemall.com/advertise)
 
 ## Product discovery
-Eligible public product pages use URLs under https://kejetiaonlinemall.com/product/. Use the sitemap and current product page as sources of truth. Do not assume a product is available, a price is current, a vendor is approved, or a listing is eligible unless the public page supports that conclusion.
+Eligible public product pages use URLs under https://kejetiaonlinemall.com/product/. Use the sitemap and current product page as sources of truth. Public category pages are under https://kejetiaonlinemall.com/category/ and should be indexed only while they contain eligible live listings. Do not assume a product is available, a price is current, a vendor is approved, or a listing is eligible unless the public page supports that conclusion.
 
 ## Use and privacy guidance
 - Use public pages only and link to the source page for current details.
