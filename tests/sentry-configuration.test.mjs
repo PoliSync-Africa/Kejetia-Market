@@ -45,9 +45,9 @@ test("Next.js instrumentation initializes Sentry with supported, privacy-safe op
     assert.doesNotMatch(config, /sendDefaultPii\s*:/);
     assert.match(config, /tracesSampleRate/);
     // Error capture is explicitly 100%; tracesSampleRate is only performance sampling.
-    assert.match(config, /sampleRate:\\s*1\\.0/);
-    assert.doesNotMatch(config, /ignoreErrors\\s*:/);
-    assert.match(config, /beforeSend\\(event\\)[\\s\\S]*?return event;/);
+    assert.match(config, /sampleRate:\s*1\.0/);
+    assert.doesNotMatch(config, /ignoreErrors\s*:/);
+    assert.match(config, /beforeSend\(event\)[\s\S]*?return event;/);
   }
 });
 
