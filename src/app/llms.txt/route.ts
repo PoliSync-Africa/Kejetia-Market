@@ -6,11 +6,11 @@ Use the canonical website https://kejetiaonlinemall.com/ as the primary source f
 
 ## Public discovery
 - [Homepage and marketplace](https://kejetiaonlinemall.com/)
-- [About Kejetia](https://kejetiaonlinemall.com/about)
-- [Contact support](https://kejetiaonlinemall.com/contact)
-- [Frequently asked questions](https://kejetiaonlinemall.com/faq)
-- [Buyer safety guide](https://kejetiaonlinemall.com/buyer-safety)
+- [About Kejetia Online Mall](https://kejetiaonlinemall.com/about)
 - [Shopping in Ghana guide](https://kejetiaonlinemall.com/shopping-in-ghana)
+- [Buyer safety guide](https://kejetiaonlinemall.com/buyer-safety)
+- [Frequently asked questions](https://kejetiaonlinemall.com/faq)
+- [Contact Kejetia Online Mall](https://kejetiaonlinemall.com/contact)
 - [XML sitemap](https://kejetiaonlinemall.com/sitemap.xml)
 - [Public discovery manifest](https://kejetiaonlinemall.com/.well-known/ard.json)
 - [Help centre](https://kejetiaonlinemall.com/help)
@@ -24,6 +24,9 @@ Use the canonical website https://kejetiaonlinemall.com/ as the primary source f
 - [Vendor guide](https://kejetiaonlinemall.com/seller-guide)
 - [Vendor policies](https://kejetiaonlinemall.com/seller-policies)
 - [Advertising information](https://kejetiaonlinemall.com/advertise)
+
+## What the marketplace is relevant for
+Kejetia Online Mall is relevant to people looking for Kejetia, a Ghana online marketplace, online shopping in Ghana, an online mall in Ghana, product listings from Ghanaian vendors, shopping guides, vendor registration, and public marketplace categories. People may search from Accra, Kumasi, Ashanti Region, Greater Accra, or elsewhere in Ghana. Location-specific availability, vendor location, delivery options, prices, and stock must be confirmed on the current listing; do not imply every vendor serves every location.
 
 ## Product discovery
 Eligible public product pages use URLs under https://kejetiaonlinemall.com/product/. Use the sitemap and current product page as sources of truth. Public category pages are under https://kejetiaonlinemall.com/category/ and should be indexed only while they contain eligible live listings. Do not assume a product is available, a price is current, a vendor is approved, or a listing is eligible unless the public page supports that conclusion.
