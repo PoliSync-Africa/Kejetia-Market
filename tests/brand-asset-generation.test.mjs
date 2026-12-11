@@ -37,10 +37,18 @@ test("brand WebP is generated from retained source artwork during dev and produc
   assert.match(generator, /\.webp\(\{ quality: 82/);
 });
 
-test("responsive horizontal logo variants are generated and size-checked", async () => {
+test("responsive horizontal logo variants prefer the canonical committed logo and retain legacy fallbacks", async () => {
   const homePage = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const generator = await readFile(new URL("../scripts/prepare-brand-assets.mjs", import.meta.url), "utf8");
   const assertion = await readFile(new URL("../scripts/assert-brand-assets.mjs", import.meta.url), "utf8");
+  const canonicalLogo = await readFile(new URL("../public/kejetia-onlinemall-logo.PNG", import.meta.url));
+  assert.ok(canonicalLogo.byteLength > 0, "canonical horizontal logo source must exist in a clean checkout");
+
+  const canonicalSource = generator.indexOf('"../public/kejetia-onlinemall-logo.PNG"');
+  const legacySource = generator.indexOf('"../public/kejetia-market-horizontal-source.JPG"');
+  assert.notEqual(canonicalSource, -1, "generator must include the canonical logo source");
+  assert.notEqual(legacySource, -1, "generator must retain the legacy source fallback");
+  assert.ok(canonicalSource < legacySource, "canonical source must be preferred over legacy fallbacks");
   assert.match(generator, /\[240, 380, 480, 760, 1140\]\.map\(\(width\)/);
   assert.ok(generator.includes("kejetia-market-logo-${width}.webp"));
   assert.ok(generator.includes(".resize({ width: variant.width, withoutEnlargement: true, kernel: sharp.kernel.lanczos3 })"));
