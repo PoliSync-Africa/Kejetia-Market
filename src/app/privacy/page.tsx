@@ -11,9 +11,6 @@ export const metadata: Metadata = {
   alternates: { canonical: new URL("/privacy", getPublicSiteUrl()).toString() },
 };
 
-export const metadata: Metadata = {
-  alternates: { canonical: new URL("/privacy", getPublicSiteUrl()).toString() },
-};
 
 const effectiveDate = "1 November 2026";
 const headingStyle = { color: "#f05a00", fontSize: "15px", margin: "14px 0 5px" };
