@@ -35,5 +35,11 @@
 - Confirm no change to deployment, branch protection, payments, vendor subscriptions, or other business rules.
 - Do not merge or deploy until the owner explicitly approves after reviewing the preview and verification results.
 
-## Implementation note
-The first CSS refinement is intentionally limited to the global header/top navigation chrome, focus visibility, and reduced-motion behavior. The six-digit flow requires a separately reviewed data model, API routes, authorization tests, and UI changes; do not represent it as implemented until those pieces exist and pass verification.
+## Implemented in this branch
+- Added a separate `direct_deals` record model through the direct-deal API; historical checkout orders and payment records are not repurposed.
+- Added an approved-vendor workspace to create deals linked to an existing email-verified buyer account, record agreed terms and bounded delivery details, and update only permitted deal-status transitions.
+- Added buyer history and a six-digit retrieval form. The retrieval endpoint requires an authenticated buyer and matches both the keyed code hash and that buyer's account; invalid, expired, or other-account codes receive the same not-found response.
+- Codes are generated with a cryptographically secure random generator, HMAC-hashed using the existing `ORIGIN_VERIFY_SECRET`, displayed once after creation, and expire after 30 days. Retrieval attempts are capped at 10 per buyer per hour. Audit records contain actor/deal references and action names, never the raw code.
+- Added focused tests for code format, keyed hashing, input bounds, and owner-scoped retrieval safeguards.
+
+The implementation is not considered release-ready until CI, build/typecheck, security tests, and a visual review pass. No merge or deployment should occur while any required check is failing. The UI exposes the new workflow from the existing buyer order centre and approved-vendor workspace.
