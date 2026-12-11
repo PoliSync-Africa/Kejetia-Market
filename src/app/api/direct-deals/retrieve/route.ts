@@ -10,7 +10,9 @@ const NO_STORE = { "Cache-Control": "no-store" };
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: NO_STORE });
-  if (user.role !== "buyer") return NextResponse.json({ error: "Buyer account required." }, { status: 403, headers: NO_STORE });
+  const isBuyer = user.role === "buyer";
+  const isVendor = user.role === "seller" && user.sellerStatus === "approved";
+  if (!isBuyer && !isVendor) return NextResponse.json({ error: "Buyer or approved vendor account required." }, { status: 403, headers: NO_STORE });
   const parsed = await readJsonObjectLimited(request, 1024);
   const db = await getDatabase();
   const now = new Date();
@@ -47,8 +49,9 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "Order retrieval is temporarily unavailable." }, { status: 503, headers: NO_STORE });
   }
+  const ownerFilter = isBuyer ? { buyerId: user._id } : { sellerId: user._id };
   const deal = await db.collection("direct_deals").findOne({
-    buyerId: user._id,
+    ...ownerFilter,
     codeHash,
     codeExpiresAt: { $gt: now }
   }, { projection: { codeHash: 0 } });
@@ -60,7 +63,7 @@ export async function POST(request: Request) {
   }
   await db.collection("direct_deal_audit").insertOne({ dealId: deal._id, actorId: user._id, action: "retrieved", createdAt: now });
   await db.collection("direct_deals").updateOne(
-    { _id: deal._id, buyerId: user._id },
+    { _id: deal._id, ...ownerFilter },
     { $set: { lastRetrievedAt: now } }
   );
   return NextResponse.json({ item: deal }, { headers: NO_STORE });
