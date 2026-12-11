@@ -8,6 +8,8 @@ import type { Metadata } from "next";
 import { getPublicSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
+  title: "Vendor Guide",
+  description: "Learn how to prepare accurate product listings and use Kejetia Online Mall as a vendor.",
   alternates: { canonical: new URL("/seller-guide", getPublicSiteUrl()).toString() },
 };
 
