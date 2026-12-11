@@ -14,7 +14,14 @@ test("homepage brand loads the official horizontal logo directly without the Nex
   assert.match(image, /unoptimized/);
   assert.match(image, /width=\{380\}/);
   assert.match(image, /height=\{127\}/);
+
+  // The legacy JPG was removed; verify the approved retained source used by the generator.
   await readFile(new URL("../public/kejetia-market-horizontal-source.JPG", import.meta.url));
+  await readFile(new URL("../public/kejetia-onlinemall-logo.PNG", import.meta.url));
+  const generator = await readFile(new URL("../scripts/prepare-brand-assets.mjs", import.meta.url), "utf8");
+  assert.ok(generator.includes('"../public/kejetia-market-horizontal-source.JPG"'));
+  assert.ok(generator.includes('"../public/kejetia-onlinemall-logo.PNG"'));
+
   const sharedHeader = await readFile(new URL("../src/components/KejetiaBrandHeader.tsx", import.meta.url), "utf8");
   const profileLayout = await readFile(new URL("../src/app/profile/[id]/layout.tsx", import.meta.url), "utf8");
   const footerLogo = await readFile(new URL("../public/kejetia-footer-logo.svg", import.meta.url), "utf8");
@@ -45,7 +52,6 @@ test("responsive horizontal logo variants are generated and size-checked", async
   assert.ok(generator.includes("kejetia-market-logo-${width}.webp"));
   assert.ok(generator.includes(".resize({ width: variant.width, withoutEnlargement: true, kernel: sharp.kernel.lanczos3 })"));
   assert.ok(generator.includes(".webp({ quality: 100, effort: 6, smartSubsample: false })"));
-
   // Scope the no-<picture> assertion to the header logo only; other homepage
   // components may legitimately use picture/source for responsive product media.
   const logoStart = homePage.indexOf('className="brand brand-logo-link brand-lockup-motion"');

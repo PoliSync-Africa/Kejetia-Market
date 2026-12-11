@@ -18,7 +18,6 @@ await sharp(source)
 process.stdout.write("Generated public/kejetia-logo-square-112.webp (112x112)\n");
 
 // Generate responsive horizontal logo variants from the approved original artwork.
-// The canonical source path is included in this PR so clean merge-ref builds can generate variants.
 // Prefer the original upload name when present, but fall back to the canonical original
 // logo retained in the repository. This keeps clean builds working if the legacy file
 // with a colon in its name has been removed.
@@ -27,6 +26,9 @@ const horizontalCandidates = [
   "../public/kejetia-market-horizontal-source.JPG",
   "../public/public:kejetia-onlinemall-original-logo.PNG",
   "../public/kejetia-market-original-logo.JPG",
+  // Last-resort fallback: reuse a generated logo if only those outputs remain.
+  "../public/kejetia-market-logo-1140.webp",
+  "../public/kejetia-market-logo-760.webp",
 ].map((path) => fileURLToPath(new URL(path, import.meta.url)));
 const horizontalSource = horizontalCandidates.find((path) => existsSync(path));
 
@@ -36,13 +38,15 @@ if (!horizontalSource) {
   );
 }
 
+const horizontalSourceBuffer = await sharp(horizontalSource).toBuffer();
+
 const horizontalOutputs = [240, 380, 480, 760, 1140].map((width) => ({
   width,
   output: fileURLToPath(new URL(`../public/kejetia-market-logo-${width}.webp`, import.meta.url)),
 }));
 
 for (const variant of horizontalOutputs) {
-  await sharp(horizontalSource)
+  await sharp(horizontalSourceBuffer)
     .resize({ width: variant.width, withoutEnlargement: true, kernel: sharp.kernel.lanczos3 })
     // Favor visual fidelity: high-quality WebP with full effort and no chroma subsampling.
     .webp({ quality: 100, effort: 6, smartSubsample: false })
