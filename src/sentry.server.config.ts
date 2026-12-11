@@ -90,5 +90,6 @@ Sentry.init({
       ...(links ? { links } : {}),
     };
   }),
-  debug: false,
+  // Opt-in only: enable SDK diagnostics temporarily on a non-production investigation.
+  debug: process.env.SENTRY_DEBUG === "true",
 });

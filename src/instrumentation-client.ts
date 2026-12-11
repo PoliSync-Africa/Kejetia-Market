@@ -90,7 +90,8 @@ Sentry.init({
       ...(links ? { links } : {}),
     };
   }),
-  debug: false,
+  // Opt-in only: enable SDK diagnostics temporarily on a non-production investigation.
+  debug: process.env.NEXT_PUBLIC_SENTRY_DEBUG === "true",
 });
 
 // Enables Sentry to instrument client-side App Router navigations.
