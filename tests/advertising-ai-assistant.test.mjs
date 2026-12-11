@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 test("AI Promotions Assistant is embedded in the advertiser campaign workflow", async () => {
-  const page = await readFile(new URL("../src/app/advertise/page.tsx", import.meta.url), "utf8");
+  const page = await readFile(new URL("../src/app/advertise/AdvertiseClient.tsx", import.meta.url), "utf8");
   assert.match(page, /AI Promotions Assistant/);
   assert.match(page, /Generate campaign ideas/);
   assert.match(page, /Improve conversion potential/);
