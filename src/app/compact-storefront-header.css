@@ -644,3 +644,92 @@ html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-category-m
     max-height: 30px !important;
   }
 }
+
+
+/* Screenshot-driven refinement: compact the main shopping-controls row as well
+   as the announcement ticker, without hiding essential controls or changing flows. */
+@media (min-width: 761px) {
+  html body main.storefront-rebuild-v1 > header.header,
+  html body main.storefront-rebuild-v1 > header.header > .header-main,
+  html body main.storefront-rebuild-v1 .header-main.container {
+    box-sizing: border-box !important;
+    margin-block: 0 !important;
+    padding-block: 0 !important;
+    height: 64px !important;
+    min-height: 64px !important;
+    max-height: 64px !important;
+    align-items: center !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .workspace-menu-toggle {
+    width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .kejetia-official-logo {
+    max-height: 30px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .header-filter-button {
+    min-height: 30px !important;
+    height: 30px !important;
+    padding: 3px 8px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .search-bar {
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .search-bar input,
+  html body main.storefront-rebuild-v1 .header-main .search-bar button {
+    min-height: 30px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .header-actions,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-button,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-support-action {
+    min-height: 30px !important;
+    height: 30px !important;
+    max-height: 30px !important;
+    padding-block: 1px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action svg,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger svg,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-button svg,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-support-action svg {
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
+    min-height: 15px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-main.container {
+    box-sizing: border-box !important;
+    margin-block: 0 !important;
+    padding-block: 4px !important;
+    gap: 6px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .workspace-menu-toggle {
+    width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .kejetia-official-logo {
+    max-height: 30px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .search-bar {
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+}
