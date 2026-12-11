@@ -51,6 +51,7 @@ test("the active Categories strip is not hidden as a legacy section", () => {
 
 
 test("final premium CSS keeps the grey Categories strip directly below the header", () => {
+  const polish = readFileSync(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   const finalStripRules = polish.slice(polish.lastIndexOf("FINAL OVERRIDE: keep the grey Categories strip"));
   assert.match(finalStripRules, /\.trust-strip\.kejetia-benefits-strip\s*\{[\s\S]*?height: 28px !important;[\s\S]*?margin: 0 !important;[\s\S]*?background: #e5e7eb !important/);
   assert.match(finalStripRules, /\.trust-inner\s*\{[\s\S]*?height: 28px !important;[\s\S]*?background-color: #e5e7eb !important/);
