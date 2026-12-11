@@ -1,0 +1,195 @@
+/*
+ * Compact storefront header.
+ * Keep the primary shopping controls on one horizontal line at desktop widths,
+ * reduce vertical chrome, and preserve a wrapped mobile layout.
+ */
+@media (min-width: 1100px) {
+  html body main.storefront-rebuild-v1 > header.header {
+    display: block !important;
+  }
+
+  /* The rotating announcement lanes repeat information already available in navigation. */
+  html body main.storefront-rebuild-v1 .market-announcement-lane {
+    display: none !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main.container {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: clamp(8px, .8vw, 14px) !important;
+    min-height: 64px !important;
+    height: 64px !important;
+    padding: 6px clamp(14px, 2vw, 28px) !important;
+    overflow: visible !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .workspace-menu-row {
+    flex: 0 0 38px !important;
+    width: 38px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .workspace-menu-toggle {
+    width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 6px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .brand-logo-link {
+    flex: 0 0 clamp(112px, 10vw, 150px) !important;
+    width: clamp(112px, 10vw, 150px) !important;
+    max-width: clamp(112px, 10vw, 150px) !important;
+    min-width: 0 !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .kejetia-official-logo {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: 42px !important;
+    object-fit: contain !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap {
+    order: 3 !important;
+    flex: 0 0 auto !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .header-filter-button {
+    min-height: 38px !important;
+    padding: 7px 12px !important;
+    font-size: 13px !important;
+    gap: 7px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .search-bar {
+    order: 4 !important;
+    flex: 1 1 320px !important;
+    width: auto !important;
+    min-width: 180px !important;
+    max-width: none !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    margin: 0 !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .search-bar > input:not([type="file"]) {
+    min-width: 0 !important;
+    font-size: 14px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .header-actions {
+    order: 5 !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: clamp(8px, .9vw, 14px) !important;
+    margin: 0 0 0 auto !important;
+    padding: 0 !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .header-action,
+  html body main.storefront-rebuild-v1 .header-main .notification-trigger,
+  html body main.storefront-rebuild-v1 .header-main .storefront-language-button,
+  html body main.storefront-rebuild-v1 .header-main .header-support-action {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    min-width: 32px !important;
+    width: auto !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 5px 4px !important;
+    font-size: 12px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.bag-icon):not(.account-avatar-fallback),
+  html body main.storefront-rebuild-v1 .header-main .notification-trigger > span,
+  html body main.storefront-rebuild-v1 .header-main .header-support-action > span,
+  html body main.storefront-rebuild-v1 .header-main .storefront-language-full {
+    display: none !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .header-action svg,
+  html body main.storefront-rebuild-v1 .header-main .notification-trigger svg,
+  html body main.storefront-rebuild-v1 .header-main .header-support-action svg,
+  html body main.storefront-rebuild-v1 .header-main .storefront-language-button svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  /* Retain the categories entry point, but remove the tall promotional benefit tiles. */
+  html body main.storefront-rebuild-v1 .kejetia-benefits-strip {
+    min-height: 42px !important;
+    height: 42px !important;
+    padding: 0 16px !important;
+    overflow: visible !important;
+  }
+
+  html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-benefit-item,
+  html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-benefit-heading,
+  html body main.storefront-rebuild-v1 .kejetia-benefits-strip > :not(.kejetia-category-mega-wrap) {
+    display: none !important;
+  }
+
+  html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-category-mega-wrap {
+    display: flex !important;
+    align-items: center !important;
+    min-height: 36px !important;
+    height: 36px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-category-mega-wrap > button {
+    min-height: 34px !important;
+    padding: 6px 14px !important;
+    font-size: 13px !important;
+  }
+}
+
+/* Medium screens keep the search controls together without forcing overflow. */
+@media (min-width: 761px) and (max-width: 1099px) {
+  html body main.storefront-rebuild-v1 .market-announcement-lane {
+    display: none !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main.container {
+    min-height: 62px !important;
+    padding-block: 8px !important;
+    gap: 8px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .brand-logo-link {
+    flex-basis: 130px !important;
+    width: 130px !important;
+    max-width: 130px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.bag-icon):not(.account-avatar-fallback),
+  html body main.storefront-rebuild-v1 .header-main .notification-trigger > span,
+  html body main.storefront-rebuild-v1 .header-main .header-support-action > span {
+    display: none !important;
+  }
+}
+
+/* Mobile retains its accessible multi-row layout instead of squeezing controls. */
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .market-announcement-lane-primary {
+    display: flex !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    overflow: hidden !important;
+  }
+
+  html body main.storefront-rebuild-v1 .market-announcement-lane-services {
+    display: none !important;
+  }
+}
