@@ -48,6 +48,7 @@ test("Next.js instrumentation initializes Sentry with supported, privacy-safe op
     assert.match(config, /sampleRate:\s*1\.0/);
     assert.doesNotMatch(config, /ignoreErrors\s*:/);
     assert.match(config, /beforeSend\(event\)[\s\S]*?return event;/);
+    assert.match(config, /debug: process\.env\.(?:NEXT_PUBLIC_SENTRY_DEBUG|SENTRY_DEBUG) === "true"/);
   }
 });
 
