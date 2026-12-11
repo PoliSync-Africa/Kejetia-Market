@@ -37,6 +37,11 @@ async function getPublicProductSlugs(): Promise<Array<{ slug: string; updatedAt?
 
   try {
     const db = await getDatabase();
+    const hasProductsCollection = await db.listCollections({ name: "products" }, { nameOnly: true }).hasNext();
+    if (!hasProductsCollection) {
+      console.warn("[seo:sitemap] MongoDB products collection is missing; dynamic product, category and location URLs cannot be generated.");
+      return [];
+    }
     const now = new Date();
     const profiles = (await db.collection("seller_profiles").find(
       {
@@ -77,7 +82,8 @@ async function getPublicProductSlugs(): Promise<Array<{ slug: string; updatedAt?
         slug: product.slug as string,
         ...(product.updatedAt instanceof Date ? { updatedAt: product.updatedAt } : {}),
       }));
-  } catch {
+  } catch (error) {
+    console.error("[seo:sitemap] Failed to query eligible product URLs", error instanceof Error ? error.name : "unknown error");
     // Preserve the static public sitemap if the catalogue database is temporarily unavailable.
     return [];
   }
@@ -108,7 +114,8 @@ async function getLiveCategorySlugs(): Promise<string[]> {
     const normalized = new Set(liveCategories.filter((value): value is string => typeof value === "string").map((value) => value.trim().toLowerCase()));
     const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     return categories.filter((category) => normalized.has(category.name.trim().toLowerCase())).map((category) => slugify(category.name));
-  } catch {
+  } catch (error) {
+    console.error("[seo:sitemap] Failed to query live category URLs", error instanceof Error ? error.name : "unknown error");
     return [];
   }
 }
@@ -149,7 +156,8 @@ async function getLiveLocationSlugs(): Promise<string[]> {
       if (verifiedRegion === "Greater Accra Region") regionSlugs.add("greater-accra-region");
     }
     return [...regionSlugs];
-  } catch {
+  } catch (error) {
+    console.error("[seo:sitemap] Failed to query live location URLs", error instanceof Error ? error.name : "unknown error");
     return [];
   }
 }
