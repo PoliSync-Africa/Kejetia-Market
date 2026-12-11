@@ -10,8 +10,7 @@ export default function LegalPage() {
       <header className="legal-header">
         <span className="section-kicker"><FileText size={15} /> KEJETIA ONLINE MALL · LEGAL CENTRE</span>
         <h1>Terms, agreements and platform policies</h1>
-        <p><strong>Policy version: 1 November 2026.</strong> These documents explain the rules for buyers, vendors and businesses using Kejetia Online Mall. Read the sections relevant to you before accepting them at signup. We do not treat a checkbox as a substitute for making the terms available for review.</p>
-        <p>These are the published platform terms and policies of KEJETIA ONLINE MALL. They apply from 1 November 2026 unless a policy states a different effective date. They are to be read together with the applicable vendor terms, advertiser terms and mandatory law. Any historical legacy checkout transaction remains governed by the terms shown when that transaction was submitted. Nothing in these policies excludes a right or remedy that cannot lawfully be excluded.</p>
+        <p><strong>Policy version: 1 November 2026.</strong> These published platform terms and policies explain the rules for buyers, vendors and businesses using Kejetia Online Mall. Read the sections relevant to you before accepting them at signup; we do not treat a checkbox as a substitute for making the terms available for review. They apply from 1 November 2026 unless a policy states a different effective date and must be read with applicable vendor terms, advertiser terms and mandatory law. Historical legacy checkout transactions remain governed by the terms shown when submitted. Nothing in these policies excludes a right or remedy that cannot lawfully be excluded.</p>
       </header>
 
       <nav className="legal-index" aria-label="Legal documents">
@@ -68,7 +67,6 @@ export default function LegalPage() {
 
         <section id="seller-agreement">
           <h2>3. Vendor Agreement</h2>
-          <h3>3.1 Vendor Duties</h3>
           <h3>3.1 Vendor duties</h3>
           <ul>
             <li>Provide truthful legal name, contact details, business type and requested verification information. Keep them current and respond to legitimate verification requests.</li>
