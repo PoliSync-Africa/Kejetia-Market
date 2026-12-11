@@ -22,6 +22,8 @@ process.stdout.write("Generated public/kejetia-logo-square-112.webp (112x112)\n"
 // logo retained in the repository. This keeps clean builds working if the legacy file
 // with a colon in its name has been removed.
 const horizontalCandidates = [
+  // Canonical source retained on main; prefer it when available.
+  "../public/kejetia-market-horizontal-source.JPG",
   "../public/public:kejetia-onlinemall-original-logo.PNG",
   "../public/kejetia-market-original-logo.JPG",
   // Current approved horizontal artwork retained after legacy source cleanup.
