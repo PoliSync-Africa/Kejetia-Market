@@ -27,3 +27,13 @@ test("announcement header is a full-width orange marquee over a premium black se
   assert.match(reducedMotion, /market-announcement-service-item\s*\{[\s\S]*?max-height: none !important;[\s\S]*?overflow: visible !important/);
   assert.match(reducedMotion, /market-announcement-service-item\s*\{[\s\S]*?grid-template-columns: 16px max-content minmax\(0, 1fr\) max-content max-content/);
 });
+
+
+test("compact black service announcement lane matches the orange lane height without clipping ticker rows", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const restoreRules = css.slice(css.lastIndexOf("Restore the black services announcement lane"));
+  assert.match(restoreRules, /market-announcement-carousel\s*\{[\s\S]*?height: 56px !important/);
+  assert.match(restoreRules, /market-announcement-lane-primary,[\s\S]*?market-announcement-lane-services\s*\{[\s\S]*?height: 28px !important/);
+  assert.match(restoreRules, /market-announcement-service-viewport\s*\{[\s\S]*?height: 28px !important/);
+  assert.match(restoreRules, /market-announcement-service-item\s*\{[\s\S]*?height: 28px !important[\s\S]*?overflow: hidden !important/);
+});
