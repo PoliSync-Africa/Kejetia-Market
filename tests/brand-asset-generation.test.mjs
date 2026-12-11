@@ -14,7 +14,7 @@ test("homepage brand loads the official horizontal logo directly without the Nex
   assert.match(image, /unoptimized/);
   assert.match(image, /width=\{380\}/);
   assert.match(image, /height=\{127\}/);
-  await readFile(new URL("../public/kejetia-onlinemall-logo.PNG", import.meta.url));
+  await readFile(new URL("../public/kejetia-market-horizontal-source.JPG", import.meta.url));
   const sharedHeader = await readFile(new URL("../src/components/KejetiaBrandHeader.tsx", import.meta.url), "utf8");
   const profileLayout = await readFile(new URL("../src/app/profile/[id]/layout.tsx", import.meta.url), "utf8");
   const footerLogo = await readFile(new URL("../public/kejetia-footer-logo.svg", import.meta.url), "utf8");
