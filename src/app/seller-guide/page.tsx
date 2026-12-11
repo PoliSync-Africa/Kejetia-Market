@@ -4,8 +4,6 @@ import { ArrowLeft, Store } from "lucide-react";
 import type { Metadata } from "next";
 import { getPublicSiteUrl } from "@/lib/site-url";
 
-import type { Metadata } from "next";
-import { getPublicSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "Vendor Guide",
@@ -13,9 +11,6 @@ export const metadata: Metadata = {
   alternates: { canonical: new URL("/seller-guide", getPublicSiteUrl()).toString() },
 };
 
-export const metadata: Metadata = {
-  alternates: { canonical: new URL("/seller-guide", getPublicSiteUrl()).toString() },
-};
 
 export default function SellerGuidePage() {
   return <main className="app-page"><div className="app-shell legal-page">
