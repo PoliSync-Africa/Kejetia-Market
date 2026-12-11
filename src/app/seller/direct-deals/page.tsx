@@ -139,7 +139,7 @@ export default function SellerDirectDealsPage() {
       <section className="direct-deals-panel" aria-labelledby="vendor-retrieve-deal-heading">
         <div className="direct-deals-panel-heading"><KeyRound size={20} /><div><h2 id="vendor-retrieve-deal-heading">Retrieve an existing deal</h2><p>Enter the six-digit code to retrieve a deal recorded under your approved vendor account. The code is not a substitute for account ownership.</p></div></div>
         <form className="direct-deal-create-form" onSubmit={retrieveDeal}>
-          <label htmlFor="vendor-direct-deal-code">Six-digit retrieval code<input id="vendor-direct-deal-code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} required value={lookupCode} onChange={event => setLookupCode(event.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="000000" /></label>
+          <label htmlFor="vendor-direct-deal-code">Six-digit retrieval code<input id="vendor-direct-deal-code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} required value={lookupCode} onChange={event => setLookupCode(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" /></label>
           <button className="button button-primary" type="submit" disabled={lookupBusy || lookupCode.length !== 6}>{lookupBusy ? "Retrieving…" : "Retrieve deal"}</button>
         </form>
         {lookupMessage && <p className="form-message" role="status">{lookupMessage}</p>}
