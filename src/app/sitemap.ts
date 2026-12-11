@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { ObjectId } from "mongodb";
 import { getDatabase } from "../lib/mongodb";
 import { getPublicSiteUrl } from "../lib/site-url";
+import { categories } from "../data/products";
 
 const publicRoutes = [
   { path: "/", changeFrequency: "daily", priority: 1 },
@@ -16,6 +17,7 @@ const publicRoutes = [
   { path: "/policies", changeFrequency: "monthly", priority: 0.4 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
   { path: "/returns", changeFrequency: "monthly", priority: 0.4 },
+  { path: "/seller", changeFrequency: "monthly", priority: 0.7 },
   { path: "/seller-guide", changeFrequency: "monthly", priority: 0.6 },
   { path: "/seller-policies", changeFrequency: "monthly", priority: 0.5 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
@@ -78,6 +80,35 @@ async function getPublicProductSlugs(): Promise<Array<{ slug: string; updatedAt?
   }
 }
 
+async function getLiveCategorySlugs(): Promise<string[]> {
+  if (!process.env.MONGODB_URI) return [];
+  try {
+    const db = await getDatabase();
+    const now = new Date();
+    const profiles = (await db.collection("seller_profiles").find(
+      { status: "approved", businessType: { $in: ["retail", "wholesale", "suppliers", "manufacturers"] } },
+      { projection: { userId: 1, vendorSubscription: 1 } },
+    ).toArray()).filter((profile) => {
+      const subscription = profile.vendorSubscription;
+      const periodEnd = subscription?.currentPeriodEndAt instanceof Date ? subscription.currentPeriodEndAt : null;
+      return Boolean(periodEnd && periodEnd > now && ["trial", "active"].includes(String(subscription?.status || "")));
+    });
+    const ids = [...new Set(profiles.map((profile) => String(profile.userId || "")).filter((id) => /^[a-f0-9]{24}$/i.test(id)))];
+    if (!ids.length) return [];
+    const sellers = await db.collection("users").find(
+      { _id: { $in: ids.map((id) => new ObjectId(id)) }, role: "seller", sellerStatus: "approved" },
+      { projection: { _id: 1 } },
+    ).toArray();
+    const sellerIds = sellers.flatMap((seller) => [String(seller._id), seller._id]);
+    if (!sellerIds.length) return [];
+    const liveCategories = await db.collection("products").distinct("category", { status: "active", sellerId: { $in: sellerIds } });
+    const normalized = new Set(liveCategories.filter((value): value is string => typeof value === "string").map((value) => value.trim().toLowerCase()));
+    const slugify = (value: string) => value.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    return categories.filter((category) => normalized.has(category.name.trim().toLowerCase())).map((category) => slugify(category.name));
+  } catch {
+    return [];
+  }
+}
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getPublicSiteUrl();
   const staticEntries: MetadataRoute.Sitemap = publicRoutes.map(({ path, changeFrequency, priority }) => ({
@@ -86,11 +117,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority,
   }));
   const products = await getPublicProductSlugs();
+  const liveCategorySlugs = await getLiveCategorySlugs();
+  const categoryEntries: MetadataRoute.Sitemap = liveCategorySlugs.map((slug) => ({
+    url: new URL("/category/" + encodeURIComponent(slug), siteUrl).toString(),
+    changeFrequency: "daily",
+    priority: 0.7,
+  }));
   const productEntries: MetadataRoute.Sitemap = products.map(({ slug, updatedAt }) => ({
     url: new URL(`/product/${encodeURIComponent(slug)}`, siteUrl).toString(),
     changeFrequency: "weekly",
     priority: 0.6,
     ...(updatedAt ? { lastModified: updatedAt } : {}),
   }));
-  return [...staticEntries, ...productEntries];
+  return [...staticEntries, ...categoryEntries, ...productEntries];
 }

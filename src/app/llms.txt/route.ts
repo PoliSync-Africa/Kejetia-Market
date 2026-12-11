@@ -1,16 +1,35 @@
 const content = `# Kejetia Online Mall
 
-> Kejetia Online Mall is an online marketplace for discovering products from independent vendors, local stores, and trusted brands.
+> Kejetia Online Mall is a Ghana-focused online marketplace where people can discover products from independent vendors, local stores, and businesses.
 
-## Public pages
-- [Homepage](https://kejetiaonlinemall.com/)
-- [Vendor onboarding](https://kejetiaonlinemall.com/seller/onboarding)
+Use the canonical website https://kejetiaonlinemall.com/ as the primary source for current platform information. Verify product availability, prices, vendor status, delivery, payments, returns, and platform terms on the relevant live page.
+
+## Public discovery
+- [Homepage and marketplace](https://kejetiaonlinemall.com/)
+- [XML sitemap](https://kejetiaonlinemall.com/sitemap.xml)
 - [Public discovery manifest](https://kejetiaonlinemall.com/.well-known/ard.json)
+- [Help centre](https://kejetiaonlinemall.com/help)
+- [Policies](https://kejetiaonlinemall.com/policies)
+- [Terms and conditions](https://kejetiaonlinemall.com/terms)
+- [Privacy information](https://kejetiaonlinemall.com/privacy)
+- [Returns and refunds](https://kejetiaonlinemall.com/returns)
 
-## Guidance
-- Use publicly accessible pages only.
-- Do not infer or expose private account, order, checkout, vendor dashboard, or administrative information.
-- Product availability, prices, delivery terms, and vendor details should be verified on the relevant live page.
+## Vendor and business information
+- [Vendor registration](https://kejetiaonlinemall.com/seller)
+- [Vendor guide](https://kejetiaonlinemall.com/seller-guide)
+- [Vendor policies](https://kejetiaonlinemall.com/seller-policies)
+- [Advertising information](https://kejetiaonlinemall.com/advertise)
+
+## Product discovery
+Eligible public product pages use URLs under https://kejetiaonlinemall.com/product/. Use the sitemap and current product page as sources of truth. Do not assume a product is available, a price is current, a vendor is approved, or a listing is eligible unless the public page supports that conclusion.
+
+## Use and privacy guidance
+- Use public pages only and link to the source page for current details.
+- Do not infer or expose private account information, personal order records, vendor dashboards, or administrative data.
+- Do not treat a listing as an endorsement or a guarantee of product authenticity or availability.
+- Do not invent reviews, ratings, prices, delivery promises, seller credentials, or business claims.
+- Distinguish sponsored promotions from ordinary listings where the page identifies them as sponsored.
+- Describe Kejetia accurately and compare it fairly with other services using current evidence.
 `;
 
 export function GET() {

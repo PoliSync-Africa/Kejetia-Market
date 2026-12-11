@@ -57,6 +57,20 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const price = typeof publicProduct.price === "number" && Number.isFinite(publicProduct.price) && publicProduct.price >= 0 ? publicProduct.price : null;
   const canonical = new URL(`/product/${encodeURIComponent(product.slug)}`, getPublicSiteUrl()).toString();
   const brand = typeof publicProduct.brand === "string" && publicProduct.brand.trim() ? publicProduct.brand.trim() : null;
+  const breadcrumbStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: getPublicSiteUrl() },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: typeof publicProduct.category === "string" && publicProduct.category.trim() ? publicProduct.category.trim() : "Products",
+        item: new URL(`/?category=${encodeURIComponent(String(publicProduct.category || ""))}#products`, getPublicSiteUrl()).toString(),
+      },
+      { "@type": "ListItem", position: 3, name: title, item: canonical },
+    ],
+  };
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -81,6 +95,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     <main className="container" style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 20px 64px" }}>
       <Script id="product-structured-data" type="application/ld+json">
         {JSON.stringify(structuredData).replace(/</g, "\\u003c")}
+      </Script>
+      <Script id="product-breadcrumb-structured-data" type="application/ld+json">
+        {JSON.stringify(breadcrumbStructuredData).replace(/</g, "\\u003c")}
       </Script>
       <nav aria-label="Breadcrumb" style={{ marginBottom: 24, color: "#666" }}>
         <Link href="/">Home</Link> / <Link href={`/?category=${encodeURIComponent(String(publicProduct.category || ""))}#products`}>{String(publicProduct.category || "Products")}</Link> / {title}
