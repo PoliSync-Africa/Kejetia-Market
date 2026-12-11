@@ -13840,3 +13840,70 @@ textarea:focus-visible,
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Premium buyer authentication surfaces */
+.app-page.account-auth-wallpaper {
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(255, 90, 0, .075), transparent 42%),
+    linear-gradient(180deg, #fffaf6 0%, #f7f8fa 100%) !important;
+}
+.app-page.account-auth-wallpaper .account-shell,
+.app-page.account-auth-wallpaper .app-shell {
+  isolation: isolate;
+}
+.app-page.account-auth-wallpaper .account-card,
+.app-page.account-auth-wallpaper .buyer-signup-promo,
+.app-page.account-auth-wallpaper .account-intro {
+  border-radius: 3px !important;
+}
+.app-page.account-auth-wallpaper .account-card {
+  border: 1px solid #e5e7eb !important;
+  box-shadow: 0 14px 42px rgba(23, 27, 36, .075) !important;
+}
+.app-page.account-auth-wallpaper .account-card h1,
+.app-page.account-auth-wallpaper .account-card h2 {
+  letter-spacing: -.035em;
+  line-height: 1.15;
+}
+.app-page.account-auth-wallpaper .account-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.app-page.account-auth-wallpaper .account-card select,
+.app-page.account-auth-wallpaper .account-card textarea,
+.app-page.account-auth-wallpaper .contact-verification-item,
+.app-page.account-auth-wallpaper .contact-verification-panel,
+.app-page.account-auth-wallpaper .legal-consent-panel,
+.app-page.account-auth-wallpaper .password-requirements {
+  border-radius: 2px !important;
+}
+.app-page.account-auth-wallpaper .account-card .button,
+.app-page.account-auth-wallpaper .buyer-signup-promo .button,
+.app-page.account-auth-wallpaper .vendor-registration-cta {
+  border-radius: 2px !important;
+  font-weight: 650;
+  letter-spacing: .005em;
+}
+.app-page.account-auth-wallpaper .account-card .button-primary,
+.app-page.account-auth-wallpaper .buyer-signup-promo .button-primary {
+  box-shadow: none !important;
+}
+.app-page.account-auth-wallpaper .account-card .button-primary:hover:not(:disabled),
+.app-page.account-auth-wallpaper .buyer-signup-promo .button-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.app-page.account-auth-wallpaper .buyer-signup-promo {
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 8px 26px rgba(23, 27, 36, .045);
+}
+.app-page.account-auth-wallpaper .account-card :is(input, select, textarea):focus-visible,
+.app-page.account-auth-wallpaper .account-card :is(button, a):focus-visible {
+  outline: 2px solid var(--brand-orange-contrast);
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .app-page.account-auth-wallpaper .app-shell {
+    width: min(100% - 28px, 560px);
+  }
+  .app-page.account-auth-wallpaper .account-card {
+    box-shadow: 0 8px 24px rgba(23, 27, 36, .06) !important;
+  }
+}
