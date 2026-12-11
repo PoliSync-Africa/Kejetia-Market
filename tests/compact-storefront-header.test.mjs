@@ -89,7 +89,7 @@ test("Categories section has explicit visible grey layout styles in component ma
 
 test("Categories strip is structurally inside the sticky header and directly follows its navigation", () => {
   const source = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  const headerOpen = source.indexOf("<header className=\\"header\\">");
+  const headerOpen = source.indexOf('<header className="header">');
   const headerClose = source.indexOf("</header>", headerOpen);
   const stripStart = source.indexOf('<section className="trust-strip kejetia-benefits-strip"', headerOpen);
   const stripEnd = source.indexOf("</section>", stripStart);
