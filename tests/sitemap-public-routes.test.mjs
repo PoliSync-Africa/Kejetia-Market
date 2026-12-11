@@ -57,6 +57,8 @@ test("robots.txt points crawlers to the same canonical sitemap origin", () => {
 });
 
 test("sitemap is an exact public read-only discovery route, not a general origin bypass", () => {
+  assert.match(sitemap, /listCollections\(\{ name: "products" \}/, "Missing catalogue collection should be observable");
+  assert.match(sitemap, /Failed to query eligible product URLs/, "Catalogue query failures should be logged");
   assert.match(middleware, /PUBLIC_DISCOVERY_PATHS = new Set\(\[/);
   assert.match(middleware, /"\/sitemap\.xml"/);
   assert.match(middleware, /\["GET", "HEAD"\]\.includes\(request\.method\.toUpperCase\(\)\)/);
