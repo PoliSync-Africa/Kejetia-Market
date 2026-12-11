@@ -733,3 +733,56 @@ html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-category-m
     min-height: 34px !important;
   }
 }
+
+
+/* Restore the grey Categories bar at the same 28px height as the black
+   services announcement lane. Keep the bar compact on desktop and mobile. */
+html body main.storefront-rebuild-v1 .kejetia-benefits-strip,
+html body main.storefront-rebuild-v1 .kejetia-benefits-strip .trust-inner {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  padding-block: 0 !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+  background: #e5e7eb !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html body main.storefront-rebuild-v1 .kejetia-benefits-strip .trust-inner {
+  padding-inline: 16px !important;
+}
+
+html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-category-mega-wrap {
+  display: flex !important;
+  align-items: center !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+}
+
+html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-category-mega-trigger {
+  box-sizing: border-box !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  max-height: 26px !important;
+  padding: 2px 9px !important;
+  border-radius: 0 !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+}
+
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .kejetia-benefits-strip,
+  html body main.storefront-rebuild-v1 .kejetia-benefits-strip .trust-inner {
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
+  }
+}
