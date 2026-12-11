@@ -14266,3 +14266,101 @@ textarea:focus-visible,
     font-size: 8px !important;
   }
 }
+
+
+/* Final responsive header layout: account shortcuts stay in one visible row at every breakpoint. */
+@media (min-width: 1181px) {
+  .header-main {
+    display: grid !important;
+    grid-template-columns: 42px 150px minmax(220px, 1fr) auto max-content !important;
+    align-items: center !important;
+    column-gap: 12px !important;
+  }
+  .header-main > .workspace-menu-row { grid-column: 1; grid-row: 1; }
+  .header-main > .brand-logo-link { grid-column: 2; grid-row: 1; width: 150px !important; max-width: 150px !important; }
+  .header-main > .search-bar { grid-column: 3; grid-row: 1; min-width: 220px !important; width: 100% !important; }
+  .header-main > .header-filter-wrap { grid-column: 4; grid-row: 1; justify-self: end; }
+  .header-main > .header-actions { grid-column: 5; grid-row: 1; justify-self: end; }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  .header-main {
+    display: grid !important;
+    grid-template-columns: 38px 132px minmax(0, 1fr) auto !important;
+    grid-template-rows: auto auto !important;
+    column-gap: 10px !important;
+    row-gap: 8px !important;
+    align-items: center !important;
+  }
+  .header-main > .workspace-menu-row { grid-column: 1; grid-row: 1; width: 38px !important; max-width: 38px !important; }
+  .header-main > .brand-logo-link { grid-column: 2; grid-row: 1; width: 132px !important; max-width: 132px !important; }
+  .header-main > .brand-logo-link .kejetia-official-logo { max-height: 42px !important; }
+  .header-main > .search-bar { grid-column: 3; grid-row: 1; min-width: 0 !important; width: 100% !important; }
+  .header-main > .header-filter-wrap { grid-column: 4; grid-row: 1; justify-self: end; }
+  .header-main > .header-actions {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    border-top: 1px solid #eceff2;
+    padding-top: 5px;
+  }
+  .header-main > .header-actions > * { min-width: 0 !important; width: 100% !important; justify-content: center !important; }
+  .header-main > .header-actions .header-action,
+  .header-main > .header-actions .storefront-language-button {
+    display: flex !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    white-space: nowrap;
+    font-size: 10px !important;
+  }
+}
+@media (max-width: 760px) {
+  .header-main > .header-actions {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+  .header-main > .header-actions > .storefront-language-wrap,
+  .header-main > .header-actions > .messages-header-action,
+  .header-main > .header-actions > .notification-wrap,
+  .header-main > .header-actions > .saved-wrap,
+  .header-main > .header-actions > .account-switcher-wrap,
+  .header-main > .header-actions > .header-support-menu-wrap {
+    display: flex !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+  .header-main > .header-actions .header-action,
+  .header-main > .header-actions .notification-trigger,
+  .header-main > .header-actions .storefront-language-button {
+    min-width: 0 !important;
+    padding: 4px 0 !important;
+    font-size: 8px !important;
+  }
+  .header-main > .header-actions .notification-trigger > span,
+  .header-main > .header-actions .account-profile-label,
+  .header-main > .header-actions .wishlist-action-label {
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    text-align: center;
+    font-size: 8px !important;
+    line-height: 1.05 !important;
+  }
+  .header-main > .header-actions .account-profile-label { white-space: nowrap !important; }
+}
+@media (max-width: 360px) {
+  .header-main > .header-actions { gap: 0 !important; }
+  .header-main > .header-actions .header-action,
+  .header-main > .header-actions .notification-trigger,
+  .header-main > .header-actions .storefront-language-button,
+  .header-main > .header-actions .notification-trigger > span,
+  .header-main > .header-actions .account-profile-label,
+  .header-main > .header-actions .wishlist-action-label {
+    font-size: 7px !important;
+  }
+}
