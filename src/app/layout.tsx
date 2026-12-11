@@ -40,10 +40,10 @@ const shareImage = "/og-image.png";
 
 export const metadata: Metadata = {
   title: {
-    default: "Kejetia Online Mall | Discover more. Shop with confidence.",
+    default: "Kejetia Online Mall Ghana | Online Shopping & Marketplace",
     template: "%s | Kejetia Online Mall"
   },
-  description: "Discover products from independent vendors, local stores and trusted brands on Kejetia Online Mall.",
+  description: "Explore online shopping in Ghana with Kejetia Online Mall. Discover current product listings from vendors and local businesses, browse categories, and contact vendors directly.",
   applicationName: "Kejetia Online Mall",
   icons: {
     icon: [
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
   alternates: { canonical: siteUrl },
   openGraph: {
     title: "Kejetia Online Mall",
-    description: "Kejetia Online Mall — shop products and discover retailers, wholesalers, suppliers and manufacturers.",
+    description: "Online shopping in Ghana with Kejetia Online Mall: discover products, browse marketplace categories, and connect directly with vendors and businesses.",
     type: "website",
     url: siteUrl,
     siteName: "Kejetia Online Mall",
@@ -78,7 +78,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Kejetia Online Mall",
-    description: "Discover products from independent vendors, local stores and trusted brands.",
+    description: "Discover products and local businesses on Kejetia Online Mall, a Ghana-focused online marketplace for browsing listings and contacting vendors directly.",
     images: [
       {
         url: shareImage,
