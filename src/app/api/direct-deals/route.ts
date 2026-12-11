@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   let code = "";
   let codeHash = "";
   try {
-    // Avoid active-code collisions for the same buyer so a code identifies one deal.
+    // Check active codes globally so one code cannot identify multiple deals.
     for (let attempt = 0; attempt < 5; attempt++) {
       const candidate = generateDirectDealCode();
       const candidateHash = hashDirectDealCode(candidate);
