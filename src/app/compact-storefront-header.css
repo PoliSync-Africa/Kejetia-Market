@@ -499,3 +499,148 @@ html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-category-m
   border-radius: 0 !important;
   font-size: 12px !important;
 }
+
+
+/* Ultra-compact vertical rhythm: remove the oversized gaps between the orange
+   announcement, black service ticker, main controls, and grey category strip. */
+html body main.storefront-rebuild-v1 > header.header {
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border-radius: 0 !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  max-height: 56px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-primary,
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-services {
+  box-sizing: border-box !important;
+  flex: 0 0 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  padding-block: 0 !important;
+  overflow: hidden !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-track,
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-marquee-track,
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-promo,
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-service-viewport,
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-service-item {
+  box-sizing: border-box !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-promo-copy strong {
+  font-size: 11px !important;
+  line-height: 1.1 !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-promo-copy small {
+  font-size: 9px !important;
+  line-height: 1.1 !important;
+}
+html body main.storefront-rebuild-v1 .header-main.container {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  margin: 0 !important;
+  padding: 0 clamp(10px, 1.2vw, 18px) !important;
+  gap: clamp(4px, .45vw, 7px) !important;
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .workspace-menu-row,
+html body main.storefront-rebuild-v1 .header-main .workspace-menu-toggle {
+  max-height: 30px !important;
+}
+html body main.storefront-rebuild-v1 .header-main .workspace-menu-toggle {
+  width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 3px !important;
+}
+html body main.storefront-rebuild-v1 .header-main .kejetia-official-logo {
+  max-height: 30px !important;
+}
+html body main.storefront-rebuild-v1 .header-main .header-filter-button {
+  min-height: 30px !important;
+  padding: 4px 8px !important;
+  font-size: 11px !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .search-bar {
+  box-sizing: border-box !important;
+  height: 32px !important;
+  min-height: 32px !important;
+}
+html body main.storefront-rebuild-v1 .header-main .search-bar input,
+html body main.storefront-rebuild-v1 .header-main .search-bar button {
+  min-height: 28px !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-button,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .header-support-action {
+  min-height: 30px !important;
+  height: 30px !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-benefits-strip,
+html body main.storefront-rebuild-v1 .kejetia-benefits-strip .trust-inner {
+  box-sizing: border-box !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  margin: 0 !important;
+  padding-block: 0 !important;
+  gap: 0 !important;
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-category-mega-wrap {
+  min-height: 28px !important;
+  height: 28px !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-category-mega-trigger {
+  min-height: 26px !important;
+  height: 26px !important;
+  padding: 3px 9px !important;
+  font-size: 11px !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .market-announcement-carousel {
+    height: 56px !important;
+    min-height: 56px !important;
+    max-height: 56px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-primary,
+  html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-services {
+    flex-basis: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main.container {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding-block: 5px !important;
+  }
+  html body main.storefront-rebuild-v1 .kejetia-benefits-strip,
+  html body main.storefront-rebuild-v1 .kejetia-benefits-strip .trust-inner {
+    height: 30px !important;
+    min-height: 30px !important;
+    max-height: 30px !important;
+  }
+}
