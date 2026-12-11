@@ -76,6 +76,7 @@ export async function POST(request: Request) {
     createdAt: now,
     updatedAt: now
   });
+  await db.collection("direct_deal_audit").insertOne({ dealId: result.insertedId, actorId: user._id, action: "created", createdAt: now });
   // The six-digit code is returned once only. It is never persisted or logged.
   return NextResponse.json({
     item: { id: result.insertedId.toString(), productDescription: input.productDescription, agreedPrice: input.agreedPrice, currency: input.currency, status: "outstanding" },
@@ -95,10 +96,14 @@ export async function PATCH(request: Request) {
   if (!ObjectId.isValid(id) || !["outstanding", "in_transit", "completed", "cancelled"].includes(String(status))) {
     return NextResponse.json({ error: "Invalid deal update." }, { status: 400, headers: NO_STORE });
   }
-  const result = await (await getDatabase()).collection("direct_deals").updateOne(
-    { _id: new ObjectId(id), sellerId: user._id, status: { $ne: "cancelled" } },
-    { $set: { status, updatedAt: new Date() } }
+  const allowedFrom = status === "in_transit" ? ["outstanding"] : ["outstanding", "in_transit"];
+  const db = await getDatabase();
+  const now = new Date();
+  const result = await db.collection("direct_deals").updateOne(
+    { _id: new ObjectId(id), sellerId: user._id, status: { $in: allowedFrom } },
+    { $set: { status, updatedAt: now } }
   );
-  if (!result.matchedCount) return NextResponse.json({ error: "Deal not found." }, { status: 404, headers: NO_STORE });
+  if (!result.matchedCount) return NextResponse.json({ error: "Deal not found or status transition not allowed." }, { status: 404, headers: NO_STORE });
+  await db.collection("direct_deal_audit").insertOne({ dealId: new ObjectId(id), actorId: user._id, action: "status_changed", status, createdAt: now });
   return NextResponse.json({ updated: true }, { headers: NO_STORE });
 }
