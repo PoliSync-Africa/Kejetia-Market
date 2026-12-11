@@ -207,3 +207,97 @@
     display: none !important;
   }
 }
+
+
+/* Override the older stability rule that wrapped controls between 761–1400px.
+   Desktop and tablet-landscape widths keep the logo, search, and icons in one
+   compact row; the mobile breakpoint below remains intentionally multi-row. */
+@media (min-width: 761px) and (max-width: 1400px) {
+  html body main.storefront-rebuild-v1 .header-main.container {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: clamp(5px, .6vw, 9px) !important;
+    height: 64px !important;
+    min-height: 64px !important;
+    padding: 6px clamp(10px, 1.5vw, 20px) !important;
+    overflow: visible !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .workspace-menu-row {
+    flex: 0 0 34px !important;
+    width: 34px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .brand-logo-link {
+    flex: 0 0 clamp(90px, 11vw, 130px) !important;
+    width: clamp(90px, 11vw, 130px) !important;
+    max-width: clamp(90px, 11vw, 130px) !important;
+    min-width: 0 !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .kejetia-official-logo {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: 38px !important;
+    object-fit: contain !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap {
+    flex: 0 0 auto !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .header-filter-button {
+    min-height: 34px !important;
+    padding: 5px 8px !important;
+    font-size: 12px !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .search-bar {
+    flex: 1 1 160px !important;
+    width: auto !important;
+    min-width: 80px !important;
+    max-width: none !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    margin: 0 !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .header-actions {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: clamp(3px, .45vw, 7px) !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 0 0 auto !important;
+    padding: 0 !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .header-action,
+  html body main.storefront-rebuild-v1 .header-main .notification-trigger,
+  html body main.storefront-rebuild-v1 .header-main .storefront-language-button,
+  html body main.storefront-rebuild-v1 .header-main .header-support-action {
+    flex: 0 0 auto !important;
+    min-width: 28px !important;
+    min-height: 32px !important;
+    height: 32px !important;
+    padding: 4px 3px !important;
+    gap: 3px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .header-action svg,
+  html body main.storefront-rebuild-v1 .header-main .notification-trigger svg,
+  html body main.storefront-rebuild-v1 .header-main .storefront-language-button svg,
+  html body main.storefront-rebuild-v1 .header-main .header-support-action svg {
+    width: 17px !important;
+    height: 17px !important;
+    min-width: 17px !important;
+    min-height: 17px !important;
+  }
+}

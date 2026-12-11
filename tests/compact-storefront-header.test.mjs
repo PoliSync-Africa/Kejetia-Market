@@ -24,3 +24,9 @@ test("mobile keeps a responsive multi-row header", () => {
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.market-announcement-lane-primary/);
   assert.match(css, /\.market-announcement-lane-services\s*\{\s*display:\s*none/);
 });
+
+
+test("medium desktop widths override stability wrapping and keep all header controls on one row", () => {
+  assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1400px\)[\s\S]*?\.header-main\.container\s*\{[\s\S]*?flex-wrap:\s*nowrap/);
+  assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1400px\)[\s\S]*?\.header-main > \.header-actions\s*\{[\s\S]*?flex-wrap:\s*nowrap/);
+});
