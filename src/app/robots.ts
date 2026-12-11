@@ -15,6 +15,7 @@ const privatePaths = [
   "/orders",
   "/direct-deals",
   "/seller/direct-deals",
+  "/seller",
   "/seller/dashboard",
 ];
 
@@ -23,7 +24,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        allow: ["/", "/seller/onboarding"],
         disallow: [
           "/api/",
           "/workspace",
