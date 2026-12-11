@@ -12,11 +12,11 @@ const middleware = read("../src/middleware.ts");
 
 test("sitemap includes only canonical product slugs from active products and approved sellers", () => {
   assert.match(sitemap, /status: "active"/);
-  assert.match(sitemap, /status: "approved",\s*businessType: \{ \$in: \["retail", "wholesale", "suppliers", "manufacturers"\] \}/);
-  assert.match(sitemap, /role: "seller", sellerStatus: "approved"/);
+  assert.match(sitemap, /status: "approved",\\s*businessType: \\{ \\$in: \\["retail", "wholesale", "suppliers", "manufacturers"\\] \\}/);
   assert.match(sitemap, /vendorSubscription: 1/);
   assert.match(sitemap, /periodEnd > now/);
-  assert.match(sitemap, /\["trial", "active"\]\.includes\(String\(subscription\?\.status \|\| ""\)\)/);
+  assert.match(sitemap, /\\["trial", "active"\\]\\.includes\\(String\\(subscription\\?\\.status \\|\\| ""\\)\\)/);
+  assert.match(sitemap, /role: "seller", sellerStatus: "approved"/);
   assert.match(sitemap, /PUBLIC_SLUG_PATTERN/);
   assert.match(sitemap, /new URL\(\`\/product\/\$\{encodeURIComponent\(slug\)\}\`, siteUrl\)/);
   assert.match(sitemap, /approvedSellerIds = approvedSellers\.flatMap\(\(seller\) => \[String\(seller\._id\), seller\._id\]\)/);
@@ -42,4 +42,16 @@ test("static sitemap pages, canonical domain, and robots discovery remain intact
   assert.match(siteUrl, /https:\/\/kejetiaonlinemall\.com/);
   assert.match(robots, /sitemap:\s*`\$\{siteUrl\}\/sitemap\.xml`/);
   assert.match(middleware, /"\/sitemap\.xml"/);
+});
+
+
+test("product metadata uses the site title template and includes safe Product structured data", () => {
+  assert.match(productPage, /return \{\s*title,\s*description,/);
+  assert.doesNotMatch(productPage, /\$\{title\} \| Kejetia Market/);
+  assert.match(productPage, /alternates: \{ canonical \}/);
+  assert.match(productPage, /application\/ld\+json/);
+  assert.match(productPage, /"@type": "Product"/);
+  assert.match(productPage, /priceCurrency: "GHS"/);
+  assert.match(productPage, /JSON\.stringify\(structuredData\)\.replace/);
+  assert.match(productPage, /twitter: \{/);
 });
