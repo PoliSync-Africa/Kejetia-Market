@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Script from "next/script";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicSiteUrl } from "@/lib/site-url";
@@ -78,10 +79,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   return (
     <main className="container" style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 20px 64px" }}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
-      />
+      <Script id="product-structured-data" type="application/ld+json">
+        {JSON.stringify(structuredData).replace(/</g, "\\u003c")}
+      </Script>
       <nav aria-label="Breadcrumb" style={{ marginBottom: 24, color: "#666" }}>
         <Link href="/">Home</Link> / <Link href={`/?category=${encodeURIComponent(String(publicProduct.category || ""))}#products`}>{String(publicProduct.category || "Products")}</Link> / {title}
       </nav>
