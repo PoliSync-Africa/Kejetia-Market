@@ -3,12 +3,12 @@ import PublicEditorialPage from "@/components/PublicEditorialPage";
 import { getPublicSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
-  title: "Shopping in Ghana: Marketplace Buyer Guide",
-  description: "A practical Ghana shopping guide for checking product listings, agreeing delivery and verifying payment with independent vendors.",
+  title: "Online Shopping in Ghana: Marketplace Buyer Guide",
+  description: "Kejetia Online Mall’s guide to online shopping in Ghana: browse marketplace listings and learn how to check vendors, confirm prices, and arrange delivery or collection.",
   alternates: { canonical: new URL("/shopping-in-ghana", getPublicSiteUrl()).toString() },
   openGraph: {
-    title: "Shopping in Ghana: Marketplace Buyer Guide",
-    description: "A practical Ghana shopping guide for checking product listings, agreeing delivery and verifying payment with independent vendors.",
+    title: "Online Shopping in Ghana: Marketplace Buyer Guide",
+    description: "Kejetia Online Mall’s guide to online shopping in Ghana: browse marketplace listings and learn how to check vendors, confirm prices, and arrange delivery or collection.",
     url: new URL("/shopping-in-ghana", getPublicSiteUrl()).toString(),
     type: "article",
   },
