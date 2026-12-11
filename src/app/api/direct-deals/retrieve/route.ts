@@ -63,7 +63,7 @@ export async function POST(request: Request) {
   }
   await db.collection("direct_deal_audit").insertOne({ dealId: deal._id, actorId: user._id, action: "retrieved", createdAt: now });
   await db.collection("direct_deals").updateOne(
-    { _id: deal._id, buyerId: user._id },
+    { _id: deal._id, ...ownerFilter },
     { $set: { lastRetrievedAt: now } }
   );
   return NextResponse.json({ item: deal }, { headers: NO_STORE });
