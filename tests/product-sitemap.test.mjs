@@ -40,6 +40,6 @@ test("static sitemap pages, canonical domain, and robots discovery remain intact
     assert.ok(sitemap.includes(`path: "${path}"`), "Missing sitemap page: " + path);
   }
   assert.match(siteUrl, /https:\/\/kejetiaonlinemall\.com/);
-  assert.match(robots, /sitemap:\s*`\${siteUrl}\}\/sitemap\.xml`/);
+    assert.match(robots, /sitemap:\\s*`\\$\\{siteUrl\\}\\/sitemap\\.xml`/);
   assert.match(middleware, /"\/sitemap\.xml"/);
 });
