@@ -252,10 +252,10 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(css, /\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(5, minmax\(0, 1fr\)\) !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
 
-  assert.match(home, /const nextOpen = !megaMenuOpen;[\s\S]*?setMegaMenuOpen\(nextOpen\);/);
+  assert.match(home, /const shouldClose = megaMenuOpen && pinnedDropdownsRef\.current\.has\("megaCategories"\);[\s\S]*?const nextOpen = !shouldClose;[\s\S]*?pinnedDropdownsRef\.current\.add\("megaCategories"\);[\s\S]*?setMegaMenuOpen\(nextOpen\);/);
   assert.match(home, /key: "megaCategories", selector: "\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu"/);
   assert.match(home, /pinnedDropdownsRef\.current\.add\(key\);\s*setOpen\(true\);/);
-  assert.match(home, /const nextOpen = !megaMenuOpen;[\s\S]*?setMegaMenuOpen\(nextOpen\);/);
+  assert.match(home, /const shouldClose = megaMenuOpen && pinnedDropdownsRef\.current\.has\("megaCategories"\);[\s\S]*?const nextOpen = !shouldClose;[\s\S]*?pinnedDropdownsRef\.current\.add\("megaCategories"\);[\s\S]*?setMegaMenuOpen\(nextOpen\);/);
   assert.match(home, /function toggleDropdownByUser\(key: string, isOpen: boolean, setOpen: \(open: boolean\) => void\)/);
   assert.match(home, /function closeDropdownByUser\(key: string, setOpen: \(open: boolean\) => void\)/);
   assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
