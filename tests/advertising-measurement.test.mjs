@@ -43,7 +43,7 @@ test("campaign links measure visible impressions and clicks only with optional a
 
 test("advertiser dashboard receives only its own campaign metrics and displays measurement basis", async () => {
   const campaigns = await source("../src/app/api/advertising/campaigns/route.ts");
-  const page = await source("../src/app/advertise/page.tsx");
+  const page = await source("../src/app/advertise/AdvertiseClient.tsx");
   assert.match(campaigns, /find\(\{ advertiserUserId: user\._id \}\)/);
   assert.match(campaigns, /advertising_campaign_events/);
   assert.match(campaigns, /metricBasis: "consented unique visitors per UTC day"/);
