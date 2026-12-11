@@ -41,3 +41,10 @@ test("final header overrides restore two square announcement lanes and compact l
   assert.match(finalRules, /header-action > span:not\(\.messages-head-icon\)[\s\S]*?display: inline !important/);
   assert.match(finalRules, /header-actions \.header-action svg[\s\S]*?width: 16px !important/);
 });
+
+test("the active Categories strip is not hidden as a legacy section", () => {
+  const polish = readFileSync(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(polish, /\.storefront-rebuild-v1 > \.homepage-paid-promotions,[\s\S]*?\.storefront-rebuild-v1 > \.category-rail\s*\{\s*display: none !important;/);
+  assert.doesNotMatch(polish, /\.storefront-rebuild-v1 > \.category-rail,\s*\.storefront-rebuild-v1 > \.trust-strip\s*\{\s*display: none !important;/);
+  assert.match(polish, /\.storefront-rebuild-v1 > \.trust-strip\.kejetia-benefits-strip\s*\{[\s\S]*?display: flex !important;[\s\S]*?background-color: #e5e7eb !important;/);
+});
