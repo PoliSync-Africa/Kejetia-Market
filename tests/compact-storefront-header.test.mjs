@@ -30,3 +30,15 @@ test("medium desktop widths override stability wrapping and keep all header cont
   assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1400px\)[\s\S]*?\.header-main\.container\s*\{[\s\S]*?flex-wrap:\s*nowrap/);
   assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1400px\)[\s\S]*?\.header-main > \.header-actions\s*\{[\s\S]*?flex-wrap:\s*nowrap/);
 });
+
+
+test("final header overrides restore two square announcement lanes and compact labelled actions", async () => {
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const finalRules = css.slice(css.lastIndexOf("Final header refinement"));
+  assert.match(finalRules, /market-announcement-carousel\s*\{[\s\S]*?height: 72px !important;[\s\S]*?border-radius: 0 !important/);
+  assert.match(finalRules, /market-announcement-lane-primary[\s\S]*?background: #ff5a00 !important/);
+  assert.match(finalRules, /market-announcement-lane-services[\s\S]*?background: #111111 !important/);
+  assert.match(finalRules, /header-main\.container\s*\{[\s\S]*?height: 56px !important/);
+  assert.match(finalRules, /header-action > span:not\(\.messages-head-icon\)[\s\S]*?display: inline !important/);
+  assert.match(finalRules, /header-actions \.header-action svg[\s\S]*?width: 16px !important/);
+});
