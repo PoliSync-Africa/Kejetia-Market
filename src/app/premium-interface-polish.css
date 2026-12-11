@@ -7073,3 +7073,88 @@ html body main.storefront-rebuild-v1 .header-main > .header-actions .notificatio
     max-width: 100% !important;
   }
 }
+
+
+/* FINAL OVERRIDE: keep the grey Categories strip directly beneath the
+   compact shopping header. This intentionally comes after the legacy green
+   confidence-band styles above so they cannot replace the requested design. */
+html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip {
+  display: block !important;
+  position: relative !important;
+  z-index: 2 !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #e5e7eb !important;
+  background-color: #e5e7eb !important;
+  background-image: none !important;
+  color: #1f2937 !important;
+  box-shadow: none !important;
+}
+
+html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip > .container.trust-inner {
+  display: flex !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 clamp(12px, 5.5vw, 105px) !important;
+  overflow: visible !important;
+  background: #e5e7eb !important;
+  background-color: #e5e7eb !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip .kejetia-category-mega-wrap {
+  display: flex !important;
+  align-items: center !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip .kejetia-category-mega-trigger {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  box-sizing: border-box !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #ff5a00 !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+}
+
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip,
+  html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip > .container.trust-inner,
+  html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip .kejetia-category-mega-wrap,
+  html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip .kejetia-category-mega-trigger {
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
+  }
+}
