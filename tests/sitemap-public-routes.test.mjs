@@ -43,7 +43,7 @@ test("sitemap emits absolute canonical URLs for a deliberate public-page allowli
 test("robots.txt points crawlers to the same canonical sitemap origin", () => {
   assert.ok(robots.includes("sitemap: `${siteUrl}/sitemap.xml`"));
   assert.match(robots, /host: siteUrl/);
-  assert.match(robots, /disallow:\s*(?:privatePaths|\[)/);
+  assert.match(robots, /disallow: \[/);
   assert.match(robots, /"\/api\/"|\/api\//);
   assert.match(siteUrl, /NEXT_PUBLIC_APP_URL/);
   assert.match(siteUrl, /https:\/\/kejetiaonlinemall\.com/);
