@@ -16,11 +16,12 @@ test("sitemap metadata route lists canonical public information pages", () => {
   for (const path of [
     "/", "/advertise", "/advertiser-legal", "/cookies", "/help", "/legal",
     "/legal/returns", "/legal/seller-guide", "/legal/support-policy",
-    "/policies", "/privacy", "/returns", "/seller-guide", "/seller-policies", "/terms"
+    "/policies", "/privacy", "/seller-guide", "/seller-policies", "/terms"
   ]) {
     assert.ok(sitemap.includes(`path: "${path}"`), "Missing sitemap page: " + path);
   }
 
+  assert.doesNotMatch(sitemap, /path:\s*"\\/returns"/, "Redirect-only /returns must not be in sitemap");
   assert.doesNotMatch(
     sitemap,
     /path:\s*"\/(?:account|cart|checkout|orders|workspace|super-admin|admin|seller\/onboarding|seller\/payouts)(?:\/|")/,
