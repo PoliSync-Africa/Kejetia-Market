@@ -77,7 +77,9 @@ test("homepage emits crawlable links only for active products with approved subs
 
 test("root metadata declares the configured canonical production origin", () => {
   assert.match(layout, /metadataBase: new URL\(siteUrl\)/);
-  assert.match(layout, /alternates: \{ canonical: siteUrl \}/);
+  assert.doesNotMatch(layout, /alternates: \\{ canonical: siteUrl \\}/);
+  const homepage = read("../src/app/page.tsx");
+  assert.match(homepage, /alternates: \\{ canonical: getPublicSiteUrl\\(\\) \\}/);
   assert.match(layout, /url: siteUrl/);
 });
 
