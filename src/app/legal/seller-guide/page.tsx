@@ -3,7 +3,7 @@ import { getPublicSiteUrl } from "@/lib/site-url";
 import ClientPage from "./SellerGuideClient";
 
 export const metadata: Metadata = {
-  title: "Official Vendor Guide & Safety Standards | Kejetia Online Mall",
+  title: "Official Vendor Guide & Safety Standards",
   description: "Read the Kejetia Online Mall vendor guide, listing standards, seller responsibilities and public marketplace safety requirements.",
   alternates: { canonical: new URL("/legal/seller-guide", getPublicSiteUrl()).toString() },
 };
