@@ -1,0 +1,52 @@
+import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+import { getDatabase } from "@/lib/mongodb";
+import { readJsonObjectLimited } from "@/lib/limited-json";
+import { DIRECT_DEAL_MAX_CODE_ATTEMPTS, hashDirectDealCode, isSixDigitCode } from "@/lib/direct-deals";
+
+export const dynamic = "force-dynamic";
+const NO_STORE = { "Cache-Control": "no-store" };
+
+export async function POST(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: NO_STORE });
+  if (user.role !== "buyer") return NextResponse.json({ error: "Buyer account required." }, { status: 403, headers: NO_STORE });
+  const parsed = await readJsonObjectLimited(request, 1024);
+  if (parsed.kind !== "ok" || !isSixDigitCode(parsed.value.code)) {
+    return NextResponse.json({ error: "We could not retrieve that order. Check the code or open your order history." }, { status: 404, headers: NO_STORE });
+  }
+
+  const db = await getDatabase();
+  const now = new Date();
+  const windowStart = new Date(Math.floor(now.getTime() / (60 * 60 * 1000)) * (60 * 60 * 1000));
+  const attempts = db.collection("direct_deal_code_attempts");
+  await attempts.updateOne(
+    { userId: user._id, windowStart },
+    { $inc: { attempts: 1 }, $setOnInsert: { createdAt: now } },
+    { upsert: true }
+  );
+  const attemptRecord = await attempts.findOne({ userId: user._id, windowStart }, { projection: { attempts: 1 } });
+  if (Number(attemptRecord?.attempts || 0) > DIRECT_DEAL_MAX_CODE_ATTEMPTS) {
+    return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429, headers: NO_STORE });
+  }
+
+  let codeHash: string;
+  try {
+    codeHash = hashDirectDealCode(parsed.value.code);
+  } catch {
+    return NextResponse.json({ error: "Order retrieval is temporarily unavailable." }, { status: 503, headers: NO_STORE });
+  }
+  const deal = await db.collection("direct_deals").findOne({
+    buyerId: user._id,
+    codeHash,
+    codeExpiresAt: { $gt: now }
+  }, { projection: { codeHash: 0 } });
+  // Same response for unknown, expired, or another buyer's code; never perform
+  // a code-only lookup that can reveal another person's order or contact data.
+  if (!deal) return NextResponse.json({ error: "We could not retrieve that order. Check the code or open your order history." }, { status: 404, headers: NO_STORE });
+  await db.collection("direct_deals").updateOne(
+    { _id: deal._id, buyerId: user._id },
+    { $set: { lastRetrievedAt: now } }
+  );
+  return NextResponse.json({ item: deal }, { headers: NO_STORE });
+}
