@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { ArrowLeft, Store } from "lucide-react";
 
+import type { Metadata } from "next";
+import { getPublicSiteUrl } from "@/lib/site-url";
+
+export const metadata: Metadata = {
+  alternates: { canonical: new URL("/seller-guide", getPublicSiteUrl()).toString() },
+};
+
 export default function SellerGuidePage() {
   return <main className="app-page"><div className="app-shell legal-page">
     <Link className="back-link" href="/"><ArrowLeft size={16}/> Back to shopping</Link>
