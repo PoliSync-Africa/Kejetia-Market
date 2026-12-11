@@ -37,6 +37,7 @@ export default function robots(): MetadataRoute.Robots {
           "/orders",
           "/direct-deals",
           "/seller/direct-deals",
+          "/seller",
           "/seller/dashboard",
         ],
       },
