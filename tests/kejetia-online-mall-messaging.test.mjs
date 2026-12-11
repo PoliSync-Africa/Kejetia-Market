@@ -57,9 +57,9 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   const help = read("../src/app/help/page.tsx");
   const settings = read("../src/app/settings/page.tsx");
   const policyIndex = read("../src/app/policies/page.tsx");
-  const legal = read("../src/app/legal/page.tsx");
-  const officialVendorGuide = read("../src/app/legal/seller-guide/page.tsx");
-  const advertise = read("../src/app/advertise/page.tsx");
+  const legal = read("../src/app/legal/LegalPageClient.tsx");
+  const officialVendorGuide = read("../src/app/legal/seller-guide/SellerGuideClient.tsx");
+  const advertise = read("../src/app/advertise/AdvertiseClient.tsx");
   const account = read("../src/app/account/page.tsx");
   const orders = read("../src/app/orders/page.tsx");
   assert.match(layout, /title:\s*\{\s*default: "Kejetia Online Mall/);
