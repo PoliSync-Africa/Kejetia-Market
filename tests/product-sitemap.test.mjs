@@ -39,3 +39,11 @@ test("static sitemap pages, canonical domain, and robots discovery remain intact
   assert.match(robots, /sitemap:\s*`\$\{siteUrl\}\/sitemap\.xml`/);
   assert.match(middleware, /"\/sitemap\.xml"/);
 });
+
+
+test("account utility pages are marked noindex and nofollow", () => {
+  for (const path of ["../src/app/account/layout.tsx", "../src/app/settings/layout.tsx", "../src/app/cart/layout.tsx"]) {
+    const layout = read(path);
+    assert.match(layout, /robots: \{ index: false, follow: false \}/, "Missing noindex metadata in " + path);
+  }
+});
