@@ -31,8 +31,17 @@ export async function getEligiblePublicProduct(slug: string): Promise<PublicProd
     db.collection("users").findOne({ _id: sellerId, role: "seller", sellerStatus: "approved" }, { projection: { _id: 1 } }),
     db.collection("seller_profiles").findOne(
       { $or: [{ userId: String(product.sellerId) }, { userId: sellerId }], businessType: { $in: ["retail", "wholesale", "suppliers", "manufacturers"] } },
-      { projection: { _id: 1 } },
+      { projection: { _id: 1, status: 1, vendorSubscription: 1 } },
     ),
   ]);
-  return seller && profile ? product : null;
+  const subscription = profile?.vendorSubscription;
+  const periodEnd = subscription?.currentPeriodEndAt instanceof Date ? subscription.currentPeriodEndAt : null;
+  const eligibleProfile = Boolean(
+    profile &&
+    profile.status === "approved" &&
+    periodEnd &&
+    periodEnd > new Date() &&
+    ["trial", "active"].includes(String(subscription?.status || "")),
+  );
+  return seller && eligibleProfile ? product : null;
 }
