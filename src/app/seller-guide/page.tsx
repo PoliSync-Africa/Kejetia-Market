@@ -16,6 +16,6 @@ export default function SellerGuidePage() {
       <section><h2>8. Promote your products</h2><p>Use the platform&apos;s advertising tools only after reviewing placement, media format, campaign dates, duration, price and cancellation terms. Sponsored content must be accurate and must not mislead customers.</p></section>
       <section><h2>9. Keep your shop in good standing</h2><p>Keep listings and stock accurate, fulfil orders, protect customer data, use lawful product images, and avoid prohibited goods, counterfeit products, fake reviews or deceptive practices. Repeated or serious violations may lead to listing removal or selling restrictions.</p></section>
       <section><h2>10. Need help?</h2><p>Visit the <Link href="/help">Help Centre</Link> or email <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a>. Include the listing or order reference and never include passwords or verification codes.</p></section>
-    </article><footer className="legal-footer"><Link className="button button-primary" href="/seller">Open a vendor shop</Link><Link href="/seller-policies">Read Vendor Policies</Link></footer>
+    </article><footer className="legal-footer"><Link className="button button-primary" href="/seller/onboarding">Open a vendor shop</Link><Link href="/seller-policies">Read Vendor Policies</Link></footer>
   </div></main>;
 }
