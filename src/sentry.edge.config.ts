@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
+import { resolveSentryDsn } from "./lib/sentry-dsn";
 
 const SENSITIVE_SPAN_DATA_KEYS = [
   "url",
@@ -19,7 +20,7 @@ function scrubSpanData<T extends object>(data: T | undefined): T {
 }
 
 Sentry.init({
-  dsn: process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN,
+  dsn: resolveSentryDsn(process.env.NEXT_PUBLIC_SENTRY_DSN, process.env.SENTRY_DSN),
   environment: process.env.NODE_ENV,
   tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
   // Keep transaction-level privacy scrubbing active; the default stream lifecycle ignores beforeSendTransaction.
