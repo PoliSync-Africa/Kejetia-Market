@@ -7,6 +7,10 @@ const sitemap = read("../src/app/sitemap.ts");
 const robots = read("../src/app/robots.ts");
 const siteUrl = read("../src/lib/site-url.ts");
 const middleware = read("../src/middleware.ts");
+const returnsRoute = read("../src/app/returns/page.tsx");
+const helpPage = read("../src/app/help/page.tsx");
+const homePageClient = read("../src/app/HomePageClient.tsx");
+const sellerGuidePage = read("../src/app/seller-guide/page.tsx");
 
 test("sitemap emits absolute canonical URLs for a deliberate public-page allowlist", () => {
   assert.ok(sitemap.includes("export default async function sitemap(): Promise<MetadataRoute.Sitemap>"));
@@ -56,4 +60,14 @@ test("sitemap is an exact public read-only discovery route, not a general origin
   assert.match(middleware, /PUBLIC_DISCOVERY_PATHS = new Set\(\[/);
   assert.match(middleware, /"\/sitemap\.xml"/);
   assert.match(middleware, /\["GET", "HEAD"\]\.includes\(request\.method\.toUpperCase\(\)\)/);
+});
+
+
+test("redirect-only returns URL is excluded and internal links use the canonical policy URL", () => {
+  assert.match(returnsRoute, /redirect\("\/legal\/returns"\)/);
+  assert.ok(sitemap.includes('path: "/legal/returns"'), "Canonical returns policy must be listed");
+  assert.ok(!sitemap.includes('path: "/returns"'), "Redirect-only returns URL must not be listed");
+  for (const [name, source] of [["help", helpPage], ["homepage footer", homePageClient], ["vendor guide", sellerGuidePage]]) {
+    assert.ok(!source.includes('href="/returns"'), name + " must link directly to /legal/returns");
+  }
 });
