@@ -7065,3 +7065,63 @@ html body main.storefront-rebuild-v1 .header-main > .header-actions .notificatio
     max-width: 100% !important;
   }
 }
+
+
+/* Restore the black services announcement lane to the same compact height as
+   the orange announcement lane. Keep each vertically-tickered service centered
+   in one lane so adjacent items cannot bleed into the visible bar. */
+html body main.storefront-rebuild-v1 .market-announcement-carousel {
+  box-sizing: border-box !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  max-height: 56px !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-primary,
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-services {
+  box-sizing: border-box !important;
+  flex: 0 0 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-service-viewport {
+  box-sizing: border-box !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  overflow: hidden !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-service-track {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-service-item {
+  box-sizing: border-box !important;
+  flex: 0 0 28px !important;
+  width: 100% !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  align-items: center !important;
+  padding-block: 0 !important;
+  overflow: hidden !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .market-announcement-carousel {
+    height: 56px !important;
+    min-height: 56px !important;
+    max-height: 56px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-primary,
+  html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-services {
+    flex-basis: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
+  }
+}
