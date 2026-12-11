@@ -38,29 +38,6 @@ export const dynamic = "force-dynamic";
 const siteUrl = getPublicSiteUrl();
 const shareImage = "/og-image.png";
 
-// Stable, factual entity markup helps search engines disambiguate the brand.
-// Keep claims limited to information already visible on the public site.
-const siteStructuredData = [
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "@id": siteUrl + "/#organization",
-    name: "Kejetia Online Mall",
-    url: siteUrl,
-    logo: new URL("/kejetia-logo-square-512.png", siteUrl).toString(),
-    description: "A Ghana-focused online marketplace for discovering products from independent vendors, local stores, and businesses.",
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "@id": siteUrl + "/#website",
-    name: "Kejetia Online Mall",
-    url: siteUrl,
-    publisher: { "@id": siteUrl + "/#organization" },
-    inLanguage: ["en", "tw", "fr"],
-  },
-];
-
 export const metadata: Metadata = {
   title: {
     default: "Kejetia Online Mall | Discover more. Shop with confidence.",
