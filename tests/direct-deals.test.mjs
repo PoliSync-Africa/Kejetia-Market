@@ -48,7 +48,7 @@ test("direct-deal APIs scope history and code retrieval to the authenticated own
   assert.match(retrieve, /buyerId: user\._id/);
   assert.match(retrieve, /DIRECT_DEAL_MAX_CODE_ATTEMPTS/);
   assert.match(retrieve, /codeExpiresAt: \{ \$gt: now \}/);
-  assert.match(retrieve, /We could not retrieve that order/);
+  assert.match(retrieve, /We could not retrieve that order/);\n  assert.match(retrieve, /_id: deal\\._id, \.\.\.ownerFilter/);
   assert.match(retrieve, /isVendor = user\.role === "seller"/);
   assert.match(retrieve, /sellerId: user\._id/);
   assert.match(api, /codeHash: candidateHash/);
