@@ -14,7 +14,7 @@ test("account settings do not treat an unauthenticated 200 response as a signed-
 });
 
 test("advertiser portal requires an authenticated user in the session payload", async () => {
-  const advertise = await readFile(new URL("../src/app/advertise/page.tsx", import.meta.url), "utf8");
+  const advertise = await readFile(new URL("../src/app/advertise/AdvertiseClient.tsx", import.meta.url), "utf8");
   assert.match(advertise, /mePayload\?\.authenticated !== true \|\| !mePayload\.user/);
 });
 
