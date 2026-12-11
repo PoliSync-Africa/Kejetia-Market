@@ -1,5 +1,8 @@
 import { connection } from "next/server";
 import { getHomepageProductLinks } from "@/lib/homepage-seo-products";
+import { redirect } from "next/navigation";
+import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
+import HomePageClient from "./HomePageClient";
 // Nonce-based CSP requires request-time rendering so Next.js can attach the
 // middleware-generated nonce to its bootstrap scripts in the HTML response.
 export const dynamic = "force-dynamic";
