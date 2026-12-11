@@ -106,16 +106,7 @@ test("user-provided content is not injected as raw HTML in TSX", () => {
     ...sourceFiles("src/components", new Set([".tsx"]))
   ];
   for (const path of files) {
-    const source = readFileSync(path, "utf8");
-    if (!source.includes("dangerouslySetInnerHTML")) continue;
-
-    // The only permitted raw-HTML sink is the fixed, server-authored JSON-LD
-    // payload in the root layout. Escape "<" before placing serialized JSON
-    // in a script element so data cannot terminate the script tag.
-    assert.ok(path.endsWith("/src/app/layout.tsx"), "Unexpected raw HTML sink in " + path);
-    assert.equal((source.match(/dangerouslySetInnerHTML/g) || []).length, 1, "Unexpected additional raw HTML sink in " + path);
-    assert.match(source, /const siteStructuredData = \[/, "Structured data must be defined as a static server-side constant");
-    assert.match(source, /__html:\s*JSON\.stringify\(siteStructuredData\)\.replace\(\/</, "JSON-LD must serialize the fixed payload and escape less-than characters");
+    assert.doesNotMatch(readFileSync(path, "utf8"), /dangerouslySetInnerHTML/, "Review raw HTML injection in " + path);
   }
 });
 
