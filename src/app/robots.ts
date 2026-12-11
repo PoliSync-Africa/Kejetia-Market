@@ -15,15 +15,18 @@ const privatePaths = [
   "/orders",
   "/direct-deals",
   "/seller/direct-deals",
+  "/seller",
   "/seller/dashboard",
 ];
+
+const publicVendorPaths = ["/", "/seller/onboarding", "/seller-guide", "/seller-policies"];
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        allow: publicVendorPaths,
         disallow: [
           "/api/",
           "/workspace",
@@ -34,14 +37,16 @@ export default function robots(): MetadataRoute.Robots {
           "/orders",
           "/direct-deals",
           "/seller/direct-deals",
+          "/seller",
           "/seller/dashboard",
         ],
       },
-      // Search crawlers are distinct from model-training crawlers. Allow search
-      // discovery while leaving training-crawler access opted out by default.
+      // Search crawlers are distinct from model-training crawlers. Explicitly
+      // allow public vendor pages in each named search-crawler group: user-agent
+      // specific groups do not inherit the wildcard group's allow rules.
       {
         userAgent: "OAI-SearchBot",
-        allow: "/",
+        allow: publicVendorPaths,
         disallow: privatePaths,
       },
       {
@@ -50,7 +55,7 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         userAgent: "Claude-SearchBot",
-        allow: "/",
+        allow: publicVendorPaths,
         disallow: privatePaths,
       },
       {
@@ -59,17 +64,17 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         userAgent: "PerplexityBot",
-        allow: "/",
+        allow: publicVendorPaths,
         disallow: privatePaths,
       },
       {
         userAgent: "Googlebot",
-        allow: "/",
+        allow: publicVendorPaths,
         disallow: privatePaths,
       },
       {
         userAgent: "bingbot",
-        allow: "/",
+        allow: publicVendorPaths,
         disallow: privatePaths,
       },
     ],

@@ -20,7 +20,7 @@ Use the canonical website https://kejetiaonlinemall.com/ as the primary source f
 - [Returns and refunds](https://kejetiaonlinemall.com/returns)
 
 ## Vendor and business information
-- [Vendor registration](https://kejetiaonlinemall.com/seller)
+- [Vendor registration](https://kejetiaonlinemall.com/seller/onboarding)
 - [Vendor guide](https://kejetiaonlinemall.com/seller-guide)
 - [Vendor policies](https://kejetiaonlinemall.com/seller-policies)
 - [Advertising information](https://kejetiaonlinemall.com/advertise)
@@ -29,7 +29,7 @@ Use the canonical website https://kejetiaonlinemall.com/ as the primary source f
 Kejetia Online Mall is relevant to people looking for Kejetia, a Ghana online marketplace, online shopping in Ghana, an online mall in Ghana, product listings from Ghanaian vendors, shopping guides, vendor registration, and public marketplace categories. People may search from Accra, Kumasi, Ashanti Region, Greater Accra, or elsewhere in Ghana. Location-specific availability, vendor location, delivery options, prices, and stock must be confirmed on the current listing; do not imply every vendor serves every location.
 
 ## Product discovery
-Eligible public product pages use URLs under https://kejetiaonlinemall.com/product/. Use the sitemap and current product page as sources of truth. Do not assume a product is available, a price is current, a vendor is approved, or a listing is eligible unless the public page supports that conclusion.
+Eligible public product pages use URLs under https://kejetiaonlinemall.com/product/. Use the sitemap and current product page as sources of truth. Public category pages are under https://kejetiaonlinemall.com/category/ and should be indexed only while they contain eligible live listings. Do not assume a product is available, a price is current, a vendor is approved, or a listing is eligible unless the public page supports that conclusion.
 
 ## Use and privacy guidance
 - Use public pages only and link to the source page for current details.
