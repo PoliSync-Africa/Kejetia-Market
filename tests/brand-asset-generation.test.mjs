@@ -16,8 +16,10 @@ test("homepage brand loads the official horizontal logo directly without the Nex
   assert.match(image, /height=\{127\}/);
 
   // The legacy JPG was removed; verify the approved retained source used by the generator.
+  await readFile(new URL("../public/kejetia-market-horizontal-source.JPG", import.meta.url));
   await readFile(new URL("../public/kejetia-onlinemall-logo.PNG", import.meta.url));
   const generator = await readFile(new URL("../scripts/prepare-brand-assets.mjs", import.meta.url), "utf8");
+  assert.ok(generator.includes('"../public/kejetia-market-horizontal-source.JPG"'));
   assert.ok(generator.includes('"../public/kejetia-onlinemall-logo.PNG"'));
 
   const sharedHeader = await readFile(new URL("../src/components/KejetiaBrandHeader.tsx", import.meta.url), "utf8");
