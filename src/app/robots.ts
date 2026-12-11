@@ -26,8 +26,8 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: privatePaths,
       },
-      // Allow both search and general AI crawlers to discover public pages.
-      // Private application paths remain disallowed for every listed crawler.
+      // Search crawlers are distinct from model-training crawlers. Allow search
+      // discovery while leaving training-crawler access opted out by default.
       {
         userAgent: "OAI-SearchBot",
         allow: "/",
@@ -35,8 +35,7 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         userAgent: "GPTBot",
-        allow: "/",
-        disallow: privatePaths,
+        disallow: "/",
       },
       {
         userAgent: "Claude-SearchBot",
@@ -45,8 +44,7 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         userAgent: "ClaudeBot",
-        allow: "/",
-        disallow: privatePaths,
+        disallow: "/",
       },
       {
         userAgent: "PerplexityBot",
