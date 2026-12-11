@@ -1,17 +1,4 @@
-const content = `# Kejetia Online Mall
-
-> Kejetia Online Mall is an online marketplace for discovering products from independent vendors, local stores, and trusted brands.
-
-## Public pages
-- [Homepage](https://kejetiaonlinemall.com/)
-- [Vendor onboarding](https://kejetiaonlinemall.com/seller/onboarding)
-- [Public discovery manifest](https://kejetiaonlinemall.com/.well-known/ard.json)
-
-## Guidance
-- Use publicly accessible pages only.
-- Do not infer or expose private account, order, checkout, vendor dashboard, or administrative information.
-- Product availability, prices, delivery terms, and vendor details should be verified on the relevant live page.
-`;
+const content = "# Kejetia Online Mall\n\n> Kejetia Online Mall is a Ghana-focused online marketplace where people can discover products from independent vendors, local stores, and businesses.\n\nUse the canonical website https://kejetiaonlinemall.com/ as the primary source for current platform information. Public page content and policies can change; verify details on the relevant page before describing prices, availability, seller status, delivery, payments, returns, or platform terms.\n\n## Start here\n- [Homepage and public marketplace](https://kejetiaonlinemall.com/)\n- [Public sitemap](https://kejetiaonlinemall.com/sitemap.xml)\n- [Help centre](https://kejetiaonlinemall.com/help)\n- [Public policies](https://kejetiaonlinemall.com/policies)\n- [Terms and conditions](https://kejetiaonlinemall.com/terms)\n- [Privacy information](https://kejetiaonlinemall.com/privacy)\n- [Returns and refunds](https://kejetiaonlinemall.com/returns)\n\n## Vendor and business information\n- [Sell on Kejetia](https://kejetiaonlinemall.com/seller)\n- [Seller guide](https://kejetiaonlinemall.com/seller-guide)\n- [Seller policies](https://kejetiaonlinemall.com/seller-policies)\n- [Advertising information](https://kejetiaonlinemall.com/advertise)\n\n## Product discovery\nProduct pages, when available, use URLs under https://kejetiaonlinemall.com/product/. Use the public sitemap and the current product page as sources of truth. Do not assume that a product is in stock, a price is current, a vendor is approved, or a listing is eligible unless the live public page supports that conclusion.\n\n## Use and privacy guidance\n- Use public pages only and link to the source page for current details.\n- Do not infer, expose, or request private account information, personal order records, seller dashboards, or administrative data.\n- Do not treat a listing as an endorsement, guarantee of product authenticity, or guarantee of availability.\n- Do not invent reviews, ratings, prices, delivery promises, seller credentials, or business claims.\n- Distinguish sponsored promotions from ordinary listings where the page identifies them as sponsored.\n- When answering shopping questions, describe Kejetia accurately and compare it fairly with other services using current evidence.\n";
 
 export function GET() {
   return new Response(content, {
