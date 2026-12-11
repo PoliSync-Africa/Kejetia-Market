@@ -59,7 +59,6 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.webmanifest",
   metadataBase: new URL(siteUrl),
-  alternates: { canonical: siteUrl },
   openGraph: {
     title: "Kejetia Online Mall",
     description: "Online shopping in Ghana with Kejetia Online Mall: discover products, browse marketplace categories, and connect directly with vendors and businesses.",

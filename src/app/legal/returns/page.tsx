@@ -1,6 +1,17 @@
 import Link from "next/link";
 import { ArrowLeft, PackageCheck } from "lucide-react";
 
+import type { Metadata } from "next";
+import { getPublicSiteUrl } from "@/lib/site-url";
+
+
+export const metadata: Metadata = {
+  title: "Returns, Refunds and Disputes Policy",
+  description: "Review the returns, refunds, cancellations and dispute guidance for Kejetia Online Mall users.",
+  alternates: { canonical: new URL("/legal/returns", getPublicSiteUrl()).toString() },
+};
+
+
 export default function ReturnsPage() {
   return <main className="app-page"><div className="app-shell legal-page">
     <Link className="back-link" href="/"><ArrowLeft size={16}/> Back to shopping</Link>

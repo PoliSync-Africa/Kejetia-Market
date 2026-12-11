@@ -1,6 +1,15 @@
 import Link from "next/link";
 import { ArrowLeft, CircleHelp, Mail, ShieldCheck } from "lucide-react";
 
+import type { Metadata } from "next";
+import { getPublicSiteUrl } from "@/lib/site-url";
+
+export const metadata: Metadata = {
+  title: "Help and Customer Support",
+  description: "Find help and support information for buyers, vendors and businesses using Kejetia Online Mall.",
+  alternates: { canonical: new URL("/help", getPublicSiteUrl()).toString() },
+};
+
 export default function HelpPage() {
   return (
     <main className="app-page">
@@ -23,9 +32,9 @@ export default function HelpPage() {
 
           <section><h2>4. Account, sign-in and profile support</h2><ul><li>Use the account and settings pages to review profile details and available preferences.</li><li>If you cannot sign in, use the available account recovery flow. If it fails, contact support from an email address you can access.</li><li>Never share your password or verification code with another user, vendor, advertiser or anyone claiming to be support.</li><li>If you suspect unauthorised access, contact support promptly and change your password from a trusted device. Secure the email account and phone number linked to your profile as well.</li><li>Account changes, recovery or closure may require identity or ownership checks proportionate to the risk.</li></ul><p>Quick links: <Link href="/account">Account</Link> · <Link href="/settings">Settings</Link> · <Link href="/privacy">Privacy information</Link>.</p></section>
 
-          <section><h2>5. Buying, orders and delivery</h2><p>Buyers should review the product description, vendor information, price, delivery terms and any applicable conditions before placing an order. Keep the order reference and payment confirmation until the transaction is complete.</p><ul><li>Check order status in your account where the feature is available.</li><li>If an order is delayed, missing, marked delivered but not received, or arrives with missing items, contact support with the order number and available tracking or delivery evidence.</li><li>Do not assume a tracking status conclusively resolves a credible non-delivery report; we may review delivery records and relevant communications.</li><li>For delivered goods that are damaged, defective, incorrect or materially different from the listing, consult the Returns and Refunds Policy and report the issue promptly.</li><li>Do not pay a vendor outside the Platform for an order initiated through the Platform unless an expressly supported arrangement and its risks have been clearly disclosed.</li></ul><p>Quick links: <Link href="/orders">Orders</Link> · <Link href="/returns">Returns and refunds</Link>.</p></section>
+          <section><h2>5. Buying, orders and delivery</h2><p>Buyers should review the product description, vendor information, price, delivery terms and any applicable conditions before placing an order. Keep the order reference and payment confirmation until the transaction is complete.</p><ul><li>Check order status in your account where the feature is available.</li><li>If an order is delayed, missing, marked delivered but not received, or arrives with missing items, contact support with the order number and available tracking or delivery evidence.</li><li>Do not assume a tracking status conclusively resolves a credible non-delivery report; we may review delivery records and relevant communications.</li><li>For delivered goods that are damaged, defective, incorrect or materially different from the listing, consult the Returns and Refunds Policy and report the issue promptly.</li><li>Do not pay a vendor outside the Platform for an order initiated through the Platform unless an expressly supported arrangement and its risks have been clearly disclosed.</li></ul><p>Quick links: <Link href="/orders">Orders</Link> · <Link href="/legal/returns">Returns and refunds</Link>.</p></section>
 
-          <section><h2>6. Returns, refunds and cancellations</h2><p>Return, refund, replacement and cancellation requests are handled under the published <Link href="/returns">Returns, Refunds, Cancellations and Disputes Policy</Link>. That policy describes eligible reasons, the standard 48-hour reporting rule for delivered products, evidence, return instructions and refund processing targets.</p><p>The Platform does not offer change-of-mind returns as a standard service. This does not remove any mandatory statutory cancellation right, warranty or other remedy that applies by law. Non-delivery claims and later-discovered defects must be considered in accordance with the applicable policy and law; a deadline measured from delivery does not apply where delivery never occurred.</p><p>If a payment was debited but no order was created, a transaction was duplicated, or a refund has not arrived after the payment provider&apos;s expected processing period, send support the payment reference and order details. Never send a PIN or one-time code.</p></section>
+          <section><h2>6. Returns, refunds and cancellations</h2><p>Return, refund, replacement and cancellation requests are handled under the published <Link href="/legal/returns">Returns, Refunds, Cancellations and Disputes Policy</Link>. That policy describes eligible reasons, the standard 48-hour reporting rule for delivered products, evidence, return instructions and refund processing targets.</p><p>The Platform does not offer change-of-mind returns as a standard service. This does not remove any mandatory statutory cancellation right, warranty or other remedy that applies by law. Non-delivery claims and later-discovered defects must be considered in accordance with the applicable policy and law; a deadline measured from delivery does not apply where delivery never occurred.</p><p>If a payment was debited but no order was created, a transaction was duplicated, or a refund has not arrived after the payment provider&apos;s expected processing period, send support the payment reference and order details. Never send a PIN or one-time code.</p></section>
 
           <section><h2>7. Vendor and shop support</h2><p>Vendors should keep shop and contact information accurate, maintain available stock, publish truthful descriptions and images, honour accepted orders, use the Platform&apos;s available order and delivery tools, and respond promptly to buyer complaints. Vendors must comply with applicable consumer, product safety, intellectual property, tax, privacy and advertising requirements.</p><p>Contact support if you need help with vendor onboarding, listing visibility, product edits, inventory, fulfilment, account access or a buyer dispute. Include the shop name, listing or order reference, and screenshots of any error. Support guidance does not guarantee listing approval, sales, ranking, traffic or revenue.</p><p>Quick link: <Link href="/seller">Vendor Centre</Link> · <Link href="/seller-policies">Vendor Policies</Link>.</p></section>
 
@@ -53,7 +62,7 @@ export default function HelpPage() {
 
           <section><h2>19. Frequently asked questions</h2>
             <h3>How do I contact support?</h3><p>Email <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a> with the relevant order, account, listing or campaign reference.</p>
-            <h3>When should I report a damaged or incorrect delivery?</h3><p>Report it promptly and follow the <Link href="/returns">Returns and Refunds Policy</Link>. Its standard rule asks for delivered-product requests within 48 hours, subject to mandatory legal rights and applicable warranty or latent-defect protections.</p>
+            <h3>When should I report a damaged or incorrect delivery?</h3><p>Report it promptly and follow the <Link href="/legal/returns">Returns and Refunds Policy</Link>. Its standard rule asks for delivered-product requests within 48 hours, subject to mandatory legal rights and applicable warranty or latent-defect protections.</p>
             <h3>What if I paid but received no order confirmation?</h3><p>Check your payment notification and contact support with the transaction reference. Do not repeat payment until the status has been checked where possible.</p>
             <h3>Can support give me a vendor&apos;s private information?</h3><p>We cannot disclose another person&apos;s confidential account information unless authorised or legally required. We can review relevant information to investigate a complaint.</p>
             <h3>Does advertising guarantee sales?</h3><p>No. Campaign outcomes vary and depend on placement, audience, creative, timing and other factors unless a written agreement says otherwise.</p>
@@ -65,7 +74,7 @@ export default function HelpPage() {
 
         <footer className="legal-footer">
           <Link className="button button-primary" href="mailto:support@kejetiaonlinemall.com"><Mail size={16} /> Contact support</Link>
-          <Link href="/returns">Returns and refunds</Link>
+          <Link href="/legal/returns">Returns and refunds</Link>
           <Link href="/terms">Terms and conditions</Link>
           <Link href="/privacy"><ShieldCheck size={15} /> Privacy notice</Link>
         </footer>

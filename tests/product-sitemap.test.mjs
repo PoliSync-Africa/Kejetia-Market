@@ -11,6 +11,7 @@ const robots = read("../src/app/robots.ts");
 const middleware = read("../src/middleware.ts");
 const layout = read("../src/app/layout.tsx");
 const homepageSeo = read("../src/lib/homepage-seo-products.ts");
+const locationPage = read("../src/app/location/[region]/page.tsx");
 
 test("sitemap includes only canonical product slugs from active products and approved sellers", () => {
   assert.match(sitemap, /status: "active"/);
@@ -25,7 +26,7 @@ test("sitemap includes only canonical product slugs from active products and app
   assert.match(sitemap, /approvedSellerIds = approvedSellers\.flatMap\(\(seller\) => \[String\(seller\._id\), seller\._id\]\)/);
   assert.match(sitemap, /sellerId: \{ \$in: approvedSellerIds \}/);
   assert.match(sitemap, /slug: \{ \$type: "string", \$ne: "" \}/);
-  assert.match(sitemap, /catch \{/);
+  assert.match(sitemap, /catch(?: \(error\))? \{/);
 });
 
 test("product detail route validates slug and enforces public seller eligibility", () => {
@@ -77,7 +78,9 @@ test("homepage emits crawlable links only for active products with approved subs
 
 test("root metadata declares the configured canonical production origin", () => {
   assert.match(layout, /metadataBase: new URL\(siteUrl\)/);
-  assert.match(layout, /alternates: \{ canonical: siteUrl \}/);
+  assert.doesNotMatch(layout, /alternates: \{ canonical: siteUrl \}/);
+  const homepage = read("../src/app/page.tsx");
+  assert.match(homepage, /alternates: \{ canonical: getPublicSiteUrl\(\) \}/);
   assert.match(layout, /url: siteUrl/);
 });
 
@@ -86,4 +89,20 @@ test("account utility pages are marked noindex and nofollow", () => {
     const utilityLayout = read(path);
     assert.match(utilityLayout, /robots: \{ index: false, follow: false \}/, "Missing noindex metadata in " + path);
   }
+});
+
+
+test("location landing pages only surface eligible listings from GPS-verified Ghana regions", () => {
+  assert.match(locationPage, /"ashanti-region": "Ashanti Region"/);
+  assert.match(locationPage, /"greater-accra-region": "Greater Accra Region"/);
+  assert.match(locationPage, /"shopGps\.verifiedRegion": regionName/);
+  assert.match(locationPage, /status: "approved"/);
+  assert.match(locationPage, /periodEnd > now/);
+  assert.match(locationPage, /role: "seller", sellerStatus: "approved"/);
+  assert.match(locationPage, /status: "active"/);
+  assert.match(locationPage, /robots: \{ index: false, follow: true \}/);
+  assert.match(locationPage, /"@type": "ItemList"/);
+  assert.match(sitemap, /getLiveLocationSlugs/);
+  assert.match(sitemap, /"shopGps\.verifiedRegion": \{ \$in: \["Ashanti Region", "Greater Accra Region"\] \}/);
+  assert.match(sitemap, /activeProductSellerIds/);
 });

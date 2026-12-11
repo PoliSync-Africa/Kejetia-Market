@@ -1,6 +1,17 @@
 import Link from "next/link";
 import { ArrowLeft, FileText, ShieldCheck, Store, Megaphone } from "lucide-react";
 
+import type { Metadata } from "next";
+import { getPublicSiteUrl } from "@/lib/site-url";
+
+
+export const metadata: Metadata = {
+  title: "Marketplace Policies",
+  description: "Read Kejetia Online Mall policies for marketplace use, buyer safety and vendor responsibilities.",
+  alternates: { canonical: new URL("/policies", getPublicSiteUrl()).toString() },
+};
+
+
 const documents = [
   { number: "01", title: "Terms of Use & Marketplace Rules", description: "Accounts, buyer–vendor contact, subscriptions, returns, disputes and platform conduct.", href: "/terms", icon: FileText },
   { number: "02", title: "Privacy & Cookie Policy", description: "Personal information, sharing, retention, security and browser-storage choices.", href: "/privacy", icon: ShieldCheck },

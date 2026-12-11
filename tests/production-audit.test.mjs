@@ -211,7 +211,7 @@ test("new campaign images are stored in R2 and campaign documents keep a validat
   const media = read("../src/lib/campaign-media.ts");
   const campaignCreate = read("../src/app/api/advertising/campaigns/route.ts");
   const campaignEdit = read("../src/app/api/advertising/campaigns/[id]/route.ts");
-  const advertisePage = read("../src/app/advertise/page.tsx");
+  const advertisePage = read("../src/app/advertise/AdvertiseClient.tsx");
   const advertiseStudio = read("../src/app/advertise/AdvertisingTemplateStudio.tsx");
 
   assert.ok(upload.includes('request.headers.get("x-upload-purpose")'));
@@ -298,7 +298,7 @@ test("public product routes retain approved-seller eligibility checks", () => {
 
 
 test("advertising studio only reports saved creatives and bounds Gemini image output", () => {
-  const advertisePage = read("../src/app/advertise/page.tsx");
+  const advertisePage = read("../src/app/advertise/AdvertiseClient.tsx");
   const studio = read("../src/app/advertise/AdvertisingTemplateStudio.tsx");
   const imageRoute = read("../src/app/api/advertising/template-image/route.ts");
 

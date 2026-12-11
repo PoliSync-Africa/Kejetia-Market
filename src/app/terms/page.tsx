@@ -1,6 +1,15 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
+import type { Metadata } from "next";
+import { getPublicSiteUrl } from "@/lib/site-url";
+
+export const metadata: Metadata = {
+  title: "Terms and Conditions",
+  description: "Read the terms governing use of Kejetia Online Mall and its marketplace services.",
+  alternates: { canonical: new URL("/terms", getPublicSiteUrl()).toString() },
+};
+
 const effectiveDate = "1 November 2026";
 const headingStyle = { color: "#f05a00", fontSize: "15px", margin: "14px 0 5px" };
 

@@ -1,6 +1,17 @@
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 
+import type { Metadata } from "next";
+import { getPublicSiteUrl } from "@/lib/site-url";
+
+
+export const metadata: Metadata = {
+  title: "Vendor Policies",
+  description: "Review vendor eligibility, shop requirements and marketplace listing policies for Kejetia Online Mall.",
+  alternates: { canonical: new URL("/seller-policies", getPublicSiteUrl()).toString() },
+};
+
+
 const headingStyle = { color: "#f05a00", fontSize: "15px", margin: "14px 0 5px" };
 
 export default function SellerPoliciesPage() {
