@@ -290,10 +290,19 @@ jobs:
           else
             log_opts="--first-parent HEAD"
           fi
-          docker run --rm \
-            -v "$PWD:/path" \
-            zricethezav/gitleaks:v8.24.3 \
-            detect --source=/path --config=/path/.gitleaks.toml --log-opts="$log_opts" --report-format=json --report-path=/path/gitleaks-report.json --redact --exit-code=0
+          # Avoid Docker Hub token/image-pull outages by downloading the pinned
+          # upstream release binary directly from GitHub, with checksum verification.
+          version="8.24.3"
+          archive="gitleaks_${version}_linux_x64.tar.gz"
+          release_url="https://github.com/gitleaks/gitleaks/releases/download/v${version}"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
+            "${release_url}/${archive}" --output "/tmp/${archive}"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
+            "${release_url}/gitleaks_${version}_checksums.txt" --output /tmp/gitleaks-checksums.txt
+          grep " ${archive}$" /tmp/gitleaks-checksums.txt | (cd /tmp && sha256sum --check)
+          tar -xzf "/tmp/${archive}" -C /tmp gitleaks
+          install -m 0755 /tmp/gitleaks /usr/local/bin/gitleaks
+          gitleaks detect --source="$PWD" --config="$PWD/.gitleaks.toml" --log-opts="$log_opts" --report-format=json --report-path="$PWD/gitleaks-report.json" --redact --exit-code=0
           node <<'NODE'
           const fs = require("node:fs");
           const findings = JSON.parse(fs.readFileSync("gitleaks-report.json", "utf8"));
