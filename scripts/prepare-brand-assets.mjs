@@ -24,6 +24,10 @@ process.stdout.write("Generated public/kejetia-logo-square-112.webp (112x112)\n"
 const horizontalCandidates = [
   "../public/public:kejetia-onlinemall-original-logo.PNG",
   "../public/kejetia-market-original-logo.JPG",
+  // Last-resort fallback: reuse the highest-resolution generated logo if the
+  // original upload was removed. Buffer it before overwriting responsive outputs.
+  "../public/kejetia-market-logo-1140.webp",
+  "../public/kejetia-market-logo-760.webp",
 ].map((path) => fileURLToPath(new URL(path, import.meta.url)));
 const horizontalSource = horizontalCandidates.find((path) => existsSync(path));
 
@@ -33,13 +37,15 @@ if (!horizontalSource) {
   );
 }
 
+const horizontalSourceBuffer = await sharp(horizontalSource).toBuffer();
+
 const horizontalOutputs = [240, 380, 480, 760, 1140].map((width) => ({
   width,
   output: fileURLToPath(new URL(`../public/kejetia-market-logo-${width}.webp`, import.meta.url)),
 }));
 
 for (const variant of horizontalOutputs) {
-  await sharp(horizontalSource)
+  await sharp(horizontalSourceBuffer)
     .resize({ width: variant.width, withoutEnlargement: true, kernel: sharp.kernel.lanczos3 })
     // Favor visual fidelity: high-quality WebP with full effort and no chroma subsampling.
     // Use maximum lossy WebP quality to prioritize visual fidelity over file size.
