@@ -2047,7 +2047,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
             </div>
           </nav>
 
-      </header>
 
       <section className="trust-strip kejetia-benefits-strip" aria-label="Why choose Kejetia Online Mall" style={{ display: "block", position: "relative", visibility: "visible", opacity: 1, height: 28, minHeight: 28, maxHeight: 28, margin: 0, padding: 0, backgroundColor: "#e5e7eb", backgroundImage: "none" }}>
         <div className="container trust-inner">
@@ -2165,6 +2164,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
           <div className="kejetia-benefit-item"><MessageCircle size={21} strokeWidth={1.9} aria-hidden="true" /><span><b>Contact sellers directly</b><small>Ask questions and arrange your purchase</small></span></div>
         </div>
       </section>
+      </header>
 
       <section className="fresh-home-hero" aria-label="Featured shopping collections">
         <div className="fresh-home-pair">
