@@ -3,24 +3,64 @@ import { getPublicSiteUrl } from "../lib/site-url";
 
 const siteUrl = getPublicSiteUrl();
 
+// Keep public discovery available to search and AI-search crawlers while
+// excluding authenticated, administrative, order, and API surfaces.
+const privatePaths = [
+  "/api/",
+  "/workspace",
+  "/super-admin",
+  "/admin",
+  "/account",
+  "/checkout",
+  "/orders",
+  "/direct-deals",
+  "/seller/direct-deals",
+  "/seller/dashboard",
+];
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: [
-          "/api/",
-          "/workspace",
-          "/super-admin",
-          "/admin",
-          "/account",
-          "/checkout",
-          "/orders",
-          "/direct-deals",
-          "/seller/direct-deals",
-          "/seller/dashboard",
-        ],
+        disallow: privatePaths,
+      },
+      // OpenAI uses OAI-SearchBot for search discovery. GPTBot is a separate
+      // crawler used for model training; blocking it does not block OAI-SearchBot.
+      {
+        userAgent: "OAI-SearchBot",
+        allow: "/",
+        disallow: privatePaths,
+      },
+      {
+        userAgent: "GPTBot",
+        disallow: "/",
+      },
+      // Allow search-oriented crawlers while protecting private application routes.
+      {
+        userAgent: "Claude-SearchBot",
+        allow: "/",
+        disallow: privatePaths,
+      },
+      {
+        userAgent: "ClaudeBot",
+        disallow: "/",
+      },
+      {
+        userAgent: "PerplexityBot",
+        allow: "/",
+        disallow: privatePaths,
+      },
+      {
+        userAgent: "Googlebot",
+        allow: "/",
+        disallow: privatePaths,
+      },
+      {
+        userAgent: "bingbot",
+        allow: "/",
+        disallow: privatePaths,
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
