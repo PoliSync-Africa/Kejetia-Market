@@ -135,9 +135,23 @@
     overflow: visible !important;
   }
 
+  html body main.storefront-rebuild-v1 .kejetia-benefits-strip {
+    background: #fff !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html body main.storefront-rebuild-v1 .kejetia-benefits-strip .trust-inner {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    min-height: 42px !important;
+    height: 42px !important;
+    padding: 0 16px !important;
+  }
+
   html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-benefit-item,
-  html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-benefit-heading,
-  html body main.storefront-rebuild-v1 .kejetia-benefits-strip > :not(.kejetia-category-mega-wrap) {
+  html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-benefits-heading {
     display: none !important;
   }
 
@@ -148,7 +162,7 @@
     height: 36px !important;
   }
 
-  html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-category-mega-wrap > button {
+  html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-category-mega-trigger {
     min-height: 34px !important;
     padding: 6px 14px !important;
     font-size: 13px !important;
