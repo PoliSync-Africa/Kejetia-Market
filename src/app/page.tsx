@@ -39,7 +39,7 @@ export default async function HomePage() {
   return (
     <>
       <Script id="site-structured-data" type="application/ld+json">
-        {JSON.stringify(structuredData)}
+        {JSON.stringify(structuredData).replace(/</g, "\\u003c")}
       </Script>
       <HomePageClient seoProductLinks={seoProductLinks} />
     </>
