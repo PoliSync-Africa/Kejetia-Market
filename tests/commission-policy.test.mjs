@@ -11,11 +11,11 @@ const financePage = read("../src/app/admin/finance/page.tsx");
 const checkout = read("../src/app/checkout/page.tsx");
 const readme = read("../README.md");
 const pricing = read("../docs/KEJETIA_MARKET_PRICING.md");
-const legal = read("../src/app/legal/page.tsx");
+const legal = read("../src/app/legal/LegalPageClient.tsx");
 const terms = read("../src/app/terms/page.tsx");
-const supportPolicy = read("../src/app/legal/support-policy/page.tsx");
+const supportPolicy = read("../src/app/legal/support-policy/SupportPolicyClient.tsx");
 const sellerPolicies = read("../src/app/seller-policies/page.tsx");
-const sellerGuide = read("../src/app/legal/seller-guide/page.tsx");
+const sellerGuide = read("../src/app/legal/seller-guide/SellerGuideClient.tsx");
 const payoutTests = read("../tests/seller-payout-accounting.test.mjs");
 
 test("open marketplace disables new orders while preserving historical commission handling", () => {
