@@ -11,9 +11,6 @@ export const metadata: Metadata = {
   alternates: { canonical: new URL("/legal/returns", getPublicSiteUrl()).toString() },
 };
 
-export const metadata: Metadata = {
-  alternates: { canonical: new URL("/legal/returns", getPublicSiteUrl()).toString() },
-};
 
 export default function ReturnsPage() {
   return <main className="app-page"><div className="app-shell legal-page">
