@@ -9,12 +9,36 @@ import { getEligiblePublicProduct } from "@/lib/public-product-page";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const product = await getEligiblePublicProduct(slug);
-  if (!product) return { title: "Product not found | Kejetia Market", robots: { index: false, follow: false } };
+  if (!product) return { title: "Product not found", robots: { index: false, follow: false } };
 
-  const title = typeof product.name === "string" ? product.name : "Product";
-  const description = typeof product.description === "string" ? product.description.slice(0, 160) : `Shop ${title} on Kejetia Market.`;
+  const title = typeof product.name === "string" && product.name.trim() ? product.name.trim() : "Product";
+  const rawDescription = typeof product.description === "string" ? product.description.trim() : "";
+  const description = (rawDescription || `Discover ${title} on Kejetia Online Mall and contact the vendor directly.`).slice(0, 160);
   const canonical = new URL(`/product/${encodeURIComponent(product.slug)}`, getPublicSiteUrl()).toString();
-  return { title: `${title} | Kejetia Market`, description, alternates: { canonical }, openGraph: { title, description, url: canonical, type: "website" } };
+  const image = Array.isArray(product.images)
+    ? product.images.find((value): value is string => typeof value === "string" && /^https?:\\/\\//i.test(value))
+    : null;
+  const fallbackImage = typeof product.image === "string" && /^https?:\\/\\//i.test(product.image) ? product.image : null;
+  const shareImage = image || fallbackImage;
+
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      type: "website",
+      ...(shareImage ? { images: [{ url: shareImage, alt: title }] } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      ...(shareImage ? { images: [shareImage] } : {}),
+    },
+  };
 }
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -23,15 +47,41 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   if (!product) notFound();
 
   const publicProduct = toPublicProduct(product);
-  const title = typeof publicProduct.name === "string" ? publicProduct.name : "Product";
-  const description = typeof publicProduct.description === "string" ? publicProduct.description : "Discover this product on Kejetia Market.";
+  const title = typeof publicProduct.name === "string" && publicProduct.name.trim() ? publicProduct.name.trim() : "Product";
+  const rawDescription = typeof publicProduct.description === "string" ? publicProduct.description.trim() : "";
+  const description = rawDescription || `Discover ${title} on Kejetia Online Mall.`;
   const imageList = Array.isArray(publicProduct.images) ? publicProduct.images : [];
-  const firstImage = imageList.find((value): value is string => typeof value === "string" && /^https?:\/\//i.test(value))
-    || (typeof publicProduct.image === "string" && /^https?:\/\//i.test(publicProduct.image) ? publicProduct.image : null);
-  const price = typeof publicProduct.price === "number" && Number.isFinite(publicProduct.price) ? publicProduct.price : null;
+  const firstImage = imageList.find((value): value is string => typeof value === "string" && /^https?:\\/\\//i.test(value))
+    || (typeof publicProduct.image === "string" && /^https?:\\/\\//i.test(publicProduct.image) ? publicProduct.image : null);
+  const price = typeof publicProduct.price === "number" && Number.isFinite(publicProduct.price) && publicProduct.price >= 0 ? publicProduct.price : null;
+  const canonical = new URL(`/product/${encodeURIComponent(product.slug)}`, getPublicSiteUrl()).toString();
+  const brand = typeof publicProduct.brand === "string" && publicProduct.brand.trim() ? publicProduct.brand.trim() : null;
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: title,
+    description: description.slice(0, 5000),
+    url: canonical,
+    ...(firstImage ? { image: [firstImage] } : {}),
+    ...(brand ? { brand: { "@type": "Brand", name: brand } } : {}),
+    ...(typeof publicProduct.category === "string" && publicProduct.category.trim() ? { category: publicProduct.category.trim() } : {}),
+    ...(price !== null ? {
+      offers: {
+        "@type": "Offer",
+        url: canonical,
+        priceCurrency: "GHS",
+        price: price.toFixed(2),
+        ...(typeof publicProduct.stock === "number" && publicProduct.stock > 0 ? { availability: "https://schema.org/InStock" } : {}),
+      },
+    } : {}),
+  };
 
   return (
     <main className="container" style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 20px 64px" }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+      />
       <nav aria-label="Breadcrumb" style={{ marginBottom: 24, color: "#666" }}>
         <Link href="/">Home</Link> / <Link href={`/?category=${encodeURIComponent(String(publicProduct.category || ""))}#products`}>{String(publicProduct.category || "Products")}</Link> / {title}
       </nav>
@@ -42,7 +92,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         <section>
           <p style={{ color: "#FF5A00", fontWeight: 700 }}>{String(publicProduct.category || "Product")}</p>
           <h1 style={{ fontSize: "clamp(1.8rem, 4vw, 2.5rem)", lineHeight: 1.15 }}>{title}</h1>
-          {typeof publicProduct.brand === "string" && publicProduct.brand.trim() && <p>Brand: {publicProduct.brand}</p>}
+          {brand && <p>Brand: {brand}</p>}
           {price !== null && <p style={{ fontSize: "1.8rem", fontWeight: 800, margin: "20px 0" }}>GH₵ {price.toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>}
           <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.7 }}>{description}</p>
           <p style={{ marginTop: 20, color: "#444" }}>{typeof publicProduct.stock === "number" && publicProduct.stock > 0 ? "In stock" : "Availability confirmed by seller"}</p>
