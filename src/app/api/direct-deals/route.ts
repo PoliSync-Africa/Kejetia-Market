@@ -47,11 +47,25 @@ export async function POST(request: Request) {
   }, { projection: { _id: 1 } });
   if (!buyer) return NextResponse.json({ error: "Unable to create this deal. Confirm the buyer email and try again." }, { status: 400, headers: NO_STORE });
 
-  let code: string;
-  let codeHash: string;
+  let code = "";
+  let codeHash = "";
   try {
-    code = generateDirectDealCode();
-    codeHash = hashDirectDealCode(code);
+    // Avoid active-code collisions for the same buyer so a code identifies one deal.
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const candidate = generateDirectDealCode();
+      const candidateHash = hashDirectDealCode(candidate);
+      const existing = await db.collection("direct_deals").findOne({
+        buyerId: buyer._id,
+        codeHash: candidateHash,
+        codeExpiresAt: { $gt: new Date() }
+      }, { projection: { _id: 1 } });
+      if (!existing) {
+        code = candidate;
+        codeHash = candidateHash;
+        break;
+      }
+    }
+    if (!code || !codeHash) return NextResponse.json({ error: "Direct-deal retrieval is temporarily unavailable." }, { status: 503, headers: NO_STORE });
   } catch {
     return NextResponse.json({ error: "Direct-deal retrieval is temporarily unavailable." }, { status: 503, headers: NO_STORE });
   }
