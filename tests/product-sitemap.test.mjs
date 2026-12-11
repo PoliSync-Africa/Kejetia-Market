@@ -9,7 +9,6 @@ const productLookup = read("../src/lib/public-product-page.ts");
 const siteUrl = read("../src/lib/site-url.ts");
 const robots = read("../src/app/robots.ts");
 const middleware = read("../src/middleware.ts");
-const homepageSeo = read("../src/lib/homepage-seo-products.ts");
 
 test("sitemap includes only canonical product slugs from active products and approved sellers", () => {
   assert.match(sitemap, /status: "active"/);
@@ -41,6 +40,17 @@ test("static sitemap pages, canonical domain, and robots discovery remain intact
   assert.match(middleware, /"\/sitemap\.xml"/);
 });
 
+
+test("product metadata uses the site title template and includes safe Product structured data", () => {
+  assert.match(productPage, /return \{\s*title,\s*description,/);
+  assert.doesNotMatch(productPage, /\$\{title\} \| Kejetia Market/);
+  assert.match(productPage, /alternates: \{ canonical \}/);
+  assert.match(productPage, /application\/ld\+json/);
+  assert.match(productPage, /"@type": "Product"/);
+  assert.match(productPage, /priceCurrency: "GHS"/);
+  assert.match(productPage, /JSON\.stringify\(structuredData\)\.replace/);
+  assert.match(productPage, /twitter: \{/);
+});
 
 test("homepage emits crawlable links only for active products with approved subscribed vendors", () => {
   const homepage = read("../src/app/page.tsx");
