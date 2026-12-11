@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Copy, KeyRound, PlusCircle, RefreshCw, ShieldCheck } from "lucide-react";
 
-type Deal = { _id: string; productDescription: string; quantity: number; agreedPrice: number; currency: string; buyerId?: string; status: string; destinationTown?: string; updatedAt?: string };
+type Deal = { _id: string; productDescription: string; quantity: number; agreedPrice: number; currency: string; buyerId?: string; status: string; originTown?: string; destinationTown?: string; destinationAddress?: string; deliveryPersonName?: string; deliveryPersonPhone?: string; deliveryNotes?: string; updatedAt?: string; createdAt?: string };
 type Draft = { buyerEmail: string; productDescription: string; quantity: string; agreedPrice: string; currency: "GHS"; deliveryPersonName: string; deliveryPersonPhone: string; originTown: string; destinationTown: string; destinationAddress: string; deliveryNotes: string };
 const EMPTY: Draft = { buyerEmail: "", productDescription: "", quantity: "1", agreedPrice: "", currency: "GHS", deliveryPersonName: "", deliveryPersonPhone: "", originTown: "", destinationTown: "", destinationAddress: "", deliveryNotes: "" };
 
@@ -17,6 +17,10 @@ export default function SellerDirectDealsPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [copyMessage, setCopyMessage] = useState("");
+  const [lookupCode, setLookupCode] = useState("");
+  const [lookupBusy, setLookupBusy] = useState(false);
+  const [lookupMessage, setLookupMessage] = useState("");
+  const [retrievedDeal, setRetrievedDeal] = useState<Deal | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -75,6 +79,29 @@ export default function SellerDirectDealsPage() {
     }
   }
 
+  async function retrieveDeal(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLookupBusy(true);
+    setLookupMessage("");
+    setRetrievedDeal(null);
+    try {
+      const response = await fetch("/api/direct-deals/retrieve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: lookupCode })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "We could not retrieve that deal.");
+      setRetrievedDeal(data.item as Deal);
+      setLookupCode("");
+      setLookupMessage("Deal retrieved. Only records belonging to your vendor account can be displayed.");
+    } catch (error) {
+      setLookupMessage(error instanceof Error ? error.message : "We could not retrieve that deal.");
+    } finally {
+      setLookupBusy(false);
+    }
+  }
+
   async function updateStatus(id: string, status: string) {
     setMessage("");
     try {
@@ -108,6 +135,28 @@ export default function SellerDirectDealsPage() {
         <p>Record the terms agreed directly with a buyer. Kejetia does not collect payment, hold funds, or create a checkout order.</p>
         <div className="direct-deals-assurances"><span><ShieldCheck size={16} /> Vendor ownership checks</span><span><KeyRound size={16} /> Code shown once</span></div>
       </header>
+
+      <section className="direct-deals-panel" aria-labelledby="vendor-retrieve-deal-heading">
+        <div className="direct-deals-panel-heading"><KeyRound size={20} /><div><h2 id="vendor-retrieve-deal-heading">Retrieve an existing deal</h2><p>Enter the six-digit code to retrieve a deal recorded under your approved vendor account. The code is not a substitute for account ownership.</p></div></div>
+        <form className="direct-deal-create-form" onSubmit={retrieveDeal}>
+          <label htmlFor="vendor-direct-deal-code">Six-digit retrieval code<input id="vendor-direct-deal-code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} required value={lookupCode} onChange={event => setLookupCode(event.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="000000" /></label>
+          <button className="button button-primary" type="submit" disabled={lookupBusy || lookupCode.length !== 6}>{lookupBusy ? "Retrieving…" : "Retrieve deal"}</button>
+        </form>
+        {lookupMessage && <p className="form-message" role="status">{lookupMessage}</p>}
+        {retrievedDeal && <article className="direct-deal-card" aria-live="polite">
+          <div className="direct-deal-card-top"><div><h3>{retrievedDeal.productDescription}</h3><p>{retrievedDeal.originTown || "Origin not provided"} → {retrievedDeal.destinationTown || "Destination not provided"}</p></div><span className={"direct-deal-status status-" + retrievedDeal.status}>{statusLabel(retrievedDeal.status)}</span></div>
+          <div className="direct-deal-card-details">
+            <span><small>Agreed amount</small><strong>{money(retrievedDeal.agreedPrice, retrievedDeal.currency)}</strong></span>
+            <span><small>Quantity</small><strong>{retrievedDeal.quantity}</strong></span>
+            <span><small>Delivery person</small><strong>{retrievedDeal.deliveryPersonName || "Not provided"}</strong></span>
+            <span><small>Delivery phone</small><strong>{retrievedDeal.deliveryPersonPhone || "Not provided"}</strong></span>
+            <span><small>Delivery address</small><strong>{retrievedDeal.destinationAddress || "Not provided"}</strong></span>
+            <span><small>Last updated</small><strong>{retrievedDeal.updatedAt ? new Date(retrievedDeal.updatedAt).toLocaleDateString() : "—"}</strong></span>
+          </div>
+          {retrievedDeal.deliveryNotes && <p>{retrievedDeal.deliveryNotes}</p>}
+        </article>}
+        <small>Codes expire after 30 days. Invalid, expired, or other vendors’ codes return the same generic response.</small>
+      </section>
 
       <section className="direct-deals-panel">
         <div className="direct-deals-panel-heading"><PlusCircle size={20} /><div><h2>Create a deal</h2><p>Use the email on the buyer’s verified Kejetia account. All delivery fields are private to the buyer and this vendor.</p></div></div>
