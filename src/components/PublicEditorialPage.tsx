@@ -78,7 +78,7 @@ export default function PublicEditorialPage({ pageKey }: { pageKey: keyof typeof
             <h2 style={{ fontSize: 21, margin: "0 0 12px" }}>{section.heading}</h2>
             {section.paragraphs?.map((paragraph) => <p key={paragraph} style={{ lineHeight: 1.75, margin: "0 0 12px" }}>{paragraph}</p>)}
             {section.bullets && <ul style={{ paddingLeft: 24, lineHeight: 1.8 }}>{section.bullets.map((item) => {
-              if (item === "Vendor registration") return <li key={item}><Link href="/seller" style={{ color: "#f05a00" }}>Vendor registration</Link></li>;
+              if (item === "Vendor registration") return <li key={item}><Link href="/seller/onboarding" style={{ color: "#f05a00" }}>Vendor registration</Link></li>;
               if (item === "Vendor guide") return <li key={item}><Link href="/seller-guide" style={{ color: "#f05a00" }}>Vendor guide</Link></li>;
               if (item === "Vendor policies") return <li key={item}><Link href="/seller-policies" style={{ color: "#f05a00" }}>Vendor policies</Link></li>;
               return <li key={item}>{item}</li>;
