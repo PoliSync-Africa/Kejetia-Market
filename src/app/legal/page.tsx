@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getPublicSiteUrl } from "@/lib/site-url";
-import ClientPage from "./legal/LegalPageClient.tsx";
+import ClientPage from "./LegalPageClient";
 
 export const metadata: Metadata = {
   title: "Terms, Agreements and Platform Policies | Kejetia Online Mall",
