@@ -59,6 +59,7 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.webmanifest",
   metadataBase: new URL(siteUrl),
+  alternates: { canonical: siteUrl },
   openGraph: {
     title: "Kejetia Online Mall",
     description: "Kejetia Online Mall — shop products and discover retailers, wholesalers, suppliers and manufacturers.",
