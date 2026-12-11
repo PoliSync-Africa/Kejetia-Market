@@ -107,7 +107,7 @@ async function getLiveCategorySlugs(): Promise<string[]> {
     if (!sellerIds.length) return [];
     const liveCategories = await db.collection("products").distinct("category", { status: "active", sellerId: { $in: sellerIds } });
     const normalized = new Set(liveCategories.filter((value): value is string => typeof value === "string").map((value) => value.trim().toLowerCase()));
-    const slugify = (value: string) => value.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     return categories.filter((category) => normalized.has(category.name.trim().toLowerCase())).map((category) => slugify(category.name));
   } catch {
     return [];
