@@ -39,3 +39,15 @@ test("static sitemap pages, canonical domain, and robots discovery remain intact
   assert.match(robots, /sitemap:\s*`\$\{siteUrl\}\/sitemap\.xml`/);
   assert.match(middleware, /"\/sitemap\.xml"/);
 });
+
+
+test("product metadata uses the site title template and includes safe Product structured data", () => {
+  assert.match(productPage, /return \{\s*title,\s*description,/);
+  assert.doesNotMatch(productPage, /\$\{title\} \| Kejetia Market/);
+  assert.match(productPage, /alternates: \{ canonical \}/);
+  assert.match(productPage, /application\/ld\+json/);
+  assert.match(productPage, /"@type": "Product"/);
+  assert.match(productPage, /priceCurrency: "GHS"/);
+  assert.match(productPage, /JSON\.stringify\(structuredData\)\.replace/);
+  assert.match(productPage, /twitter: \{/);
+});
