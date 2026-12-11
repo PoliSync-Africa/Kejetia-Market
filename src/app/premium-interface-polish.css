@@ -1169,9 +1169,17 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
 /* Hide legacy homepage sections replaced by the new storefront.
    Keep the sponsored campaign layout visible so approved ads can render and record impressions. */
 .storefront-rebuild-v1 > .homepage-paid-promotions,
-.storefront-rebuild-v1 > .category-rail,
-.storefront-rebuild-v1 > .trust-strip {
+.storefront-rebuild-v1 > .category-rail {
   display: none !important;
+}
+
+/* The Categories strip is part of the active storefront header and must remain visible. */
+.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background: #e5e7eb !important;
+  background-color: #e5e7eb !important;
 }
 /* The homepage catalogue is part of the storefront, not a search-only view.
    Keep it visible on first load and after refresh; search state only filters results. */
