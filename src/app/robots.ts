@@ -24,7 +24,18 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: privatePaths,
+        disallow: [
+          "/api/",
+          "/workspace",
+          "/super-admin",
+          "/admin",
+          "/account",
+          "/checkout",
+          "/orders",
+          "/direct-deals",
+          "/seller/direct-deals",
+          "/seller/dashboard",
+        ],
       },
       // Search crawlers are distinct from model-training crawlers. Allow search
       // discovery while leaving training-crawler access opted out by default.
