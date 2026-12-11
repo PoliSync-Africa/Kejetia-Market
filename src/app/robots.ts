@@ -24,7 +24,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/seller/onboarding"],
+        allow: ["/", "/seller/onboarding", "/seller-guide", "/seller-policies"],
         disallow: [
           "/api/",
           "/workspace",
@@ -42,7 +42,7 @@ export default function robots(): MetadataRoute.Robots {
       // discovery while leaving training-crawler access opted out by default.
       {
         userAgent: "OAI-SearchBot",
-        allow: "/",
+        allow: ["/", "/seller/onboarding", "/seller-guide", "/seller-policies"],
         disallow: privatePaths,
       },
       {
