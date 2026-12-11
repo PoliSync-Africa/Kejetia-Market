@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { ArrowLeft, CircleHelp, Mail, ShieldCheck } from "lucide-react";
 
+import type { Metadata } from "next";
+import { getPublicSiteUrl } from "@/lib/site-url";
+
+export const metadata: Metadata = {
+  alternates: { canonical: new URL("/help", getPublicSiteUrl()).toString() },
+};
+
 export default function HelpPage() {
   return (
     <main className="app-page">
