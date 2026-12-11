@@ -1,0 +1,286 @@
+/*
+ * Storefront stability overrides (Dec 2026).
+ * Keep the homepage header in normal layout flow and reserve space for every
+ * action control. Keep the homepage footer in document flow, independent of
+ * carousel interaction, hydration timing, or scroll position.
+ */
+
+html body main.storefront-rebuild-v1 {
+  display: flow-root !important;
+  position: relative !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  contain: none !important;
+  content-visibility: visible !important;
+}
+
+html body main.storefront-rebuild-v1 > header.header {
+  display: block !important;
+  position: relative !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+html body main.storefront-rebuild-v1 .header-main.container {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: clamp(8px, 1.2vw, 18px) !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 76px !important;
+  max-height: none !important;
+  padding-inline: clamp(12px, 2vw, 28px) !important;
+  overflow: visible !important;
+}
+
+html body main.storefront-rebuild-v1 .header-main > *,
+html body main.storefront-rebuild-v1 .header-main .header-actions > * {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+}
+
+html body main.storefront-rebuild-v1 .header-main > .workspace-menu-row {
+  flex: 0 0 auto !important;
+  overflow: visible !important;
+}
+
+html body main.storefront-rebuild-v1 .header-main > .brand-logo-link {
+  flex: 0 1 clamp(150px, 18vw, 240px) !important;
+  width: clamp(150px, 18vw, 240px) !important;
+  max-width: clamp(150px, 18vw, 240px) !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+
+html body main.storefront-rebuild-v1 .header-main > .search-bar {
+  flex: 1 1 260px !important;
+  min-width: 150px !important;
+  max-width: none !important;
+  overflow: visible !important;
+}
+
+html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap {
+  flex: 0 0 auto !important;
+  overflow: visible !important;
+}
+
+html body main.storefront-rebuild-v1 .header-main > .header-actions {
+  flex: 0 1 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex-wrap: nowrap !important;
+  gap: clamp(6px, .8vw, 12px) !important;
+  width: auto !important;
+  max-width: none !important;
+  margin-left: auto !important;
+  overflow: visible !important;
+}
+
+html body main.storefront-rebuild-v1 .header-main .header-action,
+html body main.storefront-rebuild-v1 .header-main .notification-trigger,
+html body main.storefront-rebuild-v1 .header-main .storefront-language-button,
+html body main.storefront-rebuild-v1 .header-main .header-support-action {
+  box-sizing: border-box !important;
+  min-width: 40px !important;
+  min-height: 42px !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: visible !important;
+  line-height: 1.25 !important;
+}
+
+html body main.storefront-rebuild-v1 .header-main .header-action svg,
+html body main.storefront-rebuild-v1 .header-main .notification-trigger svg,
+html body main.storefront-rebuild-v1 .header-main .storefront-language-button svg,
+html body main.storefront-rebuild-v1 .header-main .header-support-action svg {
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: 19px !important;
+  height: 19px !important;
+  min-width: 19px !important;
+  min-height: 19px !important;
+  overflow: visible !important;
+}
+
+/* Below desktop width, intentionally use additional rows instead of squeezing
+   the action icons into clipped or overlapping controls. */
+@media (min-width: 761px) and (max-width: 1400px) {
+  html body main.storefront-rebuild-v1 .header-main.container {
+    flex-wrap: wrap !important;
+    row-gap: 10px !important;
+    padding-block: 12px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .workspace-menu-row {
+    order: 1 !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .brand-logo-link {
+    order: 2 !important;
+    flex: 0 1 210px !important;
+    width: min(210px, 22vw) !important;
+    max-width: 210px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap {
+    order: 3 !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .search-bar {
+    order: 4 !important;
+    flex: 1 1 260px !important;
+    width: auto !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .header-actions {
+    order: 5 !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    margin-left: 0 !important;
+    padding-top: 4px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-main.container {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 10px 12px 12px !important;
+    overflow: visible !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .workspace-menu-row {
+    order: 1 !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .brand-logo-link {
+    order: 2 !important;
+    flex: 0 1 calc(100% - 150px) !important;
+    width: auto !important;
+    max-width: 220px !important;
+    min-width: 0 !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap {
+    order: 3 !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .header-actions {
+    order: 4 !important;
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(40px, 1fr)) !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    gap: 4px !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 2px 0 !important;
+    overflow: visible !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .header-actions > *,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-button,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-support-action {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .search-bar {
+    order: 5 !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.bag-icon):not(.account-avatar-fallback),
+  html body main.storefront-rebuild-v1 .header-main .notification-trigger > span,
+  html body main.storefront-rebuild-v1 .header-main .storefront-language-full,
+  html body main.storefront-rebuild-v1 .header-main .storefront-language-short {
+    display: none !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .storefront-language-button {
+    gap: 4px !important;
+    padding-inline: 4px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main .header-action svg,
+  html body main.storefront-rebuild-v1 .header-main .notification-trigger svg,
+  html body main.storefront-rebuild-v1 .header-main .storefront-language-button svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+}
+
+/* The footer is always a normal-flow part of the homepage, not a scroll reveal. */
+html body main.storefront-rebuild-v1 > footer.kejetia-approved-footer {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  float: none !important;
+  clear: both !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+  content-visibility: visible !important;
+  contain: none !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  clip: auto !important;
+  clip-path: none !important;
+  margin-top: clamp(28px, 4vw, 56px) !important;
+  z-index: 1 !important;
+}
+
+html body main.storefront-rebuild-v1 > footer.kejetia-approved-footer .kejetia-footer-main {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.2fr) !important;
+  width: min(calc(100% - 48px), 1480px) !important;
+  max-width: 1480px !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+@media (max-width: 1100px) {
+  html body main.storefront-rebuild-v1 > footer.kejetia-approved-footer .kejetia-footer-main {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  html body main.storefront-rebuild-v1 > footer.kejetia-approved-footer .kejetia-footer-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: calc(100% - 32px) !important;
+  }
+}
