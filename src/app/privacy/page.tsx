@@ -8,6 +8,8 @@ import type { Metadata } from "next";
 import { getPublicSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "Learn how Kejetia Online Mall handles personal information, account data and privacy rights.",
   alternates: { canonical: new URL("/privacy", getPublicSiteUrl()).toString() },
 };
 
