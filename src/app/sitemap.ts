@@ -32,10 +32,22 @@ async function getPublicProductSlugs(): Promise<Array<{ slug: string; updatedAt?
 
   try {
     const db = await getDatabase();
-    const profiles = await db.collection("seller_profiles").find(
-      { businessType: { $in: ["retail", "wholesale", "suppliers", "manufacturers"] } },
-      { projection: { userId: 1 } },
-    ).toArray();
+    const now = new Date();
+    const profiles = (await db.collection("seller_profiles").find(
+      {
+        status: "approved",
+        businessType: { $in: ["retail", "wholesale", "suppliers", "manufacturers"] },
+      },
+      { projection: { userId: 1, vendorSubscription: 1 } },
+    ).toArray()).filter((profile) => {
+      const subscription = profile.vendorSubscription;
+      const periodEnd = subscription?.currentPeriodEndAt instanceof Date ? subscription.currentPeriodEndAt : null;
+      return Boolean(
+        periodEnd &&
+        periodEnd > now &&
+        ["trial", "active"].includes(String(subscription?.status || "")),
+      );
+    });
     const sellerIds = [...new Set(profiles.map((profile) => String(profile.userId || "")).filter((id) => /^[a-f0-9]{24}$/i.test(id)))];
     if (!sellerIds.length) return [];
 
