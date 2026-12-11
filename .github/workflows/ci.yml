@@ -102,8 +102,11 @@ jobs:
         run: npm run build
 
       - name: Enforce high and critical dependency audit findings
-        if: always()
+        if: always() && hashFiles('npm-audit-report.json') != ''
         run: node scripts/check-npm-audit-report.mjs npm-audit-report.json
+      - name: Explain skipped dependency audit enforcement
+        if: always() && hashFiles('npm-audit-report.json') == ''
+        run: echo "Dependency audit enforcement was not run because npm-audit-report.json was not generated. Check the earlier dependency installation or audit-report generation step; the job remains failed if an earlier required step failed."
 
   delivery-timeout-api-integration:
     name: Delivery timeout API integration (isolated MongoDB)
