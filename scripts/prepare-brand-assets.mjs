@@ -24,8 +24,9 @@ process.stdout.write("Generated public/kejetia-logo-square-112.webp (112x112)\n"
 const horizontalCandidates = [
   "../public/public:kejetia-onlinemall-original-logo.PNG",
   "../public/kejetia-market-original-logo.JPG",
-  // Last-resort fallback: reuse the highest-resolution generated logo if the
-  // original upload was removed. Buffer it before overwriting responsive outputs.
+  // Current approved horizontal artwork retained after legacy source cleanup.
+  "../public/kejetia-onlinemall-logo.PNG",
+  // Last-resort fallback: reuse a generated logo if only those outputs remain.
   "../public/kejetia-market-logo-1140.webp",
   "../public/kejetia-market-logo-760.webp",
 ].map((path) => fileURLToPath(new URL(path, import.meta.url)));
@@ -33,7 +34,7 @@ const horizontalSource = horizontalCandidates.find((path) => existsSync(path));
 
 if (!horizontalSource) {
   throw new Error(
-    "No horizontal brand source found. Expected public/public:kejetia-onlinemall-original-logo.PNG or public/kejetia-market-original-logo.JPG.",
+    "No horizontal brand source found. Expected the legacy original logo or public/kejetia-onlinemall-logo.PNG.",
   );
 }
 
