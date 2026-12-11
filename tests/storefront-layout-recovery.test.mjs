@@ -621,3 +621,18 @@ test("outside clicks clear only the dismissed menu pin and preserve the menu bei
     assert.ok(handler.includes('pinnedDropdownsRef.current.delete("' + key + '")'), "outside dismissal must clear " + key);
   }
 });
+
+
+test("category strip is deep grey, overlays the hero edge, and keeps its menu above the page", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(home, /className="trust-strip kejetia-benefits-strip"/);
+  assert.match(home, /className="kejetia-category-mega-trigger"[\s\S]*?setMegaMenuOpen\(nextOpen\)/);
+  const finalLayeringFix = css.slice(css.lastIndexOf("/* Header category strip: strong grey"));
+  assert.match(finalLayeringFix, /z-index: 10030 !important/);
+  assert.match(finalLayeringFix, /margin-bottom: -28px !important/);
+  assert.match(finalLayeringFix, /background-color: #343a40 !important/);
+  assert.match(finalLayeringFix, /kejetia-category-mega-wrap[\s\S]*?z-index: 10041 !important/);
+  assert.match(finalLayeringFix, /kejetia-category-mega-trigger[\s\S]*?z-index: 10042 !important[\s\S]*?pointer-events: auto !important/);
+  assert.match(finalLayeringFix, /kejetia-category-mega-menu[\s\S]*?z-index: 10040 !important[\s\S]*?pointer-events: auto !important/);
+});
