@@ -21,7 +21,6 @@ const publicRoutes = [
   { path: "/policies", changeFrequency: "monthly", priority: 0.4 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
   { path: "/returns", changeFrequency: "monthly", priority: 0.4 },
-  { path: "/seller/onboarding", changeFrequency: "monthly", priority: 0.7 },
   { path: "/shopping-in-ghana", changeFrequency: "monthly", priority: 0.6 },
   { path: "/seller-guide", changeFrequency: "monthly", priority: 0.6 },
   { path: "/seller-policies", changeFrequency: "monthly", priority: 0.5 },
