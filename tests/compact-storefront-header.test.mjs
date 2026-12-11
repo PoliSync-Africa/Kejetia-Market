@@ -21,6 +21,6 @@ test("compact header is imported after existing storefront overrides", () => {
 });
 
 test("mobile keeps a responsive multi-row header", () => {
-  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.header-main/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.market-announcement-lane-primary/);
   assert.match(css, /\.market-announcement-lane-services\s*\{\s*display:\s*none/);
 });
