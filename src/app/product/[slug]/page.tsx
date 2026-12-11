@@ -16,9 +16,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const description = (rawDescription || `Discover ${title} on Kejetia Online Mall and contact the vendor directly.`).slice(0, 160);
   const canonical = new URL(`/product/${encodeURIComponent(product.slug)}`, getPublicSiteUrl()).toString();
   const image = Array.isArray(product.images)
-    ? product.images.find((value): value is string => typeof value === "string" && /^https?:\\/\\//i.test(value))
+    ? product.images.find((value): value is string => typeof value === "string" && /^https?:\/\//i.test(value))
     : null;
-  const fallbackImage = typeof product.image === "string" && /^https?:\\/\\//i.test(product.image) ? product.image : null;
+  const fallbackImage = typeof product.image === "string" && /^https?:\/\//i.test(product.image) ? product.image : null;
   const shareImage = image || fallbackImage;
 
   return {
@@ -51,8 +51,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const rawDescription = typeof publicProduct.description === "string" ? publicProduct.description.trim() : "";
   const description = rawDescription || `Discover ${title} on Kejetia Online Mall.`;
   const imageList = Array.isArray(publicProduct.images) ? publicProduct.images : [];
-  const firstImage = imageList.find((value): value is string => typeof value === "string" && /^https?:\\/\\//i.test(value))
-    || (typeof publicProduct.image === "string" && /^https?:\\/\\//i.test(publicProduct.image) ? publicProduct.image : null);
+  const firstImage = imageList.find((value): value is string => typeof value === "string" && /^https?:\/\//i.test(value))
+    || (typeof publicProduct.image === "string" && /^https?:\/\//i.test(publicProduct.image) ? publicProduct.image : null);
   const price = typeof publicProduct.price === "number" && Number.isFinite(publicProduct.price) && publicProduct.price >= 0 ? publicProduct.price : null;
   const canonical = new URL(`/product/${encodeURIComponent(product.slug)}`, getPublicSiteUrl()).toString();
   const brand = typeof publicProduct.brand === "string" && publicProduct.brand.trim() ? publicProduct.brand.trim() : null;
