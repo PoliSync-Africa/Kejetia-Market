@@ -1,0 +1,26 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const css = readFileSync(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+const layout = readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
+
+test("compact storefront header keeps desktop controls on one line", () => {
+  assert.match(css, /@media \(min-width: 1100px\)[\s\S]*?\.header-main\.container\s*\{[\s\S]*?flex-wrap:\s*nowrap/);
+  assert.match(css, /\.header-main > \.search-bar\s*\{[\s\S]*?flex:\s*1 1 320px/);
+  assert.match(css, /\.header-main > \.header-actions\s*\{[\s\S]*?flex-wrap:\s*nowrap/);
+});
+
+test("compact header hides repetitive desktop announcement lanes but retains categories", () => {
+  assert.match(css, /\.market-announcement-lane\s*\{\s*display:\s*none/);
+  assert.match(css, /\.kejetia-benefits-strip \.kejetia-category-mega-wrap\s*\{[\s\S]*?display:\s*flex/);
+});
+
+test("compact header is imported after existing storefront overrides", () => {
+  assert.match(layout, /import "\.\/storefront-stability-fixes\.css";\s*import "\.\/compact-storefront-header\.css";/);
+});
+
+test("mobile keeps a responsive multi-row header", () => {
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.market-announcement-lane-primary/);
+  assert.match(css, /\.market-announcement-lane-services\s*\{\s*display:\s*none/);
+});
