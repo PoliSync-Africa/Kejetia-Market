@@ -300,7 +300,9 @@ const HEADER_ANNOUNCEMENT_GROUPS: readonly (readonly HeaderAnnouncement[])[] = [
   ]
 ];
 
-export default function HomePage() {
+type SeoProductLink = { slug: string; name: string };
+
+export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: SeoProductLink[] }) {
   const [search, setSearch] = useState("");
   const [searchResultsVisible, setSearchResultsVisible] = useState(false);
   const [visualMatches, setVisualMatches] = useState<MarketplaceProduct[] | null>(null);
@@ -2311,6 +2313,7 @@ export default function HomePage() {
 
       <section id="products" className="section container product-section">
         <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{language === "fr" ? "Produits à la une" : language === "tw" ? "Nneɛma a yɛapaw" : "Featured Products"}</h2><p>{language === "fr" ? "Sélectionnés pour vous" : language === "tw" ? "Wɔapaw ama wo" : "Handpicked for you"}</p>{activeCollectionStatus === "error" && <small className="catalogue-note" role="status">{spotlightCollection === "featured" ? "We couldn’t load products right now. Please try again shortly." : "This collection couldn’t be loaded. Please try again shortly."}</small>}</div><div className="product-controls"><span>{activeCollectionStatus === "loading" ? t("loadingProducts") : `${spotlightCollection === "featured" ? (visualMatches !== null ? filtered.length : catalogueTotal) : spotlightTotal} ${t("items")}`}</span></div></div>
+        {seoProductLinks.length > 0 && <nav className="seo-listing-links" aria-label="Browse current product listings"><span>Browse current listings: </span>{seoProductLinks.map((item, index) => <span key={item.slug}>{index > 0 ? " · " : ""}<a href={`/product/${encodeURIComponent(item.slug)}`}>{item.name}</a></span>)}</nav>}
         <div className="spotlight-collection-tabs" role="tablist" aria-label="Featured product collections">
           {([
             ["featured", language === "tw" ? "Wɔapaw" : language === "fr" ? "À la une" : "Featured"],
