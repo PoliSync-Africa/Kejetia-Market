@@ -40,7 +40,7 @@ export function normalizeDirectDealInput(value: Record<string, unknown>): Direct
   const destinationTown = text("destinationTown", 120);
   const destinationAddress = text("destinationAddress", 240);
   const deliveryNotes = text("deliveryNotes", 500);
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(buyerEmail) ||
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(buyerEmail) ||
       !productDescription || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100_000 ||
       !Number.isFinite(agreedPrice) || agreedPrice <= 0 || agreedPrice > 100_000_000 ||
       currency !== "GHS" || !deliveryPersonName || !deliveryPersonPhone ||
@@ -49,5 +49,5 @@ export function normalizeDirectDealInput(value: Record<string, unknown>): Direct
 }
 
 export function isSixDigitCode(value: unknown): value is string {
-  return typeof value === "string" && /^\\d{6}$/.test(value);
+  return typeof value === "string" && /^\d{6}$/.test(value);
 }
