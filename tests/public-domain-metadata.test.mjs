@@ -27,6 +27,9 @@ test("global and public-profile metadata share the canonical-origin helper", () 
   assert.match(rootLayout, /import \{ getPublicSiteUrl \} from "@\/lib\/site-url"/);
   assert.match(rootLayout, /const siteUrl = getPublicSiteUrl\(\)/);
   assert.doesNotMatch(rootLayout, /const siteUrl = process\.env\.NEXT_PUBLIC_APP_URL/);
+  assert.doesNotMatch(rootLayout, /alternates: \\{ canonical: siteUrl \\}/, "Homepage canonical must not be inherited by every route");
+  const homepage = read("../src/app/page.tsx");
+  assert.match(homepage, /alternates: \\{ canonical: getPublicSiteUrl\\(\\) \\}/);
 
   assert.match(profileLayout, /import \{ getPublicSiteUrl \} from "@\/lib\/site-url"/);
   assert.match(profileLayout, /const siteUrl = getPublicSiteUrl\(\)/);
