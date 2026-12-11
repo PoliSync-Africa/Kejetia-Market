@@ -920,6 +920,7 @@ export default function SellerPage() {
               <Link href="/seller/analytics" className="button button-soft">
                 Sales analytics
               </Link>
+              <Link href="/seller/direct-deals" className="button button-soft">Direct deals</Link>
             </>
           )}
         </div>

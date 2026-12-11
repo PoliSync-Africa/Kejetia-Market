@@ -241,6 +241,7 @@ export default function OrdersPage() {
               <span><ShieldCheck size={15} /> Private to your account</span>
               <span><RefreshCcw size={15} /> Updates from vendors</span>
             </div>
+            <Link className="button button-primary" href="/direct-deals" style={{ marginTop: 18 }}>Direct-deal history &amp; retrieval</Link>
           </div>
           <div className="tracking-hero-art" aria-hidden="true">
             <div className="tracking-orbit tracking-orbit-one" />
