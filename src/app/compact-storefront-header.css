@@ -861,3 +861,264 @@ html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip .keje
     max-height: 28px !important;
   }
 }
+
+
+/* Screenshot-driven final layout: a predictable desktop grid prevents the
+   search tools and account actions from colliding, and keeps Categories in flow. */
+@media (min-width: 1281px) {
+  html body main.storefront-rebuild-v1 > header.header {
+    position: relative !important;
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main.container {
+    display: grid !important;
+    grid-template-columns: 44px 190px 132px minmax(280px, 1fr) minmax(340px, 430px) !important;
+    grid-template-areas: "menu logo filter search actions" !important;
+    align-items: center !important;
+    column-gap: clamp(10px, .8vw, 16px) !important;
+    row-gap: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 68px !important;
+    max-height: none !important;
+    padding: 8px clamp(16px, 2.6vw, 50px) !important;
+    overflow: visible !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .workspace-menu-row {
+    grid-area: menu !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    margin: 0 !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .brand-logo-link {
+    grid-area: logo !important;
+    width: 190px !important;
+    max-width: 190px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap {
+    grid-area: filter !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .search-bar {
+    grid-area: search !important;
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    margin: 0 !important;
+    padding: 0 5px 0 16px !important;
+    gap: 4px !important;
+    overflow: hidden !important;
+    border: 1px solid #dfe3e8 !important;
+    border-radius: 999px !important;
+    background: #ffffff !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .06) !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .search-bar > input:not([type="file"]) {
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 40px !important;
+    padding: 0 4px !important;
+    border: 0 !important;
+    outline: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-overflow: ellipsis !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .search-bar > .search-tool-button,
+  html body main.storefront-rebuild-v1 .header-main > .search-bar > .clear-search {
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 36px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .search-bar > .search-tool-button {
+    border: 1px solid #f2d8ca !important;
+    background: #fff8f4 !important;
+    color: #e65300 !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .search-bar > .search-ask-button .search-ask-label {
+    display: none !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .search-bar > .search-submit-icon {
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .header-actions {
+    grid-area: actions !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: clamp(8px, .75vw, 14px) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .header-actions > * {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+  }
+}
+
+/* Keep the Categories strip in normal document flow beneath the shopping row.
+   Avoid selector dependence on the old green confidence-band styles. */
+html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  float: none !important;
+  clear: both !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+  content-visibility: visible !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: #e5e7eb !important;
+  background-color: #e5e7eb !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  z-index: 3 !important;
+}
+
+html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip > .container.trust-inner {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 clamp(16px, 2.6vw, 50px) !important;
+  background: #e5e7eb !important;
+  overflow: visible !important;
+}
+
+html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-mega-wrap,
+html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-mega-trigger {
+  display: inline-flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+
+html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-mega-trigger {
+  padding: 0 16px !important;
+  background: #ff5a00 !important;
+  color: #ffffff !important;
+  line-height: 1 !important;
+}
+
+@media (max-width: 1280px) {
+  html body main.storefront-rebuild-v1 .header-main > .search-bar {
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    gap: 3px !important;
+    overflow: hidden !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .search-bar > input:not([type="file"]) {
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .search-bar > .search-tool-button,
+  html body main.storefront-rebuild-v1 .header-main > .search-bar > .clear-search {
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 30px !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .search-bar > .search-ask-button .search-ask-label {
+    display: none !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .search-bar > .search-submit-icon {
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 !important;
+  }
+}
