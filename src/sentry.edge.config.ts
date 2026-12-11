@@ -22,6 +22,8 @@ function scrubSpanData<T extends object>(data: T | undefined): T {
 Sentry.init({
   dsn: resolveSentryDsn(process.env.NEXT_PUBLIC_SENTRY_DSN, process.env.SENTRY_DSN),
   environment: process.env.NODE_ENV,
+  // Capture 100% of error events. This is separate from performance transaction sampling below.
+  sampleRate: 1.0,
   tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
   // Keep transaction-level privacy scrubbing active; the default stream lifecycle ignores beforeSendTransaction.
   traceLifecycle: "static",
