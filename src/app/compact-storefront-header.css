@@ -301,3 +301,201 @@
     min-height: 17px !important;
   }
 }
+
+
+/* Final header refinement: restore the requested two-line announcement ticker,
+   remove rounded corners, and keep the main navigation short and legible. */
+html body main.storefront-rebuild-v1 .market-announcement-carousel {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+  width: 100% !important;
+  height: 72px !important;
+  min-height: 72px !important;
+  max-height: 72px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-primary,
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-services {
+  display: block !important;
+  position: relative !important;
+  flex: 0 0 36px !important;
+  width: 100% !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-primary {
+  background: #ff5a00 !important;
+  color: #ffffff !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-services {
+  background: #111111 !important;
+  color: #ffffff !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-track,
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-marquee-track,
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-promo {
+  height: 36px !important;
+  min-height: 36px !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-promo-copy strong {
+  font-size: 12px !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-promo-copy small {
+  font-size: 10px !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-service-viewport,
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-service-item {
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-service-item {
+  flex-basis: 36px !important;
+  border-radius: 0 !important;
+}
+html body main.storefront-rebuild-v1 .header-main.container {
+  box-sizing: border-box !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  max-height: none !important;
+  padding-block: 3px !important;
+  gap: clamp(5px, .55vw, 9px) !important;
+}
+html body main.storefront-rebuild-v1 .header-main .workspace-menu-toggle {
+  width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 4px !important;
+  border-radius: 0 !important;
+}
+html body main.storefront-rebuild-v1 .header-main .kejetia-official-logo {
+  max-height: 36px !important;
+}
+html body main.storefront-rebuild-v1 .header-main .header-filter-button {
+  min-height: 32px !important;
+  padding: 5px 9px !important;
+  border-radius: 0 !important;
+  font-size: 12px !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .search-bar {
+  height: 36px !important;
+  min-height: 36px !important;
+  border-radius: 0 !important;
+}
+html body main.storefront-rebuild-v1 .header-main .search-bar button,
+html body main.storefront-rebuild-v1 .header-main .search-bar input {
+  min-height: 32px !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions {
+  align-items: center !important;
+  gap: clamp(4px, .5vw, 8px) !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-button,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .header-support-action {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  width: auto !important;
+  min-width: 34px !important;
+  min-height: 42px !important;
+  height: 42px !important;
+  padding: 2px 3px !important;
+  border-radius: 0 !important;
+  font-size: 9px !important;
+  line-height: 1.05 !important;
+  white-space: nowrap !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.bag-icon):not(.account-avatar-fallback),
+html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger > span:not(.messages-head-icon):not(.saved-head-icon):not(.bag-icon):not(.account-avatar-fallback),
+html body main.storefront-rebuild-v1 .header-main > .header-actions .header-support-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.bag-icon):not(.account-avatar-fallback) {
+  display: inline !important;
+  font-size: 9px !important;
+  line-height: 1.05 !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions .header-action svg,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger svg,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-button svg,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .header-support-action svg {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+}
+html body main.storefront-rebuild-v1 .header-main .storefront-language-full,
+html body main.storefront-rebuild-v1 .header-main .storefront-language-short {
+  display: inline !important;
+  font-size: 9px !important;
+}
+@media (min-width: 761px) {
+  html body main.storefront-rebuild-v1 .header-main.container {
+    flex-wrap: nowrap !important;
+  }
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .market-announcement-carousel {
+    height: 68px !important;
+    min-height: 68px !important;
+    max-height: 68px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-primary,
+  html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-services {
+    flex-basis: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main.container {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding-block: 7px !important;
+  }
+}
+
+
+/* Keep the language picker horizontal; only its short language code is shown
+   beside the flag/globe so it does not become a tall stack of labels. */
+html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-button {
+  flex-direction: row !important;
+  gap: 4px !important;
+  min-width: 58px !important;
+  width: auto !important;
+  padding-inline: 4px !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-full {
+  display: none !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-short {
+  display: inline !important;
+  font-size: 9px !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-benefits-strip,
+html body main.storefront-rebuild-v1 .kejetia-benefits-strip .trust-inner {
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: none !important;
+  padding-block: 0 !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-category-mega-trigger {
+  min-height: 30px !important;
+  padding: 4px 10px !important;
+  border-radius: 0 !important;
+  font-size: 12px !important;
+}
