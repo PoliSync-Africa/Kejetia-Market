@@ -104,6 +104,10 @@ h1,h2,h3,p{margin-top:0}
 .orbit-word{position:absolute;top:18px;right:-31px;font:800 11px/1.25 Arial, Helvetica, sans-serif;letter-spacing:2px;transform:rotate(13deg);z-index:2;color:var(--green)}
 .orbit-dot{position:absolute;z-index:2;width:20px;height:20px;background:#cf7b53;border:5px solid #f5f2e8;border-radius:50%;bottom:22px;left:12px}
 .deal-decoration{position:absolute;right:-24px;bottom:-95px;font:800 270px/1 Arial, Helvetica, sans-serif;color:rgba(255,255,255,.4);pointer-events:none}
+.seo-listing-links{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 7px;margin:0 0 18px;padding:10px 12px;border:1px solid var(--line);background:#fffdf9;color:#666;font-size:12px;line-height:1.6}
+.seo-listing-links>span:first-child{font-weight:700;color:var(--ink)}
+.seo-listing-links a{color:var(--ink);text-decoration:underline;text-decoration-color:#d9a17f;text-underline-offset:2px}
+.seo-listing-links a:hover{color:#c94a00}
 .product-section{padding-top:74px}
 .product-controls{display:flex;align-items:center;gap:18px;color:#777d72;font-size:10px}
 .product-controls label{display:flex;align-items:center;gap:8px}
