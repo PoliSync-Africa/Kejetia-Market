@@ -22,16 +22,24 @@ process.stdout.write("Generated public/kejetia-logo-square-112.webp (112x112)\n"
 // logo retained in the repository. This keeps clean builds working if the legacy file
 // with a colon in its name has been removed.
 const horizontalCandidates = [
+  // Prefer the retained approved horizontal artwork; fall back to the canonical original source.
+  "../public/kejetia-onlinemall-logo.PNG",
+  "../public/kejetia-market-horizontal-source.JPG",
   "../public/public:kejetia-onlinemall-original-logo.PNG",
   "../public/kejetia-market-original-logo.JPG",
+  // Last-resort fallback: reuse a generated logo if only those outputs remain.
+  "../public/kejetia-market-logo-1140.webp",
+  "../public/kejetia-market-logo-760.webp",
 ].map((path) => fileURLToPath(new URL(path, import.meta.url)));
 const horizontalSource = horizontalCandidates.find((path) => existsSync(path));
 
 if (!horizontalSource) {
   throw new Error(
-    "No horizontal brand source found. Expected public/public:kejetia-onlinemall-original-logo.PNG or public/kejetia-market-original-logo.JPG.",
+    "No horizontal brand source found. Expected the legacy original logo or public/kejetia-onlinemall-logo.PNG.",
   );
 }
+
+const horizontalSourceBuffer = await sharp(horizontalSource).toBuffer();
 
 const horizontalOutputs = [240, 380, 480, 760, 1140].map((width) => ({
   width,
@@ -39,7 +47,7 @@ const horizontalOutputs = [240, 380, 480, 760, 1140].map((width) => ({
 }));
 
 for (const variant of horizontalOutputs) {
-  await sharp(horizontalSource)
+  await sharp(horizontalSourceBuffer)
     .resize({ width: variant.width, withoutEnlargement: true, kernel: sharp.kernel.lanczos3 })
     // Favor visual fidelity: high-quality WebP with full effort and no chroma subsampling.
     // Use maximum lossy WebP quality to prioritize visual fidelity over file size.
