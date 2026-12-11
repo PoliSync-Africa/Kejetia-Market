@@ -52,5 +52,5 @@ test("direct-deal APIs scope history and code retrieval to the authenticated own
   assert.match(retrieve, /isVendor = user\.role === "seller"/);
   assert.match(retrieve, /sellerId: user\._id/);
   assert.match(api, /codeHash: candidateHash/);
-  assert.doesNotMatch(api, /buyerId: buyer\\._id,\s*codeHash: candidateHash/);
+  assert.doesNotMatch(api, /buyerId: buyer\._id,\s*codeHash: candidateHash/);
 });
