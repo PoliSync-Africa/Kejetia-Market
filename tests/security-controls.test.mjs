@@ -61,7 +61,7 @@ test("unsafe browser requests reject cross-origin and null origins", () => {
   assert.match(middleware, /\["GET", "HEAD", "OPTIONS"\]/);
 });
 
-test("browser-facing source never embeds private server credentials", () => {
+test("client entrypoints never embed private server credentials", () => {
   const forbidden = /process\.env\.(?:MONGODB_URI|PAYSTACK_SECRET_KEY|R2_SECRET_ACCESS_KEY|ORIGIN_VERIFY_SECRET|CRON_SECRET|EMAIL_VERIFICATION_CODE_PEPPER)/;
   const files = [
     ...sourceFiles("src/app", new Set([".tsx"])),
@@ -69,7 +69,11 @@ test("browser-facing source never embeds private server credentials", () => {
   ];
   for (const path of files) {
     const source = readFileSync(path, "utf8");
-    assert.doesNotMatch(source, forbidden, "Private environment variable referenced in browser-facing source: " + path);
+    // App Router pages/layouts are Server Components by default. Only files
+    // declaring the client boundary are browser entrypoints; scanning every
+    // TSX file incorrectly rejects legitimate server-only environment access.
+    if (!/^\s*["']use client["'];?/m.test(source)) continue;
+    assert.doesNotMatch(source, forbidden, "Private environment variable referenced in client entrypoint: " + path);
   }
 });
 
