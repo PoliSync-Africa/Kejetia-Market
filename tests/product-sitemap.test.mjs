@@ -9,6 +9,7 @@ const productLookup = read("../src/lib/public-product-page.ts");
 const siteUrl = read("../src/lib/site-url.ts");
 const robots = read("../src/app/robots.ts");
 const middleware = read("../src/middleware.ts");
+const layout = read("../src/app/layout.tsx");
 
 test("sitemap includes only canonical product slugs from active products and approved sellers", () => {
   assert.match(sitemap, /status: "active"/);
@@ -38,4 +39,11 @@ test("static sitemap pages, canonical domain, and robots discovery remain intact
   assert.match(siteUrl, /https:\/\/kejetiaonlinemall\.com/);
   assert.match(robots, /sitemap:\s*`\$\{siteUrl\}\/sitemap\.xml`/);
   assert.match(middleware, /"\/sitemap\.xml"/);
+});
+
+
+test("root metadata declares the configured canonical production origin", () => {
+  assert.match(layout, /metadataBase: new URL\(siteUrl\)/);
+  assert.match(layout, /alternates: \{ canonical: siteUrl \}/);
+  assert.match(layout, /url: siteUrl/);
 });
