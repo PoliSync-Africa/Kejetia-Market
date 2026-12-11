@@ -184,8 +184,8 @@ export async function middleware(request: NextRequest) {
   }
 
   // Consolidate the www host on the configured canonical production origin.
-  // This is limited to safe page navigations; API, framework, and static asset
-  // requests retain their existing routing and origin-protection behavior.
+  // This is limited to safe page navigations; API and framework requests retain
+  // their existing routing and origin-protection behavior.
   const forwardedPublicHost = request.headers.get("x-forwarded-host")?.toLowerCase();
   const publicRequestHost = forwardedPublicHost?.split(":")[0] ?? request.nextUrl.hostname.toLowerCase();
   if (
