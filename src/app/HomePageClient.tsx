@@ -1833,7 +1833,7 @@ export default function HomePage() {
               alt="KEJETIA MARKET ONLINE SHOPPING MALL"
               width={380}
               height={127}
-              sizes="(max-width: 760px) 220px, 380px"
+              sizes="(max-width: 380px) 120px, (max-width: 760px) 145px, 150px"
               unoptimized
               priority
             />

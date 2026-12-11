@@ -7,7 +7,7 @@ The original file is never edited, recoloured or redrawn.
 
 | Purpose | File | Size |
 | --- | --- | --- |
-| Original artwork (retained source; never edit) | `/public/kejetia-market-original-logo.JPG` | Original source |
+| Original artwork (retained source; never edit) | `/public/kejetia-market-horizontal-source.JPG` | Original source |
 | Browser tab icon (all tab sizes in one file) | `/public/favicon.ico` | 16, 32, 48 |
 | Browser tab icon (PNG, transparent) | `/public/favicon-16x16.png` | 16x16 |
 | Browser tab icon (PNG, transparent) | `/public/favicon-32x32.png` | 32x32 |
