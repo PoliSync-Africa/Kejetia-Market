@@ -96,6 +96,15 @@ test("nonce-based CSP is forwarded to Next.js and enforced by the browser", () =
 });
 
 
+test("www production page navigations redirect to the canonical non-www origin", () => {
+  assert.ok(middleware.includes('publicRequestHost === "www.kejetiaonlinemall.com"'));
+  assert.ok(middleware.includes('["GET", "HEAD"].includes(request.method.toUpperCase())'));
+  assert.ok(middleware.includes('!pathname.startsWith("/api/")'));
+  assert.ok(middleware.includes('!pathname.startsWith("/_next/")'));
+  assert.ok(middleware.includes('"https://kejetiaonlinemall.com"'));
+  assert.ok(middleware.includes("NextResponse.redirect(canonicalUrl, 308)"));
+});
+
 test("public browser origins are validated against trusted Cloudflare forwarding headers", () => {
   assert.match(middleware, /const PUBLIC_ORIGIN_HOSTS = new Set\(\[/);
   assert.match(middleware, /"kejetiaonlinemall\.com"/);

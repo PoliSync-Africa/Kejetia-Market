@@ -9,6 +9,7 @@ const productLookup = read("../src/lib/public-product-page.ts");
 const siteUrl = read("../src/lib/site-url.ts");
 const robots = read("../src/app/robots.ts");
 const middleware = read("../src/middleware.ts");
+const layout = read("../src/app/layout.tsx");
 const homepageSeo = read("../src/lib/homepage-seo-products.ts");
 
 test("sitemap includes only canonical product slugs from active products and approved sellers", () => {
@@ -71,4 +72,18 @@ test("homepage emits crawlable links only for active products with approved subs
   assert.doesNotMatch(homepage, /MONGODB_URI|process\.env/);
   assert.match(homepageClient, /seo-listing-links/);
   assert.match(homepageClient, /href=\{\`\/product\/\$\{encodeURIComponent\(item\.slug\)\}\`\}/);
+});
+
+
+test("root metadata declares the configured canonical production origin", () => {
+  assert.match(layout, /metadataBase: new URL\(siteUrl\)/);
+  assert.match(layout, /alternates: \{ canonical: siteUrl \}/);
+  assert.match(layout, /url: siteUrl/);
+});
+
+test("account utility pages are marked noindex and nofollow", () => {
+  for (const path of ["../src/app/account/layout.tsx", "../src/app/settings/layout.tsx", "../src/app/cart/layout.tsx"]) {
+    const utilityLayout = read(path);
+    assert.match(utilityLayout, /robots: \{ index: false, follow: false \}/, "Missing noindex metadata in " + path);
+  }
 });
