@@ -1294,3 +1294,56 @@ html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejet
     max-height: 28px !important;
   }
 }
+
+
+/* FINAL live fix: compact-storefront-header.css is imported after premium-interface-polish.css,
+   so these rules must live here to override the older pale-grey strip declarations. */
+html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip {
+  position: relative !important;
+  z-index: 10030 !important;
+  isolation: isolate !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 0 -28px !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: #343a40 !important;
+  background-color: #343a40 !important;
+  background-image: none !important;
+  color: #f8fafc !important;
+}
+html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip > .container.trust-inner {
+  position: relative !important;
+  z-index: 10031 !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  padding-block: 0 !important;
+  overflow: visible !important;
+  background: #343a40 !important;
+  background-color: #343a40 !important;
+  color: #f8fafc !important;
+}
+html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-mega-wrap {
+  position: relative !important;
+  z-index: 10041 !important;
+  isolation: isolate !important;
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-mega-trigger {
+  position: relative !important;
+  z-index: 10042 !important;
+  pointer-events: auto !important;
+}
+html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10039 !important;
+  pointer-events: auto !important;
+}
+html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-mega-menu {
+  z-index: 10040 !important;
+  pointer-events: auto !important;
+}

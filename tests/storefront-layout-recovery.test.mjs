@@ -252,10 +252,10 @@ test("header categories control opens a photo-led mega-menu with category sideba
   assert.match(css, /\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(5, minmax\(0, 1fr\)\) !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.kejetia-category-tile-grid\s*\{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
 
-  assert.match(home, /const nextOpen = !megaMenuOpen;[\s\S]*?setMegaMenuOpen\(nextOpen\);/);
+  assert.match(home, /const shouldClose = megaMenuOpen && pinnedDropdownsRef\.current\.has\("megaCategories"\);[\s\S]*?const nextOpen = !shouldClose;[\s\S]*?pinnedDropdownsRef\.current\.add\("megaCategories"\);[\s\S]*?setMegaMenuOpen\(nextOpen\);/);
   assert.match(home, /key: "megaCategories", selector: "\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu"/);
   assert.match(home, /pinnedDropdownsRef\.current\.add\(key\);\s*setOpen\(true\);/);
-  assert.match(home, /const nextOpen = !megaMenuOpen;[\s\S]*?setMegaMenuOpen\(nextOpen\);/);
+  assert.match(home, /const shouldClose = megaMenuOpen && pinnedDropdownsRef\.current\.has\("megaCategories"\);[\s\S]*?const nextOpen = !shouldClose;[\s\S]*?pinnedDropdownsRef\.current\.add\("megaCategories"\);[\s\S]*?setMegaMenuOpen\(nextOpen\);/);
   assert.match(home, /function toggleDropdownByUser\(key: string, isOpen: boolean, setOpen: \(open: boolean\) => void\)/);
   assert.match(home, /function closeDropdownByUser\(key: string, setOpen: \(open: boolean\) => void\)/);
   assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
@@ -635,4 +635,17 @@ test("category strip is deep grey, overlays the hero edge, and keeps its menu ab
   assert.match(finalLayeringFix, /kejetia-category-mega-wrap[\s\S]*?z-index: 10041 !important/);
   assert.match(finalLayeringFix, /kejetia-category-mega-trigger[\s\S]*?z-index: 10042 !important[\s\S]*?pointer-events: auto !important/);
   assert.match(finalLayeringFix, /kejetia-category-mega-menu[\s\S]*?z-index: 10040 !important[\s\S]*?pointer-events: auto !important/);
+});
+
+
+test("final compact header override wins over pale-grey strip rules and preserves hover-open click pinning", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const finalOverride = css.slice(css.lastIndexOf("/* FINAL live fix: compact-storefront-header.css"));
+  assert.match(finalOverride, /background-color: #343a40 !important/);
+  assert.match(finalOverride, /margin: 0 0 -28px !important/);
+  assert.match(finalOverride, /z-index: 10030 !important/);
+  assert.match(finalOverride, /kejetia-category-mega-menu[\s\S]*?z-index: 10040 !important[\s\S]*?pointer-events: auto !important/);
+  assert.match(home, /const shouldClose = megaMenuOpen && pinnedDropdownsRef\.current\.has\("megaCategories"\)/);
+  assert.match(home, /const nextOpen = !shouldClose/);
 });

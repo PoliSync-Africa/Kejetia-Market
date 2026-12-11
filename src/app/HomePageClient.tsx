@@ -2057,7 +2057,10 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               aria-expanded={megaMenuOpen}
               aria-controls="kejetia-category-mega-menu"
               onClick={() => {
-                const nextOpen = !megaMenuOpen;
+                // Hover may already have opened the panel without pinning it.
+                // The first click should pin the open panel, not immediately close it.
+                const shouldClose = megaMenuOpen && pinnedDropdownsRef.current.has("megaCategories");
+                const nextOpen = !shouldClose;
 
                 if (nextOpen) {
                   setMegaMenuActiveCategory("Featured");
