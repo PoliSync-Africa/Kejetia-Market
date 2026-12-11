@@ -2626,7 +2626,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
       <Link href="/help">Help centre</Link>
       <Link href="/legal/support-policy">Customer support</Link>
       <Link href="/orders">Track an order</Link>
-      <Link href="/returns">Returns &amp; refunds</Link>
+      <Link href="/legal/returns">Returns &amp; refunds</Link>
       <Link href="mailto:support@kejetiaonlinemall.com">Contact us</Link>
     </section>
     <section className="kejetia-footer-column" aria-labelledby="kejetia-footer-vendors">
