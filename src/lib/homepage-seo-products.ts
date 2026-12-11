@@ -37,7 +37,7 @@ export async function getHomepageProductLinks(): Promise<SeoProductLink[]> {
       { _id: { $in: sellerIds.map((id) => new ObjectId(id)) }, role: "seller", sellerStatus: "approved" },
       { projection: { _id: 1 } },
     ).toArray();
-    const approvedSellerIds = approvedUsers.map((user) => String(user._id));
+    const approvedSellerIds = approvedUsers.flatMap((user) => [String(user._id), user._id]);
     if (!approvedSellerIds.length) return [];
 
     const products = await db.collection("products").find(
