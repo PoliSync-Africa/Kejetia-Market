@@ -22,7 +22,6 @@ process.stdout.write("Generated public/kejetia-logo-square-112.webp (112x112)\n"
 // logo retained in the repository. This keeps clean builds working if the legacy file
 // with a colon in its name has been removed.
 const horizontalCandidates = [
-  // Prefer the retained approved horizontal artwork; fall back to the canonical original source.
   "../public/kejetia-onlinemall-logo.PNG",
   "../public/kejetia-market-horizontal-source.JPG",
   "../public/public:kejetia-onlinemall-original-logo.PNG",
@@ -35,7 +34,7 @@ const horizontalSource = horizontalCandidates.find((path) => existsSync(path));
 
 if (!horizontalSource) {
   throw new Error(
-    "No horizontal brand source found. Expected the legacy original logo or public/kejetia-onlinemall-logo.PNG.",
+    "No horizontal brand source found. Expected public/kejetia-onlinemall-logo.PNG or a retained legacy horizontal logo source.",
   );
 }
 
@@ -50,7 +49,6 @@ for (const variant of horizontalOutputs) {
   await sharp(horizontalSourceBuffer)
     .resize({ width: variant.width, withoutEnlargement: true, kernel: sharp.kernel.lanczos3 })
     // Favor visual fidelity: high-quality WebP with full effort and no chroma subsampling.
-    // Use maximum lossy WebP quality to prioritize visual fidelity over file size.
     .webp({ quality: 100, effort: 6, smartSubsample: false })
     .toFile(variant.output);
 }
