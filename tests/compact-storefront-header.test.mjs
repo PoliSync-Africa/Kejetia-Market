@@ -57,3 +57,18 @@ test("final premium CSS keeps the grey Categories strip directly below the heade
   assert.match(finalStripRules, /\.trust-inner\s*\{[\s\S]*?height: 28px !important;[\s\S]*?background-color: #e5e7eb !important/);
   assert.match(finalStripRules, /\.kejetia-category-mega-trigger\s*\{[\s\S]*?height: 28px !important;[\s\S]*?background: #ff5a00 !important/);
 });
+
+
+test("desktop search tools use non-overlapping fixed-width controls", () => {
+  const css = readFileSync(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  assert.match(css, /grid-template-areas: "menu logo filter search actions"/);
+  assert.match(css, /\.header-main > \.search-bar > input:not\(\[type="file"\]\)\s*\{[\s\S]*?flex: 1 1 0 !important;[\s\S]*?min-width: 0 !important;/);
+  assert.match(css, /\.header-main > \.search-bar > \.search-tool-button[\s\S]*?flex: 0 0 36px !important;/);
+  assert.match(css, /\.header-main > \.search-bar > \.search-submit-icon\s*\{[\s\S]*?flex: 0 0 42px !important;/);
+});
+
+test("Categories strip remains visible in normal flow beneath the header", () => {
+  const css = readFileSync(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const stripRules = css.slice(css.lastIndexOf("Keep the Categories strip in normal document flow"));
+  assert.match(stripRules, /section\.trust-strip\.kejetia-benefits-strip\s*\{[\s\S]*?display: block !important;[\s\S]*?visibility: visible !important;[\s\S]*?height: 28px !important;[\s\S]*?background-color: #e5e7eb !important;/);
+});
