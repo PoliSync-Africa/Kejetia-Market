@@ -113,6 +113,48 @@ async function getLiveCategorySlugs(): Promise<string[]> {
     return [];
   }
 }
+async function getLiveLocationSlugs(): Promise<string[]> {
+  if (!process.env.MONGODB_URI) return [];
+  try {
+    const db = await getDatabase();
+    const now = new Date();
+    const profiles = (await db.collection("seller_profiles").find(
+      {
+        status: "approved",
+        businessType: { $in: ["retail", "wholesale", "suppliers", "manufacturers"] },
+        "shopGps.verifiedRegion": { $in: ["Ashanti Region", "Greater Accra Region"] },
+      },
+      { projection: { userId: 1, vendorSubscription: 1, shopGps: 1 } },
+    ).toArray()).filter((profile) => {
+      const subscription = profile.vendorSubscription;
+      const periodEnd = subscription?.currentPeriodEndAt instanceof Date ? subscription.currentPeriodEndAt : null;
+      return Boolean(periodEnd && periodEnd > now && ["trial", "active"].includes(String(subscription?.status || "")));
+    });
+    const ids = [...new Set(profiles.map((profile) => String(profile.userId || "")).filter((id) => /^[a-f0-9]{24}$/i.test(id)))];
+    if (!ids.length) return [];
+    const sellers = await db.collection("users").find(
+      { _id: { $in: ids.map((id) => new ObjectId(id)) }, role: "seller", sellerStatus: "approved" },
+      { projection: { _id: 1 } },
+    ).toArray();
+    const sellerIds = sellers.flatMap((seller) => [String(seller._id), seller._id]);
+    if (!sellerIds.length) return [];
+    const activeProductSellerIds = new Set(
+      (await db.collection("products").distinct("sellerId", { status: "active", sellerId: { $in: sellerIds } })).map((id) => String(id)),
+    );
+    const regionSlugs = new Set<string>();
+    for (const profile of profiles) {
+      const userId = String(profile.userId || "");
+      if (!activeProductSellerIds.has(userId)) continue;
+      const verifiedRegion = profile.shopGps?.verifiedRegion;
+      if (verifiedRegion === "Ashanti Region") regionSlugs.add("ashanti-region");
+      if (verifiedRegion === "Greater Accra Region") regionSlugs.add("greater-accra-region");
+    }
+    return [...regionSlugs];
+  } catch {
+    return [];
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getPublicSiteUrl();
   const staticEntries: MetadataRoute.Sitemap = publicRoutes.map(({ path, changeFrequency, priority }) => ({
@@ -122,6 +164,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
   const products = await getPublicProductSlugs();
   const liveCategorySlugs = await getLiveCategorySlugs();
+  const liveLocationSlugs = await getLiveLocationSlugs();
+  const locationEntries: MetadataRoute.Sitemap = liveLocationSlugs.map((slug) => ({
+    url: new URL("/location/" + encodeURIComponent(slug), siteUrl).toString(),
+    changeFrequency: "daily",
+    priority: 0.7,
+  }));
   const categoryEntries: MetadataRoute.Sitemap = liveCategorySlugs.map((slug) => ({
     url: new URL("/category/" + encodeURIComponent(slug), siteUrl).toString(),
     changeFrequency: "daily",
@@ -133,5 +181,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
     ...(updatedAt ? { lastModified: updatedAt } : {}),
   }));
-  return [...staticEntries, ...categoryEntries, ...productEntries];
+  return [...staticEntries, ...locationEntries, ...categoryEntries, ...productEntries];
 }
