@@ -5,6 +5,8 @@ import type { Metadata } from "next";
 import { getPublicSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
+  title: "Terms and Conditions",
+  description: "Read the terms governing use of Kejetia Online Mall and its marketplace services.",
   alternates: { canonical: new URL("/terms", getPublicSiteUrl()).toString() },
 };
 
