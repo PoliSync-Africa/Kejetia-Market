@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getPublicSiteUrl } from "@/lib/site-url";
-import ClientPage from "./legal/seller-guide/SellerGuideClient.tsx";
+import ClientPage from "./SellerGuideClient";
 
 export const metadata: Metadata = {
   title: "Official Vendor Guide & Safety Standards | Kejetia Online Mall",
