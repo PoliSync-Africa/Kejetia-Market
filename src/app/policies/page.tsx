@@ -11,9 +11,6 @@ export const metadata: Metadata = {
   alternates: { canonical: new URL("/policies", getPublicSiteUrl()).toString() },
 };
 
-export const metadata: Metadata = {
-  alternates: { canonical: new URL("/policies", getPublicSiteUrl()).toString() },
-};
 
 const documents = [
   { number: "01", title: "Terms of Use & Marketplace Rules", description: "Accounts, buyer–vendor contact, subscriptions, returns, disputes and platform conduct.", href: "/terms", icon: FileText },
