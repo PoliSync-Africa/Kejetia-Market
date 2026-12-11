@@ -21,7 +21,7 @@ test("sitemap metadata route lists canonical public information pages", () => {
     assert.ok(sitemap.includes(`path: "${path}"`), "Missing sitemap page: " + path);
   }
 
-  assert.doesNotMatch(sitemap, /path:\s*"\\/returns"/, "Redirect-only /returns must not be in sitemap");
+  assert.ok(!sitemap.includes('path: "/returns"'), "Redirect-only /returns must not be in sitemap");
   assert.doesNotMatch(
     sitemap,
     /path:\s*"\/(?:account|cart|checkout|orders|workspace|super-admin|admin|seller\/onboarding|seller\/payouts)(?:\/|")/,
