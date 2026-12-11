@@ -18,6 +18,7 @@ await sharp(source)
 process.stdout.write("Generated public/kejetia-logo-square-112.webp (112x112)\n");
 
 // Generate responsive horizontal logo variants from the approved original artwork.
+// The canonical source path is included in this PR so clean merge-ref builds can generate variants.
 // Prefer the original upload name when present, but fall back to the canonical original
 // logo retained in the repository. This keeps clean builds working if the legacy file
 // with a colon in its name has been removed.
