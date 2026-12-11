@@ -3,7 +3,7 @@ import { getPublicSiteUrl } from "@/lib/site-url";
 import ClientPage from "./LegalPageClient";
 
 export const metadata: Metadata = {
-  title: "Terms, Agreements and Platform Policies | Kejetia Online Mall",
+  title: "Terms, Agreements and Platform Policies",
   description: "Read Kejetia Online Mall terms, buyer and vendor agreements, privacy, security, advertising and platform policies.",
   alternates: { canonical: new URL("/legal", getPublicSiteUrl()).toString() },
 };
