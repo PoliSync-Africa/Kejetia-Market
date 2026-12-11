@@ -42,7 +42,7 @@ export default function robots(): MetadataRoute.Robots {
       // discovery while leaving training-crawler access opted out by default.
       {
         userAgent: "OAI-SearchBot",
-        allow: ["/", "/seller/onboarding", "/seller-guide", "/seller-policies"],
+        allow: "/",
         disallow: privatePaths,
       },
       {
