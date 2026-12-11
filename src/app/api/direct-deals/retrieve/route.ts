@@ -12,14 +12,11 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: NO_STORE });
   if (user.role !== "buyer") return NextResponse.json({ error: "Buyer account required." }, { status: 403, headers: NO_STORE });
   const parsed = await readJsonObjectLimited(request, 1024);
-  if (parsed.kind !== "ok" || !isSixDigitCode(parsed.value.code)) {
-    return NextResponse.json({ error: "We could not retrieve that order. Check the code or open your order history." }, { status: 404, headers: NO_STORE });
-  }
-
   const db = await getDatabase();
   const now = new Date();
   const windowStart = new Date(Math.floor(now.getTime() / (60 * 60 * 1000)) * (60 * 60 * 1000));
   const attempts = db.collection("direct_deal_code_attempts");
+  await attempts.createIndex({ userId: 1, windowStart: 1 }, { unique: true, name: "direct_deal_code_attempt_user_window" });
   await attempts.updateOne(
     { userId: user._id, windowStart },
     { $inc: { attempts: 1 }, $setOnInsert: { createdAt: now } },
@@ -28,6 +25,10 @@ export async function POST(request: Request) {
   const attemptRecord = await attempts.findOne({ userId: user._id, windowStart }, { projection: { attempts: 1 } });
   if (Number(attemptRecord?.attempts || 0) > DIRECT_DEAL_MAX_CODE_ATTEMPTS) {
     return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429, headers: NO_STORE });
+  }
+  if (parsed.kind !== "ok" || !isSixDigitCode(parsed.value.code)) {
+    await db.collection("direct_deal_audit").insertOne({ actorId: user._id, action: "retrieval_failed", createdAt: now });
+    return NextResponse.json({ error: "We could not retrieve that order. Check the code or open your order history." }, { status: 404, headers: NO_STORE });
   }
 
   let codeHash: string;
@@ -43,7 +44,11 @@ export async function POST(request: Request) {
   }, { projection: { codeHash: 0 } });
   // Same response for unknown, expired, or another buyer's code; never perform
   // a code-only lookup that can reveal another person's order or contact data.
-  if (!deal) return NextResponse.json({ error: "We could not retrieve that order. Check the code or open your order history." }, { status: 404, headers: NO_STORE });
+  if (!deal) {
+    await db.collection("direct_deal_audit").insertOne({ actorId: user._id, action: "retrieval_failed", createdAt: now });
+    return NextResponse.json({ error: "We could not retrieve that order. Check the code or open your order history." }, { status: 404, headers: NO_STORE });
+  }
+  await db.collection("direct_deal_audit").insertOne({ dealId: deal._id, actorId: user._id, action: "retrieved", createdAt: now });
   await db.collection("direct_deals").updateOne(
     { _id: deal._id, buyerId: user._id },
     { $set: { lastRetrievedAt: now } }
