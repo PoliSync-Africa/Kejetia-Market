@@ -2049,7 +2049,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
 
       </header>
 
-      <section className="trust-strip kejetia-benefits-strip" aria-label="Why choose Kejetia Online Mall">
+      <section className="trust-strip kejetia-benefits-strip" aria-label="Why choose Kejetia Online Mall" style={{ display: "block", position: "relative", visibility: "visible", opacity: 1, height: 28, minHeight: 28, maxHeight: 28, margin: 0, padding: 0, backgroundColor: "#e5e7eb", backgroundImage: "none" }}>
         <div className="container trust-inner">
           <div className="kejetia-category-mega-wrap">
             <button
