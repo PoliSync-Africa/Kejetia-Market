@@ -157,7 +157,7 @@ export async function GET(request: NextRequest) {
     if (category) baseFilter.category = category;
     if (query) {
       const safeQuery = escapeRegex(query);
-      baseFilter.$or = ["name", "description", "category", "brand", "sku"].map((field) => ({
+      baseFilter.$or = ["name", "description", "category", "brand"].map((field) => ({
         [field]: { $regex: safeQuery, $options: "i" }
       }));
     }
