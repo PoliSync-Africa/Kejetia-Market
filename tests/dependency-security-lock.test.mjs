@@ -46,8 +46,9 @@ test("lockfile keeps minimatch on a version patched for pattern amplification", 
   );
 });
 
-test("lockfile preserves the ESLint-compatible root minimatch while scoping patched versions", () => {
-  assert.equal(lock.packages["node_modules/minimatch"]?.version, "3.1.5");
+test("lockfile uses a patched root minimatch while preserving scoped dependency compatibility", () => {
+  const rootMinimatch = lock.packages["node_modules/minimatch"]?.version;
+  assert.ok(rootMinimatch && atLeast(rootMinimatch, "11.0.1"), "root minimatch must include the pattern-amplification fix");
 
   // eslint-config-next v16 consumes the typescript-eslint package entry point.
   // Verify its actual parser chain, which then resolves minimatch through
