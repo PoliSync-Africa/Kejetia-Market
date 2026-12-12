@@ -11,7 +11,6 @@ const PUBLIC_PRODUCT_FIELDS = [
   "sizes",
   "colors",
   "brand",
-  "sku",
   "condition",
   "warranty",
   "shippingInfo",
