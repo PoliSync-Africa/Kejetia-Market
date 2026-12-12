@@ -2191,7 +2191,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
         </div>
       </section>
 
-      <h1 className="visually-hidden">Kejetia Market — Shop Smart, Save More</h1>
+      <h1 className="homepage-seo-heading">Shop Products from Ghanaian Vendors on Kejetia Online Mall</h1>
 
       {(() => {
         const topStripAds = activeAdCampaigns.filter(c => c.placement === "top_strip" && (c.creativeText || /\.gif(?:[?#]|$)/i.test(c.creativeUrl)));
