@@ -9,6 +9,21 @@ export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "Learn how Kejetia Online Mall handles personal information, account data and privacy rights.",
   alternates: { canonical: new URL("/privacy", getPublicSiteUrl()).toString() },
+  openGraph: {
+    title: "Privacy Policy",
+    description: "Learn how Kejetia Online Mall handles personal information, account data and privacy rights.",
+    url: new URL("/privacy", getPublicSiteUrl()).toString() ,
+    siteName: "Kejetia Online Mall",
+    type: "website",
+    images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — online marketplace in Ghana" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Privacy Policy",
+    description: "Learn how Kejetia Online Mall handles personal information, account data and privacy rights.",
+    images: [new URL("/og-image.png", getPublicSiteUrl()).toString()],
+  },
+
 };
 
 
