@@ -9,6 +9,21 @@ export const metadata: Metadata = {
   title: "Marketplace Policies",
   description: "Read Kejetia Online Mall policies for marketplace use, buyer safety and vendor responsibilities.",
   alternates: { canonical: new URL("/policies", getPublicSiteUrl()).toString() },
+  openGraph: {
+    title: "Marketplace Policies",
+    description: "Read Kejetia Online Mall policies for marketplace use, buyer safety and vendor responsibilities.",
+    url: new URL("/policies", getPublicSiteUrl()).toString() ,
+    siteName: "Kejetia Online Mall",
+    type: "website",
+    images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — online marketplace in Ghana" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Marketplace Policies",
+    description: "Read Kejetia Online Mall policies for marketplace use, buyer safety and vendor responsibilities.",
+    images: [new URL("/og-image.png", getPublicSiteUrl()).toString()],
+  },
+
 };
 
 
