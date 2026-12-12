@@ -98,7 +98,7 @@ test("nonce-based CSP is forwarded to Next.js and enforced by the browser", () =
 
 test("www production page navigations redirect to the canonical non-www origin", () => {
   assert.ok(middleware.includes('publicRequestHost === "www.kejetiaonlinemall.com"'));
-  assert.match(middleware, /x-forwarded-host"[\s\S]*?\.split\(", "\)/);
+  assert.match(middleware, /x-forwarded-host"[\s\S]*?\.split\(","\)/);
   assert.match(middleware, /\.trim\(\)[\s\S]*?\.toLowerCase\(\)/);
   assert.match(middleware, /const requestHost = request\.headers\.get\("host"\)/);
   assert.match(middleware, /\.replace\(\/:\\d\+\$\//);
