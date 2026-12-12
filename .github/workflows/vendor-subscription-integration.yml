@@ -34,6 +34,12 @@ jobs:
           cache: npm
       - name: Install committed dependencies
         run: npm ci
+      # Authenticate before pulling mongo:7.0 to avoid Docker Hub anonymous pull-rate limits.
+      - name: Authenticate to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Start isolated MongoDB replica set
         uses: supercharge/mongodb-github-action@1.12.1
         with:
