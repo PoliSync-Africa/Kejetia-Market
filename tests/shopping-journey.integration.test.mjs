@@ -106,8 +106,9 @@ test("open marketplace allows browsing and saved items but rejects new platform 
 
     const catalogue = await requestApi("/api/products?limit=60");
     assert.equal(catalogue.response.status, 200, JSON.stringify(catalogue.payload));
-    const product = catalogue.payload.items?.find(item => item.sku === sku);
+    const product = catalogue.payload.items?.find(item => objectIdString(item._id) === productId.toString());
     assert.ok(product, "eligible synthetic seller product should appear in the catalogue");
+    assert.equal(product.sku, undefined, "seller SKU must remain private in public catalogue responses");
     assert.equal(Number(product.stock), 5);
     assert.equal(objectIdString(product._id), productId.toString());
 

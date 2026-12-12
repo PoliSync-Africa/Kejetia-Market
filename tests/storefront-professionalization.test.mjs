@@ -59,12 +59,25 @@ test("advanced catalogue filters are validated and applied before pagination", (
   assert.match(catalogueRoute, /offset \+ limit < MAX_CATALOGUE_OFFSET/);
 });
 
-test("catalogue options include SKU and approved seller type without leaking private store names", () => {
-  assert.match(publicProduct, /"sku"/);
+test("catalogue responses include approved seller type without leaking private store names or SKUs", () => {
+  assert.doesNotMatch(publicProduct, /"sku"/);
   assert.match(publicProduct, /"sellerBusinessType"/);
   assert.match(catalogueRoute, /sellerBusinessType:\s*sellerProfiles\.get\(String\(item\.sellerId\)\)\?\.businessType/);
   assert.match(catalogueRoute, /profile\.publishStoreName === true/);
   assert.match(catalogueRoute, /seller: storeName/);
+});
+
+test("storefront trusts the server-calculated effective price and never applies a second seller discount", () => {
+  assert.match(storefront, /The catalogue API supplies the canonical effective price after seller/);
+  assert.match(storefront, /const price = Number\.isFinite\(product\.price\) \? Math\.max\(0, product\.price\) : 0/);
+  assert.match(storefront, /const discountPercent = previousPrice > price \? Math\.round\(\(1 - price \/ previousPrice\) \* 10000\) \/ 100 : 0/);
+  assert.doesNotMatch(storefront, /const sellerPercent = Number\.isFinite\(product\.discountPercent\)/);
+});
+
+test("public catalogue search and product details do not expose seller SKUs", () => {
+  assert.doesNotMatch(catalogueRoute, /baseFilter\.\$or = \["name", "description", "category", "brand", "sku"\]/);
+  assert.doesNotMatch(storefront, /p\.sku \|\|/);
+  assert.doesNotMatch(storefront, /detail\.sku/);
 });
 
 test("brand facets and result counts span the eligible catalogue, not only the visible page", () => {

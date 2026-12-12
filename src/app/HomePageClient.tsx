@@ -76,7 +76,7 @@ const categoryTranslations: Record<Language, Record<string, string>> = {
 type SellerBusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
 const businessTypeLabels: Record<SellerBusinessType, string> = { retail: "Retail", wholesale: "Wholesale", suppliers: "Suppliers", manufacturers: "Manufacturers" };
 type MarketplacePromotion = { type?: string; status?: string; startsAt?: string | Date | null; endsAt?: string | Date | null };
-type MarketplaceProduct = Product & { brand?: string; businessType?: string; stock?: number; storeName?: string; description?: string; sku?: string; discountPercent?: number; promotion?: MarketplacePromotion; sellerBusinessVerified?: boolean; createdAt?: string; featured?: boolean };
+type MarketplaceProduct = Product & { brand?: string; businessType?: string; stock?: number; storeName?: string; description?: string; discountPercent?: number; promotion?: MarketplacePromotion; sellerBusinessVerified?: boolean; createdAt?: string; featured?: boolean };
 
 type ProductPricing = { price: number; listPrice: number; discountPercent: number; hasDiscount: boolean };
 
@@ -97,14 +97,14 @@ const activePromotionLabel = (promotion?: MarketplacePromotion): string | null =
 };
 
 const productPricing = (product: MarketplaceProduct): ProductPricing => {
-  const currentPrice = Number.isFinite(product.price) ? Math.max(0, product.price) : 0;
-  const previousPrice = typeof product.previousPrice === "number" && product.previousPrice > currentPrice ? product.previousPrice : currentPrice;
-  // Respect an already reduced catalogue/promotion price; otherwise apply the seller discount.
-  const sellerPercent = Number.isFinite(product.discountPercent) && (product.discountPercent || 0) > 0 && (product.discountPercent || 0) < 100 ? product.discountPercent || 0 : 0;
-  const price = previousPrice > currentPrice ? currentPrice : Math.round(currentPrice * (1 - sellerPercent / 100) * 100) / 100;
-  const listPrice = previousPrice > currentPrice ? previousPrice : currentPrice;
-  const discountPercent = listPrice > price ? Math.round((1 - price / listPrice) * 100) : 0;
-  return { price, listPrice, discountPercent, hasDiscount: discountPercent > 0 };
+  // The catalogue API supplies the canonical effective price after seller
+  // discounts and active promotions. Never apply the discount again in the UI.
+  const price = Number.isFinite(product.price) ? Math.max(0, product.price) : 0;
+  const previousPrice = typeof product.previousPrice === "number" && Number.isFinite(product.previousPrice) && product.previousPrice > price
+    ? product.previousPrice
+    : price;
+  const discountPercent = previousPrice > price ? Math.round((1 - price / previousPrice) * 10000) / 100 : 0;
+  return { price, listPrice: previousPrice, discountPercent, hasDiscount: discountPercent > 0 };
 };
 
 
@@ -145,7 +145,7 @@ function mapCatalogueItems(rawItems: unknown): MarketplaceProduct[] {
       colors: Array.isArray(item.colors) ? item.colors.filter((v): v is string => typeof v === "string").slice(0, 40) : undefined,
       options: item.options && typeof item.options === "object" && !Array.isArray(item.options) ? item.options as Record<string, string[]> : undefined,
       stock: typeof item.stock === "number" && Number.isFinite(item.stock) ? item.stock : undefined,
-      sku: typeof item.sku === "string" ? item.sku : undefined, brand,
+      brand,
       warranty: typeof item.warranty === "string" ? item.warranty : undefined,
       shippingInfo: typeof item.shippingInfo === "string" ? item.shippingInfo : undefined,
       condition: typeof item.condition === "string" ? item.condition : undefined,
@@ -935,7 +935,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     if (visualMatches === null) return catalogue;
     const q = search.trim().toLowerCase();
     const result = visualMatches.filter((p) => {
-      const matchesSearch = !q || [p.name, p.category, p.seller, p.storeName || "", p.description || "", p.sku || "", p.brand || ""].some((value) => value.toLowerCase().includes(q));
+      const matchesSearch = !q || [p.name, p.category, p.seller, p.storeName || "", p.description || "", p.brand || ""].some((value) => value.toLowerCase().includes(q));
       const matchesCategory = activeCategory === "All" || p.category.toLowerCase() === activeCategory.toLowerCase();
       const matchesBusinessType = !activeBusinessType || (p.businessType || "").toLowerCase() === activeBusinessType;
       const matchesBrand = !activeBrand || (p.brand || "").toLowerCase() === activeBrand.toLowerCase();
@@ -1473,7 +1473,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
         description: typeof item.description === "string" ? item.description : undefined,
         images: Array.isArray(item.images) ? item.images.filter((v): v is string => typeof v === "string").slice(0, 5) : undefined,
         stock: typeof item.stock === "number" ? item.stock : undefined,
-        sku: typeof item.sku === "string" ? item.sku : undefined,
+
         badge: typeof item.badge === "string" ? item.badge : undefined
       }));
       setVisualMatches(mapped);
@@ -2587,7 +2587,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                 <p className="detail-description">{detail.description || t("productDescriptionMissing")}</p>
                 {sizes.length>0 && <fieldset className="variant-field"><legend>{t("chooseSize")}</legend><div className="variant-options">{sizes.map((size:string)=><button type="button" className={selectedSize===size?"selected":""} key={size} onClick={()=>setSelectedSize(size)}>{size}</button>)}</div></fieldset>}
                 {colors.length>0 && <fieldset className="variant-field"><legend>{t("chooseColour")}</legend><div className="variant-options">{colors.map((color:string)=><button type="button" className={selectedColor===color?"selected":""} key={color} onClick={()=>setSelectedColor(color)}>{color}</button>)}</div></fieldset>}
-                <div className="detail-facts"><span><b>{t("availabilityLabel")}</b>{hasStockCount ? (stockCount > 0 ? `${stockCount} in stock` : t("outOfStockNow")) : t("checkAvailability")}</span><span><b>{t("condition")}</b>{detail.condition||t("vendorSpecified")}</span><span><b>{t("sku")}</b>{detail.sku||t("notProvided")}</span><span><b>{t("warranty")}</b>{detail.warranty||t("asStatedVendor")}</span><span><b>{t("delivery")}</b>{detail.shippingInfo||t("deliveryCheckout")}</span></div>
+                <div className="detail-facts"><span><b>{t("availabilityLabel")}</b>{hasStockCount ? (stockCount > 0 ? `${stockCount} in stock` : t("outOfStockNow")) : t("checkAvailability")}</span><span><b>{t("condition")}</b>{detail.condition||t("vendorSpecified")}</span><span><b>{t("warranty")}</b>{detail.warranty||t("asStatedVendor")}</span><span><b>{t("delivery")}</b>{detail.shippingInfo||t("deliveryCheckout")}</span></div>
                 <section className="vendor-contact-panel" aria-label="Arrange purchase directly with seller">
                   <h3>{t("contactSellerHeading")}</h3>
                   <p>{t("contactSellerInstruction")}</p>
