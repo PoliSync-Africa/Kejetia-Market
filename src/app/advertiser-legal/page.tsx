@@ -8,6 +8,21 @@ export const metadata: Metadata = {
   title: "Advertiser Terms and Policies",
   description: "Review advertising terms, promotion rules and business advertiser requirements for Kejetia Online Mall.",
   alternates: { canonical: new URL("/advertiser-legal", getPublicSiteUrl()).toString() },
+  openGraph: {
+    title: "Advertiser Terms and Policies",
+    description: "Review advertising terms, promotion rules and business advertiser requirements for Kejetia Online Mall.",
+    url: new URL("/advertiser-legal", getPublicSiteUrl()).toString() ,
+    siteName: "Kejetia Online Mall",
+    type: "website",
+    images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — online marketplace in Ghana" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Advertiser Terms and Policies",
+    description: "Review advertising terms, promotion rules and business advertiser requirements for Kejetia Online Mall.",
+    images: [new URL("/og-image.png", getPublicSiteUrl()).toString()],
+  },
+
 };
 
 const headingStyle = { color: "#f05a00", fontSize: "15px", margin: "14px 0 5px" };
