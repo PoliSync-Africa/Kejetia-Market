@@ -86,7 +86,12 @@ export async function POST(request: Request) {
               collision.code = 11000;
               throw collision;
             }
-            const reservations = db.collection("direct_deal_active_codes");
+            const reservations = db.collection<{
+              _id: string;
+              dealId: ObjectId;
+              expiresAt: Date;
+              createdAt: Date;
+            }>("direct_deal_active_codes");
             await reservations.deleteOne({ _id: candidateHash, expiresAt: { $lte: now } }, { session });
             await reservations.insertOne(
               { _id: candidateHash, dealId: candidateDealId, expiresAt: candidateExpiry, createdAt: now },
