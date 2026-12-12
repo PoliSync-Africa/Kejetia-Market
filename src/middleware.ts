@@ -186,8 +186,20 @@ export async function middleware(request: NextRequest) {
   // Consolidate the www host on the configured canonical production origin.
   // This is limited to safe page navigations; API and framework requests retain
   // their existing routing and origin-protection behavior.
-  const forwardedPublicHost = request.headers.get("x-forwarded-host")?.toLowerCase();
-  const publicRequestHost = forwardedPublicHost?.split(":")[0] ?? request.nextUrl.hostname.toLowerCase();
+  // Prefer the proxy-controlled public host, but normalize common proxy header
+  // formatting (whitespace, comma-separated forwarding chains, and ports). The
+  // request Host is a fallback for direct requests where forwarding headers are absent.
+  const forwardedPublicHost = request.headers.get("x-forwarded-host")
+    ?.split(",")[0]
+    ?.trim()
+    .toLowerCase();
+  const requestHost = request.headers.get("host")
+    ?.split(",")[0]
+    ?.trim()
+    .toLowerCase();
+  const publicRequestHost = (forwardedPublicHost || requestHost || request.nextUrl.hostname)
+    .replace(/:\d+$/, "")
+    .toLowerCase();
   if (
     process.env.NODE_ENV === "production" &&
     publicRequestHost === "www.kejetiaonlinemall.com" &&
