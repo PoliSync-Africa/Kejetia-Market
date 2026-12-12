@@ -14,6 +14,8 @@ const layout = read("../src/app/layout.tsx");
 const homepage = read("../src/app/page.tsx");
 const homepageSeo = read("../src/lib/homepage-seo-products.ts");
 const locationPage = read("../src/app/location/[region]/page.tsx");
+const sellerPolicy = read("../src/app/seller-policies/page.tsx");
+const rolePolicy = read("../docs/BUYER_SELLER_COMPANY_ADVERTISER_ROLES.md");
 
 test("sitemap includes only canonical product slugs from active products and approved sellers", () => {
   assert.match(sitemap, /status: "active"/);
@@ -91,6 +93,12 @@ test("all static sitemap pages provide page-specific Open Graph and Twitter meta
     assert.match(page, /twitter: \{/, "Missing Twitter metadata in " + path);
     assert.match(page, /og-image\.png/, "Missing branded social image in " + path);
   }
+});
+
+test("vendor age requirements stay aligned across public policy and role documentation", () => {
+  assert.match(sellerPolicy, /Vendors must be at least 21 years old/);
+  assert.match(rolePolicy, /Seller applicants must be at least 21 years old/);
+  assert.doesNotMatch(rolePolicy, /Seller applicants must be at least 18 years old/);
 });
 
 test("product listing landing page declares its own canonical URL", () => {
