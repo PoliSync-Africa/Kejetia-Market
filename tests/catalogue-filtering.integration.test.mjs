@@ -184,30 +184,27 @@ test("catalogue filters effective prices before pagination and respects seller p
     assert.equal(effectivePriceFilter.response.status, 200);
     assert.equal(effectivePriceFilter.payload.pagination.total, 1,
       "the promo jacket's effective price of GHS 75 must not pass a GHS 80 minimum");
-    assert.equal(effectivePriceFilter.payload.items[0].sku, "ACME-100",
-      "SKU should survive the public-product allowlist");
+    assert.equal(effectivePriceFilter.payload.items[0].sku, undefined,
+      "Seller SKU must remain private in public catalogue responses");
     assert.equal(effectivePriceFilter.payload.items[0].sellerBusinessType, "retail");
     assert.equal(effectivePriceFilter.payload.items[0].sellerStoreName, "Acme Public Store");
 
     const activeDeals = await getProducts("dealsOnly=true&sort=price-low");
     assert.equal(activeDeals.response.status, 200);
     assert.equal(activeDeals.payload.pagination.total, 1, `Unexpected deals filter response: ${JSON.stringify(activeDeals.payload)}`);
-    assert.equal(activeDeals.payload.items[0].sku, "ACME-200");
+    assert.equal(activeDeals.payload.items[0].sku, undefined, "Seller SKU must remain private in public catalogue responses");
     assert.equal(activeDeals.payload.items[0].price, 75);
     assert.equal(activeDeals.payload.items[0].previousPrice, 200);
 
     const inStock = await getProducts("stockStatus=in-stock");
     assert.equal(inStock.response.status, 200);
-    assert.deepEqual(
-      inStock.payload.items.map((item) => item.sku).sort(),
-      ["ACME-100", "ACME-200"],
-      "missing stock must not be treated as available",
-    );
+    assert.equal(inStock.payload.items.length, 2, "only products with known positive stock should match");
+    assert.ok(inStock.payload.items.every((item) => item.sku === undefined), "Seller SKUs must remain private in public catalogue responses");
 
     const soldOut = await getProducts("stockStatus=sold-out");
     assert.equal(soldOut.response.status, 200);
-    assert.deepEqual(soldOut.payload.items.map((item) => item.sku), ["GX-050"],
-      "unknown stock must not be mislabelled as sold out either");
+    assert.equal(soldOut.payload.items.length, 1, "unknown stock must not be mislabelled as sold out either");
+    assert.equal(soldOut.payload.items[0].sku, undefined, "Seller SKU must remain private in public catalogue responses");
 
     const hiddenStoreSearch = await getProducts("q=Hidden%20Wholesale");
     assert.equal(hiddenStoreSearch.response.status, 200);
