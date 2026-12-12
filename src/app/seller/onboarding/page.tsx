@@ -64,7 +64,7 @@ const STEPS = [
   { title: "Personal Details", description: "Tell us about yourself. These details will be used to verify your identity." },
   { title: "Verify Contact", description: "Confirm your email address and Ghana phone number with one-time passwords (OTP)." },
   { title: "Business Details", description: "Create your secure account and add your shop information." },
-  { title: "Ghana Card Verification", description: "Provide your Ghana Card details and upload the required identity documents." },
+  { title: "Optional Identity Verification", description: "Verify your identity now or complete this step later after registration." },
   { title: "Eligibility Consent", description: "Confirm your eligibility and review the vendor policies." },
   { title: "Payout Setup", description: "Choose where your eligible vendor earnings should be sent. You can configure this later." },
   { title: "Review & Submit", description: "Review your vendor registration details before submitting your application." },
@@ -181,6 +181,7 @@ export default function SellerRegistrationPage() {
   const [saveDraft, setSaveDraft] = useState(false);
   const [draftRestored, setDraftRestored] = useState(false);
   const [sellerConsent, setSellerConsent] = useState(false);
+  const [verifyIdentityNow, setVerifyIdentityNow] = useState(false);
   const [legalConsent, setLegalConsent] = useState(false);
   const [ageEligibilityConsent, setAgeEligibilityConsent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -240,6 +241,7 @@ export default function SellerRegistrationPage() {
           passportPhoto: profileData.identityDocuments?.passportPhoto === true,
           companyDocument: Number(profileData.businessDocumentCount || 0) > 0,
         });
+        setVerifyIdentityNow(Boolean(profileData.ghanaCardNumber || profileData.identityDocuments?.ghanaCardFront || profileData.identityDocuments?.ghanaCardBack || profileData.identityDocuments?.passportPhoto));
         setForm((current) => ({
           ...current,
           firstName: user.firstName || profileData.legalFirstName || current.firstName,
@@ -573,12 +575,16 @@ export default function SellerRegistrationPage() {
       }
     }
     if (step === 3) {
-      if (
+      if (verifyIdentityNow && !/^GHA-[0-9]{9}-[0-9]$/.test(form.ghanaCardNumber.trim().toUpperCase())) {
+        setMessage("Enter a valid Ghana Card number to request identity verification, or choose to verify later.");
+        return false;
+      }
+      if (verifyIdentityNow && (
         (!files.cardFront && !(isExistingAccount && existingIdentityDocuments.cardFront)) ||
         (!files.cardBack && !(isExistingAccount && existingIdentityDocuments.cardBack)) ||
         (!files.passportPhoto && !(isExistingAccount && existingIdentityDocuments.passportPhoto))
-      ) {
-        setMessage("Upload any missing Ghana Card images and passport-size photo before continuing.");
+      )) {
+        setMessage("Upload any missing Ghana Card images and passport-size photo, or choose to verify later.");
         return false;
       }
       if (form.ownershipType === "company" && !files.companyDocument && !(isExistingAccount && existingIdentityDocuments.companyDocument)) {
@@ -586,7 +592,7 @@ export default function SellerRegistrationPage() {
         return false;
       }
     }
-    if (step === 4 && (!ageEligibilityConsent || !sellerConsent || !legalConsent)) {
+    if (step === 4 && (!ageEligibilityConsent || (verifyIdentityNow && !sellerConsent) || !legalConsent)) {
       setMessage("Confirm you are at least 21 years old, consent to vendor verification and accept the platform agreements.");
       return false;
     }
@@ -644,16 +650,18 @@ export default function SellerRegistrationPage() {
     setUploadProgress("");
     try {
       if (isExistingAccount) {
-        const uploads: Array<[keyof Files, string, string]> = [
-          ["cardFront", "ghana-card-front", "Uploading Ghana Card front…"],
-          ["cardBack", "ghana-card-back", "Uploading Ghana Card back…"],
-          ["passportPhoto", "passport-photo", "Uploading passport-size photo…"],
-        ];
-        for (const [key, type, label] of uploads) {
-          const file = files[key];
-          if (file) {
-            setUploadProgress(label);
-            await uploadExistingAccountFile(file, type);
+        if (verifyIdentityNow) {
+          const uploads: Array<[keyof Files, string, string]> = [
+            ["cardFront", "ghana-card-front", "Uploading Ghana Card front…"],
+            ["cardBack", "ghana-card-back", "Uploading Ghana Card back…"],
+            ["passportPhoto", "passport-photo", "Uploading passport-size photo…"],
+          ];
+          for (const [key, type, label] of uploads) {
+            const file = files[key];
+            if (file) {
+              setUploadProgress(label);
+              await uploadExistingAccountFile(file, type);
+            }
           }
         }
         if (form.ownershipType === "company" && files.companyDocument) {
@@ -671,7 +679,8 @@ export default function SellerRegistrationPage() {
             legalFirstName: form.firstName,
             legalSurname: form.surname,
             dateOfBirth: form.dateOfBirth,
-            ghanaCardNumber: form.ghanaCardNumber,
+            verifyIdentityNow,
+            ...(verifyIdentityNow ? { ghanaCardNumber: form.ghanaCardNumber.trim().toUpperCase() } : {}),
             phone: formatGhanaMobileInput(form.phone),
             phoneVerificationChallengeId: phoneChallengeId,
             phoneVerificationToken,
@@ -696,7 +705,7 @@ export default function SellerRegistrationPage() {
             referralOther: form.referralSource === "other" ? form.referralOther.trim() : "",
             whatsappPhone: form.whatsappSameAsPhone ? formatGhanaMobileInput(form.phone) : formatGhanaMobileInput(form.whatsappPhone),
             whatsappSameAsPhone: form.whatsappSameAsPhone,
-            consent: sellerConsent,
+            consent: verifyIdentityNow ? sellerConsent : false,
             legalConsent,
             legalVersion: LEGAL_VERSION,
             payoutMethod: form.payoutMethod,
@@ -727,13 +736,14 @@ export default function SellerRegistrationPage() {
         companyName: form.companyName.trim(),
         businessType: form.businessType,
         dateOfBirth: form.dateOfBirth,
-        ghanaCardNumber: form.ghanaCardNumber.trim().toUpperCase(),
+        verifyIdentityNow: String(verifyIdentityNow),
+        ghanaCardNumber: verifyIdentityNow ? form.ghanaCardNumber.trim().toUpperCase() : "",
         phoneVerificationChallengeId: phoneChallengeId,
         phoneVerificationToken,
         emailVerificationChallengeId: emailChallengeId,
         emailVerificationToken,
         ageEligibilityConsent: String(ageEligibilityConsent),
-        sellerConsent: String(sellerConsent),
+        sellerConsent: String(verifyIdentityNow && sellerConsent),
         legalConsent: String(legalConsent),
         legalVersion: LEGAL_VERSION,
         ghanaPostGpsAddress: form.ghanaPostGpsAddress.trim().toUpperCase(),
@@ -759,9 +769,11 @@ export default function SellerRegistrationPage() {
         payoutAccountNumber: form.payoutAccountNumber,
       };
       for (const [key, value] of Object.entries(values)) payload.append(key, value);
-      if (files.cardFront) payload.append("ghanaCardFront", files.cardFront);
-      if (files.cardBack) payload.append("ghanaCardBack", files.cardBack);
-      if (files.passportPhoto) payload.append("passportPhoto", files.passportPhoto);
+      if (verifyIdentityNow) {
+        if (files.cardFront) payload.append("ghanaCardFront", files.cardFront);
+        if (files.cardBack) payload.append("ghanaCardBack", files.cardBack);
+        if (files.passportPhoto) payload.append("passportPhoto", files.passportPhoto);
+      }
       if (form.ownershipType === "company" && files.companyDocument) payload.append("businessDocuments", files.companyDocument);
 
       setUploadProgress("Creating your vendor account and securely saving documents…");
@@ -1067,20 +1079,25 @@ export default function SellerRegistrationPage() {
           </section>}
 
           {step === 3 && <section className="form-stack" aria-label="Ghana Card verification and identity documents">
-            <div className="seller-onboarding-kyc-panel" aria-label="Identity documents and agreements">
-           <h3>Identity verification</h3>
-            <p className="muted">Upload clear documents (maximum 15 MB each). They are stored privately for verification. With your consent, the front of your Ghana Card is sent to Google Gemini AI to extract and compare your printed name and date of birth. If reading fails, you will be asked to re-upload a clearer image; if details do not match, you can correct them or contact support. This is not an authenticity check.</p>
-            <label className="field-label">Ghana Card number
-              <input value={form.ghanaCardNumber} onChange={(event) => update("ghanaCardNumber", event.target.value.toUpperCase())} pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" placeholder="GHA-XXXXXXXXX-X" required />
-            </label>
-            <div className="seller-document-grid">
-              <label className="seller-document-upload"><UploadCloud size={22} /><strong>Ghana Card — front</strong><span>{files.cardFront?.name || (isExistingAccount && existingIdentityDocuments.cardFront ? "Already on file" : "Choose JPG, PNG or WebP")}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => chooseFile("cardFront", event.target.files?.[0] || null)} required={!files.cardFront && !(isExistingAccount && existingIdentityDocuments.cardFront)} /><small>Required · max 15 MB</small></label>
-              <label className="seller-document-upload"><UploadCloud size={22} /><strong>Ghana Card — back</strong><span>{files.cardBack?.name || (isExistingAccount && existingIdentityDocuments.cardBack ? "Already on file" : "Choose JPG, PNG or WebP")}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => chooseFile("cardBack", event.target.files?.[0] || null)} required={!files.cardBack && !(isExistingAccount && existingIdentityDocuments.cardBack)} /><small>Required · max 15 MB</small></label>
-              <label className="seller-document-upload"><UploadCloud size={22} /><strong>Passport-size photo</strong><span>{files.passportPhoto?.name || (isExistingAccount && existingIdentityDocuments.passportPhoto ? "Already on file" : "Choose a recent photo")}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => chooseFile("passportPhoto", event.target.files?.[0] || null)} required={!files.passportPhoto && !(isExistingAccount && existingIdentityDocuments.passportPhoto)} /><small>Required · max 15 MB</small></label>
+            <div className="seller-onboarding-kyc-panel" aria-label="Optional identity verification and business documents">
+              <h3>Identity verification (optional)</h3>
+              <p className="muted">You can complete vendor registration without a Ghana Card. Choose to verify now to submit your card for private review, or skip this and return to verification later from your vendor account. A verified badge is never awarded just for skipping or uploading a document; the required review must be completed.</p>
+              <label className="legal-consent">
+                <input type="checkbox" checked={verifyIdentityNow} onChange={(event) => setVerifyIdentityNow(event.target.checked)} />
+                <span>I'd like to verify my identity now and request a verified badge after review.</span>
+              </label>
+              {verifyIdentityNow && <>
+                <label className="field-label">Ghana Card number
+                  <input value={form.ghanaCardNumber} onChange={(event) => update("ghanaCardNumber", event.target.value.toUpperCase())} pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" placeholder="GHA-XXXXXXXXX-X" required />
+                </label>
+                <div className="seller-document-grid">
+                  <label className="seller-document-upload"><UploadCloud size={22} /><strong>Ghana Card — front</strong><span>{files.cardFront?.name || (isExistingAccount && existingIdentityDocuments.cardFront ? "Already on file" : "Choose JPG, PNG or WebP")}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => chooseFile("cardFront", event.target.files?.[0] || null)} required={!files.cardFront && !(isExistingAccount && existingIdentityDocuments.cardFront)} /><small>Required for verification · max 15 MB</small></label>
+                  <label className="seller-document-upload"><UploadCloud size={22} /><strong>Ghana Card — back</strong><span>{files.cardBack?.name || (isExistingAccount && existingIdentityDocuments.cardBack ? "Already on file" : "Choose JPG, PNG or WebP")}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => chooseFile("cardBack", event.target.files?.[0] || null)} required={!files.cardBack && !(isExistingAccount && existingIdentityDocuments.cardBack)} /><small>Required for verification · max 15 MB</small></label>
+                  <label className="seller-document-upload"><UploadCloud size={22} /><strong>Passport-size photo</strong><span>{files.passportPhoto?.name || (isExistingAccount && existingIdentityDocuments.passportPhoto ? "Already on file" : "Choose a recent photo")}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => chooseFile("passportPhoto", event.target.files?.[0] || null)} required={!files.passportPhoto && !(isExistingAccount && existingIdentityDocuments.passportPhoto)} /><small>Required for verification · max 15 MB</small></label>
+                </div>
+                <div className="seller-document-security"><LockKeyhole size={18} /><span>Documents stay private. The card front is checked for name and date-of-birth consistency; this is not an authenticity check.</span></div>
+              </>}
               {form.ownershipType === "company" && <label className="seller-document-upload"><UploadCloud size={22} /><strong>Company registration document</strong><span>{files.companyDocument?.name || (isExistingAccount && existingIdentityDocuments.companyDocument ? "Already on file" : "Choose business certificate / registration record")}</span><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" onChange={(event) => chooseFile("companyDocument", event.target.files?.[0] || null)} required={!files.companyDocument && !(isExistingAccount && existingIdentityDocuments.companyDocument)} /><small>Required for Company accounts · max 15 MB</small></label>}
-            </div>
-            <div className="seller-document-security"><LockKeyhole size={18} /><span>Your identity documents are private and are not shown on your storefront.</span></div>
-
             </div>
           </section>}
 
@@ -1097,7 +1114,7 @@ export default function SellerRegistrationPage() {
                 <li><Link href="/seller-policies" target="_blank">Vendor policies and guidelines</Link></li>
               </ul>
               <label className="legal-consent"><input type="checkbox" checked={ageEligibilityConsent} onChange={(event) => setAgeEligibilityConsent(event.target.checked)} required /><span>I confirm that I am at least 21 years old. Only applicants aged 21 or older are eligible to register as a Kejetia Online Mall vendor.</span></label>
-              <label className="legal-consent"><input type="checkbox" checked={sellerConsent} onChange={(event) => setSellerConsent(event.target.checked)} required /><span>I consent to Kejetia Online Mall using Google Gemini AI to read the printed name and date of birth on my Ghana Card and compare them with the details I entered. If the image cannot be read or a service error occurs, I will be asked to upload it again or correct my details. This check does not prove that the card is genuine; my application may still require human review.</span></label>
+              {verifyIdentityNow ? <label className="legal-consent"><input type="checkbox" checked={sellerConsent} onChange={(event) => setSellerConsent(event.target.checked)} required /><span>I consent to Kejetia Online Mall using Google Gemini AI to read the printed name and date of birth on my Ghana Card and compare them with the details I entered. If the image cannot be read or a service error occurs, I will be asked to upload it again or correct my details. This check does not prove that the card is genuine; my application may still require human review.</span></label> : <p className="muted">Identity verification is optional at sign-up. You can request it later from your vendor account; your badge status will remain unverified until review is complete.</p>}
               <label className="legal-consent"><input type="checkbox" checked={legalConsent} onChange={(event) => setLegalConsent(event.target.checked)} required /><span>I confirm that I have read and agree to the applicable terms, Seller Agreement, policies and Privacy Notice. Kejetia Online Mall will record this acceptance and policy version.</span></label>
             </section>
           </section>}
