@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+const activeApi = await readFile(new URL("../src/app/api/advertising/active/route.ts", import.meta.url), "utf8");
+const eventsApi = await readFile(new URL("../src/app/api/advertising/events/route.ts", import.meta.url), "utf8");
+const premiumCss = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+
+test("approved paid campaigns render in the visible storefront before the hidden legacy shell", () => {
+  const liveSection = home.indexOf('aria-label="Sponsored campaigns"');
+  const hiddenShell = home.indexOf("{false && (");
+  assert.ok(liveSection >= 0 && hiddenShell > liveSection, "live sponsored placements must render outside the hidden legacy storefront shell");
+  assert.match(home, /className="kejetia-live-ad-campaigns"/, "live ad container must avoid legacy homepage-campaign-layout hide selectors");
+  assert.match(premiumCss, /\.storefront-rebuild-v1 > \.kejetia-live-ad-campaigns\s*\{[\s\S]*?display: flex !important/, "live ad container must have an explicit visible layout rule");
+  assert.match(home, /liveTopStripAds = activeAdCampaigns\.filter\(c => c\.placement === "top_strip"/, "top-strip placements should include text campaigns and GIF creatives");
+  assert.match(home, /liveSpotlightAds = activeAdCampaigns\.filter\(c => c\.placement === "homepage_spotlight" && c\.creativeUrl\)/);
+  assert.match(home, /livePremiumAds = activeAdCampaigns\.filter\(c => \["festival_takeover", "brand_store"\]\.includes\(c\.placement\) && c\.creativeUrl\)/);
+  assert.match(home, /liveSponsoredProductAds = activeAdCampaigns\.filter\(c => \["sponsored_product", "category_feature"\]\.includes\(c\.placement\) && c\.creativeUrl\)/);
+  assert.match(home, /liveCouponAds = activeAdCampaigns\.filter\(c => c\.placement === "deals_coupon"/);
+  assert.match(home, /liveVideoAds = activeAdCampaigns\.filter\(c => c\.placement === "dedicated_video"/);
+  assert.match(home, /liveTopStripAds\.map\(ad => <AdvertisingTrackedLink[\s\S]*?Image src=\{ad\.creativeUrl\}/, "top-strip campaigns should support approved GIF creatives as well as text");
+  assert.match(home, /Sponsored products and category features/);
+  assert.match(home, /Sponsored deals and coupons/);
+  assert.match(home, /Sponsored video campaigns/);
+  assert.match(home, /AdvertisingTrackedLink key=\{ad\.id\} href=\{safeAdDestination\(ad\.destinationUrl\)\} campaignId=\{ad\.id\}/);
+});
+
+test("public advertising feed only returns approved, paid or explicitly comped campaigns within their flight window", () => {
+    assert.match(activeApi, /status: "approved"/);
+    assert.match(eventsApi, /status: "approved"/, "tracking must accept only approved campaigns, matching the public feed");
+  assert.match(activeApi, /billingStatus: \{ \$in: \["paid", "admin_comped"\] \}/);
+  assert.match(activeApi, /pricingApprovedAt: \{ \$exists: true, \$ne: null \}/);
+  assert.match(activeApi, /startAt: \{ \$lte: now \}/);
+  assert.match(activeApi, /endAt: \{ \$gt: now \}/);
+});
