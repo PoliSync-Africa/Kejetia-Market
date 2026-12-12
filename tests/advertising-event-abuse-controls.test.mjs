@@ -16,7 +16,7 @@ test("advertising click bursts have a stricter server-side rate limit than gener
 
 test("click abuse guard preserves consent, campaign eligibility, and daily deduplication", () => {
   assert.match(route, /body\.consent !== true/);
-  assert.match(route, /status: \{ \$in: \["approved", "active"\] \}/);
+  assert.match(route, /status: "approved"/);
   assert.match(route, /billingStatus: \{ \$in: \["paid", "admin_comped"\] \}/);
   assert.match(route, /One consented, anonymous unique event per visitor, campaign, event type, and UTC day/);
   assert.match(route, /hashIdentifier\(\[campaign\.\_id\.toString\(\), eventType, visitorKey, day\]\.join\(":"\)\)/);
