@@ -342,7 +342,7 @@ export async function POST(request: Request) {
   );
   const expectedCardFingerprint = createGhanaCardApplicantDetailsFingerprint(user._id.toString(), legalFirstName, legalSurname, dateOfBirth);
   if (verifyIdentityNow) {
-    if (!uploadedIdentity?.ghanaCardFrontKey || !uploadedIdentity?.ghanaCardBackKey || !uploadedIdentity?.passportPhotoKey) {
+    if (!uploadedIdentity || !uploadedIdentity.ghanaCardFrontKey || !uploadedIdentity.ghanaCardBackKey || !uploadedIdentity.passportPhotoKey) {
       return NextResponse.json({ error: "Upload the front and back of your Ghana Card and your passport-size photo, or choose to verify later." }, { status: 400, headers: { "Cache-Control": "no-store" } });
     }
     const aiCardCheck = uploadedIdentity.ghanaCardAiVerification as {
