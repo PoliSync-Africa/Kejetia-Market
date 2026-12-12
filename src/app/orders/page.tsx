@@ -236,7 +236,7 @@ export default function OrdersPage() {
           <div className="tracking-hero-copy">
             <span className="section-kicker">YOUR PURCHASES · LIVE ORDER CENTRE</span>
             <h1>Every order, <em>in view.</em></h1>
-            <p>Follow payment confirmation, vendor preparation, dispatch and delivery updates in one secure place.</p>
+            <p>Review marketplace order records and delivery updates. For purchases arranged directly with a vendor, use Direct-deal history; Kejetia does not collect payment for those deals.</p>
             <div className="tracking-hero-assurances">
               <span><ShieldCheck size={15} /> Private to your account</span>
               <span><RefreshCcw size={15} /> Updates from vendors</span>
@@ -247,7 +247,7 @@ export default function OrdersPage() {
             <div className="tracking-orbit tracking-orbit-one" />
             <div className="tracking-orbit tracking-orbit-two" />
             <div className="tracking-package-icon"><PackageCheck size={48} strokeWidth={1.4} /></div>
-            <span className="tracking-float tracking-float-top"><CheckCircle2 size={16} /> Payment secure</span>
+            <span className="tracking-float tracking-float-top"><CheckCircle2 size={16} /> Order status</span>
             <span className="tracking-float tracking-float-bottom"><Truck size={16} /> Delivery updates</span>
           </div>
         </section>
@@ -275,7 +275,7 @@ export default function OrdersPage() {
         </div>
 
         {loading ? <div className="loading-card tracking-empty"><RefreshCcw size={26} className="tracking-spin" /><strong>Loading your orders</strong><span>Fetching your latest order and delivery updates.</span></div> :
-          orders.length === 0 ? <div className="empty-large tracking-empty"><PackageCheck size={42} /><h2>No orders yet</h2><p>After checkout, your orders and tracking details will appear here.</p><Link href="/" className="button button-primary">Explore the marketplace</Link></div> :
+          orders.length === 0 ? <div className="empty-large tracking-empty"><PackageCheck size={42} /><h2>No orders yet</h2><p>Marketplace order records appear here when available. For purchases arranged directly with a vendor, open Direct-deal history.</p><Link href="/" className="button button-primary">Explore the marketplace</Link></div> :
           visibleOrders.length === 0 ? <div className="empty-large tracking-empty"><Search size={34} /><h2>No matching orders</h2><p>Try a different search or choose another order status.</p><button type="button" className="button button-soft" onClick={() => { setQuery(""); setFilter("all"); }}>Clear filters</button></div> :
           <div className="order-list tracking-order-list">
             {visibleOrders.map((order) => {
