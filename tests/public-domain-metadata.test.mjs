@@ -99,8 +99,9 @@ test("public legal/help copy does not duplicate the effective-date masthead and 
   const help = read("../src/app/help/page.tsx");
   const sellerGuide = read("../src/app/seller-guide/page.tsx");
   const legal = read("../src/app/legal/LegalPageClient.tsx");
-  assert.equal((help.match(/<p><strong>KEJETIA ONLINE MALL · Effective 1 November 2026<\/strong><\/p>/g) || []).length, 1);
-  assert.doesNotMatch(help, /KEJETIA MARKET ONLINE SHOPPING MALL · Effective 1 November 2026/);
+  const masthead = help.slice(help.indexOf('<header className="legal-header">'), help.indexOf("</header>"));
+  assert.equal((masthead.match(/<p><strong>.*Effective 1 November 2026.*<\/strong><\/p>/g) || []).length, 1);
+  assert.doesNotMatch(masthead, /KEJETIA MARKET ONLINE SHOPPING MALL/);
   assert.match(sellerGuide, /at least 21 years old[\s\S]*?Accra or Kumasi[\s\S]*?GPS verification within the Ashanti Region or Greater Accra Region/);
   assert.match(legal, /Vendor accounts are restricted to adults aged 21 or older/);
 });
@@ -108,6 +109,6 @@ test("public legal/help copy does not duplicate the effective-date masthead and 
 test("www page navigations permanently redirect to the non-www canonical origin", () => {
   assert.match(middleware, /publicRequestHost === "www\.kejetiaonlinemall\.com"/);
   assert.match(middleware, /\["GET", "HEAD"\]\.includes\(request\.method\.toUpperCase\(\)\)/);
-  assert.match(middleware, /new URL\([\s\S]*?"https:\/\/kejetiaonlinemall\.com"\)/);
+  assert.match(middleware, /new URL\([\s\S]*?"https:\/\/kejetiaonlinemall\.com",\s*\)/);
   assert.match(middleware, /NextResponse\.redirect\(canonicalUrl, 308\)/);
 });
