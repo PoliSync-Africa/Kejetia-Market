@@ -1084,7 +1084,7 @@ export default function SellerRegistrationPage() {
               <p className="muted">You can complete vendor registration without a Ghana Card. Choose to verify now to submit your card for private review, or skip this and verify your identity later from your vendor account. A verified badge is never awarded just for skipping or uploading a document; the required review must be completed.</p>
               <label className="legal-consent">
                 <input type="checkbox" checked={verifyIdentityNow} onChange={(event) => setVerifyIdentityNow(event.target.checked)} />
-                <span>I'd like to verify my identity now and request a verified badge after review.</span>
+                <span>I&apos;d like to verify my identity now and request a verified badge after review.</span>
               </label>
               {verifyIdentityNow && <>
                 <label className="field-label">Ghana Card number
