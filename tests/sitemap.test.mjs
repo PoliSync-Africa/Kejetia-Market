@@ -33,7 +33,7 @@ test("sitemap metadata route lists canonical public information pages", () => {
 
 test("robots explicitly allow public vendor discovery to search crawlers", () => {
   assert.match(robots, /const publicVendorPaths = \["\/", "\/seller\/onboarding", "\/seller-guide", "\/seller-policies"\]/);
-  assert.match(robots, /"\/seller"/, "Authenticated vendor workspace must remain disallowed");
+  assert.match(robots, /const noindexLandingPaths = \\["\\/workspace\\$", "\\/seller\\$", "\\/settings\\$", "\\/cart\\$"\\]/);\n  assert.match(robots, /"\\/seller\\/"/, "Nested vendor workspace routes must remain disallowed");
 
   for (const userAgent of ["OAI-SearchBot", "Claude-SearchBot", "PerplexityBot", "Googlebot", "bingbot"]) {
     const escapedAgent = userAgent.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
