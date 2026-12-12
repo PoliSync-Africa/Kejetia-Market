@@ -24,6 +24,8 @@ test("unknown stock is not reported as sold out, and legacy cart writes are disa
 test("catalogue integration test covers a product whose stock field is missing", () => {
   const integration = read("../tests/catalogue-filtering.integration.test.mjs");
   assert.match(integration, /delete acmeUnknownStock\.stock/);
-  assert.match(integration, /missing stock must not be treated as available/);
-  assert.match(integration, /unknown stock must not be mislabelled as sold out/);
+  // Assert the actual integration expectations rather than human-readable assertion
+  // messages, which may be reworded without changing the tested stock behaviour.
+  assert.match(integration, /assert\.deepEqual\(\s*inStock\.payload\.items\.map\(\(item\) => item\.sku\)\.sort\(\),\s*\["ACME-100", "ACME-200"\]/);
+  assert.match(integration, /assert\.deepEqual\(soldOut\.payload\.items\.map\(\(item\) => item\.sku\),\s*\["GX-050"\]/);
 });
