@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kejetia Online Mall | " + homeTitle,
+    title: homeTitle,
     description: homeDescription,
     images: [new URL("/og-image.png", getPublicSiteUrl()).toString()],
   },
