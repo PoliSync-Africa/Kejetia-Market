@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const sitemap = read("../src/app/sitemap.ts");
 const productPage = read("../src/app/product/[slug]/page.tsx");
+const productsLandingPage = read("../src/app/products/page.tsx");
 const productLookup = read("../src/lib/public-product-page.ts");
 const siteUrl = read("../src/lib/site-url.ts");
 const robots = read("../src/app/robots.ts");
@@ -40,7 +41,7 @@ test("product detail route validates slug and enforces public seller eligibility
 });
 
 test("static sitemap pages, canonical domain, and robots discovery remain intact", () => {
-  for (const path of ["/", "/advertise", "/help", "/privacy", "/terms"]) {
+  for (const path of ["/", "/advertise", "/help", "/privacy", "/terms", "/products"]) {
     assert.ok(sitemap.includes(`path: "${path}"`), "Missing sitemap page: " + path);
   }
   assert.match(siteUrl, /https:\/\/kejetiaonlinemall\.com/);
@@ -48,6 +49,9 @@ test("static sitemap pages, canonical domain, and robots discovery remain intact
   assert.match(middleware, /"\/sitemap\.xml"/);
 });
 
+test("product listing landing page declares its own canonical URL", () => {
+  assert.match(productsLandingPage, /alternates: \{ canonical: new URL\("\/products", getPublicSiteUrl\(\)\)\.toString\(\) \}/);
+});
 
 test("product metadata uses the site title template and includes safe Product structured data", () => {
   assert.match(productPage, /return \{\s*title,\s*description,/);
@@ -75,7 +79,6 @@ test("homepage emits crawlable links only for active products with approved subs
   assert.match(homepageClient, /href=\{\`\/product\/\$\{encodeURIComponent\(item\.slug\)\}\`\}/);
 });
 
-
 test("root metadata declares the configured canonical production origin", () => {
   assert.match(layout, /metadataBase: new URL\(siteUrl\)/);
   assert.doesNotMatch(layout, /alternates: \{ canonical: siteUrl \}/);
@@ -90,7 +93,6 @@ test("account utility pages are marked noindex and nofollow", () => {
     assert.match(utilityLayout, /robots: \{ index: false, follow: false \}/, "Missing noindex metadata in " + path);
   }
 });
-
 
 test("location landing pages only surface eligible listings from GPS-verified Ghana regions", () => {
   assert.match(locationPage, /"ashanti-region": "Ashanti Region"/);
