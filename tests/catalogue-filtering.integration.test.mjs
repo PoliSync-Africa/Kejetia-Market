@@ -198,7 +198,7 @@ test("catalogue filters effective prices before pagination and respects seller p
 
     const inStock = await getProducts("stockStatus=in-stock");
     assert.equal(inStock.response.status, 200);
-    assert.equal(inStock.payload.items.length, 2, "only products with known positive stock should match");
+    assert.equal(inStock.payload.items.length, 2, "missing stock must not be treated as available; only products with known positive stock should match");
     assert.ok(inStock.payload.items.every((item) => item.sku === undefined), "Seller SKUs must remain private in public catalogue responses");
 
     const soldOut = await getProducts("stockStatus=sold-out");
