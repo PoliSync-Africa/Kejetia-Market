@@ -28,7 +28,7 @@ test("customer signup is natural and vendor registration uses the seven-step sel
   assert.match(sellerOnboardingPage, /title: "Personal Details"/);
   assert.match(sellerOnboardingPage, /title: "Verify Contact"/);
   assert.match(sellerOnboardingPage, /title: "Business Details"/);
-  assert.match(sellerOnboardingPage, /title: "Ghana Card Verification"/);
+  assert.match(sellerOnboardingPage, /title: "Optional Identity Verification"/);
   assert.match(sellerOnboardingPage, /title: "Eligibility Consent"/);
   assert.match(sellerOnboardingPage, /title: "Payout Setup"/);
   assert.match(sellerOnboardingPage, /title: "Review & Submit"/);

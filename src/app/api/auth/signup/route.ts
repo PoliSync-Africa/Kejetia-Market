@@ -280,6 +280,7 @@ export async function POST(request: Request) {
   const ageEligibilityConsent = body.ageEligibilityConsent === true || body.ageEligibilityConsent === "true";
   const dateOfBirth = textValue(body.dateOfBirth);
   const ghanaCardNumber = textValue(body.ghanaCardNumber).toUpperCase();
+  const verifyIdentityNow = body.verifyIdentityNow === true || body.verifyIdentityNow === "true" || (body.verifyIdentityNow === undefined && Boolean(ghanaCardNumber));
   const sellerConsent = body.sellerConsent === true || body.sellerConsent === "true";
   const legalConsent = body.legalConsent === true || body.legalConsent === "true";
   const legalVersion = textValue(body.legalVersion);
@@ -344,6 +345,7 @@ export async function POST(request: Request) {
     ghanaCardBack: sellerFiles.cardBack,
     passportPhoto: sellerFiles.passportPhoto
   };
+  const businessDocumentFiles = (form?.getAll("businessDocuments") || []).filter((value): value is File => value instanceof File && value.size > 0).slice(0, 5);
 
   const signupIdentifier = email || phone;
   const identifierKey = createHash("sha256").update(`signup-identifier:${signupIdentifier}`).digest("hex");
@@ -467,7 +469,7 @@ export async function POST(request: Request) {
     }
     if (!BUSINESS_TYPES.includes(businessType as (typeof BUSINESS_TYPES)[number])) return jsonError("Choose a valid business type.");
     if (referralSource && !REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number])) return jsonError("Choose a valid referral source.");
-    if (!/^GHA-[0-9]{9}-[0-9]$/.test(ghanaCardNumber)) return jsonError("Enter a valid Ghana Card number in the format GHA-XXXXXXXXX-X.");
+    if (verifyIdentityNow && !/^GHA-[0-9]{9}-[0-9]$/.test(ghanaCardNumber)) return jsonError("Enter a valid Ghana Card number to request identity verification, or choose to verify later.");
     // Use UTC calendar dates consistently with the shared age validation above.
     // Local server timezones must not change eligibility around midnight or birthdays.
     const birth = new Date(dateOfBirth + "T00:00:00.000Z");
@@ -503,37 +505,38 @@ export async function POST(request: Request) {
     if (verifiedShopGps && normalizeSellerRegion(sellerDetails.region) !== normalizeSellerRegion(verifiedShopGps.region)) {
       return jsonError("The selected shop region does not match the optional GPS reading. Correct the region or recapture GPS at the physical shop.", 403);
     }
-    if (!sellerConsent) return jsonError("Consent to seller identity verification is required.");
+    if (verifyIdentityNow && !sellerConsent) return jsonError("Consent to Ghana Card text verification is required when you choose to verify now.");
     if (!ageEligibilityConsent) return jsonError("Only applicants aged 21 or older are eligible. Confirm your age eligibility before submitting.");
-    if (!(identityFiles.ghanaCardFront instanceof File) || !(identityFiles.ghanaCardBack instanceof File) || !(identityFiles.passportPhoto instanceof File)) {
-      return jsonError("Upload the front and back of your Ghana Card and a passport-size photo to complete seller registration.");
+    if (verifyIdentityNow) {
+      if (!(identityFiles.ghanaCardFront instanceof File) || !(identityFiles.ghanaCardBack instanceof File) || !(identityFiles.passportPhoto instanceof File)) {
+        return jsonError("Upload the front and back of your Ghana Card and a passport-size photo to request identity verification.");
+      }
+      try {
+        const identityMatch = await verifyGhanaCardNameAndDob(identityFiles.ghanaCardFront, firstName, surname, dateOfBirth);
+        if (!identityMatch.nameMatch) {
+          return jsonError("The name read from your Ghana Card does not match your registration name. Check and correct your first name and surname to match the card, then resubmit. If your name is genuinely recorded differently, contact Kejetia Online Mall Support for help.", 422);
+        }
+        if (!identityMatch.dateOfBirthMatch) {
+          return jsonError("The date of birth read from your Ghana Card does not match the date you entered. Correct your date of birth to match the card, then resubmit. If you believe the card was read incorrectly, upload a clearer image or contact Kejetia Online Mall Support.", 422);
+        }
+        ghanaCardAiVerification = { nameMatch: true, dateOfBirthMatch: true, provider: "gemini", model: identityMatch.model, verifiedAt: new Date() };
+      } catch (error) {
+        const code = error instanceof Error ? error.message : "";
+        if (code === "GHANA_CARD_AI_NOT_CONFIGURED") {
+          return jsonError("AI Ghana Card verification is not configured. You can complete registration and verify later, or contact support.", 503);
+        }
+        if (code === "GHANA_CARD_AI_UNREADABLE" || code === "GHANA_CARD_IMAGE_INVALID") {
+          return jsonError("We couldn't read your Ghana Card clearly, so your application has not been submitted. Please re-upload a sharp, well-lit photo of the entire front of the card with no glare or cropped edges. If the error continues, check that your name and date of birth are entered exactly as printed, then contact Kejetia Online Mall Support for help.", 422);
+        }
+        if (code === "GHANA_CARD_AI_QUOTA") {
+          return jsonError("Ghana Card checking is temporarily busy. Your application has not been submitted. Please try uploading the card again later; if this keeps happening, contact Kejetia Online Mall Support.", 503);
+        }
+        return jsonError("We couldn't complete Ghana Card checking because of a temporary service error. Your application has not been submitted. Please try again; if it happens again, contact Kejetia Online Mall Support and tell them 'Ghana Card verification error' so they can help you correct it.", 503);
+      }
     }
-    try {
-      const identityMatch = await verifyGhanaCardNameAndDob(identityFiles.ghanaCardFront, firstName, surname, dateOfBirth);
-      if (!identityMatch.nameMatch) {
-        return jsonError("The name read from your Ghana Card does not match your registration name. Check and correct your first name and surname to match the card, then resubmit. If your name is genuinely recorded differently, contact Kejetia Online Mall Support for help.", 422);
-      }
-      if (!identityMatch.dateOfBirthMatch) {
-        return jsonError("The date of birth read from your Ghana Card does not match the date you entered. Correct your date of birth to match the card, then resubmit. If you believe the card was read incorrectly, upload a clearer image or contact Kejetia Online Mall Support.", 422);
-      }
-      ghanaCardAiVerification = { nameMatch: true, dateOfBirthMatch: true, provider: "gemini", model: identityMatch.model, verifiedAt: new Date() };
-    } catch (error) {
-      const code = error instanceof Error ? error.message : "";
-      if (code === "GHANA_CARD_AI_NOT_CONFIGURED") {
-        return jsonError("AI Ghana Card verification is not configured. Seller registration is temporarily unavailable; please contact support.", 503);
-      }
-      if (code === "GHANA_CARD_AI_UNREADABLE" || code === "GHANA_CARD_IMAGE_INVALID") {
-        return jsonError("We couldn't read your Ghana Card clearly, so your application has not been submitted. Please re-upload a sharp, well-lit photo of the entire front of the card with no glare or cropped edges. If the error continues, check that your name and date of birth are entered exactly as printed, then contact Kejetia Online Mall Support for help.", 422);
-      }
-      if (code === "GHANA_CARD_AI_QUOTA") {
-        return jsonError("Ghana Card checking is temporarily busy. Your application has not been submitted. Please try uploading the card again later; if this keeps happening, contact Kejetia Online Mall Support.", 503);
-      }
-      return jsonError("We couldn't complete Ghana Card checking because of a temporary service error. Your application has not been submitted. Please try again; if it happens again, contact Kejetia Online Mall Support and tell them 'Ghana Card verification error' so they can help you correct it.", 503);
-    }
-    if (!form) return jsonError("Seller registration must include the required identity documents.");
+    if (!form) return jsonError("Seller registration form data is required.");
     if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before submitting your seller registration.");
     if (!phoneVerificationChallengeId || !phoneVerificationToken) return jsonError("Verify your mobile number before submitting your seller registration.");
-    const businessDocumentFiles = (form.getAll("businessDocuments") || []).filter((value): value is File => value instanceof File && value.size > 0).slice(0, 5);
     if (ownershipType === "company" && businessDocumentFiles.length === 0) {
       return jsonError("Company accounts must upload a business registration document.");
     }
@@ -546,7 +549,7 @@ export async function POST(request: Request) {
   try {
     let identityDocumentKeys: Record<string, string> = {};
     const businessDocumentKeys: string[] = [];
-    if (wantsSeller) {
+    if (wantsSeller && (verifyIdentityNow || businessDocumentFiles.length > 0)) {
       const bucket = process.env.R2_PRIVATE_BUCKET_NAME;
       const endpoint = process.env.R2_ENDPOINT;
       const accessKeyId = process.env.R2_ACCESS_KEY_ID;
@@ -555,16 +558,16 @@ export async function POST(request: Request) {
         return jsonError("Secure seller document storage is not configured. Please contact support before submitting seller registration.", 503);
       }
       storageClient = new S3Client({ region: "auto", endpoint, credentials: { accessKeyId, secretAccessKey } });
-      const front = await uploadSellerDocument(storageClient, bucket, userId, identityFiles.ghanaCardFront as File, "ghana-card-front");
-      uploadedKeys.push(front);
-      const back = await uploadSellerDocument(storageClient, bucket, userId, identityFiles.ghanaCardBack as File, "ghana-card-back");
-      uploadedKeys.push(back);
-      const photo = await uploadSellerDocument(storageClient, bucket, userId, identityFiles.passportPhoto as File, "passport-photo");
-      uploadedKeys.push(photo);
-      identityDocumentKeys = { ghanaCardFrontKey: front, ghanaCardBackKey: back, passportPhotoKey: photo };
-
-      const optionalBusinessFiles = (form?.getAll("businessDocuments") || []).filter((value): value is File => value instanceof File && value.size > 0).slice(0, 5);
-      for (const file of optionalBusinessFiles) {
+      if (verifyIdentityNow) {
+        const front = await uploadSellerDocument(storageClient, bucket, userId, identityFiles.ghanaCardFront as File, "ghana-card-front");
+        uploadedKeys.push(front);
+        const back = await uploadSellerDocument(storageClient, bucket, userId, identityFiles.ghanaCardBack as File, "ghana-card-back");
+        uploadedKeys.push(back);
+        const photo = await uploadSellerDocument(storageClient, bucket, userId, identityFiles.passportPhoto as File, "passport-photo");
+        uploadedKeys.push(photo);
+        identityDocumentKeys = { ghanaCardFrontKey: front, ghanaCardBackKey: back, passportPhotoKey: photo };
+      }
+      for (const file of businessDocumentFiles) {
         const key = await uploadSellerDocument(storageClient, bucket, userId, file, "business-document", true);
         uploadedKeys.push(key);
         businessDocumentKeys.push(key);
@@ -614,7 +617,7 @@ export async function POST(request: Request) {
         legalFirstName: firstName,
         legalSurname: surname,
         dateOfBirth,
-        ghanaCardNumber,
+        ...(verifyIdentityNow ? { ghanaCardNumber, identityVerificationStatus: "pending_review" } : { identityVerificationStatus: "not_started" }),
         phone,
         phoneVerifiedAt: now,
         ...sellerDetails,

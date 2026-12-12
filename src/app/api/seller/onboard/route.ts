@@ -74,7 +74,7 @@ export async function GET() {
  if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
  if(!canAccessSellerOnboarding(user.role)) return NextResponse.json({error:"Vendor onboarding is available to buyer and vendor accounts only."},{status:403,headers:{"Cache-Control":"no-store"}});
  const db=await getDatabase();
- const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,phone:1,phoneVerifiedAt:1,ghanaPostGpsAddress:1,shopLocation:1,dispatchLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,ownershipType:1,companyName:1,referralSource:1,referralOther:1,whatsappPhone:1,whatsappSameAsPhone:1,businessDocumentKeys:1,ghanaCardFrontKey:1,ghanaCardBackKey:1,passportPhotoKey:1,updatedAt:1}});
+ const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,identityVerificationStatus:1,phone:1,phoneVerifiedAt:1,ghanaPostGpsAddress:1,shopLocation:1,dispatchLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,ownershipType:1,companyName:1,referralSource:1,referralOther:1,whatsappPhone:1,whatsappSameAsPhone:1,businessDocumentKeys:1,ghanaCardFrontKey:1,ghanaCardBackKey:1,passportPhotoKey:1,updatedAt:1}});
  return NextResponse.json({
   status:user.sellerStatus||profile?.status||"not_applied",
   storeName:profile?.storeName||"",
@@ -92,6 +92,7 @@ export async function GET() {
   legalSurname:profile?.legalSurname||user.surname||"",
   dateOfBirth:profile?.dateOfBirth||"",
   ghanaCardNumber:profile?.ghanaCardNumber||"",
+  identityVerificationStatus:profile?.identityVerificationStatus||"not_started",
   phone:profile?.phone||user.phone||"",
   ghanaPostGpsAddress:profile?.ghanaPostGpsAddress||"",
   shopLocation:profile?.shopLocation||"",
@@ -152,6 +153,7 @@ export async function POST(request: Request) {
   const legalSurname = typeof body?.legalSurname === "string" ? body.legalSurname.trim().slice(0, 100) : "";
   const dateOfBirth = typeof body?.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
   const ghanaCardNumber = typeof body?.ghanaCardNumber === "string" ? body.ghanaCardNumber.trim().toUpperCase() : "";
+  const verifyIdentityNow = body?.verifyIdentityNow === true || (!("verifyIdentityNow" in body) && Boolean(ghanaCardNumber));
   const submittedPhone = typeof body?.phone === "string" ? body.phone.trim() : "";
   const phone = normalizeGhanaMobilePhone(submittedPhone) || "";
   if (!phone) {
@@ -277,8 +279,8 @@ export async function POST(request: Request) {
   if (!ageEligibilityConsent) {
     return NextResponse.json({ error: "Only applicants aged 21 or older are eligible. Confirm your age eligibility before submitting." }, { status: 400 });
   }
-  if (!/^GHA-[0-9]{9}-[0-9]$/.test(ghanaCardNumber)) {
-    return NextResponse.json({ error: "Enter a valid Ghana Card number in the format GHA-XXXXXXXXX-X." }, { status: 400 });
+  if (verifyIdentityNow && !/^GHA-[0-9]{9}-[0-9]$/.test(ghanaCardNumber)) {
+    return NextResponse.json({ error: "Enter a valid Ghana Card number to request identity verification, or choose to verify later." }, { status: 400 });
   }
   const birthDate = new Date(`${dateOfBirth}T00:00:00.000Z`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || Number.isNaN(birthDate.getTime()) || birthDate.toISOString().slice(0, 10) !== dateOfBirth) {
@@ -329,7 +331,7 @@ export async function POST(request: Request) {
   let age = todayUtc.getUTCFullYear() - birthDate.getUTCFullYear();
   if (todayUtc.getUTCMonth() < birthDate.getUTCMonth() || (todayUtc.getUTCMonth() === birthDate.getUTCMonth() && todayUtc.getUTCDate() < birthDate.getUTCDate())) age--;
   if (age < 21) return NextResponse.json({ error: "Vendor registration is available only to applicants aged 21 or older." }, { status: 403 });
-  if (!consent) return NextResponse.json({ error: "Consent to vendor identity verification is required." }, { status: 400 });
+  if (verifyIdentityNow && !consent) return NextResponse.json({ error: "Consent to Ghana Card text verification is required when you choose to verify now." }, { status: 400 });
   if (!canStartSellerOnboarding(user.role, user.sellerStatus)) {
     return NextResponse.json({ error: "This account is not eligible to start vendor onboarding." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
@@ -338,25 +340,28 @@ export async function POST(request: Request) {
     { userId: user._id },
     { projection: { ghanaCardFrontKey: 1, ghanaCardBackKey: 1, passportPhotoKey: 1, businessDocumentKeys: 1, ghanaCardAiVerification: 1 } }
   );
-  if (!uploadedIdentity?.ghanaCardFrontKey || !uploadedIdentity?.ghanaCardBackKey || !uploadedIdentity?.passportPhotoKey) {
-    return NextResponse.json({ error: "Upload the front and back of your Ghana Card and your passport-size photo before submitting your vendor application." }, { status: 400, headers: { "Cache-Control": "no-store" } });
-  }
-  const aiCardCheck = uploadedIdentity.ghanaCardAiVerification as {
-    nameMatch?: boolean;
-    dateOfBirthMatch?: boolean;
-    verifiedAt?: Date;
-    cardFrontKey?: string;
-    applicantDetailsFingerprint?: string;
-  } | undefined;
   const expectedCardFingerprint = createGhanaCardApplicantDetailsFingerprint(user._id.toString(), legalFirstName, legalSurname, dateOfBirth);
-  if (aiCardCheck?.nameMatch !== true ||
-      aiCardCheck?.dateOfBirthMatch !== true ||
-      !(aiCardCheck.verifiedAt instanceof Date) ||
-      aiCardCheck.cardFrontKey !== uploadedIdentity.ghanaCardFrontKey ||
-      aiCardCheck.applicantDetailsFingerprint !== expectedCardFingerprint) {
-    return NextResponse.json({ error: "Re-upload the front of your Ghana Card and verify it against your current legal name and date of birth before submitting." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+  if (verifyIdentityNow) {
+    if (!uploadedIdentity || !uploadedIdentity.ghanaCardFrontKey || !uploadedIdentity.ghanaCardBackKey || !uploadedIdentity.passportPhotoKey) {
+      return NextResponse.json({ error: "Upload the front and back of your Ghana Card and your passport-size photo, or choose to verify later." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    }
+    const aiCardCheck = uploadedIdentity.ghanaCardAiVerification as {
+      nameMatch?: boolean;
+      dateOfBirthMatch?: boolean;
+      verifiedAt?: Date;
+      cardFrontKey?: string;
+      applicantDetailsFingerprint?: string;
+    } | undefined;
+    if (aiCardCheck?.nameMatch !== true ||
+        aiCardCheck?.dateOfBirthMatch !== true ||
+        !(aiCardCheck.verifiedAt instanceof Date) ||
+        aiCardCheck.cardFrontKey !== uploadedIdentity.ghanaCardFrontKey ||
+        aiCardCheck.applicantDetailsFingerprint !== expectedCardFingerprint) {
+      return NextResponse.json({ error: "Re-upload the front of your Ghana Card and verify it against your current legal name and date of birth, or choose to verify later." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
   }
-  if (ownershipType === "company" && (!Array.isArray(uploadedIdentity.businessDocumentKeys) || uploadedIdentity.businessDocumentKeys.length === 0)) {
+  const businessDocumentKeys = uploadedIdentity?.businessDocumentKeys;
+  if (ownershipType === "company" && (!Array.isArray(businessDocumentKeys) || businessDocumentKeys.length === 0)) {
     return NextResponse.json({ error: "Upload the registered company’s business document before submitting." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const payoutAccountNumber = payoutMethod === "mobile_money"
@@ -411,25 +416,27 @@ export async function POST(request: Request) {
 
       const currentProfile = await db.collection("seller_profiles").findOne(
         { userId: user._id },
-        { session, projection: { status: 1, ghanaCardFrontKey: 1, ghanaCardAiVerification: 1 } }
+        { session, projection: { status: 1, ghanaCardNumber: 1, identityVerificationStatus: 1, ghanaCardFrontKey: 1, ghanaCardAiVerification: 1 } }
       );
       if (["pending", "approved", "suspended"].includes(String(currentProfile?.status || ""))) {
         throw new Error("SELLER_APPLICATION_PROFILE_CONFLICT");
       }
-      const currentAiCheck = currentProfile?.ghanaCardAiVerification as {
-        nameMatch?: boolean;
-        dateOfBirthMatch?: boolean;
-        verifiedAt?: Date;
-        cardFrontKey?: string;
-        applicantDetailsFingerprint?: string;
-      } | undefined;
-      if (!currentProfile?.ghanaCardFrontKey ||
-          currentAiCheck?.nameMatch !== true ||
-          currentAiCheck?.dateOfBirthMatch !== true ||
-          !(currentAiCheck.verifiedAt instanceof Date) ||
-          currentAiCheck.cardFrontKey !== currentProfile.ghanaCardFrontKey ||
-          currentAiCheck.applicantDetailsFingerprint !== expectedCardFingerprint) {
-        throw new Error("SELLER_APPLICATION_IDENTITY_CONFLICT");
+      if (verifyIdentityNow) {
+        const currentAiCheck = currentProfile?.ghanaCardAiVerification as {
+          nameMatch?: boolean;
+          dateOfBirthMatch?: boolean;
+          verifiedAt?: Date;
+          cardFrontKey?: string;
+          applicantDetailsFingerprint?: string;
+        } | undefined;
+        if (!currentProfile?.ghanaCardFrontKey ||
+            currentAiCheck?.nameMatch !== true ||
+            currentAiCheck?.dateOfBirthMatch !== true ||
+            !(currentAiCheck.verifiedAt instanceof Date) ||
+            currentAiCheck.cardFrontKey !== currentProfile.ghanaCardFrontKey ||
+            currentAiCheck.applicantDetailsFingerprint !== expectedCardFingerprint) {
+          throw new Error("SELLER_APPLICATION_IDENTITY_CONFLICT");
+        }
       }
 
       const profileUpdate = await db.collection("seller_profiles").updateOne(
@@ -440,7 +447,7 @@ export async function POST(request: Request) {
             legalFirstName,
             legalSurname,
             dateOfBirth,
-            ghanaCardNumber,
+            ...(verifyIdentityNow ? { ghanaCardNumber, identityVerificationStatus: "pending_review" } : {}),
             phone,
             ghanaPostGpsAddress,
             townCity,
