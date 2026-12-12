@@ -8,6 +8,7 @@ const rootLayout = read("../src/app/layout.tsx");
 const profileLayout = read("../src/app/profile/[id]/layout.tsx");
 const sitemap = read("../src/app/sitemap.ts");
 const robots = read("../src/app/robots.ts");
+const middleware = read("../src/middleware.ts");
 
 test("production public origin cannot be overridden by an internal Render URL", () => {
   assert.match(siteUrl, /NODE_ENV === "production" && !isExplicitPreview/);
@@ -98,7 +99,8 @@ test("public legal/help copy does not duplicate the effective-date masthead and 
   const help = read("../src/app/help/page.tsx");
   const sellerGuide = read("../src/app/seller-guide/page.tsx");
   const legal = read("../src/app/legal/LegalPageClient.tsx");
-  assert.equal((help.match(/Effective 1 November 2026/g) || []).length, 1);
+  assert.equal((help.match(/<p><strong>KEJETIA ONLINE MALL · Effective 1 November 2026<\/strong><\/p>/g) || []).length, 1);
+  assert.doesNotMatch(help, /KEJETIA MARKET ONLINE SHOPPING MALL · Effective 1 November 2026/);
   assert.match(sellerGuide, /at least 21 years old[\s\S]*?Accra or Kumasi[\s\S]*?GPS verification within the Ashanti Region or Greater Accra Region/);
   assert.match(legal, /Vendor accounts are restricted to adults aged 21 or older/);
 });
