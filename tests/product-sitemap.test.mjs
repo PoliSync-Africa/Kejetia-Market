@@ -11,6 +11,7 @@ const siteUrl = read("../src/lib/site-url.ts");
 const robots = read("../src/app/robots.ts");
 const middleware = read("../src/middleware.ts");
 const layout = read("../src/app/layout.tsx");
+const homepage = read("../src/app/page.tsx");
 const homepageSeo = read("../src/lib/homepage-seo-products.ts");
 const locationPage = read("../src/app/location/[region]/page.tsx");
 
@@ -57,6 +58,39 @@ test("homepage declares search metadata and a branded social preview image", () 
   assert.match(homepage, /twitter: \{/);
   assert.match(homepage, /\/og-image\.png/);
   assert.match(layout, /const shareImage = "\/og-image\.png"/);
+});
+
+test("all static sitemap pages provide page-specific Open Graph and Twitter metadata", () => {
+  const publicPages = [
+    "../src/app/page.tsx",
+    "../src/app/products/page.tsx",
+    "../src/app/about/page.tsx",
+    "../src/app/buyer-safety/page.tsx",
+    "../src/app/contact/page.tsx",
+    "../src/app/faq/page.tsx",
+    "../src/app/shopping-in-ghana/page.tsx",
+    "../src/app/advertise/page.tsx",
+    "../src/app/advertiser-legal/page.tsx",
+    "../src/app/cookies/page.tsx",
+    "../src/app/help/page.tsx",
+    "../src/app/legal/page.tsx",
+    "../src/app/legal/returns/page.tsx",
+    "../src/app/legal/seller-guide/page.tsx",
+    "../src/app/legal/support-policy/page.tsx",
+    "../src/app/policies/page.tsx",
+    "../src/app/privacy/page.tsx",
+    "../src/app/seller-guide/page.tsx",
+    "../src/app/seller-policies/page.tsx",
+    "../src/app/terms/page.tsx",
+  ];
+  for (const path of publicPages) {
+    const page = read(path);
+    assert.match(page, /title:/, "Missing page title in " + path);
+    assert.match(page, /description:/, "Missing page description in " + path);
+    assert.match(page, /openGraph: \\{/, "Missing Open Graph metadata in " + path);
+    assert.match(page, /twitter: \\{/, "Missing Twitter metadata in " + path);
+    assert.match(page, /og-image\\.png/, "Missing branded social image in " + path);
+  }
 });
 
 test("product listing landing page declares its own canonical URL", () => {
