@@ -8,7 +8,7 @@
 4. **Pending delivery** — seller prepares the paid order; buyer sees “Seller preparing your order”.
 5. **Handed to driver** — seller records driver's full name, phone, vehicle registration, and expected delivery time. Buyer sees “Handed to driver / In transit” and the driver/car details.
 6. **Delivered** — seller records delivery completion for their shipment. The buyer may confirm individual product lines whose seller has recorded delivery; another seller's undelivered items do not block those confirmations.
-7. **Item-level payout eligibility** — each order line stores its own gross merchandise amount, 5% uniform seller commission, net proceeds, delivery state, and payout status. Confirming an item changes only that item's allocation to `eligible_pending_settlement`; eligibility is not a transfer.
+7. **Item-level payout eligibility** — each order line stores its gross merchandise amount, zero new-sale platform commission, net proceeds, delivery state, and payout status. Historical orders retain their saved commission snapshots. Confirming an item changes only that item's allocation to `eligible_pending_settlement`; eligibility is not a transfer.
 8. **48-hour seller reconciliation** — each seller allocation remains held while the buyer confirmation window runs. After 48 hours from the seller's recorded delivery timestamp, the seller may request reconciliation for their own unconfirmed item allocations. Requests require a reason and may include evidence; active order-level disputes block parallel requests. Requests enter `pending_manual_review` and never release funds automatically. A Super Admin must review and decide the next action.
 9. **Cancelled / refunded** — allowed only through server-side rules; restore inventory once, and keep payment/refund records for audit.
 
@@ -19,6 +19,14 @@
 - `delivered`: final state; cannot regress to an earlier state.
 
 Every status change appends a timestamped `deliveryHistory` event and updates `deliveryTracking`. Buyer access is limited to their own orders. Sellers can update only orders containing their own products. Delivery changes are blocked until payment is verified.
+
+## Super Admin delivery tracking records
+
+The Super Admin delivery workspace is available at `/super-admin/delivery-tracking` and requires a recent MFA-verified Super Admin session. Its API is read-only and paginated. It consolidates the order-level `deliveryTracking` summary, seller-specific `sellerDeliveryTracking` records, and timestamped `deliveryHistory` events without rewriting existing order records.
+
+Super Admin operators can search by order reference, seller/item text, driver details, vehicle, tracking notes, delivery destination and recorded payment reference. Filters distinguish orders with no tracking record, awaiting handover, in transit, delivered shipments and records needing investigation. The workspace highlights delivery activity on unpaid orders, delivery activity after cancellation/refund, and disputed orders. These flags are investigation cues, not automatic findings of fraud.
+
+Recipient contact/address details and driver contact details are displayed only in the recent-MFA-protected Super Admin view. Delivery records are intentionally view-only in this workspace so operators cannot silently fabricate or overwrite seller-reported tracking events. A delivered seller status remains a seller-reported event and is not equivalent to buyer confirmation or independent proof of receipt.
 
 ## Payment synchronization safeguards
 

@@ -3,7 +3,8 @@ import { readJsonBodyLimited } from "@/lib/limited-json";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid } from "@/lib/payments";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase } from "@/lib/mongodb";
+import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
   const orderId = typeof body?.orderId === "string" ? body.orderId : "";
   if (!reference || !ObjectId.isValid(orderId)) return NextResponse.json({ error: "reference and orderId are required." }, { status: 400 });
 
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const order = await db.collection("orders").findOne({ _id: new ObjectId(orderId), buyerId: user._id });
   if (!order || order.payment?.reference !== reference) return NextResponse.json({ error: "Payment reference does not match the order." }, { status: 409 });
 
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
   } | null;
 
   try {
-    response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+    response = await fetch(getPaystackApiUrl(`/transaction/verify/${encodeURIComponent(reference)}`), {
       headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` },
       cache: "no-store",
       signal: AbortSignal.timeout(10_000)

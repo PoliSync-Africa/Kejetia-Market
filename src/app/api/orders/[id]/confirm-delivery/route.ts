@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { createOrderNotification } from "@/lib/order-notifications";
 import { getFullyEligibleSellerIdsAfterConfirmation, markSellerPayoutsEligibleForSettlement } from "@/lib/seller-payout-accounting";
 
@@ -62,7 +62,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   }
 
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const orders = db.collection<OrderForConfirmation>("orders");
   const orderId = new ObjectId(id);
   const order = await orders.findOne({ _id: orderId, buyerId: user._id });

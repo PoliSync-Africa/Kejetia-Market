@@ -1,0 +1,22 @@
+name: KejetiaMobile
+options:
+  bundleIdPrefix: com.polisync
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  KejetiaMobile:
+    type: application
+    platform: iOS
+    sources:
+      - path: KejetiaMobile
+    info:
+      path: Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.polisync.kejetiamarket
+        PRODUCT_NAME: "Kejetia Online Mall"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Info.plist

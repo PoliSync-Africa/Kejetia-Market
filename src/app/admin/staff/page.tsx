@@ -1,4 +1,7 @@
 "use client";
+import { formatGhanaMobileInput } from "@/lib/ghana-mobile";
+
+import AdminWorkspaceBrand from "@/components/AdminWorkspaceBrand";
 
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
@@ -16,6 +19,7 @@ export default function StaffManagementPage() {
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [selected, setSelected] = useState<Permission[]>(["advertising:review"]);
   const [form, setForm] = useState({ firstName: "", surname: "", email: "", phone: "", password: "" });
+  const [createReason, setCreateReason] = useState("");
   const [message, setMessage] = useState("Loading staff accounts…");
   const [busy, setBusy] = useState(false);
 
@@ -32,10 +36,11 @@ export default function StaffManagementPage() {
   async function createStaff(event: FormEvent) {
     event.preventDefault(); setBusy(true); setMessage("");
     try {
-      const response = await fetch("/api/super-admin/staff", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, permissions: selected }) });
+      const response = await fetch("/api/super-admin/staff", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, permissions: selected, reason: createReason }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Staff account could not be created.");
       setForm({ firstName: "", surname: "", email: "", phone: "", password: "" });
+      setCreateReason("");
       setSelected(["advertising:review"]); setMessage("Staff account created. Share the initial password securely and do not send it in an ordinary message.");
       await load();
     } catch (error) { setMessage(error instanceof Error ? error.message : "Staff account could not be created."); }
@@ -43,9 +48,12 @@ export default function StaffManagementPage() {
   }
 
   async function act(person: Staff, action: "suspend" | "restore") {
+    const reason = window.prompt(`Reason for ${action === "suspend" ? "suspending" : "restoring"} ${person.firstName} ${person.surname} (at least 10 characters):`);
+    if (reason === null) return;
+    if (reason.trim().length < 10) { setMessage("Enter a reason of at least 10 characters."); return; }
     setBusy(true); setMessage("");
     try {
-      const response = await fetch("/api/super-admin/staff", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: person.id, action }) });
+      const response = await fetch("/api/super-admin/staff", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: person.id, action, reason: reason.trim() }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Action failed.");
       setMessage(action === "suspend" ? "Staff access suspended and existing sessions revoked." : "Staff access restored.");
@@ -59,11 +67,14 @@ export default function StaffManagementPage() {
     if (!confirmed) return;
     const raw = window.prompt("Assign the approved permission: advertising:review", "advertising:review");
     if (raw === null) return;
+    const reason = window.prompt("Reason for legacy admin reassignment (at least 10 characters):");
+    if (reason === null) return;
+    if (reason.trim().length < 10) { setMessage("Enter a reason of at least 10 characters."); return; }
     const chosen = raw.split(",").map(value => value.trim()).filter(Boolean) as Permission[];
     if (!chosen.length || chosen.some(value => !permissions.includes(value))) { setMessage("Choose only the approved permission."); return; }
     setBusy(true); setMessage("");
     try {
-      const response = await fetch("/api/super-admin/staff", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: person.id, action: "reassign_legacy_admin", permissions: chosen }) });
+      const response = await fetch("/api/super-admin/staff", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: person.id, action: "reassign_legacy_admin", permissions: chosen, reason: reason.trim() }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Legacy account reassignment failed.");
       setMessage("Legacy admin account reassigned to limited staff access; existing sessions were revoked."); await load();
@@ -76,9 +87,12 @@ export default function StaffManagementPage() {
     if (raw === null) return;
     const chosen = raw.split(",").map(value => value.trim()).filter(Boolean) as Permission[];
     if (!chosen.length || chosen.some(value => !permissions.includes(value))) { setMessage("Choose one or more permissions from the approved list."); return; }
+    const reason = window.prompt("Reason for changing staff permissions (at least 10 characters):");
+    if (reason === null) return;
+    if (reason.trim().length < 10) { setMessage("Enter a reason of at least 10 characters."); return; }
     setBusy(true); setMessage("");
     try {
-      const response = await fetch("/api/super-admin/staff", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: person.id, action: "permissions", permissions: chosen }) });
+      const response = await fetch("/api/super-admin/staff", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: person.id, action: "permissions", permissions: chosen, reason: reason.trim() }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Permission update failed.");
       setMessage("Staff permissions updated."); await load();
@@ -87,6 +101,7 @@ export default function StaffManagementPage() {
   }
 
   return <main className="app-page"><div className="app-shell">
+        <AdminWorkspaceBrand />
     <Link href="/account" className="back-link"><ArrowLeft size={16} /> Account</Link>
     <div className="page-title"><div><span className="section-kicker">SUPER ADMIN / ACCESS CONTROL</span><h1>Staff access management</h1><p>Create individual staff accounts and grant only the permissions required for their duties. Staff cannot create accounts or grant privileges.</p></div><span className="account-role"><ShieldCheck size={15} /> Super admin only</span></div>
     {message && <div className="form-message" role="status">{message}</div>}
@@ -94,8 +109,9 @@ export default function StaffManagementPage() {
       <div className="card-heading"><UserPlus /><div><h2>Create staff account</h2><p>Use a unique account and a strong initial password of at least 12 characters.</p></div></div>
       <form className="form-stack" onSubmit={createStaff}>
         <div className="form-grid"><label>First name<input required maxLength={60} value={form.firstName} onChange={e => setForm({...form, firstName:e.target.value})} /></label><label>Surname<input required maxLength={60} value={form.surname} onChange={e => setForm({...form, surname:e.target.value})} /></label></div>
-        <div className="form-grid"><label>Email<input type="email" value={form.email} onChange={e => setForm({...form, email:e.target.value})} /></label><label>Phone<input type="tel" value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} /></label></div>
+        <div className="form-grid"><label>Email<input type="email" value={form.email} onChange={e => setForm({...form, email:e.target.value})} /></label><label>Phone<input type="tel" value={form.phone} onChange={e => setForm({...form, phone:formatGhanaMobileInput(e.target.value)})} pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" /></label></div>
         <label>Initial password<input required type="password" minLength={12} maxLength={128} autoComplete="new-password" value={form.password} onChange={e => setForm({...form, password:e.target.value})} /></label>
+        <label>Reason for creating this staff account (at least 10 characters)<textarea required minLength={10} maxLength={300} value={createReason} onChange={e => setCreateReason(e.target.value)} /></label>
         <fieldset className="form-stack"><legend>Permissions</legend>{permissions.map(permission => <label key={permission} className="legal-consent"><input type="checkbox" checked={selected.includes(permission)} onChange={e => setSelected(current => e.target.checked ? [...current, permission] : current.filter(item => item !== permission))} /><span>{permissionLabels[permission] || permission}</span></label>)}</fieldset>
         <button className="button button-primary" disabled={busy || selected.length === 0}><UserPlus size={16} /> {busy ? "Please wait…" : "Create staff account"}</button>
       </form>

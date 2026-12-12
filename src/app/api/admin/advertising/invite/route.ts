@@ -3,7 +3,7 @@ import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
 import { getCurrentUser, hasPermission } from "@/lib/auth";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
@@ -28,14 +28,14 @@ export async function POST(request: Request) {
   }
 
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const applicationObjectId = new ObjectId(applicationId);
   const now = new Date();
   const token = randomBytes(32).toString("base64url");
   const tokenHash = createHash("sha256").update(token).digest("hex");
   const expiresAt = new Date(now.getTime() + 72 * 60 * 60 * 1000);
   const session = client.startSession();
-  let outcome: "created" | "application_not_approved" | "missing_email" | "existing_user" = "application_not_approved";
+  let outcome: "created" | "application_not_approved" | "application_already_owned" | "missing_email" | "existing_user" = "application_not_approved";
   let email = "";
   const getOutcome = (): typeof outcome => outcome;
 
@@ -45,9 +45,16 @@ export async function POST(request: Request) {
       email = "";
       const application = await db.collection("advertiser_applications").findOne(
         { _id: applicationObjectId, status: "approved" },
-        { session, projection: { email: 1 } }
+        { session, projection: { email: 1, userId: 1, advertiserUserId: 1 } }
       );
       if (!application) return;
+
+      // Invitations are only for applications that have no linked account. Never
+      // create an activation path that could replace an existing owner.
+      if (application.userId != null || application.advertiserUserId != null) {
+        outcome = "application_already_owned";
+        return;
+      }
 
       email = typeof application.email === "string" ? application.email.trim().toLowerCase() : "";
       if (!email) {
@@ -89,6 +96,9 @@ export async function POST(request: Request) {
   const finalOutcome = getOutcome();
   if (finalOutcome === "application_not_approved") {
     return NextResponse.json({ error: "Approve the business application before issuing an invitation." }, { status: 409 });
+  }
+  if (finalOutcome === "application_already_owned") {
+    return NextResponse.json({ error: "This Business Account is already linked to an owner. Activation invitations cannot be used to replace account ownership." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   }
   if (finalOutcome === "missing_email") {
     return NextResponse.json({ error: "This application has no email address. Add an email and have the business re-submit, or use the existing account sign-in path." }, { status: 400 });

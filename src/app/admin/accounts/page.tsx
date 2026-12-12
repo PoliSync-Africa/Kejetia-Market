@@ -1,3 +1,4 @@
+import AdminWorkspaceBrand from "@/components/AdminWorkspaceBrand";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
@@ -14,6 +15,7 @@ export default async function SellerApplicationsAdminPage() {
   return (
     <main className="app-page">
       <div className="app-shell">
+        <AdminWorkspaceBrand />
         <Link href="/super-admin" className="back-link"><ArrowLeft size={16} /> Super Admin dashboard</Link>
         <div className="page-title">
           <div>

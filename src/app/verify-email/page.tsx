@@ -17,8 +17,14 @@ export default function VerifyEmailPage() {
         : requestedReturnTo === "/seller/register?continue=seller"
           ? "/seller/register?continue=seller"
           : requestedReturnTo === "/cart"
-            ? "/cart"
-            : requestedReturnTo === "/?saved=1"
+            ? "/?saved=1"
+            : requestedReturnTo === "/orders"
+              ? "/orders"
+              : requestedReturnTo === "/account?section=profile"
+                ? "/account?section=profile"
+                : String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i)
+                  ? requestedReturnTo || "/account"
+                  : requestedReturnTo === "/?saved=1"
               ? "/?saved=1"
               : requestedReturnTo === "/?notifications=1"
                 ? "/?notifications=1"
@@ -51,7 +57,7 @@ export default function VerifyEmailPage() {
     finally { setBusy(false); }
   }
 
-  return <main className="app-page"><div className="app-shell"><section className="account-card" style={{ maxWidth: 520, margin: "48px auto" }}>
+  return <main className="app-page account-auth-wallpaper"><div className="app-shell"><section className="account-card" style={{ maxWidth: 520, margin: "48px auto" }}>
     <h1>Verify your email</h1>
     <p className="muted">Enter the six-digit code sent to your email address. The code expires after 10 minutes.</p>
     <form className="form-stack" onSubmit={submit}>

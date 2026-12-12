@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
@@ -11,13 +11,40 @@ const REVIEW_DECISIONS = ["under_review", "resolved_seller", "resolved_buyer"];
 export async function GET() {
   const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
   if (!admin) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: { "Cache-Control": "no-store" } });
-  const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const items = await db.collection("order_disputes")
     .find({ status: { $in: [...ACTIVE_STATES, "resolved_buyer"] } })
     .sort({ createdAt: -1 })
     .limit(100)
     .toArray();
-  return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
+  const caseIds = items.map((item) => item._id);
+  const refunds = caseIds.length
+    ? await db.collection("payment_refunds").find({ caseId: { $in: caseIds } }, {
+        projection: { _id: 1, caseId: 1, reference: 1, amountSubunit: 1, currency: 1, status: 1, providerStatus: 1, createdAt: 1, updatedAt: 1 }
+      }).sort({ createdAt: -1 }).toArray()
+    : [];
+  const refundsByCase = new Map<string, typeof refunds>();
+  for (const refund of refunds) {
+    const key = String(refund.caseId);
+    const current = refundsByCase.get(key) || [];
+    current.push(refund);
+    refundsByCase.set(key, current);
+  }
+  const enrichedItems = items.map((item) => ({
+    ...item,
+    orderId: String(item.orderId || ""),
+    refunds: (refundsByCase.get(String(item._id)) || []).map((refund) => ({
+      id: String(refund._id),
+      reference: String(refund.reference || ""),
+      amount: Number(refund.amountSubunit || 0) / 100,
+      currency: String(refund.currency || "GHS"),
+      status: String(refund.status || "unknown"),
+      providerStatus: refund.providerStatus || null,
+      createdAt: refund.createdAt || null,
+      updatedAt: refund.updatedAt || null
+    }))
+  }));
+  return NextResponse.json({ items: enrichedItems }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PATCH(request: Request) {
@@ -40,7 +67,7 @@ export async function PATCH(request: Request) {
   }
 
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const session = client.startSession();
   const id = new ObjectId(caseId);
   const now = new Date();

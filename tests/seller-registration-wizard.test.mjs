@@ -5,8 +5,17 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const wizard = read("../src/app/seller/onboarding/page.tsx");
 const styles = read("../src/app/globals.css");
+const registrationStyles = read("../src/app/pro-storefront.css");
+const advertiserSignupPage = read("../src/app/advertiser/signup/page.tsx");
 const authPage = read("../src/app/seller/register/page.tsx");
 const accountPage = read("../src/app/account/page.tsx");
+const signupPage = read("../src/app/signup/page.tsx");
+const advertiserSignup = read("../src/app/advertiser/signup/page.tsx");
+const forgotPasswordPage = read("../src/app/forgot-password/page.tsx");
+const resetPasswordPage = read("../src/app/reset-password/page.tsx");
+const mfaPage = read("../src/app/account/mfa/page.tsx");
+const superAdminLoginPage = read("../src/app/super-admin/login/page.tsx");
+
 const signup = read("../src/app/api/auth/signup/route.ts");
 const onboard = read("../src/app/api/seller/onboard/route.ts");
 const phoneRequest = read("../src/app/api/seller/phone-verification/request/route.ts");
@@ -21,29 +30,59 @@ const reviewApi = read("../src/app/api/super-admin/seller-applications/route.ts"
 const reviewUi = read("../src/components/SellerApplicationReview.tsx");
 const verifyEmail = read("../src/app/verify-email/page.tsx");
 
-test("seller onboarding uses five form pages and a separate Kejetia confirmation page", () => {
+test("registration pages do not render a standalone authentication logo", () => {
+  for (const [name, source] of [
+    ["account sign-in", accountPage],
+    ["buyer sign-up", signupPage],
+    ["seller onboarding", wizard],
+    ["advertiser sign-up", advertiserSignup],
+    ["password recovery", forgotPasswordPage],
+    ["password reset", resetPasswordPage],
+    ["multi-factor authentication", mfaPage],
+    ["Super Admin sign-in", superAdminLoginPage],
+  ]) {
+    assert.doesNotMatch(source, /className="kejetia-auth-brand"/, `${name} must not render a standalone logo`);
+  }
+});
+
+test("seller registration does not repeat the global header logo", () => {
+  assert.doesNotMatch(wizard, /className="seller-brand-lockup"/);
+  assert.doesNotMatch(wizard, /src="\/icon-192\.png"/);
+  assert.match(wizard, /Vendor Account Registration/);
+});
+
+test("seller onboarding uses seven form pages and a separate Kejetia confirmation page", () => {
   const stages = wizard.match(/const STEPS = \[([\s\S]*?)\];/)?.[1];
   assert.ok(stages, "the stage configuration must be declared");
-  assert.equal((stages.match(/\{ title:/g) || []).length, 5, "seller onboarding must have exactly five stages");
-  assert.match(wizard, /title: "Personal Data"/);
-  assert.match(wizard, /title: "Email & Phone"/);
-  assert.match(wizard, /title: "Password"/);
-  assert.match(wizard, /title: "Shop"/);
-  assert.match(wizard, /title: "Biodata & Documents"/);
-  assert.match(wizard, /step === 0 && <section className="form-stack" aria-label="Personal data">/);
+  assert.equal((stages.match(/\{ title:/g) || []).length, 7, "seller onboarding must have exactly seven stages");
+  assert.match(wizard, /title: "Personal Details"/);
+  assert.match(wizard, /title: "Verify Contact"/);
+  assert.match(wizard, /title: "Business Details"/);
+  assert.match(wizard, /title: "Ghana Card Verification"/);
+  assert.match(wizard, /title: "Eligibility Consent"/);
+  assert.match(wizard, /title: "Payout Setup"/);
+  assert.match(wizard, /title: "Review & Submit"/);
+  assert.match(wizard, /step === 0 && <section className="form-stack" aria-label="Personal details">/);
   assert.match(wizard, /Only applicants aged 21 or older/);
   assert.match(wizard, /step === 1 && <section className="form-stack" aria-label="Email and phone details">/);
   assert.match(wizard, /seller-phone-verification/);
   assert.match(wizard, /requestEmailCode/);
   assert.match(wizard, /verifyEmailCode/);
   assert.match(wizard, /emailVerificationToken/);
-  assert.match(wizard, /Choose Accra or Kumasi/);
+  assert.match(wizard, /Verify shop location with GPS/);
+  assert.match(wizard, /shopGps: JSON.stringify\(shopGps\)/);
+  assert.match(wizard, /GPS verification is optional/);
+  assert.match(wizard, /Continue without GPS/);
+  assert.match(wizard, /Ashanti Region/);
+  assert.match(wizard, /Greater Accra Region/);
   assert.match(wizard, /showConfirmPassword/);
   assert.match(wizard, /ageEligibilityConsent/);
   assert.match(wizard, /seller\/registration-complete/);
   assert.match(wizard, /step === 2 && <section className="form-stack" aria-label="Password">/);
-  assert.match(wizard, /step === 3 && <section className="form-stack" aria-label="Shop and dispatch details">/);
-  assert.match(wizard, /step === 4 && <section className="form-stack" aria-label="Ghana Card, identity documents and agreements">/);
+  assert.match(wizard, /step === 2 && <section className="form-stack" aria-label="Shop and dispatch details">/);
+  assert.match(wizard, /step === 3 && <section className="form-stack" aria-label="Ghana Card verification and identity documents">/);
+  assert.match(wizard, /step === 4 && <section className="form-stack" aria-label="Eligibility consent and vendor policies">/);
+  assert.match(wizard, /step === 6 && <section className="form-stack seller-registration-review" aria-label="Review and submit vendor registration">/);
   assert.match(wizard, /Ghana Card — front/);
   assert.match(wizard, /Ghana Card — back/);
   assert.match(wizard, /passport-size photo/);
@@ -54,35 +93,45 @@ test("seller onboarding uses five form pages and a separate Kejetia confirmation
   assert.match(onboard, /country !== "Ghana"/);
   assert.doesNotMatch(wizard, /seller-region-choice-grid|International seller registration is not currently supported|value=\{form\.country\}/);
   assert.match(wizard, /Stage \{step \+ 1\} of \{STEPS.length\}/);
-  assert.match(wizard, /const stepPercent = Math.round\(\(step \/ STEPS.length\) \* 100\)/);
-  assert.match(styles, /\.seller-stepper\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  assert.match(wizard, /const stepPercent = Math.round\(\(step \/ \(STEPS.length - 1\)\) \* 100\)/);
+  assert.equal(Math.round((0 / (7 - 1)) * 100), 0, "progress starts at 0% on the first page");
+  assert.equal(Math.round(((7 - 1) / (7 - 1)) * 100), 100, "progress reaches 100% on the final page");
+  assert.match(wizard, /min="1900-01-01" max=\{maxBirthDate\}/);
+  assert.match(wizard, /Vendor Account Registration/);
+  assert.match(wizard, /Vendor Account type/);
+  assert.match(accountPage, /min="1900-01-01" max=\{new Date\(Date\.UTC/);
+  assert.match(styles, /\.seller-stepper\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
+  assert.match(styles, /\.seller-stepper\{grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
   assert.match(wizard, /setStep\(\(current\) => Math\.min\(STEPS\.length - 1, current \+ 1\)\)/);
   assert.match(accountPage, /href="\/seller\/register"/);
   assert.match(accountPage, /accountType: "buyer"/);
 });
 test("seller entry uses the shared Kejetia account page and keeps seller onboarding separate", () => {
-  assert.match(authPage, /redirect\("\/account\?mode=signin&continue=seller"\)/);
-  assert.match(accountPage, /Create one Kejetia account/);
+  assert.match(authPage, /redirect\("\/seller\/onboarding"\)/);
+  assert.match(accountPage, /Create an account to shop and manage orders/);
   assert.match(accountPage, /continueToSeller/);
   assert.match(accountPage, /window\.location\.assign\(data\.user\?\.role === "seller" \? "\/seller" : "\/seller\/onboarding"\)/);
   assert.match(wizard, /fetch\("\/api\/auth\/me"/);
   assert.match(wizard, /fetch\("\/api\/seller\/onboard"/);
 });
 test("seller signup enforces Ghana phone OTP and the documented password policy server-side", () => {
-  assert.match(signup, /normalizeGhanaMobilePhone\(body\.phone\)/);
+  assert.match(signup, /normalizeGhanaMobilePhone\(submittedPhone\)/);
+  assert.match(signup, /exact format \+233xxxxxxxxx/);
+  assert.match(wizard, /maxLength=\{13\}/);
+  assert.match(wizard, /placeholder="\+233xxxxxxxxx"/);
   assert.match(signup, /phoneVerificationChallengeId/);
   assert.match(signup, /phoneVerificationToken/);
   assert.match(signup, /emailVerificationChallengeId/);
   assert.match(signup, /emailVerificationToken/);
-  assert.match(signup, /Seller passwords must include an uppercase letter, a lowercase letter, a number and a special character/);
+  assert.match(signup, /(?:Seller )?passwords? must include an uppercase letter, a lowercase letter, a number and a special character/i);
   assert.match(signup, /seller_phone_verification_challenges/);
   assert.match(signup, /seller_email_verification_challenges/);
   assert.match(signup, /verificationTokenHash: tokenHash/);
   assert.match(signup, /age < 21/);
-  assert.match(signup, /supportedRegionByCity/);
+  assert.match(signup, /verifySignupShopGpsLocation/);
   assert.match(signup, /ageEligibilityConsent/);
   assert.match(onboard, /age < 21/);
-  assert.match(onboard, /supportedRegionByCity/);
+  assert.match(onboard, /verifyShopGpsLocation/);
   assert.match(onboard, /SELLER_EMAIL_VERIFICATION_CONFLICT/);
 });
 
@@ -112,9 +161,9 @@ test("email OTP is rate-limited, expires, uses hashed single-use tokens and chec
 test("seller confirmation page and email confirm creation and five-business-day review", () => {
   assert.match(confirmationPage, /Your shop has been successfully created/);
   assert.match(confirmationPage, /5 business days/);
-  assert.match(confirmationEmail, /Your shop has been successfully created/);
-  assert.match(confirmationEmail, /5 business days/);
-  assert.match(confirmationEmail, /registered as a seller with Kejetia Market/);
+  assert.match(confirmationEmail, /Your vendor account has been created successfully/);
+  assert.match(confirmationEmail, /Account status: Pending review/);
+  assert.match(confirmationEmail, /never share your password or OTP with anyone/);
   assert.match(wizard, /seller\/registration-complete/);
 });
 
@@ -122,16 +171,18 @@ test("mobile OTP is rate-limited, expires, uses hashed codes and fails closed wi
   assert.match(phoneRequest, /isSellerPhoneVerificationConfigured\(\)/);
   assert.match(phoneRequest, /consumeAuthRateLimit/);
   assert.match(phoneRequest, /expiresAt: new Date\(now\.getTime\(\) \+ 10 \* 60_000\)/);
-  assert.match(phoneRequest, /sendSellerPhoneVerificationSms\(phone, code\)/);
+  assert.match(phoneRequest, /sendSellerPhoneVerificationSms\(phone, code,/);
   assert.doesNotMatch(phoneRequest, /code:\s*code[\s,}]/);
   assert.match(phoneVerify, /attempts: \{ \$lt: 5 \}/);
   assert.match(phoneVerify, /verificationTokenHash: tokenHash/);
   assert.match(phoneVerify, /verificationToken: token/);
   assert.match(phoneHelper, /createHmac\("sha256"/);
-  assert.match(phoneHelper, /\^\[25\]\\d\{8\}\$/);
+  assert.match(phoneHelper, /export \{ normalizeGhanaMobilePhone \} from "@\/lib\/ghana-mobile";/);
+  assert.match(phoneRequest, /normalizeGhanaMobilePhone\(body\.phone\)/);
   assert.match(wizard, /function formatGhanaMobileInput/);
-  assert.match(wizard, /placeholder="24 123 4567"/);
-  assert.match(wizard, /Enter the 9-digit Ghana mobile number without the leading zero/);
+  assert.match(wizard, /placeholder="\+233xxxxxxxxx"/);
+  assert.match(wizard, /pattern="\[\+\]233\[0-9\]\{9\}"/);
+  assert.match(wizard, /Enter exactly 13 characters: \+233 followed by nine digits/);
   assert.match(phoneHelper, /ARKESEL_API_KEY/);
   assert.match(phoneHelper, /ARKESEL_SENDER_ID/);
 });
@@ -177,4 +228,23 @@ test("email verification return target is a whitelisted same-origin seller or ac
   assert.match(verifyEmail, /requestedReturnTo === "\/seller\/register\?continue=seller"/);
   assert.match(verifyEmail, /requestedReturnTo === "\/seller"/);
   assert.match(verifyEmail, /window\.location\.assign\(returnTo\)/);
+});
+test("seller stages stay on one horizontal row and password requirements show individual live checks", () => {
+  assert.match(wizard, /className="seller-stepper-scroll"/);
+  assert.match(styles, /\.seller-stepper-scroll \.seller-stepper\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\);gap:8px;min-width:760px/);
+  assert.match(styles, /\.seller-stepper-scroll\{width:100%;max-width:100%;overflow-x:auto/);
+  assert.match(wizard, /label: "8–128 characters", ok: password\.length >= 8 && password\.length <= 128/);
+  assert.match(wizard, /className="seller-password-check-icon"/);
+  assert.match(styles, /\.seller-password-checklist li\.is-valid \.seller-password-check-icon\{color:#fff;background:#16a34a\}/);
+  assert.match(wizard, /passwordChecks\.map\(\(item\) => <li key=\{item\.label\} className=\{item\.ok \? "is-valid" : "is-pending"\}/);
+});
+
+
+test("all registration and recovery flows share one accessible vivid orange accent", () => {
+  assert.match(registrationStyles, /\.account-auth-wallpaper \.account-card \.button-primary[\s\S]*?background: var\(--brand-orange-contrast\) !important/);
+  assert.match(registrationStyles, /accent-color: var\(--brand-orange-contrast\) !important/);
+  assert.match(registrationStyles, /\.seller-progress-track > span[\s\S]*?background: var\(--brand-orange-contrast\) !important/);
+  assert.match(advertiserSignupPage, /accent-color:var\(--brand-orange-contrast\)/);
+  assert.match(confirmationPage, /fontWeight:\s*800,\s*color:\s*"#963700"/);
+  assert.match(confirmationPage, /background: "#fff1e8"/);
 });

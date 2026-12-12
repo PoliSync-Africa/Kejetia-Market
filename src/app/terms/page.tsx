@@ -1,60 +1,52 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
+import type { Metadata } from "next";
+import { getPublicSiteUrl } from "@/lib/site-url";
+
+export const metadata: Metadata = {
+  title: "Terms and Conditions",
+  description: "Read the terms governing use of Kejetia Online Mall and its marketplace services.",
+  alternates: { canonical: new URL("/terms", getPublicSiteUrl()).toString() },
+  openGraph: {
+    title: "Terms and Conditions",
+    description: "Read the terms governing use of Kejetia Online Mall and its marketplace services.",
+    url: new URL("/terms", getPublicSiteUrl()).toString() ,
+    siteName: "Kejetia Online Mall",
+    type: "website",
+    images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — online marketplace in Ghana" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Terms and Conditions",
+    description: "Read the terms governing use of Kejetia Online Mall and its marketplace services.",
+    images: [new URL("/og-image.png", getPublicSiteUrl()).toString()],
+  },
+
+};
+
 const effectiveDate = "1 November 2026";
+const headingStyle = { color: "#f05a00", fontSize: "15px", margin: "14px 0 5px" };
 
 export default function TermsPage() {
   return <main className="settings-page">
-    <Link href="/" className="back-link"><ArrowLeft size={16}/> Back to Kejetia Market Online Shopping Mall</Link>
-    <header className="settings-heading"><span className="section-kicker">LEGAL · TERMS</span><h1>Terms and Conditions</h1><p>Effective date: {effectiveDate}</p><p>The rules for buyers, sellers, businesses and other users of Kejetia Market Online Shopping Mall.</p></header>
-    <article className="settings-card legal-document">
-      <p>These Terms apply to use of Kejetia Market Online Shopping Mall and should be read with the policies linked below. They do not exclude or reduce any consumer right or legal protection that cannot lawfully be excluded under applicable law.</p>
-      <h2>1. About the platform</h2>
-      <p>Kejetia Market Online Shopping Mall (“Kejetia Market”, “we”, “us” or “the Platform”) provides online marketplace tools through which buyers can discover products offered by independent sellers, retailers, wholesalers and other approved businesses. The Platform may provide product discovery, accounts, shopping carts, checkout, payment-provider connections, order records, seller tools, advertising, delivery updates and customer support.</p>
-      <p>Unless a product page or checkout clearly identifies Kejetia Market as the seller, the relevant third-party seller is responsible for the product, listing accuracy, authenticity, stock, quality, warranties, preparation and dispatch. Kejetia Market remains responsible for the marketplace services, checkout and payment arrangements it provides, customer-support and dispute processes it undertakes, and all obligations imposed on it by law or its express promises.</p>
-      <h2>2. Who may use the Platform</h2>
-      <p>You must have legal capacity to enter into the transaction and provide accurate, current registration and contact information. If you use the Platform for a company or another person, you confirm that you are authorised to act for them. Features may be limited by age, location, verification status, product restrictions or applicable law. Do not create misleading identities or accounts to evade a restriction.</p>
-      <h2>3. Accounts and security</h2>
-      <p>Keep your password, one-time passcodes, recovery links and session devices secure. Do not share authentication codes with sellers, delivery personnel or anyone claiming to be support. Notify us promptly through an official support channel if you suspect unauthorised access. You are responsible for keeping account and business information current, subject to rights and protections provided by law. We may request proportionate verification or restrict access where reasonably necessary to protect users, investigate suspected abuse or comply with legal obligations.</p>
-      <h2>4. Listings, prices and availability</h2>
-      <p>Sellers are responsible for accurate descriptions, images, condition, variants, stock, delivery terms and product prices. Listings and availability may change before an order is accepted. Review the item, seller, quantity, discounts, delivery details and final checkout summary before confirming. A displayed promotion is subject to its stated eligibility, dates, stock and conditions. We may correct an obvious listing or technical error and will handle affected orders fairly and in accordance with applicable law.</p>
-      <h2>5. Orders and contract formation</h2>
-      <p>Submitting an order is a request to purchase the listed goods. The order record, seller acceptance, payment status and any confirmation displayed by the Platform determine the transaction status under the applicable checkout flow. An order is not paid merely because a screenshot or transfer instruction is supplied; payment must be verified through the configured payment provider. If a seller cannot fulfil an order, the buyer will be informed and any amount refundable under the applicable policy will be handled through the appropriate payment and refund process.</p>
-      <h2>6. Payments, fees and financial allocation</h2>
-      <ul>
-        <li>Checkout is displayed in Ghanaian cedis (GHS) where configured. The checkout summary is the authoritative statement of the amount requested for that order.</li>
-        <li>The buyer&apos;s payable amount includes the merchandise subtotal after applicable discounts and the disclosed shipping or delivery charges. The platform commission is charged to seller proceeds and is not added as a separate buyer commission.</li>
-        <li>The uniform marketplace commission is 5% of eligible merchandise value for a successful purchase across all sellers and product categories. It is deducted from seller proceeds and is not added as a separate buyer commission.</li>
-        <li>Any tax or government charge applicable to an order will be disclosed before payment. Sellers remain responsible for their own tax obligations. A platform fee will not be described as a tax unless it is legally a tax.</li>
-        <li>Payments are processed by the payment provider shown at checkout. A payment is treated as successful only after the provider confirms it; a receipt, screenshot, pending message or debit alert alone is not confirmation. Provider terms, eligibility checks, limits and service availability also apply.</li>
-        <li>Payment-provider processing charges may not be returned to Kejetia Market when a transaction is refunded or disputed. This does not, by itself, permit us or a seller to reduce a buyer&apos;s refund where that would conflict with the disclosed checkout terms or applicable law.</li>
-        <li>We do not ask buyers to disclose card security codes, mobile-money PINs or one-time payment authorisation codes to sellers or support. Never pay outside the checkout flow for a marketplace order.</li>
-        <li>Payment-provider settlement, reversals, refunds and disputes are subject to the provider&apos;s rules. A provider may delay or withhold settlement, reverse a transaction or apply a risk reserve where its agreement, payment-network rules or law permits. Any arrangement for collecting marketplace payments or transferring funds to independent sellers will be offered only where approved by the relevant provider and permitted by applicable law.</li>
-      </ul>
-      <p>Do not pay a seller or purported support agent outside the Platform&apos;s official payment flow for a Platform-originated order. Do not rely on payment screenshots as proof of settlement.</p>
-      <h2>7. Delivery and order tracking</h2>
-      <p>Delivery estimates are estimates unless expressly guaranteed. Sellers must provide accurate fulfilment and tracking information, and buyers should keep their contact and delivery details current. Report non-delivery, damage, missing items or incorrect tracking through the order record or official support channel. An order must not be marked delivered unless delivery has actually occurred.</p>
-      <h2>8. Cancellations, returns and refunds</h2>
-      <p>Cancellation, return, replacement, refund and dispute requests are governed by our <Link href="/legal/returns">Returns, Refunds, Cancellations and Disputes Policy</Link> and any applicable transaction-specific terms. A standard reporting window does not extinguish a mandatory statutory right, warranty or remedy. No term in these Conditions removes consumer rights that cannot lawfully be excluded.</p>
-      <h2>9. Seller and business obligations</h2>
-      <p>Sellers must be authorised to sell their products, comply with applicable laws and product-safety requirements, maintain accurate stock and pricing, fulfil accepted orders, honour valid remedies and protect buyer information. Businesses using advertising services must comply with the applicable advertiser agreement, campaign rules, billing terms and intellectual-property requirements. Read the <Link href="/seller-policies">Seller Policies</Link> and <Link href="/advertiser-legal">Advertiser Terms and Policies</Link>.</p>
-      <h2>10. Acceptable use and prohibited conduct</h2>
-      <p>You must not use the Platform for fraud, money laundering, unlawful sales, counterfeit or stolen goods, harassment, discrimination, fake reviews, review manipulation, deceptive pricing, unauthorised data collection, infringement, malicious uploads, payment manipulation or interference with platform security. You must not bypass platform fees or safeguards by moving Platform-originated transactions off-platform. We may investigate credible reports and take proportionate action.</p>
-      <h2>11. User content and intellectual property</h2>
-      <p>You retain rights you hold in content you submit. You grant the Platform a limited, non-exclusive permission to host, reproduce, adapt for technical display, and show that content as reasonably necessary to operate, promote and secure the service in accordance with your settings and applicable law. You confirm you have permission to submit the content and that it does not unlawfully infringe another person&apos;s rights. Report suspected infringement through official support.</p>
-      <h2>12. Privacy and cookies</h2>
-      <p>Our <Link href="/privacy">Privacy Policy</Link> explains how personal information is handled. The <Link href="/cookies">Cookie Policy and Preferences</Link> describes optional browser storage choices. Seller access to buyer information is limited to legitimate order fulfilment, support and legal obligations; it must not be reused for unrelated marketing without a lawful basis and any required consent.</p>
-      <h2>13. Moderation, suspension and service availability</h2>
-      <p>We may remove content, restrict listings, pause a transaction, request verification or suspend features where reasonably necessary to address safety, suspected fraud, policy breaches, technical risks or legal requirements. Where appropriate, we will provide a reason and a way to request review; urgent action may be taken first to protect users or comply with law. The Platform may change or interrupt features for maintenance, security or operational reasons. We do not promise uninterrupted or error-free availability.</p>
-      <h2>14. Disputes and complaints</h2>
-      <p>Contact support with the relevant account, order, listing or campaign reference and a clear explanation of the issue. We may request proportionate evidence and review relevant transaction records. Nothing in this process prevents you from using a regulator, payment-provider dispute process, court or other remedy available under applicable law.</p>
-      <h2>15. Liability and non-excludable rights</h2>
-      <p>To the extent permitted by law, each user is responsible for their own conduct and obligations. Nothing in these Conditions excludes or limits liability, consumer protection or remedies where such exclusion or limitation is unlawful. Any legally required limitations, exclusions or remedies must be interpreted consistently with applicable law.</p>
-      <h2>16. Changes to these Conditions</h2>
-      <p>We may update these Conditions to reflect changes in services, operations, security or law. We will update the effective date and provide notice or request renewed acceptance where required. Changes do not retroactively remove accrued rights or override mandatory law.</p>
-      <h2>17. Governing law and contact</h2>
-      <p>These Conditions are intended to operate consistently with applicable laws of Ghana and any mandatory laws that apply to a particular user or transaction. The operator must confirm the contracting legal entity, registered address, official legal-notice contact and appropriate dispute forum before final publication. For general support, contact <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a>. Do not send passwords, PINs or one-time codes by email.</p>
-      <div className="settings-footer"><Link href="/privacy" className="button button-soft">Privacy Policy</Link><Link href="/policies" className="button button-primary">All policies</Link></div>
+    <Link href="/policies" className="back-link"><ArrowLeft size={16}/> Back to Legal &amp; Policies</Link>
+    <header className="settings-heading"><span className="section-kicker">LEGAL · 1 OF 4</span><h1>Terms of Use &amp; Marketplace Rules</h1><p>Effective date: {effectiveDate}</p><p>Short guide to using Kejetia Online Mall. Please read before using the platform.</p></header>
+    <article className="settings-card legal-document" style={{ fontSize: "12.5px", lineHeight: 1.55, maxWidth: 900 }}>
+      <p>These terms apply to Kejetia Market Online Shopping Mall (“Kejetia Online Mall”, “we”, “us” or “the Platform”). By accessing an account or using the Platform, you agree to these terms and the relevant policies. Mandatory rights under applicable law are not waived.</p>
+      <h2 style={headingStyle}>1. Marketplace role</h2>
+      <p>Kejetia Online Mall helps buyers discover products and contact independent vendors and businesses. For ordinary listings, buyers and vendors arrange the sale, price, payment, collection or delivery directly. Contacting a vendor is an enquiry, not a platform checkout order. The vendor is responsible for product authenticity, condition, descriptions, stock, pricing, warranties, fulfilment and agreed remedies. Kejetia Online Mall does not collect direct-sale proceeds, does not verify direct payments and does not promise recovery of money paid directly to a vendor. Any legacy transaction actually processed through platform checkout remains governed by its displayed transaction terms.</p>
+      <h2 style={headingStyle}>2. Accounts and acceptable use</h2>
+      <p>Provide accurate account and contact details, keep credentials and verification codes private, and promptly report suspected unauthorised access. You must have legal capacity to use the service and authority to act for any business you represent. Do not impersonate others, evade restrictions, upload unlawful or infringing content, sell prohibited or counterfeit goods, manipulate reviews, deceive buyers, harass users, collect data without authority or interfere with platform security. We may investigate credible reports and take proportionate action, including removing content or restricting accounts.</p>
+      <h2 style={headingStyle}>3. Listings, payments and subscriptions</h2>
+      <p>Vendors must keep listings, prices, stock and product details accurate. Buyers should confirm the final price, availability, payment method and delivery terms directly with the vendor before paying. New open-marketplace sales have no per-sale platform commission. Vendor access costs GH₵100 monthly or GH₵1,050 yearly. Newly approved vendors receive a 30-day trial; seven-day advance renewal reminders apply. Shops and listings are hidden at expiry until a renewal is verified; there is no grace period. Historical order and financial records remain unchanged. Paid promotions are separate services and must be paid for through the displayed approved payment flow.</p>
+      <h2 style={headingStyle} id="returns">4. Returns, refunds and disputes</h2>
+      <p>For direct purchases, contact the vendor first and follow the agreed return, warranty and remedy terms, subject to mandatory consumer rights. Kejetia cannot reverse a direct payment it did not process. If a legacy platform checkout transaction applies, the transaction record and relevant payment, cancellation and refund terms govern. Keep receipts and communications. Report fraud, unsafe products or unresolved concerns to <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a>.</p>
+      <h2 style={headingStyle} id="support">5. Platform content, service and support</h2>
+      <p>You retain rights in content you own, while allowing us to host and display submitted listings and campaign materials as needed to operate the service. Do not submit content you lack permission to use. We work to keep the Platform available but cannot promise uninterrupted service or guarantee a vendor’s conduct, sales results or product quality. Nothing in these terms excludes liability or a remedy that cannot lawfully be excluded.</p>
+      <h2 style={headingStyle}>6. Changes and governing law</h2>
+      <p>We may update these terms and will publish a revised effective date or provide notice where appropriate. Changes do not remove accrued rights or override mandatory law. These terms are governed by applicable laws of Ghana, subject to any mandatory consumer protections. For help, use the <Link href="/support/ai">Kejetia AI Support</Link>, <Link href="/help">Help Centre</Link>, WhatsApp support or the email above.</p>
+      <p><strong>Related documents:</strong> <Link href="/privacy">Privacy &amp; Cookie Policy</Link> · <Link href="/seller-policies">Vendor Terms</Link> · <Link href="/advertiser-legal">Advertising Terms</Link> · <Link href="/cookies">Cookie preferences</Link>.</p>
     </article>
   </main>;
 }

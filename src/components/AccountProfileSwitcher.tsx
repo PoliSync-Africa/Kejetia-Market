@@ -86,25 +86,25 @@ export default function AccountProfileSwitcher() {
       </button>
       {open && <div className="account-profile-menu" role="menu" aria-label="Switch account profile">
         {!user ? <>
-          <p className="account-profile-menu-title">Welcome to Kejetia Market</p>
+          <p className="account-profile-menu-title">Welcome to Kejetia Online Mall</p>
           <Link role="menuitem" href="/account" onClick={() => setOpen(false)}>
             <LogIn size={15} /><span className="profile-option"><strong>Sign in</strong><small>Access your account and orders</small></span>
           </Link>
-          <Link role="menuitem" href="/account?mode=signup" onClick={() => setOpen(false)}>
-            <UserPlus size={15} /><span className="profile-option"><strong>Create account</strong><small>Join Kejetia Market</small></span>
+          <Link role="menuitem" href="/signup" onClick={() => setOpen(false)}>
+            <UserPlus size={15} /><span className="profile-option"><strong>Create account</strong><small>Join Kejetia Online Mall</small></span>
           </Link>
         </> : <>
         <p className="account-profile-menu-title">Switch to</p>
         <Link role="menuitem" href="/" onClick={() => setOpen(false)} className={!onCompanyArea && !onSellerArea ? "is-active" : ""}>
-          <CircleUserRound size={15} /><span className="profile-option"><strong>Personal Account</strong><small>Shop, orders and saved items</small></span>
+          <CircleUserRound size={15} /><span className="profile-option"><strong>Customer Account</strong><small>Shop, contact vendors and manage saved items</small></span>
           
         </Link>
         <Link role="menuitem" href={companies.length > 0 ? "/advertise" : "/advertiser/signup"} onClick={() => setOpen(false)} className={onCompanyArea ? "is-active" : ""}>
-          <Building2 size={15} /><span className="profile-option"><strong>Company Account</strong><small>Campaigns, billing and reports</small></span>
+          <Building2 size={15} /><span className="profile-option"><strong>Business Account</strong><small>Advertisements, billing and campaign reports</small></span>
           
         </Link>
         <Link role="menuitem" href="/seller" onClick={() => setOpen(false)} className={onSellerArea ? "is-active" : ""}>
-          <Store size={15} /><span className="profile-option"><strong>Seller Account</strong><small>Store, listings and sales</small></span>
+          <Store size={15} /><span className="profile-option"><strong>Vendor Account</strong><small>Store, listings and sales</small></span>
           
         </Link>
         </>}

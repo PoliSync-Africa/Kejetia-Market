@@ -11,7 +11,7 @@ test("24-hour delivery fallback is authenticated and scheduled", () => {
   assert.match(fallback, /timingSafeEqual/);
   assert.match(fallback, /if \(!authorized\(request\)\)/);
   assert.match(fallback, /FALLBACK_HOURS = 24/);
-  assert.match(workflow, /cron:\s*"\*\/15 \* \* \* \*"/);
+  assert.match(workflow, /cron:\s*"8,23,38,53 \* \* \* \*"/);
   assert.match(workflow, /secrets\.CRON_SECRET/);
   assert.match(workflow, /Authorization: Bearer \$CRON_SECRET/);
   assert.match(workflow, /api\/cron\/auto-confirm-delivery/);

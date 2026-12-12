@@ -7,6 +7,12 @@ on:
     branches: [main, fix/payment-ledger-recovery-status]
   workflow_dispatch:
 
+# Avoid wasting runner minutes on obsolete runs after a newer commit is pushed.
+concurrency:
+  group: kejetia-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Keep all workflow tokens read-only unless a job explicitly needs more access.
 permissions:
   contents: read
 
@@ -14,13 +20,22 @@ jobs:
   validate:
     name: Validate project
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
+          cache: npm
+      - name: Restore Next.js build cache
+        uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       - name: Install dependencies from committed lockfile
         run: npm ci
       - name: Generate dependency audit report (diagnostic only)
@@ -54,6 +69,7 @@ jobs:
           path: npm-audit-report.json
           if-no-files-found: warn
           retention-days: 7
+
       - name: Analyze dependency fixes (dry run only)
         shell: bash
         run: |
@@ -85,6 +101,13 @@ jobs:
       - name: Production build
         run: npm run build
 
+      - name: Enforce high and critical dependency audit findings
+        if: always() && hashFiles('npm-audit-report.json') != ''
+        run: node scripts/check-npm-audit-report.mjs npm-audit-report.json
+      - name: Explain skipped dependency audit enforcement
+        if: always() && hashFiles('npm-audit-report.json') == ''
+        run: echo "Dependency audit enforcement was not run because npm-audit-report.json was not generated. Check the earlier dependency installation or audit-report generation step; the job remains failed if an earlier required step failed."
+
   delivery-timeout-api-integration:
     name: Delivery timeout API integration (isolated MongoDB)
     runs-on: ubuntu-latest
@@ -93,21 +116,31 @@ jobs:
       MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
       MONGODB_DB: kejetia_delivery_api_test
       CRON_SECRET: isolated-integration-test-secret
+      ORIGIN_VERIFY_SECRET: isolated-origin-verification-secret-32-chars-minimum
       RUN_DELIVERY_INTEGRATION: "true"
       DELIVERY_TEST_BASE_URL: http://127.0.0.1:3000
+      RUN_CATALOGUE_INTEGRATION: "true"
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
+      - name: Restore Next.js build cache
+        uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       - name: Install committed dependencies
         run: npm ci
       - name: Start isolated MongoDB replica set
-        uses: supercharge/mongodb-github-action@1.12.0
+        uses: supercharge/mongodb-github-action@1.12.1
         with:
+          mongodb-image: "public.ecr.aws/docker/library/mongo"
           mongodb-version: "7.0"
           mongodb-replica-set: rs0
       - name: Build application
@@ -129,14 +162,108 @@ jobs:
           exit 1
       - name: Run API authentication, transaction, rollback, and persistence tests
         run: node --test tests/delivery-timeout-fallback.integration.test.mjs
+      - name: Run catalogue filter and pagination integration tests
+        run: node --test tests/catalogue-filtering.integration.test.mjs
+      - name: Run Super Admin delivery tracking API integration tests against isolated MongoDB
+        env:
+          RUN_DELIVERY_TRACKING_INTEGRATION: "true"
+          DELIVERY_TRACKING_TEST_BASE_URL: http://127.0.0.1:3000
+        run: node --test tests/super-admin-delivery-tracking.integration.test.mjs
       - name: Run seller payout accounting integration tests against isolated MongoDB
         env:
           PAYOUT_TEST_MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
           PAYOUT_TEST_MONGODB_DB: kejetia_payout_test
         run: npm run test:payout-accounting:integration
+      - name: Run pricing audit rollback and concurrency integration tests
+        env:
+          PRICING_TEST_MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
+          PRICING_TEST_MONGODB_DB: kejetia_pricing_test
+        run: node --experimental-strip-types --test tests/pricing-audit-atomicity.test.mjs
+      - name: Run isolated end-to-end shopping journey with synthetic Paystack
+        shell: bash
+        env:
+          RUN_SHOPPING_JOURNEY_INTEGRATION: "true"
+          SHOPPING_JOURNEY_TEST_BASE_URL: http://127.0.0.1:3100
+          MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
+          MONGODB_DB: kejetia_shopping_journey_test
+          PAYSTACK_SECRET_KEY: kejetia-e2e-not-a-real-secret
+          ORIGIN_VERIFY_SECRET: isolated-origin-verification-secret-32-chars-minimum
+          KEJETIA_TEST_PAYSTACK_MOCK_ENABLED: "true"
+          KEJETIA_TEST_PAYSTACK_MOCK_URL: http://127.0.0.1:43117
+        run: |
+          set -euo pipefail
+
+          # Reuse the already-built production artifact in place. Copying .next while
+          # another step is using its build output can leave incomplete manifests.
+          app_dir="$GITHUB_WORKSPACE"
+
+          export MONGODB_URI=mongodb://127.0.0.1:27017/?replicaSet=rs0
+          export MONGODB_DB=kejetia_shopping_journey_test
+          export PAYSTACK_SECRET_KEY=kejetia-e2e-not-a-real-secret
+          export ORIGIN_VERIFY_SECRET=isolated-origin-verification-secret-32-chars-minimum
+          export KEJETIA_TEST_PAYSTACK_MOCK_ENABLED=true
+          export KEJETIA_TEST_PAYSTACK_MOCK_URL=http://127.0.0.1:43117
+          export KEJETIA_TEST_PAYSTACK_MOCK_PORT=43117
+          export NEXT_TELEMETRY_DISABLED=1
+
+          node "$GITHUB_WORKSPACE/scripts/mock-paystack-server.mjs" > /tmp/kejetia-paystack-mock.log 2>&1 &
+          echo $! > /tmp/kejetia-paystack-mock.pid
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:43117/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:43117/health >/dev/null
+
+          (
+            cd "$GITHUB_WORKSPACE"
+            export NODE_ENV=production
+            npm run start -- --hostname 127.0.0.1 --port 3100
+          ) > /tmp/kejetia-shopping-journey-start.log 2>&1 &
+          echo $! > /tmp/kejetia-shopping-journey-start.pid
+
+          app_ready=false
+          for attempt in $(seq 1 90); do
+            if curl --silent --fail http://127.0.0.1:3100/api/health >/dev/null; then
+              app_ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$app_ready" != "true" ]; then
+            cat /tmp/kejetia-shopping-journey-start.log
+            echo "Production shopping journey server did not become healthy" >&2
+            exit 1
+          fi
+
+          cd "$GITHUB_WORKSPACE"
+          node --test tests/shopping-journey.integration.test.mjs
+      - name: Run payment and refund webhook integration tests with synthetic Paystack
+        env:
+          RUN_PAYMENT_REFUND_INTEGRATION: "true"
+          PAYMENT_REFUND_TEST_BASE_URL: http://127.0.0.1:3100
+          ORIGIN_VERIFY_SECRET: isolated-origin-verification-secret-32-chars-minimum
+          MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
+          MONGODB_DB: kejetia_shopping_journey_test
+          PAYSTACK_SECRET_KEY: kejetia-e2e-not-a-real-secret
+          KEJETIA_TEST_PAYSTACK_MOCK_ENABLED: "true"
+          KEJETIA_TEST_PAYSTACK_MOCK_URL: http://127.0.0.1:43117
+        run: node --test tests/paystack-payment-refund.integration.test.mjs
+      - name: Stop isolated shopping journey services
+        if: always()
+        shell: bash
+        run: |
+          for pid_file in /tmp/kejetia-shopping-journey-start.pid /tmp/kejetia-paystack-mock.pid; do
+            if [ -f "$pid_file" ]; then
+              pid="$(cat "$pid_file")"
+              kill "$pid" 2>/dev/null || true
+            fi
+          done
       - name: Show application logs on failure
         if: failure()
-        run: cat /tmp/kejetia-next-start.log || true
+        run: |
+          cat /tmp/kejetia-next-start.log || true
+          cat /tmp/kejetia-shopping-journey-start.log || true
+          cat /tmp/kejetia-paystack-mock.log || true
 
   secret-scan:
     name: Scan for exposed secrets
@@ -144,7 +271,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout full history
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Scan PR changes or main history
@@ -164,10 +291,19 @@ jobs:
           else
             log_opts="--first-parent HEAD"
           fi
-          docker run --rm \
-            -v "$PWD:/path" \
-            zricethezav/gitleaks:v8.24.3 \
-            detect --source=/path --config=/path/.gitleaks.toml --log-opts="$log_opts" --report-format=json --report-path=/path/gitleaks-report.json --redact --exit-code=0
+          # Avoid Docker Hub token/image-pull outages by downloading the pinned
+          # upstream release binary directly from GitHub, with checksum verification.
+          version="8.24.3"
+          archive="gitleaks_${version}_linux_x64.tar.gz"
+          release_url="https://github.com/gitleaks/gitleaks/releases/download/v${version}"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
+            "${release_url}/${archive}" --output "/tmp/${archive}"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
+            "${release_url}/gitleaks_${version}_checksums.txt" --output /tmp/gitleaks-checksums.txt
+          grep " ${archive}$" /tmp/gitleaks-checksums.txt | (cd /tmp && sha256sum --check)
+          tar -xzf "/tmp/${archive}" -C /tmp gitleaks
+          install -m 0755 /tmp/gitleaks /usr/local/bin/gitleaks
+          gitleaks detect --source="$PWD" --config="$PWD/.gitleaks.toml" --log-opts="$log_opts" --report-format=json --report-path="$PWD/gitleaks-report.json" --redact --exit-code=0
           node <<'NODE'
           const fs = require("node:fs");
           const findings = JSON.parse(fs.readFileSync("gitleaks-report.json", "utf8"));

@@ -5,42 +5,47 @@
   "description": "Modern multi-vendor e-commerce marketplace",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/assert-csp-dynamic-rendering.mjs && node scripts/assert-brand-assets.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "mobile:add": "npx cap add android && npx cap add ios",
-    "mobile:sync": "npx cap sync",
-    "mobile:open:android": "npx cap open android",
-    "mobile:open:ios": "npx cap open ios",
-    "mobile:build": "npm run build && npx cap sync",
     "prepare:lockfile": "npm install --package-lock-only --ignore-scripts",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "seller:store-name:migrate": "node scripts/migrate-seller-store-name-index.mjs",
+    "vendor:trials:migrate": "node scripts/grant-existing-vendor-trials.mjs",
+    "vendor:transition:migrate": "node scripts/grant-existing-vendor-trials.mjs",
     "super-admin:bootstrap": "node scripts/bootstrap-super-admin.mjs",
     "test:payout-accounting": "node --experimental-strip-types --test tests/seller-payout-accounting.test.mjs",
-    "test:payout-accounting:integration": "node --experimental-strip-types --test tests/seller-payout-accounting.integration.test.mjs"
+    "test:payout-accounting:integration": "node --experimental-strip-types --test tests/seller-payout-accounting.integration.test.mjs",
+    "predev": "node scripts/prepare-brand-assets.mjs",
+    "prebuild": "node scripts/prepare-brand-assets.mjs",
+    "mobile:test:security": "node --test tests/mobile-hosted-wrapper-security.test.mjs",
+    "mobile:android:build": "gradle -p mobile/android assembleDebug",
+    "mobile:ios:generate": "cd mobile/ios && xcodegen generate --spec project.yml",
+    "mobile:ios:open": "cd mobile/ios && open KejetiaMobile.xcodeproj"
   },
   "dependencies": {
-    "lucide-react": "^0.468.0",
-    "next": "^15.1.6",
+    "@aws-sdk/client-s3": "^3.1186.0",
+    "@sentry/nextjs": "^11.24.0",
+    "lucide-react": "^1.89.0",
+    "mongodb": "^7.10.0",
+    "next": "^16.5.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "mongodb": "^6.12.0",
-    "sharp": "^0.35.5",
-    "typescript": "^5.7.2",
-    "@aws-sdk/client-s3": "^3.900.0"
+    "sharp": "^0.35.5"
   },
   "devDependencies": {
-    "@capacitor/android": "^8.0.0",
-    "@capacitor/cli": "^8.0.0",
-    "@capacitor/core": "^8.0.0",
-    "@capacitor/ios": "^8.0.0",
-    "@types/node": "^22.10.5",
-    "@types/react": "^19.0.3",
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/ios": "^9.1.1",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.0.3",
     "eslint": "^9.17.0",
-    "eslint-config-next": "^15.1.6",
-    "minimatch": "3.1.5"
+    "eslint-config-next": "^16.5.1",
+    "minimatch": "11.0.11",
+    "typescript": "^6.0.3"
   },
   "engines": {
     "node": ">=22 <25"
@@ -48,9 +53,14 @@
   "overrides": {
     "postcss": "^8.5.23",
     "uuid": "^11.1.1",
-    "glob": "^14.0.4",
+    "glob": {
+      ".": "^14.0.4",
+      "minimatch": "^11.0.12"
+    },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.5"
-    }
+      "minimatch": "^11.0.12"
+    },
+    "cross-spawn": "7.1.2",
+    "tar": "8.1.5"
   }
 }

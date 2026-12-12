@@ -23,18 +23,29 @@ test("order email outbox deduplicates events and retries transient failures", ()
   assert.match(notifications, /retryPendingOrderEmails/);
 });
 
+test("push outbox is idempotently repaired when the in-app notification already exists", () => {
+  assert.match(notifications, /notificationPersisted = notificationWrite\.acknowledged === true/);
+  assert.match(notifications, /if \(notificationPersisted\)/);
+  assert.match(notifications, /Re-enqueue idempotently every time/);
+  assert.match(notifications, /Repair the gap where an in-app notification was saved but its push-outbox/);
+  assert.match(notifications, /collection\("notifications"\)\.find/);
+  assert.match(notifications, /type: "order_update"/);
+  assert.match(notifications, /limit\(200\)/);
+  assert.match(notifications, /recovered/);
+});
+
 test("order emails use verified account email and escape message content", () => {
   assert.match(notifications, /emailVerificationRequired === true/);
   assert.match(notifications, /escapeHtml\(claim\.message\)/);
   assert.match(notifications, /sendBrevoEmail/);
 });
 
-test("buyer receives an order-created email only after the order transaction commits", () => {
-  assert.match(orders, /await session\.withTransaction/);
-  assert.match(orders, /event: "order_created_payment_pending"/);
-  assert.ok(orders.indexOf("event: \"order_created_payment_pending\"") > orders.indexOf("await session.withTransaction"));
+test("new buyer order creation cannot enqueue order-created emails", () => {
+  assert.match(orders, /status:\s*410/);
+  assert.doesNotMatch(orders, /event: "order_created_payment_pending"/);
+  assert.doesNotMatch(orders, /createOrderNotification/);
+  assert.match(notifications, /order_email_outbox/);
 });
-
 test("payment, tracking, and buyer delivery confirmation trigger email through the shared notification helper", () => {
   assert.match(payment, /event: "payment_verified"/);
   assert.match(payment, /payment_verified_seller_/);

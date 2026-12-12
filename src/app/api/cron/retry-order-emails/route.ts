@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase } from "@/lib/mongodb";
 import { retryPendingOrderEmails } from "@/lib/order-notifications";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   if (!authorized(request)) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
 
   try {
-    const db = (await getMongoClient()).db(process.env.MONGODB_DB || "kejetia_market");
+    const db = await getDatabase();
     const result = await retryPendingOrderEmails(db, 50);
     return NextResponse.json({ ok: true, ...result }, { headers: { "Cache-Control": "no-store" } });
   } catch {

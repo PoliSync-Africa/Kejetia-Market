@@ -9,23 +9,23 @@
 - [ ] Accessibility, responsive device QA and image handling
 
 ## Phase 2 — Identity and seller onboarding
-- [x] Buyer sign-up and sign-in foundation with email/phone identifier support\n- [ ] Email/phone verification, recovery and account deletion
+- [x] Buyer sign-up and sign-in foundation with email/phone identifier support\n- [x] Email/phone verification and account recovery flows (account deletion remains to be verified)
 - [x] Seller onboarding application workflow\n- [ ] Business/identity verification operations
-- [ ] Server-enforced RBAC for buyers, sellers, support staff, admins and super admins
-- [ ] Audit trail for privileged operations
+- [x] Server-enforced RBAC and role-permission checks
+- [x] Audit trail for privileged operations
 - [ ] Profile, addresses, privacy and notification preferences
 
 ## Phase 3 — Catalogue and orders
 - [ ] MongoDB models, validation, indexes and migration/seed strategy
 - [ ] Seller product, variant, pricing, image, quantity and inventory management
 - [ ] Search/filter pagination and SEO metadata
-- [x] Persistent cart and server-side price/stock revalidation
-- [x] Order state machine foundation, transactional stock reservation and cancellation
+- [x] Legacy cart and order infrastructure retained for historical compatibility; active new-purchase journey uses direct seller contact
+- [x] Historical order state and financial records preserved; no new platform-managed buyer checkout
 - [ ] Email/SMS notifications and order history
 
 ## Phase 4 — Payments and fulfilment
-- [ ] Provider-backed checkout for Paystack and/or Flutterwave
-- [ ] Signed webhook verification, idempotency keys and reconciliation
+- [x] Verified Paystack payments for seller subscriptions and paid promotions; no new buyer checkout or order creation for direct marketplace sales
+- [x] Signed webhook verification and idempotent payment handling; reconciliation workflow remains a launch-readiness item
 - [ ] Cancellations, refunds and dispute lifecycle
 - [ ] Shipping zones, fee calculation, tracking and courier adapters
 - [x] Seller/platform financial ledger foundation and admin finance overview\n- [ ] Payout approval, settlement transfers and reconciliation
@@ -40,8 +40,8 @@
 - [ ] Multicurrency and localization framework
 
 ## Phase 6 — Production readiness
-- [ ] Automated unit, integration and end-to-end tests
-- [ ] Security review, rate limiting, CSRF/XSS protection and secure headers
+- [x] Automated unit and integration tests; end-to-end coverage exists for key purchase/payment flows
+- [x] Security controls implemented: rate limiting, CSRF/origin protections, XSS-related safeguards and secure headers (production configuration still requires verification)
 - [ ] Upload restrictions, malware/content scanning and storage access policy
 - [ ] Secrets configured in hosting dashboard; production environment isolated
 - [ ] Logging, alerting, error tracking, backup/restore test and incident runbook

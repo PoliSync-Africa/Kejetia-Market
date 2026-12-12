@@ -19,19 +19,25 @@ const schedules = [
     workflow: "../.github/workflows/retry-order-emails.yml",
     route: "../src/app/api/cron/retry-order-emails/route.ts",
     endpoint: "/api/cron/retry-order-emails"
+  },
+  {
+    workflow: "../.github/workflows/purge-scheduled-account-deletions.yml",
+    route: "../src/app/api/cron/purge-scheduled-account-deletions/route.ts",
+    endpoint: "/api/cron/purge-scheduled-account-deletions"
   }
 ];
 
-test("scheduled cron jobs call the production hostname and match an implemented API route", () => {
+test("scheduled cron jobs call the direct Render origin and match an authenticated API route", () => {
   for (const item of schedules) {
     const workflow = read(item.workflow);
     const route = read(item.route);
-    assert.ok(workflow.includes("https://kejetiaonlinemall.com" + item.endpoint), item.workflow);
-    assert.ok(!workflow.includes("kejetia-market.onrender.com"), item.workflow + " must not use the disabled Render subdomain");
+    assert.ok(workflow.includes("https://kejetia-market.onrender.com" + item.endpoint), item.workflow);
+    assert.ok(!workflow.includes("https://kejetiaonlinemall.com/api/cron/"), item.workflow + " must bypass the public Cloudflare proxy");
     assert.ok(workflow.includes("--request POST"), item.workflow + " must call the protected cron endpoint using POST");
     assert.ok(workflow.includes('Authorization: Bearer $CRON_SECRET'), item.workflow + " must include the cron bearer token");
     assert.match(route, /export async function POST\(request: Request\)/, item.route);
     assert.match(route, /if \(!authorized\(request\)\)/, item.route);
+    assert.match(route, /timingSafeEqual/, item.route);
   }
 });
 

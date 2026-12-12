@@ -28,25 +28,32 @@ export default function DisplayAccessibilityPage() {
 
   useEffect(() => {
     let active = true;
+    const applyLocalPreferences = () => {
+      try {
+        const stored = localStorage.getItem("km-display-accessibility");
+        if (stored && active) {
+          const saved = JSON.parse(stored);
+          const next: DisplayPrefs = {
+            displayMode: ["light", "dark", "system"].includes(saved.displayMode) ? saved.displayMode : defaults.displayMode,
+            textScale: typeof saved.textScale === "number" ? Math.min(150, Math.max(80, saved.textScale)) : defaults.textScale,
+            reducedMotion: Boolean(saved.reducedMotion), highContrast: Boolean(saved.highContrast), screenReader: Boolean(saved.screenReader), largeTargets: Boolean(saved.largeTargets), pauseAutoplay: Boolean(saved.pauseAutoplay),
+          };
+          setPrefs(next);
+          applyPreferences(next);
+        }
+      } catch {}
+    };
     fetch("/api/auth/me", { cache: "no-store" }).then(async response => {
       if (!response.ok) {
-        try {
-          const stored = localStorage.getItem("km-display-accessibility");
-          if (stored && active) {
-            const saved = JSON.parse(stored);
-            const next: DisplayPrefs = {
-              displayMode: ["light", "dark", "system"].includes(saved.displayMode) ? saved.displayMode : defaults.displayMode,
-              textScale: typeof saved.textScale === "number" ? Math.min(150, Math.max(80, saved.textScale)) : defaults.textScale,
-              reducedMotion: Boolean(saved.reducedMotion), highContrast: Boolean(saved.highContrast), screenReader: Boolean(saved.screenReader), largeTargets: Boolean(saved.largeTargets), pauseAutoplay: Boolean(saved.pauseAutoplay),
-            };
-            setPrefs(next);
-            applyPreferences(next);
-          }
-        } catch {}
+        applyLocalPreferences();
         return;
       }
       const data = await response.json();
       if (!active) return;
+      if (data?.authenticated !== true || !data.user) {
+        applyLocalPreferences();
+        return;
+      }
       setSignedIn(true);
       const saved = data.user?.settings || {};
       const next: DisplayPrefs = {
@@ -102,7 +109,7 @@ export default function DisplayAccessibilityPage() {
     <section className="display-card">
       <div className="display-card-heading display-text-heading"><div><h2>Text size</h2><p>Adjust text size across supported marketplace screens.</p></div><strong>{prefs.textScale}%</strong></div>
       <div className="display-text-controls"><button type="button" aria-label="Decrease text size" disabled={prefs.textScale<=80} onClick={() => update({textScale:Math.max(80,prefs.textScale-10)})}><Minus size={19}/></button><input aria-label="Text size" type="range" min="80" max="150" step="10" value={prefs.textScale} onChange={e=>update({textScale:Number(e.target.value)})}/><button type="button" aria-label="Increase text size" disabled={prefs.textScale>=150} onClick={() => update({textScale:Math.min(150,prefs.textScale+10)})}><Plus size={19}/></button></div>
-      <div className="display-text-preview" style={{fontSize:`calc(15px * ${prefs.textScale / 100})`}}>This is a sample text. It previews how text will appear across supported Kejetia Market screens.</div>
+      <div className="display-text-preview" style={{fontSize:`calc(15px * ${prefs.textScale / 100})`}}>This is a sample text. It previews how text will appear across supported Kejetia Online Mall screens.</div>
     </section>
 
     <section className="display-card display-switch-card">
@@ -120,8 +127,8 @@ export default function DisplayAccessibilityPage() {
     </section>
 
     <section className="display-card display-preview-card">
-      <h2>Preview</h2><p>Example product card with your current display settings.</p>
-      <div className="display-product-preview"><div className="display-product-art" aria-hidden="true">🎒</div><div className="display-product-copy"><strong>Everyday backpack</strong><span aria-label="Rated 4.8 out of 5">★★★★★ <small>4.8 (320)</small></span><b>GH₵ 249.00</b></div><Link href="/?search=backpack" className="button button-primary">View</Link></div>
+      <h2>Preview</h2>
+      <p>Use the text sample above to preview your display settings. Real product cards will appear here once approved sellers publish listings.</p>
     </section>
 
     {!signedIn && !loading && <p className="display-signin-note">You can preview preferences on this device. <Link href="/account">Sign in</Link> to sync them to your account.</p>}

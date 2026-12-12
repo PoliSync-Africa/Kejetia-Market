@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { getFullyEligibleSellerIdsAfterConfirmation, markSellerPayoutsEligibleForSettlement } from "@/lib/seller-payout-accounting";
 
 export const dynamic = "force-dynamic";
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
   const now = new Date();
   const cutoff = new Date(now.getTime() - FALLBACK_HOURS * 60 * 60 * 1000);
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const orders = db.collection<OrderRecord>("orders");
   // Select only orders that already have at least one allocation whose seller
   // delivery record has passed the 24-hour threshold. Filtering before the

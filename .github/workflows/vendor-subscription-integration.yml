@@ -1,0 +1,87 @@
+name: Vendor subscription lifecycle integration
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vendor-subscription-integration:
+    name: Vendor subscription lifecycle (isolated MongoDB)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
+      MONGODB_DB: kejetia_vendor_subscription_test
+      CRON_SECRET: isolated-vendor-subscription-cron-secret
+      PAYSTACK_SECRET_KEY: kejetia-e2e-not-a-real-secret
+      KEJETIA_TEST_PAYSTACK_MOCK_ENABLED: "true"
+      KEJETIA_TEST_PAYSTACK_MOCK_URL: http://127.0.0.1:43117
+      KEJETIA_TEST_PAYSTACK_MOCK_PORT: "43117"
+      RUN_VENDOR_SUBSCRIPTION_INTEGRATION: "true"
+      VENDOR_SUBSCRIPTION_TEST_BASE_URL: http://127.0.0.1:3200
+      BREVO_API_KEY: ""
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install committed dependencies
+        run: npm ci
+      - name: Start isolated MongoDB replica set
+        uses: supercharge/mongodb-github-action@1.12.1
+        with:
+          mongodb-image: "public.ecr.aws/docker/library/mongo"
+          mongodb-version: "7.0"
+          mongodb-replica-set: rs0
+      - name: Build application
+        run: npm run build
+      - name: Start isolated Paystack mock
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/mock-paystack-server.mjs > /tmp/kejetia-vendor-subscription-paystack-mock.log 2>&1 &
+          echo $! > /tmp/kejetia-vendor-subscription-paystack-mock.pid
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:43117/health >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/kejetia-vendor-subscription-paystack-mock.log
+          echo "Isolated Paystack mock did not start" >&2
+          exit 1
+      - name: Start app against dedicated disposable database
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run start -- --hostname 127.0.0.1 --port 3200 > /tmp/kejetia-vendor-subscription-app.log 2>&1 &
+          echo $! > /tmp/kejetia-vendor-subscription-app.pid
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:3200/api/health >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/kejetia-vendor-subscription-app.log
+          echo "Application did not start" >&2
+          exit 1
+      - name: Exercise subscription lifecycle against isolated MongoDB
+        run: node --test tests/vendor-subscription-lifecycle.integration.test.mjs
+      - name: Show application logs on failure
+        if: failure()
+        run: |
+          cat /tmp/kejetia-vendor-subscription-app.log || true
+          cat /tmp/kejetia-vendor-subscription-paystack-mock.log || true
+      - name: Stop isolated application and Paystack mock
+        if: always()
+        run: |
+          for pid_file in /tmp/kejetia-vendor-subscription-app.pid /tmp/kejetia-vendor-subscription-paystack-mock.pid; do
+            if [ -f "$pid_file" ]; then
+              kill "$(cat "$pid_file")" 2>/dev/null || true
+            fi
+          done

@@ -25,10 +25,15 @@ const PUBLIC_PRODUCT_FIELDS = [
 ] as const;
 
 const PUBLIC_DERIVED_FIELDS = new Set([
+  // Values that are public but computed by the server must override raw database fields.
+  "price",
+  "discountPercent",
   "seller",
   "previousPrice",
   "promotionLabel",
+  "promotion",
   "sellerStoreName",
+  "sellerBusinessType",
   "sellerBusinessVerified",
   "storeName",
 ]);

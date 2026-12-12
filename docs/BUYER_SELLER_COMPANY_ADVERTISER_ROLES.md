@@ -30,14 +30,14 @@ A buyer browses the marketplace, purchases products, pays for orders, and receiv
 
 ### Interface experience
 - Storefront with product search, categories, filters, sorting, product details, and media-supported promotional placements.
-- Persistent cart, quantity controls, cart counter, wishlist, and checkout.
-- Checkout fields for first name, surname, phone number, region, and manually entered town/address as applicable.
+- Product catalogue, search, filters, product details, saved items, and direct seller contact. No active buyer cart or platform checkout for new marketplace purchases.
+- Product details must clearly explain that buyers and sellers independently arrange payment and delivery.
 - Order history, payment status, shipment tracking, delivery notifications, returns, complaints, and support.
 - Own profile, saved addresses, preferences, reviews, and account security settings.
 
 ### Registration flow
 - The public registration page must offer two explicit choices: **Buyer** and **Seller**.
-- Buyer registration collects the required personal/contact details, password, date of birth, and legal acceptance, then creates a buyer account only. Buyer registration must not grant seller privileges.
+- Buyer registration collects the required personal details, email address, password, date of birth, and legal acceptance. Email verification with a one-time code is mandatory before account creation. A Ghana mobile number and phone OTP verification are optional; buyers may skip phone verification and complete it later in account settings. Buyer registration creates a buyer account only and must not grant seller privileges.
 - Seller registration is one complete guided process: collect the account credentials and personal details, date of birth, phone, Ghana Card number, GhanaPostGPS address, town/city, region, shop location, store name, business type, store description, required Ghana Card front/back images, passport-size photo, and seller-verification consent. The business registration certificate is optional.
 - The seller account and seller profile must be created atomically in the same registration request. The user is created with role `seller` and seller status `pending`; the seller profile is also `pending`. Do not create a buyer account first and ask the user to repeat their details in a separate application.
 - Identity documents must be validated and stored in private document storage, never public product-image storage. Super Admin reviewers may view the three identity images only through an authenticated, application-scoped endpoint; never expose bucket keys or public URLs. If registration fails after temporary document upload, attempt cleanup and do not leave a partially created user/profile.
@@ -45,7 +45,7 @@ A buyer browses the marketplace, purchases products, pays for orders, and receiv
 - Seller functionality remains unavailable until Super Admin approval. An existing buyer may still start seller onboarding later through the Seller Centre; that separate upgrade path must validate the DOB already stored on their account.
 
 ### Access boundaries
-- Buyers can access and update only their own profile, cart, addresses, eligible orders, and reviews.
+- Buyers can access and update only their own profile, saved items, eligible historical orders, and reviews.
 - Buyers cannot modify listings or inventory, access other customers' private information, approve their own refunds, alter fees, or access company, advertiser, staff, or platform administration records.
 - Becoming a seller requires a separate onboarding and approval process.
 
@@ -68,7 +68,7 @@ A seller is an individual or business approved to list products and fulfil order
 - Order processing and dispatch workflows with clear status history.
 - Shipment tracking updates and delivery information.
 - Customer communication, disputes, returns, and support.
-- Sales reports, commission/fee statements, payout history, verification status, and account settings.
+- Subscription status, promotion billing, relevant historical financial records, verification status, and account settings. Historical commission and payout records remain available for audit.
 
 ### Access boundaries
 - Sellers can manage only their own permitted store, listings, stock, and assigned orders.
@@ -154,7 +154,7 @@ A “Yes” indicates intended capability only; account status, verification, an
 - Navigation must show only relevant, authorized features for the current account.
 - APIs and server actions must independently check role, permission, account status, and resource ownership.
 - Client-submitted role names, prices, payment status, permissions, or ownership claims must never be trusted without server-side validation.
-- Sensitive account or role changes must revoke affected sessions where appropriate and generate an audit record.
+- Sensitive account or role changes must revoke affected sessions where appropriate and generate an audit record in the same transaction as the change. Privileged staff creation, permission changes, suspension, restoration, and legacy-role reassignment must require recent Super Admin MFA and a meaningful reason, and record the actor, target, timestamp, and relevant before-and-after role, permission, and suspension state. Audit failure must prevent the related mutation from committing. Audit metadata must not contain passwords, OTP/MFA codes, session tokens, or secrets.
 - Display clear, respectful explanations for denied actions without revealing sensitive system details.
 - Provide appropriate support and appeal channels for verification, moderation, suspension, payment, and dispute decisions.
 - Keep personal and financial information private and visible only when needed for an authorized purpose.
@@ -165,7 +165,7 @@ A “Yes” indicates intended capability only; account status, verification, an
 - Date of birth is mandatory during every new account registration, including buyer registration and seller onboarding.
 - The server validates the supplied calendar date and calculates age; client-provided age values are never trusted.
 - Date of birth is private account information and must not be exposed on public profiles, storefronts, or seller listings.
-- Seller applicants must be at least 18 years old. A parent or guardian cannot use consent to bypass the seller minimum-age requirement.
+- Seller applicants must be at least 21 years old. A parent or guardian cannot use consent to bypass the seller minimum-age requirement.
 - Users below 18 must not be enrolled in an ordinary buyer account until the age-appropriate, verified parent or legal guardian consent workflow is available and any applicable jurisdictional requirements are met.
 - The guardian process must verify the adult's authority and consent; collecting an unverified guardian name, email address, or checkbox is not sufficient.
 - Under-13 users must be blocked from account creation unless a separately approved legal and product policy establishes a lawful, age-appropriate alternative.

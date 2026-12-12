@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getPublicSiteUrl } from "@/lib/site-url";
 
 type PublicProfile = {
   id: string;
@@ -10,8 +11,8 @@ type PublicProfile = {
 
 type ProfileResponse = { profile?: PublicProfile };
 
-const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://kejetiaonlinemall.com").replace(/\/$/, "");
-const brand = "Kejetia Market Online Shopping Mall";
+const siteUrl = getPublicSiteUrl();
+const brand = "Kejetia Online Mall";
 
 async function getPublicProfile(id: string): Promise<PublicProfile | null> {
   try {
@@ -39,7 +40,7 @@ export async function generateMetadata(
   const description = profile
     ? `View ${profile.displayName}'s ${profile.accountType === "seller" ? "seller" : "buyer"} profile on ${brand}.${profile.accountType === "seller" && profile.businessType ? ` Business type: ${profile.businessType}.` : ""}`
     : `Discover members and businesses on ${brand}.`;
-  const imageUrl = profile?.profilePhotoUrl || `${siteUrl}/kejetia-market-original-logo.PNG`;
+  const imageUrl = profile?.profilePhotoUrl || `${siteUrl}/og-image.png`;
   const image = { url: imageUrl, alt: profile ? `${profile.displayName} profile photo` : `${brand} official preview` };
 
   return {

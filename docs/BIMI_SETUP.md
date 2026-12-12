@@ -7,7 +7,7 @@ The original file is never edited, recoloured or redrawn.
 
 | Purpose | File | Size |
 | --- | --- | --- |
-| Original artwork (never edit) | `/public/kejetia-market-original-logo.PNG` | 1536x1024 |
+| Original artwork (retained source; never edit) | `/public/kejetia-market-horizontal-source.JPG` | Original source |
 | Browser tab icon (all tab sizes in one file) | `/public/favicon.ico` | 16, 32, 48 |
 | Browser tab icon (PNG, transparent) | `/public/favicon-16x16.png` | 16x16 |
 | Browser tab icon (PNG, transparent) | `/public/favicon-32x32.png` | 32x32 |
@@ -16,7 +16,7 @@ The original file is never edited, recoloured or redrawn.
 | Round-mask install icon | `/public/icon-maskable-512.png` | 512x512 |
 | Link-sharing picture (WhatsApp, Facebook, X, LinkedIn) | `/public/og-image.png` | 1200x630 |
 | Square logo for email and social profiles | `/public/kejetia-logo-square-512.png`, `/public/kejetia-logo-square-1024.png` | 512, 1024 |
-| Wide logo on white | `/public/kejetia-market-full-logo.png` | 1920x640 |
+| Responsive horizontal storefront logos | `/public/kejetia-market-logo-240.webp` through `/public/kejetia-market-logo-1140.webp` | 240–1140 px wide |
 
 The tab icon, iPhone icon and sharing picture are wired up in
 `src/app/layout.tsx`; the install icons are wired up in

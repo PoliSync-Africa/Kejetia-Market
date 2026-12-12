@@ -33,7 +33,7 @@ test("active sessions and sign-in reject legacy unverified advertiser accounts",
   assert.match(signInRoute, /legacyUnverifiedAdvertiser/);
   assert.match(signInRoute, /requiresEmailVerification: true/);
   const verificationRedirect = accountPage.indexOf("if (data.requiresEmailVerification === true)");
-  const genericErrorBlock = accountPage.indexOf('if (!response.ok) {\n        setMessage(data.error || "Unable to complete the request.");');
+  const genericErrorBlock = accountPage.indexOf('if (!response.ok) {\n        const serverMessage = typeof data.error === "string" ? data.error : "Unable to complete the request.";');
   assert.ok(verificationRedirect !== -1 && genericErrorBlock !== -1 && verificationRedirect < genericErrorBlock);
 });
 

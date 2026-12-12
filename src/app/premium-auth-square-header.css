@@ -1,0 +1,224 @@
+/* Premium account and header refinement. Kept intentionally restrained: square geometry, clear hierarchy, accessible focus, and reduced motion. */
+.header,
+.header-main,
+.top-strip,
+.nav-wrap {
+  border-radius: 0 !important;
+}
+.header {
+  background: rgba(255, 255, 255, 0.97) !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  box-shadow: 0 3px 14px rgba(17, 24, 39, 0.045);
+}
+.header-main {
+  border-radius: 0 !important;
+}
+.brand-symbol {
+  border-radius: 0 !important;
+  transform: none !important;
+}
+.brand-symbol svg {
+  transform: none !important;
+}
+.account-auth-wallpaper,
+.app-page.account-auth-wallpaper {
+  min-height: calc(100svh - 110px);
+  background:
+    radial-gradient(ellipse at 12% 15%, rgba(255, 90, 0, 0.07), transparent 32%),
+    linear-gradient(135deg, #f8fafc 0%, #fff 48%, #f8fafc 100%) !important;
+}
+.account-auth-wallpaper > .app-shell {
+  width: min(1180px, calc(100% - 48px));
+  margin-inline: auto;
+}
+.account-auth-wallpaper .account-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.88fr);
+  gap: clamp(22px, 4vw, 52px);
+  align-items: stretch;
+}
+.account-auth-wallpaper .account-intro {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: clamp(24px, 4vw, 54px) clamp(8px, 2vw, 26px) !important;
+}
+.account-auth-wallpaper .account-intro h1 {
+  max-width: 12ch;
+  font-size: clamp(2.5rem, 5vw, 4.6rem) !important;
+  line-height: 0.99 !important;
+  letter-spacing: -0.065em !important;
+  color: #171b24 !important;
+}
+.account-auth-wallpaper .account-intro > p {
+  max-width: 48ch;
+  color: #59636e !important;
+  font-size: 1rem !important;
+  line-height: 1.75 !important;
+}
+.account-auth-wallpaper .account-benefits {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+.account-auth-wallpaper .account-benefits > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #29313d !important;
+  font-size: 0.94rem !important;
+}
+.account-auth-wallpaper .account-benefits svg {
+  color: #ff5a00;
+}
+.account-auth-wallpaper .account-card,
+.app-page.account-auth-wallpaper .account-card {
+  align-self: center;
+  width: 100%;
+  border: 1px solid #e3e7ed !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: 0 22px 60px rgba(17, 24, 39, 0.09) !important;
+  padding: clamp(22px, 3.2vw, 38px) !important;
+}
+.account-auth-wallpaper .account-card h2 {
+  color: #171b24 !important;
+  font-size: clamp(1.5rem, 2.5vw, 2rem) !important;
+  letter-spacing: -0.045em !important;
+}
+.account-auth-wallpaper .account-card .muted {
+  color: #59636e !important;
+  line-height: 1.65;
+}
+.account-auth-wallpaper .account-card .form-stack {
+  gap: 17px;
+}
+.account-auth-wallpaper .account-card .form-stack label {
+  color: #29313d !important;
+  font-size: 0.82rem !important;
+  font-weight: 650 !important;
+  gap: 8px;
+}
+.account-auth-wallpaper .account-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.account-auth-wallpaper .account-card select,
+.account-auth-wallpaper .account-card textarea {
+  min-height: 48px;
+  border: 1px solid #d5dbe3 !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  color: #171b24 !important;
+  padding: 12px 14px !important;
+  font-size: 0.94rem !important;
+  box-shadow: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.account-auth-wallpaper .account-card input::placeholder,
+.account-auth-wallpaper .account-card textarea::placeholder {
+  color: #788391 !important;
+}
+.account-auth-wallpaper .account-card input:focus,
+.account-auth-wallpaper .account-card select:focus,
+.account-auth-wallpaper .account-card textarea:focus,
+.account-auth-wallpaper .account-card :is(input, select, textarea):focus-visible {
+  border-color: #ff5a00 !important;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(255, 90, 0, 0.14) !important;
+}
+.account-auth-wallpaper .account-card .button,
+.account-auth-wallpaper .buyer-signup-promo .button,
+.account-auth-wallpaper .vendor-registration-cta {
+  min-height: 46px;
+  border-radius: 0 !important;
+  font-weight: 700;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+.account-auth-wallpaper .account-card .button-primary {
+  background: #ff5a00 !important;
+  border: 1px solid #ff5a00 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.account-auth-wallpaper .account-card .button-primary:hover:not(:disabled) {
+  background: #df4e00 !important;
+  border-color: #df4e00 !important;
+  transform: translateY(-1px);
+}
+.account-auth-wallpaper .account-card .button-soft {
+  background: #fff !important;
+  border: 1px solid #d5dbe3 !important;
+  color: #29313d !important;
+}
+.account-auth-wallpaper .account-card .button-soft:hover:not(:disabled) {
+  background: #f8fafc !important;
+  border-color: #9ca7b5 !important;
+}
+.account-auth-wallpaper .account-card .form-message,
+.account-auth-wallpaper .account-card .contact-verification-item,
+.account-auth-wallpaper .account-card .contact-verification-panel,
+.account-auth-wallpaper .account-card .legal-consent-panel,
+.account-auth-wallpaper .account-card .password-requirements {
+  border-radius: 0 !important;
+}
+.account-auth-wallpaper .buyer-signup-promo {
+  border-radius: 0 !important;
+  border: 1px solid #e3e7ed !important;
+  box-shadow: none !important;
+}
+.buyer-signup-page .account-card {
+  max-width: 680px !important;
+}
+.buyer-signup-page .account-card h1,
+.buyer-signup-page .account-card h2 {
+  letter-spacing: -0.045em;
+}
+.buyer-signup-page .account-card [aria-label="Signup progress"] > div {
+  border-radius: 0 !important;
+}
+.account-auth-wallpaper :is(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid rgba(255, 90, 0, 0.28);
+  outline-offset: 2px;
+}
+@media (max-width: 860px) {
+  .account-auth-wallpaper .account-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .account-auth-wallpaper .account-intro {
+    padding: 22px 4px 12px !important;
+  }
+  .account-auth-wallpaper .account-intro h1 {
+    max-width: 16ch;
+    font-size: clamp(2.3rem, 8vw, 3.7rem) !important;
+  }
+  .account-auth-wallpaper .account-benefits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .account-auth-wallpaper .account-benefits > span {
+    align-items: flex-start;
+    font-size: 0.8rem !important;
+  }
+}
+@media (max-width: 600px) {
+  .account-auth-wallpaper > .app-shell {
+    width: min(100% - 28px, 520px);
+  }
+  .account-auth-wallpaper .account-benefits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .account-auth-wallpaper .account-card,
+  .app-page.account-auth-wallpaper .account-card {
+    padding: 20px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-auth-wallpaper *,
+  .account-auth-wallpaper *::before,
+  .account-auth-wallpaper *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

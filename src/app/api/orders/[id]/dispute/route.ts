@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { getMongoClient } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { createOrderNotification } from "@/lib/order-notifications";
 
@@ -44,7 +44,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   }
 
   const client = await getMongoClient();
-  const db = client.db(process.env.MONGODB_DB || "kejetia_market");
+  const db = await getDatabase();
   const orders = db.collection("orders");
   const orderId = new ObjectId(id);
   const caseId = new ObjectId();
