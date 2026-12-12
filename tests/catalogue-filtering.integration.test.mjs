@@ -199,11 +199,13 @@ test("catalogue filters effective prices before pagination and respects seller p
     const inStock = await getProducts("stockStatus=in-stock");
     assert.equal(inStock.response.status, 200);
     assert.equal(inStock.payload.items.length, 2, "missing stock must not be treated as available; only products with known positive stock should match");
+    assert.deepEqual(inStock.payload.items.map((item) => item.name).sort(), ["Acme Flash Sale Jacket", "Classic Acme Tee"].sort(), "in-stock filtering should include only products with known positive stock");
     assert.ok(inStock.payload.items.every((item) => item.sku === undefined), "Seller SKUs must remain private in public catalogue responses");
 
     const soldOut = await getProducts("stockStatus=sold-out");
     assert.equal(soldOut.response.status, 200);
     assert.equal(soldOut.payload.items.length, 1, "unknown stock must not be mislabelled as sold out either");
+    assert.equal(soldOut.payload.items[0].name, "Globex Desk Chair", "only the known zero-stock product should be sold out");
     assert.equal(soldOut.payload.items[0].sku, undefined, "Seller SKU must remain private in public catalogue responses");
 
     const hiddenStoreSearch = await getProducts("q=Hidden%20Wholesale");
