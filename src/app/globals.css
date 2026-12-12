@@ -6375,6 +6375,63 @@ footer.footer,
   position: fixed;
   z-index: 230;
   left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(540px, calc(100% - 24px));
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 7px 5px 9px;
+  color: #fff;
+  background: #171717;
+  border: 1px solid rgba(240, 120, 22, .72);
+  border-radius: 999px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .2), 0 0 0 1px rgba(255,255,255,.035) inset;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+.visitor-signin-brand {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+}
+.visitor-signin-brand img {
+  display: block;
+  width: 27px;
+  height: auto;
+  max-height: 20px;
+  object-fit: contain;
+}
+.visitor-signin-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.visitor-signin-marquee {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+.visitor-signin-marquee-track {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  gap: 5px;
+  color: rgba(255, 255, 255, .9);
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 600;
+  animation: visitor-signin-bounce 6.5s ease-in-out infinite alternate;
+  will-change: transform;
   bottom: max(14px, env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   width: min(220px, calc(100% - 24px));
@@ -6441,8 +6498,6 @@ footer.footer,
     font-size: 10px;
     --visitor-signin-travel: min(116px, calc(100vw - 108px));
   }
-  .visitor-signin-cta > svg:first-of-type { display: none; }
-  .visitor-signin-mobile-icon { display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {
