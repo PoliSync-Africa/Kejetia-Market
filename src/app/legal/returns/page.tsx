@@ -9,6 +9,21 @@ export const metadata: Metadata = {
   title: "Returns, Refunds and Disputes Policy",
   description: "Review the returns, refunds, cancellations and dispute guidance for Kejetia Online Mall users.",
   alternates: { canonical: new URL("/legal/returns", getPublicSiteUrl()).toString() },
+  openGraph: {
+    title: "Returns, Refunds and Disputes Policy",
+    description: "Review the returns, refunds, cancellations and dispute guidance for Kejetia Online Mall users.",
+    url: new URL("/legal/returns", getPublicSiteUrl()).toString() ,
+    siteName: "Kejetia Online Mall",
+    type: "website",
+    images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — online marketplace in Ghana" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Returns, Refunds and Disputes Policy",
+    description: "Review the returns, refunds, cancellations and dispute guidance for Kejetia Online Mall users.",
+    images: [new URL("/og-image.png", getPublicSiteUrl()).toString()],
+  },
+
 };
 
 
