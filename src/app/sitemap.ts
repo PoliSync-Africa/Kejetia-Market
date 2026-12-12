@@ -6,6 +6,7 @@ import { categories } from "../data/products";
 
 const publicRoutes = [
   { path: "/", changeFrequency: "daily", priority: 1 },
+  { path: "/products", changeFrequency: "daily", priority: 0.9 },
   { path: "/about", changeFrequency: "monthly", priority: 0.7 },
   { path: "/buyer-safety", changeFrequency: "monthly", priority: 0.7 },
   { path: "/contact", changeFrequency: "monthly", priority: 0.6 },
