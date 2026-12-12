@@ -67,6 +67,13 @@ test("catalogue responses include approved seller type without leaking private s
   assert.match(catalogueRoute, /seller: storeName/);
 });
 
+test("storefront trusts the server-calculated effective price and never applies a second seller discount", () => {
+  assert.match(storefront, /The catalogue API supplies the canonical effective price after seller/);
+  assert.match(storefront, /const price = Number\.isFinite\(product\.price\) \? Math\.max\(0, product\.price\) : 0/);
+  assert.match(storefront, /const discountPercent = previousPrice > price \? Math\.round\(\(1 - price \/ previousPrice\) \* 10000\) \/ 100 : 0/);
+  assert.doesNotMatch(storefront, /const sellerPercent = Number\.isFinite\(product\.discountPercent\)/);
+});
+
 test("public catalogue search and product details do not expose seller SKUs", () => {
   assert.doesNotMatch(catalogueRoute, /baseFilter\.\$or = \["name", "description", "category", "brand", "sku"\]/);
   assert.doesNotMatch(storefront, /p\.sku \|\|/);
