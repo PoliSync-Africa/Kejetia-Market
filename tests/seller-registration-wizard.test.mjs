@@ -62,7 +62,7 @@ test("seller onboarding uses seven form pages and a separate Kejetia confirmatio
   assert.match(wizard, /title: "Business Details"/);
   assert.match(wizard, /title: "Optional Identity Verification"/);
   assert.match(wizard, /verifyIdentityNow/);
-  assert.match(wizard, /You can verify your identity later/);
+  assert.match(wizard, /verify your identity later from your vendor account/);
   assert.match(signup, /verifyIdentityNow/);
   assert.match(onboard, /verifyIdentityNow/);
   assert.match(onboard, /identityVerificationStatus/);
