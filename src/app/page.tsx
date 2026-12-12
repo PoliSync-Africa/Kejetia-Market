@@ -11,8 +11,27 @@ import { getPublicSiteUrl } from "@/lib/site-url";
 // middleware-generated nonce to its bootstrap scripts in the HTML response.
 export const dynamic = "force-dynamic";
 
+const homeTitle = "Shop Products & Local Vendors in Ghana";
+const homeDescription = "Discover products from Ghanaian vendors and local businesses on Kejetia Online Mall. Browse marketplace listings, compare details and contact sellers directly.";
+
 export const metadata: Metadata = {
+  title: homeTitle,
+  description: homeDescription,
   alternates: { canonical: getPublicSiteUrl() },
+  openGraph: {
+    title: "Kejetia Online Mall | " + homeTitle,
+    description: homeDescription,
+    url: getPublicSiteUrl(),
+    siteName: "Kejetia Online Mall",
+    type: "website",
+    images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — online marketplace in Ghana" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Kejetia Online Mall | " + homeTitle,
+    description: homeDescription,
+    images: [new URL("/og-image.png", getPublicSiteUrl()).toString()],
+  },
 };
 
 export default async function HomePage() {

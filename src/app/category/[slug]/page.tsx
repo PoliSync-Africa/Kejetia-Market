@@ -90,7 +90,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: "Explore current " + category.name.toLowerCase() + " listings from eligible vendors on Kejetia Online Mall in Ghana. Check each listing for current price and availability.",
     alternates: { canonical },
     ...(listings.length ? {} : { robots: { index: false, follow: true } }),
-    openGraph: { title: category.name + " in Ghana", url: canonical, description: "Discover current " + category.name.toLowerCase() + " listings on Kejetia Online Mall.", type: "website" },
+    openGraph: {
+      title: category.name + " in Ghana",
+      url: canonical,
+      description: "Discover current " + category.name.toLowerCase() + " listings on Kejetia Online Mall.",
+      type: "website",
+      images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — " + category.name + " in Ghana" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: category.name + " in Ghana",
+      description: "Discover current " + category.name.toLowerCase() + " listings on Kejetia Online Mall.",
+      images: [new URL("/og-image.png", getPublicSiteUrl()).toString()],
+    },
   };
 }
 

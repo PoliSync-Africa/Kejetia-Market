@@ -6,7 +6,7 @@ import { ArrowLeft, ShieldCheck, FileText } from "lucide-react";
 export default function LegalPage() {
   return <main className="app-page">
     <div className="app-shell legal-page">
-      <Link className="back-link" href="/account"><ArrowLeft size={16} /> Back to account creation</Link>
+      <Link className="back-link" href="/policies"><ArrowLeft size={16} /> Back to Legal &amp; Policies</Link>
       <header className="legal-header">
         <span className="section-kicker"><FileText size={15} /> KEJETIA ONLINE MALL · LEGAL CENTRE</span>
         <h1>Terms, agreements and platform policies</h1>

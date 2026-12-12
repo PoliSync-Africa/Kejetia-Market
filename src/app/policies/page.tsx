@@ -9,6 +9,21 @@ export const metadata: Metadata = {
   title: "Marketplace Policies",
   description: "Read Kejetia Online Mall policies for marketplace use, buyer safety and vendor responsibilities.",
   alternates: { canonical: new URL("/policies", getPublicSiteUrl()).toString() },
+  openGraph: {
+    title: "Marketplace Policies",
+    description: "Read Kejetia Online Mall policies for marketplace use, buyer safety and vendor responsibilities.",
+    url: new URL("/policies", getPublicSiteUrl()).toString() ,
+    siteName: "Kejetia Online Mall",
+    type: "website",
+    images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — online marketplace in Ghana" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Marketplace Policies",
+    description: "Read Kejetia Online Mall policies for marketplace use, buyer safety and vendor responsibilities.",
+    images: [new URL("/og-image.png", getPublicSiteUrl()).toString()],
+  },
+
 };
 
 
@@ -40,8 +55,6 @@ export default function PoliciesPage() {
           </Link>;
         })}
       </div>
-      <p style={{ fontSize: 12, marginTop: 14 }}>Read the <Link href="/legal/seller-guide" style={{ color: "#f05a00", textDecoration: "underline" }}>Official Vendor Guide and Safety Standards</Link> for practical guidance on account security, listing standards and safe buyer contact.</p>
-      <p style={{ fontSize: 12, marginTop: 12 }}><Link href="/legal/seller-guide" style={{ color: "#f05a00", textDecoration: "underline", fontWeight: 600 }}>Official Vendor Guide and Safety Standards</Link></p>
       <nav aria-label="Vendor resources" style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 14 }}><Link href="/seller-policies" style={{ color: "#f05a00", textDecoration: "underline" }}>Vendor Policies</Link><Link href="/legal/seller-guide" style={{ color: "#f05a00", textDecoration: "underline" }}>Official Vendor Guide and Safety Standards</Link></nav>
       <p style={{ fontSize: 11, color: "#626b75", marginTop: 14 }}>Cookie controls remain available separately: <Link href="/cookies" style={{ color: "#f05a00", textDecoration: "underline" }}>manage cookie preferences</Link>. For assistance, visit the <Link href="/help" style={{ color: "#f05a00", textDecoration: "underline" }}>Help Centre</Link> or email <a href="mailto:support@kejetiaonlinemall.com" style={{ color: "#f05a00", textDecoration: "underline" }}>support@kejetiaonlinemall.com</a>.</p>
     </main>

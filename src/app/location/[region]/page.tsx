@@ -96,7 +96,15 @@ export async function generateMetadata({ params }: { params: Promise<{ region: s
       title: "Products and Vendors in " + regionName,
       description: "Browse current listings from eligible vendors in " + regionName + ", Ghana.",
       url: canonical,
+      siteName: "Kejetia Online Mall",
       type: "website",
+      images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — products and vendors in " + regionName }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Products and Vendors in " + regionName,
+      description: "Browse current listings from eligible vendors in " + regionName + ", Ghana.",
+      images: [new URL("/og-image.png", getPublicSiteUrl()).toString()],
     },
   };
 }

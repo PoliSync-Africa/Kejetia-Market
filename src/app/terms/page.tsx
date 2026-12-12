@@ -8,6 +8,21 @@ export const metadata: Metadata = {
   title: "Terms and Conditions",
   description: "Read the terms governing use of Kejetia Online Mall and its marketplace services.",
   alternates: { canonical: new URL("/terms", getPublicSiteUrl()).toString() },
+  openGraph: {
+    title: "Terms and Conditions",
+    description: "Read the terms governing use of Kejetia Online Mall and its marketplace services.",
+    url: new URL("/terms", getPublicSiteUrl()).toString() ,
+    siteName: "Kejetia Online Mall",
+    type: "website",
+    images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — online marketplace in Ghana" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Terms and Conditions",
+    description: "Read the terms governing use of Kejetia Online Mall and its marketplace services.",
+    images: [new URL("/og-image.png", getPublicSiteUrl()).toString()],
+  },
+
 };
 
 const effectiveDate = "1 November 2026";

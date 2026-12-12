@@ -11,6 +11,13 @@ export const metadata: Metadata = {
     description: "Practical checks for confirming listings, vendors, payment and delivery before buying directly from marketplace vendors in Ghana.",
     url: new URL("/buyer-safety", getPublicSiteUrl()).toString(),
     type: "article",
+    images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — online marketplace in Ghana" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Buyer Safety Guide",
+    description: "Practical checks for confirming listings, verifying vendors and arranging safer direct purchases on Kejetia Online Mall.",
+    images: [new URL("/og-image.png", getPublicSiteUrl()).toString()],
   },
 };
 

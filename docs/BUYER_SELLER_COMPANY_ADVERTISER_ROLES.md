@@ -165,7 +165,7 @@ A “Yes” indicates intended capability only; account status, verification, an
 - Date of birth is mandatory during every new account registration, including buyer registration and seller onboarding.
 - The server validates the supplied calendar date and calculates age; client-provided age values are never trusted.
 - Date of birth is private account information and must not be exposed on public profiles, storefronts, or seller listings.
-- Seller applicants must be at least 18 years old. A parent or guardian cannot use consent to bypass the seller minimum-age requirement.
+- Seller applicants must be at least 21 years old. A parent or guardian cannot use consent to bypass the seller minimum-age requirement.
 - Users below 18 must not be enrolled in an ordinary buyer account until the age-appropriate, verified parent or legal guardian consent workflow is available and any applicable jurisdictional requirements are met.
 - The guardian process must verify the adult's authority and consent; collecting an unverified guardian name, email address, or checkbox is not sufficient.
 - Under-13 users must be blocked from account creation unless a separately approved legal and product policy establishes a lawful, age-appropriate alternative.

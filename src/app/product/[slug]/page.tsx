@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     ? product.images.find((value): value is string => typeof value === "string" && /^https?:\/\//i.test(value))
     : null;
   const fallbackImage = typeof product.image === "string" && /^https?:\/\//i.test(product.image) ? product.image : null;
-  const shareImage = image || fallbackImage;
+  const shareImage = image || fallbackImage || new URL("/og-image.png", getPublicSiteUrl()).toString();
 
   return {
     title,

@@ -5,13 +5,17 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const sitemap = read("../src/app/sitemap.ts");
 const productPage = read("../src/app/product/[slug]/page.tsx");
+const productsLandingPage = read("../src/app/products/page.tsx");
 const productLookup = read("../src/lib/public-product-page.ts");
 const siteUrl = read("../src/lib/site-url.ts");
 const robots = read("../src/app/robots.ts");
 const middleware = read("../src/middleware.ts");
 const layout = read("../src/app/layout.tsx");
+const homepage = read("../src/app/page.tsx");
 const homepageSeo = read("../src/lib/homepage-seo-products.ts");
 const locationPage = read("../src/app/location/[region]/page.tsx");
+const sellerPolicy = read("../src/app/seller-policies/page.tsx");
+const rolePolicy = read("../docs/BUYER_SELLER_COMPANY_ADVERTISER_ROLES.md");
 
 test("sitemap includes only canonical product slugs from active products and approved sellers", () => {
   assert.match(sitemap, /status: "active"/);
@@ -40,7 +44,7 @@ test("product detail route validates slug and enforces public seller eligibility
 });
 
 test("static sitemap pages, canonical domain, and robots discovery remain intact", () => {
-  for (const path of ["/", "/advertise", "/help", "/privacy", "/terms"]) {
+  for (const path of ["/", "/advertise", "/help", "/privacy", "/terms", "/products"]) {
     assert.ok(sitemap.includes(`path: "${path}"`), "Missing sitemap page: " + path);
   }
   assert.match(siteUrl, /https:\/\/kejetiaonlinemall\.com/);
@@ -48,6 +52,66 @@ test("static sitemap pages, canonical domain, and robots discovery remain intact
   assert.match(middleware, /"\/sitemap\.xml"/);
 });
 
+test("homepage declares search metadata and a branded social preview image", () => {
+  assert.match(homepage, /title: homeTitle/);
+  assert.match(homepage, /description: homeDescription/);
+  assert.match(homepage, /alternates: \{ canonical: getPublicSiteUrl\(\) \}/);
+  assert.match(homepage, /openGraph: \{/);
+  assert.match(homepage, /twitter: \{/);
+  assert.match(homepage, /\/og-image\.png/);
+  assert.match(layout, /const shareImage = "\/og-image\.png"/);
+});
+
+test("all static sitemap pages provide page-specific Open Graph and Twitter metadata", () => {
+  const publicPages = [
+    "../src/app/page.tsx",
+    "../src/app/products/page.tsx",
+    "../src/app/about/page.tsx",
+    "../src/app/buyer-safety/page.tsx",
+    "../src/app/contact/page.tsx",
+    "../src/app/faq/page.tsx",
+    "../src/app/shopping-in-ghana/page.tsx",
+    "../src/app/advertise/page.tsx",
+    "../src/app/advertiser-legal/page.tsx",
+    "../src/app/cookies/page.tsx",
+    "../src/app/help/page.tsx",
+    "../src/app/legal/page.tsx",
+    "../src/app/legal/returns/page.tsx",
+    "../src/app/legal/seller-guide/page.tsx",
+    "../src/app/legal/support-policy/page.tsx",
+    "../src/app/policies/page.tsx",
+    "../src/app/privacy/page.tsx",
+    "../src/app/seller-guide/page.tsx",
+    "../src/app/seller-policies/page.tsx",
+    "../src/app/terms/page.tsx",
+  ];
+  for (const path of publicPages) {
+    const page = read(path);
+    assert.match(page, /title:/, "Missing page title in " + path);
+    assert.match(page, /description:/, "Missing page description in " + path);
+    assert.match(page, /openGraph: \{/, "Missing Open Graph metadata in " + path);
+    assert.match(page, /twitter: \{/, "Missing Twitter metadata in " + path);
+    assert.match(page, /og-image\.png/, "Missing branded social image in " + path);
+  }
+});
+
+test("listing-backed location pages provide canonical branded social metadata", () => {
+  assert.match(locationPage, /alternates: \{ canonical \}/);
+  assert.match(locationPage, /openGraph: \{/);
+  assert.match(locationPage, /twitter: \{/);
+  assert.match(locationPage, /og-image\.png/);
+  assert.match(locationPage, /listings\.length \? \{\} : \{ robots: \{ index: false, follow: true \} \}/);
+});
+
+test("vendor age requirements stay aligned across public policy and role documentation", () => {
+  assert.match(sellerPolicy, /Vendors must be at least 21 years old/);
+  assert.match(rolePolicy, /Seller applicants must be at least 21 years old/);
+  assert.doesNotMatch(rolePolicy, /Seller applicants must be at least 18 years old/);
+});
+
+test("product listing landing page declares its own canonical URL", () => {
+  assert.match(productsLandingPage, /alternates: \{ canonical: new URL\("\/products", getPublicSiteUrl\(\)\)\.toString\(\) \}/);
+});
 
 test("product metadata uses the site title template and includes safe Product structured data", () => {
   assert.match(productPage, /return \{\s*title,\s*description,/);
@@ -75,7 +139,6 @@ test("homepage emits crawlable links only for active products with approved subs
   assert.match(homepageClient, /href=\{\`\/product\/\$\{encodeURIComponent\(item\.slug\)\}\`\}/);
 });
 
-
 test("root metadata declares the configured canonical production origin", () => {
   assert.match(layout, /metadataBase: new URL\(siteUrl\)/);
   assert.doesNotMatch(layout, /alternates: \{ canonical: siteUrl \}/);
@@ -90,7 +153,6 @@ test("account utility pages are marked noindex and nofollow", () => {
     assert.match(utilityLayout, /robots: \{ index: false, follow: false \}/, "Missing noindex metadata in " + path);
   }
 });
-
 
 test("location landing pages only surface eligible listings from GPS-verified Ghana regions", () => {
   assert.match(locationPage, /"ashanti-region": "Ashanti Region"/);

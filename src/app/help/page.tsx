@@ -8,6 +8,21 @@ export const metadata: Metadata = {
   title: "Help and Customer Support",
   description: "Find help and support information for buyers, vendors and businesses using Kejetia Online Mall.",
   alternates: { canonical: new URL("/help", getPublicSiteUrl()).toString() },
+  openGraph: {
+    title: "Help and Customer Support",
+    description: "Find help and support information for buyers, vendors and businesses using Kejetia Online Mall.",
+    url: new URL("/help", getPublicSiteUrl()).toString() ,
+    siteName: "Kejetia Online Mall",
+    type: "website",
+    images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — online marketplace in Ghana" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Help and Customer Support",
+    description: "Find help and support information for buyers, vendors and businesses using Kejetia Online Mall.",
+    images: [new URL("/og-image.png", getPublicSiteUrl()).toString()],
+  },
+
 };
 
 export default function HelpPage() {
