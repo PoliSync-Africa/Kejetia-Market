@@ -9,6 +9,21 @@ export const metadata: Metadata = {
   title: "Vendor Guide",
   description: "Learn how to prepare accurate product listings and use Kejetia Online Mall as a vendor.",
   alternates: { canonical: new URL("/seller-guide", getPublicSiteUrl()).toString() },
+  openGraph: {
+    title: "Vendor Guide",
+    description: "Learn how to prepare accurate product listings and use Kejetia Online Mall as a vendor.",
+    url: new URL("/seller-guide", getPublicSiteUrl()).toString() ,
+    siteName: "Kejetia Online Mall",
+    type: "website",
+    images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — online marketplace in Ghana" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Vendor Guide",
+    description: "Learn how to prepare accurate product listings and use Kejetia Online Mall as a vendor.",
+    images: [new URL("/og-image.png", getPublicSiteUrl()).toString()],
+  },
+
 };
 
 
