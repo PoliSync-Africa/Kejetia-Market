@@ -1708,7 +1708,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               {livePremiumAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={safeAdDestination(ad.destinationUrl)} campaignId={ad.id} className="campaign-premium-tile">
                 <Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />
                 <span className="campaign-image-shade" />
-                <span className="campaign-premium-copy"><small><Crown size={13} /> Sponsored brand</small><strong>{ad.name}</strong>{ad.creativeText ? <span>{ad.creativeText}</span> : null}<span className="campaign-premium-discover">Discover more <ArrowRight size={14} /></span></span>
+                <span className="campaign-premium-copy"><small><Crown size={13} /> Sponsored brand</small><strong>{ad.name}</strong>{ad.creativeText ? <span>{ad.creativeText}</span> : null}<span className="campaign-premium-discover">{t("discoverMore")} <ArrowRight size={14} /></span></span>
                 <span className="campaign-ad-tag">Ad</span>
               </AdvertisingTrackedLink>)}
             </div>
@@ -1719,7 +1719,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               {liveSponsoredProductAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={safeAdDestination(ad.destinationUrl)} campaignId={ad.id} className="campaign-premium-tile">
                 <Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />
                 <span className="campaign-image-shade" />
-                <span className="campaign-premium-copy"><small>{ad.placement === "category_feature" ? "Featured category" : "Sponsored product"}</small><strong>{ad.name}</strong>{ad.creativeText ? <span>{ad.creativeText}</span> : null}<span className="campaign-premium-discover">Discover more <ArrowRight size={14} /></span></span>
+                <span className="campaign-premium-copy"><small>{ad.placement === "category_feature" ? "Featured category" : "Sponsored product"}</small><strong>{ad.name}</strong>{ad.creativeText ? <span>{ad.creativeText}</span> : null}<span className="campaign-premium-discover">{t("discoverMore")} <ArrowRight size={14} /></span></span>
                 <span className="campaign-ad-tag">Ad</span>
               </AdvertisingTrackedLink>)}
             </div>
