@@ -67,6 +67,12 @@ test("catalogue responses include approved seller type without leaking private s
   assert.match(catalogueRoute, /seller: storeName/);
 });
 
+test("public catalogue search and product details do not expose seller SKUs", () => {
+  assert.doesNotMatch(catalogueRoute, /baseFilter\.\$or = \["name", "description", "category", "brand", "sku"\]/);
+  assert.doesNotMatch(storefront, /p\.sku \|\|/);
+  assert.doesNotMatch(storefront, /detail\.sku/);
+});
+
 test("brand facets and result counts span the eligible catalogue, not only the visible page", () => {
   assert.match(catalogueRoute, /responsePayload\.brands = brands/);
   assert.match(catalogueRoute, /pagination:\s*\{\s*offset, limit, hasMore, nextOffset: hasMore \? nextOffset : null, total\s*\}/);
