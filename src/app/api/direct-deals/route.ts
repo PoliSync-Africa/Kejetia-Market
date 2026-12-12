@@ -62,9 +62,9 @@ export async function POST(request: Request) {
     const client = await getMongoClient();
     const session = client.startSession();
     try {
-      // The unique _id and TTL index make active-code reservation atomic across
-      // concurrent requests. TTL cleanup can lag, so expired reservations are
-      // removed inside the same transaction before reuse.
+      // The unique codeHash index makes reservations atomic across concurrent
+      // requests. TTL cleanup can lag, so expired reservations are removed
+      // inside the same transaction before a code hash is reused.
       const activeCodes = db.collection<{
         _id?: ObjectId;
         codeHash: string;
