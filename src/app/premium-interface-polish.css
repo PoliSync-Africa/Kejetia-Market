@@ -7216,3 +7216,24 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
     margin-bottom: -28px !important;
   }
 }
+
+
+/* Keep the homepage's primary topic visible to visitors and search crawlers. */
+.storefront-rebuild-v1 > .homepage-seo-heading {
+  display: block;
+  width: min(100% - 32px, 1200px);
+  margin: 18px auto 12px;
+  color: var(--foreground, #171717);
+  font-size: clamp(20px, 2.5vw, 30px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .storefront-rebuild-v1 > .homepage-seo-heading {
+    width: calc(100% - 28px);
+    margin: 12px auto 8px;
+    font-size: clamp(19px, 5vw, 24px);
+  }
+}
