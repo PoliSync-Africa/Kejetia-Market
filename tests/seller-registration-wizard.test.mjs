@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const wizard = read("../src/app/seller/onboarding/page.tsx");
+const sellerPage = read("../src/app/seller/page.tsx");
+const businessDocuments = read("../src/app/api/seller/business-documents/route.ts");
 const styles = read("../src/app/globals.css");
 const registrationStyles = read("../src/app/pro-storefront.css");
 const advertiserSignupPage = read("../src/app/advertiser/signup/page.tsx");
@@ -64,6 +66,10 @@ test("seller onboarding uses seven form pages and a separate Kejetia confirmatio
   assert.match(signup, /verifyIdentityNow/);
   assert.match(onboard, /verifyIdentityNow/);
   assert.match(onboard, /identityVerificationStatus/);
+  assert.match(sellerPage, /Optional identity verification/);
+  assert.match(sellerPage, /identityVerificationStatus === "pending_review"/);
+  assert.match(businessDocuments, /identityVerificationStatus: "pending_review"/);
+  assert.match(sellerPage, /Ghana Card number before uploading the card front/);
   assert.match(wizard, /title: "Eligibility Consent"/);
   assert.match(wizard, /title: "Payout Setup"/);
   assert.match(wizard, /title: "Review & Submit"/);
