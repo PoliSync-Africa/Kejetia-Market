@@ -15,7 +15,7 @@ test("seller onboarding has seven guarded stages and a separate persisted-succes
   assert.match(onboardingPage, /title: "Eligibility Consent"/);
   assert.match(onboardingPage, /title: "Payout Setup"/);
   assert.match(onboardingPage, /title: "Review & Submit"/);
-  assert.match(onboardingPage, /step === 3 && <section className="form-stack" aria-label="Optional identity verification and business documents">/);
+  assert.match(onboardingPage, /step === 3 && <section className="form-stack" aria-label="Ghana Card verification and identity documents">/);
   assert.match(onboardingPage, /step === 4 && <section className="form-stack" aria-label="Eligibility consent and vendor policies">/);
   assert.match(onboardingPage, /step === 6 && <section className="form-stack seller-registration-review" aria-label="Review and submit vendor registration">/);
   assert.match(onboardingPage, /if \(step < STEPS\.length - 1\)/);
