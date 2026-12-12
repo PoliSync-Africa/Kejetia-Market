@@ -87,9 +87,9 @@ test("all static sitemap pages provide page-specific Open Graph and Twitter meta
     const page = read(path);
     assert.match(page, /title:/, "Missing page title in " + path);
     assert.match(page, /description:/, "Missing page description in " + path);
-    assert.match(page, /openGraph: \\{/, "Missing Open Graph metadata in " + path);
-    assert.match(page, /twitter: \\{/, "Missing Twitter metadata in " + path);
-    assert.match(page, /og-image\\.png/, "Missing branded social image in " + path);
+    assert.match(page, /openGraph: \{/, "Missing Open Graph metadata in " + path);
+    assert.match(page, /twitter: \{/, "Missing Twitter metadata in " + path);
+    assert.match(page, /og-image\.png/, "Missing branded social image in " + path);
   }
 });
 
