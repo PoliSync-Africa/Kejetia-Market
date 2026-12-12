@@ -67,12 +67,12 @@ test("homepage remote images are sized for their rendered dimensions", () => {
   assert.ok(homepage.includes("photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=675&q=80"));
   assert.ok(homepage.includes("photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1200&h=675&q=80"));
   assert.match(homepage, /sizes="\(max-width: 760px\) 100vw, 50vw"[^>]*unoptimized/, "premium hero images should use responsive sizing");
-  const promotionImages = [...homepage.matchAll(/<Image\\b[^>]*>/g)]
+  const promotionImages = [...homepage.matchAll(/<Image\b[^>]*>/g)]
     .map(([element]) => element)
     .filter((element) =>
       element.includes("photo-1483985988355") ||
       element.includes("photo-1496181133206") ||
-      (/ad\\.creativeUrl/.test(element) && /priority\\s*=\\s*\\{\\s*slot\\s*===\\s*0\\s*\\}/.test(element))
+      (/ad\.creativeUrl/.test(element) && /priority\s*=\s*\{\s*slot\s*===\s*0\s*\}/.test(element))
     );
   assert.equal(promotionImages.length, 2, "homepage should have two promotion Image elements checked for priority");
   for (const image of promotionImages) {
