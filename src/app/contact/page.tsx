@@ -3,7 +3,7 @@ import PublicEditorialPage from "@/components/PublicEditorialPage";
 import { getPublicSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
-  title: "Contact Kejetia Online Mall",
+  title: "Contact",
   description: "Contact Kejetia Online Mall support for platform help, policy questions and marketplace concerns.",
   alternates: { canonical: new URL("/contact", getPublicSiteUrl()).toString() },
   openGraph: {
