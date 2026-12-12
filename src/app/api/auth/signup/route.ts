@@ -280,7 +280,7 @@ export async function POST(request: Request) {
   const ageEligibilityConsent = body.ageEligibilityConsent === true || body.ageEligibilityConsent === "true";
   const dateOfBirth = textValue(body.dateOfBirth);
   const ghanaCardNumber = textValue(body.ghanaCardNumber).toUpperCase();
-  const verifyIdentityNow = body.verifyIdentityNow === true || body.verifyIdentityNow === "true";
+  const verifyIdentityNow = body.verifyIdentityNow === true || body.verifyIdentityNow === "true" || (body.verifyIdentityNow === undefined && Boolean(ghanaCardNumber));
   const sellerConsent = body.sellerConsent === true || body.sellerConsent === "true";
   const legalConsent = body.legalConsent === true || body.legalConsent === "true";
   const legalVersion = textValue(body.legalVersion);
