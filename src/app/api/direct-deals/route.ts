@@ -77,6 +77,15 @@ export async function POST(request: Request) {
         const candidateExpiry = new Date(now.getTime() + DIRECT_DEAL_CODE_TTL_MS);
         try {
           await session.withTransaction(async () => {
+            const legacyActiveDeal = await db.collection("direct_deals").findOne(
+              { codeHash: candidateHash, codeExpiresAt: { $gt: now } },
+              { projection: { _id: 1 }, session }
+            );
+            if (legacyActiveDeal) {
+              const collision = new Error("Active retrieval-code collision.") as Error & { code: number };
+              collision.code = 11000;
+              throw collision;
+            }
             const reservations = db.collection("direct_deal_active_codes");
             await reservations.deleteOne({ _id: candidateHash, expiresAt: { $lte: now } }, { session });
             await reservations.insertOne(
@@ -122,10 +131,10 @@ export async function POST(request: Request) {
       await session.endSession();
     }
   } catch {
-    return NextResponse.json({ error: "Direct-deal creation is temporarily unavailable. Please retry; no deal was saved." }, { status: 503, headers: NO_STORE });
+    return NextResponse.json({ error: "We could not confirm that the deal was created. Check your deal history before retrying, or contact support if it is missing." }, { status: 503, headers: NO_STORE });
   }
   if (!code || !dealId || !codeExpiresAt) {
-    return NextResponse.json({ error: "Direct-deal retrieval is temporarily unavailable. Please retry; no deal was saved." }, { status: 503, headers: NO_STORE });
+    return NextResponse.json({ error: "A unique retrieval code could not be reserved. Please try again." }, { status: 503, headers: NO_STORE });
   }
   return NextResponse.json({
     item: { id: dealId.toString(), productDescription: input.productDescription, agreedPrice: input.agreedPrice, currency: input.currency, status: "outstanding" },
@@ -146,6 +155,12 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Invalid deal update." }, { status: 400, headers: NO_STORE });
   }
 
+  const allowedFrom = Object.entries(DEAL_STATUS_TRANSITIONS)
+    .filter(([, destinations]) => destinations.includes(status))
+    .map(([source]) => source);
+  if (allowedFrom.length === 0) {
+    return NextResponse.json({ error: "That deal status cannot be selected from the current state." }, { status: 409, headers: NO_STORE });
+  }
   const db = await getDatabase();
   const client = await getMongoClient();
   const session = client.startSession();
@@ -154,7 +169,7 @@ export async function PATCH(request: Request) {
   try {
     await session.withTransaction(async () => {
       const result = await db.collection("direct_deals").updateOne(
-        { _id: new ObjectId(id), sellerId: user._id, status: { $in: DEAL_STATUS_TRANSITIONS[status] .length ? Object.keys(DEAL_STATUS_TRANSITIONS).filter((from) => DEAL_STATUS_TRANSITIONS[from].includes(status)) : [] } },
+        { _id: new ObjectId(id), sellerId: user._id, status: { $in: allowedFrom } },
         { $set: { status, updatedAt: now } },
         { session }
       );
