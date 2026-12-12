@@ -55,3 +55,24 @@ test("direct-deal APIs scope history and code retrieval to the authenticated own
   assert.match(api, /codeHash: candidateHash/);
   assert.doesNotMatch(api, /buyerId: buyer\._id,\s*codeHash: candidateHash/);
 });
+
+
+test("direct-deal creation persists the deal, code reservation, and audit entry in one transaction", () => {
+  const api = readFileSync(new URL("../src/app/api/direct-deals/route.ts", import.meta.url), "utf8");
+  assert.match(api, /getDatabase, getMongoClient/);
+  assert.match(api, /session\.withTransaction/);
+  assert.match(api, /direct_deal_active_codes/);
+  assert.match(api, /expireAfterSeconds: 0/);
+  assert.match(api, /direct_deal_audit/);
+  assert.match(api, /status: "outstanding"/);
+});
+
+test("direct-deal status transitions cannot move backwards or change a terminal state", () => {
+  const api = readFileSync(new URL("../src/app/api/direct-deals/route.ts", import.meta.url), "utf8");
+  assert.match(api, /outstanding: \["in_transit", "cancelled"\]/);
+  assert.match(api, /in_transit: \["completed", "cancelled"\]/);
+  assert.match(api, /completed: \[\]/);
+  assert.match(api, /cancelled: \[\]/);
+  assert.match(api, /status: \{ \$in:/);
+  assert.match(api, /session\.withTransaction/);
+});
