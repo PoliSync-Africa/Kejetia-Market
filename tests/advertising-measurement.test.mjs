@@ -11,7 +11,7 @@ test("advertising event ingestion requires consent, validates campaign eligibili
   assert.match(route, /\["impression", "click"\]\.includes\(eventType\)/);
   assert.doesNotMatch(route, /includes\(String\(eventType\)\)/);
   assert.match(route, /ObjectId\.isValid\(campaignId\)/);
-  assert.match(route, /status: \{ \$in: \["approved", "active"\] \}/);
+  assert.match(route, /status: "approved"/);
   assert.match(route, /if \(!expectedOrigin\)/);
   assert.match(route, /if \(!origin\)/);
   assert.match(route, /billingStatus: \{ \$in: \["paid", "admin_comped"\] \}/);
