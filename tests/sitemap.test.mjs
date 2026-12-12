@@ -39,7 +39,7 @@ test("robots explicitly allow public vendor discovery to search crawlers", () =>
     const escapedAgent = userAgent.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     assert.match(
       robots,
-      new RegExp(`userAgent: "${escapedAgent}",\\s*allow: publicVendorPaths,\\s*disallow: privatePaths`),
+      new RegExp(`userAgent: "${escapedAgent}",\\s*allow: \\[...publicVendorPaths, ...noindexLandingPaths\\],\\s*disallow: privatePaths`),
       `${userAgent} must explicitly allow public vendor onboarding and disallow private paths`
     );
   }
