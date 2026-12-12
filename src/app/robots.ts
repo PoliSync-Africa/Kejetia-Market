@@ -30,19 +30,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: [...publicVendorPaths, ...noindexLandingPaths],
-        disallow: [
-          "/api/",
-          "/workspace",
-          "/super-admin",
-          "/admin",
-          "/account",
-          "/checkout",
-          "/orders",
-          "/direct-deals",
-          "/seller/direct-deals",
-          "/seller",
-          "/seller/dashboard",
-        ],
+        disallow: privatePaths,
       },
       // Search crawlers are distinct from model-training crawlers. Explicitly
       // allow public vendor pages and exact noindex utility pages in each named
@@ -50,7 +38,7 @@ export default function robots(): MetadataRoute.Robots {
       // rules. Nested private paths remain blocked.
       {
         userAgent: "OAI-SearchBot",
-        allow: publicVendorPaths,
+        allow: [...publicVendorPaths, ...noindexLandingPaths],
         disallow: privatePaths,
       },
       {
@@ -59,7 +47,7 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         userAgent: "Claude-SearchBot",
-        allow: publicVendorPaths,
+        allow: [...publicVendorPaths, ...noindexLandingPaths],
         disallow: privatePaths,
       },
       {
@@ -68,17 +56,17 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         userAgent: "PerplexityBot",
-        allow: publicVendorPaths,
+        allow: [...publicVendorPaths, ...noindexLandingPaths],
         disallow: privatePaths,
       },
       {
         userAgent: "Googlebot",
-        allow: publicVendorPaths,
+        allow: [...publicVendorPaths, ...noindexLandingPaths],
         disallow: privatePaths,
       },
       {
         userAgent: "bingbot",
-        allow: publicVendorPaths,
+        allow: [...publicVendorPaths, ...noindexLandingPaths],
         disallow: privatePaths,
       },
     ],
