@@ -95,6 +95,14 @@ test("all static sitemap pages provide page-specific Open Graph and Twitter meta
   }
 });
 
+test("listing-backed location pages provide canonical branded social metadata", () => {
+  assert.match(locationPage, /alternates: \{ canonical \}/);
+  assert.match(locationPage, /openGraph: \{/);
+  assert.match(locationPage, /twitter: \{/);
+  assert.match(locationPage, /og-image\.png/);
+  assert.match(locationPage, /listings\.length \? \{\} : \{ robots: \{ index: false, follow: true \} \}/);
+});
+
 test("vendor age requirements stay aligned across public policy and role documentation", () => {
   assert.match(sellerPolicy, /Vendors must be at least 21 years old/);
   assert.match(rolePolicy, /Seller applicants must be at least 21 years old/);
