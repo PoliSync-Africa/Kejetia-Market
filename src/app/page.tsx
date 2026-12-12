@@ -11,7 +11,7 @@ import { getPublicSiteUrl } from "@/lib/site-url";
 // middleware-generated nonce to its bootstrap scripts in the HTML response.
 export const dynamic = "force-dynamic";
 
-const homeTitle = "Kejetia Online Mall Ghana | Shop Products & Local Vendors";
+const homeTitle = "Shop Products & Local Vendors in Ghana";
 const homeDescription = "Discover products from Ghanaian vendors and local businesses on Kejetia Online Mall. Browse marketplace listings, compare details and contact sellers directly.";
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   description: homeDescription,
   alternates: { canonical: getPublicSiteUrl() },
   openGraph: {
-    title: homeTitle,
+    title: "Kejetia Online Mall | " + homeTitle,
     description: homeDescription,
     url: getPublicSiteUrl(),
     siteName: "Kejetia Online Mall",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: homeTitle,
+    title: "Kejetia Online Mall | " + homeTitle,
     description: homeDescription,
     images: [new URL("/og-image.png", getPublicSiteUrl()).toString()],
   },
