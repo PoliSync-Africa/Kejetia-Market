@@ -32,7 +32,7 @@ test("sitemap metadata route lists canonical public information pages", () => {
 });
 
 test("robots explicitly allow public vendor discovery and exact noindex utility pages to search crawlers", () => {
-  assert.match(robots, /const publicVendorPaths = \["\\/", "\\/seller\\/onboarding", "\\/seller-guide", "\\/seller-policies"\]/);
+  assert.ok(robots.includes('const publicVendorPaths = ["/", "/seller/onboarding", "/seller-guide", "/seller-policies"]'));
   assert.ok(robots.includes('const noindexLandingPaths = ["/workspace$", "/seller$", "/settings$", "/cart$"]'));
   assert.ok(robots.includes('"/seller/"'), "Nested vendor workspace routes must remain disallowed");
 
