@@ -65,7 +65,18 @@ export async function POST(request: Request) {
       // The unique _id and TTL index make active-code reservation atomic across
       // concurrent requests. TTL cleanup can lag, so expired reservations are
       // removed inside the same transaction before reuse.
-      await db.collection("direct_deal_active_codes").createIndex(
+      const activeCodes = db.collection<{
+        _id?: ObjectId;
+        codeHash: string;
+        dealId: ObjectId;
+        expiresAt: Date;
+        createdAt: Date;
+      }>("direct_deal_active_codes");
+      await activeCodes.createIndex(
+        { codeHash: 1 },
+        { unique: true, name: "direct_deal_active_code_hash_unique" }
+      );
+      await activeCodes.createIndex(
         { expiresAt: 1 },
         { expireAfterSeconds: 0, name: "direct_deal_active_code_expiry" }
       );
@@ -86,15 +97,9 @@ export async function POST(request: Request) {
               collision.code = 11000;
               throw collision;
             }
-            const reservations = db.collection<{
-              _id: string;
-              dealId: ObjectId;
-              expiresAt: Date;
-              createdAt: Date;
-            }>("direct_deal_active_codes");
-            await reservations.deleteOne({ _id: candidateHash, expiresAt: { $lte: now } }, { session });
-            await reservations.insertOne(
-              { _id: candidateHash, dealId: candidateDealId, expiresAt: candidateExpiry, createdAt: now },
+            await activeCodes.deleteOne({ codeHash: candidateHash, expiresAt: { $lte: now } }, { session });
+            await activeCodes.insertOne(
+              { codeHash: candidateHash, dealId: candidateDealId, expiresAt: candidateExpiry, createdAt: now },
               { session }
             );
             await db.collection("direct_deals").insertOne({
