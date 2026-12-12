@@ -27,5 +27,5 @@ test("catalogue integration test covers a product whose stock field is missing",
   // Assert the actual integration expectations rather than human-readable assertion
   // messages, which may be reworded without changing the tested stock behaviour.
   assert.match(integration, /assert\.deepEqual\(inStock\.payload\.items\.map\(\(item\) => item\.name\)\.sort\(\),\s*\["Acme Flash Sale Jacket", "Classic Acme Tee"\]\.sort\(\),/);
-  assert.match(integration, /assert\.equal\(soldOut\.payload\.items\[0\]\.name, "Globex Desk Chair"\)/);
+  assert.match(integration, /assert\.equal\(soldOut\.payload\.items\[0\]\.name, "Globex Desk Chair"(?:,|\))/);
 });
