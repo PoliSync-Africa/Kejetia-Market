@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const sitemap = read("../src/app/sitemap.ts");
 const productPage = read("../src/app/product/[slug]/page.tsx");
+const layout = read("../src/app/layout.tsx");
 const productsLandingPage = read("../src/app/products/page.tsx");
 const productLookup = read("../src/lib/public-product-page.ts");
 const siteUrl = read("../src/lib/site-url.ts");
@@ -47,6 +48,16 @@ test("static sitemap pages, canonical domain, and robots discovery remain intact
   assert.match(siteUrl, /https:\/\/kejetiaonlinemall\.com/);
   assert.match(robots, /sitemap:\s*`\$\{siteUrl\}\/sitemap\.xml`/);
   assert.match(middleware, /"\/sitemap\.xml"/);
+});
+
+test("homepage declares search metadata and a branded social preview image", () => {
+  assert.match(homepage, /title: homeTitle/);
+  assert.match(homepage, /description: homeDescription/);
+  assert.match(homepage, /alternates: \{ canonical: getPublicSiteUrl\(\) \}/);
+  assert.match(homepage, /openGraph: \{/);
+  assert.match(homepage, /twitter: \{/);
+  assert.match(homepage, /\/og-image\.png/);
+  assert.match(layout, /const shareImage = "\/og-image\.png"/);
 });
 
 test("product listing landing page declares its own canonical URL", () => {
