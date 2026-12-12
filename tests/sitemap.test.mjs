@@ -31,16 +31,17 @@ test("sitemap metadata route lists canonical public information pages", () => {
   );
 });
 
-test("robots explicitly allow public vendor discovery to search crawlers", () => {
-  assert.match(robots, /const publicVendorPaths = \["\/", "\/seller\/onboarding", "\/seller-guide", "\/seller-policies"\]/);
-  assert.match(robots, /"\/seller"/, "Authenticated vendor workspace must remain disallowed");
+test("robots explicitly allow public vendor discovery and exact noindex utility pages to search crawlers", () => {
+  assert.ok(robots.includes('const publicVendorPaths = ["/", "/seller/onboarding", "/seller-guide", "/seller-policies"]'));
+  assert.ok(robots.includes('const noindexLandingPaths = ["/workspace$", "/seller$", "/settings$", "/cart$"]'));
+  assert.ok(robots.includes('"/seller/"'), "Nested vendor workspace routes must remain disallowed");
 
   for (const userAgent of ["OAI-SearchBot", "Claude-SearchBot", "PerplexityBot", "Googlebot", "bingbot"]) {
-    const escapedAgent = userAgent.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    assert.match(
-      robots,
-      new RegExp(`userAgent: "${escapedAgent}",\\s*allow: publicVendorPaths,\\s*disallow: privatePaths`),
-      `${userAgent} must explicitly allow public vendor onboarding and disallow private paths`
+    assert.ok(
+      robots.includes(`userAgent: "${userAgent}",
+        allow: [...publicVendorPaths, ...noindexLandingPaths],
+        disallow: privatePaths,`),
+      `${userAgent} must allow exact noindex pages and disallow nested private paths`
     );
   }
 

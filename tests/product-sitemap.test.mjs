@@ -168,3 +168,20 @@ test("location landing pages only surface eligible listings from GPS-verified Gh
   assert.match(sitemap, /"shopGps\.verifiedRegion": \{ \$in: \["Ashanti Region", "Greater Accra Region"\] \}/);
   assert.match(sitemap, /activeProductSellerIds/);
 });
+
+
+test("stale private landing URLs are crawlable only to read noindex, while nested private routes stay blocked", () => {
+  for (const path of ["../src/app/workspace/layout.tsx", "../src/app/seller/layout.tsx", "../src/app/signup/layout.tsx"]) {
+    const routeLayout = read(path);
+    assert.match(routeLayout, /robots: \{ index: false, follow: false \}/, "Missing noindex metadata in " + path);
+  }
+  for (const path of ["../src/app/settings/layout.tsx", "../src/app/cart/layout.tsx"]) {
+    const routeLayout = read(path);
+    assert.match(routeLayout, /robots: \{ index: false, follow: false \}/, "Missing noindex metadata in " + path);
+  }
+  assert.match(robots, /const noindexLandingPaths = \["\/workspace\$", "\/seller\$", "\/settings\$", "\/cart\$"\]/);
+  assert.match(robots, /"\/workspace\/"/);
+  assert.match(robots, /"\/seller\/"/);
+  assert.match(robots, /"\/settings\/"/);
+  assert.match(robots, /"\/cart\/"/);
+});
