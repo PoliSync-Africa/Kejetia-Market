@@ -58,7 +58,12 @@ test("seller onboarding uses seven form pages and a separate Kejetia confirmatio
   assert.match(wizard, /title: "Personal Details"/);
   assert.match(wizard, /title: "Verify Contact"/);
   assert.match(wizard, /title: "Business Details"/);
-  assert.match(wizard, /title: "Ghana Card Verification"/);
+  assert.match(wizard, /title: "Optional Identity Verification"/);
+  assert.match(wizard, /verifyIdentityNow/);
+  assert.match(wizard, /You can verify your identity later/);
+  assert.match(signup, /verifyIdentityNow/);
+  assert.match(onboard, /verifyIdentityNow/);
+  assert.match(onboard, /identityVerificationStatus/);
   assert.match(wizard, /title: "Eligibility Consent"/);
   assert.match(wizard, /title: "Payout Setup"/);
   assert.match(wizard, /title: "Review & Submit"/);
