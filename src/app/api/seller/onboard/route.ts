@@ -360,7 +360,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Re-upload the front of your Ghana Card and verify it against your current legal name and date of birth, or choose to verify later." }, { status: 409, headers: { "Cache-Control": "no-store" } });
     }
   }
-  if (ownershipType === "company" && (!Array.isArray(uploadedIdentity.businessDocumentKeys) || uploadedIdentity.businessDocumentKeys.length === 0)) {
+  if (ownershipType === "company" && (!uploadedIdentity || !Array.isArray(uploadedIdentity.businessDocumentKeys) || uploadedIdentity.businessDocumentKeys.length === 0)) {
     return NextResponse.json({ error: "Upload the registered company’s business document before submitting." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const payoutAccountNumber = payoutMethod === "mobile_money"
