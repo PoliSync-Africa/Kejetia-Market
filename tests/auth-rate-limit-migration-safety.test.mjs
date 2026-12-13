@@ -21,5 +21,7 @@ test("auth rate-limit index migration defaults to dry-run and blocks production 
   assert.match(source, /target !== "staging"/);
   assert.match(source, /Production migrations are deliberately blocked/);
   assert.match(source, /--confirm-database/);
+  assert.match(source, /--confirm-host/);
+  assert.match(source, /confirmedHost !== actualHost/);
   assert.match(source, /No writes were changed|no documents or indexes were changed/i);
 });
