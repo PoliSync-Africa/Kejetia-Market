@@ -127,7 +127,7 @@ test("open marketplace allows browsing and seller contact but rejects cart, new 
     const initializePayment = await requestApi("/api/payments/paystack/initialize", {
       method: "POST", body: { orderId: historicalOrderId.toString() },
     });
-    assert.equal(initializePayment.response.status, 410, JSON.stringify(initializePayment.payload));
+    assert.equal(initializePayment.response.status, 404, JSON.stringify(initializePayment.payload));
 
     assert.equal((await db.collection("products").findOne({ _id: productId }))?.stock, 5,
       "direct-sale contact must not reserve marketplace stock");
