@@ -1,16 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 function source(path) {
   return readFileSync(new URL(path, import.meta.url), "utf8");
 }
 
-test("checkout callback routes Flutterwave redirects to Flutterwave verification", () => {
-  const callback = source("../src/app/checkout/callback/page.tsx");
-  assert.match(callback, /params\.get\("provider"\) === "flutterwave"/);
-  assert.match(callback, /"\/api\/payments\/flutterwave\/verify"/);
-  assert.match(callback, /"\/api\/payments\/paystack\/verify"/);
+test("buyer checkout callback page is removed while historical payment verification stays available", () => {
+  assert.equal(existsSync(new URL("../src/app/checkout/callback/page.tsx", import.meta.url)), false);
+  assert.ok(existsSync(new URL("../src/app/api/payments/flutterwave/verify/route.ts", import.meta.url)));
+  assert.ok(existsSync(new URL("../src/app/api/payments/paystack/verify/route.ts", import.meta.url)));
 });
 
 test("Flutterwave buyer checkout initialization is disabled", () => {
