@@ -31,10 +31,10 @@ export default function BuyerSignupPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const requestedReturnToRaw = params.get("returnTo") || "";
-    const requestedReturnTo = requestedReturnToRaw === "/cart" ? "/?saved=1" : requestedReturnToRaw;
-    const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"].includes(requestedReturnTo) || String(requestedReturnTo).match(/^\/checkout\?orderId=[a-f\d]{24}$/i) || String(requestedReturnTo || "").match(/^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i) ? requestedReturnTo : null;
+    const requestedReturnTo = requestedReturnToRaw;
+    const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"].includes(requestedReturnTo) || String(requestedReturnTo || "").match(/^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i) ? requestedReturnTo : null;
     const reason = params.get("authReason") || "";
-    const safeReason = ["cart", "checkout", "orders", "notifications", "saved", "profile"].includes(reason) ? reason : null;
+    const safeReason = ["orders", "notifications", "saved", "profile"].includes(reason) ? reason : null;
     const continuation = new URLSearchParams();
     if (safeReturnTo) continuation.set("returnTo", safeReturnTo);
     if (safeReturnTo && safeReason) continuation.set("authReason", safeReason);
@@ -166,8 +166,8 @@ export default function BuyerSignupPage() {
       void trackMarketplaceEvent("sign_up");
       const redirectParams = new URLSearchParams(window.location.search);
       const requestedReturnTo = redirectParams.get("returnTo");
-      const normalizedReturnTo = requestedReturnTo === "/cart" ? "/?saved=1" : requestedReturnTo;
-      const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"].includes(normalizedReturnTo || "") || String(requestedReturnTo || "").match(/^\/checkout\?orderId=[a-f\d]{24}$/i) || String(requestedReturnTo || "").match(/^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i) ? normalizedReturnTo : null;
+      const normalizedReturnTo = requestedReturnTo;
+      const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"].includes(normalizedReturnTo || "") || String(requestedReturnTo || "").match(/^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i) ? normalizedReturnTo : null;
       window.location.assign(safeReturnTo || "/");
     } catch (e) {
       setError(true); setMessage(e instanceof Error ? e.message : "We couldn't reach the account service. Check your connection and try again.");
