@@ -176,6 +176,11 @@ export async function POST(request: Request) {
     if (!found.length) {
       return NextResponse.json({ query: analysis.query || terms[0], terms, items: [], matchType: "visual-description" }, { headers: { "Cache-Control": "no-store" } });
     }
+    // Rank using the internal SKU when useful, but never serialize it to shoppers.
+    found.sort((a, b) =>
+      scoreProduct([b.name, b.description, b.category, b.brand, b.sku]) -
+      scoreProduct([a.name, a.description, a.category, a.brand, a.sku])
+    );
     const activeSeasonalKey = resolveActiveFeaturedPromotionKey(calendarSettings?.schedule, new Date());
     const storeNameBySeller = new Map(profiles.map(profile => [
       String(profile.userId),
@@ -220,10 +225,6 @@ export async function POST(request: Request) {
       // the raw MongoDB document or its internal identifiers.
       return { ...publicProduct, sellerName: storeName };
     });
-    items.sort((a, b) =>
-      scoreProduct([b.name, b.description, b.category, b.brand, b.sku]) -
-      scoreProduct([a.name, a.description, a.category, a.brand, a.sku])
-    );
     return NextResponse.json({ query: analysis.query || terms[0], terms, items, matchType: "visual-description" }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof ImageProcessingError) {
