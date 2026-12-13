@@ -48,7 +48,7 @@ test("expiry is immediate, listings are hidden, and reminders are deduplicated",
   assert.match(cron, /staleClaimBefore/);
   assert.match(cron, /renewalReminderClaimedAt.*\$lte: staleClaimBefore/);
   assert.match(cron, /sendBrevoEmail/);
-  assert.match(catalogue, /periodEnd > new Date\(\)/);
+  assert.match(catalogue, /"vendorSubscription\.currentPeriodEndAt": \{ \$gt: catalogueNow \}/);
   assert.match(detail, /periodEnd <= new Date\(\)/);
   assert.match(sellerProducts, /subscriptionEnd <= new Date\(\)/);
 });
