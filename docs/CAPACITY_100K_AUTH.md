@@ -43,6 +43,15 @@ The current sign-in rate-limit helper performs rate-limit collection inspection 
 
 Before scaling out, move rate-limit index creation/repair and legacy duplicate cleanup into an explicit, controlled migration/preflight workflow. Verify the unique key index and expiry index before traffic is admitted, and ensure application instances do not independently perform collection-wide repair. Preserve the existing atomic rate-limit updates and keep rate limiting enabled. This must be implemented and tested as a separate code change before the capacity test is considered representative.
 
+## Rate-limit migration workflow
+
+1. Configure `MONGODB_URI` and optional `MONGODB_DB` for an isolated staging database only.
+2. Run `npm run auth-rate-limits:migrate` for a read-only dry run.
+3. Review duplicate-key and index findings. Resolve any unexpected index definition manually before applying.
+4. To apply only to staging, pass `--apply --target staging --confirm-database <exact-staging-database-name>` to the script. Never point this command at production. The script rejects known/reserved databases and names that do not clearly identify staging/test.
+5. Verify the unique key and expiry indexes, then test sign-in, failed sign-in, rate-limit reset/expiry, and multi-instance behavior in staging.
+6. Keep production rollout blocked until an independently reviewed migration plan and owner approval exist. Do not use production credentials in local or load-test environments.
+
 ## Required capacity validation
 
 1. Establish expected user behavior and peak traffic with product assumptions: active-user percentage, peak-to-average ratio, sign-in bursts, page/API mix, and campaign events.
