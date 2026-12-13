@@ -1,16 +1,18 @@
-# Kejetia Market product roadmap
+# Kejetia Online Mall product roadmap
 
 ## Phase 1 — Public marketplace foundation
 - [x] Establish product scope and security expectations
 - [x] Responsive homepage and category discovery
-- [x] Client-side search, sorting, wishlist and add-to-bag interactions (starter UI only)
+- [x] Client-side search, sorting and saved-items interactions (starter UI only; direct-contact marketplace with no buyer cart or checkout)
 - [x] Replace starter product fixtures with a server-driven catalogue
 - [x] Product listing with MongoDB stock state
 - [ ] Accessibility, responsive device QA and image handling
 
 ## Phase 2 — Identity and seller onboarding
-- [x] Buyer sign-up and sign-in foundation with email/phone identifier support\n- [x] Email/phone verification and account recovery flows (account deletion remains to be verified)
-- [x] Seller onboarding application workflow\n- [ ] Business/identity verification operations
+- [x] Buyer sign-up and sign-in foundation with email/phone identifier support
+- [x] Email/phone verification and account recovery flows (account deletion remains to be verified)
+- [x] Seller onboarding application workflow
+- [ ] Business/identity verification operations
 - [x] Server-enforced RBAC and role-permission checks
 - [x] Audit trail for privileged operations
 - [ ] Profile, addresses, privacy and notification preferences
@@ -28,7 +30,8 @@
 - [x] Signed webhook verification and idempotent payment handling; reconciliation workflow remains a launch-readiness item
 - [ ] Cancellations, refunds and dispute lifecycle
 - [ ] Shipping zones, fee calculation, tracking and courier adapters
-- [x] Seller/platform financial ledger foundation and admin finance overview\n- [ ] Payout approval, settlement transfers and reconciliation
+- [x] Seller/platform financial ledger foundation and admin finance overview
+- [ ] Payout approval, settlement transfers and reconciliation
 - [x] Orders are only marked paid after server-side provider verification
 
 ## Phase 5 — Trust, support and growth
