@@ -30,7 +30,7 @@ export default function AccountMfaChallengePage() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data.ok !== true) throw new Error(data.error || "Authenticator verification failed.");
       const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
-      const normalizedReturnTo = requestedReturnTo === "/cart" ? "/?saved=1" : requestedReturnTo;
+      const normalizedReturnTo = requestedReturnTo;
       const safeReturnTo = ["/?saved=1", "/?notifications=1"].includes(normalizedReturnTo || "") ? normalizedReturnTo : null;
       window.location.assign(safeReturnTo || "/account?mfa=verified");
     } catch (error) {
