@@ -8,8 +8,22 @@ import { getDatabase } from "@/lib/mongodb";
 import { getPublicSiteUrl } from "@/lib/site-url";
 
 const regions = {
-  "ashanti-region": "Ashanti Region",
-  "greater-accra-region": "Greater Accra Region",
+  "ahafo-region": { value: "Ahafo", name: "Ahafo Region" },
+  "ashanti-region": { value: "Ashanti", name: "Ashanti Region" },
+  "bono-region": { value: "Bono", name: "Bono Region" },
+  "bono-east-region": { value: "Bono East", name: "Bono East Region" },
+  "central-region": { value: "Central", name: "Central Region" },
+  "eastern-region": { value: "Eastern", name: "Eastern Region" },
+  "greater-accra-region": { value: "Greater Accra", name: "Greater Accra Region" },
+  "north-east-region": { value: "North East", name: "North East Region" },
+  "northern-region": { value: "Northern", name: "Northern Region" },
+  "oti-region": { value: "Oti", name: "Oti Region" },
+  "savannah-region": { value: "Savannah", name: "Savannah Region" },
+  "upper-east-region": { value: "Upper East", name: "Upper East Region" },
+  "upper-west-region": { value: "Upper West", name: "Upper West Region" },
+  "volta-region": { value: "Volta", name: "Volta Region" },
+  "western-region": { value: "Western", name: "Western Region" },
+  "western-north-region": { value: "Western North", name: "Western North Region" },
 } as const;
 
 type RegionSlug = keyof typeof regions;
@@ -29,7 +43,7 @@ function isRegionSlug(value: string): value is RegionSlug {
   return Object.prototype.hasOwnProperty.call(regions, value);
 }
 
-async function getListings(regionName: string): Promise<Listing[]> {
+async function getListings(regionValue: string, regionName: string): Promise<Listing[]> {
   if (!process.env.MONGODB_URI) return [];
   try {
     const db = await getDatabase();
@@ -38,7 +52,10 @@ async function getListings(regionName: string): Promise<Listing[]> {
       {
         status: "approved",
         businessType: { $in: ["retail", "wholesale", "suppliers", "manufacturers"] },
-        "shopGps.verifiedRegion": regionName,
+        $or: [
+          { region: { $in: [regionValue, regionName] } },
+          { "shopGps.verifiedRegion": { $in: [regionValue, regionName] } },
+        ],
       },
       { projection: { userId: 1, vendorSubscription: 1 } },
     ).toArray()).filter((profile) => {
@@ -84,12 +101,12 @@ async function getListings(regionName: string): Promise<Listing[]> {
 export async function generateMetadata({ params }: { params: Promise<{ region: string }> }): Promise<Metadata> {
   const { region } = await params;
   if (!isRegionSlug(region)) return { title: "Location not found", robots: { index: false, follow: false } };
-  const regionName = regions[region];
+  const regionName = regions[region].name;
   const canonical = new URL("/location/" + region, getPublicSiteUrl()).toString();
-  const listings = await getListings(regionName);
+  const listings = await getListings(regions[region].value, regionName);
   return {
     title: "Products and Vendors in " + regionName,
-    description: "Explore current marketplace listings from eligible, GPS-verified vendors in " + regionName + ", Ghana, on Kejetia Online Mall.",
+    description: "Explore current marketplace listings from eligible vendors in " + regionName + ", Ghana, on Kejetia Online Mall.",
     alternates: { canonical },
     ...(listings.length ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
@@ -147,12 +164,12 @@ export default async function LocationPage({ params }: { params: Promise<{ regio
       <header style={{ marginBottom: 28 }}>
         <p style={{ color: "#f05a00", fontWeight: 700, marginBottom: 8 }}>KEJETIA ONLINE MALL · GHANA</p>
         <h1 style={{ fontSize: "clamp(2rem, 5vw, 3rem)", lineHeight: 1.1, margin: "0 0 12px" }}>Products and Vendors in {regionName}</h1>
-        <p style={{ maxWidth: 760, lineHeight: 1.7 }}>Browse current listings from eligible vendors whose shop location has been GPS-verified in {regionName}, Ghana. Confirm product details, price, availability and delivery directly with each vendor.</p>
+        <p style={{ maxWidth: 760, lineHeight: 1.7 }}>Browse current listings from eligible vendors in {regionName}, Ghana. Confirm product details, price, availability and delivery directly with each vendor.</p>
       </header>
       {listings.length === 0 ? (
         <section aria-live="polite" style={{ padding: 24, border: "1px solid #ddd" }}>
           <h2 style={{ marginTop: 0 }}>No current listings in this region</h2>
-          <p>There are no eligible public listings from verified vendors in this region right now. Check back later or explore the marketplace.</p>
+          <p>There are no eligible public listings from vendors in this region right now. Check back later or explore the marketplace.</p>
           <Link href="/#products" style={{ color: "#f05a00", fontWeight: 700 }}>Browse the marketplace</Link>
         </section>
       ) : (
