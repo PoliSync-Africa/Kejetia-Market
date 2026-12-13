@@ -1,16 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const initialize = read("../src/app/api/payments/paystack/initialize/route.ts");
 const verify = read("../src/app/api/payments/paystack/verify/route.ts");
 const webhook = read("../src/app/api/payments/paystack/webhook/route.ts");
 
-test("new Paystack checkout initialization is blocked without touching historical references", () => {
-  assert.match(initialize, /status:\s*410/);
-  assert.match(initialize, /Contact the seller directly/i);
-  assert.doesNotMatch(initialize, /transaction\/initialize|\$unset|collection\("orders"\)\.updateOne/);
+test("new Paystack buyer purchase initialization route is removed", () => {
+  assert.equal(existsSync(new URL("../src/app/api/payments/paystack/initialize/route.ts", import.meta.url)), false);
 });
 
 test("historical Paystack payment verification and webhooks remain available for reconciliation", () => {
