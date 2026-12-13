@@ -154,7 +154,7 @@ export async function POST(request: Request) {
       ? await Promise.all([
           db.collection("seller_profiles").find(
             {
-              userId: { $in: [...candidateObjectIds, ...candidateSellerIds] },
+              userId: { $in: candidateObjectIds },
               status: "approved",
               businessType: { $in: allowedBusinessTypes },
             },
