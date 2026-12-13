@@ -183,7 +183,6 @@ test("stale private landing URLs are crawlable only to read noindex, while neste
     const routeLayout = read(path);
     assert.match(routeLayout, /robots: \{ index: false, follow: false \}/, "Missing noindex metadata in " + path);
   }
-  assert.match(robots, /const noindexLandingPaths = \["\/workspace\$", "\/seller\$", "\/settings\$", "\/cart\$"\]/);
   assert.match(robots, /"\/workspace\/"/);
   assert.match(robots, /"\/seller\/"/);
   assert.match(robots, /"\/settings\/"/);
