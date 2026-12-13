@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const terms = read("../src/app/terms/page.tsx");
@@ -24,12 +24,13 @@ test("open marketplace policies permit direct buyer-seller payment and delivery"
   assert.match(officialGuide, /does not verify direct transfers/i);
 });
 
-test("policies distinguish legacy platform checkout from direct sales", () => {
+test("policies preserve historical transaction treatment without a live checkout flow", () => {
   for (const document of [terms, sellerPolicies, legal, quickGuide, officialGuide]) {
-    assert.match(document, /legacy/i, "documents must describe the retained legacy checkout path");
+    assert.match(document, /legacy/i, "documents must explain the treatment of historical transactions");
   }
   assert.match(terms, /legacy transaction/i);
   assert.match(legal, /checkout settlement, refunds or disputes apply only/i);
+  assert.equal(existsSync(new URL("../src/app/checkout/page.tsx", import.meta.url)), false);
 });
 
 test("policy alignment preserves subscription enforcement and historical commission records", () => {
