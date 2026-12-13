@@ -3,7 +3,7 @@
 ## Order lifecycle
 
 1. **Order created** — save an immutable price snapshot, buyer/shipping details, item quantities, seller IDs, total, and a unique order ID. State: `pending_payment`.
-2. **Payment pending** — checkout is initiated with a provider reference. Do not dispatch, notify sellers to fulfil, or label the order paid at this point.
+2. **Legacy payment pending (historical records only)** — this state applies only to older platform-managed transactions with a provider reference. New marketplace buyers contact vendors and arrange payment and delivery directly outside Kejetia.
 3. **Payment verified** — only a server-to-server signed provider webhook or server-side provider verification can transition payment to `paid`. Match the provider reference, order ID, amount, and currency. Process each provider event idempotently and log it.
 4. **Pending delivery** — seller prepares the paid order; buyer sees “Seller preparing your order”.
 5. **Handed to driver** — seller records driver's full name, phone, vehicle registration, and expected delivery time. Buyer sees “Handed to driver / In transit” and the driver/car details.
