@@ -19,7 +19,7 @@
 - [ ] MongoDB models, validation, indexes and migration/seed strategy
 - [ ] Seller product, variant, pricing, image, quantity and inventory management
 - [ ] Search/filter pagination and SEO metadata
-- [x] Legacy cart and order infrastructure retained for historical compatibility; active new-purchase journey uses direct seller contact
+- [x] Buyer cart routes, cart API and cart-only helpers removed; historical order and financial records preserved
 - [x] Historical order state and financial records preserved; no new platform-managed buyer checkout
 - [ ] Email/SMS notifications and order history
 
