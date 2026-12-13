@@ -41,6 +41,7 @@ export async function ensureAuthRateLimitIndexes(db: Db) {
         index.unique === true &&
         index.partialFilterExpression?.key !== undefined &&
         typeof index.partialFilterExpression.key === "object" &&
+        index.partialFilterExpression.key !== null &&
         (index.partialFilterExpression.key as Record<string, unknown>).$type === "string"
       );
       const expiryIndex = indexes.find(index =>
