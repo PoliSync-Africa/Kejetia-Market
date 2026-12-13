@@ -4,9 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const paystackVerify = read("../src/app/api/payments/paystack/verify/route.ts");
-const paystackInitialize = read("../src/app/api/payments/paystack/initialize/route.ts");
 const paystackWebhook = read("../src/app/api/payments/paystack/webhook/route.ts");
-const flutterwaveInitialize = read("../src/app/api/payments/flutterwave/initialize/route.ts");
 const flutterwaveVerify = read("../src/app/api/payments/flutterwave/verify/route.ts");
 const flutterwaveWebhook = read("../src/app/api/payments/flutterwave/webhook/route.ts");
 const orders = read("../src/app/api/orders/route.ts");
@@ -30,17 +28,15 @@ test("seller inventory rejects empty stock or threshold before numeric conversio
   assert.equal(Number(""), 0, "documents why empty input must be rejected before Number conversion");
 });
 
-test("new Paystack buyer checkout initialization is disabled", () => {
-  assert.ok(paystackInitialize.includes("status: 410"));
-  assert.match(paystackInitialize, /Contact the seller directly/i);
-  assert.ok(!paystackInitialize.includes("transaction/initialize"));
-  assert.ok(!paystackInitialize.includes('collection("orders").updateOne'));
+test("buyer purchase payment initialization endpoints are removed", () => {
+  assert.equal(existsSync(new URL("../src/app/api/payments/paystack/initialize/route.ts", import.meta.url)), false);
+  assert.equal(existsSync(new URL("../src/app/api/payments/flutterwave/initialize/route.ts", import.meta.url)), false);
 });
+
 test("historical Paystack reconciliation remains separate from new checkout initialization", () => {
   assert.ok(paystackVerify.includes("transaction/verify"));
   assert.ok(paystackVerify.includes("expectedAmount"));
   assert.match(paystackWebhook, /verifyPaystackSignature/);
-  assert.ok(paystackInitialize.includes("status: 410"));
 });
 test("Paystack verification and webhook require the exact provider reference", () => {
   assert.match(paystackVerify, /String\(data\.reference\)\s*!==\s*reference/);
@@ -53,7 +49,7 @@ test("Paystack verification and webhook require the exact provider reference", (
   assert.match(paystackWebhook, /String\(data\.currency\)\.toUpperCase\(\)/);
 });
 
-test("Flutterwave legacy verification and webhooks remain while buyer initialization is disabled", () => {
+test("Flutterwave historical verification and webhooks remain after buyer initialization is removed", () => {
   for (const route of [flutterwaveVerify, flutterwaveWebhook]) {
     assert.ok(route.length > 0);
     assert.match(route, /flutterwave/i);
@@ -62,7 +58,6 @@ test("Flutterwave legacy verification and webhooks remain while buyer initializa
   assert.ok(flutterwaveVerify.includes("tx_ref"));
   assert.ok(flutterwaveVerify.includes("verifiedAmount"));
   assert.match(flutterwaveWebhook, /verifyFlutterwaveSignature/);
-  assert.ok(flutterwaveInitialize.includes("status: 410"));
   assert.equal(existsSync(new URL("../src/app/checkout/page.tsx", import.meta.url)), false);
 });
 test("historical Paystack verification and webhooks preserve saved order-level commission snapshots", () => {
@@ -87,13 +82,15 @@ test("Paystack webhooks authenticate signatures and payment marking is state gua
   assert.ok(payments.includes("calculateOrderPayableTotal"));
 });
 
-test("new buyer order creation and legacy cart writes are disabled while historical reads remain", () => {
+test("new buyer order creation, cart, and purchase initialization routes are removed while history remains", () => {
   assert.ok(orders.includes("export async function GET("));
   assert.ok(orders.includes("status: 410"));
   assert.ok(!orders.includes("session.withTransaction"));
   assert.ok(!orders.includes('collection("orders").insertOne'));
   assert.ok(!orders.includes('collection("products").updateOne'));
   assert.equal(existsSync(new URL("../src/app/api/cart/route.ts", import.meta.url)), false);
+  assert.equal(existsSync(new URL("../src/app/api/payments/paystack/initialize/route.ts", import.meta.url)), false);
+  assert.equal(existsSync(new URL("../src/app/api/payments/flutterwave/initialize/route.ts", import.meta.url)), false);
 });
 test("delivery tracking is seller-scoped and requires verified payment", () => {
   assert.match(tracking, /user\.role !== "seller"/);
@@ -120,11 +117,11 @@ test("unpaid expiry count increments only after a successful transaction callbac
   const callback = expiry.slice(expiry.indexOf("await session.withTransaction"), expiry.indexOf("// Count only after withTransaction resolves successfully"));
   assert.doesNotMatch(callback, /expired\s*\+=\s*1/);
 });
-test("buyer checkout UI is removed and purchase-payment initialization stays disabled", () => {
+test("buyer cart and checkout UI and purchase-payment initialization routes are removed", () => {
   assert.equal(existsSync(new URL("../src/app/checkout/page.tsx", import.meta.url)), false);
   assert.equal(existsSync(new URL("../src/app/cart/page.tsx", import.meta.url)), false);
-  assert.ok(paystackInitialize.includes("status: 410"));
-  assert.ok(flutterwaveInitialize.includes("status: 410"));
+  assert.equal(existsSync(new URL("../src/app/api/payments/paystack/initialize/route.ts", import.meta.url)), false);
+  assert.equal(existsSync(new URL("../src/app/api/payments/flutterwave/initialize/route.ts", import.meta.url)), false);
 });
 
 test("authentication JSON endpoints enforce bounded request bodies", () => {
