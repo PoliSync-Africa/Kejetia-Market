@@ -129,8 +129,8 @@ export async function generateMetadata({ params }: { params: Promise<{ region: s
 export default async function LocationPage({ params }: { params: Promise<{ region: string }> }) {
   const { region } = await params;
   if (!isRegionSlug(region)) notFound();
-  const regionName = regions[region];
-  const listings = await getListings(regionName);
+  const regionName = regions[region].name;
+  const listings = await getListings(regions[region].value, regionName);
   const siteUrl = getPublicSiteUrl();
   const canonical = new URL("/location/" + region, siteUrl).toString();
   const breadcrumb = {
