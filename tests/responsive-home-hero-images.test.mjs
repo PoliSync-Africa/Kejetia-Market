@@ -17,8 +17,8 @@ test("homepage collection hero uses responsive source-CDN image delivery", () =>
 
 test("responsive source-CDN image delivery does not route Unsplash assets through the app optimizer", () => {
   const component = read("../src/components/ResponsiveUnsplashImage.tsx");
-  assert.match(component, /auto=format/);
-  assert.match(component, /q=75/);
+  assert.match(component, /searchParams\.set\("auto", "format"\)/);
+  assert.match(component, /searchParams\.set\("q", "75"\)/);
   assert.match(component, /fetchPriority/);
   assert.match(component, /loading=/);
 });
