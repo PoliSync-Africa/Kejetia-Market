@@ -11,8 +11,8 @@ test("auth rate-limit request path performs no index repair or collection-wide c
   assert.doesNotMatch(source, /\.dropIndex\s*\(/);
   assert.doesNotMatch(source, /\.aggregate\s*\(/);
   assert.doesNotMatch(source, /\.deleteMany\s*\(/);
+  assert.doesNotMatch(source, /\.updateOne\s*\(/);
   assert.match(source, /Run the guarded auth rate-limit migration before serving traffic/);
-  assert.match(source, /updateOne\s*\(/);
 });
 
 test("auth rate-limit index migration defaults to dry-run and blocks production apply", async () => {
