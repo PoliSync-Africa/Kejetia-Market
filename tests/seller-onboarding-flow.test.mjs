@@ -11,7 +11,7 @@ test("seller onboarding has seven guarded stages and a separate persisted-succes
   assert.match(onboardingPage, /title: "Personal Details"/);
   assert.match(onboardingPage, /title: "Verify Contact"/);
   assert.match(onboardingPage, /title: "Business Details"/);
-  assert.match(onboardingPage, /title: "Ghana Card Verification"/);
+  assert.match(onboardingPage, /title: "Optional Identity Verification"/);
   assert.match(onboardingPage, /title: "Eligibility Consent"/);
   assert.match(onboardingPage, /title: "Payout Setup"/);
   assert.match(onboardingPage, /title: "Review & Submit"/);

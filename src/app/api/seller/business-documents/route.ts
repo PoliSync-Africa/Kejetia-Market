@@ -80,6 +80,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Each document or photo must be 15 MB or smaller." }, { status: 413 });
   }
   const requestedType = typeof form.get("documentType") === "string" ? String(form.get("documentType")) : "business-document";
+  const submittedGhanaCardNumber = typeof form.get("ghanaCardNumber") === "string" ? String(form.get("ghanaCardNumber")).trim().toUpperCase() : "";
+  if (requestedType === "ghana-card-front" && submittedGhanaCardNumber && !/^GHA-[0-9]{9}-[0-9]$/.test(submittedGhanaCardNumber)) {
+    return NextResponse.json({ error: "Enter a valid Ghana Card number in the format GHA-XXXXXXXXX-X." }, { status: 400 });
+  }
   const identityFieldByType: Record<string, "ghanaCardFrontKey" | "ghanaCardBackKey" | "passportPhotoKey"> = {
     "ghana-card-front": "ghanaCardFrontKey",
     "ghana-card-back": "ghanaCardBackKey",
@@ -177,6 +181,10 @@ export async function POST(request: Request) {
           $setOnInsert: { userId: user._id, createdAt: new Date() },
           $set: {
             [identityFieldByType[requestedType]]: key,
+            ...(requestedType === "ghana-card-front" && submittedGhanaCardNumber ? {
+              ghanaCardNumber: submittedGhanaCardNumber,
+              identityVerificationStatus: "pending_review",
+            } : {}),
             ...(requestedType === "ghana-card-front" ? {
               ghanaCardAiVerification: {
                 nameMatch: true,

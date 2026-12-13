@@ -88,6 +88,7 @@ type SellerProfile = {
   legalSurname: string;
   dateOfBirth: string;
   ghanaCardNumber: string;
+  identityVerificationStatus: string;
   phone: string;
   ghanaPostGpsAddress: string;
   shopLocation: string;
@@ -173,11 +174,13 @@ export default function SellerPage() {
   const [sellerOrdersMessage, setSellerOrdersMessage] = useState("");
   const [sellerStatus, setSellerStatus] = useState("loading");
   const [identityDocuments, setIdentityDocuments] = useState({ ghanaCardFront: false, ghanaCardBack: false, passportPhoto: false });
+  const [identityAiConsent, setIdentityAiConsent] = useState(false);
   const [profile, setProfile] = useState<SellerProfile>({
     legalFirstName: "",
     legalSurname: "",
     dateOfBirth: "",
     ghanaCardNumber: "",
+    identityVerificationStatus: "not_started",
     phone: "",
     ghanaPostGpsAddress: "",
     shopLocation: "",
@@ -269,6 +272,7 @@ export default function SellerPage() {
         legalSurname: statusData.legalSurname || current.legalSurname,
         dateOfBirth: statusData.dateOfBirth || current.dateOfBirth,
         ghanaCardNumber: statusData.ghanaCardNumber || current.ghanaCardNumber,
+        identityVerificationStatus: statusData.identityVerificationStatus || current.identityVerificationStatus,
         phone: statusData.phone || current.phone,
         ghanaPostGpsAddress: statusData.ghanaPostGpsAddress || current.ghanaPostGpsAddress,
         shopLocation: statusData.shopLocation || current.shopLocation,
@@ -433,19 +437,36 @@ export default function SellerPage() {
       setMessage("Choose an identity image smaller than 15 MB.");
       return;
     }
+    if (documentType === "ghana-card-front") {
+      if (!identityAiConsent) {
+        setMessage("Consent to the Ghana Card text check before uploading the card front.");
+        return;
+      }
+      if (!/^GHA-[0-9]{9}-[0-9]$/.test(profile.ghanaCardNumber.trim().toUpperCase())) {
+        setMessage("Enter a valid Ghana Card number before uploading the card front.");
+        return;
+      }
+    }
     setMessage("Uploading identity document securely…");
-    const body = new FormData();
-    body.append("file", file);
-    body.append("documentType", documentType);
+    const createBody = (source: File) => {
+      const body = new FormData();
+      body.append("file", source);
+      body.append("documentType", documentType);
+      if (documentType === "ghana-card-front") {
+        body.append("applicantFirstName", profile.legalFirstName.trim());
+        body.append("applicantSurname", profile.legalSurname.trim());
+        body.append("applicantDateOfBirth", profile.dateOfBirth);
+        body.append("identityAiConsent", String(identityAiConsent));
+        body.append("ghanaCardNumber", profile.ghanaCardNumber.trim().toUpperCase());
+      }
+      return body;
+    };
     try {
-      let response = await fetch("/api/seller/business-documents", { method: "POST", body });
+      let response = await fetch("/api/seller/business-documents", { method: "POST", body: createBody(file) });
       let data = await response.json().catch(() => ({}));
       if (!response.ok && response.status === 415) {
         const convertedFile = await prepareImageFileForUpload(file, "document");
-        const retryBody = new FormData();
-        retryBody.append("file", convertedFile);
-        retryBody.append("documentType", documentType);
-        response = await fetch("/api/seller/business-documents", { method: "POST", body: retryBody });
+        response = await fetch("/api/seller/business-documents", { method: "POST", body: createBody(convertedFile) });
         data = await response.json().catch(() => ({}));
       }
       if (!response.ok) throw new Error(data.error || "Identity document upload failed.");
@@ -455,7 +476,12 @@ export default function SellerPage() {
         ...(documentType === "ghana-card-back" ? { ghanaCardBack: true } : {}),
         ...(documentType === "passport-photo" ? { passportPhoto: true } : {}),
       }));
-      setMessage("Identity document uploaded securely.");
+      if (documentType === "ghana-card-front") {
+        setProfile((current) => ({ ...current, identityVerificationStatus: "pending_review" }));
+        setMessage("Ghana Card details matched your entered name and date of birth. Your identity verification request is pending review; this is not an authenticity check.");
+      } else {
+        setMessage("Identity document uploaded securely.");
+      }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Identity document upload failed.");
     }
@@ -1080,8 +1106,8 @@ export default function SellerPage() {
                 {profile.businessDocumentKeys.length > 0 && <small>{profile.businessDocumentKeys.length} optional document(s) uploaded and attached to your application.</small>}
               </section>
               <label className="field-label">
-                <input type="checkbox" checked={profile.consent} onChange={(event) => setProfile({ ...profile, consent: event.target.checked })} required />
-                I consent to Kejetia Online Mall using my identity and contact information for vendor verification, and understand that my application will be reviewed before selling is enabled.
+                <input type="checkbox" checked={profile.consent} onChange={(event) => { setProfile({ ...profile, consent: event.target.checked }); setIdentityAiConsent(event.target.checked); }} required />
+                I consent to Kejetia Online Mall using my identity and contact information for vendor verification, including using Google Gemini AI to compare the printed name and date of birth on my Ghana Card when I upload it. This text comparison is not an authenticity check.
               </label>
               <button className="button button-primary" disabled={busy}>
                 Submit vendor application
@@ -1091,6 +1117,41 @@ export default function SellerPage() {
           </section>
         )}
 
+        {sellerStatus === "approved" && (
+          <section className="dashboard-card certificate-verification-card">
+            <div className="card-heading">
+              <Store />
+              <div>
+                <h2>Optional identity verification</h2>
+                <p>Skipped Ghana Card verification during registration? Submit it here now or return later. Your identity documents remain private, and a verified badge is not granted until the required review is complete.</p>
+              </div>
+            </div>
+            <div className="form-stack">
+              <label className="field-label">Ghana Card number
+                <input value={profile.ghanaCardNumber} onChange={(event) => setProfile({ ...profile, ghanaCardNumber: event.target.value.toUpperCase() })} pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" placeholder="GHA-XXXXXXXXX-X" />
+              </label>
+              <label className="legal-consent">
+                <input type="checkbox" checked={identityAiConsent} onChange={(event) => setIdentityAiConsent(event.target.checked)} />
+                <span>I consent to Google Gemini AI comparing the printed name and date of birth on my Ghana Card with my account details. This is a text match, not an authenticity check.</span>
+              </label>
+              <div className="form-grid">
+                <label className="field-label">Ghana Card front
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { void uploadIdentityDocument("ghana-card-front", event.target.files?.[0]); event.target.value = ""; }} />
+                  <small>{identityDocuments.ghanaCardFront ? "Front image received securely." : "Required to request identity verification."}</small>
+                </label>
+                <label className="field-label">Ghana Card back
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { void uploadIdentityDocument("ghana-card-back", event.target.files?.[0]); event.target.value = ""; }} />
+                  <small>{identityDocuments.ghanaCardBack ? "Back image received securely." : "Upload the back of the card."}</small>
+                </label>
+                <label className="field-label">Passport-size photo
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { void uploadIdentityDocument("passport-photo", event.target.files?.[0]); event.target.value = ""; }} />
+                  <small>{identityDocuments.passportPhoto ? "Photo received securely." : "Upload a recent passport-size photo."}</small>
+                </label>
+              </div>
+              <p className="muted">Verification status: {profile.identityVerificationStatus === "pending_review" ? "Pending review" : profile.identityVerificationStatus === "verified" ? "Verified" : "Not verified yet"}.</p>
+            </div>
+          </section>
+        )}
         {sellerStatus === "approved" && (
           <section className="dashboard-card certificate-verification-card">
           <div className="card-heading">
