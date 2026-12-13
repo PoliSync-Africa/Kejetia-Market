@@ -1009,7 +1009,7 @@ export default function SellerRegistrationPage() {
                   onChange={(event) => update("whatsappSameAsPhone", event.target.checked)}
                   style={{ width: 18, height: 18, marginTop: 3, flexShrink: 0 }}
                 />
-                <span><strong>Use one phone number for both calls and WhatsApp</strong><small className="muted" style={{ display: "block" }}>Customers will use your verified Ghana phone number for both contact methods.</small></span>
+                <span><strong>Use the same phone number for calls and WhatsApp</strong><small className="muted" style={{ display: "block" }}>Customers will use your verified Ghana phone number for both contact methods.</small></span>
               </label>
               {!form.whatsappSameAsPhone && <label className="field-label">WhatsApp contact number
                 <input
@@ -1082,14 +1082,6 @@ export default function SellerRegistrationPage() {
               <input value={form.dispatchLocation} onChange={(event) => update("dispatchLocation", event.target.value)} maxLength={200} placeholder="Dispatch address anywhere in Ghana (optional)" />
               <small className="muted">Use an address within your selected shop city.</small>
             </label>
-            <section className="form-stack" aria-label="Vendor contact options">
-              <h3>Customer contact options</h3>
-              <label className="legal-consent"><input type="checkbox" checked={form.whatsappSameAsPhone} onChange={(event) => update("whatsappSameAsPhone", event.target.checked)} /><span>Use the same phone number for calls and WhatsApp</span></label>
-              <label className="field-label">WhatsApp number <span className="muted">(optional)</span>
-                <input type="tel" value={form.whatsappSameAsPhone ? formatGhanaMobileInput(form.phone) : formatGhanaMobileInput(form.whatsappPhone)} onChange={(event) => update("whatsappPhone", formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" readOnly={form.whatsappSameAsPhone} />
-                <small className="muted">Customers can choose to call or open a WhatsApp chat. In-app messaging remains available.</small>
-              </label>
-            </section>
             <label className="field-label">Where did you hear about Kejetia Online Mall? <span className="muted">(optional)</span>
               <select value={form.referralSource} onChange={(event) => update("referralSource", event.target.value as ReferralSource | "")}>
                 <option value="">Choose a source</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option><option value="instagram">Instagram</option><option value="google">Google / another search engine</option><option value="friend">Friend or family referral</option><option value="whatsapp">WhatsApp</option><option value="advertisement">Online advertisement</option><option value="radio">Radio</option><option value="television">Television</option><option value="influencer">Influencer / content creator</option><option value="event">Event / community outreach</option><option value="other">Other</option>
