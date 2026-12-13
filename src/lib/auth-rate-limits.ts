@@ -18,9 +18,10 @@ type RateLimitIndexInfo = {
 // Read-only preflight is cached per process. Index creation, duplicate cleanup,
 // and index repair belong to scripts/migrate-auth-rate-limit-indexes.mjs and
 // must never run on an authentication request.
-let rateLimitIndexesPromise: Promise<void> | null = null;
+const rateLimitIndexesByDb = new WeakMap<Db, Promise<void>>();
 
 export async function ensureAuthRateLimitIndexes(db: Db) {
+  let rateLimitIndexesPromise = rateLimitIndexesByDb.get(db);
   if (!rateLimitIndexesPromise) {
     rateLimitIndexesPromise = (async () => {
       const limits = db.collection("auth_rate_limits");
@@ -55,9 +56,10 @@ export async function ensureAuthRateLimitIndexes(db: Db) {
         throw new Error("Auth rate-limit indexes are missing or misconfigured. Run the guarded auth rate-limit migration before serving traffic.");
       }
     })().catch(error => {
-      rateLimitIndexesPromise = null;
+      rateLimitIndexesByDb.delete(db);
       throw error;
     });
+    rateLimitIndexesByDb.set(db, rateLimitIndexesPromise);
   }
   await rateLimitIndexesPromise;
 }
