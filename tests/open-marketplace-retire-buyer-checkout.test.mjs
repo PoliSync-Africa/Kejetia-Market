@@ -21,16 +21,9 @@ test("new platform-mediated buyer orders are rejected while historical order rea
   assert.doesNotMatch(route, /collection\("products"\)\.updateOne/);
 });
 
-test("buyer payment initialization is retired while vendor and promotion billing remain separate", () => {
-  for (const path of [
-    "../src/app/api/payments/paystack/initialize/route.ts",
-    "../src/app/api/payments/flutterwave/initialize/route.ts"
-  ]) {
-    const route = read(path);
-    assert.match(route, /status:\s*410/);
-    assert.ok(route.includes("callbacks/webhooks remain available"));
-    assert.doesNotMatch(route, /transaction\/initialize|api\/v3\/payments/);
-  }
+test("buyer payment initialization routes are deleted while vendor and promotion billing remain separate", () => {
+  assert.equal(exists("../src/app/api/payments/paystack/initialize/route.ts"), false);
+  assert.equal(exists("../src/app/api/payments/flutterwave/initialize/route.ts"), false);
   assert.equal(exists("../src/app/api/seller/subscription/initialize/route.ts"), true);
   assert.equal(exists("../src/app/api/advertising/payments/initialize/route.ts"), true);
 });
