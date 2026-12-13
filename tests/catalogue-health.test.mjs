@@ -56,6 +56,10 @@ test("AI image search restricts listings to active products from approved seller
   assert.match(route, /role: "seller", sellerStatus: "approved"/);
   assert.match(route, /sellerId: \{ \$in: approvedSellerIds \}/);
   assert.doesNotMatch(route, /find\(\{ status: "active", \$or: clauses \}\)/);
+  assert.match(route, /import \{ calculateProductPricing \} from "@\/lib\/product-pricing"/);
+  assert.match(route, /import \{ toPublicProduct \} from "@\/lib\/public-product"/);
+  assert.doesNotMatch(route, /found\.map\(item\s*=>\s*\(\{\s*\.\.\.item/);
+  assert.match(route, /toPublicProduct\(item,/);
 });
 
 test("display accessibility preview does not fabricate a product, rating, or price", () => {
