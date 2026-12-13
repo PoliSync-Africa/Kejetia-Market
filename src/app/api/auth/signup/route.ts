@@ -478,8 +478,8 @@ export async function POST(request: Request) {
     if (todayUtc.getUTCMonth() < birth.getUTCMonth() || (todayUtc.getUTCMonth() === birth.getUTCMonth() && todayUtc.getUTCDate() < birth.getUTCDate())) age--;
     if (birth >= todayUtc || age < 21) return jsonError("Seller registration is available only to applicants aged 21 or older.");
     if (!phone) return jsonError("A phone number is required for seller verification.");
-    if (!sellerDetails.shopLocation || !sellerDetails.storeName || !sellerDetails.country || !sellerDetails.townCity.trim() || !GHANA_SELLER_REGIONS.some((allowed) => normalizeSellerRegion(allowed) === normalizeSellerRegion(sellerDetails.region)) || !isAllowedSellerTownCity(sellerDetails.townCity, sellerDetails.region)) {
-      return jsonError("Vendor shops must be located in Accra, Greater Accra Region, or Kumasi, Ashanti Region. GhanaPostGPS and dispatch addresses are optional.");
+    if (!sellerDetails.shopLocation || !sellerDetails.storeName || !sellerDetails.country || !sellerDetails.townCity.trim() || !GHANA_SELLER_REGIONS.some((allowed) => normalizeSellerRegion(allowed) === normalizeSellerRegion(sellerDetails.region))) {
+      return jsonError("Enter your shop details and select one of Ghana’s 16 regions. GhanaPostGPS and dispatch addresses are optional.");
     }
     if (body.shopGps !== undefined && body.shopGps !== null && body.shopGps !== "" && body.shopGps !== "null") {
       try {
@@ -497,11 +497,8 @@ export async function POST(request: Request) {
       }
     }
     const normalizedRegion = normalizeSellerRegion(sellerDetails.region);
-    if (!sellerDetails.townCity.trim() || !GHANA_SELLER_REGIONS.some((allowed) => normalizeSellerRegion(allowed) === normalizedRegion) || !isAllowedSellerTownCity(sellerDetails.townCity, sellerDetails.region)) {
-      return jsonError("Vendor shops must be located in Accra, Greater Accra Region, or Kumasi, Ashanti Region.");
-    }
-    if (false && verifiedShopGps && normalizeSellerRegion(sellerDetails.region) !== normalizeSellerRegion(verifiedShopGps.region)) {
-      return jsonError("The selected shop region does not match the optional GPS reading. Correct the region or recapture GPS at the physical shop.", 403);
+    if (!sellerDetails.townCity.trim() || !GHANA_SELLER_REGIONS.some((allowed) => normalizeSellerRegion(allowed) === normalizedRegion)) {
+      return jsonError("Select one of Ghana’s 16 regions and enter your town or city.");
     }
     if (!sellerConsent) return jsonError("Consent to seller identity verification is required.");
     if (!ageEligibilityConsent) return jsonError("Only applicants aged 21 or older are eligible. Confirm your age eligibility before submitting.");
