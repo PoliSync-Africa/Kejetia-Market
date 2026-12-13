@@ -8,6 +8,22 @@ function createRateLimitDb() {
     aggregate: () => ({ toArray: async () => [] }),
     listIndexes: () => ({ toArray: async () => [] }),
     createIndex: async () => "index-created",
+    findOneAndUpdate: async (filter, update) => {
+      const existing = records.get(filter.key);
+      const pipeline = Array.isArray(update) ? update[0]?.$set : null;
+      assert.ok(pipeline, "rate-limit counter update must be atomic");
+      const cutoff = pipeline.windowStart.$cond[0].$gt[1];
+      const now = pipeline.windowStart.$cond[2];
+      const activeWindow = existing?.windowStart instanceof Date && existing.windowStart > cutoff;
+      const record = {
+        key: filter.key,
+        windowStart: activeWindow ? existing.windowStart : now,
+        count: activeWindow ? (existing.count || 0) + 1 : 1,
+        expiresAt: pipeline.expiresAt
+      };
+      records.set(filter.key, record);
+      return record;
+    },
     updateOne: async (filter, update, options = {}) => {
       const existing = records.get(filter.key);
       const pipeline = Array.isArray(update) ? update[0]?.$set : null;
