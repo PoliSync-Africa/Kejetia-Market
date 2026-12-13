@@ -18,11 +18,23 @@ type RateLimitIndexInfo = {
 // Read-only preflight is cached per process. Index creation, duplicate cleanup,
 // and index repair belong to scripts/migrate-auth-rate-limit-indexes.mjs and
 // must never run on an authentication request.
-const rateLimitIndexesByDb = new WeakMap<Db, Promise<void>>();
+// getDatabase() calls MongoClient.db() for each request, which can return a
+// fresh Db wrapper. Cache by the underlying client and database name so the
+// read-only index preflight actually runs once per database per process.
+const rateLimitIndexesByClient = new WeakMap<object, Map<string, Promise<void>>>();
 
 export async function ensureAuthRateLimitIndexes(db: Db) {
-  let rateLimitIndexesPromise = rateLimitIndexesByDb.get(db);
+  const cacheOwner: object = db.client ?? db;
+  let databases = rateLimitIndexesByClient.get(cacheOwner);
+  if (!databases) {
+    databases = new Map<string, Promise<void>>();
+    rateLimitIndexesByClient.set(cacheOwner, databases);
+  }
+
+  let rateLimitIndexesPromise = databases.get(db.databaseName);
   if (!rateLimitIndexesPromise) {
+    const databaseCache = databases;
+    const databaseName = db.databaseName;
     rateLimitIndexesPromise = (async () => {
       const limits = db.collection("auth_rate_limits");
       let indexes: RateLimitIndexInfo[];
@@ -56,10 +68,11 @@ export async function ensureAuthRateLimitIndexes(db: Db) {
         throw new Error("Auth rate-limit indexes are missing or misconfigured. Run the guarded auth rate-limit migration before serving traffic.");
       }
     })().catch(error => {
-      rateLimitIndexesByDb.delete(db);
+      databaseCache.delete(databaseName);
+      if (databaseCache.size === 0) rateLimitIndexesByClient.delete(cacheOwner);
       throw error;
     });
-    rateLimitIndexesByDb.set(db, rateLimitIndexesPromise);
+    databases.set(databaseName, rateLimitIndexesPromise);
   }
   await rateLimitIndexesPromise;
 }
