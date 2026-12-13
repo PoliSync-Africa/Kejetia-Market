@@ -12,6 +12,7 @@ import {
 import { categories } from "@/data/products";
 import type { Product } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
+import ResponsiveUnsplashImage from "@/components/ResponsiveUnsplashImage";
 import AdvertisingTrackedLink from "@/components/AdvertisingTrackedLink";
 import VisitorSignInPrompt from "@/components/VisitorSignInPrompt";
 import { getPromotionLabel } from "@/lib/product-pricing";
@@ -2251,7 +2252,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
             const slideIndex = (homeHeroIndex + offset) % HOME_HERO_SLIDES.length;
             const slide = HOME_HERO_SLIDES[slideIndex];
             return <Link className={`fresh-home-card fresh-home-card--${slide.theme}`} href={slide.href} key={slideIndex} onClick={(event) => { if (slide.href !== "#products") return; event.preventDefault(); setSearchResultsVisible(true); window.requestAnimationFrame(() => window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }))); }}>
-              <Image className="fresh-home-card-image" src={slide.image} alt="" fill sizes="(max-width: 760px) 50vw, 50vw" priority={slideIndex < 2} unoptimized />
+              <ResponsiveUnsplashImage className="fresh-home-card-image" src={slide.image} alt="" sizes="(max-width: 760px) 50vw, 50vw" priority={slideIndex < 2} />
               <span className="fresh-home-card-shade" aria-hidden="true" />
               <span className="fresh-home-card-copy">
                 <small>{slide.eyebrow}</small>
