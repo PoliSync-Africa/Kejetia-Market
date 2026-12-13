@@ -3,13 +3,19 @@ import Image from "next/image";
 import Script from "next/script";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { getPublicSiteUrl } from "@/lib/site-url";
 import { toPublicProduct } from "@/lib/public-product";
 import { getEligiblePublicProduct } from "@/lib/public-product-page";
 
+// Metadata generation and page rendering both need the same eligible product.
+// React cache deduplicates the database lookup for the same slug within a render
+// without persisting product or seller data across requests.
+const getCachedEligiblePublicProduct = cache(getEligiblePublicProduct);
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const product = await getEligiblePublicProduct(slug);
+  const product = await getCachedEligiblePublicProduct(slug);
   if (!product) return { title: "Product not found", robots: { index: false, follow: false } };
 
   const title = typeof product.name === "string" && product.name.trim() ? product.name.trim() : "Product";
@@ -44,7 +50,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = await getEligiblePublicProduct(slug);
+  const product = await getCachedEligiblePublicProduct(slug);
   if (!product) notFound();
 
   const publicProduct = toPublicProduct(product);
