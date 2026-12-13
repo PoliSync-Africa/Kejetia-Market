@@ -30,8 +30,10 @@ test("vendor registration makes referral attribution optional but requires an ex
   assert.match(onboardApi, /Please specify where you heard about Kejetia Online Mall/);
 });
 
-test("vendor registration makes WhatsApp contact optional while retaining same-number support", () => {
-  assert.match(onboarding, /WhatsApp number <span className="muted">\(optional\)<\/span>/);
+test("vendor registration offers a same-number option and validates a separate WhatsApp number when selected", () => {
+  assert.match(onboarding, /Use the same phone number for calls and WhatsApp/);
+  assert.match(onboarding, /!form\.whatsappSameAsPhone && <label className="field-label">WhatsApp contact number/);
+  assert.match(onboarding, /placeholder="\+233xxxxxxxxx"[\s\S]*?required/);
   assert.match(onboarding, /GhanaPostGPS digital address <span className="muted">\(optional\)<\/span>/);
   assert.match(onboarding, /Stock \/ dispatch address <span className="muted">\(optional\)<\/span>/);
   assert.doesNotMatch(onboarding, /ghanaPostGpsAddress[^\n]*required|dispatchLocation[^\n]*required/i);
