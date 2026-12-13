@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const auth = read("../src/lib/auth.ts");
 const signin = read("../src/app/api/auth/signin/route.ts");
+const rateLimits = read("../src/lib/auth-rate-limits.ts");
 
 test("authenticated requests throttle last-seen writes instead of writing on every request", () => {
   assert.match(auth, /SESSION_ACTIVITY_WRITE_INTERVAL_MS\s*=\s*5\s*\*\s*60\s*\*\s*1000/);
