@@ -12,6 +12,22 @@ async function main() {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI is required.");
 
+  // A database name alone does not prove staging isolation: a staging-named
+  // database can exist on a production cluster. Require the operator to
+  // explicitly confirm the exact URI hostname before any write-capable run.
+  if (apply) {
+    const confirmedHost = valueFor("--confirm-host");
+    let actualHost;
+    try {
+      actualHost = new URL(uri).hostname;
+    } catch {
+      throw new Error("MONGODB_URI must be a valid MongoDB connection URI.");
+    }
+    if (!confirmedHost || confirmedHost !== actualHost) {
+      throw new Error("Pass --confirm-host with the exact MongoDB URI hostname. No writes were made.");
+    }
+  }
+
   const client = new MongoClient(uri);
   try {
     await client.connect();
