@@ -559,6 +559,10 @@ export default function SellerRegistrationPage() {
       }
     }
     if (step === 2) {
+      if (!form.whatsappSameAsPhone && !normalizeGhanaMobile(form.whatsappPhone)) {
+        setMessage("Enter a valid WhatsApp number in the format +233xxxxxxxxx, or select the option to use your phone number for both.");
+        return false;
+      }
       if (form.referralSource === "other" && !form.referralOther.trim()) {
         setMessage("Tell us briefly where you heard about Kejetia Online Mall.");
         return false;
@@ -995,6 +999,35 @@ export default function SellerRegistrationPage() {
             <label className="field-label">Store description
               <textarea value={form.description} onChange={(event) => update("description", event.target.value)} maxLength={1000} rows={3} required placeholder="Describe the products you sell and what customers can expect." />
             </label>
+            <section className="form-stack" aria-label="Customer contact options">
+              <h3>Customer contact options</h3>
+              <p className="muted">Choose the number customers should use to call you and the number they should use to contact you on WhatsApp. Your verified account number remains the phone-call contact unless you choose a different WhatsApp number.</p>
+              <label className="field-label" style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+                <input
+                  type="checkbox"
+                  checked={form.whatsappSameAsPhone}
+                  onChange={(event) => update("whatsappSameAsPhone", event.target.checked)}
+                  style={{ width: 18, height: 18, marginTop: 3, flexShrink: 0 }}
+                />
+                <span><strong>Use one phone number for both calls and WhatsApp</strong><small className="muted" style={{ display: "block" }}>Customers will use your verified Ghana phone number for both contact methods.</small></span>
+              </label>
+              {!form.whatsappSameAsPhone && <label className="field-label">WhatsApp contact number
+                <input
+                  type="tel"
+                  value={formatGhanaMobileInput(form.whatsappPhone)}
+                  onChange={(event) => update("whatsappPhone", formatGhanaMobileInput(event.target.value))}
+                  autoComplete="tel-national"
+                  inputMode="tel"
+                  pattern="[+]233[0-9]{9}"
+                  minLength={13}
+                  maxLength={13}
+                  placeholder="+233xxxxxxxxx"
+                  required
+                  aria-describedby="seller-whatsapp-help"
+                />
+                <small id="seller-whatsapp-help" className="muted">Enter +233 followed by nine digits. This number can be different from your phone-call contact.</small>
+              </label>}
+            </section>
             <h3>Shop and dispatch location</h3>
             <p className="muted">Enter your shop address and dispatch location. GPS verification is optional and can provide an additional location check.</p>
             <div className="field-label">
@@ -1051,7 +1084,7 @@ export default function SellerRegistrationPage() {
             </label>
             <section className="form-stack" aria-label="Vendor contact options">
               <h3>Customer contact options</h3>
-              <label className="legal-consent"><input type="checkbox" checked={form.whatsappSameAsPhone} onChange={(event) => update("whatsappSameAsPhone", event.target.checked)} /><span>Use my verified phone number for WhatsApp too</span></label>
+              <label className="legal-consent"><input type="checkbox" checked={form.whatsappSameAsPhone} onChange={(event) => update("whatsappSameAsPhone", event.target.checked)} /><span>Use the same phone number for calls and WhatsApp</span></label>
               <label className="field-label">WhatsApp number <span className="muted">(optional)</span>
                 <input type="tel" value={form.whatsappSameAsPhone ? formatGhanaMobileInput(form.phone) : formatGhanaMobileInput(form.whatsappPhone)} onChange={(event) => update("whatsappPhone", formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" readOnly={form.whatsappSameAsPhone} />
                 <small className="muted">Customers can choose to call or open a WhatsApp chat. In-app messaging remains available.</small>
