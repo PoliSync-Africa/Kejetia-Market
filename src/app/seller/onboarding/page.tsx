@@ -1016,27 +1016,12 @@ export default function SellerRegistrationPage() {
               <label className="field-label">Shop region <strong>Required</strong>
                 <select value={form.region} onChange={(event) => update("region", event.target.value)} autoComplete="address-level1" required>
                   <option value="">Choose your shop region</option>
-                  <option value="Ahafo">Ahafo Region</option>
-                  <option value="Ashanti">Ashanti Region</option>
-                  <option value="Bono">Bono Region</option>
-                  <option value="Bono East">Bono East Region</option>
-                  <option value="Central">Central Region</option>
-                  <option value="Eastern">Eastern Region</option>
-                  <option value="Greater Accra">Greater Accra Region</option>
-                  <option value="North East">North East Region</option>
-                  <option value="Northern">Northern Region</option>
-                  <option value="Oti">Oti Region</option>
-                  <option value="Savannah">Savannah Region</option>
-                  <option value="Upper East">Upper East Region</option>
-                  <option value="Upper West">Upper West Region</option>
-                  <option value="Volta">Volta Region</option>
-                  <option value="Western">Western Region</option>
-                  <option value="Western North">Western North Region</option>
-                </select>
-                <small className="muted">Choose the region where your shop is physically located. Sellers may register from anywhere in Ghana.</small>
+                  <option value="Ashanti">Ashanti Region (Kumasi)</option>
+                  <option value="Greater Accra">Greater Accra Region (Accra)</option>                </select>
+                <small className="muted">Vendor shops must be in Accra or Kumasi. Choose the matching region.</small>
               </label>
               <label className="field-label">Town / city <strong>Required</strong>
-                <input value={form.townCity} onChange={(event) => update("townCity", event.target.value)} autoComplete="address-level2" maxLength={100} required placeholder="Enter your town or city in Ghana" />
+                <input value={form.townCity} onChange={(event) => update("townCity", event.target.value)} autoComplete="address-level2" maxLength={100} required placeholder="Enter Accra or Kumasi" />
               </label>
               <label className="field-label">Shop area / street address
                 <input value={form.shopLocation} onChange={(event) => update("shopLocation", event.target.value)} autoComplete="street-address" maxLength={200} required placeholder="Market, street, shop number or landmark" />
