@@ -144,7 +144,6 @@ test("vendor-facing workspace and messages use the approved brand and vendor ter
   const workspace = read("../src/app/workspace/page.tsx");
   const onboardingApi = read("../src/app/api/seller/onboard/route.ts");
   const adminApplicationApi = read("../src/app/api/super-admin/seller-applications/route.ts");
-  const checkout = read("../src/app/checkout/page.tsx");
   const help = read("../src/app/help/page.tsx");
   const returnsPolicy = read("../src/app/legal/returns/page.tsx");
 
