@@ -15,16 +15,17 @@ test("authenticated requests throttle last-seen writes instead of writing on eve
   assert.match(auth, /lastSeenAt:\s*\{\s*\$exists:\s*false\s*\}/);
 });
 
-test("standard sign-in atomically reads the updated rate-limit counter in one database round trip", () => {
-  assert.match(signin, /findOneAndUpdate\(/);
-  assert.match(signin, /returnDocument:\s*"after"/);
-  assert.doesNotMatch(signin, /await limits\.updateOne\([\s\S]*?await limits\.findOne\(\{ key \}/);
+test("shared sign-in rate limiting atomically returns the updated counter", () => {
+  assert.match(rateLimits, /findOneAndUpdate\(/);
+  assert.match(rateLimits, /returnDocument:\s*"after"/);
+  assert.doesNotMatch(rateLimits, /await limits\.updateOne\([\s\S]*?await limits\.findOne\(\{ key \}/);
+  assert.match(signin, /consumeAuthRateLimit/);
 });
 
 test("identifier and trusted-network limits are checked concurrently without bypassing either limit", () => {
   assert.match(signin, /Promise\.all\(/);
-  assert.match(signin, /consumeSigninAttempt\(db, identifierKey, 10, now\)/);
-  assert.match(signin, /consumeSigninAttempt\(db, createHash\("sha256"\)\.update\(/);
+  assert.match(signin, /consumeAuthRateLimit\(db, identifierKey, 10, SIGNIN_WINDOW_MS, now\)/);
+  assert.match(signin, /consumeAuthRateLimit\(db, createHash\("sha256"\)\.update\(/);
   assert.match(signin, /if \(!identifierAllowed \|\| !ipAllowed\)/);
 });
 
