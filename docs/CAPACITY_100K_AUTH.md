@@ -1,32 +1,56 @@
-# Kejetia Online Mall: 100,000-login capacity readiness
+# Kejetia Online Mall: capacity for 100,000 genuine users
+
+## Goal and definition
+
+The goal is to support a real user base of 100,000 genuine people without weakening authentication, authorization, privacy, fraud prevention, or availability protections. This is not automatically the same as 100,000 people logging in at exactly the same instant.
+
+Capacity must be defined with business usage patterns:
+- 100,000 registered users;
+- expected daily/monthly active users;
+- normal and peak concurrent sessions;
+- peak sign-in and sign-up requests per second;
+- browse/search/listing activity, account/session checks, and write operations;
+- expected growth, campaign spikes, and abusive traffic.
+
+Do not claim a target is supported until representative tests and production-like telemetry establish it.
 
 ## Current infrastructure finding
 
-The current Render production web service is on the Free plan with one instance, and the connected MongoDB Atlas cluster is a FREE cluster. This configuration must not be assumed capable of 100,000 simultaneous login requests. It has no demonstrated capacity for that burst, and no representative 100k load test has been run.
-
-Concurrent login requests are much more expensive than 100,000 registered or already-signed-in users: password verification consumes CPU, each request uses database capacity, and authentication protections must remain enabled.
+The connected Render production service currently uses the Free plan and one instance. The connected MongoDB Atlas cluster is on the FREE tier. This configuration has not been shown to support a 100,000-user production workload. A measured scaling plan and a suitably sized database tier are required before making a capacity claim.
 
 ## Changes in this branch
 
-- Makes MongoDB pool size configurable through `MONGODB_MAX_POOL_SIZE` (default remains 10, accepted range 1–100).
-- Bounds connection establishment and request waiting with `maxConnecting`, `waitQueueTimeoutMS`, and `maxIdleTimeMS`.
-- Adds unit coverage for valid, default, and invalid pool configuration.
+- Makes the MongoDB pool size configurable through `MONGODB_MAX_POOL_SIZE` (default remains 10 until Atlas capacity is confirmed; accepted range 1–100).
+- Bounds connection establishment and pool waiting to reduce unbounded queueing during overload.
+- Adds tests for pool configuration validation.
+- Documents a safe capacity-planning and staging-test approach.
 
-The default remains 10 because the database tier's safe connection budget is not known; increasing it blindly could worsen connection exhaustion. These changes make pool behavior tunable; they do **not** by themselves prove that 100,000 concurrent logins will succeed.
+The pool is per application process; it is not a user limit. Raising it blindly may exhaust Atlas connections and worsen reliability. These code changes do not prove capacity for 100,000 users.
 
-## Required production-readiness work
+## Security must not be traded for capacity
 
-1. Select a paid Render web-service plan and a scaling strategy that can run enough instances; configure and verify autoscaling or a planned instance count. The current Free plan has one instance.
-2. Upgrade MongoDB Atlas from the FREE cluster to a tier sized from measured throughput and connection requirements. The current FREE cluster is not a validated target for a 100k concurrent login burst.
-3. Confirm actual Render instance limits, Atlas connection limits, CPU, memory, IOPS, network capacity, and region latency. Estimate total connections as (maximum app instances × pool size), plus workers, cron jobs, and operational headroom. Keep below the database tier's safe connection budget; do not raise the pool setting blindly.
-4. Confirm indexes for `users.email`, `users.phone`, `auth_rate_limits.key`, `auth_rate_limits.expiresAt`, and `auth_account_lockouts.key` exist before testing. Do not create or repair indexes during a production load test.
-5. Run a distributed load test only against staging, with dedicated test accounts and a load generator that can sustain the planned arrival rate. The sign-in endpoint intentionally limits attempts by account identifier and source IP; the test must not disable or bypass those protections.
-6. Test staged ramp-up (for example 100, 500, 1,000, 2,500, 5,000 concurrent clients), then progress only when latency, error rate, CPU, memory, and database metrics remain within budget. A 100,000-client test requires a distributed generator and a budget-approved test window; do not launch 100,000 virtual users from a developer laptop or against production.
-7. Include valid sign-ins, invalid credentials, session checks, and burst/recovery phases. Use distinct approved test accounts and distributed source IPs so rate limits are tested realistically. Never include production user credentials in a test dataset.
-8. Record p50/p95/p99 latency, successful sign-in rate, 429/5xx rates, app CPU/memory/restarts, MongoDB connections/CPU/latency, and event-loop saturation. Set acceptance targets before running; stop automatically if the error rate or resource thresholds are exceeded.
+- Keep password hashing and verification, MFA where configured, account lockouts, login rate limits, authorization checks, secure session/cookie settings, CSRF protections where applicable, input validation, audit/security logs, and abuse monitoring enabled.
+- Do not bypass or disable rate limits, account lockouts, MFA, bot protections, or security logging to improve benchmark numbers.
+- Do not use production users, passwords, session tokens, or personal data in load tests. Use synthetic, approved test accounts and test data.
+- Ensure load-test traffic is authorized and clearly identifiable in monitoring; test against staging, not production.
+- Apply rate limits across multiple application instances using a shared, atomic store where required. In-memory per-instance limits alone may be inconsistent when traffic is distributed.
+- Protect login and OTP endpoints from brute force, credential stuffing, SMS/email abuse, and resource-exhaustion attacks while keeping legitimate-user experience reasonable.
+- Use least-privilege service credentials, secret management, TLS, and database network access controls.
+
+## Required capacity validation
+
+1. Establish expected user behavior and peak traffic with product assumptions: active-user percentage, peak-to-average ratio, sign-in bursts, page/API mix, and campaign events.
+2. Confirm Render instance sizing, maximum instances/autoscaling behavior, regional latency, health checks, and graceful shutdown.
+3. Confirm Atlas tier limits and measure CPU, memory, connections, query latency, IOPS, and network. Budget total connections as (maximum app instances × pool size), plus workers and cron jobs, with headroom.
+4. Verify query plans and required indexes before tests, including user lookup and auth rate-limit/lockout keys. Avoid index creation or repair during a load test.
+5. Run representative staging tests with synthetic accounts: normal browsing, authenticated sessions, sign-ins, failed sign-ins, searches, listing reads, writes, and realistic spikes. Keep all security controls enabled.
+6. Ramp traffic gradually. Start at low levels and increase only when latency, error rates, CPU, memory, event-loop delay, and database metrics remain within pre-agreed budgets. Use a distributed load generator for large tests.
+7. Measure p50/p95/p99 latency, throughput, 429/4xx/5xx rates, sign-in success, application restarts, database connection utilization, and recovery after a burst.
+8. Test graceful degradation and recovery when the database, application instances, email/SMS provider, or rate-limit store reaches capacity.
+9. Repeat after significant authentication, database, infrastructure, or traffic-pattern changes. Review production telemetry and scale before known campaigns.
 
 ## Rollout safety
 
-- This branch does not change Render settings, database tier, production secrets, or production data.
-- Do not merge or deploy until CI passes, the owner approves any infrastructure spend, and a staging load test establishes actual capacity.
-- Keep login rate limits, account lockouts, MFA, and security-event logging enabled during all tests.
+- No production settings, database tier, secrets, or production data are changed by this PR.
+- Do not merge or deploy until CI passes, the owner approves any infrastructure spend, and staging results demonstrate the agreed workload.
+- Keep all security and abuse protections enabled throughout testing.
