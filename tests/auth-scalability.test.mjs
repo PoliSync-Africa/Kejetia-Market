@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const auth = read("../src/lib/auth.ts");
+const signin = read("../src/app/api/auth/signin/route.ts");
+
+test("authenticated requests throttle last-seen writes instead of writing on every request", () => {
+  assert.match(auth, /SESSION_ACTIVITY_WRITE_INTERVAL_MS\s*=\s*5\s*\*\s*60\s*\*\s*1000/);
+  assert.match(auth, /session\.lastSeenAt/);
+  assert.match(auth, /activityCutoff/);
+  assert.match(auth, /lastSeenAt:\s*\{\s*\$lt:/);
+  assert.match(auth, /lastSeenAt:\s*\{\s*\$exists:\s*false\s*\}/);
+});
+
+test("standard sign-in atomically reads the updated rate-limit counter in one database round trip", () => {
+  assert.match(signin, /findOneAndUpdate\(/);
+  assert.match(signin, /returnDocument:\s*"after"/);
+  assert.doesNotMatch(signin, /await limits\.updateOne\([\s\S]*?await limits\.findOne\(\{ key \}/);
+});
+
+test("identifier and trusted-network limits are checked concurrently without bypassing either limit", () => {
+  assert.match(signin, /Promise\.all\(/);
+  assert.match(signin, /consumeSigninAttempt\(db, identifierKey, 10, now\)/);
+  assert.match(signin, /consumeSigninAttempt\(db, createHash\("sha256"\)\.update\(/);
+  assert.match(signin, /if \(!identifierAllowed \|\| !ipAllowed\)/);
+});
