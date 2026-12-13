@@ -55,6 +55,7 @@ test("AI image search restricts listings to active products from approved seller
   assert.match(route, /import \{ ObjectId \} from "mongodb"/);
   assert.match(route, /role: "seller", sellerStatus: "approved"/);
   assert.match(route, /userId: \{ \$in: candidateObjectIds \}/);
+  assert.match(route, /userId: \{ \$in: candidateSellerIds \}/, "supports legacy string userId values as well as ObjectId values");
   assert.match(route, /status: "approved"/);
   assert.match(route, /candidateProducts\s*\.filter\(item => approvedSellerIdSet\.has\(String\(item\.sellerId\)\)\)/);
   assert.doesNotMatch(route, /const profiles = await db\.collection\("seller_profiles"\)\.find\(\s*\{ businessType:/);
