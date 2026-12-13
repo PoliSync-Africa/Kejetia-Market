@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const payments = read("../src/lib/payments.ts");
@@ -8,7 +8,6 @@ const orders = read("../src/app/api/orders/route.ts");
 const adminSettings = read("../src/app/api/admin/settings/route.ts");
 const financeOverview = read("../src/app/api/admin/finance/overview/route.ts");
 const financePage = read("../src/app/admin/finance/page.tsx");
-const checkout = read("../src/app/checkout/page.tsx");
 const readme = read("../README.md");
 const pricing = read("../docs/KEJETIA_MARKET_PRICING.md");
 const legal = read("../src/app/legal/LegalPageClient.tsx");
@@ -25,7 +24,7 @@ test("open marketplace disables new orders while preserving historical commissio
   assert.doesNotMatch(adminSettings, /platformFeePercent/);
   assert.doesNotMatch(financeOverview, /commissionBps|commissionRatePercent/);
   assert.match(financePage, /subscription-based/);
-  assert.match(checkout, /no longer creates buyer orders or collects payment/);
+  assert.equal(existsSync(new URL("../src/app/checkout/page.tsx", import.meta.url)), false);
   assert.match(payments, /const savedOrderFeeBps = order\.platformFeeBps == null \? Number\.NaN : Number\(order\.platformFeeBps\)/);
   assert.match(payments, /Number\.isSafeInteger\(savedRate\)/);
   assert.match(payoutTests, /preserves legacy order-level commission snapshots/);
@@ -39,5 +38,5 @@ test("subscription pricing and renewal policy are consistent across customer-fac
     assert.ok(/seven-day|Seven-day|seven day/i.test(document), "advance reminder must be disclosed");
   }
   assert.match(readme, /No per-sale platform commission/);
-  assert.doesNotMatch(checkout, /5% platform commission/);
+
 });
