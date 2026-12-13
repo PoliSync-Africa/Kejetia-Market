@@ -61,7 +61,7 @@ test("sign-in, password recovery, and AI rate limits share the trusted IP resolv
   }
   assert.match(signin, /const clientIp = getTrustedClientIp\(request\);/);
   assert.match(signin, /process\.env\.NODE_ENV === "production" && !clientIp/);
-  assert.match(signin, /consumeSigninAttempt\(db, identifierKey, 10, now\)/);
+  assert.match(signin, /consumeAuthRateLimit\(db, identifierKey, 10, SIGNIN_WINDOW_MS, now\)/);
   assert.match(signin, /30, now/);
   assert.doesNotMatch(signin, /getTrustedClientIp\(request\) \|\| "unknown"/);
   assert.match(signin, /status:\s*503/);
@@ -69,7 +69,7 @@ test("sign-in, password recovery, and AI rate limits share the trusted IP resolv
   assert.match(signin, /"Retry-After":\s*"60"/);
   assert.ok(
     signin.indexOf('process.env.NODE_ENV === "production" && !clientIp') <
-      signin.indexOf("consumeSigninAttempt(db, identifierKey, 10, now)"),
+      signin.indexOf("consumeAuthRateLimit(db, identifierKey, 10, SIGNIN_WINDOW_MS, now)"),
     "production must reject missing trusted IP before consuming rate-limit buckets"
   );
 });
