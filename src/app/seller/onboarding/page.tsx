@@ -1084,7 +1084,7 @@ export default function SellerRegistrationPage() {
             </label>
             <section className="form-stack" aria-label="Vendor contact options">
               <h3>Customer contact options</h3>
-              <label className="legal-consent"><input type="checkbox" checked={form.whatsappSameAsPhone} onChange={(event) => update("whatsappSameAsPhone", event.target.checked)} /><span>Use my verified phone number for WhatsApp too</span></label>
+              <label className="legal-consent"><input type="checkbox" checked={form.whatsappSameAsPhone} onChange={(event) => update("whatsappSameAsPhone", event.target.checked)} /><span>Use the same phone number for calls and WhatsApp</span></label>
               <label className="field-label">WhatsApp number <span className="muted">(optional)</span>
                 <input type="tel" value={form.whatsappSameAsPhone ? formatGhanaMobileInput(form.phone) : formatGhanaMobileInput(form.whatsappPhone)} onChange={(event) => update("whatsappPhone", formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" readOnly={form.whatsappSameAsPhone} />
                 <small className="muted">Customers can choose to call or open a WhatsApp chat. In-app messaging remains available.</small>
