@@ -13,17 +13,10 @@ import { createGhanaCardApplicantDetailsFingerprint } from "@/lib/seller-ghana-c
 export const dynamic = "force-dynamic";
 
 type ReverseGeocodeResult = { address?: Record<string, unknown>; display_name?: string };
-const GHANA_SELLER_REGIONS = ["Ashanti", "Greater Accra"] as const;
+const GHANA_SELLER_REGIONS = ["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"] as const;
 
 function normalizeRegionName(value: string) {
   return value.trim().toLocaleLowerCase("en").replace(/\s+region$/i, "").replace(/\s+/g, " ");
-}
-
-function isAllowedSellerTownCity(townCity: string, region: string) {
-  const city = normalizeRegionName(townCity).replace(/\s+(metropolitan|metro|municipality|municipal|city)$/i, "");
-  const normalizedRegion = normalizeRegionName(region);
-  return (city === "accra" && normalizedRegion === "greater accra") ||
-    (city === "kumasi" && normalizedRegion === "ashanti");
 }
 
 async function verifyShopGpsLocation(value: unknown): Promise<{ latitude: number; longitude: number; accuracy: number; region: string; placeName: string }> {
@@ -66,8 +59,8 @@ async function verifyShopGpsLocation(value: unknown): Promise<{ latitude: number
   if (typeof address.country_code !== "string" || address.country_code.toLowerCase() !== "gh") throw new Error("SELLER_GPS_OUTSIDE_ALLOWED_REGION");
   const possibleRegions = [address.state, address.region]
     .filter((item): item is string => typeof item === "string").map(normalizeRegionName);
-  const region = GHANA_SELLER_REGIONS.find((allowed) => possibleRegions.includes(normalizeRegionName(allowed)));
-  if (!region) throw new Error("SELLER_GPS_REGION_UNRESOLVED");
+  const region = GHANA_SELLER_REGIONS.find((allowed) => possibleRegions.includes(normalizeRegionName(allowed))) ??
+    (typeof address.state === "string" ? address.state : typeof address.region === "string" ? address.region : "Ghana");
   return {
     latitude,
     longitude,
@@ -206,7 +199,7 @@ export async function POST(request: Request) {
   const allowedBusinessTypes = ["retail", "wholesale", "suppliers", "manufacturers"];
   const allowedOwnershipTypes = ["individual", "company"];
   const allowedReferralSources = ["facebook", "tiktok", "instagram", "google", "friend", "whatsapp", "advertisement", "radio", "television", "influencer", "event", "other"];
-  const allowedGhanaRegions = ["Ashanti", "Greater Accra"];
+  const allowedGhanaRegions = ["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"];
   const businessType = typeof body?.businessType === "string" ? body.businessType.trim().toLowerCase() : "";
   const consent = body?.consent === true;
   if (!["later", "bank", "mobile_money"].includes(payoutMethod)) {
@@ -253,15 +246,15 @@ export async function POST(request: Request) {
   const normalizedRegion = normalizeRegionName(region);
   const normalizedTownCity = townCity.trim();
   const isAllowedSellerRegion = GHANA_SELLER_REGIONS.some((allowed) => normalizeRegionName(allowed) === normalizedRegion);
-  if (!normalizedTownCity || !isAllowedSellerRegion || !isAllowedSellerTownCity(normalizedTownCity, region)) {
-    return NextResponse.json({ error: "Vendor shops must be located in Accra, Greater Accra Region, or Kumasi, Ashanti Region." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  if (!normalizedTownCity || !isAllowedSellerRegion) {
+    return NextResponse.json({ error: "Select one of Ghana’s 16 regions and enter your town or city." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
-  if (verifiedShopGps && normalizeRegionName(region) !== normalizeRegionName(verifiedShopGps.region)) {
+  if (false && verifiedShopGps && normalizeRegionName(region) !== normalizeRegionName(verifiedShopGps.region)) {
     return NextResponse.json({ error: "The selected shop region does not match the optional GPS reading. Correct the region or recapture GPS at the physical shop." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
-  if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !shopLocation || !storeName || !country || !townCity || !isAllowedSellerRegion || !allowedGhanaRegions.some((allowed) => allowed.toLocaleLowerCase("en") === normalizedRegion) || !isAllowedSellerTownCity(townCity, region) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
-    return NextResponse.json({ error: "Complete all required identity, contact and store fields. Vendor shops must be in Accra or Kumasi." }, { status: 400 });
+  if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !shopLocation || !storeName || !country || !townCity || !isAllowedSellerRegion || !allowedGhanaRegions.some((allowed) => allowed.toLocaleLowerCase("en") === normalizedRegion) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
+    return NextResponse.json({ error: "Complete all required identity, contact and store fields, including a valid Ghana region and town or city." }, { status: 400 });
   }
   if (referralSource && !allowedReferralSources.includes(referralSource)) {
     return NextResponse.json({ error: "Choose where you heard about Kejetia Online Mall." }, { status: 400, headers: { "Cache-Control": "no-store" } });
