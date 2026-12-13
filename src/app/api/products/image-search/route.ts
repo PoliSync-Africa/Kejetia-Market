@@ -141,7 +141,7 @@ export async function POST(request: Request) {
         .sort({ featured: -1, createdAt: -1 })
         .limit(300)
         .toArray(),
-      db.collection("platform_settings").findOne(
+      db.collection<{ _id: string; schedule?: unknown }>("platform_settings").findOne(
         { _id: "featured_promotion_calendar" },
         { projection: { schedule: 1 } },
       ),
