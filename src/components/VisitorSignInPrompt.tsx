@@ -28,7 +28,6 @@ export default function VisitorSignInPrompt(props: { sessionState: SessionState;
     pathname.startsWith("/admin/") ||
     pathname.startsWith("/super-admin") ||
     pathname.startsWith("/api/") ||
-    pathname.startsWith("/checkout") ||
     pathname.startsWith("/verify-email") ||
     pathname.startsWith("/forgot-password") ||
     pathname.startsWith("/reset-password");
