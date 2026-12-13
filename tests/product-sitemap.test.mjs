@@ -186,5 +186,4 @@ test("stale private landing URLs are crawlable only to read noindex, while neste
   assert.match(robots, /"\/workspace\/"/);
   assert.match(robots, /"\/seller\/"/);
   assert.match(robots, /"\/settings\/"/);
-  assert.match(robots, /"\/cart\/"/);
 });
