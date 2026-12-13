@@ -37,6 +37,12 @@ The pool is per application process; it is not a user limit. Raising it blindly 
 - Protect login and OTP endpoints from brute force, credential stuffing, SMS/email abuse, and resource-exhaustion attacks while keeping legitimate-user experience reasonable.
 - Use least-privilege service credentials, secret management, TLS, and database network access controls.
 
+## Source-review blocker to resolve before a large load test
+
+The current sign-in rate-limit helper performs rate-limit collection inspection and possible duplicate-key merging/index repair the first time it is called in each application process. That work can scan and mutate the collection on a live authentication request. Under a multi-instance rollout, this can add first-request latency and create index-repair contention. Do not use a large sign-in load test to hide this behavior or attempt an index migration during the test.
+
+Before scaling out, move rate-limit index creation/repair and legacy duplicate cleanup into an explicit, controlled migration/preflight workflow. Verify the unique key index and expiry index before traffic is admitted, and ensure application instances do not independently perform collection-wide repair. Preserve the existing atomic rate-limit updates and keep rate limiting enabled. This must be implemented and tested as a separate code change before the capacity test is considered representative.
+
 ## Required capacity validation
 
 1. Establish expected user behavior and peak traffic with product assumptions: active-user percentage, peak-to-average ratio, sign-in bursts, page/API mix, and campaign events.
