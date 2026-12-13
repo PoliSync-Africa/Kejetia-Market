@@ -249,10 +249,6 @@ export async function POST(request: Request) {
   if (!normalizedTownCity || !isAllowedSellerRegion) {
     return NextResponse.json({ error: "Select one of Ghana’s 16 regions and enter your town or city." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
-  if (false && verifiedShopGps && normalizeRegionName(region) !== normalizeRegionName(verifiedShopGps.region)) {
-    return NextResponse.json({ error: "The selected shop region does not match the optional GPS reading. Correct the region or recapture GPS at the physical shop." }, { status: 403, headers: { "Cache-Control": "no-store" } });
-  }
-
   if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !shopLocation || !storeName || !country || !townCity || !isAllowedSellerRegion || !allowedGhanaRegions.some((allowed) => allowed.toLocaleLowerCase("en") === normalizedRegion) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
     return NextResponse.json({ error: "Complete all required identity, contact and store fields, including a valid Ghana region and town or city." }, { status: 400 });
   }
