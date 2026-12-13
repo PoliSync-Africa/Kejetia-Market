@@ -62,7 +62,7 @@ test("sign-in, password recovery, and AI rate limits share the trusted IP resolv
   assert.match(signin, /const clientIp = getTrustedClientIp\(request\);/);
   assert.match(signin, /process\.env\.NODE_ENV === "production" && !clientIp/);
   assert.match(signin, /consumeAuthRateLimit\(db, identifierKey, 10, SIGNIN_WINDOW_MS, now\)/);
-  assert.match(signin, /30, now/);
+  assert.match(signin, /, 30, SIGNIN_WINDOW_MS, now\)/);
   assert.doesNotMatch(signin, /getTrustedClientIp\(request\) \|\| "unknown"/);
   assert.match(signin, /status:\s*503/);
   assert.match(signin, /"Cache-Control":\s*"no-store"/);
