@@ -484,16 +484,9 @@ export async function POST(request: Request) {
     if (body.shopGps !== undefined && body.shopGps !== null && body.shopGps !== "" && body.shopGps !== "null") {
       try {
         verifiedShopGps = await verifySignupShopGpsLocation(body.shopGps);
-      } catch (error) {
-        const code = error instanceof Error ? error.message : "";
-        if (code === "SELLER_GPS_REQUIRED" || code === "SELLER_GPS_INVALID") {
-          return jsonError("The optional GPS reading is invalid. Recapture it or continue without GPS.");
-        }
-        if (code === "SELLER_GPS_OUTSIDE_ALLOWED_REGION") {
-          return jsonError("GPS verification indicates that the shop is outside Ghana. Choose a shop location in Ghana or continue without optional GPS.", 403);
-        }
-        if (code === "SELLER_GPS_REGION_UNRESOLVED") return jsonError("We could not reliably identify the GPS region. Check your device location and try again.", 503);
-        return jsonError("The location verification service is temporarily unavailable. Your application was not submitted; please try again later.", 503);
+      } catch {
+        // GPS is optional; a failed lookup must never block an otherwise valid Ghana vendor application.
+        verifiedShopGps = null;
       }
     }
     const normalizedRegion = normalizeSellerRegion(sellerDetails.region);
