@@ -34,3 +34,11 @@ test("buyer payment initialization is retired while vendor and promotion billing
   assert.equal(exists("../src/app/api/seller/subscription/initialize/route.ts"), true);
   assert.equal(exists("../src/app/api/advertising/payments/initialize/route.ts"), true);
 });
+
+test("advertising payment callback remains available outside the deleted buyer checkout route", () => {
+  const callback = read("../src/app/advertise/payment/callback/page.tsx");
+  const initialize = read("../src/app/api/advertising/payments/initialize/route.ts");
+  assert.match(initialize, /\/advertise\/payment\/callback/);
+  assert.match(callback, /\/api\/advertising\/payments\/verify/);
+  assert.doesNotMatch(callback, /\/api\/payments\/(?:paystack|flutterwave)\/verify|orderId|trackMarketplaceEvent/);
+});
