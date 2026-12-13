@@ -54,8 +54,18 @@ test("AI image search restricts listings to active products from approved seller
   const route = read("../src/app/api/products/image-search/route.ts");
   assert.match(route, /import \{ ObjectId \} from "mongodb"/);
   assert.match(route, /role: "seller", sellerStatus: "approved"/);
-  assert.match(route, /sellerId: \{ \$in: approvedSellerIds \}/);
-  assert.doesNotMatch(route, /find\(\{ status: "active", \$or: clauses \}\)/);
+  assert.match(route, /userId: \{ \$in: candidateObjectIds \}/);
+  assert.match(route, /userId: \{ \$in: candidateSellerIds \}/, "supports legacy string userId values as well as ObjectId values");
+  assert.match(route, /status: "approved"/);
+  assert.match(route, /candidateProducts\s*\.filter\(item => approvedSellerIdSet\.has\(String\(item\.sellerId\)\)\)/);
+  assert.doesNotMatch(route, /const profiles = await db\.collection\("seller_profiles"\)\.find\(\s*\{ businessType:/);
+  assert.match(route, /import \{ calculateProductPricing(?:, getPromotionLabel)? \} from "@\/lib\/product-pricing"/);
+  assert.match(route, /import \{ toPublicProduct \} from "@\/lib\/public-product"/);
+  assert.doesNotMatch(route, /found\.map\(item\s*=>\s*\(\{\s*\.\.\.item/);
+  assert.match(route, /toPublicProduct\(\{\s*\.\.\.item,/);
+  assert.doesNotMatch(route, /return\s*\{\s*\.\.\.item/);
+  const publicProduct = read("../src/lib/public-product.ts");
+  assert.doesNotMatch(publicProduct, /^\s*"sku",?$/m);
 });
 
 test("display accessibility preview does not fabricate a product, rating, or price", () => {
