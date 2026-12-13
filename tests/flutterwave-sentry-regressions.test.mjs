@@ -12,21 +12,12 @@ test("buyer checkout callback page is removed while historical payment verificat
   assert.ok(existsSync(new URL("../src/app/api/payments/paystack/verify/route.ts", import.meta.url)));
 });
 
-test("Flutterwave buyer checkout initialization is disabled", () => {
-  const initialize = source("../src/app/api/payments/flutterwave/initialize/route.ts");
-  assert.match(initialize, /status:\s*410/);
-  assert.match(initialize, /Contact the seller directly/i);
-  assert.doesNotMatch(initialize, /api\.flutterwave\.com\/v3\/payments/);
+test("Flutterwave buyer purchase initialization route is removed", () => {
+  assert.equal(existsSync(new URL("../src/app/api/payments/flutterwave/initialize/route.ts", import.meta.url)), false);
 });
-test("disabled Flutterwave initialization does not mutate legacy payment references", () => {
-  const initialize = source("../src/app/api/payments/flutterwave/initialize/route.ts");
-  assert.match(initialize, /status:\s*410/);
-  assert.doesNotMatch(initialize, /collection\("orders"\)\.updateOne|payment\.initializationStartedAt/);
-});
-test("Flutterwave historical verification remains available after buyer checkout is retired", () => {
-  const initialize = source("../src/app/api/payments/flutterwave/initialize/route.ts");
+
+test("Flutterwave historical verification remains available after buyer initialization is removed", () => {
   const verify = source("../src/app/api/payments/flutterwave/verify/route.ts");
-  assert.match(initialize, /status:\s*410/);
   assert.match(verify, /FLW_SECRET_KEY/);
   assert.match(verify, /tx_ref/);
   assert.match(verify, /verifiedAmount/);
