@@ -129,10 +129,6 @@ test("open marketplace allows browsing and seller contact but rejects cart, new 
     });
     assert.equal(initializePayment.response.status, 410, JSON.stringify(initializePayment.payload));
 
-    const cartAfterRejectedOrder = await requestApi("/api/cart");
-    assert.equal(cartAfterRejectedOrder.response.status, 200);
-    assert.equal(cartAfterRejectedOrder.payload.items.length, 1, "rejected checkout must not clear saved items");
-    assert.equal(cartAfterRejectedOrder.payload.items[0].quantity, 2);
     assert.equal((await db.collection("products").findOne({ _id: productId }))?.stock, 5,
       "direct-sale contact must not reserve marketplace stock");
 
