@@ -14,6 +14,7 @@ type PublicProduct = Record<string, unknown> & {
   brand?: string;
   stock?: number;
   sellerId?: string | ObjectId;
+  vendorContact?: { phone: string; whatsappPhone: string; storeName: string; businessVerified: boolean };
 };
 
 export async function getEligiblePublicProduct(slug: string): Promise<PublicProduct | null> {
@@ -28,10 +29,10 @@ export async function getEligiblePublicProduct(slug: string): Promise<PublicProd
 
   const sellerId = new ObjectId(String(product.sellerId));
   const [seller, profile] = await Promise.all([
-    db.collection("users").findOne({ _id: sellerId, role: "seller", sellerStatus: "approved" }, { projection: { _id: 1 } }),
+    db.collection("users").findOne({ _id: sellerId, role: "seller", sellerStatus: "approved" }, { projection: { _id: 1, phone: 1, businessVerified: 1 } }),
     db.collection("seller_profiles").findOne(
       { $or: [{ userId: String(product.sellerId) }, { userId: sellerId }], businessType: { $in: ["retail", "wholesale", "suppliers", "manufacturers"] } },
-      { projection: { _id: 1, status: 1, vendorSubscription: 1 } },
+      { projection: { _id: 1, status: 1, vendorSubscription: 1, storeName: 1, publishStoreName: 1, phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1 } },
     ),
   ]);
   const subscription = profile?.vendorSubscription;
@@ -43,5 +44,24 @@ export async function getEligiblePublicProduct(slug: string): Promise<PublicProd
     periodEnd > new Date() &&
     ["trial", "active"].includes(String(subscription?.status || "")),
   );
-  return seller && eligibleProfile ? product : null;
+  if (!seller || !eligibleProfile || !profile) return null;
+  const phone = typeof profile.phone === "string" && profile.phone.trim()
+    ? profile.phone.trim()
+    : (typeof seller.phone === "string" ? seller.phone.trim() : "");
+  const whatsappSameAsPhone = profile.whatsappSameAsPhone !== false;
+  const whatsappPhone = typeof profile.whatsappPhone === "string" && profile.whatsappPhone.trim()
+    ? profile.whatsappPhone.trim()
+    : (whatsappSameAsPhone ? phone : "");
+  const storeName = profile.publishStoreName === true && typeof profile.storeName === "string"
+    ? profile.storeName.trim()
+    : "";
+  return {
+    ...product,
+    vendorContact: {
+      phone,
+      whatsappPhone,
+      storeName,
+      businessVerified: seller.businessVerified === true,
+    },
+  };
 }
