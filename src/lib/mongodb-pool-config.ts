@@ -1,4 +1,4 @@
-export const DEFAULT_MONGODB_MAX_POOL_SIZE = 30;
+export const DEFAULT_MONGODB_MAX_POOL_SIZE = 10;
 export const MAX_MONGODB_MAX_POOL_SIZE = 100;
 
 export type MongoPoolOptions = {
