@@ -2,6 +2,9 @@ import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
 import { consumeAiRateLimit } from "@/lib/ai-rate-limit";
 import { getDatabase } from "@/lib/mongodb";
+import { calculateProductPricing, getPromotionLabel } from "@/lib/product-pricing";
+import { toPublicProduct } from "@/lib/public-product";
+import { isProductPromotionAllowedByCalendar, resolveActiveFeaturedPromotionKey } from "@/lib/featured-promotion-calendar";
 import { normalizeImageBuffer, ImageProcessingError } from "@/lib/image-processing";
 
 export const runtime = "nodejs";
@@ -125,10 +128,17 @@ export async function POST(request: Request) {
 
     const db = await getDatabase();
     const allowedBusinessTypes = ["retail", "wholesale", "suppliers", "manufacturers"];
-    const profiles = await db.collection("seller_profiles").find(
-      { businessType: { $in: allowedBusinessTypes } },
-      { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1 } },
-    ).toArray();
+    const [profiles, calendarSettings] = await Promise.all([
+      db.collection("seller_profiles").find(
+        { businessType: { $in: allowedBusinessTypes } },
+        { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1 } },
+      ).toArray(),
+      db.collection("platform_settings").findOne(
+        { _id: "featured_promotion_calendar" },
+        { projection: { schedule: 1 } },
+      ),
+    ]);
+    const activeSeasonalKey = resolveActiveFeaturedPromotionKey(calendarSettings?.schedule, new Date());
     const profileByUserId = new Map(profiles.map(profile => [String(profile.userId), profile]));
     const validSellerIds = Array.from(profileByUserId.keys())
       .filter(id => /^[a-f0-9]{24}$/i.test(id))
@@ -157,12 +167,44 @@ export async function POST(request: Request) {
       profile.publishStoreName === true && typeof profile.storeName === "string" ? profile.storeName.trim() : ""
     ]));
     const verifiedSellerIds = new Set(approvedUsers.filter(user => user.businessVerified === true).map(user => String(user._id)));
-    const items: Record<string, unknown>[] = found.map(item => ({
-      ...item,
-      _id: String(item._id),
-      sellerName: storeNameBySeller.get(String(item.sellerId)) || "Marketplace seller",
-      sellerBusinessVerified: verifiedSellerIds.has(String(item.sellerId)),
-    }));
+    const now = new Date();
+    const nowMs = now.getTime();
+    const items: Record<string, unknown>[] = found.map(item => {
+      const rawPromotion = item.promotion && typeof item.promotion === "object" && !Array.isArray(item.promotion)
+        ? item.promotion as Record<string, unknown>
+        : null;
+      const promotionAllowed = isProductPromotionAllowedByCalendar(rawPromotion?.type, activeSeasonalKey);
+      const promotion = rawPromotion && promotionAllowed ? {
+        type: rawPromotion.type,
+        status: rawPromotion.status,
+        startsAt: rawPromotion.startsAt,
+        endsAt: rawPromotion.endsAt,
+        discountPrice: rawPromotion.discountPrice,
+        label: rawPromotion.label,
+      } : null;
+      const pricing = calculateProductPricing({
+        price: item.price,
+        discountPercent: item.discountPercent,
+        promotion,
+      }, nowMs);
+      const storeName = storeNameBySeller.get(String(item.sellerId)) || "Marketplace seller";
+      const publicProduct = toPublicProduct({ ...item, _id: String(item._id), promotion }, {
+        seller: storeName,
+        price: pricing.price,
+        previousPrice: pricing.price < pricing.listPrice ? pricing.listPrice : undefined,
+        discountPercent: pricing.discountPercent,
+        promotionLabel: pricing.promotionWindowActive && typeof promotion?.type === "string"
+          ? getPromotionLabel(promotion.type)
+          : null,
+        promotion,
+        sellerStoreName: storeName,
+        sellerBusinessType: profileByUserId.get(String(item.sellerId))?.businessType,
+        sellerBusinessVerified: verifiedSellerIds.has(String(item.sellerId)),
+      });
+      // Keep the existing UI field as a server-derived public label; never expose
+      // the raw MongoDB document or its internal identifiers.
+      return { ...publicProduct, sellerName: storeName };
+    });
     items.sort((a, b) =>
       scoreProduct([b.name, b.description, b.category, b.brand, b.sku]) -
       scoreProduct([a.name, a.description, a.category, a.brand, a.sku])
