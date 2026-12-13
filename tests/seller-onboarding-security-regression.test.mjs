@@ -47,6 +47,10 @@ test("seller onboarding restricts shop city to Accra or Kumasi and keeps GPS opt
   assert.match(signup, /isAllowedSellerTownCity\(sellerDetails\.townCity, sellerDetails\.region\)/);
   assert.match(signup, /GHANA_SELLER_REGIONS\.some/);
   assert.match(onboardingPage, /GPS verification is optional/);
+  assert.match(onboardingPage, /Vendor shops must be in Accra or Kumasi/);
+  assert.match(onboardingPage, /option value="Ashanti">Ashanti Region \\(Kumasi\\)<\\/option>/);
+  assert.match(onboardingPage, /option value="Greater Accra">Greater Accra Region \\(Accra\\)<\\/option>/);
+  assert.doesNotMatch(onboardingPage, /option value="Ahafo"/);
 });
 
 test("seller onboarding consumes both OTP challenges atomically with the application transaction", () => {
