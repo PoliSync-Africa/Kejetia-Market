@@ -28,29 +28,26 @@ test("seller onboarding requires both verified, unexpired, account-bound OTP cha
   assert.match(onboard, /hashSellerEmailToken\(emailVerificationToken\)/);
 });
 
-test("seller onboarding restricts shop city to Accra or Kumasi and keeps GPS optional", () => {
+test("seller onboarding accepts vendors from all 16 Ghana regions and keeps GPS optional", () => {
+  const regions = ["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"];
   assert.match(onboard, /if \(!ageEligibilityConsent\)/);
   assert.match(onboard, /if \(age < 21\)/);
   assert.match(signup, /age < 21/);
   assert.match(onboard, /const gpsIsAbsent =/);
-  assert.match(onboard, /rawShopGps\.trim\(\)\.toLowerCase\(\) === "null"/);
   assert.match(onboard, /if \(!gpsIsAbsent\)/);
-  assert.match(onboard, /verifiedShopGps && normalizeRegionName\(region\) !== normalizeRegionName\(verifiedShopGps\.region\)/);
-  assert.match(onboard, /const GHANA_SELLER_REGIONS = \["Ashanti", "Greater Accra"\]/);
-  assert.match(onboard, /isAllowedSellerTownCity\(normalizedTownCity, region\)/);
-  assert.match(onboard, /city === "accra" && normalizedRegion === "greater accra"/);
-  assert.match(onboard, /city === "kumasi" && normalizedRegion === "ashanti"/);
-  assert.match(onboard, /GHANA_SELLER_REGIONS\.some/);
   assert.match(signup, /body\.shopGps !== "null"/);
-  assert.match(signup, /verifiedShopGps && normalizeSellerRegion\(sellerDetails\.region\) !== normalizeSellerRegion\(verifiedShopGps\.region\)/);
-  assert.match(signup, /const GHANA_SELLER_REGIONS = \["Ashanti", "Greater Accra"\]/);
-  assert.match(signup, /isAllowedSellerTownCity\(sellerDetails\.townCity, sellerDetails\.region\)/);
-  assert.match(signup, /GHANA_SELLER_REGIONS\.some/);
+  assert.doesNotMatch(onboard, /isAllowedSellerTownCity|city === "accra"|city === "kumasi"/);
+  assert.doesNotMatch(signup, /isAllowedSellerTownCity|city === "accra"|city === "kumasi"/);
+  assert.doesNotMatch(onboard, /verifiedShopGps && normalizeRegionName\(region\) !== normalizeRegionName\(verifiedShopGps\.region\)/);
+  assert.doesNotMatch(signup, /verifiedShopGps && normalizeSellerRegion\(sellerDetails\.region\) !== normalizeSellerRegion\(verifiedShopGps\.region\)/);
+  for (const region of regions) {
+    assert.ok(onboard.includes(`"${region}"`), `backend should allow ${region}`);
+    assert.ok(signup.includes(`"${region}"`), `signup should allow ${region}`);
+    assert.ok(onboardingPage.includes(`<option value="${region}">`), `registration selector should offer ${region}`);
+  }
   assert.match(onboardingPage, /GPS verification is optional/);
-  assert.match(onboardingPage, /Vendor shops must be in Accra or Kumasi/);
-  assert.match(onboardingPage, /option value="Ashanti">Ashanti Region \(Kumasi\)<\/option>/);
-  assert.match(onboardingPage, /option value="Greater Accra">Greater Accra Region \(Accra\)<\/option>/);
-  assert.doesNotMatch(onboardingPage, /option value="Ahafo"/);
+  assert.match(onboardingPage, /any of Ghana’s 16 regions/);
+  assert.doesNotMatch(onboardingPage, /Vendor shops must be in Accra or Kumasi/);
 });
 
 test("seller onboarding consumes both OTP challenges atomically with the application transaction", () => {
