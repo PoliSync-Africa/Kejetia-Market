@@ -6,7 +6,10 @@ function createRateLimitDb() {
   const records = new Map();
   const limits = {
     aggregate: () => ({ toArray: async () => [] }),
-    listIndexes: () => ({ toArray: async () => [] }),
+    listIndexes: () => ({ toArray: async () => [
+      { name: "auth_rate_limit_key_unique", key: { key: 1 }, unique: true, partialFilterExpression: { key: { $type: "string" } } },
+      { name: "auth_rate_limit_expiry", key: { expiresAt: 1 }, expireAfterSeconds: 0 }
+    ] }),
     createIndex: async () => "index-created",
     findOneAndUpdate: async (filter, update) => {
       const existing = records.get(filter.key);
