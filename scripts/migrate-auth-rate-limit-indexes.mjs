@@ -76,6 +76,17 @@ async function main() {
       throw new Error("Refusing to write: database name is production, reserved, or does not clearly identify staging/test.");
     }
 
+    const conflictingNamedKeyIndex = keyIndexes.find((index) =>
+      index.name === "auth_rate_limit_key_unique" &&
+      (index.unique !== true ||
+       index.partialFilterExpression?.key === undefined ||
+       typeof index.partialFilterExpression.key !== "object" ||
+       index.partialFilterExpression.key.$type !== "string")
+    );
+    if (conflictingNamedKeyIndex) {
+      throw new Error("The expected unique-key index name exists with incompatible options. Review indexes manually; no data changes were made.");
+    }
+
     // Merge legacy duplicates before the unique index is created. Counts are
     // summed conservatively to avoid resetting an active abuse-control window.
     for (const duplicate of duplicates) {
