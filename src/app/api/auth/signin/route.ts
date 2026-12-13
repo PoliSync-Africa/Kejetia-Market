@@ -16,7 +16,7 @@ const SIGNIN_WINDOW_MS = 15 * 60 * 1000;
 async function consumeSigninAttempt(db: Awaited<ReturnType<typeof getDatabase>>, key: string, limit: number, now: Date) {
   const cutoff = new Date(now.getTime() - SIGNIN_WINDOW_MS);
   const limits = db.collection<{ key: string; count: number; windowStart: Date; expiresAt: Date }>("auth_rate_limits");
-  await limits.updateOne(
+  const record = await limits.findOneAndUpdate(
     { key },
     [{
       $set: {
@@ -25,9 +25,8 @@ async function consumeSigninAttempt(db: Awaited<ReturnType<typeof getDatabase>>,
         expiresAt: new Date(now.getTime() + SIGNIN_WINDOW_MS)
       }
     }],
-    { upsert: true }
+    { upsert: true, returnDocument: "after", projection: { count: 1 } }
   );
-  const record = await limits.findOne({ key }, { projection: { count: 1 } });
   return Number(record?.count || 0) <= limit;
 }
 
@@ -67,10 +66,12 @@ export async function POST(request: Request) {
   if (process.env.NODE_ENV === "production" && !clientIp) {
     return NextResponse.json({ error: "Sign-in is temporarily unavailable. Please try again shortly." }, { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } });
   }
-  const identifierAllowed = await consumeSigninAttempt(db, identifierKey, 10, now);
-  const ipAllowed = clientIp
-    ? await consumeSigninAttempt(db, createHash("sha256").update(`ip:${clientIp}`).digest("hex"), 30, now)
-    : true;
+  const [identifierAllowed, ipAllowed] = await Promise.all([
+    consumeSigninAttempt(db, identifierKey, 10, now),
+    clientIp
+      ? consumeSigninAttempt(db, createHash("sha256").update(`ip:${clientIp}`).digest("hex"), 30, now)
+      : Promise.resolve(true)
+  ]);
   const user = await db.collection("users").findOne({ $or: [{ email }, { phone }] });
   if (!identifierAllowed || !ipAllowed) {
     await recordSecurityEvent(db, { type: "auth.rate_limited", severity: "high", request, actorIdentifier: user ? String(user._id) : (email || phone), httpStatus: 429, dedupeWindowMs: !identifierAllowed ? SIGNIN_WINDOW_MS : 60_000, details: { identifierLimitExceeded: !identifierAllowed, networkLimitExceeded: !ipAllowed } });
