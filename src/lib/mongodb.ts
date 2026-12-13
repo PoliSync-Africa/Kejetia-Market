@@ -1,4 +1,5 @@
 import { MongoClient, type Db } from "mongodb";
+import { getMongoPoolOptions } from "@/lib/mongodb-pool-config";
 
 const mfaStagingUri = process.env.MFA_STAGING_MONGODB_URI?.trim() || "";
 const mfaStagingModeEnabled = process.env.SUPER_ADMIN_MFA_STAGING_MODE === "true";
@@ -70,8 +71,8 @@ export async function getMongoClient(): Promise<MongoClient> {
   if (cache.client) return cache.client;
   if (!cache.promise) {
     cache.promise = new MongoClient(uri, {
-      maxPoolSize: 10,
-      serverSelectionTimeoutMS: 8000,
+      ...getMongoPoolOptions(),
+      serverSelectionTimeoutMS: 8_000,
       appName: usesMfaStagingDatabase ? "KejetiaMarket-MFA-Staging" : "KejetiaMarket"
     }).connect();
   }
