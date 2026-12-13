@@ -26,3 +26,13 @@ test("identifier and trusted-network limits are checked concurrently without byp
   assert.match(signin, /consumeSigninAttempt\(db, createHash\("sha256"\)\.update\(/);
   assert.match(signin, /if \(!identifierAllowed \|\| !ipAllowed\)/);
 });
+
+test("load test requires staging and guards extreme virtual-user counts", () => {
+  const load = read("../tests/load/kejetia-auth-load.js");
+  assert.match(load, /Set BASE_URL to a dedicated staging environment/);
+  assert.match(load, /Production hostnames are prohibited/);
+  assert.match(load, /ALLOW_EXTREME_LOAD_TEST !== "YES"/);
+  assert.match(load, /AUTH_USERS_FILE/);
+  assert.match(load, /dedicated staging auth users/);
+  assert.match(load, /authenticated-session/);
+});
