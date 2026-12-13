@@ -6,8 +6,27 @@ function createRateLimitDb() {
   const records = new Map();
   const limits = {
     aggregate: () => ({ toArray: async () => [] }),
-    listIndexes: () => ({ toArray: async () => [] }),
+    listIndexes: () => ({ toArray: async () => [
+      { name: "auth_rate_limit_key_unique", key: { key: 1 }, unique: true, partialFilterExpression: { key: { $type: "string" } } },
+      { name: "auth_rate_limit_expiry", key: { expiresAt: 1 }, expireAfterSeconds: 0 }
+    ] }),
     createIndex: async () => "index-created",
+    findOneAndUpdate: async (filter, update) => {
+      const existing = records.get(filter.key);
+      const pipeline = Array.isArray(update) ? update[0]?.$set : null;
+      assert.ok(pipeline, "rate-limit counter update must be atomic");
+      const cutoff = pipeline.windowStart.$cond[0].$gt[1];
+      const now = pipeline.windowStart.$cond[2];
+      const activeWindow = existing?.windowStart instanceof Date && existing.windowStart > cutoff;
+      const record = {
+        key: filter.key,
+        windowStart: activeWindow ? existing.windowStart : now,
+        count: activeWindow ? (existing.count || 0) + 1 : 1,
+        expiresAt: pipeline.expiresAt
+      };
+      records.set(filter.key, record);
+      return record;
+    },
     updateOne: async (filter, update, options = {}) => {
       const existing = records.get(filter.key);
       const pipeline = Array.isArray(update) ? update[0]?.$set : null;

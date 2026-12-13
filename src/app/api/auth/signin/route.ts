@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readJsonBodyLimited } from "@/lib/limited-json";
 import { getDatabase } from "@/lib/mongodb";
+import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 import { cleanEmail, cleanPhone, createSession, destroySession, verifyPassword } from "@/lib/auth";
 import { destroySuperAdminSession } from "@/lib/super-admin-auth";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
@@ -12,24 +13,6 @@ import { recordSecurityEvent } from "@/lib/security-event-tracker";
 export const dynamic = "force-dynamic";
 
 const SIGNIN_WINDOW_MS = 15 * 60 * 1000;
-
-async function consumeSigninAttempt(db: Awaited<ReturnType<typeof getDatabase>>, key: string, limit: number, now: Date) {
-  const cutoff = new Date(now.getTime() - SIGNIN_WINDOW_MS);
-  const limits = db.collection<{ key: string; count: number; windowStart: Date; expiresAt: Date }>("auth_rate_limits");
-  await limits.updateOne(
-    { key },
-    [{
-      $set: {
-        windowStart: { $cond: [{ $gt: ["$windowStart", cutoff] }, "$windowStart", now] },
-        count: { $cond: [{ $gt: ["$windowStart", cutoff] }, { $add: [{ $ifNull: ["$count", 0] }, 1] }, 1] },
-        expiresAt: new Date(now.getTime() + SIGNIN_WINDOW_MS)
-      }
-    }],
-    { upsert: true }
-  );
-  const record = await limits.findOne({ key }, { projection: { count: 1 } });
-  return Number(record?.count || 0) <= limit;
-}
 
 export async function POST(request: Request) {
   if (!process.env.MONGODB_URI) return NextResponse.json({ error: "Account service is not configured." }, { status: 503 });
@@ -67,10 +50,12 @@ export async function POST(request: Request) {
   if (process.env.NODE_ENV === "production" && !clientIp) {
     return NextResponse.json({ error: "Sign-in is temporarily unavailable. Please try again shortly." }, { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } });
   }
-  const identifierAllowed = await consumeSigninAttempt(db, identifierKey, 10, now);
-  const ipAllowed = clientIp
-    ? await consumeSigninAttempt(db, createHash("sha256").update(`ip:${clientIp}`).digest("hex"), 30, now)
-    : true;
+  const [identifierAllowed, ipAllowed] = await Promise.all([
+    consumeAuthRateLimit(db, identifierKey, 10, SIGNIN_WINDOW_MS, now),
+    clientIp
+      ? consumeAuthRateLimit(db, createHash("sha256").update(`ip:${clientIp}`).digest("hex"), 30, SIGNIN_WINDOW_MS, now)
+      : Promise.resolve(true)
+  ]);
   const user = await db.collection("users").findOne({ $or: [{ email }, { phone }] });
   if (!identifierAllowed || !ipAllowed) {
     await recordSecurityEvent(db, { type: "auth.rate_limited", severity: "high", request, actorIdentifier: user ? String(user._id) : (email || phone), httpStatus: 429, dedupeWindowMs: !identifierAllowed ? SIGNIN_WINDOW_MS : 60_000, details: { identifierLimitExceeded: !identifierAllowed, networkLimitExceeded: !ipAllowed } });

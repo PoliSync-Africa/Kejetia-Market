@@ -8,6 +8,7 @@ import type { ObjectId } from "mongodb";
 const scrypt = promisify(nodeScrypt);
 const SESSION_COOKIE = "kejetia_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30;
+const SESSION_ACTIVITY_WRITE_INTERVAL_MS = 5 * 60 * 1000;
 
 export type UserRole = "buyer" | "seller" | "staff";
 export const STAFF_PERMISSIONS = ["advertising:review"] as const;
@@ -182,10 +183,26 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     if (migratedUser) user = migratedUser;
   }
 
-  await db.collection("sessions").updateOne(
-    { _id: session._id },
-    { $set: { lastSeenAt: new Date() } }
-  );
+  // Avoid a write on every authenticated request. Under high concurrency,
+  // refreshing lastSeenAt on every page/API request creates substantial write
+  // amplification. The bounded five-minute activity window still supports
+  // operational visibility without turning reads into constant session writes.
+  const activityNow = new Date();
+  const activityCutoff = new Date(activityNow.getTime() - SESSION_ACTIVITY_WRITE_INTERVAL_MS);
+  const lastSeenAtMs = session.lastSeenAt instanceof Date ? session.lastSeenAt.getTime() : 0;
+  if (lastSeenAtMs <= activityCutoff.getTime()) {
+    await db.collection("sessions").updateOne(
+      {
+        _id: session._id,
+        $or: [
+          { lastSeenAt: { $lt: activityCutoff } },
+          { lastSeenAt: { $exists: false } },
+          { lastSeenAt: null }
+        ]
+      },
+      { $set: { lastSeenAt: activityNow } }
+    );
+  }
 
   return {
     _id: user._id,
