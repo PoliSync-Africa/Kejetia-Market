@@ -36,4 +36,4 @@ Create the database and indexes with a controlled migration/setup step. Index se
 5. Configure custom domain, HTTPS, monitoring, alerting and backup restoration tests.
 
 ## Status
-The current repository includes initial read-only catalogue/health routes and protected placeholders that explicitly decline unimplemented cart/order/vendor writes. Authentication, vendor onboarding, persistent cart, order transitions and real payment processing are still required before live sales.
+The current repository supports catalogue browsing, seller onboarding across all 16 Ghana regions, saved items, direct seller contact, vendor subscriptions and paid advertising. Buyer cart, checkout and purchase-payment initialization routes are removed; new marketplace sales are arranged directly between buyers and vendors. Historical order reads and payment reconciliation remain for existing records.

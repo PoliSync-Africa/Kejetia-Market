@@ -13,16 +13,14 @@ const privatePaths = [
   "/super-admin",
   "/admin",
   "/account",
-  "/checkout",
   "/orders",
   "/direct-deals",
   "/seller/",
   "/settings/",
-  "/cart/",
 ];
 
 const publicVendorPaths = ["/", "/seller/onboarding", "/seller-guide", "/seller-policies"];
-const noindexLandingPaths = ["/workspace$", "/seller$", "/settings$", "/cart$"];
+const noindexLandingPaths = ["/workspace$", "/seller$", "/settings$"];
 
 export default function robots(): MetadataRoute.Robots {
   return {

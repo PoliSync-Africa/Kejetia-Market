@@ -1033,10 +1033,10 @@ export default function SellerRegistrationPage() {
                   <option value="Western">Western Region</option>
                   <option value="Western North">Western North Region</option>
                 </select>
-                <small className="muted">Choose the region where your shop is physically located. Sellers may register from anywhere in Ghana.</small>
+                <small className="muted">Vendors can register from any of Ghana’s 16 regions.</small>
               </label>
               <label className="field-label">Town / city <strong>Required</strong>
-                <input value={form.townCity} onChange={(event) => update("townCity", event.target.value)} autoComplete="address-level2" maxLength={100} required placeholder="Enter your town or city in Ghana" />
+                <input value={form.townCity} onChange={(event) => update("townCity", event.target.value)} autoComplete="address-level2" maxLength={100} required placeholder="Enter your town or city" />
               </label>
               <label className="field-label">Shop area / street address
                 <input value={form.shopLocation} onChange={(event) => update("shopLocation", event.target.value)} autoComplete="street-address" maxLength={200} required placeholder="Market, street, shop number or landmark" />

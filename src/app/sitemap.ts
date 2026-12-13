@@ -33,6 +33,25 @@ const publicRoutes = [
 
 const PUBLIC_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+const LIVE_LOCATION_REGIONS = [
+  { slug: "ahafo-region", value: "Ahafo", name: "Ahafo Region" },
+  { slug: "ashanti-region", value: "Ashanti", name: "Ashanti Region" },
+  { slug: "bono-region", value: "Bono", name: "Bono Region" },
+  { slug: "bono-east-region", value: "Bono East", name: "Bono East Region" },
+  { slug: "central-region", value: "Central", name: "Central Region" },
+  { slug: "eastern-region", value: "Eastern", name: "Eastern Region" },
+  { slug: "greater-accra-region", value: "Greater Accra", name: "Greater Accra Region" },
+  { slug: "north-east-region", value: "North East", name: "North East Region" },
+  { slug: "northern-region", value: "Northern", name: "Northern Region" },
+  { slug: "oti-region", value: "Oti", name: "Oti Region" },
+  { slug: "savannah-region", value: "Savannah", name: "Savannah Region" },
+  { slug: "upper-east-region", value: "Upper East", name: "Upper East Region" },
+  { slug: "upper-west-region", value: "Upper West", name: "Upper West Region" },
+  { slug: "volta-region", value: "Volta", name: "Volta Region" },
+  { slug: "western-region", value: "Western", name: "Western Region" },
+  { slug: "western-north-region", value: "Western North", name: "Western North Region" },
+] as const;
+
 async function getPublicProductSlugs(): Promise<Array<{ slug: string; updatedAt?: Date }>> {
   if (!process.env.MONGODB_URI) return [];
 
@@ -129,9 +148,12 @@ async function getLiveLocationSlugs(): Promise<string[]> {
       {
         status: "approved",
         businessType: { $in: ["retail", "wholesale", "suppliers", "manufacturers"] },
-        "shopGps.verifiedRegion": { $in: ["Ashanti Region", "Greater Accra Region"] },
+        $or: [
+          { region: { $in: LIVE_LOCATION_REGIONS.flatMap((region) => [region.value, region.name]) } },
+          { "shopGps.verifiedRegion": { $in: LIVE_LOCATION_REGIONS.flatMap((region) => [region.value, region.name]) } },
+        ],
       },
-      { projection: { userId: 1, vendorSubscription: 1, shopGps: 1 } },
+      { projection: { userId: 1, vendorSubscription: 1, region: 1, shopGps: 1 } },
     ).toArray()).filter((profile) => {
       const subscription = profile.vendorSubscription;
       const periodEnd = subscription?.currentPeriodEndAt instanceof Date ? subscription.currentPeriodEndAt : null;
@@ -152,9 +174,11 @@ async function getLiveLocationSlugs(): Promise<string[]> {
     for (const profile of profiles) {
       const userId = String(profile.userId || "");
       if (!activeProductSellerIds.has(userId)) continue;
-      const verifiedRegion = profile.shopGps?.verifiedRegion;
-      if (verifiedRegion === "Ashanti Region") regionSlugs.add("ashanti-region");
-      if (verifiedRegion === "Greater Accra Region") regionSlugs.add("greater-accra-region");
+      const candidates = [profile.region, profile.shopGps?.verifiedRegion].filter((value): value is string => typeof value === "string");
+      for (const candidate of candidates) {
+        const region = LIVE_LOCATION_REGIONS.find((item) => item.value === candidate || item.name === candidate);
+        if (region) regionSlugs.add(region.slug);
+      }
     }
     return [...regionSlugs];
   } catch (error) {

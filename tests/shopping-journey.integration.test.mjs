@@ -21,7 +21,7 @@ async function jsonResponse(response) {
   catch { return { unparsedBody: text.slice(0, 500) }; }
 }
 
-test("open marketplace allows browsing and saved items but rejects new platform orders and payments", {
+test("open marketplace allows browsing and seller contact but rejects cart, new platform orders and buyer payments", {
   skip: !enabled ? "Set RUN_SHOPPING_JOURNEY_INTEGRATION=true to use the isolated shopping database." : false,
   timeout: 120_000,
 }, async () => {
@@ -101,9 +101,6 @@ test("open marketplace allows browsing and saved items but rejects new platform 
       createdAt: new Date(now.getTime() - 60_000), updatedAt: now,
     });
 
-    const anonymousCart = await requestApi("/api/cart", { auth: false });
-    assert.equal(anonymousCart.response.status, 401);
-
     const catalogue = await requestApi("/api/products?limit=60");
     assert.equal(catalogue.response.status, 200, JSON.stringify(catalogue.payload));
     const product = catalogue.payload.items?.find(item => objectIdString(item._id) === productId.toString());
@@ -112,25 +109,10 @@ test("open marketplace allows browsing and saved items but rejects new platform 
     assert.equal(Number(product.stock), 5);
     assert.equal(objectIdString(product._id), productId.toString());
 
-    // Preserve a legacy saved-item record to verify the cutover does not erase it.
-    await db.collection("carts").insertOne({
-      userId: buyerId,
-      items: [{ productId, quantity: 2 }],
-      createdAt: now,
-      updatedAt: now,
-    });
-
-    const addToCart = await requestApi("/api/cart", {
-      method: "POST", body: { productId: productId.toString(), quantity: 2 },
-    });
-    assert.equal(addToCart.response.status, 410, JSON.stringify(addToCart.payload));
-    assert.match(addToCart.payload.error, /contact sellers directly/i);
-
-    const cart = await requestApi("/api/cart");
-    assert.equal(cart.response.status, 200, JSON.stringify(cart.payload));
-    assert.equal(cart.payload.items.length, 1);
-    assert.equal(cart.payload.items[0].quantity, 2);
-    assert.equal(cart.payload.items[0].lineTotal, 200);
+    const productDetails = await requestApi("/api/products/" + productId.toString());
+    assert.equal(productDetails.response.status, 200, JSON.stringify(productDetails.payload));
+    assert.equal(productDetails.payload.vendorContact.phone, "+233200000000");
+    assert.equal(productDetails.payload.vendorContact.whatsappPhone, "+233200000000");
 
     const createOrder = await requestApi("/api/orders", {
       method: "POST",
@@ -145,14 +127,10 @@ test("open marketplace allows browsing and saved items but rejects new platform 
     const initializePayment = await requestApi("/api/payments/paystack/initialize", {
       method: "POST", body: { orderId: historicalOrderId.toString() },
     });
-    assert.equal(initializePayment.response.status, 410, JSON.stringify(initializePayment.payload));
+    assert.equal(initializePayment.response.status, 404, JSON.stringify(initializePayment.payload));
 
-    const cartAfterRejectedOrder = await requestApi("/api/cart");
-    assert.equal(cartAfterRejectedOrder.response.status, 200);
-    assert.equal(cartAfterRejectedOrder.payload.items.length, 1, "rejected checkout must not clear saved items");
-    assert.equal(cartAfterRejectedOrder.payload.items[0].quantity, 2);
     assert.equal((await db.collection("products").findOne({ _id: productId }))?.stock, 5,
-      "direct-sale intent must not reserve marketplace stock");
+      "direct-sale contact must not reserve marketplace stock");
 
     const history = await requestApi("/api/orders?page=1&pageSize=10");
     assert.equal(history.response.status, 200, JSON.stringify(history.payload));

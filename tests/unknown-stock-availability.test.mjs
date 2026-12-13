@@ -1,11 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const catalogue = read("../src/app/api/products/route.ts");
 const home = read("../src/app/HomePageClient.tsx");
-const cart = read("../src/app/api/cart/route.ts");
 
 test("the in-stock catalogue filter requires a numeric positive stock value", () => {
   assert.match(catalogue, /stockStatus === "in-stock"/);
@@ -14,11 +13,9 @@ test("the in-stock catalogue filter requires a numeric positive stock value", ()
   assert.match(home, /stockStatus === "in-stock" \? typeof stock === "number" && Number\.isFinite\(stock\) && stock > 0/);
 });
 
-test("unknown stock is not reported as sold out, and legacy cart writes are disabled", () => {
+test("unknown stock is not reported as sold out and the retired cart API is absent", () => {
   assert.match(home, /Check availability with vendor/);
-  assert.match(cart, /export async function POST\(\)/);
-  assert.match(cart, /status: 410/);
-  assert.doesNotMatch(cart, /!Number\.isSafeInteger\(product\.stock\) \|\| product\.stock < 0 \|\| product\.stock < quantity/);
+  assert.equal(existsSync(new URL("../src/app/api/cart/route.ts", import.meta.url)), false);
 });
 
 test("catalogue integration test covers a product whose stock field is missing", () => {

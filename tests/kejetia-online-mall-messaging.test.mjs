@@ -98,9 +98,8 @@ test("public branding and storefront language consistently use Kejetia Online Ma
 });
 
 
-test("shared navigation, checkout, registration completion and authenticator labels use current branding", () => {
+test("shared navigation, registration completion and authenticator labels use current branding", () => {
   const sharedHeader = read("../src/components/KejetiaBrandHeader.tsx");
-  const checkout = read("../src/app/checkout/page.tsx");
   const accountMfa = read("../src/lib/account-mfa.ts");
   const superAdminMfa = read("../src/lib/super-admin-mfa.ts");
   const registrationComplete = read("../src/app/seller/registration-complete/page.tsx");
@@ -123,7 +122,6 @@ test("shared navigation, checkout, registration completion and authenticator lab
   // The approved horizontal logo already contains the tagline; avoid requiring the retired text-only lockup.
   assert.doesNotMatch(sharedHeader, /kejetia-global-tagline/);
   assert.match(sharedHeader, /aria-label="Kejetia Market Online Shopping Mall home"/);
-  assert.doesNotMatch(checkout, /Kejetia Market Online Shopping Mall/);
   assert.match(accountMfa, /encodeURIComponent\("Kejetia Online Mall"\)/);
   assert.match(superAdminMfa, /encodeURIComponent\("Kejetia Online Mall"\)/);
   assert.doesNotMatch(accountMfa, /encodeURIComponent\("Kejetia Market/);
@@ -146,7 +144,6 @@ test("vendor-facing workspace and messages use the approved brand and vendor ter
   const workspace = read("../src/app/workspace/page.tsx");
   const onboardingApi = read("../src/app/api/seller/onboard/route.ts");
   const adminApplicationApi = read("../src/app/api/super-admin/seller-applications/route.ts");
-  const checkout = read("../src/app/checkout/page.tsx");
   const help = read("../src/app/help/page.tsx");
   const returnsPolicy = read("../src/app/legal/returns/page.tsx");
 
@@ -169,8 +166,6 @@ test("vendor-facing workspace and messages use the approved brand and vendor ter
   assert.match(onboardingApi, /Vendor registration is currently available in Ghana only/);
   assert.match(adminApplicationApi, /A valid vendor application ID is required/);
   assert.match(adminApplicationApi, /Vendor approval is limited to applicants aged 21 or older/);
-  assert.match(checkout, /Arrange your purchase directly with the seller/);
-  assert.match(checkout, /no longer creates buyer orders or collects payment for marketplace purchases/);
   assert.match(help, /KEJETIA ONLINE MALL · Effective 1 November 2026/);
   assert.match(returnsPolicy, /Kejetia Online Mall is an online marketplace connecting buyers with independent vendors/);
   assert.match(returnsPolicy, /Buyer and vendor responsibilities/);

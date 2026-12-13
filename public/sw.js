@@ -28,7 +28,6 @@ function isCacheableStaticAsset(request, url) {
   return ["script", "style", "image", "font"].includes(request.destination)
     && !url.pathname.startsWith("/account")
     && !url.pathname.startsWith("/orders")
-    && !url.pathname.startsWith("/checkout")
     && !url.pathname.startsWith("/seller")
     && !url.pathname.startsWith("/super-admin")
     && !url.pathname.startsWith("/admin")

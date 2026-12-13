@@ -157,7 +157,7 @@ export async function POST(request: Request) {
   );
   if (claim.modifiedCount !== 1) return NextResponse.json({ error: "Payment is already in progress or this campaign is no longer eligible for payment." }, { status: 409 });
 
-  const callback = new URL("/checkout/callback", process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin);
+  const callback = new URL("/advertise/payment/callback", process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin);
   callback.searchParams.set("campaignId", campaign._id.toString());
   let response: Response;
   let payload: { status?: boolean | string; data?: { authorization_url?: string; access_code?: string; link?: string } } | null;

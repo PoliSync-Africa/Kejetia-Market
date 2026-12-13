@@ -148,16 +148,21 @@ test("root metadata declares the configured canonical production origin", () => 
 });
 
 test("account utility pages are marked noindex and nofollow", () => {
-  for (const path of ["../src/app/account/layout.tsx", "../src/app/settings/layout.tsx", "../src/app/cart/layout.tsx"]) {
+  for (const path of ["../src/app/account/layout.tsx", "../src/app/settings/layout.tsx"]) {
     const utilityLayout = read(path);
     assert.match(utilityLayout, /robots: \{ index: false, follow: false \}/, "Missing noindex metadata in " + path);
   }
 });
 
-test("location landing pages only surface eligible listings from GPS-verified Ghana regions", () => {
-  assert.match(locationPage, /"ashanti-region": "Ashanti Region"/);
-  assert.match(locationPage, /"greater-accra-region": "Greater Accra Region"/);
-  assert.match(locationPage, /"shopGps\.verifiedRegion": regionName/);
+test("regional landing pages cover all 16 regions and do not require GPS verification", () => {
+  const regions = [["ahafo-region","Ahafo","Ahafo Region"],["ashanti-region","Ashanti","Ashanti Region"],["bono-region","Bono","Bono Region"],["bono-east-region","Bono East","Bono East Region"],["central-region","Central","Central Region"],["eastern-region","Eastern","Eastern Region"],["greater-accra-region","Greater Accra","Greater Accra Region"],["north-east-region","North East","North East Region"],["northern-region","Northern","Northern Region"],["oti-region","Oti","Oti Region"],["savannah-region","Savannah","Savannah Region"],["upper-east-region","Upper East","Upper East Region"],["upper-west-region","Upper West","Upper West Region"],["volta-region","Volta","Volta Region"],["western-region","Western","Western Region"],["western-north-region","Western North","Western North Region"]];
+  for (const [slug, value, name] of regions) {
+    assert.ok(locationPage.includes(`"${slug}": { value: "${value}", name: "${name}" }`), `Missing regional landing page for ${name}`);
+    assert.ok(sitemap.includes(`{ slug: "${slug}", value: "${value}", name: "${name}" }`), `Sitemap must support ${name}`);
+  }
+  assert.match(locationPage, /region: \{ \$in: \[regionValue, regionName\] \}/);
+  assert.match(locationPage, /"shopGps\.verifiedRegion": \{ \$in: \[regionValue, regionName\] \}/);
+  assert.doesNotMatch(locationPage, /GPS-verified vendors/);
   assert.match(locationPage, /status: "approved"/);
   assert.match(locationPage, /periodEnd > now/);
   assert.match(locationPage, /role: "seller", sellerStatus: "approved"/);
@@ -165,23 +170,20 @@ test("location landing pages only surface eligible listings from GPS-verified Gh
   assert.match(locationPage, /robots: \{ index: false, follow: true \}/);
   assert.match(locationPage, /"@type": "ItemList"/);
   assert.match(sitemap, /getLiveLocationSlugs/);
-  assert.match(sitemap, /"shopGps\.verifiedRegion": \{ \$in: \["Ashanti Region", "Greater Accra Region"\] \}/);
+  assert.match(sitemap, /regionSlugs\.add\(region\.slug\)/);
   assert.match(sitemap, /activeProductSellerIds/);
 });
-
 
 test("stale private landing URLs are crawlable only to read noindex, while nested private routes stay blocked", () => {
   for (const path of ["../src/app/workspace/layout.tsx", "../src/app/seller/layout.tsx", "../src/app/signup/layout.tsx"]) {
     const routeLayout = read(path);
     assert.match(routeLayout, /robots: \{ index: false, follow: false \}/, "Missing noindex metadata in " + path);
   }
-  for (const path of ["../src/app/settings/layout.tsx", "../src/app/cart/layout.tsx"]) {
+  for (const path of ["../src/app/settings/layout.tsx"]) {
     const routeLayout = read(path);
     assert.match(routeLayout, /robots: \{ index: false, follow: false \}/, "Missing noindex metadata in " + path);
   }
-  assert.match(robots, /const noindexLandingPaths = \["\/workspace\$", "\/seller\$", "\/settings\$", "\/cart\$"\]/);
   assert.match(robots, /"\/workspace\/"/);
   assert.match(robots, /"\/seller\/"/);
   assert.match(robots, /"\/settings\/"/);
-  assert.match(robots, /"\/cart\/"/);
 });
