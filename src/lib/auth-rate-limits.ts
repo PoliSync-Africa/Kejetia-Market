@@ -1,4 +1,4 @@
-import type { Db, ObjectId } from "mongodb";
+import type { Db } from "mongodb";
 
 type AuthRateLimitRecord = {
   key: string;
@@ -7,131 +7,53 @@ type AuthRateLimitRecord = {
   expiresAt: Date;
 };
 
-type DuplicateRateLimitGroup = {
-  _id: string;
-  ids: ObjectId[];
-  count: number;
-  windowStart?: Date;
-  expiresAt?: Date;
-};
-
 type RateLimitIndexInfo = {
   name: string;
   key: Record<string, number>;
   unique?: boolean;
   expireAfterSeconds?: number;
+  partialFilterExpression?: Record<string, unknown>;
 };
 
+// Read-only preflight is cached per process. Index creation, duplicate cleanup,
+// and index repair belong to scripts/migrate-auth-rate-limit-indexes.mjs and
+// must never run on an authentication request.
 let rateLimitIndexesPromise: Promise<void> | null = null;
-
-function errorCode(error: unknown): number {
-  if (!error || typeof error !== "object" || !("code" in error)) return 0;
-  return Number(error.code);
-}
-
-async function mergeDuplicateRateLimitKeys(db: Db) {
-  const limits = db.collection("auth_rate_limits");
-  const duplicates = await limits.aggregate<DuplicateRateLimitGroup>([
-    { $match: { key: { $type: "string" } } },
-    { $sort: { windowStart: -1, _id: 1 } },
-    {
-      $group: {
-        _id: "$key",
-        ids: { $push: "$_id" },
-        count: { $sum: { $ifNull: ["$count", 0] } },
-        windowStart: { $first: "$windowStart" },
-        expiresAt: { $max: "$expiresAt" }
-      }
-    },
-    { $match: { $expr: { $gt: [{ $size: "$ids" }, 1] } } }
-  ]).toArray();
-
-  for (const duplicate of duplicates) {
-    const [keepId, ...removeIds] = duplicate.ids;
-    if (!keepId || removeIds.length === 0) continue;
-
-    await limits.updateOne(
-      { _id: keepId },
-      {
-        $set: {
-          count: duplicate.count,
-          ...(duplicate.windowStart ? { windowStart: duplicate.windowStart } : {}),
-          ...(duplicate.expiresAt ? { expiresAt: duplicate.expiresAt } : {})
-        }
-      }
-    );
-    await limits.deleteMany({ _id: { $in: removeIds } });
-  }
-}
-
-async function createRateLimitIndexes(db: Db) {
-  const limits = db.collection("auth_rate_limits");
-
-  for (let attempt = 0; attempt < 3; attempt++) {
-    await mergeDuplicateRateLimitKeys(db);
-
-    let indexes: RateLimitIndexInfo[] = [];
-    try {
-      indexes = await limits.listIndexes().toArray() as RateLimitIndexInfo[];
-    } catch (error) {
-      if (errorCode(error) !== 26) throw error;
-    }
-
-    const keyIndex = indexes.find(index => {
-      const keys = Object.keys(index.key || {});
-      return keys.length === 1 && index.key.key === 1;
-    });
-
-    if (keyIndex && keyIndex.unique !== true) {
-      try {
-        await limits.dropIndex(keyIndex.name);
-      } catch (error) {
-        // Another application instance may have removed the legacy index first.
-        if (errorCode(error) !== 27) throw error;
-      }
-    }
-
-    try {
-      if (!keyIndex || keyIndex.unique !== true) {
-        await limits.createIndex(
-          { key: 1 },
-          {
-            unique: true,
-            partialFilterExpression: { key: { $type: "string" } },
-            name: "auth_rate_limit_key_unique"
-          }
-        );
-      }
-      break;
-    } catch (error) {
-      if (errorCode(error) !== 11000 || attempt === 2) throw error;
-    }
-  }
-
-  let indexes: RateLimitIndexInfo[] = [];
-  try {
-    indexes = await limits.listIndexes().toArray() as RateLimitIndexInfo[];
-  } catch (error) {
-    if (errorCode(error) !== 26) throw error;
-  }
-  const expiryIndex = indexes.find(index => {
-    const keys = Object.keys(index.key || {});
-    return keys.length === 1 && index.key.expiresAt === 1;
-  });
-  if (expiryIndex && expiryIndex.expireAfterSeconds !== 0) {
-    await limits.dropIndex(expiryIndex.name);
-  }
-  if (!expiryIndex || expiryIndex.expireAfterSeconds !== 0) {
-    await limits.createIndex(
-      { expiresAt: 1 },
-      { expireAfterSeconds: 0, name: "auth_rate_limit_expiry" }
-    );
-  }
-}
 
 export async function ensureAuthRateLimitIndexes(db: Db) {
   if (!rateLimitIndexesPromise) {
-    rateLimitIndexesPromise = createRateLimitIndexes(db).catch(error => {
+    rateLimitIndexesPromise = (async () => {
+      const limits = db.collection("auth_rate_limits");
+      let indexes: RateLimitIndexInfo[];
+      try {
+        indexes = await limits.listIndexes().toArray() as RateLimitIndexInfo[];
+      } catch (error) {
+        if (error && typeof error === "object" && "code" in error && Number(error.code) === 26) {
+          throw new Error("Auth rate-limit indexes are missing. Run the guarded auth rate-limit migration before serving traffic.");
+        }
+        throw error;
+      }
+
+      const keyIndex = indexes.find(index =>
+        index.name === "auth_rate_limit_key_unique" &&
+        Object.keys(index.key || {}).length === 1 &&
+        index.key.key === 1 &&
+        index.unique === true &&
+        index.partialFilterExpression?.key !== undefined &&
+        typeof index.partialFilterExpression.key === "object" &&
+        (index.partialFilterExpression.key as Record<string, unknown>).$type === "string"
+      );
+      const expiryIndex = indexes.find(index =>
+        index.name === "auth_rate_limit_expiry" &&
+        Object.keys(index.key || {}).length === 1 &&
+        index.key.expiresAt === 1 &&
+        index.expireAfterSeconds === 0
+      );
+
+      if (!keyIndex || !expiryIndex) {
+        throw new Error("Auth rate-limit indexes are missing or misconfigured. Run the guarded auth rate-limit migration before serving traffic.");
+      }
+    })().catch(error => {
       rateLimitIndexesPromise = null;
       throw error;
     });
