@@ -12,6 +12,9 @@ export type MongoPoolOptions = {
  * Keep the per-process MongoDB pool configurable so it can be budgeted against
  * the database tier and the number of app instances. Do not set this equal to
  * the number of users: a pool connection is a database socket, not a user slot.
+ * the database tier and number of app instances. A pool connection is a
+ * database socket, not a user slot. Do not raise this value without checking
+ * the Atlas connection budget and expected Render instance count.
  */
 export function getMongoPoolOptions(
   rawValue: string | undefined = process.env.MONGODB_MAX_POOL_SIZE
@@ -33,6 +36,7 @@ export function getMongoPoolOptions(
     maxPoolSize,
     maxConnecting: Math.min(4, maxPoolSize),
     // Fail requests waiting for a saturated pool instead of queueing indefinitely.
+    // Apply backpressure rather than allowing requests to wait indefinitely.
     waitQueueTimeoutMS: 2_000,
     maxIdleTimeMS: 60_000
   };

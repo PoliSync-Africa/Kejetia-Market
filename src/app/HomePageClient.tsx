@@ -196,6 +196,26 @@ type AssistantMessage = { role: "user" | "assistant"; text: string };
 // Keep the number of replaceable homepage promotion slots consistent across all carousels.
 const HOMEPAGE_PROMOTION_SLOT_COUNT = 20;
 
+// Build responsive source-CDN candidates for the homepage hero. The Unsplash URLs
+// already point at a public image CDN, so let the browser choose the smallest
+// suitable crop instead of downloading the 1200px source on narrow screens.
+function getResponsiveHeroImageSrcSet(src: string): string | undefined {
+  if (!src.startsWith("https://images.unsplash.com/")) return undefined;
+
+  const original = new URL(src);
+  const originalWidth = Number(original.searchParams.get("w")) || 1200;
+  const originalHeight = Number(original.searchParams.get("h")) || 760;
+  return [480, 768, 1200].map((width) => {
+    const candidate = new URL(original);
+    candidate.searchParams.set("w", String(width));
+    candidate.searchParams.set("h", String(Math.round(width * originalHeight / originalWidth)));
+    candidate.searchParams.set("q", "75");
+    candidate.searchParams.set("auto", "format");
+    candidate.searchParams.set("fit", "crop");
+    return `${candidate.toString()} ${width}w`;
+  }).join(", ");
+}
+
 // The hero advances one card at a time: the right card becomes the next left card,
 // and the next item enters on the right. One shared indicator row controls the sequence.
 const HOME_HERO_SLIDES = [
@@ -2251,7 +2271,17 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
             const slideIndex = (homeHeroIndex + offset) % HOME_HERO_SLIDES.length;
             const slide = HOME_HERO_SLIDES[slideIndex];
             return <Link className={`fresh-home-card fresh-home-card--${slide.theme}`} href={slide.href} key={slideIndex} onClick={(event) => { if (slide.href !== "#products") return; event.preventDefault(); setSearchResultsVisible(true); window.requestAnimationFrame(() => window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }))); }}>
-              <Image className="fresh-home-card-image" src={slide.image} alt="" fill sizes="(max-width: 760px) 50vw, 50vw" priority={slideIndex < 2} unoptimized />
+              {/* The hero uses source-CDN srcSet candidates to avoid shipping a 1200px image to every mobile viewport. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className="fresh-home-card-image"
+                src={slide.image}
+                srcSet={getResponsiveHeroImageSrcSet(slide.image)}
+                sizes="50vw"
+                alt=""
+                loading={slideIndex < 2 ? "eager" : "lazy"}
+                fetchPriority={slideIndex < 2 ? "high" : "auto"}
+              />
               <span className="fresh-home-card-shade" aria-hidden="true" />
               <span className="fresh-home-card-copy">
                 <small>{slide.eyebrow}</small>

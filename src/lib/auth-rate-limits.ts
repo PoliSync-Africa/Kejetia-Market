@@ -75,7 +75,7 @@ export async function consumeAuthRateLimit(
 
   const cutoff = new Date(now.getTime() - windowMs);
   const limits = db.collection<AuthRateLimitRecord>("auth_rate_limits");
-  await limits.updateOne(
+  const record = await limits.findOneAndUpdate(
     { key },
     [{
       $set: {
@@ -90,8 +90,7 @@ export async function consumeAuthRateLimit(
         expiresAt: new Date(now.getTime() + windowMs)
       }
     }],
-    { upsert: true }
+    { upsert: true, returnDocument: "after", projection: { count: 1 } }
   );
-  const record = await limits.findOne({ key }, { projection: { count: 1 } });
   return Number(record?.count || 0) <= limit;
 }
