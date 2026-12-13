@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const homepage = read("../src/app/HomePageClient.tsx");
 const productDetailRoute = read("../src/app/api/products/[id]/route.ts");
+const productDetailPage = read("../src/app/product/[slug]/page.tsx");
+const publicProductPage = read("../src/lib/public-product-page.ts");
 
 test("product detail directs buyers to the seller instead of adding to cart", () => {
   const modalStart = homepage.indexOf("{selectedProduct &&");
@@ -64,4 +66,14 @@ test("suggested seller question pre-fills the message composer", () => {
   const messagesClient = read("../src/components/MessagesClient.tsx");
   assert.match(messagesClient, /params\.get\("suggestion"\)/);
   assert.match(messagesClient, /setDraft\(suggestion\.slice\(0, 2000\)\)/);
+});
+
+test("public product detail pages display available seller phone, WhatsApp and in-platform messaging", () => {
+  assert.match(publicProductPage, /phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1/);
+  assert.match(publicProductPage, /vendorContact: \{/);
+  assert.match(productDetailPage, /Contact the seller directly/);
+  assert.match(productDetailPage, /href=\{"tel:" \+ vendorPhone\}/);
+  assert.match(productDetailPage, /https:\/\/wa\.me\//);
+  assert.match(productDetailPage, /\/messages\?productId=/);
+  assert.match(productDetailPage, /Kejetia does not collect payment for marketplace purchases/);
 });
