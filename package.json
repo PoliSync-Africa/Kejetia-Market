@@ -22,7 +22,8 @@
     "mobile:test:security": "node --test tests/mobile-hosted-wrapper-security.test.mjs",
     "mobile:android:build": "gradle -p mobile/android assembleDebug",
     "mobile:ios:generate": "cd mobile/ios && xcodegen generate --spec project.yml",
-    "mobile:ios:open": "cd mobile/ios && open KejetiaMobile.xcodeproj"
+    "mobile:ios:open": "cd mobile/ios && open KejetiaMobile.xcodeproj",
+    "auth-rate-limits:migrate": "node scripts/migrate-auth-rate-limit-indexes.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1186.0",

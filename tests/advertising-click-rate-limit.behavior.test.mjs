@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { consumeAuthRateLimit } from "../src/lib/auth-rate-limits.ts";
+import { consumeAuthRateLimit, ensureAuthRateLimitIndexes } from "../src/lib/auth-rate-limits.ts";
 
 function createRateLimitDb() {
   const records = new Map();
@@ -74,4 +74,52 @@ test("advertising click limiter resets after the 15-minute window and isolates v
   }
   assert.equal(await consumeAuthRateLimit(db, key, 20, 15 * 60 * 1000, new Date(start.getTime() + 15 * 60 * 1000 + 1)), true);
   assert.equal(await consumeAuthRateLimit(db, "advertising-click-measurement:other-hash", 20, 15 * 60 * 1000, start), true);
+});
+
+
+test("auth rate-limit index preflight is isolated per database connection", async () => {
+  const validDb = createRateLimitDb();
+  const invalidLimits = {
+    listIndexes: () => ({ toArray: async () => [] })
+  };
+  const invalidDb = {
+    collection: name => {
+      assert.equal(name, "auth_rate_limits");
+      return invalidLimits;
+    }
+  };
+
+  await ensureAuthRateLimitIndexes(validDb);
+  await assert.rejects(
+    ensureAuthRateLimitIndexes(invalidDb),
+    /Auth rate-limit indexes are missing or misconfigured/
+  );
+});
+
+
+test("auth rate-limit index preflight is cached across Db wrappers for the same client and database", async () => {
+  const client = {};
+  let preflightCalls = 0;
+  const createDbWrapper = () => ({
+    client,
+    databaseName: "KejetiaTest",
+    collection: name => {
+      assert.equal(name, "auth_rate_limits");
+      return {
+        listIndexes: () => ({
+          toArray: async () => {
+            preflightCalls += 1;
+            return [
+              { name: "auth_rate_limit_key_unique", key: { key: 1 }, unique: true, partialFilterExpression: { key: { $type: "string" } } },
+              { name: "auth_rate_limit_expiry", key: { expiresAt: 1 }, expireAfterSeconds: 0 }
+            ];
+          }
+        })
+      };
+    }
+  });
+
+  await ensureAuthRateLimitIndexes(createDbWrapper());
+  await ensureAuthRateLimitIndexes(createDbWrapper());
+  assert.equal(preflightCalls, 1, "index inspection should run once per database per MongoDB client");
 });
