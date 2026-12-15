@@ -366,7 +366,8 @@ test("workspace keeps saved items and preserves guest sign-in return flow withou
   assert.match(workspace, /href: "\/\?saved=1"/);
   const menuStart = home.indexOf('<div className="workspace-menu-panel workspace-menu-panel-grouped"');
   const menuEnd = home.indexOf("\n            </div>}", menuStart);
-  assert.doesNotMatch(home.slice(menuStart, menuEnd), /Saved items/);
+  assert.match(home.slice(menuStart, menuEnd), /Saved items/);
+  assert.match(home.slice(menuStart, menuEnd), /Track my orders/);
   assert.match(home, /if \(wantsSaved && isAuthenticated\) setSavedOpen\(true\)/);
   assert.match(home, /window\.location\.assign\("\/account\?returnTo=%2F%3Fsaved%3D1&authReason=saved"\)/);
   assert.match(home, /if \(url\.searchParams\.get\("saved"\) === "1"\)/);
