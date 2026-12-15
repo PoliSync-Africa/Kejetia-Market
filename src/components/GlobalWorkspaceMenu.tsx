@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
-  Menu, X, ShoppingBag, ShieldCheck, PackageCheck, Languages, Fingerprint,
+  Menu, X, ShieldCheck, PackageCheck, Languages, Fingerprint,
   Store, Sparkles, Headphones, Building2, Home, LayoutDashboard,
   WalletCards, Megaphone, Scale, LockKeyhole, KeyRound, ClipboardList, Package, Settings, Activity, ReceiptText
 } from "lucide-react";
@@ -131,7 +131,6 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
               <Link href="/" onClick={close}><Home size={17} /> Home</Link>
               <Link href="/advertise" onClick={close}><Building2 size={17} /> Company account</Link>
               <Link href="/seller" onClick={close}><Store size={17} /> Seller account</Link>
-              <Link href="/workspace" onClick={close}><ShoppingBag size={17} /> Workspace overview</Link>
               <Link href="/settings" onClick={close}><ShieldCheck size={17} /> Settings &amp; security</Link>
               <Link href="/orders" onClick={close}><PackageCheck size={17} /> Track my orders</Link>
               <Link href="/direct-deals" onClick={close}><KeyRound size={17} /> Retrieve a direct deal</Link>

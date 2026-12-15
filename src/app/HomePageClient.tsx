@@ -1920,7 +1920,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                   })}
                 </div>
               </div>
-              <div className="workspace-menu-footer"><Link href="/workspace" onClick={() => { setActiveWorkspaceGroup(null); closeDropdownByUser("workspace", setMobileMenu); }}><LayoutGrid size={16}/> Open workspace overview <ArrowRight size={15}/></Link></div>
             </div>}
           </div>
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Online Mall home">
