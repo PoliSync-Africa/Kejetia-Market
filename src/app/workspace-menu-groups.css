@@ -1,0 +1,205 @@
+/* Grouped homepage workspace menu: all categories stay visible at first open;
+   each category reveals its options beside it on hover, focus, or click. */
+.workspace-menu-panel-grouped {
+  width: min(360px, calc(100vw - 28px)) !important;
+  max-width: min(360px, calc(100vw - 28px)) !important;
+  padding: 14px !important;
+  gap: 0 !important;
+  overflow: visible !important;
+  color: #202a24;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-heading {
+  margin: 0 0 7px !important;
+  padding: 4px 6px 12px !important;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-layout,
+.workspace-menu-panel-grouped .workspace-menu-groups {
+  width: 100%;
+  min-width: 0;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-group {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-group-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #202a24;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-group-trigger > svg:first-child {
+  flex: 0 0 20px;
+  color: #f45a00;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-group-trigger span {
+  flex: 1;
+  min-width: 0;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-group-chevron {
+  flex: 0 0 auto;
+  color: #202a24;
+  transition: transform 140ms ease;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-group[data-active="true"] > .workspace-menu-group-trigger,
+.workspace-menu-panel-grouped .workspace-menu-group-trigger:hover,
+.workspace-menu-panel-grouped .workspace-menu-group-trigger:focus-visible {
+  background: #fff0e5;
+  color: #202a24;
+  outline: none;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-group[data-active="true"] > .workspace-menu-group-trigger .workspace-menu-group-chevron {
+  color: #f45a00;
+  transform: translateX(2px);
+}
+
+.workspace-menu-panel-grouped .workspace-menu-submenu {
+  position: absolute;
+  z-index: 110;
+  top: 0;
+  left: calc(100% + 8px);
+  width: 250px;
+  max-width: min(250px, calc(100vw - 32px));
+  padding: 10px;
+  border: 1px solid #e9e4da;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 16px 38px rgba(25, 40, 30, 0.18);
+}
+
+.workspace-menu-panel-grouped .workspace-menu-submenu-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 4px 9px 10px;
+  margin: 0 0 4px;
+  border-bottom: 1px solid #f0ece6;
+  color: #202a24;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-submenu-title svg {
+  color: #f45a00;
+  flex: 0 0 auto;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-submenu a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 39px;
+  padding: 9px;
+  border-radius: 8px;
+  color: #202a24;
+  font-size: 13px;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-submenu a > svg:first-child {
+  flex: 0 0 auto;
+  color: #59645c;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-submenu a span {
+  flex: 1;
+  min-width: 0;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-submenu-chevron {
+  flex: 0 0 auto;
+  color: #8a918a;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-submenu a:hover,
+.workspace-menu-panel-grouped .workspace-menu-submenu a:focus-visible {
+  background: #fff0e5;
+  color: #b93f00;
+  outline: none;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-footer {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid #eee9df;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-footer a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  color: #283b2d;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-footer a svg:first-child {
+  color: #f45a00;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-footer a svg:last-child {
+  margin-left: auto;
+  color: #f45a00;
+}
+
+.workspace-menu-panel-grouped .workspace-menu-footer a:hover {
+  background: #fff0e5;
+}
+
+@media (max-width: 760px) {
+  .workspace-menu-panel-grouped {
+    width: min(420px, calc(100vw - 24px)) !important;
+    max-width: min(420px, calc(100vw - 24px)) !important;
+    max-height: calc(100dvh - 24px) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  .workspace-menu-panel-grouped .workspace-menu-submenu {
+    position: static;
+    width: auto;
+    max-width: none;
+    margin: 0 0 8px 30px;
+    padding: 8px;
+    box-shadow: none;
+    border-radius: 10px;
+    background: #fffaf6;
+  }
+
+  .workspace-menu-panel-grouped .workspace-menu-group-trigger {
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-menu-panel-grouped .workspace-menu-group-chevron {
+    transition: none;
+  }
+}
