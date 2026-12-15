@@ -653,8 +653,8 @@ test("final compact header override wins over pale-grey strip rules and preserve
 test("wishlist, support, and order tracking stay in the workspace menu instead of crowding the storefront header", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(css, /\.header-actions \.saved-wrap,[\s\S]*?\.header-actions \.header-support-menu-wrap\s*\{\s*display: none !important/);
-  assert.match(css, /\.mobile-bottom-nav > a\[aria-label="Wishlist"\]\s*\{\s*display: none !important/);
+  assert.match(css, /\.header-actions \.saved-wrap > button\.wishlist-head,[\s\S]*?\.header-actions \.header-support-menu-wrap > button\.header-support-action\s*\{\s*display: none !important/);
+  assert.doesNotMatch(home, /href="\/\?saved=1"\s+aria-label="Wishlist"/);
   assert.match(home, /href="\/\?saved=1"[\s\S]*?t\("savedItems"\)/);
   assert.match(home, /href="\/orders"[\s\S]*?Track my orders/);
   assert.match(home, /href="\/help"/);
