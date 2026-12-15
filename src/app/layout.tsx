@@ -15,6 +15,7 @@ import "./premium-auth-square-header.css";
 import "./storefront-stability-fixes.css";
 import "./compact-storefront-header.css";
 import "./storefront-header-control-refinement.css";
+import "./square-header-rails.css";
 import PwaRegister from "@/components/PwaRegister";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import PwaPushNotifications from "@/components/PwaPushNotifications";
@@ -79,14 +80,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Kejetia Online Mall",
     description: "Discover products and local businesses on Kejetia Online Mall, a Ghana-focused online marketplace for browsing listings and contacting vendors directly.",
-    images: [
-      {
-        url: shareImage,
-        width: 1200,
-        height: 630,
-        alt: "Kejetia Online Mall official logo"
-      }
-    ]
+    images: [shareImage]
   }
 };
 
