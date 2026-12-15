@@ -1890,52 +1890,8 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
             <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} onClick={() => toggleDropdownByUser("workspace", mobileMenu, setMobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
             {mobileMenu && <div className="workspace-menu-panel" role="dialog" aria-label="Dashboard and workspace menu">
               <div className="workspace-menu-heading"><span className="section-kicker">KEJETIA WORKSPACE</span><button type="button" className="icon-button" aria-label="Close menu" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><X size={18}/></button></div>
-              <Link href="/" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><ShoppingBag size={17}/> Home</Link>
-              <Link href="/?saved=1" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Heart size={17}/> {t("savedItems")}</Link>
-              <div className="workspace-menu-section-label">Explore marketplace</div>
-              <a href="#products" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Search size={17}/> {t("todaysFinds")}</a>
-              <a href="#deals" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Sparkles size={17}/> {t("deals")}</a>
-              <a href="#products" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Store size={17}/> {t("localSellers")}</a>
-              <a href="#products" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><PackageCheck size={17}/> {t("newArrivals")}</a>
-              <Link href="/workspace" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><ShoppingBag size={17}/> Workspace overview</Link>
-              <Link href="/settings" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><ShieldCheck size={17}/> Settings & security</Link>
-              <Link href="/orders" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><PackageCheck size={17}/> Track my orders</Link>
-              {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Store size={17}/> Vendor workspace</Link>}
-              <Link href="/advertiser/signup" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Sparkles size={17}/> Advertise with us</Link>
-              <Link href="/privacy" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><ShieldCheck size={17}/> Privacy policy</Link>
-              <Link href="/terms" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><PackageCheck size={17}/> Terms & conditions</Link>
-              
-              
-              <div className="workspace-menu-section-label">Customer support</div>
-              <Link href="/help" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Headphones size={17}/> Support centre</Link>
-              <Link href="/messages" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><MessageCircle size={17}/> Message support</Link>
-              <Link href="/support/ai" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Sparkles size={17}/> Kejetia AI Chat Bot</Link>
-              <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noreferrer"><MessageCircle size={17}/> Chat on WhatsApp</a>
-              <a href="mailto:support@kejetiaonlinemall.com"><Headphones size={17}/> Email support</a>
-              <Link href="/legal/support-policy" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><ShieldCheck size={17}/> Safety & purchase guidance</Link>
-              <Link href="/" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><ShoppingBag size={17}/> Home</Link>
-              <Link href="/?saved=1" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Heart size={17}/> {t("savedItems")}</Link>
-              <div className="workspace-menu-section-label">Explore marketplace</div>
-              <a href="#products" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Search size={17}/> {t("todaysFinds")}</a>
-              <a href="#deals" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Sparkles size={17}/> {t("deals")}</a>
-              <a href="#products" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Store size={17}/> {t("localSellers")}</a>
-              <a href="#products" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><PackageCheck size={17}/> {t("newArrivals")}</a>
-              <Link href="/workspace" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><ShoppingBag size={17}/> Workspace overview</Link>
-              <Link href="/settings" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><ShieldCheck size={17}/> Settings & security</Link>
-              <Link href="/orders" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><PackageCheck size={17}/> Track my orders</Link>
-              {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Store size={17}/> Vendor workspace</Link>}
-              <Link href="/advertiser/signup" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Sparkles size={17}/> Advertise with us</Link>
-              <Link href="/privacy" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><ShieldCheck size={17}/> Privacy policy</Link>
-              <Link href="/terms" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><PackageCheck size={17}/> Terms & conditions</Link>
-              
-              
-              <div className="workspace-menu-section-label">Customer support</div>
-              <Link href="/help" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Headphones size={17}/> Support centre</Link>
-              <Link href="/messages" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><MessageCircle size={17}/> Message support</Link>
-              <Link href="/support/ai" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Sparkles size={17}/> Kejetia AI Chat Bot</Link>
-              <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noreferrer"><MessageCircle size={17}/> Chat on WhatsApp</a>
-              <a href="mailto:support@kejetiaonlinemall.com"><Headphones size={17}/> Email support</a>
-              <Link href="/legal/support-policy" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><ShieldCheck size={17}/> Safety & purchase guidance</Link>
+              <p className="workspace-menu-intro">Your tools, account settings and support are organized in one place.</p>
+              <Link href="/workspace" className="workspace-menu-open" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><LayoutGrid size={17}/> Open workspace <ArrowRight size={15}/></Link>
             </div>}
           </div>
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Online Mall home">
