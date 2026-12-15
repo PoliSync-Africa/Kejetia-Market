@@ -294,6 +294,7 @@ test("header contains continuous announcements, black service ticker, support, a
   assert.doesNotMatch(home, /label: "Privacy policy"|label: "Terms of use"|label: "Message support"/);
   assert.equal((home.match(/label: "(?:Support centre|Kejetia AI Chat Bot|Chat on WhatsApp|Email support|Safety centre|Purchase guidance)"/g) || []).length, 6);
   assert.equal((home.match(/label: "Kejetia AI Chat Bot"/g) || []).length, 1);
+  assert.match(home, /label: "Kejetia AI Chat Bot".*icon: <BrainCircuit size={16} \/>/);
   assert.match(home, /label: "Purchase guidance".*icon: <PackageCheck size={16} \/>/);
   assert.match(home, /Support and help centre/);
   assert.match(home, /className="trust-strip kejetia-benefits-strip"/);
