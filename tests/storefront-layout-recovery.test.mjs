@@ -746,3 +746,17 @@ test("approved slim header keeps search before Filter, matches their heights, an
   assert.match(mobile, /search-bar\.kejetia-ai-search-bar,[\s\S]*?header-filter-wrap > \.header-filter-button\s*\{\s*height: 40px !important/);
   assert.match(approved, /html body main\.storefront-rebuild-v1 > header\.header,[\s\S]*?border: 0 !important/);
 });
+
+test("production header explicitly places search before Filter and keeps controls slim and vertically aligned", async () => {
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const fix = css.slice(css.lastIndexOf("/* Production correction: explicitly place every desktop header item"));
+  assert.ok(fix.length > 0, "production header correction should be present");
+  assert.match(fix, /grid-template-areas:\s*"menu logo search filter actions"/);
+  assert.match(fix, /\.workspace-menu-row\s*\{[\s\S]*?grid-area: menu !important/);
+  assert.match(fix, /\.brand-logo-link\s*\{[\s\S]*?grid-area: logo !important/);
+  assert.match(fix, /\.search-bar\.kejetia-ai-search-bar\s*\{[\s\S]*?grid-area: search !important[\s\S]*?height: 40px !important/);
+  assert.match(fix, /\.header-filter-wrap\s*\{[\s\S]*?grid-area: filter !important[\s\S]*?height: 40px !important/);
+  assert.match(fix, /\.header-actions\s*\{[\s\S]*?grid-area: actions !important[\s\S]*?align-items: center !important/);
+  assert.match(fix, /height: 56px !important/);
+  assert.match(fix, /\.search-bar\.kejetia-ai-search-bar input:not\(\[type="file"\]\)\s*\{[\s\S]*?line-height: 20px !important/);
+});
