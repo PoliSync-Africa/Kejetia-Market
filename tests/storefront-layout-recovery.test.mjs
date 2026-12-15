@@ -721,3 +721,12 @@ test("Kejetia storefront uses one AI-first search bar with plus-photo, microphon
   assert.match(css, /@media \(max-width: 760px\)/);
   assert.match(css, /background: linear-gradient\(145deg, #ff8a00 0%, #ff5a00 48%, #9d4edd 100%\) !important/);
 });
+
+
+test("desktop AI search appears before Filter and Filter matches search height", async () => {
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  assert.match(css, /grid-template-areas: "menu logo search filter actions"/);
+  assert.match(css, /header-filter-wrap > \.header-filter-button\s*\{[\s\S]*?height: 54px !important/);
+  assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1280px\)[\s\S]*?header-filter-wrap > \.header-filter-button[\s\S]*?height: 50px !important/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?header-filter-wrap > \.header-filter-button[\s\S]*?height: 48px !important/);
+});
