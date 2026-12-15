@@ -113,19 +113,19 @@ test("header has iPhone-inspired rounded top corners and orange Wishlist label",
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?border-top-left-radius: 21px !important/);
 });
 
-test("search and filter controls have rounded iPhone-like corners, flexible width, and compact tool icons", async () => {
-  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+test("AI-first search and Filter use consistent responsive rounded controls", async () => {
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(home, /className="search-bar"/);
-  assert.match(home, /className="search-tool-button"/);
-  assert.match(home, /className="search-tool-button search-ask-button"/);
-  assert.match(home, /className="header-filter-button"/);
-  assert.match(css, /Search and filter refinements: generous flexible search field/);
-  assert.match(css, /header-main > \.search-bar[\s\S]*?flex: 1 1 0% !important;[\s\S]*?min-width: 0 !important;[\s\S]*?border-radius: 25px !important/);
-  assert.match(css, /header-main > \.search-bar \.search-tool-button svg[\s\S]*?width: 14px !important;[\s\S]*?height: 14px !important/);
-  assert.match(css, /header-main > \.search-bar \.search-ask-button \.search-ask-label[\s\S]*?display: none !important/);
-  assert.match(css, /header-filter-wrap > \.header-filter-button[\s\S]*?border-radius: 24px !important/);
-  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?header-main > \.search-bar[\s\S]*?border-radius: 22px !important/);
+  assert.match(home, /className="search-bar kejetia-ai-search-bar"/);
+  assert.match(home, /search-add-button/);
+  assert.match(home, /search-microphone-button/);
+  assert.match(home, /search-submit-icon kejetia-ai-submit/);
+  assert.match(home, /void askAssistant\(search\)/);
+  assert.match(home, /<Sparkles size=\{21\}/);
+  assert.match(css, /\.search-bar\.kejetia-ai-search-bar[\s\S]*?border-radius: 28px !important/);
+  assert.match(css, /header-filter-wrap > \.header-filter-button[\s\S]*?height: 54px !important/);
+  assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1280px\)[\s\S]*?height: 50px !important/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?height: 48px !important/);
 });
 
 test("promotional carousel cards use square corners on desktop and mobile", async () => {
