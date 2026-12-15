@@ -2190,3 +2190,203 @@ html body .header-main.container .search-bar.kejetia-ai-search-bar .search-submi
   border-radius: 999px !important;
   align-self: center !important;
 }
+
+
+/* Final header alignment: consistent action icons, labels, spacing and search fit. */
+@media (min-width: 761px) {
+  html body .header-main.container {
+    column-gap: 8px !important;
+  }
+
+  html body .header-main.container > .header-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+    width: max-content !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+  }
+
+  html body .header-main.container > .header-actions .messages-header-action,
+  html body .header-main.container > .header-actions .notification-trigger,
+  html body .header-main.container > .header-actions .account-header-action {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    flex: 0 0 64px !important;
+    width: 64px !important;
+    min-width: 64px !important;
+    max-width: 64px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    padding: 2px 1px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    line-height: 1 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+  }
+
+  html body .header-main.container > .header-actions .messages-head-icon,
+  html body .header-main.container > .header-actions .notification-trigger > svg,
+  html body .header-main.container > .header-actions .account-avatar-fallback {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 22px !important;
+    min-width: 22px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    flex: 0 0 22px !important;
+    margin: 0 !important;
+    line-height: 1 !important;
+  }
+
+  html body .header-main.container > .header-actions .messages-head-icon > svg,
+  html body .header-main.container > .header-actions .notification-trigger > svg,
+  html body .header-main.container > .header-actions .account-avatar-fallback > svg {
+    display: block !important;
+    width: 20px !important;
+    min-width: 20px !important;
+    height: 20px !important;
+    min-height: 20px !important;
+    max-width: 20px !important;
+    max-height: 20px !important;
+    flex: 0 0 20px !important;
+    stroke-width: 1.8 !important;
+  }
+
+  html body .header-main.container > .header-actions .messages-header-action > span:not(.messages-head-icon),
+  html body .header-main.container > .header-actions .notification-trigger > span,
+  html body .header-main.container > .header-actions .account-profile-label {
+    display: block !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    font-family: inherit !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 14px !important;
+    letter-spacing: 0 !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  html body .header-main.container > .header-actions .storefront-language-button {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    white-space: nowrap !important;
+  }
+
+  html body .header-main.container > .search-bar.kejetia-ai-search-bar {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    flex-wrap: nowrap !important;
+  }
+
+  html body .header-main.container > .search-bar.kejetia-ai-search-bar input:not([type="file"]) {
+    flex: 1 1 0% !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    line-height: 18px !important;
+  }
+
+  html body .header-main.container > .search-bar.kejetia-ai-search-bar .search-tool-button {
+    flex: 0 0 30px !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    max-height: 30px !important;
+  }
+
+  html body .header-main.container > .search-bar.kejetia-ai-search-bar .search-submit-icon.kejetia-ai-submit {
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  html body .header-main.container > .search-bar.kejetia-ai-search-bar {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    flex-wrap: nowrap !important;
+    gap: 3px !important;
+    padding-inline: 5px !important;
+  }
+
+  html body .header-main.container > .search-bar.kejetia-ai-search-bar input:not([type="file"]) {
+    flex: 1 1 0% !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-family: inherit !important;
+    font-size: 12px !important;
+    line-height: 16px !important;
+  }
+
+  html body .header-main.container > .search-bar.kejetia-ai-search-bar .search-tool-button {
+    flex: 0 0 28px !important;
+    width: 28px !important;
+    min-width: 28px !important;
+    max-width: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
+  }
+
+  html body .header-main.container > .search-bar.kejetia-ai-search-bar .search-submit-icon.kejetia-ai-submit {
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+  }
+
+  html body .header-main.container > .header-actions .messages-head-icon > svg,
+  html body .header-main.container > .header-actions .notification-trigger > svg,
+  html body .header-main.container > .header-actions .account-avatar-fallback > svg {
+    width: 19px !important;
+    height: 19px !important;
+    min-width: 19px !important;
+    min-height: 19px !important;
+  }
+
+  html body .header-main.container > .header-actions .messages-header-action > span:not(.messages-head-icon),
+  html body .header-main.container > .header-actions .notification-trigger > span,
+  html body .header-main.container > .header-actions .account-profile-label {
+    font-size: 11px !important;
+    line-height: 13px !important;
+    font-weight: 500 !important;
+  }
+}
