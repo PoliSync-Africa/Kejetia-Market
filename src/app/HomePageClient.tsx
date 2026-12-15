@@ -1905,7 +1905,14 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               <Link href="/privacy" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><ShieldCheck size={17}/> Privacy policy</Link>
               <Link href="/terms" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><PackageCheck size={17}/> Terms & conditions</Link>
               
-              <Link href="/help" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Headphones size={17}/> Help centre & support</Link>
+              
+              <div className="workspace-menu-section-label">Customer support</div>
+              <Link href="/help" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Headphones size={17}/> Support centre</Link>
+              <Link href="/messages" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><MessageCircle size={17}/> Message support</Link>
+              <Link href="/support/ai" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><Sparkles size={17}/> Kejetia AI Chat Bot</Link>
+              <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noreferrer"><MessageCircle size={17}/> Chat on WhatsApp</a>
+              <a href="mailto:support@kejetiaonlinemall.com"><Headphones size={17}/> Email support</a>
+              <Link href="/legal/support-policy" onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}><ShieldCheck size={17}/> Safety & purchase guidance</Link>
               <Link href="/" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><ShoppingBag size={17}/> Home</Link>
               <Link href="/?saved=1" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Heart size={17}/> {t("savedItems")}</Link>
               <div className="workspace-menu-section-label">Explore marketplace</div>
@@ -1921,7 +1928,14 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               <Link href="/privacy" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><ShieldCheck size={17}/> Privacy policy</Link>
               <Link href="/terms" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><PackageCheck size={17}/> Terms & conditions</Link>
               
-              <Link href="/help" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Headphones size={17}/> Help centre & support</Link>
+              
+              <div className="workspace-menu-section-label">Customer support</div>
+              <Link href="/help" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Headphones size={17}/> Support centre</Link>
+              <Link href="/messages" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><MessageCircle size={17}/> Message support</Link>
+              <Link href="/support/ai" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><Sparkles size={17}/> Kejetia AI Chat Bot</Link>
+              <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noreferrer"><MessageCircle size={17}/> Chat on WhatsApp</a>
+              <a href="mailto:support@kejetiaonlinemall.com"><Headphones size={17}/> Email support</a>
+              <Link href="/legal/support-policy" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><ShieldCheck size={17}/> Safety & purchase guidance</Link>
             </div>}
           </div>
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Online Mall home">
