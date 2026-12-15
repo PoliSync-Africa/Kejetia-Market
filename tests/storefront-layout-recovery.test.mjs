@@ -791,3 +791,11 @@ test("header language selector displays full language names instead of abbreviat
   assert.match(fix, /\.storefront-language-short\s*\{\s*display: none !important/);
   assert.match(fix, /white-space: nowrap !important/);
 });
+
+test("Kejetia search and Filter use Temu-inspired 50px control heights", async () => {
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const fix = css.slice(css.lastIndexOf("/* Temu-inspired search dimensions"));
+  assert.match(fix, /\.search-bar\.kejetia-ai-search-bar\s*\{[\s\S]*?height: 50px !important[\s\S]*?border-radius: 999px !important/);
+  assert.match(fix, /\.header-filter-wrap,[\s\S]*?\.header-filter-button\s*\{[\s\S]*?height: 50px !important/);
+  assert.match(fix, /\.search-submit-icon\.kejetia-ai-submit\s*\{[\s\S]*?width: 42px !important[\s\S]*?height: 42px !important/);
+});
