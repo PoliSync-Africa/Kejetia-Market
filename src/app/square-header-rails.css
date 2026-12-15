@@ -1,5 +1,5 @@
-/* Keep storefront header rails and announcement bands perfectly square-edged.
-   This targets the header framing/strips, not the intentionally circular AI controls. */
+/* Square only the upper-left and upper-right corners of the header's
+   announcement/header rails. Preserve the shapes of interior buttons and icons. */
 html body main.storefront-rebuild-v1 > header,
 html body main.storefront-rebuild-v1 > header.header,
 html body main.storefront-rebuild-v1 .header,
@@ -16,15 +16,11 @@ html body main.storefront-rebuild-v1 .market-announcement-service-item,
 html body main.storefront-rebuild-v1 .trust-strip,
 html body main.storefront-rebuild-v1 .kejetia-benefits-strip,
 html body main.storefront-rebuild-v1 .kejetia-benefits-strip .trust-inner {
-  border-radius: 0 !important;
   border-top-left-radius: 0 !important;
   border-top-right-radius: 0 !important;
-  border-bottom-left-radius: 0 !important;
-  border-bottom-right-radius: 0 !important;
-  clip-path: none !important;
 }
 
-/* Prevent decorative header/announcement edges from reintroducing curved corners. */
+/* Decorative pseudo-elements must not round the top corners either. */
 html body main.storefront-rebuild-v1 > header::before,
 html body main.storefront-rebuild-v1 > header::after,
 html body main.storefront-rebuild-v1 .header::before,
@@ -37,13 +33,6 @@ html body main.storefront-rebuild-v1 .market-announcement-lane-primary::before,
 html body main.storefront-rebuild-v1 .market-announcement-lane-primary::after,
 html body main.storefront-rebuild-v1 .market-announcement-lane-services::before,
 html body main.storefront-rebuild-v1 .market-announcement-lane-services::after {
-  border-radius: 0 !important;
-  clip-path: none !important;
-}
-
-/* Straight, uninterrupted horizontal separators; avoid curved ends from pseudo-elements. */
-html body main.storefront-rebuild-v1 .header,
-html body main.storefront-rebuild-v1 .header-main,
-html body main.storefront-rebuild-v1 .market-announcement-carousel {
-  box-shadow: none !important;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
 }
