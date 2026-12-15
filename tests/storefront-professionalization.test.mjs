@@ -130,9 +130,15 @@ test("homepage footer uses the approved compact marketplace layout and responsiv
   assert.match(storefront, /kejetia-payment-mtn/);
   assert.match(storefront, /kejetia-payment-telecel/);
   assert.match(storefront, /kejetia-payment-at/);
-  assert.match(storefront, /alt="Visa"/);
-  assert.match(storefront, /alt="Mastercard"/);
-  assert.doesNotMatch(storefront.slice(storefront.indexOf('<footer id="help"'), storefront.indexOf('</footer>', storefront.indexOf('<footer id="help"'))), /Paystack/);
+  const publicFooter = storefront.slice(storefront.indexOf('<footer id="help"'), storefront.indexOf('</footer>', storefront.indexOf('<footer id="help"')));
+  assert.match(publicFooter, /aria-label="Paystack"/);
+  assert.match(publicFooter, /aria-label="Flutterwave"/);
+  assert.match(publicFooter, /aria-label="MTN Mobile Money"/);
+  assert.match(publicFooter, /aria-label="Telecel Cash"/);
+  assert.match(publicFooter, /aria-label="AT Money"/);
+  assert.match(publicFooter, /aria-label="Visa"/);
+  assert.match(publicFooter, /aria-label="Mastercard"/);
+  assert.doesNotMatch(publicFooter, /cdn\.simpleicons\.org\/(visa|mastercard)/);
   assert.match(footerStyles, /\.kejetia-approved-footer/);
   assert.match(footerStyles, /\.kejetia-footer-social-icons/);
   assert.match(footerStyles, /\.kejetia-footer-payments/);
