@@ -7,7 +7,8 @@ import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2, Crown, Megaphone, Globe,
   Clock3, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, Plus, LoaderCircle, Volume2, Send, MessageCircle,
   PackageCheck, Phone, Search, SlidersHorizontal, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
-  Smartphone, Sparkles, Star, Store, Truck, UserRound, LogIn, X, Settings, CircleHelp, Flag, Accessibility, LogOut, LayoutGrid
+  Smartphone, Sparkles, Star, Store, Truck, UserRound, LogIn, X, Settings, CircleHelp, Flag, Accessibility, LogOut, LayoutGrid,
+  ChevronRight, CreditCard, FileText, Cookie, Mail, LockKeyhole
 } from "lucide-react";
 import { categories } from "@/data/products";
 import type { Product } from "@/data/products";
@@ -663,6 +664,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [activeWorkspaceGroup, setActiveWorkspaceGroup] = useState<string | null>(null);
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const categoryMenuRef = useRef<HTMLDivElement | null>(null);
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
@@ -1887,11 +1889,38 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
         </div>
         <div className={mobileMenu ? "container header-main workspace-menu-is-open" : "container header-main"}>
           <div className="workspace-menu-row">
-            <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} onClick={() => toggleDropdownByUser("workspace", mobileMenu, setMobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
-            {mobileMenu && <div className="workspace-menu-panel" role="dialog" aria-label="Dashboard and workspace menu">
-              <div className="workspace-menu-heading"><span className="section-kicker">KEJETIA WORKSPACE</span><button type="button" className="icon-button" aria-label="Close menu" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><X size={18}/></button></div>
-              <p className="workspace-menu-intro">Your tools, account settings and support are organized in one place.</p>
-              <Link href="/workspace" className="workspace-menu-open" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><LayoutGrid size={17}/> Open workspace <ArrowRight size={15}/></Link>
+            <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} aria-controls="homepage-workspace-menu" onClick={() => { if (!mobileMenu) setActiveWorkspaceGroup(null); toggleDropdownByUser("workspace", mobileMenu, setMobileMenu); }}><Menu size={24} strokeWidth={2.2} /></button>
+            {mobileMenu && <div id="homepage-workspace-menu" className="workspace-menu-panel workspace-menu-panel-grouped" role="dialog" aria-label="Kejetia workspace menu">
+              <div className="workspace-menu-heading"><span className="section-kicker">KEJETIA WORKSPACE</span><button type="button" className="icon-button" aria-label="Close menu" onClick={() => { setActiveWorkspaceGroup(null); closeDropdownByUser("workspace", setMobileMenu); }}><X size={18}/></button></div>
+              <div className="workspace-menu-layout">
+                <div className="workspace-menu-groups" aria-label="Workspace categories">
+                  {[
+                    { id: "account", label: "My Account", icon: UserRound, items: [{ label: "Account details", href: "/account", icon: UserRound }, { label: "Saved items", href: "/?saved=1", icon: Heart }, { label: "Sign in or register", href: "/account", icon: LogIn }] },
+                    { id: "listings", label: "Listings", icon: Store, items: [{ label: "Browse listings", href: "/#products", icon: ShoppingBag }, { label: "Become a vendor", href: "/seller/register", icon: Store }, { label: "Vendor workspace", href: "/seller", icon: LayoutGrid }] },
+                    { id: "business", label: "Business", icon: Building2, items: [{ label: "Business account", href: "/advertise", icon: Building2 }, { label: "Create business account", href: "/advertiser/signup", icon: Store }, { label: "Advertise with Kejetia", href: "/advertiser/signup", icon: Megaphone }] },
+                    { id: "payments", label: "Payments", icon: CreditCard, items: [{ label: "Order and payment help", href: "/help", icon: CreditCard }, { label: "Order history", href: "/orders", icon: PackageCheck }] },
+                    { id: "promotions", label: "Promotions", icon: Megaphone, items: [{ label: "Advertise with Kejetia", href: "/advertiser/signup", icon: Megaphone }, { label: "Business advertising portal", href: "/advertise", icon: Building2 }] },
+                    { id: "privacy", label: "Privacy", icon: ShieldCheck, items: [{ label: "Privacy Policy", href: "/privacy", icon: FileText }, { label: "Data & Security", href: "/settings/security", icon: ShieldCheck }, { label: "Cookie Preferences", href: "/cookies", icon: Cookie }, { label: "Your Data Rights", href: "/privacy", icon: FileText }] },
+                    { id: "settings", label: "Settings", icon: Settings, items: [{ label: "General settings", href: "/settings", icon: Settings }, { label: "Language preferences", href: "/settings/language", icon: Globe }, { label: "Password & sign-in security", href: "/settings/security", icon: ShieldCheck }, { label: "Device app lock", href: "/settings/app-lock", icon: LockKeyhole }, { label: "Accessibility", href: "/settings/display-accessibility", icon: Accessibility }] }
+                  ].map(group => {
+                    const Icon = group.icon;
+                    const active = activeWorkspaceGroup === group.id;
+                    return <div className="workspace-menu-group" data-active={active} key={group.id} onMouseEnter={() => setActiveWorkspaceGroup(group.id)}>
+                      <button type="button" className="workspace-menu-group-trigger" aria-expanded={active} aria-controls={`workspace-submenu-${group.id}`} onFocus={() => setActiveWorkspaceGroup(group.id)} onClick={() => setActiveWorkspaceGroup(current => current === group.id ? null : group.id)}>
+                        <Icon size={19} aria-hidden="true" /><span>{group.label}</span><ChevronRight className="workspace-menu-group-chevron" size={18} aria-hidden="true" />
+                      </button>
+                      {active && <div id={`workspace-submenu-${group.id}`} className="workspace-menu-submenu" aria-label={`${group.label} options`}>
+                        <strong className="workspace-menu-submenu-title"><Icon size={18} aria-hidden="true" />{group.label}</strong>
+                        {group.items.map(item => {
+                          const ItemIcon = item.icon;
+                          return <Link key={item.label} href={item.href} onClick={() => { setActiveWorkspaceGroup(null); closeDropdownByUser("workspace", setMobileMenu); }}><ItemIcon size={16} aria-hidden="true"/><span>{item.label}</span><ChevronRight className="workspace-menu-submenu-chevron" size={15} aria-hidden="true"/></Link>;
+                        })}
+                      </div>}
+                    </div>;
+                  })}
+                </div>
+              </div>
+              <div className="workspace-menu-footer"><Link href="/workspace" onClick={() => { setActiveWorkspaceGroup(null); closeDropdownByUser("workspace", setMobileMenu); }}><LayoutGrid size={16}/> Open workspace overview <ArrowRight size={15}/></Link></div>
             </div>}
           </div>
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Online Mall home">
