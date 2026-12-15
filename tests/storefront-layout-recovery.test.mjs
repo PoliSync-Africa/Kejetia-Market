@@ -773,3 +773,13 @@ test("production header override matches the rendered storefront ancestry and or
   assert.match(fix, /height: 56px !important/);
   assert.doesNotMatch(fix, /main\.storefront-rebuild-v1\s*>\s*header\.header\s*>/);
 });
+
+test("desktop Filter is explicitly placed immediately after AI search and before language/actions", async () => {
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const fix = css.slice(css.lastIndexOf("/* Definitive desktop placement: keep Filter after the AI search"));
+  assert.match(fix, /grid-template-columns:\s*40px 150px minmax\(220px, 1fr\) 92px max-content !important/);
+  assert.match(fix, /\.header-main\.container > \.search-bar\.kejetia-ai-search-bar\s*\{[\s\S]*?grid-column: 3 !important/);
+  assert.match(fix, /\.header-main\.container > \.header-filter-wrap\s*\{[\s\S]*?grid-column: 4 !important[\s\S]*?height: 40px !important/);
+  assert.match(fix, /\.header-main\.container > \.header-actions\s*\{[\s\S]*?grid-column: 5 !important/);
+  assert.match(fix, /grid-template-areas: none !important/);
+});
