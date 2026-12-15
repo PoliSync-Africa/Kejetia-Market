@@ -664,3 +664,22 @@ test("wishlist, support, and order tracking stay in the workspace menu instead o
   assert.match(home, /Email support/);
   assert.match(css, /mobile-bottom-filter-trigger\s*\{\s*flex: 1 1 25% !important/);
 });
+
+
+test("header workspace menu is a single entry point and workspace sections do not repeat quick-action or workflow panels", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const menuStart = home.indexOf('<div className="workspace-menu-panel"');
+  const menuEnd = home.indexOf("</div>}", menuStart);
+  assert.notEqual(menuStart, -1, "workspace menu should exist");
+  assert.notEqual(menuEnd, -1, "workspace menu should close");
+  const menu = home.slice(menuStart, menuEnd);
+  assert.match(menu, /Open workspace/);
+  assert.doesNotMatch(menu, /Saved items|Today's finds|Deals & offers|Support centre|Settings & security|Track my orders/);
+  assert.equal((menu.match(/Open workspace/g) || []).length, 1, "workspace entry point should not be duplicated");
+  const workspace = await readFile(new URL("../src/app/workspace/page.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(workspace, /className="workspace-quick"/);
+  assert.doesNotMatch(workspace, /className="workspace-workflow"/);
+  assert.match(workspace, /title: "Orders & tracking"/);
+  assert.match(workspace, /title: "Saved items"/);
+  assert.match(workspace, /title: "Settings & security"/);
+});
