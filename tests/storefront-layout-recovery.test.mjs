@@ -368,7 +368,7 @@ test("workspace keeps saved items and preserves guest sign-in return flow withou
   const workspace = await readFile(new URL("../src/app/workspace/page.tsx", import.meta.url), "utf8");
   assert.match(workspace, /href: "\/\?saved=1"/);
   const menuStart = home.indexOf('id="homepage-workspace-menu"');
-  const menuEnd = home.indexOf('<div className="workspace-menu-footer">', menuStart);
+  const menuEnd = home.indexOf('<Link className="brand brand-logo-link', menuStart);
   assert.match(home.slice(menuStart, menuEnd), /Saved items/);
   assert.match(home.slice(menuStart, menuEnd), /Track my orders/);
   assert.match(home, /if \(wantsSaved && isAuthenticated\) setSavedOpen\(true\)/);
