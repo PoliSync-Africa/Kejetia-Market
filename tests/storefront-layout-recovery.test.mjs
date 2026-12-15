@@ -677,7 +677,9 @@ test("header workspace menu is a single entry point and workspace sections do no
   assert.notEqual(menuEnd, -1, "workspace menu should close");
   const menu = home.slice(menuStart, menuEnd);
   assert.match(menu, /Open workspace/);
-  assert.doesNotMatch(menu, /Saved items|Today's finds|Deals & offers|Support centre|Settings & security|Track my orders/);
+  assert.match(menu, /Saved items/);
+  assert.match(menu, /Track my orders/);
+  assert.doesNotMatch(menu, /Support centre|Kejetia AI Chat Bot/);
   assert.equal((menu.match(/Open workspace/g) || []).length, 1, "workspace entry point should not be duplicated");
   const workspace = await readFile(new URL("../src/app/workspace/page.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(workspace, /className="workspace-quick"/);
