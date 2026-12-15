@@ -12,8 +12,12 @@ test("saved-items links open the actual saved-items panel", () => {
   assert.match(homePage, /\{t\("savedItems"\)\} \(\{wishlist\.length\}\)/);
 });
 
-test("mobile workspace menu exposes saved items without category or profile shortcuts", () => {
-  assert.match(homePage, /<Link href="\/\?saved=1" onClick=\{\(\) => (?:setMobileMenu\(false\)|closeDropdownByUser\("workspace", setMobileMenu\))\}><Heart size=\{17\}\/> \{t\("savedItems"\)\}<\/Link>/);
-  assert.ok(!homePage.includes('<a href="#categories" onClick={() => setMobileMenu(false)}><Menu size={17}/> Categories</a>'));
-  assert.ok(!homePage.includes('<Link href="/account" onClick={() => setMobileMenu(false)}><UserRound size={17}/> Profile & account management</Link>'));
+test("header workspace menu opens the simplified workspace while saved items remain available there", () => {
+  const menuStart = homePage.indexOf('<div className="workspace-menu-panel"');
+  const menuEnd = homePage.indexOf("</div>}", menuStart);
+  const menu = homePage.slice(menuStart, menuEnd);
+  assert.match(menu, /href="\/workspace"/);
+  assert.match(menu, /Open workspace/);
+  assert.doesNotMatch(menu, /Saved items|Categories|Profile & account management/);
+  assert.match(workspacePage, /href:\s*"\/?\?saved=1"/);
 });
