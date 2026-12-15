@@ -1349,8 +1349,12 @@ html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-stri
 }
 
 
-/* Wishlist and Support are intentional header actions. Do not hide them here:
-   the grouped workspace menu omits these shortcuts, while the header keeps them visible. */
+/* Wishlist belongs inside the workspace menu, not the header. Support is header-only. */
+html body main.storefront-rebuild-v1 .header-main > .header-actions .saved-wrap > button.wishlist-head {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
 
 /* Unified Kejetia AI search: plus adds a product photo, mic captures speech,
    and the sparkle button submits every text prompt to Kejetia AI. */
