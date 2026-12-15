@@ -7251,3 +7251,23 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
 @media (max-width: 760px) {
   .storefront-rebuild-v1 > .kejetia-live-ad-campaigns { gap: 16px !important; }
 }
+
+
+/* Keep the public header compact: wishlist, support, and order tracking remain
+   available from the hamburger workspace menu, without duplicating top-level
+   actions on desktop or the mobile shortcut bar. */
+html body main.storefront-rebuild-v1 .header-actions .saved-wrap,
+html body main.storefront-rebuild-v1 .header-actions .header-support-menu-wrap {
+  display: none !important;
+}
+html body main.storefront-rebuild-v1 .mobile-bottom-nav > a[aria-label="Wishlist"] {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav > a,
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav > .mobile-bottom-notification-trigger,
+  html body main.storefront-rebuild-v1 .mobile-bottom-nav > .mobile-bottom-filter-trigger {
+    flex: 1 1 25% !important;
+    min-width: 0 !important;
+  }
+}
