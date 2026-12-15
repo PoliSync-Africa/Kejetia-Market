@@ -8,18 +8,22 @@ import { ArrowRight, CircleHelp, FileText, LayoutDashboard, LockKeyhole, Megapho
 type Account = { firstName?: string; email?: string; role?: string; sellerStatus?: string; profilePhotoUrl?: string | null };
 type SellerApplicationStatus = "not_applied" | "pending" | "approved" | "rejected" | "suspended" | "loading";
 const groups = [
- { title: "Customer support", subtitle: "Help and assistance.", links: [
-  { title: "Help centre", description: "Browse help articles and common questions.", href: "/help", icon: CircleHelp },
-  { title: "Contact support", description: "Get in touch with the Kejetia support team.", href: "/messages", icon: MessageCircle },
+ { title: "Customer support", subtitle: "Help, safety and direct support channels.", links: [
+  { title: "Support centre", description: "Browse help articles and common questions.", href: "/help", icon: CircleHelp },
+  { title: "Message support", description: "Contact the Kejetia support team.", href: "/messages", icon: MessageCircle },
+  { title: "Kejetia AI Chat Bot", description: "Get help from the Kejetia AI assistant.", href: "/support/ai", icon: MessageCircle },
+  { title: "Chat on WhatsApp", description: "Contact support on WhatsApp.", href: "https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support", icon: MessageCircle },
+  { title: "Email support", description: "Email support@kejetiaonlinemall.com.", href: "mailto:support@kejetiaonlinemall.com", icon: CircleHelp },
+  { title: "Safety & purchase guidance", description: "Read safety and direct-purchase guidance.", href: "/legal/support-policy", icon: ShieldCheck },
   { title: "Returns & refunds", description: "Read return guidance and ask about an order.", href: "/returns", icon: PackageCheck }
  ]},
  { title: "Shopping & orders", subtitle: "Your saved products and conversations.", links: [
   { title: "Orders & tracking", description: "Review order records and delivery updates.", href: "/orders", icon: PackageCheck },
   { title: "Saved items", description: "Find products you saved for later.", href: "/?saved=1", icon: ShoppingBag },
-  { title: "Messages", description: "Continue buyer and vendor conversations.", href: "/messages", icon: MessageCircle }
+  { title: "Messages", description: "Message vendors and agree on payment and delivery directly.", href: "/messages", icon: MessageCircle }
  ]},
  { title: "Sell & promote", subtitle: "Tools for vendors and advertisers.", links: [
-  { title: "Vendor Centre", description: "Manage your shop and product listings.", href: "/seller", icon: Store },
+  { title: "Open a vendor shop", description: "Complete vendor onboarding and manage your shop.", href: "/seller", icon: Store },
   { title: "Vendor guide", description: "Learn how to list and manage products.", href: "/seller-guide", icon: FileText },
   { title: "Vendor policies", description: "Review marketplace rules for vendors.", href: "/seller-policies", icon: ShieldCheck },
   { title: "Seller agreement", description: "Review vendor terms and responsibilities.", href: "/legal#seller-agreement", icon: FileText },
