@@ -67,8 +67,15 @@ export default function WorkspacePage() {
  }, []);
  const filtered = useMemo(() => {
   const q = query.trim().toLowerCase();
-  return groups.map(group => ({ ...group, links: group.links.filter(link => !q || (group.title + " " + link.title + " " + link.description).toLowerCase().includes(q)) })).filter(group => group.links.length);
- }, [query]);
+  return groups.map(group => ({
+   ...group,
+   links: group.links
+    .map(link => link.title === "Open a vendor shop" && isApprovedSeller
+     ? { ...link, description: "Manage your approved vendor shop and product listings." }
+     : link)
+    .filter(link => !q || (group.title + " " + link.title + " " + link.description).toLowerCase().includes(q))
+  })).filter(group => group.links.length);
+ }, [query, isApprovedSeller]);
  const role = user?.role ? user.role.split(/[_-]/).map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(" ") : "Guest workspace";
  const signedIn = Boolean(user);
  const isApprovedSeller = sellerStatus === "approved";
