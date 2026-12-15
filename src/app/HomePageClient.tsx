@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2, Crown, Megaphone, Globe,
-  Clock3, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, LoaderCircle, Volume2, Send, MessageCircle,
+  Clock3, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Plus, Mic, ImagePlus, LoaderCircle, Volume2, Send, MessageCircle,
   PackageCheck, Phone, Search, SlidersHorizontal, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, LogIn, X, Settings, CircleHelp, Flag, Accessibility, LogOut, LayoutGrid
 } from "lucide-react";
@@ -1906,15 +1906,13 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               priority
             />
           </Link>
-          <form className="search-bar" onSubmit={(event) => { event.preventDefault(); setSearchResultsVisible(true); if (search.trim()) void trackMarketplaceEvent("search"); setVisualMatches(null); if (shouldAskAssistant(search, language)) { void askAssistant(search); } else { setAssistantOpen(false); refreshCatalogueWithFilters(); window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })); } }}>
-            <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); setSearchResultsVisible(false); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
-            {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);setSearchResultsVisible(false);refreshCatalogueWithFilters({}, "", activeCategory, activeBusinessType);}}><X size={16} /></button>}
-            <button type="button" className="search-tool-button" aria-label={voiceListening ? "Finish voice search" : "Start voice search"} title={voiceListening ? "Finish voice search" : `Voice search (${language === "tw" ? "Asante Twi" : language === "fr" ? "French" : "English"})`} disabled={voiceTranscribing} onClick={() => void startOrStopVoiceSearch()}>{voiceTranscribing ? <LoaderCircle size={18} className="search-spin" /> : <Mic size={18} fill={voiceListening ? "currentColor" : "none"} />}</button>
-            <button type="button" className="search-tool-button" aria-label="Search by product image" title="Search by product image" disabled={visualSearchLoading} onClick={() => imageSearchInputRef.current?.click()}>{visualSearchLoading ? <LoaderCircle size={18} className="search-spin" /> : <ImagePlus size={18} />}</button>
+          <form className="search-bar" role="search" aria-label="Ask Kejetia AI" onSubmit={(event) => { event.preventDefault(); setSearchResultsVisible(true); if (search.trim()) void trackMarketplaceEvent("search"); setVisualMatches(null); void askAssistant(search); }}>
+            <button type="button" className="search-attach-button" aria-label="Add a product photo" title="Add a product photo" disabled={visualSearchLoading} onClick={() => imageSearchInputRef.current?.click()}>{visualSearchLoading ? <LoaderCircle size={20} className="search-spin" /> : <Plus size={25} strokeWidth={2} />}</button>
+            <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); setSearchResultsVisible(false); }} placeholder={language === "tw" ? "Bisa Kejetia AI nneɛma, brand ne afoforo ho asɛm..." : language === "fr" ? "Demandez à Kejetia AI sur les produits, marques et plus..." : "Ask Kejetia AI about products, brands and more..."} aria-label="Ask Kejetia AI about products, brands and more" />
+            {search && <button className="clear-search" type="button" aria-label="Clear prompt" onClick={() => {setSearch("");setVisualMatches(null);setSearchResultsVisible(false);}}><X size={16} /></button>}
             <input ref={imageSearchInputRef} className="visually-hidden" type="file" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; if (file) void runVisualSearch(file); }} aria-label="Upload a product photo to search" />
-            <button type="button" className="search-tool-button search-ask-button" aria-label="Ask Kejetia AI" title="Ask Kejetia AI" onClick={() => void askAssistant(search)}><Sparkles size={18} /><span className="search-ask-label">{language === "tw" ? "AI Boafo" : language === "fr" ? "Assistant IA" : "Ask AI"}</span></button>
-            <button type="submit" className="search-submit-icon" aria-label={t("search")} title={t("search")}><Search size={19} strokeWidth={2.4} /></button>
-
+            <button type="button" className="search-tool-button search-microphone-button" aria-label={voiceListening ? "Finish voice input" : "Use voice input"} title={voiceListening ? "Finish voice input" : `Voice input (${language === "tw" ? "Asante Twi" : language === "fr" ? "French" : "English"})`} disabled={voiceTranscribing} onClick={() => void startOrStopVoiceSearch()}>{voiceTranscribing ? <LoaderCircle size={20} className="search-spin" /> : <Mic size={21} fill={voiceListening ? "currentColor" : "none"} />}</button>
+            <button type="submit" className="search-submit-icon search-ai-submit-button" aria-label="Ask Kejetia AI" title="Ask Kejetia AI" disabled={assistantBusy}><Sparkles size={21} strokeWidth={2.2} /></button>
           </form>
           <div className="header-filter-wrap">
             <button type="button" className="header-filter-button" aria-label="Open product filters" aria-expanded={headerFiltersOpen} onClick={() => toggleDropdownByUser("filters", headerFiltersOpen, setHeaderFiltersOpen)}><SlidersHorizontal size={17}/><span>Filter</span></button>
