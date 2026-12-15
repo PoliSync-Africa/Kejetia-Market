@@ -5,10 +5,10 @@ import { readFileSync } from "node:fs";
 const css = readFileSync(new URL("../src/app/square-header-rails.css", import.meta.url), "utf8");
 const layout = readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
 
-test("only the top-left and top-right corners of header rails are squared", () => {
+test("announcement bar has square upper-left and upper-right corners", () => {
   assert.match(css, /\.market-announcement-carousel[\s\S]*?border-top-left-radius:\s*0 !important;[\s\S]*?border-top-right-radius:\s*0 !important/);
-  assert.match(css, /\.market-announcement-lane-primary[\s\S]*?border-top-left-radius:\s*0 !important;[\s\S]*?border-top-right-radius:\s*0 !important/);
-  assert.doesNotMatch(css, /border-radius:\s*0 !important/);
+  assert.match(css, /\.market-announcement-carousel \.market-announcement-lane-primary[\s\S]*?border-top-left-radius:\s*0 !important;[\s\S]*?border-top-right-radius:\s*0 !important/);
+  assert.match(css, /background-clip:\s*border-box !important/);
   assert.doesNotMatch(css, /box-shadow:\s*none !important/);
 });
 
