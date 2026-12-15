@@ -14,6 +14,7 @@ import "./back-to-top.css";
 import "./premium-auth-square-header.css";
 import "./storefront-stability-fixes.css";
 import "./compact-storefront-header.css";
+import "./storefront-header-control-refinement.css";
 import PwaRegister from "@/components/PwaRegister";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import PwaPushNotifications from "@/components/PwaPushNotifications";
