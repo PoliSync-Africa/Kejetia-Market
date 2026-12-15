@@ -45,7 +45,8 @@ test("authentication continuations no longer preserve cart or checkout destinati
 test("workspace buyer journey links to saved items and seller contact", () => {
   assert.doesNotMatch(workspace, /href="\/cart"|Cart & checkout|ShoppingCart|\/checkout/);
   assert.match(workspace, /Saved items/);
-  assert.match(workspace, /Contact the seller to agree on payment and delivery/);
+  assert.match(workspace, /Message vendors and agree on payment and delivery directly/);
+  assert.match(workspace, /href: "\/messages"/);
 });
 
 test("platform-mediated buyer orders are disabled while historical order reads remain", () => {
