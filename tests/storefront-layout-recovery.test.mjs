@@ -375,7 +375,7 @@ test("account chevron is hidden when signed out and visible when authenticated a
 
 test("mobile bottom navigation keeps all shortcut items evenly spaced inside the storefront", async () => {
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(css, /main\.storefront-rebuild-v1 \.mobile-bottom-nav > a,[\s\S]*?main\.storefront-rebuild-v1 \.mobile-bottom-nav > \.mobile-bottom-notification-trigger \{[\s\S]*?flex: 1 1 20% !important/);
+  assert.match(css, /main\.storefront-rebuild-v1 \.mobile-bottom-nav > a,[\s\S]*?main\.storefront-rebuild-v1 \.mobile-bottom-nav > \.mobile-bottom-notification-trigger \{[\s\S]*?flex: 1 1 25% !important/);
   assert.match(css, /main\.storefront-rebuild-v1 \.mobile-bottom-nav > \.mobile-bottom-notification-trigger > button \{[\s\S]*?width: 100% !important/);
   assert.match(css, /main\.storefront-rebuild-v1 \.mobile-bottom-nav > \.mobile-bottom-filter-trigger > button \{[\s\S]*?width: 100% !important/);
 });
@@ -648,4 +648,15 @@ test("final compact header override wins over pale-grey strip rules and preserve
   assert.match(finalOverride, /kejetia-category-mega-menu[\s\S]*?z-index: 10040 !important[\s\S]*?pointer-events: auto !important/);
   assert.match(home, /const shouldClose = megaMenuOpen && pinnedDropdownsRef\.current\.has\("megaCategories"\)/);
   assert.match(home, /const nextOpen = !shouldClose/);
+});
+
+test("wishlist, support, and order tracking stay in the workspace menu instead of crowding the storefront header", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(css, /\.header-actions \.saved-wrap,[\s\S]*?\.header-actions \.header-support-menu-wrap\s*\{\s*display: none !important/);
+  assert.match(css, /\.mobile-bottom-nav > a\[aria-label="Wishlist"\]\s*\{\s*display: none !important/);
+  assert.match(home, /href="\/\?saved=1"[\s\S]*?t\("savedItems"\)/);
+  assert.match(home, /href="\/orders"[\s\S]*?Track my orders/);
+  assert.match(home, /href="\/help"[\s\S]*?Help centre & support/);
+  assert.match(css, /mobile-bottom-filter-trigger\s*\{\s*flex: 1 1 25% !important/);
 });
