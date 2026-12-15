@@ -145,13 +145,13 @@ test("lower announcement service ticker uses black text with restrained orange i
 
 test("Kejetia AI search uses the current dark prompt styling and responsive control heights", async () => {
   const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
-  assert.match(css, /\\.search-bar\\.kejetia-ai-search-bar[\\s\\S]*?background: linear-gradient\\(110deg, #202124 0%, #111214 100%\\) !important/);
-  assert.match(css, /\\.search-submit-icon\\.kejetia-ai-submit[\\s\\S]*?background: linear-gradient\\(145deg, #ff8a00 0%, #ff5a00 48%, #9d4edd 100%\\) !important/);
-  assert.match(css, /\\.search-submit-icon\\.kejetia-ai-submit:hover[\\s\\S]*?filter: brightness\\(1\\.08\\) !important/);
+  assert.match(css, /\.search-bar\.kejetia-ai-search-bar[\s\S]*?background: linear-gradient\(110deg, #202124 0%, #111214 100%\) !important/);
+  assert.match(css, /\.search-submit-icon\.kejetia-ai-submit[\s\S]*?background: linear-gradient\(145deg, #ff8a00 0%, #ff5a00 48%, #9d4edd 100%\) !important/);
+  assert.match(css, /\.search-submit-icon\.kejetia-ai-submit:hover[\s\S]*?filter: brightness\(1\.08\) !important/);
   assert.match(css, /grid-template-areas: "menu logo search filter actions"/);
-  assert.match(css, /header-filter-wrap > \\.header-filter-button[\\s\\S]*?height: 54px !important/);
-  assert.match(css, /@media \\(min-width: 761px\\) and \\(max-width: 1280px\\)[\\s\\S]*?search-bar\\.kejetia-ai-search-bar[\\s\\S]*?height: 50px !important/);
-  assert.match(css, /@media \\(max-width: 760px\\)[\\s\\S]*?search-bar\\.kejetia-ai-search-bar[\\s\\S]*?height: 48px !important/);
+  assert.match(css, /header-filter-wrap > \.header-filter-button[\s\S]*?height: 54px !important/);
+  assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1280px\)[\s\S]*?search-bar\.kejetia-ai-search-bar[\s\S]*?height: 50px !important/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?search-bar\.kejetia-ai-search-bar[\s\S]*?height: 48px !important/);
 });
 
 test("global and premium styles use the exact sampled Kejetia orange for strong orange accents", async () => {
