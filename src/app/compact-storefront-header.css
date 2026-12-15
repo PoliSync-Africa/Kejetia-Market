@@ -1587,3 +1587,82 @@ html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .heade
     max-height: 48px !important;
   }
 }
+
+
+/* Approved slim header: compact vertical height and place Filter after AI search. */
+@media (min-width: 1281px) {
+  html body main.storefront-rebuild-v1 .header .header-main.container {
+    display: grid !important;
+    grid-template-columns: 42px 165px minmax(300px, 1fr) 110px minmax(340px, 420px) !important;
+    grid-template-areas: "menu logo search filter actions" !important;
+    align-items: center !important;
+    gap: 12px !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    max-height: 56px !important;
+    padding: 4px clamp(16px, 2.6vw, 44px) !important;
+    box-sizing: border-box !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap {
+    grid-area: filter !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar {
+    grid-area: search !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap > .header-filter-button {
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    border-radius: 22px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar .search-submit-icon.kejetia-ai-submit {
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    flex-basis: 34px !important;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1280px) {
+  html body main.storefront-rebuild-v1 > header.header > .header-main,
+  html body main.storefront-rebuild-v1 .header-main.container {
+    min-height: 54px !important;
+    height: 54px !important;
+    max-height: 54px !important;
+  }
+
+  html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar,
+  html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .header-filter-button {
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar,
+  html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .header-filter-button {
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+  }
+}
+
+html body main.storefront-rebuild-v1 > header.header,
+html body main.storefront-rebuild-v1 > header.header > .header-main,
+html body main.storefront-rebuild-v1 .header-main.container {
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
