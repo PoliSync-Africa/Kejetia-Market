@@ -7,7 +7,7 @@ const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 test("homepage workspace dropdown is rendered inside the hamburger row", () => {
   const homepage = read("../src/app/HomePageClient.tsx");
   const rowStart = homepage.indexOf('<div className="workspace-menu-row">');
-  const panelStart = homepage.indexOf('className="workspace-menu-panel"', rowStart);
+  const panelStart = homepage.indexOf('className="workspace-menu-panel workspace-menu-panel-grouped"', rowStart);
   const brandStart = homepage.indexOf('<Link className="brand brand-logo-link', rowStart);
 
   assert.notEqual(rowStart, -1, "homepage hamburger row should exist");

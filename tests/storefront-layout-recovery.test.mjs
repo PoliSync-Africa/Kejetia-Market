@@ -364,9 +364,10 @@ test("workspace keeps saved items and preserves guest sign-in return flow withou
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const workspace = await readFile(new URL("../src/app/workspace/page.tsx", import.meta.url), "utf8");
   assert.match(workspace, /href: "\/\?saved=1"/);
-  const menuStart = home.indexOf('<div className="workspace-menu-panel"');
-  const menuEnd = home.indexOf("</div>}", menuStart);
-  assert.doesNotMatch(home.slice(menuStart, menuEnd), /Saved items/);
+  const menuStart = home.indexOf('id="homepage-workspace-menu"');
+  const menuEnd = home.indexOf('<div className="workspace-menu-footer">', menuStart);
+  assert.match(home.slice(menuStart, menuEnd), /Saved items/);
+  assert.match(home.slice(menuStart, menuEnd), /Track my orders/);
   assert.match(home, /if \(wantsSaved && isAuthenticated\) setSavedOpen\(true\)/);
   assert.match(home, /window\.location\.assign\("\/account\?returnTo=%2F%3Fsaved%3D1&authReason=saved"\)/);
   assert.match(home, /if \(url\.searchParams\.get\("saved"\) === "1"\)/);
@@ -529,7 +530,7 @@ test("hovering a pinned menu closes competing unpinned menus", async () => {
 test("in-panel dismissals clear the matching dropdown pin", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   assert.ok(home.includes('saved-panel-footer'));
-  assert.match(home, /className="workspace-menu-panel"[\s\S]*?closeDropdownByUser\("workspace", setMobileMenu\)/);
+  assert.match(home, /className="workspace-menu-panel workspace-menu-panel-grouped"[\s\S]*?closeDropdownByUser\("workspace", setMobileMenu\)/);
   assert.match(home, /function closeDropdownByUser\(key: string, setOpen: \(open: boolean\) => void\)[\s\S]*?pinnedDropdownsRef\.current\.delete\(key\);[\s\S]*?setOpen\(false\)/);
   assert.ok(home.includes('onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}'));
   assert.ok(home.includes('onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}'));
@@ -657,37 +658,33 @@ test("final compact header override wins over pale-grey strip rules and preserve
   assert.match(home, /const nextOpen = !shouldClose/);
 });
 
-test("header has one workspace entry point while saved items, support, and orders live in the workspace", async () => {
+test("Wishlist and order tracking stay in workspace while Support remains header-only", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  const workspace = await readFile(new URL("../src/app/workspace/page.tsx", import.meta.url), "utf8");
-  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(css, /\.header-actions \.saved-wrap > button\.wishlist-head,[\s\S]*?\.header-actions \.header-support-menu-wrap > button\.header-support-action\s*\{\s*display: none !important/);
-  assert.doesNotMatch(home, /href="\/\?saved=1"\s+aria-label="Wishlist"/);
-  const menuStart = home.indexOf('<div className="workspace-menu-panel"');
-  const menuEnd = home.indexOf("</div>}", menuStart);
-  const menu = home.slice(menuStart, menuEnd);
-  assert.match(menu, /Open workspace/);
-  assert.doesNotMatch(menu, /Saved items|Track my orders|Support centre|Kejetia AI Chat Bot/);
-  assert.match(workspace, /href: "\/\?saved=1"/);
-  assert.match(workspace, /href: "\/orders"/);
-  assert.match(workspace, /href: "\/help"/);
-  assert.match(workspace, /href: "\/support\/ai"/);
-  assert.match(workspace, /Chat on WhatsApp/);
-  assert.match(workspace, /Email support/);
-  assert.match(css, /mobile-bottom-filter-trigger\s*\{\s*flex: 1 1 25% !important/);
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  assert.match(home, /className="header-action wishlist-head"/);
+  assert.match(home, /className="header-action header-support-action"/);
+  assert.match(home, /label: "Saved items", href: "\/\?saved=1"/);
+  assert.match(home, /label: "Track my orders", href: "\/orders"/);
+  assert.match(css, /\.saved-wrap > button\.wishlist-head\s*\{\s*display: none !important;[\s\S]*?visibility: hidden !important/);
+  assert.doesNotMatch(css, /header-support-menu-wrap > button\.header-support-action\s*\{\s*display: none !important/);
 });
+
 
 
 test("header workspace menu is a single entry point and workspace sections do not repeat quick-action or workflow panels", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  const menuStart = home.indexOf('<div className="workspace-menu-panel"');
-  const menuEnd = home.indexOf("</div>}", menuStart);
+  const menuStart = home.indexOf('id="homepage-workspace-menu"');
+  const menuEnd = home.indexOf('<div className="workspace-menu-footer">', menuStart);
   assert.notEqual(menuStart, -1, "workspace menu should exist");
   assert.notEqual(menuEnd, -1, "workspace menu should close");
   const menu = home.slice(menuStart, menuEnd);
-  assert.match(menu, /Open workspace/);
-  assert.doesNotMatch(menu, /Saved items|Today's finds|Deals & offers|Support centre|Settings & security|Track my orders/);
-  assert.equal((menu.match(/Open workspace/g) || []).length, 1, "workspace entry point should not be duplicated");
+  assert.match(home, /<Link href="\/workspace"/);
+  assert.match(home, /Open workspace overview/);
+  assert.match(menu, /Saved items/);
+  assert.match(menu, /Track my orders/);
+  assert.doesNotMatch(menu, /Support centre|Order and payment help|Kejetia AI Chat Bot|label: "Support"|id: "support"/);
+  assert.match(home, /className="header-action header-support-action"/);
+  assert.equal((home.match(/Open workspace overview/g) || []).length, 1, "workspace entry point should not be duplicated");
   const workspace = await readFile(new URL("../src/app/workspace/page.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(workspace, /className="workspace-quick"/);
   assert.doesNotMatch(workspace, /className="workspace-workflow"/);
@@ -697,10 +694,12 @@ test("header workspace menu is a single entry point and workspace sections do no
 });
 
 
-test("final compact header stylesheet hides Support and Wishlist shortcuts after later CSS imports", async () => {
+test("compact header hides Wishlist from the header but preserves the header-only Support action", async () => {
   const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
-  assert.match(css, /header-actions > \.saved-wrap > button\.wishlist-head,[\s\S]*?header-actions > \.header-support-menu-wrap > button\.header-support-action\s*\{\s*display: none !important;[\s\S]*?visibility: hidden !important/);
+  assert.match(css, /\.saved-wrap > button\.wishlist-head\s*\{\s*display: none !important;[\s\S]*?visibility: hidden !important/);
+  assert.doesNotMatch(css, /header-support-menu-wrap > button\.header-support-action\s*\{\s*display: none !important;[\s\S]*?visibility: hidden !important/);
 });
+
 
 
 test("Kejetia storefront uses one AI-first search bar with plus-photo, microphone and sparkle submit on all breakpoints", async () => {
