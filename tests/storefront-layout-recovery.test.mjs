@@ -816,3 +816,14 @@ test("desktop header action order prioritizes Messages, Notifications, and Sign 
   assert.match(fix, /\.notification-wrap\s*\{\s*order: 2 !important/);
   assert.match(fix, /\.account-switcher-wrap\s*\{\s*order: 3 !important/);
 });
+
+
+test("search precedes Filter in the desktop flex breakpoint as requested", async () => {
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const breakpoint = css.slice(0, css.indexOf("/* Final production override: use the actual storefront/header ancestry."));
+  assert.match(breakpoint, /\.header-main > \.search-bar\s*\{\s*order: 3 !important/);
+  assert.match(breakpoint, /\.header-main > \.header-filter-wrap\s*\{\s*order: 4 !important/);
+  const finalFix = css.slice(css.lastIndexOf("/* Keep AI search before Filter at the flex breakpoint too"));
+  assert.match(finalFix, /\.search-bar\.kejetia-ai-search-bar\s*\{\s*order: 3 !important/);
+  assert.match(finalFix, /\.header-filter-wrap\s*\{\s*order: 4 !important/);
+});
