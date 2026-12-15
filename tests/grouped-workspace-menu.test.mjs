@@ -18,7 +18,7 @@ test("workspace menu shows the remaining grouped categories, without Messages or
 
 test("Messages and Support remain available in the header", () => {
   assert.match(home, /className="header-action messages-header-action"/);
-  assert.match(home, /className="header-support-action"/);
+  assert.match(home, /className="header-action header-support-action"/);
   assert.match(home, /aria-label="Kejetia customer support"/);
 });
 
