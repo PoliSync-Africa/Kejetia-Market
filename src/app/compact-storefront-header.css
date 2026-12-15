@@ -2138,3 +2138,55 @@ html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-
 html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-short {
   display: none !important;
 }
+
+
+/* Temu-inspired search dimensions: 50px pill, with a 42px end control.
+   Keep Filter at the exact same height so both controls share one baseline. */
+html body .header-main.container > .search-bar.kejetia-ai-search-bar {
+  box-sizing: border-box !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  border-radius: 999px !important;
+  padding: 3px 4px 3px 8px !important;
+  gap: 5px !important;
+  align-items: center !important;
+}
+html body .header-main.container > .header-filter-wrap,
+html body .header-main.container > .header-filter-wrap > .header-filter-button {
+  box-sizing: border-box !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  align-self: center !important;
+}
+html body .header-main.container .search-bar.kejetia-ai-search-bar input:not([type="file"]) {
+  box-sizing: border-box !important;
+  height: 42px !important;
+  min-height: 0 !important;
+  line-height: 20px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  align-self: center !important;
+}
+html body .header-main.container .search-bar.kejetia-ai-search-bar .search-tool-button {
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  align-self: center !important;
+}
+html body .header-main.container .search-bar.kejetia-ai-search-bar .search-submit-icon.kejetia-ai-submit {
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  border-radius: 999px !important;
+  align-self: center !important;
+}
