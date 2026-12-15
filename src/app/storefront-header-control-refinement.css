@@ -90,3 +90,19 @@ html body main.storefront-rebuild-v1 .header-main > .header-actions > .account-s
     border-radius: 999px !important;
   }
 }
+
+/* Preserve the requested readable language names beside Filter, not EN/TW/FR codes. */
+html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-button {
+  min-width: 0 !important;
+  width: auto !important;
+  gap: 4px !important;
+  padding-inline: 5px !important;
+  font-size: 11px !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-full {
+  display: inline !important;
+  font-size: 11px !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-short {
+  display: none !important;
+}
