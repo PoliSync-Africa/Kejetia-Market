@@ -65,6 +65,7 @@ export default function WorkspacePage() {
    .finally(() => { if (active) setLoading(false); });
   return () => { active = false; };
  }, []);
+ const isApprovedSeller = sellerStatus === "approved";
  const filtered = useMemo(() => {
   const q = query.trim().toLowerCase();
   return groups.map(group => ({
@@ -78,7 +79,6 @@ export default function WorkspacePage() {
  }, [query, isApprovedSeller]);
  const role = user?.role ? user.role.split(/[_-]/).map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(" ") : "Guest workspace";
  const signedIn = Boolean(user);
- const isApprovedSeller = sellerStatus === "approved";
  return <main className="workspace-page"><div className="workspace-shell">
   <header className="workspace-topbar"><Link href="/" className="workspace-account-link">Marketplace home <ArrowRight size={15}/></Link></header>
   <section className="workspace-hero"><div><span className="workspace-eyebrow"><LayoutDashboard size={14}/> WORKSPACE OVERVIEW</span><h1>{user?.firstName ? "Welcome back, " + user.firstName : "Your Kejetia workspace"}</h1><p>Manage shopping, selling, support and account preferences from one organized place.</p><div className="workspace-actions"><Link href="/account" className="workspace-primary">{signedIn ? "Manage account" : "Sign in to your account"} <ArrowRight size={16}/></Link></div></div>
