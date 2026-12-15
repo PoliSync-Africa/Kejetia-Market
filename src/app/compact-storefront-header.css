@@ -2390,3 +2390,13 @@ html body .header-main.container .search-bar.kejetia-ai-search-bar .search-submi
     font-weight: 500 !important;
   }
 }
+
+
+/* Keep the requested action sequence immediately after Filter; language and saved items remain available at the end. */
+@media (min-width: 761px) {
+  html body .header-main.container > .header-actions > .messages-header-action { order: 1 !important; }
+  html body .header-main.container > .header-actions > .notification-wrap { order: 2 !important; }
+  html body .header-main.container > .header-actions > .account-switcher-wrap { order: 3 !important; }
+  html body .header-main.container > .header-actions > .storefront-language-wrap { order: 4 !important; }
+  html body .header-main.container > .header-actions > .saved-wrap { order: 5 !important; }
+}
