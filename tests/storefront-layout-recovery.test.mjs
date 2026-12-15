@@ -658,14 +658,14 @@ test("final compact header override wins over pale-grey strip rules and preserve
   assert.match(home, /const nextOpen = !shouldClose/);
 });
 
-test("header keeps Wishlist and Support visible while workspace retains order tracking", async () => {
+test("Wishlist and order tracking stay in workspace while Support remains header-only", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
   assert.match(home, /className="header-action wishlist-head"/);
   assert.match(home, /className="header-action header-support-action"/);
   assert.match(home, /label: "Saved items", href: "\/\?saved=1"/);
   assert.match(home, /label: "Track my orders", href: "\/orders"/);
-  assert.doesNotMatch(css, /saved-wrap > button\.wishlist-head,[\s\S]*?header-support-menu-wrap > button\.header-support-action\s*\{\s*display: none !important/);
+  assert.match(css, /\.saved-wrap > button\.wishlist-head\s*\{\s*display: none !important;[\s\S]*?visibility: hidden !important/);\n  assert.doesNotMatch(css, /header-support-menu-wrap > button\.header-support-action\s*\{\s*display: none !important/);
 });
 
 
@@ -680,7 +680,7 @@ test("header workspace menu is a single entry point and workspace sections do no
   assert.match(menu, /Open workspace/);
   assert.match(menu, /Saved items/);
   assert.match(menu, /Track my orders/);
-  assert.doesNotMatch(menu, /Support centre|Kejetia AI Chat Bot/);
+  assert.doesNotMatch(menu, /Support centre|Kejetia AI Chat Bot|label: "Support"|id: "support"/);\n  assert.match(home, /className="header-action header-support-action"/);
   assert.equal((menu.match(/Open workspace/g) || []).length, 1, "workspace entry point should not be duplicated");
   const workspace = await readFile(new URL("../src/app/workspace/page.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(workspace, /className="workspace-quick"/);
@@ -691,9 +691,9 @@ test("header workspace menu is a single entry point and workspace sections do no
 });
 
 
-test("compact header stylesheet does not hide the Wishlist or Support header actions", async () => {
+test("compact header hides Wishlist from the header but preserves the header-only Support action", async () => {
   const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
-  assert.doesNotMatch(css, /saved-wrap > button\.wishlist-head,[\s\S]*?header-support-menu-wrap > button\.header-support-action\s*\{\s*display: none !important;[\s\S]*?visibility: hidden !important/);
+  assert.match(css, /\.saved-wrap > button\.wishlist-head\s*\{\s*display: none !important;[\s\S]*?visibility: hidden !important/);\n  assert.doesNotMatch(css, /header-support-menu-wrap > button\.header-support-action\s*\{\s*display: none !important;[\s\S]*?visibility: hidden !important/);
 });
 
 
