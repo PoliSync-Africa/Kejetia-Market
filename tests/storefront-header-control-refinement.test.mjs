@@ -14,7 +14,8 @@ test("AI search has a rounded container and compact interior controls", () => {
   assert.match(css, /search-add-button\s*\{[^}]*width:\s*28px !important;[^}]*height:\s*28px !important/s);
   assert.match(css, /search-microphone-button\s*\{[^}]*width:\s*28px !important;[^}]*height:\s*28px !important/s);
   assert.match(css, /search-submit-icon\s*\{[^}]*width:\s*28px !important;[^}]*height:\s*28px !important/s);
-  assert.match(css, /search-submit-icon svg\s*\{[^}]*width:\s*16px !important/s);
+  assert.match(css, /search-submit-icon svg\s*\{[^}]*width:\s*14px !important;[^}]*height:\s*14px !important/s);
+  assert.match(css, /search-submit-icon\.kejetia-ai-submit\s*\{[^}]*margin-inline:\s*5px !important/s);
 });
 
 test("language follows Filter and precedes Messages, Notifications, and Sign in", () => {
