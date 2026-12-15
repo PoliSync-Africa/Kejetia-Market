@@ -61,12 +61,14 @@ html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-searc
   min-height: 28px !important;
   max-height: 28px !important;
   padding: 0 !important;
-  margin: 0 0 0 1px !important;
+  margin: 0 5px 0 5px !important;
   border-radius: 50% !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar > .search-submit-icon svg {
-  width: 16px !important;
-  height: 16px !important;
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  min-height: 14px !important;
 }
 
 /* Filter is followed by Language, then Messages, Notifications, and Sign in. */
@@ -105,4 +107,28 @@ html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-
 }
 html body main.storefront-rebuild-v1 .header-main > .header-actions .storefront-language-short {
   display: none !important;
+}
+
+/* Final AI sparkle polish: smaller mark and extra breathing room around its button. */
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar {
+  padding-inline: 6px !important;
+  gap: 6px !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar > .search-submit-icon.kejetia-ai-submit {
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  max-width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin-inline: 5px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar > .search-submit-icon.kejetia-ai-submit svg {
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  min-height: 14px !important;
 }
