@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2, Crown, Megaphone, Globe,
+  ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, BrainCircuit, Building2, Crown, Megaphone, Globe,
   Clock3, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, Plus, LoaderCircle, Volume2, Send, MessageCircle,
   PackageCheck, Phone, Search, SlidersHorizontal, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, LogIn, X, Settings, CircleHelp, Flag, Accessibility, LogOut, LayoutGrid,
@@ -2059,7 +2059,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               <div style={{ margin: "0 -6px 5px", padding: "8px 11px", background: "#f97316", color: "#fff", fontSize: "12px", fontWeight: 500, lineHeight: 1.3 }}>Customer support</div>
               {[
                 { label: "Support centre", detail: "Account and shopping help", href: "/help", icon: <Headphones size={16} /> },
-                { label: "Kejetia AI Chat Bot", detail: "Ask questions and get guided help", href: "/support/ai", icon: <Sparkles size={16} /> },
+                { label: "Kejetia AI Chat Bot", detail: "Ask questions and get guided help", href: "/support/ai", icon: <BrainCircuit size={16} /> },
                 { label: "Chat on WhatsApp", detail: "Get help through WhatsApp", href: "https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support", external: true, icon: <MessageCircle size={16} /> },
                 { label: "Email support", detail: "Email our customer care team", href: "mailto:support@kejetiaonlinemall.com", external: true, icon: <Headphones size={16} /> },
                 { label: "Safety centre", detail: "Shop safely and avoid scams", href: "/legal/support-policy", icon: <ShieldCheck size={16} /> },
