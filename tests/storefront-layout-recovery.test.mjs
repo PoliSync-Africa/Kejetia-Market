@@ -678,7 +678,8 @@ test("header workspace menu is a single entry point and workspace sections do no
   assert.notEqual(menuStart, -1, "workspace menu should exist");
   assert.notEqual(menuEnd, -1, "workspace menu should close");
   const menu = home.slice(menuStart, menuEnd);
-  assert.match(home, /<Link href="\/workspace"/);\n  assert.match(home, /Open workspace overview/);
+  assert.match(home, /<Link href="\/workspace"/);
+  assert.match(home, /Open workspace overview/);
   assert.match(menu, /Saved items/);
   assert.match(menu, /Track my orders/);
   assert.doesNotMatch(menu, /Support centre|Order and payment help|Kejetia AI Chat Bot|label: "Support"|id: "support"/);
