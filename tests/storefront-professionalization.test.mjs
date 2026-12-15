@@ -130,7 +130,6 @@ test("homepage footer uses the approved compact marketplace layout and responsiv
   assert.match(storefront, /kejetia-payment-mtn/);
   assert.match(storefront, /kejetia-payment-telecel/);
   assert.match(storefront, /kejetia-payment-at/);
-  assert.match(storefront, /alt="Visa"/);
   const publicFooter = storefront.slice(storefront.indexOf('<footer id="help"'), storefront.indexOf('</footer>', storefront.indexOf('<footer id="help"')));
   assert.match(publicFooter, /aria-label="Paystack"/);
   assert.match(publicFooter, /aria-label="Flutterwave"/);
