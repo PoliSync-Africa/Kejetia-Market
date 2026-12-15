@@ -295,7 +295,7 @@ test("header contains continuous announcements, black service ticker, support, a
   assert.equal((home.match(/label: "(?:Support centre|Kejetia AI Chat Bot|Chat on WhatsApp|Email support|Safety centre|Purchase guidance)"/g) || []).length, 6);
   assert.equal((home.match(/label: "Kejetia AI Chat Bot"/g) || []).length, 1);
   assert.match(home, /label: "Kejetia AI Chat Bot".*kejetia-ai-sparkle-gradient/);
-  assert.match(home, /label: "Purchase guidance"[^\r\n]*icon: <PackageCheck size={16} \/>/);
+  assert.ok(home.includes('label: "Purchase guidance", detail: "Learn about buying, returns, and dispute resolution", href: "/legal/support-policy", icon: <PackageCheck size={16} />'));
   assert.match(home, /Support and help centre/);
   assert.match(home, /className="trust-strip kejetia-benefits-strip"/);
   assert.match(home, /Why choose Kejetia Online Mall\?/);
