@@ -700,3 +700,24 @@ test("final compact header stylesheet hides Support and Wishlist shortcuts after
   const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
   assert.match(css, /header-actions > \.saved-wrap > button\.wishlist-head,[\s\S]*?header-actions > \.header-support-menu-wrap > button\.header-support-action\s*\{\s*display: none !important;[\s\S]*?visibility: hidden !important/);
 });
+
+
+test("Kejetia storefront uses one AI-first search bar with plus-photo, microphone and sparkle submit on all breakpoints", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const start = home.indexOf('<form className="search-bar kejetia-ai-search-bar"');
+  const end = home.indexOf("</form>", start);
+  assert.notEqual(start, -1, "unified AI search form should exist");
+  assert.notEqual(end, -1, "unified AI search form should close");
+  const form = home.slice(start, end);
+  assert.match(form, /void askAssistant\(search\)/, "every text prompt should be sent to Kejetia AI");
+  assert.match(form, /search-add-button[\s\S]*?imageSearchInputRef\.current\?\.click\(\)/, "plus button should open photo upload");
+  assert.match(form, /aria-label="Start voice search"/);
+  assert.match(form, /search-submit-icon kejetia-ai-submit[\s\S]*?<Sparkles/);
+  assert.doesNotMatch(form, /<Search\s/, "submit should use the AI sparkle icon, not a conventional search icon");
+  assert.match(home, /Ask Kejetia AI about products, brands and more/);
+  assert.match(css, /\.search-bar\.kejetia-ai-search-bar/);
+  assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1280px\)/);
+  assert.match(css, /@media \(max-width: 760px\)/);
+  assert.match(css, /background: linear-gradient\(145deg, #ff8a00 0%, #ff5a00 48%, #9d4edd 100%\) !important/);
+});
