@@ -103,5 +103,6 @@ test("structural Categories strip styles target the header child and bound deskt
   const css = readFileSync(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
   const rules = css.slice(css.lastIndexOf("Structural header correction"));
   assert.match(rules, /header\.header > section\.trust-strip\.kejetia-benefits-strip\s*\{[\s\S]*?display: block !important;[\s\S]*?height: 28px !important;[\s\S]*?background-color: #e5e7eb !important;/);
-  assert.match(css, /grid-template-columns: 42px 165px minmax\(300px, 1fr\) 110px minmax\(340px, 420px\) !important;/);\n  assert.match(css, /grid-template-areas: "menu logo search filter actions"/);
+  assert.match(css, /grid-template-columns: 42px 165px minmax\(300px, 1fr\) 110px minmax\(340px, 420px\) !important;/);
+  assert.match(css, /grid-template-areas: "menu logo search filter actions"/);
 });
