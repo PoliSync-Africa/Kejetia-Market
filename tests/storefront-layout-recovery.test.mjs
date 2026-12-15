@@ -128,7 +128,7 @@ test("storefront search is one Kejetia AI prompt with plus-photo and microphone 
   assert.match(css, /Unified Kejetia AI search: one prompt field for text, photos and voice/);
   assert.match(css, /search-bar > \.search-attach-button[\s\S]*?border-radius: 50% !important/);
   assert.match(css, /search-bar > \.search-ai-submit-button[\s\S]*?linear-gradient\(140deg, #ff8a00 0%, #ff5a00 48%, #7c3aed 100%\)/);
-  assert.match(css, /search-bar > \.header-filter-wrap/);
+  assert.match(css, /header-filter-wrap > \.header-filter-button[\s\S]*?height: 54px !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?search-bar > \.search-ai-submit-button[\s\S]*?height: 38px !important/);
 });
 
