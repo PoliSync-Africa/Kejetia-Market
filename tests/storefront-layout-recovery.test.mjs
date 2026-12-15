@@ -694,3 +694,9 @@ test("header workspace menu is a single entry point and workspace sections do no
   assert.match(workspace, /title: "Saved items"/);
   assert.match(workspace, /title: "Settings & security"/);
 });
+
+
+test("final compact header stylesheet hides Support and Wishlist shortcuts after later CSS imports", async () => {
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  assert.match(css, /header-actions > \.saved-wrap > button\.wishlist-head,[\s\S]*?header-actions > \.header-support-menu-wrap > button\.header-support-action\s*\{\s*display: none !important;[\s\S]*?visibility: hidden !important/);
+});
