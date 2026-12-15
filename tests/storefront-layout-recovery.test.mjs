@@ -364,7 +364,7 @@ test("workspace keeps saved items and preserves guest sign-in return flow withou
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const workspace = await readFile(new URL("../src/app/workspace/page.tsx", import.meta.url), "utf8");
   assert.match(workspace, /href: "\/\?saved=1"/);
-  const menuStart = home.indexOf('<div className="workspace-menu-panel"');
+  const menuStart = home.indexOf('<div className="workspace-menu-panel workspace-menu-panel-grouped"');
   const menuEnd = home.indexOf("</div>}", menuStart);
   assert.doesNotMatch(home.slice(menuStart, menuEnd), /Saved items/);
   assert.match(home, /if \(wantsSaved && isAuthenticated\) setSavedOpen\(true\)/);
@@ -529,7 +529,7 @@ test("hovering a pinned menu closes competing unpinned menus", async () => {
 test("in-panel dismissals clear the matching dropdown pin", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   assert.ok(home.includes('saved-panel-footer'));
-  assert.match(home, /className="workspace-menu-panel"[\s\S]*?closeDropdownByUser\("workspace", setMobileMenu\)/);
+  assert.match(home, /className="workspace-menu-panel workspace-menu-panel-grouped"[\s\S]*?closeDropdownByUser\("workspace", setMobileMenu\)/);
   assert.match(home, /function closeDropdownByUser\(key: string, setOpen: \(open: boolean\) => void\)[\s\S]*?pinnedDropdownsRef\.current\.delete\(key\);[\s\S]*?setOpen\(false\)/);
   assert.ok(home.includes('onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}'));
   assert.ok(home.includes('onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}'));
@@ -671,7 +671,7 @@ test("header keeps Wishlist and Support visible while workspace retains order tr
 
 test("header workspace menu is a single entry point and workspace sections do not repeat quick-action or workflow panels", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  const menuStart = home.indexOf('<div className="workspace-menu-panel"');
+  const menuStart = home.indexOf('<div className="workspace-menu-panel workspace-menu-panel-grouped"');
   const menuEnd = home.indexOf("</div>}", menuStart);
   assert.notEqual(menuStart, -1, "workspace menu should exist");
   assert.notEqual(menuEnd, -1, "workspace menu should close");
