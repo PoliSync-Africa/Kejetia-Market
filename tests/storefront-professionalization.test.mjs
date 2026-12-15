@@ -139,7 +139,7 @@ test("homepage footer uses the approved compact marketplace layout and responsiv
   assert.match(publicFooter, /aria-label="AT Money"/);
   assert.match(publicFooter, /aria-label="Visa"/);
   assert.match(publicFooter, /aria-label="Mastercard"/);
-  assert.doesNotMatch(publicFooter, /cdn\\.simpleicons\\.org\\/(visa|mastercard)/);
+  assert.doesNotMatch(publicFooter, /cdn\.simpleicons\.org\/(visa|mastercard)/);
   assert.match(footerStyles, /\.kejetia-approved-footer/);
   assert.match(footerStyles, /\.kejetia-footer-social-icons/);
   assert.match(footerStyles, /\.kejetia-footer-payments/);
