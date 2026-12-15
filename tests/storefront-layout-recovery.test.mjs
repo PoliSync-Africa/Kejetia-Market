@@ -731,3 +731,16 @@ test("desktop AI search appears before Filter and Filter matches search height",
   assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1280px\)[\s\S]*?header-filter-wrap > \.header-filter-button[\s\S]*?height: 50px !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?header-filter-wrap > \.header-filter-button[\s\S]*?height: 48px !important/);
 });
+
+
+test("approved slim header keeps search before Filter, matches their heights, and removes horizontal borders", async () => {
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const approved = css.slice(css.lastIndexOf("/* Approved slim header: compact vertical height and place Filter after AI search. */"));
+  assert.ok(approved.length > 0, "approved slim header override should be present");
+  assert.match(approved, /grid-template-areas:\s*"menu logo search filter actions"/);
+  assert.match(approved, /search-bar\.kejetia-ai-search-bar[\s\S]*?height: 44px !important/);
+  assert.match(approved, /header-filter-wrap > \.header-filter-button[\s\S]*?height: 44px !important/);
+  assert.match(approved, /@media \(min-width: 761px\) and \(max-width: 1280px\)[\s\S]*?search-bar\.kejetia-ai-search-bar[\s\S]*?height: 42px !important[\s\S]*?header-filter-wrap > \.header-filter-button[\s\S]*?height: 42px !important/);
+  assert.match(approved, /@media \(max-width: 760px\)[\s\S]*?search-bar\.kejetia-ai-search-bar[\s\S]*?height: 40px !important[\s\S]*?header-filter-wrap > \.header-filter-button[\s\S]*?height: 40px !important/);
+  assert.match(approved, /\.header,\s*html body main\.storefront-rebuild-v1 \.header-main\.container[\s\S]*?border: 0 !important/);
+});
