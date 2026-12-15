@@ -799,3 +799,20 @@ test("Kejetia search and Filter use Temu-inspired 50px control heights", async (
   assert.match(fix, /\.header-filter-wrap,[\s\S]*?\.header-filter-button\s*\{[\s\S]*?height: 50px !important/);
   assert.match(fix, /\.search-submit-icon\.kejetia-ai-submit\s*\{[\s\S]*?width: 42px !important[\s\S]*?height: 42px !important/);
 });
+
+test("header action icons and labels are consistent and search contents cannot overlap", async () => {
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const fix = css.slice(css.lastIndexOf("/* Final header alignment: consistent action icons"));
+  assert.match(fix, /\.messages-header-action,[\s\S]*?\.notification-trigger,[\s\S]*?\.account-header-action\s*\{[\s\S]*?flex: 0 0 64px !important/);
+  assert.match(fix, /\.messages-head-icon > svg,[\s\S]*?\.notification-trigger > svg,[\s\S]*?\.account-avatar-fallback > svg\s*\{[\s\S]*?width: 20px !important[\s\S]*?height: 20px !important/);
+  assert.match(fix, /\.messages-header-action > span:not\(\.messages-head-icon\),[\s\S]*?\.notification-trigger > span,[\s\S]*?\.account-profile-label\s*\{[\s\S]*?font-size: 12px !important[\s\S]*?text-overflow: ellipsis !important/);
+  assert.match(fix, /\.search-bar\.kejetia-ai-search-bar input:not\(\[type="file"\]\)\s*\{[\s\S]*?flex: 1 1 0% !important[\s\S]*?min-width: 0 !important[\s\S]*?text-overflow: ellipsis !important/);
+});
+
+test("desktop header action order prioritizes Messages, Notifications, and Sign In after Filter", async () => {
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const fix = css.slice(css.lastIndexOf("/* Keep the requested action sequence"));
+  assert.match(fix, /\.messages-header-action\s*\{\s*order: 1 !important/);
+  assert.match(fix, /\.notification-wrap\s*\{\s*order: 2 !important/);
+  assert.match(fix, /\.account-switcher-wrap\s*\{\s*order: 3 !important/);
+});
