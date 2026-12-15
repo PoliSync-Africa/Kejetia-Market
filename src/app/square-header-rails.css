@@ -1,5 +1,5 @@
-/* Square only the upper-left and upper-right corners of the header's
-   announcement/header rails. Preserve the shapes of interior buttons and icons. */
+/* Square only the upper-left and upper-right corners of the announcement/header rails.
+   Keep interior buttons and the bottom-edge styling unchanged. */
 html body main.storefront-rebuild-v1 > header,
 html body main.storefront-rebuild-v1 > header.header,
 html body main.storefront-rebuild-v1 .header,
@@ -15,12 +15,15 @@ html body main.storefront-rebuild-v1 .market-announcement-service-viewport,
 html body main.storefront-rebuild-v1 .market-announcement-service-item,
 html body main.storefront-rebuild-v1 .trust-strip,
 html body main.storefront-rebuild-v1 .kejetia-benefits-strip,
-html body main.storefront-rebuild-v1 .kejetia-benefits-strip .trust-inner {
+html body main.storefront-rebuild-v1 .kejetia-benefits-strip .trust-inner,
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-primary,
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-services {
   border-top-left-radius: 0 !important;
   border-top-right-radius: 0 !important;
+  background-clip: border-box !important;
 }
 
-/* Decorative pseudo-elements must not round the top corners either. */
+/* Remove rounded top corners from decorative layers that can sit over the strip. */
 html body main.storefront-rebuild-v1 > header::before,
 html body main.storefront-rebuild-v1 > header::after,
 html body main.storefront-rebuild-v1 .header::before,
