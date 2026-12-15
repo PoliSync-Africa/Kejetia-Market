@@ -783,3 +783,11 @@ test("desktop Filter is explicitly placed immediately after AI search and before
   assert.match(fix, /\.header-main\.container > \.header-actions\s*\{[\s\S]*?grid-column: 5 !important/);
   assert.match(fix, /grid-template-areas: none !important/);
 });
+
+test("header language selector displays full language names instead of abbreviations", async () => {
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const fix = css.slice(css.lastIndexOf("/* Show full language names in the header"));
+  assert.match(fix, /\.storefront-language-full\s*\{[\s\S]*?display: inline !important/);
+  assert.match(fix, /\.storefront-language-short\s*\{\s*display: none !important/);
+  assert.match(fix, /white-space: nowrap !important/);
+});
