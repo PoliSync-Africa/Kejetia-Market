@@ -5,13 +5,13 @@ import { readFileSync } from "node:fs";
 const css = readFileSync(new URL("../src/app/square-header-rails.css", import.meta.url), "utf8");
 const layout = readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
 
-test("header framing and announcement bands use square edges", () => {
-  assert.match(css, /\.market-announcement-carousel[\s\S]*?border-radius:\s*0 !important/);
-  assert.match(css, /\.market-announcement-lane-primary[\s\S]*?border-bottom-right-radius:\s*0 !important/);
-  assert.match(css, /\.header-main\.container[\s\S]*?border-radius:\s*0 !important/);
-  assert.match(css, /clip-path:\s*none !important/);
+test("only the top-left and top-right corners of header rails are squared", () => {
+  assert.match(css, /\.market-announcement-carousel[\s\S]*?border-top-left-radius:\s*0 !important;[\s\S]*?border-top-right-radius:\s*0 !important/);
+  assert.match(css, /\.market-announcement-lane-primary[\s\S]*?border-top-left-radius:\s*0 !important;[\s\S]*?border-top-right-radius:\s*0 !important/);
+  assert.doesNotMatch(css, /border-radius:\s*0 !important/);
+  assert.doesNotMatch(css, /box-shadow:\s*none !important/);
 });
 
-test("square header overrides load after existing header styles", () => {
+test("square top-corner overrides load after existing header styles", () => {
   assert.match(layout, /import "\.\/storefront-header-control-refinement\.css";\s*import "\.\/square-header-rails\.css";/);
 });
