@@ -80,7 +80,14 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Kejetia Online Mall",
     description: "Discover products and local businesses on Kejetia Online Mall, a Ghana-focused online marketplace for browsing listings and contacting vendors directly.",
-    images: [shareImage]
+    images: [
+      {
+        url: shareImage,
+        width: 1200,
+        height: 630,
+        alt: "Kejetia Online Mall official logo"
+      }
+    ]
   }
 };
 
