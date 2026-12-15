@@ -364,8 +364,8 @@ test("workspace keeps saved items and preserves guest sign-in return flow withou
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const workspace = await readFile(new URL("../src/app/workspace/page.tsx", import.meta.url), "utf8");
   assert.match(workspace, /href: "\/\?saved=1"/);
-  const menuStart = home.indexOf('<div className="workspace-menu-panel workspace-menu-panel-grouped"');
-  const menuEnd = home.indexOf("\n            </div>}", menuStart);
+  const menuStart = home.indexOf('id="homepage-workspace-menu"');
+  const menuEnd = home.indexOf('<div className="workspace-menu-footer">', menuStart);
   assert.match(home.slice(menuStart, menuEnd), /Saved items/);
   assert.match(home.slice(menuStart, menuEnd), /Track my orders/);
   assert.match(home, /if \(wantsSaved && isAuthenticated\) setSavedOpen\(true\)/);
@@ -673,8 +673,8 @@ test("Wishlist and order tracking stay in workspace while Support remains header
 
 test("header workspace menu is a single entry point and workspace sections do not repeat quick-action or workflow panels", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  const menuStart = home.indexOf('<div className="workspace-menu-panel workspace-menu-panel-grouped"');
-  const menuEnd = home.indexOf("\n            </div>}", menuStart);
+  const menuStart = home.indexOf('id="homepage-workspace-menu"');
+  const menuEnd = home.indexOf('<div className="workspace-menu-footer">', menuStart);
   assert.notEqual(menuStart, -1, "workspace menu should exist");
   assert.notEqual(menuEnd, -1, "workspace menu should close");
   const menu = home.slice(menuStart, menuEnd);
