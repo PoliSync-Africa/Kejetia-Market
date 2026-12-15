@@ -740,7 +740,9 @@ test("approved slim header keeps search before Filter, matches their heights, an
   assert.match(approved, /grid-template-areas:\s*"menu logo search filter actions"/);
   assert.match(approved, /search-bar\.kejetia-ai-search-bar[\s\S]*?height: 44px !important/);
   assert.match(approved, /header-filter-wrap > \.header-filter-button[\s\S]*?height: 44px !important/);
-  assert.match(approved, /@media \(min-width: 761px\) and \(max-width: 1280px\)[\s\S]*?search-bar\.kejetia-ai-search-bar[\s\S]*?height: 42px !important[\s\S]*?header-filter-wrap > \.header-filter-button[\s\S]*?height: 42px !important/);
-  assert.match(approved, /@media \(max-width: 760px\)[\s\S]*?search-bar\.kejetia-ai-search-bar[\s\S]*?height: 40px !important[\s\S]*?header-filter-wrap > \.header-filter-button[\s\S]*?height: 40px !important/);
+  const tablet = approved.slice(approved.indexOf("@media (min-width: 761px) and (max-width: 1280px)"), approved.indexOf("@media (max-width: 760px)"));
+  assert.match(tablet, /search-bar\.kejetia-ai-search-bar,[\s\S]*?header-filter-wrap > \.header-filter-button\s*\{\s*height: 42px !important/);
+  const mobile = approved.slice(approved.indexOf("@media (max-width: 760px)"), approved.indexOf("html body main.storefront-rebuild-v1 > header.header,"));
+  assert.match(mobile, /search-bar\.kejetia-ai-search-bar,[\s\S]*?header-filter-wrap > \.header-filter-button\s*\{\s*height: 40px !important/);
   assert.match(approved, /html body main\.storefront-rebuild-v1 > header\.header,[\s\S]*?border: 0 !important/);
 });
