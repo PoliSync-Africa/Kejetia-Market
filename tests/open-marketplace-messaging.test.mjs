@@ -71,7 +71,7 @@ test("product details offer in-platform messaging without reviving cart checkout
   assert.doesNotMatch(homepage, /async function addToCart|void addToCart\(|\/api\/cart|cartCount/);
   assert.match(page, /MessagesClient/);
   assert.match(workspace, /href: "\/messages"/);
-  assert.match(workspace, /href="\/messages"/);
+  assert.match(workspace, /title: "Messages"[\s\S]*?href: "\/messages"/);
   assert.ok(account.includes('"/messages"'));
   assert.ok(account.includes('/messages\\?(?:productId|conversationId)='));
   assert.ok(signup.includes('"/messages"'));

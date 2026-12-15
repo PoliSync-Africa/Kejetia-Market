@@ -7273,3 +7273,10 @@ html body .mobile-bottom-nav > a[aria-label="Wishlist"] {
     min-width: 0 !important;
   }
 }
+
+
+/* Keep the header workspace menu as a clean doorway, not a second workspace. */
+.workspace-menu-panel .workspace-menu-intro{margin:8px 12px 14px;color:#68717d;font-size:12px;line-height:1.55}
+.workspace-menu-panel a.workspace-menu-open{display:flex;align-items:center;gap:9px;margin:0 8px 8px;padding:12px 13px;border:1px solid #ffd3bd;border-radius:9px;background:#fff3ec;color:#c44700;font-size:13px;font-weight:750;text-decoration:none}
+.workspace-menu-panel a.workspace-menu-open svg:last-child{margin-left:auto}
+.workspace-menu-panel a.workspace-menu-open:hover{background:#ffe8db;border-color:#ffb38a}

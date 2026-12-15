@@ -6,3 +6,36 @@
 .workspace-language p{margin:5px 0 0;color:#70766f;font-size:12px;line-height:1.5}
 .workspace-language select{min-width:150px;min-height:40px;padding:0 34px 0 12px;border:1px solid #e5ded2;border-radius:8px;background:#fff;color:#202a24;font:600 12px 'DM Sans',sans-serif;outline-color:#e3803c}
 @media(max-width:520px){.workspace-language{align-items:flex-start;flex-direction:column}.workspace-language select{width:100%}}
+
+
+/* Workspace simplification: consistent Kejetia orange, fewer competing panels. */
+.workspace-page{background:#f7f8fa;color:#20242b}
+.workspace-topbar{justify-content:flex-end;border-bottom-color:#e7e9ed}
+.workspace-eyebrow{color:#d94d00}
+.workspace-primary{background:#ff5a00;color:#fff}
+.workspace-primary:hover{background:#e94f00}
+.workspace-account-link{color:#262b33;border-color:#e1e4e9;border-radius:8px}
+.workspace-hero{padding:34px 0 28px;gap:24px}
+.workspace-hero h1,.workspace-tools-heading h2{letter-spacing:-.8px}
+.workspace-profile{border-color:#e5e8ed;border-radius:12px;box-shadow:0 5px 18px rgba(17,24,39,.035)}
+.workspace-avatar{background:#fff0e8;color:#e65300;border-radius:10px}
+.workspace-profile i.connected{background:#2b9565;box-shadow:0 0 0 4px #e8f7ef}
+.workspace-language{border-color:#e5e8ed;border-radius:10px}
+.workspace-language select{outline-color:#ff5a00;border-color:#dfe3e8}
+.workspace-tools-heading{margin:30px 0 18px}
+.workspace-tools-heading h2{margin:7px 0}
+.workspace-groups{gap:14px}
+.workspace-group{padding:18px;border-color:#e5e8ed;border-radius:12px;box-shadow:0 3px 12px rgba(17,24,39,.025)}
+.workspace-group-title{margin-bottom:13px}
+.workspace-group-title h3{font-size:15px}
+.workspace-group-title>span{background:#fff0e8;color:#b84200}
+.workspace-tool-grid{gap:9px}
+.workspace-tool{min-height:88px;padding:12px;border-color:#e8eaee;border-radius:9px}
+.workspace-tool:hover{border-color:#ffb38a;transform:translateY(-1px)}
+.workspace-tool-icon{width:34px;height:34px;border-radius:8px;background:#fff0e8;color:#e65300}
+.workspace-tool strong{font-size:12px;color:#252a32}
+.workspace-tool small{font-size:10px;color:#68717d}
+.workspace-tool-arrow{color:#b0b6bf}
+.workspace-footer{border-top-color:#e5e8ed;color:#747c87}
+.workspace-footer a{color:#d94d00;font-weight:650}
+@media(max-width:560px){.workspace-hero{padding-top:25px}.workspace-group{padding:12px}.workspace-tool{padding:11px}}
