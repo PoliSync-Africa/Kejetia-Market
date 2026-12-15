@@ -295,7 +295,7 @@ test("header contains continuous announcements, black service ticker, support, a
   assert.equal((home.match(/label: "(?:Support centre|Kejetia AI Chat Bot|Chat on WhatsApp|Email support|Safety centre|Purchase guidance)"/g) || []).length, 6);
   assert.equal((home.match(/label: "Kejetia AI Chat Bot"/g) || []).length, 1);
   assert.match(home, /label: "Kejetia AI Chat Bot".*kejetia-ai-sparkle-gradient/);
-  assert.match(home, /label: "Purchase guidance".*icon: <PackageCheck size={16} \/>/);
+  assert.match(home, /label: "Purchase guidance"[^\\n]*icon: <PackageCheck size={16} \/>/);
   assert.match(home, /Support and help centre/);
   assert.match(home, /className="trust-strip kejetia-benefits-strip"/);
   assert.match(home, /Why choose Kejetia Online Mall\?/);
@@ -488,12 +488,12 @@ test("dismissed wishlist clears saved URL flag while preserving unrelated URL st
 });
 
 
-test("support menu keeps the message-support destination when links use data-driven props", async () => {
+test("support menu omits Message support while internal options retain Next.js navigation", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(
+  assert.doesNotMatch(
     home,
-    /\{\s*label:\s*"Message support",\s*detail:\s*"Message our support team",\s*href:\s*"\/messages"/,
-    "the support menu message item should retain the /messages destination"
+    /label:\s*"Message support"/,
+    "Message support must not appear as a support dropdown option"
   );
   assert.match(
     home,
