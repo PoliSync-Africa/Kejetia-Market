@@ -39,3 +39,24 @@ html body main.storefront-rebuild-v1 .market-announcement-lane-services::after {
   border-top-left-radius: 0 !important;
   border-top-right-radius: 0 !important;
 }
+/* Root-cause fix: premium-interface-polish.css defines a more-specific
+   .header rule with 25px top radii and overflow:hidden, then gives the
+   announcement carousel 24px top radii. Match that selector specificity
+   and override both layers; otherwise the parent clips the square child. */
+html body main.storefront-rebuild-v1 .header,
+html body main.storefront-rebuild-v1 > .header {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
+
+html body main.storefront-rebuild-v1 .header .market-announcement-carousel {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+  background-clip: border-box !important;
+}
+
+html body main.storefront-rebuild-v1 .header .market-announcement-carousel .market-announcement-lane-primary,
+html body main.storefront-rebuild-v1 .header .market-announcement-carousel .market-announcement-lane-services {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
