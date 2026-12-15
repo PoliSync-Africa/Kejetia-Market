@@ -2819,26 +2819,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
             <span className="mobile-bottom-nav-icon-wrap"><Bell aria-hidden="true" />{notificationsUnreadCount > 0 && <i className="mobile-bottom-unread-badge">{notificationsUnreadCount > 99 ? "99+" : notificationsUnreadCount}</i>}</span><span>Notifications</span>
           </button>
         </div>
-        <Link
-          href="/?saved=1"
-          aria-label="Wishlist"
-          onClick={(event) => {
-            event.preventDefault();
-            if (!isAuthenticated) {
-              window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved");
-              return;
-            }
-            pinnedDropdownsRef.current.add("wishlistMenu");
-            setSavedOpen(true);
-            setNotificationsOpen(false);
-            setHeaderFiltersOpen(false);
-            pinnedDropdownsRef.current.delete("filters");
-            setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
-            window.history.replaceState(window.history.state, "", "/?saved=1");
-          }}
-        >
-          <Heart aria-hidden="true" /><span>Wishlist</span>
-        </Link>
+        
         <div className="header-filter-wrap mobile-bottom-filter-trigger">
           <button type="button" aria-label="Open product filters" aria-expanded={headerFiltersOpen} onClick={() => {
             toggleDropdownByUser("filters", headerFiltersOpen, setHeaderFiltersOpen);
