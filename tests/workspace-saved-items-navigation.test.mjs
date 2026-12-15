@@ -18,6 +18,8 @@ test("header workspace menu opens the simplified workspace while saved items rem
   const menu = homePage.slice(menuStart, menuEnd);
   assert.match(menu, /href="\/workspace"/);
   assert.match(menu, /Open workspace/);
-  assert.doesNotMatch(menu, /Saved items|Categories|Profile & account management/);
+  assert.match(menu, /Saved items/);
+  assert.match(menu, /Track my orders/);
+  assert.doesNotMatch(menu, /Categories|Profile & account management/);
   assert.match(workspacePage, /href:\s*"\/?\?saved=1"/);
 });
