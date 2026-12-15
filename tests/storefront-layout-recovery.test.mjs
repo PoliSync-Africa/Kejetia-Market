@@ -760,3 +760,16 @@ test("production header explicitly places search before Filter and keeps control
   assert.match(fix, /height: 56px !important/);
   assert.match(fix, /\.search-bar\.kejetia-ai-search-bar input:not\(\[type="file"\]\)\s*\{[\s\S]*?line-height: 20px !important/);
 });
+
+test("production header override matches the rendered storefront ancestry and orders search before Filter", async () => {
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const fix = css.slice(css.lastIndexOf("/* Final production override: use the actual storefront/header ancestry."));
+  assert.ok(fix.length > 0);
+  assert.match(fix, /html body \.storefront-rebuild-v1 \.header \.header-main\.container/);
+  assert.match(fix, /grid-template-areas:\s*"menu logo search filter actions"/);
+  assert.match(fix, /\.header-main\.container > \.search-bar\.kejetia-ai-search-bar\s*\{[\s\S]*?grid-area: search !important[\s\S]*?height: 40px !important/);
+  assert.match(fix, /\.header-main\.container > \.header-filter-wrap\s*\{[\s\S]*?grid-area: filter !important[\s\S]*?height: 40px !important/);
+  assert.match(fix, /\.header-main\.container > \.header-actions\s*\{[\s\S]*?grid-area: actions !important/);
+  assert.match(fix, /height: 56px !important/);
+  assert.doesNotMatch(fix, /main\.storefront-rebuild-v1\s*>\s*header\.header\s*>/);
+});
