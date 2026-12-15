@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2, Crown, Megaphone, Globe,
-  Clock3, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Plus, Mic, ImagePlus, LoaderCircle, Volume2, Send, MessageCircle,
+  Clock3, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, Plus, LoaderCircle, Volume2, Send, MessageCircle,
   PackageCheck, Phone, Search, SlidersHorizontal, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, LogIn, X, Settings, CircleHelp, Flag, Accessibility, LogOut, LayoutGrid
 } from "lucide-react";
@@ -29,7 +29,7 @@ type Language = "en" | "tw" | "fr";
 
 const translations: Record<Language, Record<string, string>> = {
   en: {
-    searchPlaceholder:"Search products, brands and more...", search:"Search", account:"Account", saved:"Saved", bag:"Saved", language:"Language",
+    searchPlaceholder:"Ask Kejetia AI about products, brands and more...", search:"Search", account:"Account", saved:"Saved", bag:"Saved", language:"Language",
     shopByCategory:"Shop by category", todaysFinds:"Today's finds", deals:"Deals & offers", localSellers:"Local vendors", newArrivals:"New arrivals", advertise:"Advertise",
     heroEyebrow:"YOUR MARKETPLACE, REIMAGINED", heroLine1:"Good finds.", heroLine2:"Great prices.", heroLine3:"Right here.",
     heroDescription:"Discover everyday essentials, new favourites and local brands — all in one place.", explore:"Explore the marketplace", sellPrompt:"Have something to sell?",
@@ -39,7 +39,7 @@ const translations: Record<Language, Record<string, string>> = {
     loadingProducts:"Loading products…", loadingProductsDescription:"Please wait while we load active listings from approved vendors.", catalogueUnavailable:"Products are temporarily unavailable", catalogueUnavailableDescription:"We couldn’t load the marketplace catalogue. Please try again.", retry:"Try again", emptyCatalogueTitle:"No products listed yet", emptyCatalogueDescription:"There are no active listings from approved vendors right now. Please check back soon, or start selling on Kejetia Online Mall.", startSelling:"Start selling", noMatches:"No matches just yet", tryAnother:"Try another search or explore all categories.", showAll:"Show all products"
   },
   tw: {
-    searchPlaceholder:"Hwe nneɛma, brand ne afoforo...", search:"Hwe", account:"Akontaabu", saved:"Nneɛma a wɔakora so", bag:"Nneɛma a wɔakora so", language:"Kasa",
+    searchPlaceholder:"Bisa Kejetia AI fa nneɛma ne brand ho...", search:"Hwe", account:"Akontaabu", saved:"Nneɛma a wɔakora so", bag:"Nneɛma a wɔakora so", language:"Kasa",
     shopByCategory:"Tɔ nneɛma sɛnea wɔakuw wɔn", todaysFinds:"Nneɛma a ɛwɔ hɔ nnɛ", deals:"Mfaso ne nneɛma a ne bo ate", localSellers:"Mpɔtam hɔ adetɔnfo", newArrivals:"Nneɛma foforo", advertise:"Bɔ dawuru", startSelling:"Fi ase tɔn",
     heroEyebrow:"WO GUADIBEA, WƆASIESIE NO FOFORO", heroLine1:"Nneɛma pa.", heroLine2:"Boɔ pa.", heroLine3:"Ɛha ara.",
     heroDescription:"Hwe nneɛma a wode di da biara, nneɛma foforo ne mpɔtam hɔ brand wɔ beae baako.", explore:"Hwe guadibea no", sellPrompt:"Wowɔ biribi a wobɛtɔn?",
@@ -49,7 +49,7 @@ const translations: Record<Language, Record<string, string>> = {
     loadingProducts:"Yɛreyi nneɛma a wɔtɔn no…", loadingProductsDescription:"Twɛn kakra bere a yɛrehwehwɛ nneɛma a adetɔnfo a wɔapene wɔn so tɔn.", catalogueUnavailable:"Nneɛma a wɔtɔn no nni hɔ seesei", catalogueUnavailableDescription:"Yentumi anyi nneɛma a wɔtɔn wɔ gua yi so. Sɔ bio.", retry:"Sɔ bio", emptyCatalogueTitle:"Wɔntɔn nneɛma biara ɛha seesei", emptyCatalogueDescription:"Seesei, nneɛma a adetɔnfo a wɔapene wɔn so tɔn no nni hɔ. San bɛhwɛ akyiri yi anaa fi ase tɔn wɔ Kejetia Online Mall.", noMatches:"Yɛnhuu nea wohwehwɛ no", tryAnother:"Sesa wo nhwehwɛmu anaa hwe akuw no nyinaa.", showAll:"Kyerɛ nneɛma nyinaa"
   },
   fr: {
-    searchPlaceholder:"Rechercher des produits, marques et plus...", search:"Rechercher", account:"Compte", saved:"Favoris", bag:"Favoris", language:"Langue",
+    searchPlaceholder:"Demandez à Kejetia AI sur les produits et marques...", search:"Rechercher", account:"Compte", saved:"Favoris", bag:"Favoris", language:"Langue",
     shopByCategory:"Acheter par catégorie", todaysFinds:"Les trouvailles du jour", deals:"Offres et promotions", localSellers:"Commerçants locaux", newArrivals:"Nouveautés", advertise:"Publicité", startSelling:"Commencer à vendre",
     heroEyebrow:"VOTRE MARCHÉ, RÉINVENTÉ", heroLine1:"De belles trouvailles.", heroLine2:"De bons prix.", heroLine3:"Juste ici.",
     heroDescription:"Découvrez des essentiels du quotidien, de nouveaux coups de cœur et des marques locales au même endroit.", explore:"Explorer la marketplace", sellPrompt:"Quelque chose à vendre ?",
@@ -1906,13 +1906,13 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               priority
             />
           </Link>
-          <form className="search-bar" role="search" aria-label="Ask Kejetia AI" onSubmit={(event) => { event.preventDefault(); setSearchResultsVisible(true); if (search.trim()) void trackMarketplaceEvent("search"); setVisualMatches(null); void askAssistant(search); }}>
-            <button type="button" className="search-attach-button" aria-label="Add a product photo" title="Add a product photo" disabled={visualSearchLoading} onClick={() => imageSearchInputRef.current?.click()}>{visualSearchLoading ? <LoaderCircle size={20} className="search-spin" /> : <Plus size={25} strokeWidth={2} />}</button>
-            <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); setSearchResultsVisible(false); }} placeholder={language === "tw" ? "Bisa Kejetia AI nneɛma, brand ne afoforo ho asɛm..." : language === "fr" ? "Demandez à Kejetia AI sur les produits, marques et plus..." : "Ask Kejetia AI about products, brands and more..."} aria-label="Ask Kejetia AI about products, brands and more" />
-            {search && <button className="clear-search" type="button" aria-label="Clear prompt" onClick={() => {setSearch("");setVisualMatches(null);setSearchResultsVisible(false);}}><X size={16} /></button>}
-            <input ref={imageSearchInputRef} className="visually-hidden" type="file" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; if (file) void runVisualSearch(file); }} aria-label="Upload a product photo to search" />
-            <button type="button" className="search-tool-button search-microphone-button" aria-label={voiceListening ? "Finish voice input" : "Use voice input"} title={voiceListening ? "Finish voice input" : `Voice input (${language === "tw" ? "Asante Twi" : language === "fr" ? "French" : "English"})`} disabled={voiceTranscribing} onClick={() => void startOrStopVoiceSearch()}>{voiceTranscribing ? <LoaderCircle size={20} className="search-spin" /> : <Mic size={21} fill={voiceListening ? "currentColor" : "none"} />}</button>
-            <button type="submit" className="search-submit-icon search-ai-submit-button" aria-label="Ask Kejetia AI" title="Ask Kejetia AI" disabled={assistantBusy}><Sparkles size={21} strokeWidth={2.2} /></button>
+          <form className="search-bar kejetia-ai-search-bar" onSubmit={(event) => { event.preventDefault(); setSearchResultsVisible(true); if (search.trim()) void trackMarketplaceEvent("search"); setVisualMatches(null); void askAssistant(search); }}>
+            <button type="button" className="search-tool-button search-add-button" aria-label="Add a product photo" title="Add a product photo" disabled={visualSearchLoading} onClick={() => imageSearchInputRef.current?.click()}>{visualSearchLoading ? <LoaderCircle size={19} className="search-spin" /> : <Plus size={22} strokeWidth={1.8} />}</button>
+            <input ref={imageSearchInputRef} className="visually-hidden" type="file" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; if (file) void runVisualSearch(file); event.currentTarget.value = ""; }} aria-label="Add a product photo for AI visual search" />
+            <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); setSearchResultsVisible(false); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
+            {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);setSearchResultsVisible(false);refreshCatalogueWithFilters({}, "", activeCategory, activeBusinessType);}}><X size={16} /></button>}
+            <button type="button" className="search-tool-button search-microphone-button" aria-label={voiceListening ? "Finish voice search" : "Start voice search"} title={voiceListening ? "Finish voice search" : `Voice search (${language === "tw" ? "Asante Twi" : language === "fr" ? "French" : "English"})`} disabled={voiceTranscribing} onClick={() => void startOrStopVoiceSearch()}>{voiceTranscribing ? <LoaderCircle size={19} className="search-spin" /> : <Mic size={19} fill={voiceListening ? "currentColor" : "none"} />}</button>
+            <button type="submit" className="search-submit-icon kejetia-ai-submit" aria-label="Ask Kejetia AI" title="Ask Kejetia AI" disabled={assistantBusy}><Sparkles size={21} strokeWidth={1.9} /></button>
           </form>
           <div className="header-filter-wrap">
             <button type="button" className="header-filter-button" aria-label="Open product filters" aria-expanded={headerFiltersOpen} onClick={() => toggleDropdownByUser("filters", headerFiltersOpen, setHeaderFiltersOpen)}><SlidersHorizontal size={17}/><span>Filter</span></button>

@@ -113,23 +113,19 @@ test("header has iPhone-inspired rounded top corners and orange Wishlist label",
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?border-top-left-radius: 21px !important/);
 });
 
-test("storefront search is one Kejetia AI prompt with plus-photo and microphone controls", async () => {
+test("AI-first search and Filter use consistent responsive rounded controls", async () => {
   const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(home, /className="search-bar" role="search" aria-label="Ask Kejetia AI"/);
-  assert.match(home, /className="search-attach-button" aria-label="Add a product photo"/);
-  assert.match(home, /<Plus size=\{25\}/);
-  assert.match(home, /className="search-tool-button search-microphone-button"/);
-  assert.match(home, /className="search-submit-icon search-ai-submit-button"/);
+  assert.match(home, /className="search-bar kejetia-ai-search-bar"/);
+  assert.match(home, /search-add-button/);
+  assert.match(home, /search-microphone-button/);
+  assert.match(home, /search-submit-icon kejetia-ai-submit/);
+  assert.match(home, /void askAssistant\(search\)/);
   assert.match(home, /<Sparkles size=\{21\}/);
-  assert.match(home, /void askAssistant\(search\);/);
-  assert.doesNotMatch(home, /className="search-tool-button search-ask-button"/);
-  assert.doesNotMatch(home, /<Search size=\{19\} strokeWidth=\{2\.4\}/);
-  assert.match(css, /Unified Kejetia AI search: one prompt field for text, photos and voice/);
-  assert.match(css, /search-bar > \.search-attach-button[\s\S]*?border-radius: 50% !important/);
-  assert.match(css, /search-bar > \.search-ai-submit-button[\s\S]*?linear-gradient\(140deg, #ff8a00 0%, #ff5a00 48%, #7c3aed 100%\)/);
+  assert.match(css, /\.search-bar\.kejetia-ai-search-bar[\s\S]*?border-radius: 28px !important/);
   assert.match(css, /header-filter-wrap > \.header-filter-button[\s\S]*?height: 54px !important/);
-  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?search-bar > \.search-ai-submit-button[\s\S]*?height: 38px !important/);
+  assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1280px\)[\s\S]*?height: 50px !important/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?height: 48px !important/);
 });
 
 test("promotional carousel cards use square corners on desktop and mobile", async () => {
@@ -702,4 +698,34 @@ test("header workspace menu is a single entry point and workspace sections do no
 test("final compact header stylesheet hides Support and Wishlist shortcuts after later CSS imports", async () => {
   const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
   assert.match(css, /header-actions > \.saved-wrap > button\.wishlist-head,[\s\S]*?header-actions > \.header-support-menu-wrap > button\.header-support-action\s*\{\s*display: none !important;[\s\S]*?visibility: hidden !important/);
+});
+
+
+test("Kejetia storefront uses one AI-first search bar with plus-photo, microphone and sparkle submit on all breakpoints", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const start = home.indexOf('<form className="search-bar kejetia-ai-search-bar"');
+  const end = home.indexOf("</form>", start);
+  assert.notEqual(start, -1, "unified AI search form should exist");
+  assert.notEqual(end, -1, "unified AI search form should close");
+  const form = home.slice(start, end);
+  assert.match(form, /void askAssistant\(search\)/, "every text prompt should be sent to Kejetia AI");
+  assert.match(form, /search-add-button[\s\S]*?imageSearchInputRef\.current\?\.click\(\)/, "plus button should open photo upload");
+  assert.match(form, /Start voice search/, "microphone control should remain available");
+  assert.match(form, /search-submit-icon kejetia-ai-submit[\s\S]*?<Sparkles/);
+  assert.doesNotMatch(form, /<Search\s/, "submit should use the AI sparkle icon, not a conventional search icon");
+  assert.match(home, /Ask Kejetia AI about products, brands and more/);
+  assert.match(css, /\.search-bar\.kejetia-ai-search-bar/);
+  assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1280px\)/);
+  assert.match(css, /@media \(max-width: 760px\)/);
+  assert.match(css, /background: linear-gradient\(145deg, #ff8a00 0%, #ff5a00 48%, #9d4edd 100%\) !important/);
+});
+
+
+test("desktop AI search appears before Filter and Filter matches search height", async () => {
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  assert.match(css, /grid-template-areas: "menu logo search filter actions"/);
+  assert.match(css, /header-filter-wrap > \.header-filter-button\s*\{[\s\S]*?height: 54px !important/);
+  assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1280px\)[\s\S]*?header-filter-wrap > \.header-filter-button[\s\S]*?height: 50px !important/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?header-filter-wrap > \.header-filter-button[\s\S]*?height: 48px !important/);
 });

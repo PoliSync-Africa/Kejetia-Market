@@ -1266,8 +1266,8 @@ html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejet
 @media (min-width: 1281px) {
   html body main.storefront-rebuild-v1 .header .header-main.container {
     display: grid !important;
-    grid-template-columns: 42px 165px 110px minmax(260px, 1fr) minmax(340px, 420px) !important;
-    grid-template-areas: "menu logo filter search actions" !important;
+    grid-template-columns: 42px 165px minmax(300px, 1fr) 110px minmax(340px, 420px) !important;
+    grid-template-areas: "menu logo search filter actions" !important;
     align-items: center !important;
     justify-content: initial !important;
     flex-wrap: initial !important;
@@ -1358,216 +1358,232 @@ html body main.storefront-rebuild-v1 .header .header-main.container > .header-ac
 }
 
 
-/* Unified Kejetia AI search: one prompt field for text, photos and voice. */
-html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar {
-  box-sizing: border-box !important;
+/* Unified Kejetia AI search: plus adds a product photo, mic captures speech,
+   and the sparkle button submits every text prompt to Kejetia AI. */
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar {
   display: flex !important;
   align-items: center !important;
-  gap: 8px !important;
+  box-sizing: border-box !important;
+  flex: 1 1 420px !important;
+  width: 100% !important;
+  min-width: 0 !important;
   height: 54px !important;
   min-height: 54px !important;
   max-height: 54px !important;
-  padding: 0 6px 0 12px !important;
+  padding: 5px 6px 5px 10px !important;
+  gap: 7px !important;
   overflow: hidden !important;
-  border: 1px solid #3a3a3d !important;
-  border-radius: 999px !important;
-  background: linear-gradient(110deg, #202022 0%, #111112 100%) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 2px 8px rgba(0,0,0,.08) !important;
-  color: #f8fafc !important;
+  border: 1px solid #393b40 !important;
+  border-radius: 28px !important;
+  background: linear-gradient(110deg, #202124 0%, #111214 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 2px 7px rgba(0,0,0,.08) !important;
 }
-html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar:focus-within {
-  border-color: #696970 !important;
-  outline: 2px solid rgba(255,90,0,.12) !important;
-  outline-offset: 2px !important;
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar:focus-within {
+  border-color: #70737a !important;
+  outline: 2px solid rgba(255,90,0,.13) !important;
+  outline-offset: 1px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 3px 12px rgba(0,0,0,.12) !important;
 }
-html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > input:not([type="file"]) {
-  box-sizing: border-box !important;
-  flex: 1 1 0 !important;
-  width: 0 !important;
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar > input:not([type="file"]) {
+  flex: 1 1 auto !important;
   min-width: 0 !important;
-  height: 44px !important;
+  width: 100% !important;
+  height: 100% !important;
   margin: 0 !important;
-  padding: 0 4px !important;
+  padding: 0 5px !important;
   border: 0 !important;
   outline: 0 !important;
   background: transparent !important;
-  box-shadow: none !important;
   color: #f8fafc !important;
-  font-size: 15px !important;
-  line-height: 1.35 !important;
+  font-size: clamp(13px, 1vw, 16px) !important;
+  font-weight: 400 !important;
+  box-shadow: none !important;
 }
-html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > input:not([type="file"])::placeholder {
-  color: #c8c8ce !important;
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar > input:not([type="file"])::placeholder {
+  color: #c7c9ce !important;
   opacity: 1 !important;
 }
-html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .search-attach-button,
-html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .search-tool-button,
-html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .clear-search {
-  position: relative !important;
-  inset: auto !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  flex: 0 0 38px !important;
-  width: 38px !important;
-  min-width: 38px !important;
-  max-width: 38px !important;
-  height: 38px !important;
-  min-height: 38px !important;
-  max-height: 38px !important;
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-tool-button,
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-submit-icon {
+  box-sizing: border-box !important;
+  display: grid !important;
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   margin: 0 !important;
   padding: 0 !important;
+  place-items: center !important;
   border: 0 !important;
   border-radius: 50% !important;
   background: transparent !important;
-  color: #f4f4f5 !important;
+  color: #f1f3f5 !important;
   box-shadow: none !important;
-  cursor: pointer !important;
+  transform: none !important;
 }
-html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .search-attach-button:hover,
-html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .search-tool-button:hover {
-  background: rgba(255,255,255,.09) !important;
-}
-html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .search-attach-button svg,
-html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .search-tool-button svg {
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-tool-button svg {
+  display: block !important;
   width: 21px !important;
   height: 21px !important;
-  stroke: currentColor !important;
+  stroke-width: 1.8 !important;
 }
-html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .search-ai-submit-button {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  flex: 0 0 44px !important;
-  width: 44px !important;
-  min-width: 44px !important;
-  max-width: 44px !important;
-  height: 44px !important;
-  min-height: 44px !important;
-  max-height: 44px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-  background: linear-gradient(140deg, #ff8a00 0%, #ff5a00 48%, #7c3aed 100%) !important;
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-add-button {
+  flex-basis: 38px !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  max-width: 38px !important;
+  color: #f8fafc !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-microphone-button {
+  flex-basis: 36px !important;
+  width: 36px !important;
+  min-width: 36px !important;
+  max-width: 36px !important;
+  color: #f8fafc !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-tool-button:hover,
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-tool-button:focus-visible {
+  background: rgba(255,255,255,.1) !important;
   color: #ffffff !important;
-  box-shadow: 0 0 0 2px rgba(255,255,255,.08), 0 3px 10px rgba(255,90,0,.22) !important;
+  outline: 2px solid rgba(255,255,255,.35) !important;
+  outline-offset: -2px !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-submit-icon.kejetia-ai-submit {
+  flex-basis: 42px !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  background: linear-gradient(145deg, #ff8a00 0%, #ff5a00 48%, #9d4edd 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.06), 0 2px 8px rgba(255,90,0,.25) !important;
   cursor: pointer !important;
-  transition: transform .18s ease, filter .18s ease !important;
+  transition: transform .15s ease, filter .15s ease !important;
 }
-html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .search-ai-submit-button:hover {
-  filter: brightness(1.08) !important;
-  transform: scale(1.03) !important;
-}
-html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .search-ai-submit-button:disabled {
-  opacity: .65 !important;
-  cursor: wait !important;
-}
-html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .search-ai-submit-button svg {
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-submit-icon.kejetia-ai-submit svg {
   width: 22px !important;
   height: 22px !important;
-  stroke: currentColor !important;
 }
-html body main.storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap > .header-filter-button {
-  box-sizing: border-box !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 9px !important;
-  width: 100% !important;
-  height: 54px !important;
-  min-height: 54px !important;
-  max-height: 54px !important;
-  padding: 0 16px !important;
-  border: 1px solid #d9d9df !important;
-  border-radius: 999px !important;
-  background: #ffffff !important;
-  color: #29292d !important;
-  font-size: 15px !important;
-  white-space: nowrap !important;
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-submit-icon.kejetia-ai-submit:hover {
+  filter: brightness(1.08) !important;
+  transform: scale(1.04) !important;
+  background: linear-gradient(145deg, #ff8a00 0%, #ff5a00 48%, #9d4edd 100%) !important;
 }
-html body main.storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap > .header-filter-button svg {
-  width: 19px !important;
-  height: 19px !important;
-  color: #ff5a00 !important;
-  stroke: currentColor !important;
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-submit-icon.kejetia-ai-submit:disabled {
+  cursor: wait !important;
+  opacity: .65 !important;
 }
-html body main.storefront-rebuild-v1 .header .header-main.container > .workspace-menu-row > .workspace-menu-toggle {
-  box-sizing: border-box !important;
-  width: 44px !important;
-  min-width: 44px !important;
-  height: 44px !important;
-  min-height: 44px !important;
-  border: 1px solid #ff5a00 !important;
-  border-radius: 7px !important;
-  background: #ffffff !important;
-  color: #ff5a00 !important;
-}
-@media (min-width: 1281px) {
-  html body main.storefront-rebuild-v1 .header .header-main.container {
-    display: grid !important;
-    grid-template-columns: 44px 165px minmax(300px, 1fr) 132px minmax(330px, 410px) !important;
-    grid-template-areas: "menu logo search filter actions" !important;
-    align-items: center !important;
-    gap: clamp(8px, .75vw, 14px) !important;
-  }
-  html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar { grid-area: search !important; }
-  html body main.storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap { grid-area: filter !important; }
+html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .clear-search {
+  flex: 0 0 24px !important;
+  width: 24px !important;
+  min-width: 24px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  color: #d1d5db !important;
+  background: transparent !important;
 }
 @media (min-width: 761px) and (max-width: 1280px) {
-  html body main.storefront-rebuild-v1 .header .header-main.container {
-    display: grid !important;
-    grid-template-columns: 42px 140px minmax(180px, 1fr) 108px minmax(235px, 300px) !important;
-    grid-template-areas: "menu logo search filter actions" !important;
-    align-items: center !important;
-    gap: 8px !important;
-    padding-inline: 14px !important;
-  }
-  html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar { grid-area: search !important; }
-  html body main.storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap { grid-area: filter !important; }
-  html body main.storefront-rebuild-v1 .header .header-main.container > .brand-logo-link { width: 140px !important; max-width: 140px !important; }
-  html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions { gap: 5px !important; }
-}
-@media (max-width: 760px) {
-  html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar {
-    grid-area: search !important;
-    width: 100% !important;
+  html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar {
+    flex: 1 1 320px !important;
     height: 50px !important;
     min-height: 50px !important;
     max-height: 50px !important;
-    padding-left: 7px !important;
-    gap: 3px !important;
   }
-  html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .search-attach-button,
-  html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .search-tool-button,
-  html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .clear-search {
+  html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-tool-button,
+  html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-submit-icon {
+    flex-basis: 36px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+  }
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    padding: 4px 5px 4px 7px !important;
+    gap: 3px !important;
+    border-radius: 25px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar > input:not([type="file"]) {
+    flex: 1 1 0% !important;
+    font-size: 13px !important;
+    padding-inline: 2px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-tool-button {
     flex-basis: 32px !important;
     width: 32px !important;
     min-width: 32px !important;
     max-width: 32px !important;
-    height: 32px !important;
-    min-height: 32px !important;
-    max-height: 32px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
   }
-  html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .search-attach-button svg,
-  html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .search-tool-button svg { width: 19px !important; height: 19px !important; }
-  html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .search-ai-submit-button {
-    flex-basis: 38px !important;
-    width: 38px !important;
-    min-width: 38px !important;
-    max-width: 38px !important;
-    height: 38px !important;
-    min-height: 38px !important;
-    max-height: 38px !important;
+  html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-tool-button svg {
+    width: 19px !important;
+    height: 19px !important;
   }
-  html body main.storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap > .header-filter-button {
+  html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-add-button {
+    flex-basis: 30px !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-microphone-button {
+    flex-basis: 28px !important;
+    width: 28px !important;
+    min-width: 28px !important;
+    max-width: 28px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-submit-icon.kejetia-ai-submit {
+    flex-basis: 36px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-submit-icon.kejetia-ai-submit svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+}
+
+
+/* Match Filter control height to the unified AI search field at each breakpoint. */
+html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .header-filter-button {
+  box-sizing: border-box !important;
+  height: 54px !important;
+  min-height: 54px !important;
+  max-height: 54px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 27px !important;
+}
+@media (min-width: 761px) and (max-width: 1280px) {
+  html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .header-filter-button {
     height: 50px !important;
     min-height: 50px !important;
     max-height: 50px !important;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar > .search-ai-submit-button {
-    transition: none !important;
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .header-filter-button {
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
   }
 }
