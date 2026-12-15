@@ -808,3 +808,11 @@ test("header action icons and labels are consistent and search contents cannot o
   assert.match(fix, /\.messages-header-action > span:not\(\.messages-head-icon\),[\s\S]*?\.notification-trigger > span,[\s\S]*?\.account-profile-label\s*\{[\s\S]*?font-size: 12px !important[\s\S]*?text-overflow: ellipsis !important/);
   assert.match(fix, /\.search-bar\.kejetia-ai-search-bar input:not\(\[type="file"\]\)\s*\{[\s\S]*?flex: 1 1 0% !important[\s\S]*?min-width: 0 !important[\s\S]*?text-overflow: ellipsis !important/);
 });
+
+test("desktop header action order prioritizes Messages, Notifications, and Sign In after Filter", async () => {
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const fix = css.slice(css.lastIndexOf("/* Keep the requested action sequence"));
+  assert.match(fix, /\.messages-header-action\s*\{\s*order: 1 !important/);
+  assert.match(fix, /\.notification-wrap\s*\{\s*order: 2 !important/);
+  assert.match(fix, /\.account-switcher-wrap\s*\{\s*order: 3 !important/);
+});
