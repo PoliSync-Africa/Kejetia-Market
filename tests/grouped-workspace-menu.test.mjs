@@ -6,8 +6,8 @@ const home = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.u
 const styles = readFileSync(new URL("../src/app/workspace-menu-groups.css", import.meta.url), "utf8");
 const layout = readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
 
-test("workspace menu shows the remaining grouped categories, without Messages or Support groups", () => {
-  for (const category of ["My Account", "Listings", "Business", "Payments", "Promotions", "Privacy", "Settings"]) {
+test("workspace menu shows the remaining grouped categories, without Listings, Messages, or Support groups", () => {
+  for (const category of ["My Account", "Business", "Payments", "Promotions", "Privacy", "Settings"]) {
     assert.match(home, new RegExp(`label: "${category}"`));
   }
   assert.doesNotMatch(home, /label: "Orders & Messages"/);
