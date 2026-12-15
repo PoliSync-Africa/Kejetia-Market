@@ -2059,15 +2059,11 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               <div style={{ margin: "0 -6px 5px", padding: "8px 11px", background: "#f97316", color: "#fff", fontSize: "12px", fontWeight: 500, lineHeight: 1.3 }}>Customer support</div>
               {[
                 { label: "Support centre", detail: "Account and shopping help", href: "/help", icon: <Headphones size={16} /> },
-                { label: "Message support", detail: "Message our support team", href: "/messages", icon: <MessageCircle size={16} /> },
-                { label: "Kejetia AI Chat Bot", detail: "Ask questions and get guided help", href: "/support/ai", icon: <MessageCircle size={16} /> },
+                { label: "Kejetia AI Chat Bot", detail: "Ask questions and get guided help", href: "/support/ai", icon: <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><linearGradient id="kejetia-ai-sparkle-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#4285F4" /><stop offset="42%" stopColor="#A142F4" /><stop offset="72%" stopColor="#EA4335" /><stop offset="100%" stopColor="#FBBC04" /></linearGradient></defs><path d="M12 1.5C13.7 7.2 16.8 10.3 22.5 12C16.8 13.7 13.7 16.8 12 22.5C10.3 16.8 7.2 13.7 1.5 12C7.2 10.3 10.3 7.2 12 1.5Z" fill="url(#kejetia-ai-sparkle-gradient)" /></svg> },
                 { label: "Chat on WhatsApp", detail: "Get help through WhatsApp", href: "https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support", external: true, icon: <MessageCircle size={16} /> },
                 { label: "Email support", detail: "Email our customer care team", href: "mailto:support@kejetiaonlinemall.com", external: true, icon: <Headphones size={16} /> },
-                { label: "Kejetia AI Chat Bot", detail: "Ask Kejetia AI for help", href: "/support/ai", icon: <Sparkles size={16} /> },
                 { label: "Safety centre", detail: "Shop safely and avoid scams", href: "/legal/support-policy", icon: <ShieldCheck size={16} /> },
-                { label: "Purchase guidance", detail: "Purchases, returns and disputes", href: "/legal/support-policy", icon: <PackageCheck size={16} /> },
-                { label: "Privacy policy", detail: "How we handle your information", href: "/privacy", icon: <ShieldCheck size={16} /> },
-                { label: "Terms of use", detail: "Kejetia marketplace terms", href: "/terms", icon: <CircleHelp size={16} /> }
+                { label: "Purchase guidance", detail: "Learn about buying, returns, and dispute resolution", href: "/legal/support-policy", icon: <PackageCheck size={16} /> }
               ].map((item) => {
                 const style = { display: "flex", alignItems: "center", gap: "9px", width: "100%", minHeight: "38px", padding: "6px 8px", borderRadius: "5px", color: "#30343a", textDecoration: "none" as const, fontWeight: 400 };
                 const copy = <span style={{ display: "flex", flexDirection: "column", gap: "2px", textAlign: "left", minWidth: 0 }}><span style={{ fontSize: "12px", fontWeight: 400, lineHeight: 1.25 }}>{item.label}</span><small style={{ fontSize: "10px", fontWeight: 400, lineHeight: 1.25, color: "#737b85" }}>{item.detail}</small></span>;
