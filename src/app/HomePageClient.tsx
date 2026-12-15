@@ -8,7 +8,7 @@ import {
   Clock3, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, Plus, LoaderCircle, Volume2, Send, MessageCircle,
   PackageCheck, Phone, Search, SlidersHorizontal, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, LogIn, X, Settings, CircleHelp, Flag, Accessibility, LogOut, LayoutGrid,
-  ChevronRight, CreditCard, FileText, Cookie, Mail
+  ChevronRight, CreditCard, FileText, Cookie, Mail, LockKeyhole
 } from "lucide-react";
 import { categories } from "@/data/products";
 import type { Product } from "@/data/products";
