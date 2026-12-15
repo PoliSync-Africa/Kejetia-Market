@@ -359,12 +359,13 @@ test("header utility labels remain visible and concise across desktop and mobile
   assert.ok(css.includes("account-avatar-only.account-avatar-authenticated > .account-dropdown-indicator"));
 });
 
-test("mobile wishlist opens saved items for signed-in users and redirects guests to sign-in", async () => {
+test("workspace Wishlist opens saved items and preserves guest sign-in return flow", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(home, /href="\/\?saved=1"[\s\S]*?onClick=\{\(event\) => \{[\s\S]*?event\.preventDefault\(\)/);
-  assert.match(home, /if \(!isAuthenticated\) \{[\s\S]*?window\.location\.assign\("\/account\?returnTo=%2F%3Fsaved%3D1&authReason=saved"\)/);
-  assert.match(home, /setSavedOpen\(true\);[\s\S]*?setNotificationsOpen\(false\);[\s\S]*?setHeaderFiltersOpen\(false\)/);
-  assert.ok(home.includes('window.history.replaceState(window.history.state, "", "/?saved=1")'));
+  assert.match(home, /href="\/\?saved=1"[\s\S]*?t\("savedItems"\)/);
+  assert.match(home, /if \(wantsSaved && isAuthenticated\) setSavedOpen\(true\)/);
+  assert.match(home, /window\.location\.assign\("\/account\?returnTo=%2F%3Fsaved%3D1&authReason=saved"\)/);
+  assert.match(home, /if \(url\.searchParams\.get\("saved"\) === "1"\)/);
+  assert.doesNotMatch(home, /href="\/\?saved=1"\s+aria-label="Wishlist"/);
 });
 
 test("account chevron is hidden when signed out and visible when authenticated at every viewport", async () => {
