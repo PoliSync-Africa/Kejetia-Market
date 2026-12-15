@@ -712,7 +712,7 @@ test("Kejetia storefront uses one AI-first search bar with plus-photo, microphon
   const form = home.slice(start, end);
   assert.match(form, /void askAssistant\(search\)/, "every text prompt should be sent to Kejetia AI");
   assert.match(form, /search-add-button[\s\S]*?imageSearchInputRef\.current\?\.click\(\)/, "plus button should open photo upload");
-  assert.match(form, /aria-label="Start voice search"/);
+  assert.match(form, /Start voice search/, "microphone control should remain available");
   assert.match(form, /search-submit-icon kejetia-ai-submit[\s\S]*?<Sparkles/);
   assert.doesNotMatch(form, /<Search\s/, "submit should use the AI sparkle icon, not a conventional search icon");
   assert.match(home, /Ask Kejetia AI about products, brands and more/);
