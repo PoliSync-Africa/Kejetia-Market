@@ -1349,14 +1349,8 @@ html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-stri
 }
 
 
-/* Keep Support and Wishlist out of the header: this stylesheet loads after premium-interface-polish.css. */
-html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions > .saved-wrap > button.wishlist-head,
-html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions > .header-support-menu-wrap > button.header-support-action {
-  display: none !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
-
+/* Wishlist and Support are intentional header actions. Do not hide them here:
+   the grouped workspace menu omits these shortcuts, while the header keeps them visible. */
 
 /* Unified Kejetia AI search: plus adds a product photo, mic captures speech,
    and the sparkle button submits every text prompt to Kejetia AI. */
