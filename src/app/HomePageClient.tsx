@@ -2743,15 +2743,17 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
       <Link href="/advertiser/signup">Promotion services</Link>
       <Link href="/seller">Vendor workspace</Link>
     </section>
-    <section className="kejetia-footer-column" aria-labelledby="kejetia-footer-payment">
-      <h2 id="kejetia-footer-payment">Payment information</h2>
-      <p className="kejetia-footer-payment-copy">For platform subscriptions and paid promotions</p>
-      <div className="kejetia-footer-payments" aria-label="Payment brands">
-        <span className="kejetia-payment-mtn"><b>MTN</b><small>MoMo</small></span>
-        <span className="kejetia-payment-telecel"><b>Telecel</b><small>Cash</small></span>
-        <span className="kejetia-payment-at"><b>AT</b><small>Money</small></span>
-        <img src="https://cdn.simpleicons.org/visa/1A1F71" alt="Visa" width="38" height="24" loading="lazy" />
-        <img src="https://cdn.simpleicons.org/mastercard/EB001B" alt="Mastercard" width="30" height="24" loading="lazy" />
+    <section className="kejetia-footer-column kejetia-footer-payment-column" aria-labelledby="kejetia-footer-payment">
+      <h2 id="kejetia-footer-payment">We accept</h2>
+      <p className="kejetia-footer-payment-copy">Available payment providers and local payment options</p>
+      <div className="kejetia-footer-payments" aria-label="Configured payment providers and methods">
+        <span className="kejetia-payment-logo kejetia-payment-paystack" role="img" aria-label="Paystack"><b>paystack</b></span>
+        <span className="kejetia-payment-logo kejetia-payment-flutterwave" role="img" aria-label="Flutterwave"><b>flutterwave</b></span>
+        <span className="kejetia-payment-logo kejetia-payment-mtn" role="img" aria-label="MTN Mobile Money"><b>MTN</b><small>MoMo</small></span>
+        <span className="kejetia-payment-logo kejetia-payment-telecel" role="img" aria-label="Telecel Cash"><b>Telecel</b><small>Cash</small></span>
+        <span className="kejetia-payment-logo kejetia-payment-at" role="img" aria-label="AT Money"><b>AT</b><small>Money</small></span>
+        <span className="kejetia-payment-logo kejetia-payment-visa" role="img" aria-label="Visa"><b>VISA</b></span>
+        <span className="kejetia-payment-logo kejetia-payment-mastercard" role="img" aria-label="Mastercard"><i></i><i></i><b>mastercard</b></span>
       </div>
       <Link href="/policies">Payment and platform policies</Link>
     </section>
