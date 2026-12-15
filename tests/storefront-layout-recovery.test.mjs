@@ -657,6 +657,9 @@ test("wishlist, support, and order tracking stay in the workspace menu instead o
   assert.match(css, /\.mobile-bottom-nav > a\[aria-label="Wishlist"\]\s*\{\s*display: none !important/);
   assert.match(home, /href="\/\?saved=1"[\s\S]*?t\("savedItems"\)/);
   assert.match(home, /href="\/orders"[\s\S]*?Track my orders/);
-  assert.match(home, /href="\/help"[\s\S]*?Help centre & support/);
+  assert.match(home, /href="\/help"/);
+  assert.match(home, /href="\/support\/ai"/);
+  assert.match(home, /Chat on WhatsApp/);
+  assert.match(home, /Email support/);
   assert.match(css, /mobile-bottom-filter-trigger\s*\{\s*flex: 1 1 25% !important/);
 });
