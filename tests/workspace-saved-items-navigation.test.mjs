@@ -14,7 +14,7 @@ test("saved-items links open the actual saved-items panel", () => {
 
 test("header workspace menu opens the simplified workspace while saved items remain available there", () => {
   const menuStart = homePage.indexOf('<div className="workspace-menu-panel workspace-menu-panel-grouped"');
-  const menuEnd = homePage.indexOf("</div>}", menuStart);
+  const menuEnd = homePage.indexOf("\\n            </div>}", menuStart);
   const menu = homePage.slice(menuStart, menuEnd);
   assert.match(menu, /href="\/workspace"/);
   assert.match(menu, /Open workspace/);
