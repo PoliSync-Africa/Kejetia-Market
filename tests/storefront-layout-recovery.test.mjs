@@ -359,9 +359,13 @@ test("header utility labels remain visible and concise across desktop and mobile
   assert.ok(css.includes("account-avatar-only.account-avatar-authenticated > .account-dropdown-indicator"));
 });
 
-test("workspace Wishlist opens saved items and preserves guest sign-in return flow", async () => {
+test("workspace keeps saved items and preserves guest sign-in return flow without duplicating the header menu", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(home, /href="\/\?saved=1"[\s\S]*?t\("savedItems"\)/);
+  const workspace = await readFile(new URL("../src/app/workspace/page.tsx", import.meta.url), "utf8");
+  assert.match(workspace, /href: "\/\?saved=1"/);
+  const menuStart = home.indexOf('<div className="workspace-menu-panel"');
+  const menuEnd = home.indexOf("</div>}", menuStart);
+  assert.doesNotMatch(home.slice(menuStart, menuEnd), /Saved items/);
   assert.match(home, /if \(wantsSaved && isAuthenticated\) setSavedOpen\(true\)/);
   assert.match(home, /window\.location\.assign\("\/account\?returnTo=%2F%3Fsaved%3D1&authReason=saved"\)/);
   assert.match(home, /if \(url\.searchParams\.get\("saved"\) === "1"\)/);
@@ -524,7 +528,8 @@ test("hovering a pinned menu closes competing unpinned menus", async () => {
 test("in-panel dismissals clear the matching dropdown pin", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   assert.ok(home.includes('saved-panel-footer'));
-  assert.ok(home.includes('onClick={() => { setMobileMenu(false); pinnedDropdownsRef.current.delete("workspace"); }}'));
+  assert.match(home, /className="workspace-menu-panel"[\s\S]*?closeDropdownByUser\("workspace", setMobileMenu\)/);
+  assert.match(home, /function closeDropdownByUser\(key: string, setOpen: \(open: boolean\) => void\)[\s\S]*?pinnedDropdownsRef\.current\.delete\(key\);[\s\S]*?setOpen\(false\)/);
   assert.ok(home.includes('onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}'));
   assert.ok(home.includes('onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}'));
   assert.ok(home.includes('pinnedDropdownsRef.current.delete("wishlistMenu")'));
@@ -651,17 +656,23 @@ test("final compact header override wins over pale-grey strip rules and preserve
   assert.match(home, /const nextOpen = !shouldClose/);
 });
 
-test("wishlist, support, and order tracking stay in the workspace menu instead of crowding the storefront header", async () => {
+test("header has one workspace entry point while saved items, support, and orders live in the workspace", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const workspace = await readFile(new URL("../src/app/workspace/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(css, /\.header-actions \.saved-wrap > button\.wishlist-head,[\s\S]*?\.header-actions \.header-support-menu-wrap > button\.header-support-action\s*\{\s*display: none !important/);
   assert.doesNotMatch(home, /href="\/\?saved=1"\s+aria-label="Wishlist"/);
-  assert.match(home, /href="\/\?saved=1"[\s\S]*?t\("savedItems"\)/);
-  assert.match(home, /href="\/orders"[\s\S]*?Track my orders/);
-  assert.match(home, /href="\/help"/);
-  assert.match(home, /href="\/support\/ai"/);
-  assert.match(home, /Chat on WhatsApp/);
-  assert.match(home, /Email support/);
+  const menuStart = home.indexOf('<div className="workspace-menu-panel"');
+  const menuEnd = home.indexOf("</div>}", menuStart);
+  const menu = home.slice(menuStart, menuEnd);
+  assert.match(menu, /Open workspace/);
+  assert.doesNotMatch(menu, /Saved items|Track my orders|Support centre|Kejetia AI Chat Bot/);
+  assert.match(workspace, /href: "\/\?saved=1"/);
+  assert.match(workspace, /href: "\/orders"/);
+  assert.match(workspace, /href: "\/help"/);
+  assert.match(workspace, /href: "\/support\/ai"/);
+  assert.match(workspace, /Chat on WhatsApp/);
+  assert.match(workspace, /Email support/);
   assert.match(css, /mobile-bottom-filter-trigger\s*\{\s*flex: 1 1 25% !important/);
 });
 
