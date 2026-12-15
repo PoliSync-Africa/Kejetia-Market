@@ -113,19 +113,23 @@ test("header has iPhone-inspired rounded top corners and orange Wishlist label",
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?border-top-left-radius: 21px !important/);
 });
 
-test("search and filter controls have rounded iPhone-like corners, flexible width, and compact tool icons", async () => {
-  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+test("storefront search is one Kejetia AI prompt with plus-photo and microphone controls", async () => {
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(home, /className="search-bar"/);
-  assert.match(home, /className="search-tool-button"/);
-  assert.match(home, /className="search-tool-button search-ask-button"/);
-  assert.match(home, /className="header-filter-button"/);
-  assert.match(css, /Search and filter refinements: generous flexible search field/);
-  assert.match(css, /header-main > \.search-bar[\s\S]*?flex: 1 1 0% !important;[\s\S]*?min-width: 0 !important;[\s\S]*?border-radius: 25px !important/);
-  assert.match(css, /header-main > \.search-bar \.search-tool-button svg[\s\S]*?width: 14px !important;[\s\S]*?height: 14px !important/);
-  assert.match(css, /header-main > \.search-bar \.search-ask-button \.search-ask-label[\s\S]*?display: none !important/);
-  assert.match(css, /header-filter-wrap > \.header-filter-button[\s\S]*?border-radius: 24px !important/);
-  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?header-main > \.search-bar[\s\S]*?border-radius: 22px !important/);
+  assert.match(home, /className="search-bar" role="search" aria-label="Ask Kejetia AI"/);
+  assert.match(home, /className="search-attach-button" aria-label="Add a product photo"/);
+  assert.match(home, /<Plus size=\{25\}/);
+  assert.match(home, /className="search-tool-button search-microphone-button"/);
+  assert.match(home, /className="search-submit-icon search-ai-submit-button"/);
+  assert.match(home, /<Sparkles size=\{21\}/);
+  assert.match(home, /void askAssistant\(search\);/);
+  assert.doesNotMatch(home, /className="search-tool-button search-ask-button"/);
+  assert.doesNotMatch(home, /<Search size=\{19\} strokeWidth=\{2\.4\}/);
+  assert.match(css, /Unified Kejetia AI search: one prompt field for text, photos and voice/);
+  assert.match(css, /search-bar > \.search-attach-button[\s\S]*?border-radius: 50% !important/);
+  assert.match(css, /search-bar > \.search-ai-submit-button[\s\S]*?linear-gradient\(140deg, #ff8a00 0%, #ff5a00 48%, #7c3aed 100%\)/);
+  assert.match(css, /search-bar > \.header-filter-wrap/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?search-bar > \.search-ai-submit-button[\s\S]*?height: 38px !important/);
 });
 
 test("promotional carousel cards use square corners on desktop and mobile", async () => {
@@ -143,14 +147,13 @@ test("lower announcement service ticker uses black text with restrained orange i
   assert.match(css, /market-announcement-service-item > svg[\s\S]*?color: #FF5A00 !important/);
 });
 
-test("search tools use Kejetia orange and desktop search gets more horizontal space", async () => {
-  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(css, /Stronger orange search-tool accents and a longer desktop search field/);
-  assert.match(css, /@media \(min-width: 761px\)[\s\S]*?header-main > \.search-bar\s*\{[\s\S]*?flex: 3 1 620px !important;[\s\S]*?max-width: none !important/);
-  assert.match(css, /header-main > \.search-bar \.search-tool-button\s*\{[\s\S]*?color: #FF5A00 !important/);
-  assert.match(css, /header-main > \.search-bar \.search-tool-button svg\s*\{[\s\S]*?stroke: #FF5A00 !important/);
-  assert.match(css, /header-main > \.search-bar \.search-submit-icon\s*\{[\s\S]*?background: #FF5A00 !important/);
-  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?header-main > \.search-bar\s*\{[\s\S]*?width: 100% !important/);
+test("Kejetia AI search submit uses a sparkle button and responsive dark prompt bar", async () => {
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  assert.match(css, /search-bar \{[\s\S]*?background: linear-gradient\(110deg, #202022 0%, #111112 100%\)/);
+  assert.match(css, /search-ai-submit-button:hover[\s\S]*?filter: brightness\(1\.08\)/);
+  assert.match(css, /grid-template-areas: "menu logo search filter actions"/);
+  assert.match(css, /header-filter-button[\s\S]*?height: 54px !important/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?search-bar \{[\s\S]*?height: 50px !important/);
 });
 
 test("global and premium styles use the exact sampled Kejetia orange for strong orange accents", async () => {
