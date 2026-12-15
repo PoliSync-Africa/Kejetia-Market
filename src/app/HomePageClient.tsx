@@ -1895,7 +1895,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               <div className="workspace-menu-layout">
                 <div className="workspace-menu-groups" aria-label="Workspace categories">
                   {[
-                    { id: "account", label: "My Account", icon: UserRound, items: [{ label: "Account details", href: "/account", icon: UserRound }, { label: "Saved items", href: "/?saved=1", icon: Heart }, { label: "Sign in or register", href: "/account", icon: LogIn }] },
+                    { id: "account", label: "My Account", icon: UserRound, items: [{ label: "Account details", href: "/account", icon: UserRound }, { label: "Saved items", href: "/?saved=1", icon: Heart }, { label: "Track my orders", href: "/orders", icon: PackageCheck }, { label: "Sign in or register", href: "/account", icon: LogIn }] },
                     { id: "listings", label: "Listings", icon: Store, items: [{ label: "Browse listings", href: "/#products", icon: ShoppingBag }, { label: "Become a vendor", href: "/seller/register", icon: Store }, { label: "Vendor workspace", href: "/seller", icon: LayoutGrid }] },
                     { id: "business", label: "Business", icon: Building2, items: [{ label: "Business account", href: "/advertise", icon: Building2 }, { label: "Create business account", href: "/advertiser/signup", icon: Store }, { label: "Advertise with Kejetia", href: "/advertiser/signup", icon: Megaphone }] },
                     { id: "payments", label: "Payments", icon: CreditCard, items: [{ label: "Order and payment help", href: "/help", icon: CreditCard }, { label: "Order history", href: "/orders", icon: PackageCheck }] },
