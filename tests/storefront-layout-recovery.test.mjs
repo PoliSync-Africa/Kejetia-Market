@@ -742,5 +742,5 @@ test("approved slim header keeps search before Filter, matches their heights, an
   assert.match(approved, /header-filter-wrap > \.header-filter-button[\s\S]*?height: 44px !important/);
   assert.match(approved, /@media \(min-width: 761px\) and \(max-width: 1280px\)[\s\S]*?search-bar\.kejetia-ai-search-bar[\s\S]*?height: 42px !important[\s\S]*?header-filter-wrap > \.header-filter-button[\s\S]*?height: 42px !important/);
   assert.match(approved, /@media \(max-width: 760px\)[\s\S]*?search-bar\.kejetia-ai-search-bar[\s\S]*?height: 40px !important[\s\S]*?header-filter-wrap > \.header-filter-button[\s\S]*?height: 40px !important/);
-  assert.match(approved, /\.header,\s*html body main\.storefront-rebuild-v1 \.header-main\.container[\s\S]*?border: 0 !important/);
+  assert.match(approved, /html body main\.storefront-rebuild-v1 > header\.header,[\s\S]*?border: 0 !important/);
 });
