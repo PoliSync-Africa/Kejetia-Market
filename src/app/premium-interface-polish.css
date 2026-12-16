@@ -7417,3 +7417,13 @@ html body main.storefront-rebuild-v1 .header-main > .header-actions .messages-he
     gap: 4px !important;
   }
 }
+
+/* The signed-out account glyph is nested in its fallback wrapper; size it like the other header icons. */
+html body main.storefront-rebuild-v1 .header-main > .header-actions .account-header-action .account-avatar-fallback svg {
+  display: block !important;
+  flex: 0 0 19px !important;
+  width: 19px !important;
+  min-width: 19px !important;
+  height: 19px !important;
+  min-height: 19px !important;
+}
