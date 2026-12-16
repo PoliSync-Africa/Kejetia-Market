@@ -104,10 +104,10 @@ export default function SellerGuidePage() {
             <p>If delivery is delayed, an address is incorrect or the recipient cannot be reached, notify the buyer through an authorised channel and update the order status. Do not falsely claim delivery or buyer refusal. Follow the applicable redelivery, cancellation, return-to-sender and refund procedure.</p>
           </section>
           <section id="returns">
-            <h2>10. Returns, refunds, cancellations and warranties</h2>
-            <p>Publish accurate return, exchange, refund and warranty terms and comply with Kejetia Online Mall&apos;s applicable policies and mandatory law. A blanket “no refunds” statement must not be used to defeat rights that law requires a vendor to honour.</p>
+            <h2>10. Direct-sale returns, refunds, cancellations and warranties</h2>
+            <p>Because buyers negotiate and pay vendors directly, each vendor is responsible for handling cancellation, return, refund, repair, replacement and warranty requests for its sales. Publish clear terms before the buyer commits, honour the agreement and comply with mandatory law. A blanket “no refunds” statement must not be used to defeat rights that law requires a vendor to honour. Kejetia does not collect the sale price or operate a platform refund process for these transactions.</p>
             <p>Complaints may concern non-delivery, material misdescription, defective or damaged goods, counterfeit products, missing items, duplicate or unauthorised charges, cancellation or warranty failures. The appropriate remedy depends on the facts, policy and law; a vendor must not reject a valid remedy solely because the product has been opened or the vendor prefers not to accept a return.</p>
-            <p>Acknowledge complaints promptly, review listing/order/payment/tracking records, request reasonable evidence where needed, explain the proposed resolution and complete any agreed or legally required refund, replacement, repair or other remedy through the authorised process. Do not claim a refund is issued unless the transaction has actually been initiated or completed as stated.</p>
+            <p>Acknowledge complaints promptly, review your own listing, communications, payment and delivery records, request reasonable evidence where needed, explain the proposed resolution and complete any agreed or legally required refund, replacement, repair or other remedy directly with the buyer. Do not claim a refund is issued unless you have actually initiated or completed it. Kejetia may review platform records or enforce vendor rules but does not reimburse direct-sale purchases.</p>
           </section>
           <section id="privacy">
             <h2>11. Customer privacy and data protection</h2>
