@@ -4,7 +4,7 @@ import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import SuperAdminSignOutButton from "@/components/SuperAdminSignOutButton";
 import SuperAdminOverviewMetrics from "@/components/SuperAdminOverviewMetrics";
 import MetaPixelStatusCard from "@/components/MetaPixelStatusCard";
-import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Activity, Sparkles, BarChart3, ShieldAlert, Search, Bell, BrainCircuit, ReceiptText, Truck } from "lucide-react";
+import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Activity, Sparkles, BarChart3, ShieldAlert, Search, Bell, BrainCircuit, Truck } from "lucide-react";
 
 const panels = [
   { title: "Accounts & staff", description: "Manage staff access, approved permissions and account status.", href: "/admin/staff", icon: Users, status: "Existing panel" },
@@ -14,7 +14,6 @@ const panels = [
   { title: "Products & listing moderation", description: "Review new listings, search inventory and approve, suspend or remove policy-violating catalogue content.", href: "/admin/products", icon: Package, status: "Existing panel" },
   { title: "Vendor promotions & business advertising", description: "Manage vendor promotions separately from business-account campaigns, review payment evidence and investigate campaign issues.", href: "/super-admin/advertising", icon: Megaphone, status: "Security control" },
   { title: "Business Account advertising review", description: "Review submitted advertisements and campaign content. Business-account creation is self-service; each campaign still requires review.", href: "/admin/advertising", icon: Megaphone, status: "Campaign approval" },
-  { title: "Seller reconciliation", description: "Review delivery-related seller requests and record audited decisions without initiating payouts.", href: "/admin/reconciliation", icon: ReceiptText, status: "Manual review" },
   { title: "Delivery tracking & records", description: "Inspect historical shipment events, seller handovers and delivery exceptions. Records remain read-only.", href: "/super-admin/delivery-tracking", icon: Truck, status: "Read-only" },
   { title: "Verify sensitive actions", description: "Refresh password and MFA verification before privileged changes.", href: "/super-admin/step-up", icon: LockKeyhole, status: "Security control" },
   { title: "Analytics & AI intelligence", description: "Monitor search visibility, marketplace performance, AI insights and scheduled reports.", href: "/super-admin/analytics", icon: BarChart3, status: "Existing panel" },
