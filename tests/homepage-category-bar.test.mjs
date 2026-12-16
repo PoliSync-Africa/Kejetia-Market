@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("homepage category bar renders visible category links and a More menu", () => {
+test("homepage category bar renders visible category links and a complete Categories menu", () => {
   const home = read("../src/app/HomePageClient.tsx");
   const css = read("../src/app/premium-interface-polish.css");
   const start = home.indexOf('<section className="trust-strip kejetia-benefits-strip"');
@@ -13,7 +13,8 @@ test("homepage category bar renders visible category links and a More menu", () 
 
   assert.ok(start >= 0 && end > start, "homepage category bar should exist");
   assert.match(bar, /categories\.slice\(0,\s*8\)\.map\(/, "bar should render up to eight category links");
-  assert.match(bar, /<span>More<\/span>/, "overflow categories should be reachable through More");
+  assert.match(bar, /<span>Categories<\/span>/, "overflow categories should be reachable through Categories");
+  assert.doesNotMatch(bar, /<span>More<\/span>/, "the old More label should be removed");
   assert.doesNotMatch(bar, /Why choose Kejetia Online Mall\?|Discover Ghanaian businesses|Contact sellers directly/,
     "benefit copy must not replace category navigation");
   assert.match(css, /\.kejetia-category-links\s*\{[\s\S]*?display:\s*flex\s*!important;/,
