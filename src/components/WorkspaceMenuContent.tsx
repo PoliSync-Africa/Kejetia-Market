@@ -4,7 +4,7 @@ import Link from "next/link";
 import {
   UserRound, Heart, PackageCheck, LogIn, Building2, Store, Megaphone,
   ShieldCheck, FileText, Cookie, Settings, Globe, LockKeyhole,
-  Accessibility, Headphones
+  Accessibility
 } from "lucide-react";
 
 type WorkspaceMenuContentProps = { onNavigate?: () => void };
@@ -34,9 +34,6 @@ const groups = [
     { label: "Password & sign-in security", href: "/settings/security", icon: LockKeyhole },
     { label: "Device app lock", href: "/settings/app-lock", icon: LockKeyhole },
     { label: "Display & accessibility", href: "/settings/display-accessibility", icon: Accessibility },
-  ]},
-  { title: "Support", items: [
-    { label: "Help centre & support", href: "/help", icon: Headphones },
   ]},
 ];
 
