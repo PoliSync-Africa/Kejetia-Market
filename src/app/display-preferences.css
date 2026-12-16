@@ -1,0 +1,84 @@
+/* User-controlled display preferences. Keep the marketplace's orange brand accent. */
+html { --km-text-scale: 1; }
+body { font-size: calc(14px * var(--km-text-scale, 1)); }
+
+html[data-km-display="dark"] {
+  color-scheme: dark;
+  --paper: #111318;
+  --ink: #f3f4f6;
+  --muted: #b5bdc8;
+  --white: #1d2129;
+  --line: #3a414d;
+  --shadow: 0 8px 26px rgba(0, 0, 0, .28);
+  background: #111318;
+  color: #f3f4f6;
+}
+html[data-km-display="dark"] body { background: #111318 !important; color: #f3f4f6 !important; }
+html[data-km-display="dark"] :is(.header, .header-main, .footer, .footer-premium, .workspace-menu-panel, .workspace-menu-submenu, .workspace-menu, .product-card, .product-card-premium, .category-card, .display-card, .display-accessibility-page, .settings-page, .dropdown-menu, .notification-panel, .filter-panel, .search-dropdown, .modal, .product-detail-panel, .vendor-contact-panel, .header-dropdown, .header-filter-dropdown, .workspace-menu-groups) {
+  background-color: #1d2129 !important;
+  color: #f3f4f6 !important;
+  border-color: #3a414d !important;
+}
+html[data-km-display="dark"] :is(input, select, textarea, .search-input, .search-bar, .search-form) {
+  background-color: #111318;
+  color: #f3f4f6;
+  border-color: #4b5563;
+}
+html[data-km-display="dark"] :is(p, small, .muted, .section-description, .product-description, .display-signin-note) { color: #b5bdc8; }
+html[data-km-display="dark"] :is(a, button) { color: inherit; }
+html[data-km-display="dark"] :is(.display-mode-choice, .display-text-preview, .display-preference-row, .workspace-menu-group-trigger, .workspace-menu-submenu a) {
+  background-color: #252a34;
+  color: #f3f4f6;
+  border-color: #414956;
+}
+html[data-km-display="dark"] :is(.display-mode-choice.selected, .display-save-button) {
+  border-color: var(--brand-orange, #ff5a00);
+}
+html[data-km-display="dark"] .display-accessibility-heading h1,
+html[data-km-display="dark"] .display-card h2 { color: #f9fafb; }
+
+@media (prefers-color-scheme: dark) {
+  html[data-km-display="system"] {
+    color-scheme: dark;
+    --paper: #111318;
+    --ink: #f3f4f6;
+    --muted: #b5bdc8;
+    --white: #1d2129;
+    --line: #3a414d;
+    --shadow: 0 8px 26px rgba(0, 0, 0, .28);
+    background: #111318;
+    color: #f3f4f6;
+  }
+  html[data-km-display="system"] body { background: #111318 !important; color: #f3f4f6 !important; }
+  html[data-km-display="system"] :is(.header, .header-main, .footer, .footer-premium, .workspace-menu-panel, .workspace-menu-submenu, .workspace-menu, .product-card, .product-card-premium, .category-card, .display-card, .display-accessibility-page, .settings-page, .dropdown-menu, .notification-panel, .filter-panel, .search-dropdown, .modal, .product-detail-panel, .vendor-contact-panel, .header-dropdown, .header-filter-dropdown, .workspace-menu-groups) {
+    background-color: #1d2129 !important;
+    color: #f3f4f6 !important;
+    border-color: #3a414d !important;
+  }
+  html[data-km-display="system"] :is(input, select, textarea, .search-input, .search-bar, .search-form) {
+    background-color: #111318;
+    color: #f3f4f6;
+    border-color: #4b5563;
+  }
+  html[data-km-display="system"] :is(p, small, .muted, .section-description, .product-description, .display-signin-note) { color: #b5bdc8; }
+  html[data-km-display="system"] :is(a, button) { color: inherit; }
+  html[data-km-display="system"] :is(.display-mode-choice, .display-text-preview, .display-preference-row, .workspace-menu-group-trigger, .workspace-menu-submenu a) {
+    background-color: #252a34;
+    color: #f3f4f6;
+    border-color: #414956;
+  }
+}
+
+html.km-high-contrast body { color: #000 !important; }
+html.km-high-contrast :is(a, button, input, select, textarea) { outline-color: currentColor; }
+html.km-high-contrast[data-km-display="dark"] body { color: #fff !important; }
+html.km-large-targets :is(button, a, input[type="checkbox"], input[type="radio"]) { min-height: 44px; }
+html.km-reduce-motion *, html.km-reduce-motion *::before, html.km-reduce-motion *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-duration: .01ms !important;
+}
+html.km-pause-autoplay [data-autoplay="true"],
+html.km-pause-autoplay .carousel-autoplay,
+html.km-pause-autoplay video[autoplay] { animation-play-state: paused !important; }

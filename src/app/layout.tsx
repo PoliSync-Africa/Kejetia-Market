@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./display-preferences.css";
 import "./workspace-menu-security.css";
 import "./footer-fixes.css";
 import "./ad-strip.css";
@@ -17,6 +18,7 @@ import "./compact-storefront-header.css";
 import "./storefront-header-control-refinement.css";
 import "./square-header-rails.css";
 import "./workspace-menu-groups.css";
+import DisplayPreferencesBootstrap from "@/components/DisplayPreferencesBootstrap";
 import PwaRegister from "@/components/PwaRegister";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import PwaPushNotifications from "@/components/PwaPushNotifications";
@@ -106,7 +108,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
         <link rel="ard" href="/.well-known/ard.json" />
         {/* Use the system font stack to avoid a render-blocking third-party font stylesheet. */}
       </head>
-      <body><PwaRegister /><PwaInstallPrompt /><PwaPushNotifications /><RouteAwareWorkspaceUi /><AppLockGuard /><MarketplaceAnalyticsTracker /><MetaPixelTracker />{children}<SupportButton /><BackToTopButton /></body>
+      <body><DisplayPreferencesBootstrap /><PwaRegister /><PwaInstallPrompt /><PwaPushNotifications /><RouteAwareWorkspaceUi /><AppLockGuard /><MarketplaceAnalyticsTracker /><MetaPixelTracker />{children}<SupportButton /><BackToTopButton /></body>
     </html>
   );
 }
