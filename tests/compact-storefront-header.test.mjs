@@ -88,6 +88,8 @@ test("homepage category navigation is explicitly rendered in the visible grey st
   assert.match(source, /categories\.slice\(0, 8\)\.map\(/);
   assert.match(source, /<span>Categories<\/span>/);
   assert.doesNotMatch(source, /<span>More<\/span>/);
+  assert.doesNotMatch(source, /<nav className="storefront-primary-nav"/, "legacy primary navigation must not duplicate the Categories strip");
+  assert.doesNotMatch(source, /className="storefront-nav-more"/, "legacy More category menu must be removed");
   assert.match(css, /\.kejetia-category-links\s*\{[\s\S]*?background:\s*#454b52/);
 });
 
