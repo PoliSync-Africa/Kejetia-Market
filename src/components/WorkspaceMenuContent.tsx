@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import {
-  UserRound, Heart, PackageCheck, LogIn, Building2, Store, Megaphone,
+  UserRound, Heart, PackageCheck, LogIn, Building2, Store, Megaphone, LayoutGrid,
   ShieldCheck, FileText, Cookie, Settings, Globe, LockKeyhole,
   Accessibility
 } from "lucide-react";
@@ -10,6 +10,9 @@ import {
 type WorkspaceMenuContentProps = { onNavigate?: () => void };
 
 const groups = [
+  { title: "Categories", items: [
+    { label: "Browse all categories", href: "/#categories", icon: LayoutGrid },
+  ]},
   { title: "My Account", items: [
     { label: "Account details", href: "/account", icon: UserRound },
     { label: "Saved items", href: "/?saved=1", icon: Heart },
