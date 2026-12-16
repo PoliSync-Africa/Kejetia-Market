@@ -7522,9 +7522,9 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
   max-height: 36px !important;
   padding: 0 10px !important;
   border: 0 !important;
-  border-left: 1px solid rgba(255,255,255,.18) !important;
+  border-left: 0 !important;
   border-radius: 0 !important;
-  background: transparent !important;
+  background: #FF5A00 !important;
   color: #ffffff !important;
   font-size: 12px !important;
   font-weight: 700 !important;
@@ -7564,7 +7564,7 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
     max-width: 42% !important;
     font-size: 11px !important;
   }
-  html body main.storefront-rebuild-v1 .kejetia-category-links button:nth-child(n+6) {
+  html body main.storefront-rebuild-v1 .kejetia-category-links button:nth-child(n+4) {
     display: none !important;
   }
   html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-trigger {
