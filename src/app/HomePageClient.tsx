@@ -666,18 +666,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
-  const [visibleNavCategoryCount, setVisibleNavCategoryCount] = useState(8);
-  const categoryMenuRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    const updateVisibleNavCategories = () => {
-      const width = window.innerWidth;
-      setVisibleNavCategoryCount(width >= 1440 ? 8 : width >= 1280 ? 7 : width >= 1080 ? 6 : width >= 760 ? 5 : 4);
-    };
-    updateVisibleNavCategories();
-    window.addEventListener("resize", updateVisibleNavCategories);
-    return () => window.removeEventListener("resize", updateVisibleNavCategories);
-  }, []);
+  const [, setCategoryMenuOpen] = useState(false);
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [megaMenuActiveCategory, setMegaMenuActiveCategory] = useState("Featured");
   const [headerFiltersOpen, setHeaderFiltersOpen] = useState(false);
@@ -2059,80 +2048,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
           </div>
           </div>
         </div>
-        <nav className="storefront-primary-nav" aria-label={t("mainNavigation")}>
-            <div className="storefront-nav-inner">
-              <div className="all-categories-wrap" ref={categoryMenuRef} onKeyDown={(event) => {
-                if (!categoryMenuOpen) return;
-                const items = Array.from(categoryMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
-                if (event.key === "Escape") {
-                  event.preventDefault();
-                  setCategoryMenuOpen(false);
-                  pinnedDropdownsRef.current.delete("categories");
-                  setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
-                  categoryMenuRef.current?.querySelector<HTMLButtonElement>(".all-categories-trigger")?.focus();
-                  return;
-                }
-                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-                  event.preventDefault();
-                  if (!items.length) return;
-                  const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
-                  const nextIndex = event.key === "ArrowDown"
-                    ? (currentIndex + 1) % items.length
-                    : (currentIndex <= 0 ? items.length - 1 : currentIndex - 1);
-                  items[nextIndex]?.focus();
-                } else if (event.key === "Home" || event.key === "End") {
-                  event.preventDefault();
-                  (event.key === "Home" ? items[0] : items[items.length - 1])?.focus();
-                }
-              }}>
-                <button type="button" className="all-categories-trigger" aria-expanded={categoryMenuOpen} aria-controls="all-categories-menu" onClick={() => toggleDropdownByUser("categories", categoryMenuOpen, setCategoryMenuOpen)} onKeyDown={(event) => {
-                  if (event.key === "ArrowDown" && !categoryMenuOpen) {
-                    event.preventDefault();
-                    pinnedDropdownsRef.current.add("categories");
-                    setCategoryMenuOpen(true);
-                    window.requestAnimationFrame(() => categoryMenuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus());
-                  } else if (event.key === "Escape" && categoryMenuOpen) {
-                    event.preventDefault();
-                    setCategoryMenuOpen(false);
-                    pinnedDropdownsRef.current.delete("categories");
-                    setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
-                  }
-                }}>
-                  <Menu size={19} strokeWidth={2.4} aria-hidden="true" />
-                  <span>{t("allCategories")}</span>
-                  <ChevronDown size={15} aria-hidden="true" />
-                </button>
-                {categoryMenuOpen && <div className="all-categories-menu" id="all-categories-menu" role="menu" aria-label="Shop all categories">
-                  <button type="button" role="menuitem" onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{t("allProducts")} <ArrowRight size={14}/></button>
-                  {categories.map(category => <button type="button" role="menuitem" key={category.name} onClick={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{categoryName(category.name)} <ArrowRight size={14}/></button>)}
-                </div>}
-              </div>
-              {categories.slice(0, visibleNavCategoryCount).map((category) => {
-                return <button key={category.name} type="button" className="storefront-nav-link storefront-nav-category" onClick={() => {
-                  setActiveCategory(category.name);
-                  refreshCatalogueWithFilters({}, search, category.name, activeBusinessType);
-                  document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}>{categoryName(category.name)}</button>;
-              })}
-              <details className="storefront-nav-more">
-                <summary className="storefront-nav-link">More <ChevronDown size={14} aria-hidden="true" /></summary>
-                <div className="storefront-nav-more-menu" role="menu" aria-label="More shopping categories">
-                  {categories.slice(visibleNavCategoryCount).map((category) => (
-                    <button key={category.name} type="button" role="menuitem" onClick={(event) => {
-                      setActiveCategory(category.name);
-                      refreshCatalogueWithFilters({}, search, category.name, activeBusinessType);
-                      event.currentTarget.closest("details")?.removeAttribute("open");
-                      document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }}>{categoryName(category.name)} <ArrowRight size={14} aria-hidden="true" /></button>
-                  ))}
-                </div>
-              </details>
-
-
-            </div>
-          </nav>
-
-
       <section className="trust-strip kejetia-benefits-strip" aria-label="Shop product categories">
         <div className="container trust-inner">
           <nav className="kejetia-category-links" aria-label="Browse product categories">
