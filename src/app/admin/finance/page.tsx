@@ -45,7 +45,7 @@ export default function FinancePage() {
           <div>
             <span className="section-kicker">SUPER ADMIN / FINANCE</span>
             <h1>Vendor subscriptions & platform revenue</h1>
-            <p>Read-only financial overview for verified vendor subscriptions and retained historical order/ledger records. Kejetia does not collect payment for new buyer-to-vendor marketplace sales.</p>
+            <p>Read-only financial overview for verified vendor subscriptions and retained historical order/ledger records. New vendor revenue is subscription-based; Kejetia does not collect payment for new buyer-to-vendor marketplace sales.</p>
           </div>
         </div>
         {data ? (
