@@ -19,7 +19,7 @@ test("Super Admin dashboard exposes the existing sensitive-action security contr
 
 test("all four operational panels link to implemented pages and protected APIs", () => {
   const panels = [
-    { path: "/admin/orders", status: "Read-only", page: "../src/app/admin/orders/page.tsx", api: "../src/app/api/admin/orders/route.ts" },
+    { path: "/admin/orders", status: "Historical / read-only", page: "../src/app/admin/orders/page.tsx", api: "../src/app/api/admin/orders/route.ts" },
     { path: "/admin/products", status: "Existing panel", page: "../src/app/admin/products/page.tsx", api: "../src/app/api/admin/products/route.ts" },
     { path: "/admin/audit-logs", status: "Read-only", page: "../src/app/admin/audit-logs/page.tsx", api: "../src/app/api/admin/audit-logs/route.ts" },
     { path: "/admin/settings", status: "Limited write access", page: "../src/app/admin/settings/page.tsx", api: "../src/app/api/admin/settings/route.ts" }
