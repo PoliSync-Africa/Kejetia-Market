@@ -2133,7 +2133,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
           </nav>
 
 
-      <section className="trust-strip kejetia-benefits-strip" aria-label="Shop product categories">
+      <section id="categories" className="trust-strip kejetia-benefits-strip" aria-label="Shop product categories">
         <div className="container trust-inner">
 
           <div className="kejetia-category-main-wrap kejetia-category-mega-wrap">
