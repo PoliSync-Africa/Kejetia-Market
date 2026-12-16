@@ -667,7 +667,17 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
   const [selectedColor, setSelectedColor] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
+  const [visibleNavCategoryCount, setVisibleNavCategoryCount] = useState(8);
   const categoryMenuRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const updateVisibleNavCategories = () => {
+      const width = window.innerWidth;
+      setVisibleNavCategoryCount(width >= 1440 ? 8 : width >= 1280 ? 7 : width >= 1080 ? 6 : width >= 760 ? 5 : 4);
+    };
+    updateVisibleNavCategories();
+    window.addEventListener("resize", updateVisibleNavCategories);
+    return () => window.removeEventListener("resize", updateVisibleNavCategories);
+  }, []);
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [megaMenuActiveCategory, setMegaMenuActiveCategory] = useState("Featured");
   const [headerFiltersOpen, setHeaderFiltersOpen] = useState(false);
@@ -2097,14 +2107,27 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                   {categories.map(category => <button type="button" role="menuitem" key={category.name} onClick={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{categoryName(category.name)} <ArrowRight size={14}/></button>)}
                 </div>}
               </div>
-              <Link className="storefront-nav-link is-current" href="/" aria-current="page">{t("home")}</Link>
-              <a className="storefront-nav-link" href="#deals">Deals</a>
-              <a className="storefront-nav-link" href="#products">Brand Stores</a>
-              <Link className="storefront-nav-link" href="/advertise">Promotions</Link>
-              <a className="storefront-nav-link" href="#products">New Arrivals</a>
-              <a className="storefront-nav-link" href="#products">Best Sellers</a>
-              <Link className="storefront-nav-link" href="/seller/onboarding">Sell on Kejetia</Link>
-              <span className="storefront-nav-spacer" />
+              {categories.slice(0, visibleNavCategoryCount).map((category) => {
+                return <button key={category.name} type="button" className="storefront-nav-link storefront-nav-category" onClick={() => {
+                  setActiveCategory(category.name);
+                  refreshCatalogueWithFilters({}, search, category.name, activeBusinessType);
+                  document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}>{categoryName(category.name)}</button>;
+              })}
+              <details className="storefront-nav-more">
+                <summary className="storefront-nav-link">More <ChevronDown size={14} aria-hidden="true" /></summary>
+                <div className="storefront-nav-more-menu" role="menu" aria-label="More shopping categories">
+                  {categories.slice(visibleNavCategoryCount).map((category) => (
+                    <button key={category.name} type="button" role="menuitem" onClick={(event) => {
+                      setActiveCategory(category.name);
+                      refreshCatalogueWithFilters({}, search, category.name, activeBusinessType);
+                      event.currentTarget.closest("details")?.removeAttribute("open");
+                      document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}>{categoryName(category.name)} <ArrowRight size={14} aria-hidden="true" /></button>
+                  ))}
+                </div>
+              </details>
+
 
             </div>
           </nav>
