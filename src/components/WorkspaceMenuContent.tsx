@@ -1,0 +1,61 @@
+"use client";
+
+import Link from "next/link";
+import {
+  UserRound, Heart, PackageCheck, LogIn, Building2, Store, Megaphone,
+  ShieldCheck, FileText, Cookie, Settings, Globe, LockKeyhole,
+  Accessibility
+} from "lucide-react";
+
+type WorkspaceMenuContentProps = { onNavigate?: () => void };
+
+const groups = [
+  { title: "My Account", items: [
+    { label: "Account details", href: "/account", icon: UserRound },
+    { label: "Saved items", href: "/?saved=1", icon: Heart },
+    { label: "Track my orders", href: "/orders", icon: PackageCheck },
+    { label: "Sign in or register", href: "/account", icon: LogIn },
+  ]},
+  { title: "Business", items: [
+    { label: "Business account", href: "/advertise", icon: Building2 },
+    { label: "Create business account", href: "/advertiser/signup", icon: Store },
+    { label: "Advertise with Kejetia", href: "/advertiser/signup", icon: Megaphone },
+    { label: "Business advertising portal", href: "/advertise", icon: Building2 },
+  ]},
+  { title: "Privacy & Security", items: [
+    { label: "Privacy policy", href: "/privacy", icon: FileText },
+    { label: "Data & security", href: "/settings/security", icon: ShieldCheck },
+    { label: "Cookie preferences", href: "/cookies", icon: Cookie },
+    { label: "Your data rights", href: "/privacy", icon: ShieldCheck },
+  ]},
+  { title: "Settings & Accessibility", items: [
+    { label: "General settings", href: "/settings", icon: Settings },
+    { label: "Language preferences", href: "/settings/language", icon: Globe },
+    { label: "Password & sign-in security", href: "/settings/security", icon: LockKeyhole },
+    { label: "Device app lock", href: "/settings/app-lock", icon: LockKeyhole },
+    { label: "Display & accessibility", href: "/settings/display-accessibility", icon: Accessibility },
+  ]},
+];
+
+export default function WorkspaceMenuContent({ onNavigate }: WorkspaceMenuContentProps) {
+  return (
+    <div className="workspace-menu-content" aria-label="Workspace features">
+      {groups.map(group => (
+        <section className="workspace-menu-category" key={group.title} aria-label={group.title}>
+          <h3>{group.title}</h3>
+          <div className="workspace-menu-category-items">
+            {group.items.map(item => {
+              const Icon = item.icon;
+              return (
+                <Link href={item.href} key={item.label} onClick={onNavigate}>
+                  <Icon size={16} aria-hidden="true" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}

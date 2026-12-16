@@ -366,11 +366,11 @@ test("header utility labels remain visible and concise across desktop and mobile
 test("workspace keeps saved items and preserves guest sign-in return flow without duplicating the header menu", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const workspace = await readFile(new URL("../src/app/workspace/page.tsx", import.meta.url), "utf8");
+  const sharedMenu = await readFile(new URL("../src/components/WorkspaceMenuContent.tsx", import.meta.url), "utf8");
   assert.match(workspace, /href: "\/\?saved=1"/);
-  const menuStart = home.indexOf('id="homepage-workspace-menu"');
-  const menuEnd = home.indexOf('<Link className="brand brand-logo-link', menuStart);
-  assert.match(home.slice(menuStart, menuEnd), /Saved items/);
-  assert.match(home.slice(menuStart, menuEnd), /Track my orders/);
+  assert.match(home, /<WorkspaceMenuContent onNavigate=/);
+  assert.match(sharedMenu, /label: "Saved items", href: "\/\?saved=1"/);
+  assert.match(sharedMenu, /label: "Track my orders", href: "\/orders"/);
   assert.match(home, /if \(wantsSaved && isAuthenticated\) setSavedOpen\(true\)/);
   assert.match(home, /window\.location\.assign\("\/account\?returnTo=%2F%3Fsaved%3D1&authReason=saved"\)/);
   assert.match(home, /if \(url\.searchParams\.get\("saved"\) === "1"\)/);
@@ -666,8 +666,9 @@ test("Wishlist and order tracking stay in workspace while Support remains header
   const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
   assert.match(home, /className="header-action wishlist-head"/);
   assert.match(home, /className="header-action header-support-action"/);
-  assert.match(home, /label: "Saved items", href: "\/\?saved=1"/);
-  assert.match(home, /label: "Track my orders", href: "\/orders"/);
+  const sharedMenu = await readFile(new URL("../src/components/WorkspaceMenuContent.tsx", import.meta.url), "utf8");
+  assert.match(sharedMenu, /label: "Saved items", href: "\/\?saved=1"/);
+  assert.match(sharedMenu, /label: "Track my orders", href: "\/orders"/);
   assert.match(css, /\.saved-wrap > button\.wishlist-head\s*\{\s*display: none !important;[\s\S]*?visibility: hidden !important/);
   assert.doesNotMatch(css, /header-support-menu-wrap > button\.header-support-action\s*\{\s*display: none !important/);
 });
@@ -681,11 +682,13 @@ test("header workspace menu is a single entry point and workspace sections do no
   assert.notEqual(menuStart, -1, "workspace menu should exist");
   assert.notEqual(menuEnd, -1, "workspace menu should close before the brand");
   const menu = home.slice(menuStart, menuEnd);
+  const sharedMenu = await readFile(new URL("../src/components/WorkspaceMenuContent.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(home, /Open workspace overview/);
   assert.equal(menu.includes('<Link href="/workspace"'), false, "workspace overview link should be absent");
-  assert.match(menu, /Saved items/);
-  assert.match(menu, /Track my orders/);
-  assert.doesNotMatch(menu, /Support centre|Order and payment help|Kejetia AI Chat Bot|label: "Support"|id: "support"/);
+  assert.match(menu, /<WorkspaceMenuContent onNavigate=/);
+  assert.match(sharedMenu, /label: "Saved items"/);
+  assert.match(sharedMenu, /label: "Track my orders"/);
+  assert.doesNotMatch(sharedMenu, /Support centre|Order and payment help|Kejetia AI Chat Bot|title: "Support"/);
   assert.match(home, /className="header-action header-support-action"/);
 
   const workspace = await readFile(new URL("../src/app/workspace/page.tsx", import.meta.url), "utf8");
