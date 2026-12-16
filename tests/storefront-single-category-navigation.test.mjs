@@ -26,7 +26,7 @@ test("the single mega-menu keeps every category available with an icon and categ
 test("homepage category discovery controls open the current mega-menu instead of the removed legacy menu", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
 
-  assert.doesNotMatch(home, /setCategoryMenuOpen|categoryMenuOpen|categoryMenuRef|\\.all-categories-wrap|#all-categories-menu/,
+  assert.doesNotMatch(home, /setCategoryMenuOpen|categoryMenuOpen|categoryMenuRef|\.all-categories-wrap|#all-categories-menu/,
     "removed legacy category menu state and selectors must not remain");
   assert.match(home, /const openMegaCategoryMenu\s*=\s*\(\)\s*=>\s*\{/,
     "a shared action should open the current mega-menu");
