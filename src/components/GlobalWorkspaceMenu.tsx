@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import WorkspaceMenuContent from "./WorkspaceMenuContent";
 import { usePathname } from "next/navigation";
 import {
   Menu, X, ShieldCheck, PackageCheck, Languages, Fingerprint,
@@ -109,7 +110,7 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
         <Menu size={24} strokeWidth={2.2} />
       </button>
       {open && (
-        <nav id="global-workspace-panel" className="global-workspace-panel" aria-label={accessMode === "super-admin" || accessMode === "staff" ? "Administrative dashboard menu" : "Kejetia workspace"}>
+        <nav id="global-workspace-panel" className="global-workspace-panel workspace-menu-panel-grouped" aria-label={accessMode === "super-admin" || accessMode === "staff" ? "Administrative dashboard menu" : "Kejetia workspace"}>
           <div className="global-workspace-heading">
             <span>{accessMode === "super-admin" ? "SUPER ADMIN DASHBOARD" : accessMode === "staff" ? "ADMIN DASHBOARD" : "KEJETIA WORKSPACE"}</span>
             <button type="button" aria-label="Close workspace menu" onClick={close}><X size={17} /></button>
@@ -127,18 +128,7 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
               return <Link href={item.href} key={item.id} onClick={close}><Icon size={17} /> {item.label}</Link>;
             }) : <p role="status" style={{ padding: "10px 14px", margin: 0 }}>No dashboard items are assigned to this staff account.</p>
           ) : (
-            <>
-              <Link href="/" onClick={close}><Home size={17} /> Home</Link>
-              <Link href="/advertise" onClick={close}><Building2 size={17} /> Company account</Link>
-              <Link href="/seller" onClick={close}><Store size={17} /> Seller account</Link>
-              <Link href="/settings" onClick={close}><ShieldCheck size={17} /> Settings &amp; security</Link>
-              <Link href="/orders" onClick={close}><PackageCheck size={17} /> Track my orders</Link>
-              <Link href="/direct-deals" onClick={close}><KeyRound size={17} /> Retrieve a direct deal</Link>
-              <Link href="/advertiser/signup" onClick={close}><Sparkles size={17} /> Advertise with us</Link>
-              <Link href="/privacy" onClick={close}><ShieldCheck size={17} /> Privacy policy</Link>
-              <Link href="/terms" onClick={close}><PackageCheck size={17} /> Terms &amp; conditions</Link>
-              <Link href="/help" onClick={close}><Headphones size={17} /> Help centre &amp; support</Link>
-            </>
+            <WorkspaceMenuContent onNavigate={close} />
           )}
           <div className="global-workspace-settings">
             <label><Languages size={17} /><span>Language</span><select aria-label="Workspace language" value={language} onChange={event => changeLanguage(event.target.value)}><option value="en">English</option><option value="tw">Asante Twi</option><option value="fr">Français</option></select></label>
