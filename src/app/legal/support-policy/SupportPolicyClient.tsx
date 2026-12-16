@@ -98,14 +98,13 @@ export default function SupportPolicyPage() {
             <p>Advertisers are responsible for the accuracy and authorization of their materials. The Platform may reject or remove unlawful, misleading or infringing advertisements. Unless expressly guaranteed in writing, advertising does not guarantee a particular number of views, clicks, sales or revenue.</p>
           </section>
           <section id="orders">
-            <h2>8. Orders, payments and checkout</h2>
-            <h3>8.1 Order information</h3>
-            <p>Before payment, checkout should clearly show the seller, items, quantity, price, currency, delivery charges, applicable taxes, total payable amount, payment method and material cancellation or returns terms. The Platform should clearly explain when the purchase contract is formed and whether an automated acknowledgement is only confirmation of receipt.</p>
-            <h3>8.2 Payment status</h3>
-            <p>Pending, initiated or processing payments must not be represented as successful until the relevant provider confirms the transaction. A screenshot, debit alert or customer-supplied receipt is not sufficient proof by itself. The payment method shown at checkout is processed by the relevant provider and is subject to that provider&apos;s terms, eligibility requirements, limits and availability. Kejetia Online Mall does not promise uninterrupted payment-channel availability.</p>
-            <h3>8.3 Failed, duplicated or unauthorized charges</h3>
-            <p>Support should verify the order and transaction reference, review the provider&apos;s available status, establish whether the payment is pending, successful, failed, refunded or reversed, escalate to the provider when necessary, and explain the next step. The Platform must not promise a refund, reversal or settlement date that the provider has not confirmed. If a provider reports a reversal or dispute, the Platform may request order and fulfilment evidence and may restrict the affected seller proceeds while the matter is reviewed, where permitted by the applicable agreement and law.</p>
-            <p>Users must not send money outside the documented checkout flow in response to unofficial requests claiming to be from Kejetia Online Mall.</p>
+            <h2>8. Direct sales, platform payments and historical orders</h2>
+            <h3>8.1 Direct-sale information</h3>
+            <p>Ordinary marketplace listings do not use Kejetia buyer checkout. Before paying, buyers should confirm seller identity, product condition and availability, quantity, final price, delivery charges, payment method, collection/delivery arrangements and return/warranty terms directly with the vendor. Keep the agreement and receipts. This section does not describe any historical platform-managed transaction.</p>
+            <h3>8.2 Payment status and security</h3>
+            <p>For direct sales, the buyer and vendor must verify payment through their own bank or mobile-money provider; Kejetia does not receive or verify those purchase funds. A screenshot or debit alert should not be treated as proof that the vendor has received cleared funds. Platform-service payments, such as subscriptions and paid promotions, are processed through the approved provider flow and remain subject to provider terms, limits and availability. Kejetia does not promise uninterrupted payment-channel availability.</p>
+            <h3>8.3 Payment problems and suspicious requests</h3>
+            <p>For a direct buyer–vendor payment problem, contact your own bank or mobile-money provider and the vendor; support cannot query or reverse a transfer it did not process. For a platform-service payment, give support the provider reference so the status can be checked. Kejetia must not promise a refund, reversal or settlement date the provider has not confirmed. Users must not send passwords, PINs or one-time codes to anyone claiming to represent Kejetia.</p>
           </section>
           <section id="delivery">
             <h2>9. Delivery and order tracking</h2>
