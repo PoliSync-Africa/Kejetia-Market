@@ -7280,3 +7280,72 @@ html body .mobile-bottom-nav > a[aria-label="Wishlist"] {
 .workspace-menu-panel a.workspace-menu-open{display:flex;align-items:center;gap:9px;margin:0 8px 8px;padding:12px 13px;border:1px solid #ffd3bd;border-radius:9px;background:#fff3ec;color:#c44700;font-size:13px;font-weight:750;text-decoration:none}
 .workspace-menu-panel a.workspace-menu-open svg:last-child{margin-left:auto}
 .workspace-menu-panel a.workspace-menu-open:hover{background:#ffe8db;border-color:#ffb38a}
+
+
+/* Homepage hero separation and refined transition.
+   Keep the grey category bar in normal flow; the hero must start below it, never behind it. */
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip {
+  margin-bottom: 0 !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-hero {
+  position: relative !important;
+  z-index: 1 !important;
+  margin-top: 18px !important;
+  padding-top: 0 !important;
+  padding-bottom: 10px !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-pair {
+  animation: none !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-card {
+  animation: fresh-home-card-arrive .72s cubic-bezier(.2,.72,.2,1) both;
+  will-change: opacity, transform;
+}
+html body main.storefront-rebuild-v1 .fresh-home-card-image {
+  animation: fresh-home-image-arrive .9s cubic-bezier(.2,.72,.2,1) both;
+}
+html body main.storefront-rebuild-v1 .fresh-home-pagination {
+  gap: 10px !important;
+  padding-top: 14px !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-pagination button {
+  width: 8px !important;
+  height: 8px !important;
+  min-width: 8px !important;
+  background: #c8cbd0 !important;
+  transition: width .28s cubic-bezier(.2,.72,.2,1), background-color .28s ease, transform .28s ease !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-pagination button.is-active {
+  width: 26px !important;
+  background: #ff5a00 !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-pagination button:hover {
+  transform: scale(1.12);
+}
+@keyframes fresh-home-card-arrive {
+  from { opacity: .55; transform: translate3d(0, 10px, 0) scale(.992); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes fresh-home-image-arrive {
+  from { transform: scale(1.045); }
+  to { transform: scale(1); }
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip {
+    margin-bottom: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .fresh-home-hero {
+    margin-top: 14px !important;
+    padding-bottom: 8px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body main.storefront-rebuild-v1 .fresh-home-card,
+  html body main.storefront-rebuild-v1 .fresh-home-card-image {
+    animation: none !important;
+    transition: none !important;
+  }
+  html body main.storefront-rebuild-v1 .fresh-home-pagination button {
+    transition: none !important;
+  }
+}
