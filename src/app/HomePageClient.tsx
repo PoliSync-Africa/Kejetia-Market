@@ -2097,7 +2097,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                   {categories.map(category => <button type="button" role="menuitem" key={category.name} onClick={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{categoryName(category.name)} <ArrowRight size={14}/></button>)}
                 </div>}
               </div>
-              {["Phones & tablets", "Fashion", "Home & living", "Computing", "Beauty", "Sports & outdoors", "Health & wellness"].map((navCategory) => {
+              {["Phones & tablets", "Fashion", "Home & living", "Beauty"].map((navCategory) => {
                 const category = categories.find((item) => item.name.toLowerCase() === navCategory.toLowerCase());
                 if (!category) return null;
                 return <button key={category.name} type="button" className="storefront-nav-link storefront-nav-category" onClick={() => {
