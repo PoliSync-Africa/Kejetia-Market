@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const home = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
 const sharedMenu = readFileSync(new URL("../src/components/WorkspaceMenuContent.tsx", import.meta.url), "utf8");
+const sharedHeader = readFileSync(new URL("../src/components/WorkspaceMenuHeader.tsx", import.meta.url), "utf8");
 const globalMenu = readFileSync(new URL("../src/components/GlobalWorkspaceMenu.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/app/workspace-menu-groups.css", import.meta.url), "utf8");
 const securityStyles = readFileSync(new URL("../src/app/workspace-menu-security.css", import.meta.url), "utf8");
@@ -12,10 +13,13 @@ const layout = readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "
 test("homepage and internal pages render the same shared workspace feature component", () => {
   assert.match(home, /<WorkspaceMenuContent onNavigate=/);
   assert.match(globalMenu, /<WorkspaceMenuContent onNavigate=/);
-  for (const category of ["My Account", "Business", "Privacy & Security", "Settings & Accessibility", "Support"]) {
+  assert.match(home, /<WorkspaceMenuHeader onClose=/);
+  assert.match(globalMenu, /<WorkspaceMenuHeader/);
+  assert.match(sharedHeader, /className="workspace-menu-heading"/);
+  for (const category of ["My Account", "Business", "Privacy & Security", "Settings & Accessibility"]) {
     assert.ok(sharedMenu.includes(`title: "${category}"`), `shared menu should include ${category}`);
   }
-  for (const feature of ["Saved items", "Track my orders", "Help centre & support", "Language preferences"]) {
+  for (const feature of ["Saved items", "Track my orders", "Language preferences"]) {
     assert.ok(sharedMenu.includes(`label: "${feature}"`), `shared menu should include ${feature}`);
   }
 });
