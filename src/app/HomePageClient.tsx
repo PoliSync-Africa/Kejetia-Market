@@ -2259,7 +2259,11 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
           })}
         </div>
         <div className="fresh-home-pagination" role="group" aria-label="Choose featured collection">
-          {HOME_HERO_SLIDES.map((slide, index) => <button key={slide.title} type="button" className={index === homeHeroIndex ? "is-active" : ""} aria-label={`Start featured collection rotation at item ${index + 1}`} aria-pressed={index === homeHeroIndex} onClick={() => setHomeHeroIndex(index)} />)}
+          {[0, 1, 2].map((dotIndex) => {
+            const groupStart = Math.floor(dotIndex * HOME_HERO_SLIDES.length / 3);
+            const activeDot = Math.min(2, Math.floor(homeHeroIndex * 3 / HOME_HERO_SLIDES.length));
+            return <button key={dotIndex} type="button" className={dotIndex === activeDot ? "is-active" : ""} aria-label={`Show featured collection group ${dotIndex + 1} of 3`} aria-pressed={dotIndex === activeDot} onClick={() => setHomeHeroIndex(groupStart)} />;
+          })}
         </div>
       </section>
 
