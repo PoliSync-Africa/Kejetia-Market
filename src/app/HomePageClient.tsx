@@ -2133,8 +2133,11 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
           </nav>
 
 
-      <section className="trust-strip kejetia-benefits-strip" aria-label="Why choose Kejetia Online Mall" style={{ display: "block", position: "relative", visibility: "visible", opacity: 1, height: 28, minHeight: 28, maxHeight: 28, margin: 0, padding: 0, backgroundColor: "#e5e7eb", backgroundImage: "none" }}>
+      <section className="trust-strip kejetia-benefits-strip" aria-label="Shop product categories">
         <div className="container trust-inner">
+          <nav className="kejetia-category-links" aria-label="Browse product categories">
+            {categories.slice(0, 8).map((category) => <button key={category.name} type="button" onClick={() => applyMegaMenuSelection("", category.name)}>{categoryName(category.name)}</button>)}
+          </nav>
           <div className="kejetia-category-mega-wrap">
             <button
               type="button"
@@ -2168,7 +2171,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               }}
             >
               <LayoutGrid size={17} strokeWidth={1.9} aria-hidden="true" />
-              <span>Categories</span>
+              <span>More</span>
               <ChevronDown size={14} aria-hidden="true" />
             </button>
             {megaMenuOpen && <>
@@ -2244,12 +2247,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               </section>
             </>}
           </div>
-          <div className="kejetia-benefits-heading">
-            <small>WHY KEJETIA</small>
-            <strong>Why choose Kejetia Online Mall?</strong>
-          </div>
-          <div className="kejetia-benefit-item"><Store size={21} strokeWidth={1.9} aria-hidden="true" /><span><b>Discover Ghanaian businesses</b><small>Brands and sellers in one place</small></span></div>
-          <div className="kejetia-benefit-item"><MessageCircle size={21} strokeWidth={1.9} aria-hidden="true" /><span><b>Contact sellers directly</b><small>Ask questions and arrange your purchase</small></span></div>
+
         </div>
       </section>
       </header>
