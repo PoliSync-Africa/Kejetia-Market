@@ -6,12 +6,12 @@ import { getPublicSiteUrl } from "@/lib/site-url";
 
 
 export const metadata: Metadata = {
-  title: "Returns, Refunds and Disputes Policy",
-  description: "Review the returns, refunds, cancellations and dispute guidance for Kejetia Online Mall users.",
+  title: "Direct-Sale Returns and Remedies Guidance",
+  description: "Understand direct buyer-vendor cancellation, return and remedy responsibilities on Kejetia Online Mall.",
   alternates: { canonical: new URL("/legal/returns", getPublicSiteUrl()).toString() },
   openGraph: {
-    title: "Returns, Refunds and Disputes Policy",
-    description: "Review the returns, refunds, cancellations and dispute guidance for Kejetia Online Mall users.",
+    title: "Direct-Sale Returns and Remedies Guidance",
+    description: "Understand direct buyer-vendor cancellation, return and remedy responsibilities on Kejetia Online Mall.",
     url: new URL("/legal/returns", getPublicSiteUrl()).toString() ,
     siteName: "Kejetia Online Mall",
     type: "website",
@@ -19,8 +19,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Returns, Refunds and Disputes Policy",
-    description: "Review the returns, refunds, cancellations and dispute guidance for Kejetia Online Mall users.",
+    title: "Direct-Sale Returns and Remedies Guidance",
+    description: "Understand direct buyer-vendor cancellation, return and remedy responsibilities on Kejetia Online Mall.",
     images: [new URL("/og-image.png", getPublicSiteUrl()).toString()],
   },
 
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 export default function ReturnsPage() {
   return <main className="app-page"><div className="app-shell legal-page">
     <Link className="back-link" href="/"><ArrowLeft size={16}/> Back to shopping</Link>
-    <header className="legal-header"><span className="section-kicker"><PackageCheck size={15}/> CUSTOMER CARE</span><h1>Returns, Refunds, Cancellations and Disputes Policy</h1><p><strong>Kejetia Online Mall · Effective 16 December 2026</strong></p><p>This Policy explains how buyers can request returns, refunds, replacements and cancellations. It applies to purchases made through Kejetia Online Mall and should be read with our Terms and Conditions, Vendor Policies and Privacy Notice. Mandatory consumer rights under applicable law remain unaffected.</p></header>
+    <header className="legal-header"><span className="section-kicker"><PackageCheck size={15}/> CUSTOMER CARE</span><h1>Direct-Sale Returns, Cancellations and Remedies Guidance</h1><p><strong>Kejetia Online Mall · Effective 16 December 2026</strong></p><p>This Policy explains how buyers can request returns, refunds, replacements and cancellations. It applies to purchases made through Kejetia Online Mall and should be read with our Terms and Conditions, Vendor Policies and Privacy Notice. Mandatory consumer rights under applicable law remain unaffected.</p></header>
     <article className="legal-document">
       <section><h2>1. Marketplace model and scope</h2><p>Kejetia Online Mall is an open marketplace that helps buyers discover products and contact independent vendors. For ordinary listings, the buyer and vendor negotiate and complete the sale directly. Kejetia does not operate buyer checkout, collect or hold the purchase price, verify direct payments, transfer seller proceeds or issue refunds for those purchases. The vendor is responsible for the agreed sale, accurate descriptions, product condition, fulfilment, warranties and remedies, subject to applicable law.</p><p>This page is guidance, not a platform promise to mediate or reimburse every private sale. Kejetia may receive reports, review available listing/account records, moderate content and take action under platform rules. Nothing here excludes obligations or remedies that applicable law places directly on Kejetia or the parties.</p></section>
       <section><h2>2. Agree terms before paying</h2><p>Before sending money, buyers should confirm the vendor’s identity and contact details, product availability and condition, exact item and quantity, final price and any delivery charges, payment method, collection/delivery arrangements, delivery timing, cancellation terms, return/warranty terms and applicable restrictions. Keep the listing, written agreement, receipts and communications.</p><p>Vendors must disclose material information and charges before the buyer commits, honour the terms agreed, and not misrepresent product condition, stock, delivery or consumer rights. Do not request or disclose passwords, mobile-money PINs, one-time codes or card security codes.</p></section>
