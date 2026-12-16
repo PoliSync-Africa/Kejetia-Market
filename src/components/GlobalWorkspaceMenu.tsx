@@ -7,7 +7,7 @@ import WorkspaceMenuContent from "./WorkspaceMenuContent";
 import WorkspaceMenuHeader from "./WorkspaceMenuHeader";
 import { usePathname } from "next/navigation";
 import {
-  Menu, X, ShieldCheck, PackageCheck, Languages, Fingerprint,
+  Menu, ShieldCheck, PackageCheck, Languages, Fingerprint,
   Store, Sparkles, Headphones, Building2, Home, LayoutDashboard,
   WalletCards, Megaphone, Scale, LockKeyhole, KeyRound, ClipboardList, Package, Settings, Activity, ReceiptText
 } from "lucide-react";
