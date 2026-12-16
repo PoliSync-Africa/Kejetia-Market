@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 };
 
-const effectiveDate = "1 November 2026";
+const effectiveDate = "16 December 2026";
 const headingStyle = { color: "#f05a00", fontSize: "15px", margin: "14px 0 5px" };
 
 export default function TermsPage() {
