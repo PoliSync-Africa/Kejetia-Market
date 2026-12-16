@@ -25,7 +25,9 @@ jobs:
           --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
           --health-interval 5s
           --health-timeout 5s
-          --health-retries 20    env:
+          --health-retries 20
+
+    env:
       MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
       MONGODB_DB: kejetia_vendor_subscription_test
       CRON_SECRET: isolated-vendor-subscription-cron-secret
