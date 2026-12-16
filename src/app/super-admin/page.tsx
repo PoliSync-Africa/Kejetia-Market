@@ -4,7 +4,7 @@ import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import SuperAdminSignOutButton from "@/components/SuperAdminSignOutButton";
 import SuperAdminOverviewMetrics from "@/components/SuperAdminOverviewMetrics";
 import MetaPixelStatusCard from "@/components/MetaPixelStatusCard";
-import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Activity, Sparkles, BarChart3, ShieldAlert, Search, Bell, BrainCircuit } from "lucide-react";
+import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Activity, Sparkles, BarChart3, ShieldAlert, Search, Bell, BrainCircuit, ReceiptText, Truck } from "lucide-react";
 
 const panels = [
   { title: "Accounts & staff", description: "Manage staff access, approved permissions and account status.", href: "/admin/staff", icon: Users, status: "Existing panel" },
@@ -13,11 +13,14 @@ const panels = [
   { title: "Vendor subscriptions & platform revenue", description: "Review verified vendor subscription payments alongside preserved historical financial records. New buyer-to-vendor sales are not paid through Kejetia.", href: "/admin/finance", icon: WalletCards, status: "Read-only" },
   { title: "Products & listing moderation", description: "Review new listings, search inventory and approve, suspend or remove policy-violating catalogue content.", href: "/admin/products", icon: Package, status: "Existing panel" },
   { title: "Vendor promotions & business advertising", description: "Manage vendor promotions separately from business-account campaigns, review payment evidence and investigate campaign issues.", href: "/super-admin/advertising", icon: Megaphone, status: "Security control" },
-  { title: "Business advertising review", description: "Review submitted advertisements and campaign content. Business-account creation is self-service; each campaign still requires review.", href: "/admin/advertising", icon: Megaphone, status: "Campaign approval" },
+  { title: "Business Account advertising review", description: "Review submitted advertisements and campaign content. Business-account creation is self-service; each campaign still requires review.", href: "/admin/advertising", icon: Megaphone, status: "Campaign approval" },
+  { title: "Seller reconciliation", description: "Review delivery-related seller requests and record audited decisions without initiating payouts.", href: "/admin/reconciliation", icon: ReceiptText, status: "Manual review" },
+  { title: "Delivery tracking & records", description: "Inspect historical shipment events, seller handovers and delivery exceptions. Records remain read-only.", href: "/super-admin/delivery-tracking", icon: Truck, status: "Read-only" },
+  { title: "Verify sensitive actions", description: "Refresh password and MFA verification before privileged changes.", href: "/super-admin/step-up", icon: LockKeyhole, status: "Security control" },
   { title: "Analytics & AI intelligence", description: "Monitor search visibility, marketplace performance, AI insights and scheduled reports.", href: "/super-admin/analytics", icon: BarChart3, status: "Existing panel" },
   { title: "Vendor registration attribution", description: "Review registration sources, date-range trends and attribution coverage.", href: "/super-admin/attribution", icon: BarChart3, status: "Read-only analytics" },
-  { title: "Anti-hacker security surveillance", description: "Monitor failed sign-ins, rate-limit events and privileged activity with masked identifiers and severity-ranked evidence.", href: "/super-admin/security-surveillance", icon: ShieldAlert, status: "Security control" },
-  { title: "Fraud detection intelligence", description: "Review suspicious account, listing, advertising and payment signals. Legacy order signals are historical evidence, not proof of a Kejetia-managed sale.", href: "/super-admin/fraud-intelligence", icon: ShieldAlert, status: "Security control" },
+  { title: "Anti-Hacker Security Surveillance", description: "Monitor failed sign-ins, rate-limit events and privileged activity with masked identifiers and severity-ranked evidence.", href: "/super-admin/security-surveillance", icon: ShieldAlert, status: "Security control" },
+  { title: "Fraud Detection Intelligence", description: "Review suspicious account, listing, advertising and payment signals. Legacy order signals are historical evidence, not proof of a Kejetia-managed sale.", href: "/super-admin/fraud-intelligence", icon: ShieldAlert, status: "Security control" },
   { title: "Historical order records", description: "Inspect legacy order and fulfilment records for audit purposes. New marketplace purchases are arranged directly between buyers and vendors.", href: "/admin/orders", icon: ShoppingCart, status: "Historical / read-only" },
   { title: "Audit & security", description: "Review privileged actions and access-control events with searchable, paginated records.", href: "/admin/audit-logs", icon: ClipboardList, status: "Read-only" },
   { title: "System health", description: "Check the application health endpoint and primary database connectivity.", href: "/super-admin/system-health", icon: Activity, status: "Read-only checks" },
@@ -109,7 +112,7 @@ export default async function SuperAdminDashboardPage({ searchParams }: { search
           <div className="super-admin-panel-grid">
             {visiblePanels.map(panel => {
               const Icon = panel.icon;
-              const available = ["Existing panel", "Read-only", "Security control", "Read-only checks", "Limited write access", "Campaign approval", "Read-only analytics", "Historical / read-only"].includes(panel.status);
+              const available = ["Existing panel", "Read-only", "Security control", "Read-only checks", "Limited write access", "Campaign approval", "Read-only analytics", "Historical / read-only", "Manual review"].includes(panel.status);
               return <article key={panel.title} className={`admin-dashboard-panel-card${available ? " is-available" : " is-planned"}`}>
                 <div className="admin-dashboard-panel-icon"><Icon size={20} /></div>
                 <h3>{panel.title}</h3>
