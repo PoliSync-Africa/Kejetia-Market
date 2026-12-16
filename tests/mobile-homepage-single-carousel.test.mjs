@@ -57,3 +57,13 @@ test("homepage hero stays below the grey category bar and uses three premium pag
   assert.match(finalHeroLayout, /@keyframes fresh-home-image-arrive/);
   assert.match(finalHeroLayout, /@media \(prefers-reduced-motion: reduce\)/);
 });
+
+
+test("support, messages, notifications and sign-in share aligned header control sizing", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const finalHeaderAlignment = css.slice(css.lastIndexOf("Header action alignment: Support"));
+  assert.match(finalHeaderAlignment, /\.header-support-action,[\s\S]*?\.messages-header-action,[\s\S]*?\.notification-trigger,[\s\S]*?\.account-header-action/);
+  assert.match(finalHeaderAlignment, /align-items: center !important;/);
+  assert.match(finalHeaderAlignment, /flex: 0 0 19px !important;[\s\S]*?width: 19px !important;[\s\S]*?height: 19px !important;/);
+  assert.match(finalHeaderAlignment, /font-size: 12px !important;[\s\S]*?line-height: 16px !important;/);
+});
