@@ -11,9 +11,9 @@ export default function SellerGuidePage() {
         <header className="legal-header">
           <span className="section-kicker"><FileText size={15} /> KEJETIA ONLINE MALL · VENDOR RESOURCES</span>
           <h1>Official Vendor Guide &amp; Public Safety Standards</h1>
-          <p><strong>Version 1.0 · Effective date: 1 November 2026</strong></p>
+          <p><strong>Version 1.1 · Effective date: 16 December 2026</strong></p>
           <p>This guide explains vendor onboarding, product listings, consumer rights, product safety, fulfilment, refunds, advertising, privacy, fraud prevention and marketplace enforcement. It applies to vendors using Kejetia Online Mall.</p>
-          <p><strong>Policy status:</strong> This is the published Vendor Guide and Public Safety Standard of Kejetia Online Mall, effective 1 November 2026. It is binding on vendors using the Platform to the extent permitted by applicable law and must be read with the Platform Terms and Conditions, Vendor Policies, Returns and Refunds Policy, Privacy Policy and any vendor-specific terms.</p>
+          <p><strong>Policy status:</strong> This is the published Vendor Guide and Public Safety Standard of Kejetia Online Mall, effective 16 December 2026. It is binding on vendors using the Platform to the extent permitted by applicable law and must be read with the Platform Terms and Conditions, Vendor Policies, Returns and Refunds Policy, Privacy Policy and any vendor-specific terms.</p>
         </header>
         <nav className="legal-index" aria-label="Vendor guide contents">
           <h2>Contents</h2>
