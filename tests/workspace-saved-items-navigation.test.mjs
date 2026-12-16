@@ -23,5 +23,6 @@ test("header workspace menu keeps saved items and order tracking without a works
   assert.match(menu, /Saved items/);
   assert.match(menu, /Track my orders/);
   assert.doesNotMatch(menu, /Categories|Profile & account management/);
+  assert.doesNotMatch(menu, /label: "Listings"|Browse listings|Become a vendor|Vendor workspace/);
   assert.ok(workspacePage.includes('href: "/?saved=1"'));
 });
