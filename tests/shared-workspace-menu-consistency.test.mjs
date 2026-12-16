@@ -18,5 +18,5 @@ test("homepage and internal workspace hamburger controls use the same dimensions
   const styles = read("../src/app/workspace-menu-security.css");
   assert.match(styles, /\.header-main>.workspace-menu-row>.workspace-menu-toggle,[\s\S]*?\.global-workspace \.global-workspace-toggle/);
   assert.match(styles, /width:42px!important;[\s\S]*?height:42px!important;/);
-  assert.match(styles, /border-radius:8px!important/);
+  assert.match(styles, /border-radius: 8px !important;/);\n  assert.match(styles, /\.header-main \.workspace-menu-toggle\.global-workspace-toggle,[\\s\\S]*?\.global-workspace \.global-workspace-toggle/);
 });
