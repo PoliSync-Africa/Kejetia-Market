@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import WorkspaceMenuContent from "./WorkspaceMenuContent";
+import WorkspaceMenuHeader from "./WorkspaceMenuHeader";
 import { usePathname } from "next/navigation";
 import {
   Menu, X, ShieldCheck, PackageCheck, Languages, Fingerprint,
@@ -111,10 +112,10 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
       </button>
       {open && (
         <nav id="global-workspace-panel" className="global-workspace-panel workspace-menu-panel-grouped" aria-label={accessMode === "super-admin" || accessMode === "staff" ? "Administrative dashboard menu" : "Kejetia workspace"}>
-          <div className="global-workspace-heading">
-            <span>{accessMode === "super-admin" ? "SUPER ADMIN DASHBOARD" : accessMode === "staff" ? "ADMIN DASHBOARD" : "KEJETIA WORKSPACE"}</span>
-            <button type="button" aria-label="Close workspace menu" onClick={close}><X size={17} /></button>
-          </div>
+          <WorkspaceMenuHeader
+            label={accessMode === "super-admin" ? "SUPER ADMIN DASHBOARD" : accessMode === "staff" ? "ADMIN DASHBOARD" : "KEJETIA WORKSPACE"}
+            onClose={close}
+          />
           {accessMode === "checking" ? (
             <p role="status" style={{ padding: "10px 14px", margin: 0 }}>Checking account access…</p>
           ) : accessMode === "super-admin" ? (
