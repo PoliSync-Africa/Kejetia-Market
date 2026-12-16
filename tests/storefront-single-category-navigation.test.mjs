@@ -28,8 +28,6 @@ test("homepage category discovery controls open the current mega-menu instead of
 
   assert.match(home, /const openMegaCategoryMenu\s*=\s*\(\)\s*=>\s*\{/,
     "a shared action should open the current mega-menu");
-  assert.match(home, /function openMegaCategoryMenu\s*\(\)\s*\{/,
-    "category discovery controls must have a real current-menu handler");
   assert.doesNotMatch(home, /setCategoryMenuOpen\(true\);\s*document\.querySelector\("\.all-categories-wrap"\)/,
     "category discovery controls must not open the removed legacy menu");
   assert.equal((home.match(/onClick=\{openMegaCategoryMenu\}/g) || []).length, 2,
