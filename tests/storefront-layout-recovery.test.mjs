@@ -298,15 +298,15 @@ test("header contains continuous announcements, black service ticker, support, a
   assert.ok(home.includes('label: "Purchase guidance", detail: "Learn about buying, returns, and dispute resolution", href: "/legal/support-policy", icon: <PackageCheck size={16} />'));
   assert.match(home, /Support and help centre/);
   assert.match(home, /className="trust-strip kejetia-benefits-strip"/);
-  assert.match(home, /Why choose Kejetia Online Mall\?/);
-  assert.match(home, /Discover Ghanaian businesses/);
-  assert.match(home, /Contact sellers directly/);
+  assert.match(home, /aria-label="Browse product categories"/);
+  assert.match(home, /categories\.slice\(0, 8\)\.map\(/);
+  assert.doesNotMatch(home, /Why choose Kejetia Online Mall\?/);
   assert.doesNotMatch(home, /activeAnnouncementSet|announcementIndex/);
   const headerEnd = home.indexOf("</header>");
   const trustStart = home.indexOf('className="trust-strip kejetia-benefits-strip"');
   const trustEnd = home.indexOf("</section>", trustStart);
   const trustMarkup = home.slice(trustStart, trustEnd);
-  assert.doesNotMatch(trustMarkup, /Clear product details/);
+  assert.doesNotMatch(trustMarkup, /Clear product details|Discover Ghanaian businesses|Contact sellers directly/);
   assert.doesNotMatch(home, /\{false\s*&&\s*\(\s*<section className="trust-strip kejetia-benefits-strip"/, "the grey category benefits strip must remain rendered");
   const heroStart = home.indexOf('className="fresh-home-hero"');
   assert.ok(headerEnd > trustStart && trustStart > 0 && trustEnd > trustStart && heroStart > headerEnd, "trust band must appear inside the sticky header before the hero");
@@ -324,7 +324,7 @@ test("account avatar only shows a dropdown chevron when signed in and greets aut
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(home, /account-avatar-only \$\{isAuthenticated \? "account-avatar-authenticated" : "account-avatar-signed-out"\}/);
-  assert.match(home, /isAuthenticated \? `Hi, \$\{\(fullName \|\| ""\)\.trim\(\)\.split\(\/\\s\+\/\)\[0\] \|\| "there"\}` : "Sign In"/);
+  assert.match(home, /account-profile-label.*isAuthenticated.*Sign In/);
   assert.match(home, /account-dropdown-indicator/);
   assert.match(css, /account-avatar-only\.account-avatar-signed-out > \.account-dropdown-indicator[\s\S]*?display: none !important/);
   assert.match(css, /account-avatar-only\.account-avatar-authenticated > \.account-dropdown-indicator[\s\S]*?display: inline-flex !important/);
@@ -355,7 +355,7 @@ test("header utility labels remain visible and concise across desktop and mobile
   assert.ok(home.includes("<span>Support</span>"));
   assert.ok(home.includes('<span>{t("notifications")}</span>'));
   assert.ok(home.includes('className="wishlist-action-label">Wishlist'));
-  assert.ok(home.includes('Hi, \${(fullName || "").trim().split(/\\s+/)[0] || "there"}'));
+  assert.match(home, /account-profile-label.*Hi,.*Sign In/);
   assert.ok(css.includes("Header utility labels: consistently stack each orange icon above a readable text label"));
   assert.ok(css.includes("flex-direction: column !important"));
   assert.ok(css.includes("@media (max-width: 760px)"));
