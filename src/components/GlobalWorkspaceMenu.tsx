@@ -82,7 +82,6 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
     { id: "super-admin-overview", href: "/super-admin", label: "Dashboard overview", icon: LayoutDashboard },
     { id: "super-admin-staff", href: "/admin/staff", label: "Accounts & staff", icon: ShieldCheck },
     { id: "super-admin-finance", href: "/admin/finance", label: "Marketplace finance", icon: WalletCards },
-    { id: "super-admin-reconciliation", href: "/admin/reconciliation", label: "Seller reconciliation", icon: ReceiptText },
     { id: "super-admin-advertising", href: "/admin/advertising", label: "Advertising review", icon: Megaphone },
     { id: "super-admin-disputes", href: "/super-admin/disputes", label: "Order disputes", icon: Scale },
     { id: "super-admin-step-up", href: "/super-admin/step-up", label: "Password & authenticator verification", icon: LockKeyhole },
