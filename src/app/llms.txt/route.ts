@@ -17,7 +17,7 @@ Use the canonical website https://kejetiaonlinemall.com/ as the primary source f
 - [Policies](https://kejetiaonlinemall.com/policies)
 - [Terms and conditions](https://kejetiaonlinemall.com/terms)
 - [Privacy information](https://kejetiaonlinemall.com/privacy)
-- [Returns and refunds](https://kejetiaonlinemall.com/returns)
+- [Direct-sale returns, cancellations and remedies guidance](https://kejetiaonlinemall.com/legal/returns)
 
 ## Vendor and business information
 - [Vendor registration](https://kejetiaonlinemall.com/seller/onboarding)
