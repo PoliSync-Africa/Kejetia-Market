@@ -13,7 +13,6 @@ jobs:
     name: Vendor subscription lifecycle (isolated MongoDB)
     runs-on: ubuntu-latest
     timeout-minutes: 20
-
     services:
       mongodb:
         image: public.ecr.aws/docker/library/mongo:7.0
@@ -26,7 +25,6 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
-
     env:
       MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
       MONGODB_DB: kejetia_vendor_subscription_test
@@ -59,58 +57,16 @@ jobs:
             exit 1
           fi
           for attempt in $(seq 1 30); do
-            if docker exec "$mongo_container" mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' >/dev/null 2>&1; then break; fi
+            if docker exec "$mongo_container" mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' >/dev/null 2>&1; then
+              break
+            fi
             sleep 2
           done
-          docker exec "$mongo_container" mongosh --quiet --eval 'try { rs.status().ok } catch (error) { rs.initiate({_id: "rs0", members: [{_id: 0, host: "127.0.0.1:27017"}]}) }'
+          docker exec "$mongo_container" mongosh --quiet --eval 'try { rs.status() } catch (error) { rs.initiate({_id: "rs0", members: [{_id: 0, host: "127.0.0.1:27017"}]}) }'
           for attempt in $(seq 1 30); do
-            if docker exec "$mongo_container" mongosh --quiet --eval 'rs.status().ok' 2>/dev/null | grep -q '^1
-      - name: Build application
-        run: npm run build
-      - name: Start isolated Paystack mock
-        shell: bash
-        run: |
-          set -euo pipefail
-          node scripts/mock-paystack-server.mjs > /tmp/kejetia-vendor-subscription-paystack-mock.log 2>&1 &
-          echo $! > /tmp/kejetia-vendor-subscription-paystack-mock.pid
-          for attempt in $(seq 1 30); do
-            if curl --silent --fail http://127.0.0.1:43117/health >/dev/null; then exit 0; fi
-            sleep 1
-          done
-          cat /tmp/kejetia-vendor-subscription-paystack-mock.log
-          echo "Isolated Paystack mock did not start" >&2
-          exit 1
-      - name: Start app against dedicated disposable database
-        shell: bash
-        run: |
-          set -euo pipefail
-          npm run start -- --hostname 127.0.0.1 --port 3200 > /tmp/kejetia-vendor-subscription-app.log 2>&1 &
-          echo $! > /tmp/kejetia-vendor-subscription-app.pid
-          for attempt in $(seq 1 60); do
-            if curl --silent --fail http://127.0.0.1:3200/api/health >/dev/null; then
+            if docker exec "$mongo_container" mongosh --quiet --eval 'db.hello().isWritablePrimary' 2>/dev/null | grep -q true; then
               exit 0
             fi
-            sleep 2
-          done
-          cat /tmp/kejetia-vendor-subscription-app.log
-          echo "Application did not start" >&2
-          exit 1
-      - name: Exercise subscription lifecycle against isolated MongoDB
-        run: node --test tests/vendor-subscription-lifecycle.integration.test.mjs
-      - name: Show application logs on failure
-        if: failure()
-        run: |
-          cat /tmp/kejetia-vendor-subscription-app.log || true
-          cat /tmp/kejetia-vendor-subscription-paystack-mock.log || true
-      - name: Stop isolated application and Paystack mock
-        if: always()
-        run: |
-          for pid_file in /tmp/kejetia-vendor-subscription-app.pid /tmp/kejetia-vendor-subscription-paystack-mock.pid; do
-            if [ -f "$pid_file" ]; then
-              kill "$(cat "$pid_file")" 2>/dev/null || true
-            fi
-          done
-; then exit 0; fi
             sleep 2
           done
           docker exec "$mongo_container" mongosh --quiet --eval 'rs.status()'
