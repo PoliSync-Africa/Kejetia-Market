@@ -1,0 +1,21 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+test("homepage and internal workspace menus use the same shared feature content", () => {
+  const homepage = read("../src/app/HomePageClient.tsx");
+  const internal = read("../src/components/GlobalWorkspaceMenu.tsx");
+  const shared = read("../src/components/WorkspaceMenuContent.tsx");
+  assert.match(homepage, /WorkspaceMenuContent onNavigate=/);
+  assert.match(internal, /WorkspaceMenuContent onNavigate=\{close\}/);
+  for (const heading of ["My Account", "Business", "Privacy & Security", "Settings & Accessibility", "Support"]) {
+    assert.ok(shared.includes(heading), `shared workspace menu should include ${heading}`);
+  }
+  assert.doesNotMatch(shared, /workspace-menu-group-chevron|workspace-menu-submenu-chevron/);
+});
+test("homepage and internal workspace hamburger controls use the same dimensions", () => {
+  const styles = read("../src/app/workspace-menu-security.css");
+  assert.match(styles, /\.header-main>.workspace-menu-row>.workspace-menu-toggle,[\s\S]*?\.global-workspace \.global-workspace-toggle/);
+  assert.match(styles, /width:42px!important;[\s\S]*?height:42px!important;/);
+  assert.match(styles, /border-radius:8px!important/);
+});
