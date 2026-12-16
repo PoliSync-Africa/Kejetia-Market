@@ -299,7 +299,7 @@ test("header contains continuous announcements, black service ticker, support, a
   assert.match(home, /Support and help centre/);
   assert.match(home, /className="trust-strip kejetia-benefits-strip"/);
   assert.match(home, /aria-label="Browse product categories"/);
-  assert.match(home, /categories\\.slice\\(0, 8\\)\\.map\\(/);
+  assert.match(home, /categories\.slice\(0, 8\)\.map\(/);
   assert.doesNotMatch(home, /Why choose Kejetia Online Mall\?/);
   assert.doesNotMatch(home, /Discover Ghanaian businesses/);
   assert.doesNotMatch(home, /Contact sellers directly/);
@@ -326,7 +326,7 @@ test("account avatar only shows a dropdown chevron when signed in and greets aut
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(home, /account-avatar-only \$\{isAuthenticated \? "account-avatar-authenticated" : "account-avatar-signed-out"\}/);
-  assert.match(home, /isAuthenticated \? `Hi, \$\{\(fullName \|\| ""\)\.trim\(\)\.split\(\/\\s\+\/\)\[0\] \|\| "there"\}` : "Sign In"/);
+  assert.match(home, /isAuthenticated \? `Hi, \$\{\(fullName \|\| ""\)\.trim\(\)\.split\(\/\s\+\/\)\[0\] \|\| "there"\}` : "Sign In"/);
   assert.match(home, /account-dropdown-indicator/);
   assert.match(css, /account-avatar-only\.account-avatar-signed-out > \.account-dropdown-indicator[\s\S]*?display: none !important/);
   assert.match(css, /account-avatar-only\.account-avatar-authenticated > \.account-dropdown-indicator[\s\S]*?display: inline-flex !important/);
@@ -357,7 +357,7 @@ test("header utility labels remain visible and concise across desktop and mobile
   assert.ok(home.includes("<span>Support</span>"));
   assert.ok(home.includes('<span>{t("notifications")}</span>'));
   assert.ok(home.includes('className="wishlist-action-label">Wishlist'));
-  assert.ok(home.includes('Hi, \${(fullName || "").trim().split(/\\s+/)[0] || "there"}'));
+  assert.ok(home.includes('Hi, \${(fullName || "").trim().split(/\s+/)[0] || "there"}'));
   assert.ok(css.includes("Header utility labels: consistently stack each orange icon above a readable text label"));
   assert.ok(css.includes("flex-direction: column !important"));
   assert.ok(css.includes("@media (max-width: 760px)"));
