@@ -87,7 +87,7 @@ test("homepage category navigation is explicitly rendered in the visible grey st
   assert.match(source, /<nav className="kejetia-category-links" aria-label="Browse product categories">/);
   assert.match(source, /categories\.slice\(0, 8\)\.map\(/);
   assert.match(source, /<span>More<\/span>/);
-  assert.match(css, /\.kejetia-category-links\s*\{[\s\\S]*?background:\s*#454b52/);
+  assert.match(css, /\.kejetia-category-links\s*\{[\s\S]*?background:\s*#454b52/);
 });
 
 
