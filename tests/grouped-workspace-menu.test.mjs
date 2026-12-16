@@ -3,38 +3,43 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const home = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+const sharedMenu = readFileSync(new URL("../src/components/WorkspaceMenuContent.tsx", import.meta.url), "utf8");
+const globalMenu = readFileSync(new URL("../src/components/GlobalWorkspaceMenu.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/app/workspace-menu-groups.css", import.meta.url), "utf8");
+const securityStyles = readFileSync(new URL("../src/app/workspace-menu-security.css", import.meta.url), "utf8");
 const layout = readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
 
-test("workspace menu shows the remaining grouped categories, without Listings, Messages, or Support groups", () => {
-  for (const category of ["My Account", "Business", "Payments", "Promotions", "Privacy", "Settings"]) {
-    assert.match(home, new RegExp(`label: "${category}"`));
+test("homepage and internal pages render the same shared workspace feature component", () => {
+  assert.match(home, /<WorkspaceMenuContent onNavigate=/);
+  assert.match(globalMenu, /<WorkspaceMenuContent onNavigate=/);
+  for (const category of ["My Account", "Business", "Privacy & Security", "Settings & Accessibility", "Support"]) {
+    assert.ok(sharedMenu.includes(`title: "${category}"`), `shared menu should include ${category}`);
   }
-  assert.doesNotMatch(home, /label: "Orders & Messages"/);
-  assert.doesNotMatch(home, /id: "orders"/);
-  assert.doesNotMatch(home, /id: "support", label: "Support"/);
-  assert.doesNotMatch(home, /workspace-menu-intro/);
+  for (const feature of ["Saved items", "Track my orders", "Help centre & support", "Language preferences"]) {
+    assert.ok(sharedMenu.includes(`label: "${feature}"`), `shared menu should include ${feature}`);
+  }
 });
 
-test("Messages and Support remain available in the header", () => {
-  assert.match(home, /className="header-action messages-header-action"/);
-  assert.match(home, /className="header-action header-support-action"/);
-  assert.match(home, /aria-label="Kejetia customer support"/);
+test("shared workspace menu remains a single scrollable list without submenu arrows or the retired Listings group", () => {
+  assert.match(sharedMenu, /workspace-menu-content/);
+  assert.match(sharedMenu, /workspace-menu-category/);
+  assert.doesNotMatch(sharedMenu, /Browse listings|Become a vendor|Vendor workspace|ChevronRight|workspace-menu-submenu/);
+  assert.doesNotMatch(sharedMenu, /title: "Listings"|title: "Messages"/);
+  assert.match(styles, /\.workspace-menu-content\s*\{[\s\S]*?overflow-y:\s*auto/);
+  assert.match(styles, /\.workspace-menu-category-items/);
 });
 
-test("workspace groups expose submenu choices by pointer hover and keyboard focus", () => {
-  assert.match(home, /onMouseEnter=\{\(\) => setActiveWorkspaceGroup\(group\.id\)\}/);
-  assert.match(home, /onFocus=\{\(\) => setActiveWorkspaceGroup\(group\.id\)\}/);
-  assert.match(home, /workspace-menu-submenu/);
-  assert.match(home, /aria-expanded=\{active\}/);
+test("homepage and internal hamburger controls share the same class and dimensions", () => {
+  assert.match(home, /className="icon-button workspace-menu-toggle global-workspace-toggle"/);
+  assert.match(globalMenu, /className="global-workspace-toggle"/);
+  assert.match(styles, /\.header-main \.workspace-menu-toggle\.global-workspace-toggle/);
+  assert.match(styles, /\.global-workspace \.global-workspace-toggle/);
+  assert.match(styles, /width: 42px !important/);
+  assert.match(styles, /height: 42px !important/);
+  assert.match(styles, /width: 22px !important/);
+  assert.match(securityStyles, /width:42px!important/);
 });
 
-test("workspace submenu remains usable on narrow screens and does not require hover", () => {
-  assert.match(styles, /@media\s*\(max-width:\s*760px\)/);
-  assert.match(styles, /\.workspace-menu-group\[data-active="true"\]/);
-  assert.match(styles, /\.workspace-menu-submenu/);
-});
-
-test("grouped menu styles load after the existing global styles", () => {
+test("grouped workspace styles load after the existing global styles", () => {
   assert.match(layout, /import "\.\/square-header-rails\.css";\s*import "\.\/workspace-menu-groups\.css";/);
 });
