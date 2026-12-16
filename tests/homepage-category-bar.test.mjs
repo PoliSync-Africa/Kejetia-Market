@@ -20,6 +20,12 @@ test("homepage category bar renders visible category links and a More menu", () 
     "category links should stay on one horizontal line");
   assert.match(css, /\.kejetia-category-links\s+button[\s\S]*?white-space:\s*nowrap/,
     "category labels should not wrap onto multiple lines");
+  assert.match(css, /Homepage category strip: one continuous, visible grey navigation row[\\s\\S]*?height:\\s*36px\\s*!important;[\\s\\S]*?min-height:\\s*36px\\s*!important;/,
+    "the final category strip override should keep a consistent 36px height");
+  assert.match(css, /\.kejetia-category-links\\s*>\\s*button:nth-child\\(n\\+5\\)[\\s\\S]*?display:\\s*inline-flex\\s*!important;/,
+    "mobile overrides must keep later categories visible and scrollable");
+  assert.match(css, /\.kejetia-category-links\\s*\\{[\\s\\S]*?overflow-x:\\s*auto\\s*!important;/,
+    "mobile category links should scroll horizontally instead of being clipped");
 });
 
 test("category bar remains in normal flow and is responsive", () => {
