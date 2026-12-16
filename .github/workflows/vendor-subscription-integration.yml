@@ -65,31 +65,6 @@ jobs:
           docker exec "$mongo_container" mongosh --quiet --eval 'rs.status()'
           echo "MongoDB replica set did not become ready" >&2
           exit 1
-        shell: bash
-        run: |
-          set -euo pipefail
-          mongo_container="$(docker ps --format '{{.ID}} {{.Image}}' | awk '$2 ~ /mongo/ { print $1; exit }')"
-          if [ -z "$mongo_container" ]; then
-            echo "MongoDB service container was not found" >&2
-            docker ps --all
-            exit 1
-          fi
-          for attempt in $(seq 1 30); do
-            if docker exec "$mongo_container" mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' >/dev/null 2>&1; then
-              break
-            fi
-            sleep 2
-          done
-          docker exec "$mongo_container" mongosh --quiet --eval 'try { rs.status() } catch (error) { rs.initiate({_id: "rs0", members: [{_id: 0, host: "127.0.0.1:27017"}]}) }'
-          for attempt in $(seq 1 30); do
-            if docker exec "$mongo_container" mongosh --quiet --eval 'db.hello().isWritablePrimary' 2>/dev/null | grep -q true; then
-              exit 0
-            fi
-            sleep 2
-          done
-          docker exec "$mongo_container" mongosh --quiet --eval 'rs.status()'
-          echo "MongoDB replica set did not become ready" >&2
-          exit 1
       - name: Build application
         run: npm run build
       - name: Start isolated Paystack mock
