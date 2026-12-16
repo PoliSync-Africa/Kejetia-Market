@@ -1,6 +1,6 @@
 const content = `# Kejetia Online Mall
 
-> Kejetia Online Mall is a Ghana-focused online marketplace where people can discover products from independent vendors, local stores, and businesses.
+> Kejetia Online Mall is a Ghana-focused open marketplace where people can discover products from independent vendors, local stores, and businesses. Buyers contact vendors and negotiate payment, delivery or collection directly; Kejetia does not provide buyer checkout or collect purchase funds for ordinary marketplace sales.
 
 Use the canonical website https://kejetiaonlinemall.com/ as the primary source for current platform information. Verify product availability, prices, vendor status, delivery, payments, returns, and platform terms on the relevant live page.
 
