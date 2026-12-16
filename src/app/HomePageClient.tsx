@@ -2097,13 +2097,28 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                   {categories.map(category => <button type="button" role="menuitem" key={category.name} onClick={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{categoryName(category.name)} <ArrowRight size={14}/></button>)}
                 </div>}
               </div>
-              <Link className="storefront-nav-link is-current" href="/" aria-current="page">{t("home")}</Link>
-              <a className="storefront-nav-link" href="#deals">Deals</a>
-              <a className="storefront-nav-link" href="#products">Brand Stores</a>
-              <Link className="storefront-nav-link" href="/advertise">Promotions</Link>
-              <a className="storefront-nav-link" href="#products">New Arrivals</a>
-              <a className="storefront-nav-link" href="#products">Best Sellers</a>
-              <Link className="storefront-nav-link" href="/seller/onboarding">Sell on Kejetia</Link>
+              {["Phones & tablets", "Fashion", "Home & living", "Computing", "Beauty", "Sports & outdoors", "Health & wellness"].map((navCategory) => {
+                const category = categories.find((item) => item.name.toLowerCase() === navCategory.toLowerCase());
+                if (!category) return null;
+                return <button key={category.name} type="button" className="storefront-nav-link storefront-nav-category" onClick={() => {
+                  setActiveCategory(category.name);
+                  refreshCatalogueWithFilters({}, search, category.name, activeBusinessType);
+                  document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}>{categoryName(category.name)}</button>;
+              })}
+              <details className="storefront-nav-more">
+                <summary className="storefront-nav-link">More <ChevronDown size={14} aria-hidden="true" /></summary>
+                <div className="storefront-nav-more-menu" role="menu" aria-label="More shopping categories">
+                  {categories.filter((category) => !["Phones & tablets", "Fashion", "Home & living", "Computing", "Beauty", "Sports & outdoors", "Health & wellness"].includes(category.name)).map((category) => (
+                    <button key={category.name} type="button" role="menuitem" onClick={(event) => {
+                      setActiveCategory(category.name);
+                      refreshCatalogueWithFilters({}, search, category.name, activeBusinessType);
+                      event.currentTarget.closest("details")?.removeAttribute("open");
+                      document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}>{categoryName(category.name)} <ArrowRight size={14} aria-hidden="true" /></button>
+                  ))}
+                </div>
+              </details>
               <span className="storefront-nav-spacer" />
 
             </div>
