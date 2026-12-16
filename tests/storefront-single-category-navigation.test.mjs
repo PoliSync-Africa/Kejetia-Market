@@ -17,7 +17,7 @@ test("homepage renders one category navigation implementation and no legacy More
 
 test("the single mega-menu keeps every category available with an icon and category image hints", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(home, /\{categories\.map\(category => \{/);
+  assert.match(home, /\{categories\.map\(\(category\)\s*=>\s*\{/);
   assert.match(home, /const CategoryIcon = iconMap\[category\.icon\] \|\| ShoppingBag/);
   assert.match(home, /MEGA_MENU_IMAGE_HINTS/);
   assert.match(home, /kejetia-category-mega-menu/);
