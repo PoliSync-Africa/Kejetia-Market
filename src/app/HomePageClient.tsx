@@ -1889,7 +1889,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
         </div>
         <div className={mobileMenu ? "container header-main workspace-menu-is-open" : "container header-main"}>
           <div className="workspace-menu-row">
-            <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} aria-controls="homepage-workspace-menu" onClick={() => toggleDropdownByUser("workspace", mobileMenu, setMobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
+            <button type="button" className="icon-button workspace-menu-toggle global-workspace-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} aria-controls="homepage-workspace-menu" onClick={() => toggleDropdownByUser("workspace", mobileMenu, setMobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
             {mobileMenu && <div id="homepage-workspace-menu" className="workspace-menu-panel workspace-menu-panel-grouped" role="dialog" aria-label="Kejetia workspace menu">
               <div className="workspace-menu-heading"><span className="section-kicker">KEJETIA WORKSPACE</span><button type="button" className="icon-button" aria-label="Close menu" onClick={() => closeDropdownByUser("workspace", setMobileMenu)}><X size={18}/></button></div>
               <WorkspaceMenuContent onNavigate={() => closeDropdownByUser("workspace", setMobileMenu)} />
