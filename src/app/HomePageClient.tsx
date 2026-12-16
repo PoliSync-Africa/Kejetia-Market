@@ -386,7 +386,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     const hoverMenus = [
       { key: "workspace", selector: ".workspace-menu-row, .workspace-menu-panel", setOpen: setMobileMenu },
       { key: "filters", selector: ".header-filter-wrap, .mobile-filter-panel", setOpen: setHeaderFiltersOpen },
-      { key: "categories", selector: ".all-categories-wrap, #all-categories-menu", setOpen: setCategoryMenuOpen },
       // The backdrop is a page overlay, not part of the trigger-to-panel hover bridge.
       { key: "megaCategories", selector: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu", setOpen: setMegaMenuOpen },
       { key: "languageMenu", selector: ".storefront-language-wrap", setOpen: setLanguageMenuOpen },
@@ -404,7 +403,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     const hoverMenuSelectors = [
       ".workspace-menu-row, .workspace-menu-panel",
       ".header-filter-wrap, .mobile-filter-panel",
-      ".all-categories-wrap, #all-categories-menu",
       ".kejetia-category-mega-wrap, .kejetia-category-mega-menu",
       ".storefront-language-wrap",
       ".account-switcher-wrap",
@@ -439,8 +437,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
         setLanguageMenuOpen(false);
         pinnedDropdownsRef.current.delete("languageMenu");
       }
-      if (!target.closest(".all-categories-wrap, #all-categories-menu")) {
-        setCategoryMenuOpen(false);
         pinnedDropdownsRef.current.delete("categories");
       }
       if (!target.closest(".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop")) {
@@ -523,7 +519,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
       
       setHeaderFiltersOpen(false);
       setLanguageMenuOpen(false);
-      setCategoryMenuOpen(false);
       setMegaMenuOpen(false);
       setMobileMenu(false);
     }
@@ -666,9 +661,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const [visibleNavCategoryCount, setVisibleNavCategoryCount] = useState(8);
-  const categoryMenuRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const updateVisibleNavCategories = () => {
       const width = window.innerWidth;
@@ -1691,7 +1684,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     pinnedDropdownsRef.current.delete("filters");
     setLanguageMenuOpen(false);
     pinnedDropdownsRef.current.delete("languageMenu");
-    setCategoryMenuOpen(false);
     pinnedDropdownsRef.current.delete("categories");
 
     window.requestAnimationFrame(() => {
@@ -1707,10 +1699,8 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     refreshCatalogueWithFilters({}, query, category, activeBusinessType);
     setMegaMenuOpen(false);
     pinnedDropdownsRef.current.delete("megaCategories");
-    setCategoryMenuOpen(false);
     pinnedDropdownsRef.current.delete("categories");
     setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");
-    setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
     window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
@@ -2106,11 +2096,9 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                 pinnedDropdownsRef.current.delete("filters");
                 setLanguageMenuOpen(false);
                 pinnedDropdownsRef.current.delete("languageMenu");
-                setCategoryMenuOpen(false);
                 pinnedDropdownsRef.current.delete("categories");
                 closeDropdownByUser("filters", setHeaderFiltersOpen);
                 closeDropdownByUser("languageMenu", setLanguageMenuOpen);
-                closeDropdownByUser("categories", setCategoryMenuOpen);
               }}
             >
               <LayoutGrid size={17} strokeWidth={1.9} aria-hidden="true" />
