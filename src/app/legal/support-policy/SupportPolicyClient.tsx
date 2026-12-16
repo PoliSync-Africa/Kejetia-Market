@@ -11,7 +11,7 @@ export default function SupportPolicyPage() {
         <header className="legal-header">
           <span className="section-kicker"><FileText size={15} /> KEJETIA ONLINE MALL · LEGAL CENTRE</span>
           <h1>Legal Contracts and Customer Support Policy</h1>
-          <p><strong>Version 1.0 · Effective date: 1 November 2026</strong></p>
+          <p><strong>Version 1.1 · Effective date: 16 December 2026</strong></p>
           <p>This policy sets standards for buyer and seller contracts, customer support, orders, payments, delivery, complaints, refunds, platform enforcement and legal escalation on Kejetia Online Mall.</p>
 
         </header>
