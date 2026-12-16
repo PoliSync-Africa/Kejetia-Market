@@ -388,7 +388,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
       { key: "filters", selector: ".header-filter-wrap, .mobile-filter-panel", setOpen: setHeaderFiltersOpen },
       { key: "categories", selector: ".all-categories-wrap, #all-categories-menu", setOpen: setCategoryMenuOpen },
       // The backdrop is a page overlay, not part of the trigger-to-panel hover bridge.
-      { key: "megaCategories", selector: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu", setOpen: setMegaMenuOpen },
+      { key: "megaCategories", selector: ".kejetia-category-main-wrap, .kejetia-category-more-wrap, .kejetia-category-mega-menu", setOpen: setMegaMenuOpen },
       { key: "languageMenu", selector: ".storefront-language-wrap", setOpen: setLanguageMenuOpen },
       { key: "accountMenu", selector: ".account-switcher-wrap", setOpen: setAccountSwitcherOpen },
       { key: "wishlistMenu", selector: ".saved-wrap, .mobile-saved-panel", setOpen: setSavedOpen },
@@ -405,7 +405,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
       ".workspace-menu-row, .workspace-menu-panel",
       ".header-filter-wrap, .mobile-filter-panel",
       ".all-categories-wrap, #all-categories-menu",
-      ".kejetia-category-mega-wrap, .kejetia-category-mega-menu",
+      ".kejetia-category-main-wrap, .kejetia-category-more-wrap, .kejetia-category-mega-menu",
       ".storefront-language-wrap",
       ".account-switcher-wrap",
       ".saved-wrap, .mobile-saved-panel",
@@ -443,7 +443,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
         setCategoryMenuOpen(false);
         pinnedDropdownsRef.current.delete("categories");
       }
-      if (!target.closest(".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop")) {
+      if (!target.closest(".kejetia-category-main-wrap, .kejetia-category-more-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop")) {
         setMegaMenuOpen(false);
         pinnedDropdownsRef.current.delete("megaCategories");
       }
@@ -2135,13 +2135,11 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
 
       <section className="trust-strip kejetia-benefits-strip" aria-label="Shop product categories">
         <div className="container trust-inner">
-          <nav className="kejetia-category-links" aria-label="Browse product categories">
-            {categories.slice(0, 8).map((category) => <button key={category.name} type="button" onClick={() => applyMegaMenuSelection("", category.name)}>{categoryName(category.name)}</button>)}
-          </nav>
-          <div className="kejetia-category-mega-wrap">
+
+          <div className="kejetia-category-main-wrap kejetia-category-mega-wrap">
             <button
               type="button"
-              className="kejetia-category-mega-trigger"
+              className="kejetia-category-mega-trigger kejetia-category-main-trigger"
               aria-expanded={megaMenuOpen}
               aria-controls="kejetia-category-mega-menu"
               onClick={() => {
@@ -2171,7 +2169,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               }}
             >
               <LayoutGrid size={17} strokeWidth={1.9} aria-hidden="true" />
-              <span>More</span>
+              <span>Categories</span>
               <ChevronDown size={14} aria-hidden="true" />
             </button>
             {megaMenuOpen && <>
@@ -2246,6 +2244,24 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                 </div>
               </section>
             </>}
+          </div>
+          <nav className="kejetia-category-links" aria-label="Browse product categories">
+            {categories.slice(0, 6).map((category) => <button key={category.name} type="button" onClick={() => applyMegaMenuSelection("", category.name)}>{categoryName(category.name)}</button>)}
+          </nav>
+          <div className="kejetia-category-more-wrap">
+            <button type="button" className="kejetia-category-more-trigger" aria-expanded={megaMenuOpen} aria-controls="kejetia-category-mega-menu" onClick={() => {
+              const shouldClose = megaMenuOpen && pinnedDropdownsRef.current.has("megaCategories");
+              const nextOpen = !shouldClose;
+              if (nextOpen) {
+                setMegaMenuActiveCategory("Featured");
+                pinnedDropdownsRef.current.add("megaCategories");
+              } else {
+                pinnedDropdownsRef.current.delete("megaCategories");
+              }
+              setMegaMenuOpen(nextOpen);
+            }}>
+              <span>More</span><ChevronDown size={14} aria-hidden="true" />
+            </button>
           </div>
 
         </div>
