@@ -42,7 +42,7 @@ export default async function SuperAdminDashboardPage({ searchParams }: { search
         <div className="super-admin-side-label">CONTROL CENTRE</div>
         <Link href="/super-admin" className="super-admin-nav-link active"><Activity size={16} /> Dashboard</Link>
         <div className="super-admin-side-label">OPERATIONS</div>
-        <Link href="/super-admin/accounts" className="super-admin-nav-link"><Users size={16} /> Accounts & staff</Link>
+        <Link href="/admin/staff" className="super-admin-nav-link"><Users size={16} /> Accounts & staff</Link>
         <Link href="/admin/products" className="super-admin-nav-link"><Package size={16} /> Marketplace</Link>
         <Link href="/admin/orders" className="super-admin-nav-link"><ShoppingCart size={16} /> Historical records</Link>
         <Link href="/admin/finance" className="super-admin-nav-link"><WalletCards size={16} /> Subscriptions & revenue</Link>
