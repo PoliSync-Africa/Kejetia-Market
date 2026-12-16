@@ -118,7 +118,7 @@ test("structural Categories strip styles target the header child and bound deskt
 test("the single Categories strip uses the approved deep-grey background after all legacy overrides", () => {
   const css = readFileSync(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
   const finalFix = css.slice(css.lastIndexOf("Root-cause fix: one category navigation only"));
-  assert.match(finalFix, /section\.trust-strip\.kejetia-benefits-strip\s*\{[\s\\S]*?background: #454b52 !important;[\s\\S]*?background-color: #454b52 !important;/);
-  assert.match(finalFix, /\.kejetia-category-mega-wrap\s*\{[\s\\S]*?order: 0 !important;/);
-  assert.match(finalFix, /\.kejetia-category-links\s*\{[\s\\S]*?order: 1 !important;[\s\\S]*?background: #454b52 !important;/);
+  assert.match(finalFix, /section\.trust-strip\.kejetia-benefits-strip\s*\{[\s\S]*?background: #454b52 !important;[\s\S]*?background-color: #454b52 !important;/);
+  assert.match(finalFix, /\.kejetia-category-mega-wrap\s*\{[\s\S]*?order: 0 !important;/);
+  assert.match(finalFix, /\.kejetia-category-links\s*\{[\s\S]*?order: 1 !important;[\s\S]*?background: #454b52 !important;/);
 });
