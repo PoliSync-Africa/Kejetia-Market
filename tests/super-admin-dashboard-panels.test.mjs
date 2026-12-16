@@ -63,13 +63,13 @@ test("dashboard requires a valid Super Admin session on the server", () => {
 });
 
 
-test("Super Admin dashboard and workspace menu expose reconciliation and system health", () => {
+test("Super Admin dashboard and workspace menu expose system health without promoting legacy seller reconciliation", () => {
   const menu = read("../src/components/GlobalWorkspaceMenu.tsx");
   const healthPage = read("../src/app/super-admin/system-health/page.tsx");
   const healthClient = read("../src/app/super-admin/system-health/SystemHealthClient.tsx");
-  assert.ok(dashboard.includes('href: "/admin/reconciliation"'));
+  assert.ok(!dashboard.includes('href: "/admin/reconciliation"'));
   assert.ok(dashboard.includes('href: "/super-admin/system-health"'));
-  assert.ok(menu.includes('href: "/admin/reconciliation"'));
+  assert.ok(!menu.includes('href: "/admin/reconciliation"'));
   assert.ok(menu.includes('href: "/super-admin/system-health"'));
   assert.ok(healthPage.includes("await getCurrentSuperAdmin()"));
   assert.ok(healthPage.includes('redirect("/super-admin/login")'));
