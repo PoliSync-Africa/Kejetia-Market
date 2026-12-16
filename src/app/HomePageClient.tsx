@@ -1682,6 +1682,23 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     return { label, image };
   });
 
+  const openMegaCategoryMenu = () => {
+    setMegaMenuActiveCategory("Featured");
+    setMegaMenuOpen(true);
+    pinnedDropdownsRef.current.add("megaCategories");
+
+    setHeaderFiltersOpen(false);
+    pinnedDropdownsRef.current.delete("filters");
+    setLanguageMenuOpen(false);
+    pinnedDropdownsRef.current.delete("languageMenu");
+    setCategoryMenuOpen(false);
+    pinnedDropdownsRef.current.delete("categories");
+
+    window.requestAnimationFrame(() => {
+      document.querySelector(".kejetia-category-mega-wrap")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
   const applyMegaMenuSelection = (query: string, category: string) => {
     setSearch(query);
     setVisualMatches(null);
@@ -2285,7 +2302,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
           <section id="categories" className="storefront-reference-categories container" aria-labelledby="storefront-reference-categories-title">
             <div className="storefront-reference-section-head">
               <h2 id="storefront-reference-categories-title">Shop by Category</h2>
-              <button type="button" onClick={() => { setCategoryMenuOpen(true); document.querySelector(".all-categories-wrap")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>View all categories <ArrowUpRight size={17} aria-hidden="true" /></button>
+              <button type="button" onClick={openMegaCategoryMenu}>View all categories <ArrowUpRight size={17} aria-hidden="true" /></button>
             </div>
             <div className="storefront-reference-category-grid">
               {categories.slice(0, 7).map((category) => {
@@ -2299,10 +2316,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                   <strong>{categoryName(category.name)}</strong>
                 </button>;
               })}
-              <button type="button" className="storefront-reference-category-tile storefront-reference-category-more" onClick={() => {
-                setCategoryMenuOpen(true);
-                document.querySelector(".all-categories-wrap")?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}>
+              <button type="button" className="storefront-reference-category-tile storefront-reference-category-more" onClick={openMegaCategoryMenu}>
                 <span className="storefront-reference-category-icon"><LayoutGrid size={27} strokeWidth={1.8} aria-hidden="true" /></span>
                 <strong>More categories</strong>
               </button>
