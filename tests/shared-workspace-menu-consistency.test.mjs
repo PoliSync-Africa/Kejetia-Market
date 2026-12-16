@@ -12,6 +12,7 @@ test("homepage and internal workspace menus use the same shared feature content"
     assert.ok(shared.includes(heading), `shared workspace menu should include ${heading}`);
   }
   assert.doesNotMatch(shared, /workspace-menu-group-chevron|workspace-menu-submenu-chevron/);
+  assert.match(internal, /\(accessMode === "super-admin" \|\| accessMode === "staff"\) && <div className="global-workspace-settings">/);
 });
 test("homepage and internal workspace hamburger controls use the same dimensions", () => {
   const styles = read("../src/app/workspace-menu-security.css");
