@@ -19,7 +19,7 @@ test("Super Admin dashboard exposes the existing sensitive-action security contr
 
 test("all four operational panels link to implemented pages and protected APIs", () => {
   const panels = [
-    { path: "/admin/orders", status: "Read-only", page: "../src/app/admin/orders/page.tsx", api: "../src/app/api/admin/orders/route.ts" },
+    { path: "/admin/orders", status: "Historical / read-only", page: "../src/app/admin/orders/page.tsx", api: "../src/app/api/admin/orders/route.ts" },
     { path: "/admin/products", status: "Existing panel", page: "../src/app/admin/products/page.tsx", api: "../src/app/api/admin/products/route.ts" },
     { path: "/admin/audit-logs", status: "Read-only", page: "../src/app/admin/audit-logs/page.tsx", api: "../src/app/api/admin/audit-logs/route.ts" },
     { path: "/admin/settings", status: "Limited write access", page: "../src/app/admin/settings/page.tsx", api: "../src/app/api/admin/settings/route.ts" }
@@ -63,13 +63,13 @@ test("dashboard requires a valid Super Admin session on the server", () => {
 });
 
 
-test("Super Admin dashboard and workspace menu expose reconciliation and system health", () => {
+test("Super Admin dashboard and workspace menu expose system health without promoting legacy seller reconciliation", () => {
   const menu = read("../src/components/GlobalWorkspaceMenu.tsx");
   const healthPage = read("../src/app/super-admin/system-health/page.tsx");
   const healthClient = read("../src/app/super-admin/system-health/SystemHealthClient.tsx");
-  assert.ok(dashboard.includes('href: "/admin/reconciliation"'));
+  assert.ok(!dashboard.includes('href: "/admin/reconciliation"'));
   assert.ok(dashboard.includes('href: "/super-admin/system-health"'));
-  assert.ok(menu.includes('href: "/admin/reconciliation"'));
+  assert.ok(!menu.includes('href: "/admin/reconciliation"'));
   assert.ok(menu.includes('href: "/super-admin/system-health"'));
   assert.ok(healthPage.includes("await getCurrentSuperAdmin()"));
   assert.ok(healthPage.includes('redirect("/super-admin/login")'));

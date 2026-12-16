@@ -4,28 +4,24 @@ import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import SuperAdminSignOutButton from "@/components/SuperAdminSignOutButton";
 import SuperAdminOverviewMetrics from "@/components/SuperAdminOverviewMetrics";
 import MetaPixelStatusCard from "@/components/MetaPixelStatusCard";
-import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Scale, Activity, Sparkles, ReceiptText, Truck, BarChart3, ShieldAlert, Search, Bell, BrainCircuit } from "lucide-react";
+import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Activity, Sparkles, BarChart3, ShieldAlert, Search, Bell, BrainCircuit, Truck } from "lucide-react";
 
 const panels = [
   { title: "Accounts & staff", description: "Manage staff access, approved permissions and account status.", href: "/admin/staff", icon: Users, status: "Existing panel" },
-  { title: "User reports & discipline", description: "Review seller, buyer and business account totals; search accounts and record audited warnings, suspensions and reactivations.", href: "/super-admin/accounts", icon: Users, status: "Existing panel" },
-  { title: "Marketplace finance", description: "Review paid orders, platform fees and seller net totals.", href: "/admin/finance", icon: WalletCards, status: "Read-only" },
-  { title: "Mobile Money payout review", description: "Verify wallet ownership using provider evidence before a seller destination becomes payout-eligible.", href: "/super-admin/payout-verification", icon: WalletCards, status: "Security control" },
-  { title: "Seller reconciliation", description: "Review delivery-related seller requests and record audited decisions without initiating payouts.", href: "/admin/reconciliation", icon: ReceiptText, status: "Manual review" },
-  { title: "Unpaid payment-expiry review", description: "Inspect inconclusive payment checks, retry timing and attempts; record an audit note without releasing inventory.", href: "/super-admin/payment-expiry-review", icon: ClipboardList, status: "Security control" },
-  { title: "Business Account advertising review", description: "Review submitted advertisements and campaign content. Business Account creation is self-service; each campaign still requires review.", href: "/admin/advertising", icon: Megaphone, status: "Campaign approval" },
-  { title: "Vendor Promotions & Business Advertising", description: "Manage Vendor Promotion scheduling separately from Business Account campaigns, monitor business profiles and billing evidence, and investigate campaign issues.", href: "/super-admin/advertising", icon: Megaphone, status: "Security control" },
-  { title: "Order disputes", description: "Review buyer disputes, record decisions and keep unsafe payouts on hold.", href: "/super-admin/disputes", icon: Scale, status: "Existing panel" },
-  { title: "Fraud Detection Intelligence", description: "Surface suspicious payment, order, dispute and payout patterns for evidence-based human review.", href: "/super-admin/fraud-intelligence", icon: ShieldAlert, status: "Security control" },
-  { title: "Verify sensitive actions", description: "Refresh your password and MFA verification before privileged changes.", href: "/super-admin/step-up", icon: LockKeyhole, status: "Security control" },
-  { title: "Delivery tracking & records", description: "Search shipment records, inspect seller handovers, review delivery timelines and flag tracking exceptions.", href: "/super-admin/delivery-tracking", icon: Truck, status: "Read-only" },
-  { title: "Orders", description: "Monitor order processing, fulfilment and exceptions.", href: "/admin/orders", icon: ShoppingCart, status: "Read-only" },
-  { title: "Seller applications", description: "Review seller onboarding details and approve or reject applications.", href: "/admin/accounts", icon: Store, status: "Existing panel" },
-  { title: "Products & inventory", description: "Oversee listings, categories, discounts and moderation.", href: "/admin/products", icon: Package, status: "Existing panel" },
-  { title: "Audit & security", description: "Review privileged actions and access-control events with searchable, paginated records.", href: "/admin/audit-logs", icon: ClipboardList, status: "Read-only" },
-  { title: "Anti-Hacker Security Surveillance", description: "Monitor failed sign-ins, rate-limit events and privileged activity with masked identifiers and severity-ranked evidence.", href: "/super-admin/security-surveillance", icon: ShieldAlert, status: "Security control" },
-  { title: "Analytics & AI Intelligence", description: "Monitor search visibility, consented visitors, marketplace performance, AI insights and scheduled reports.", href: "/super-admin/analytics", icon: BarChart3, status: "Existing panel" },
+  { title: "User reports & account discipline", description: "Review buyer, vendor and business-account totals; search accounts and record audited warnings, suspensions and reactivations.", href: "/super-admin/accounts", icon: Users, status: "Existing panel" },
+  { title: "Vendor applications & verification", description: "Review vendor applications, submitted business documents and optional identity verification before granting the appropriate badge.", href: "/admin/accounts", icon: Store, status: "Existing panel" },
+  { title: "Vendor subscriptions & platform revenue", description: "Review verified vendor subscription payments alongside preserved historical financial records. New buyer-to-vendor sales are not paid through Kejetia.", href: "/admin/finance", icon: WalletCards, status: "Read-only" },
+  { title: "Products & listing moderation", description: "Review new listings, search inventory and approve, suspend or remove policy-violating catalogue content.", href: "/admin/products", icon: Package, status: "Existing panel" },
+  { title: "Vendor promotions & business advertising", description: "Manage vendor promotions separately from business-account campaigns, review payment evidence and investigate campaign issues.", href: "/super-admin/advertising", icon: Megaphone, status: "Security control" },
+  { title: "Business Account advertising review", description: "Review submitted advertisements and campaign content. Business-account creation is self-service; each campaign still requires review.", href: "/admin/advertising", icon: Megaphone, status: "Campaign approval" },
+  { title: "Delivery tracking & records", description: "Inspect historical shipment events, seller handovers and delivery exceptions. Records remain read-only.", href: "/super-admin/delivery-tracking", icon: Truck, status: "Read-only" },
+  { title: "Verify sensitive actions", description: "Refresh password and MFA verification before privileged changes.", href: "/super-admin/step-up", icon: LockKeyhole, status: "Security control" },
+  { title: "Analytics & AI intelligence", description: "Monitor search visibility, marketplace performance, AI insights and scheduled reports.", href: "/super-admin/analytics", icon: BarChart3, status: "Existing panel" },
   { title: "Vendor registration attribution", description: "Review registration sources, date-range trends and attribution coverage.", href: "/super-admin/attribution", icon: BarChart3, status: "Read-only analytics" },
+  { title: "Anti-Hacker Security Surveillance", description: "Monitor failed sign-ins, rate-limit events and privileged activity with masked identifiers and severity-ranked evidence.", href: "/super-admin/security-surveillance", icon: ShieldAlert, status: "Security control" },
+  { title: "Fraud Detection Intelligence", description: "Review suspicious account, listing, advertising and payment signals. Legacy order signals are historical evidence, not proof of a Kejetia-managed sale.", href: "/super-admin/fraud-intelligence", icon: ShieldAlert, status: "Security control" },
+  { title: "Historical order records", description: "Inspect legacy order and fulfilment records for audit purposes. New marketplace purchases are arranged directly between buyers and vendors.", href: "/admin/orders", icon: ShoppingCart, status: "Historical / read-only" },
+  { title: "Audit & security", description: "Review privileged actions and access-control events with searchable, paginated records.", href: "/admin/audit-logs", icon: ClipboardList, status: "Read-only" },
   { title: "System health", description: "Check the application health endpoint and primary database connectivity.", href: "/super-admin/system-health", icon: Activity, status: "Read-only checks" },
   { title: "Maintenance mode", description: "Turn public marketplace access off or on, or schedule a maintenance window with an audited reason.", href: "/super-admin/maintenance", icon: Settings, status: "Security control" },
   { title: "Platform settings", description: "Review locked marketplace policies and manage the supported low-stock default.", href: "/admin/settings", icon: Settings, status: "Limited write access" }
@@ -48,12 +44,12 @@ export default async function SuperAdminDashboardPage({ searchParams }: { search
         <div className="super-admin-side-label">CONTROL CENTRE</div>
         <Link href="/super-admin" className="super-admin-nav-link active"><Activity size={16} /> Dashboard</Link>
         <div className="super-admin-side-label">OPERATIONS</div>
-        <Link href="/super-admin/accounts" className="super-admin-nav-link"><Users size={16} /> Accounts & staff</Link>
+        <Link href="/admin/staff" className="super-admin-nav-link"><Users size={16} /> Accounts & staff</Link>
         <Link href="/admin/products" className="super-admin-nav-link"><Package size={16} /> Marketplace</Link>
-        <Link href="/admin/orders" className="super-admin-nav-link"><ShoppingCart size={16} /> Orders</Link>
-        <Link href="/admin/finance" className="super-admin-nav-link"><WalletCards size={16} /> Finance</Link>
+        <Link href="/admin/orders" className="super-admin-nav-link"><ShoppingCart size={16} /> Historical records</Link>
+        <Link href="/admin/finance" className="super-admin-nav-link"><WalletCards size={16} /> Subscriptions & revenue</Link>
         <Link href="/super-admin/advertising" className="super-admin-nav-link"><Megaphone size={16} /> Promotions</Link>
-        <Link href="/super-admin/disputes" className="super-admin-nav-link"><Scale size={16} /> Trust & safety</Link>
+        <Link href="/super-admin/accounts" className="super-admin-nav-link"><Users size={16} /> Account safety</Link>
         <div className="super-admin-side-label">GOVERNANCE</div>
         <Link href="/super-admin/analytics" className="super-admin-nav-link"><BarChart3 size={16} /> Reports & analytics</Link>
         <Link href="/admin/audit-logs" className="super-admin-nav-link"><ClipboardList size={16} /> Audit logs</Link>
@@ -115,7 +111,7 @@ export default async function SuperAdminDashboardPage({ searchParams }: { search
           <div className="super-admin-panel-grid">
             {visiblePanels.map(panel => {
               const Icon = panel.icon;
-              const available = ["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access", "Campaign approval"].includes(panel.status);
+              const available = ["Existing panel", "Read-only", "Security control", "Read-only checks", "Limited write access", "Campaign approval", "Read-only analytics", "Historical / read-only", "Manual review"].includes(panel.status);
               return <article key={panel.title} className={`admin-dashboard-panel-card${available ? " is-available" : " is-planned"}`}>
                 <div className="admin-dashboard-panel-icon"><Icon size={20} /></div>
                 <h3>{panel.title}</h3>
@@ -129,7 +125,7 @@ export default async function SuperAdminDashboardPage({ searchParams }: { search
             {visiblePanels.length === 0 && <p className="super-admin-no-search-results">No tools match “{searchValue}”. Try a different search term.</p>}
           </div>
         </section>
-        <p className="admin-dashboard-footnote">Financial summaries are read-only; reconciliation decisions record a review outcome and do not initiate payouts. Platform settings allow a limited low-stock threshold change. Maintenance mode requires recent MFA and records every change in the audit log.</p>
+        <p className="admin-dashboard-footnote">Vendor subscription and promotion payments are platform-managed; buyers and vendors arrange payment and delivery for new marketplace sales directly with each other. Historical order and financial records are retained for audit and must not be treated as new platform-managed transactions. Platform settings allow a limited low-stock threshold change. Maintenance mode requires recent MFA and records every change in the audit log.</p>
       </div>
       </div>
     </main>

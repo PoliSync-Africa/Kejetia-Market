@@ -70,7 +70,7 @@ test("review interface explains the trust boundary and requires evidence", () =>
   assert.match(panel, /wallet owner name from provider\/telco record/i);
   assert.match(panel, /Approve ownership/);
   assert.match(panel, /Reject destination/);
-  assert.match(dashboard, /\/super-admin\/payout-verification/);
+  assert.doesNotMatch(dashboard, /href: "\/super-admin\/payout-verification"/, "platform payout review must not be promoted for direct buyer-vendor sales");
 });
 
 test("manual review policy documents the evidence and no-transfer boundaries", () => {
