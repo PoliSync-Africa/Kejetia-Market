@@ -7349,3 +7349,71 @@ html body main.storefront-rebuild-v1 .fresh-home-pagination button:hover {
     transition: none !important;
   }
 }
+
+
+/* Header action alignment: Support, Messages, Notifications and Sign In share
+   one visual baseline, consistent icon geometry and matching label typography. */
+html body main.storefront-rebuild-v1 .header-main > .header-actions {
+  align-items: center !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions > .header-support-menu-wrap,
+html body main.storefront-rebuild-v1 .header-main > .header-actions > .messages-header-action,
+html body main.storefront-rebuild-v1 .header-main > .header-actions > .notification-wrap,
+html body main.storefront-rebuild-v1 .header-main > .header-actions > .account-switcher-wrap {
+  align-self: center !important;
+  align-items: center !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions .header-support-action,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .messages-header-action,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .account-header-action {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 40px !important;
+  padding-block: 0 !important;
+  vertical-align: middle !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions .header-support-action > svg,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .messages-head-icon > svg,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger > svg,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .account-header-action > svg {
+  display: block !important;
+  flex: 0 0 19px !important;
+  width: 19px !important;
+  min-width: 19px !important;
+  height: 19px !important;
+  min-height: 19px !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions .header-support-action > span,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .messages-header-action > span:not(.messages-head-icon),
+html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger > span,
+html body main.storefront-rebuild-v1 .header-main > .header-actions .account-profile-label {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 16px !important;
+  white-space: nowrap !important;
+  vertical-align: middle !important;
+}
+html body main.storefront-rebuild-v1 .header-main > .header-actions .messages-head-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 19px !important;
+  width: 19px !important;
+  height: 19px !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .header-support-action,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .messages-header-action,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .notification-trigger,
+  html body main.storefront-rebuild-v1 .header-main > .header-actions .account-header-action {
+    gap: 4px !important;
+  }
+}
