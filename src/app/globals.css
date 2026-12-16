@@ -8549,7 +8549,7 @@ html body main .product-section a.button.button-primary[href="/seller/onboarding
 .storefront-nav-more>summary::-webkit-details-marker{display:none}
 .storefront-nav-more[open]>summary,.storefront-nav-more>summary:hover,.storefront-nav-more>summary:focus-visible{color:#ffd166}
 .storefront-nav-more-menu{position:absolute;top:100%;right:0;width:min(260px,calc(100vw - 32px));max-height:min(65vh,420px);overflow:auto;padding:7px;background:#fff;color:#222b34;border:1px solid #e2e5e8;border-radius:0 0 10px 10px;box-shadow:0 14px 30px rgba(18,24,32,.2);z-index:70}
-.storefront-nav-more-menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:38px;padding:9px 10px;border:0;border-radius:6px;background:transparent;color:#28313b;text-align:left;font:600 12px/1.3 inherit;cursor:pointer}
+.storefront-nav-more-menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:38px;padding:9px 10px;border:0;border-radius:6px;background:transparent;color:#28313b;text-align:left;font-family:inherit;font-size:12px;font-weight:600;line-height:1.3;cursor:pointer}
 .storefront-nav-more-menu button:hover,.storefront-nav-more-menu button:focus-visible{background:#fff0e5;color:#e65100}
 .storefront-nav-more-menu button svg{flex:0 0 auto;color:#e65100}
 .premium-ads-nav-cta{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:0 13px;border-radius:8px;background:#ffd166;color:#211b13;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.12)}
