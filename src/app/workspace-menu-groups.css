@@ -217,3 +217,44 @@
 .workspace-menu-category-items a:hover,.workspace-menu-category-items a:focus-visible{outline:none;background:#fff0e5;color:#b93f00}
 .workspace-menu-panel-grouped .workspace-menu-content{max-height:min(68vh,640px)}
 @media(max-width:760px){.workspace-menu-panel-grouped .workspace-menu-content{max-height:calc(100dvh - 110px)}}
+
+
+/* Final, shared control specification: the homepage toggle must look exactly like
+   the internal-page GlobalWorkspaceMenu toggle at every responsive breakpoint. */
+html body .header-main .workspace-menu-toggle,
+html body .header-main .workspace-menu-toggle.global-workspace-toggle,
+html body .global-workspace .global-workspace-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #dedbd1 !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  color: #202a24 !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+html body .header-main .workspace-menu-toggle > svg,
+html body .global-workspace .global-workspace-toggle > svg {
+  display: block !important;
+  width: 22px !important;
+  min-width: 22px !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  stroke: currentColor !important;
+}
+html body .header-main .workspace-menu-toggle:hover,
+html body .global-workspace .global-workspace-toggle:hover {
+  border-color: #f45a00 !important;
+  background: #fff0e5 !important;
+}
