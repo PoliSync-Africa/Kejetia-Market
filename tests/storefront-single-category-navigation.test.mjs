@@ -22,3 +22,16 @@ test("the single mega-menu keeps every category available with an icon and categ
   assert.match(home, /MEGA_MENU_IMAGE_HINTS/);
   assert.match(home, /kejetia-category-mega-menu/);
 });
+
+test("homepage category discovery controls open the current mega-menu instead of the removed legacy menu", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+
+  assert.match(home, /const openMegaCategoryMenu\s*=\s*\(\)\s*=>\s*\{/,
+    "a shared action should open the current mega-menu");
+  assert.match(home, /function openMegaCategoryMenu\s*\(\)\s*\{/,
+    "category discovery controls must have a real current-menu handler");
+  assert.doesNotMatch(home, /setCategoryMenuOpen\(true\);\s*document\.querySelector\("\.all-categories-wrap"\)/,
+    "category discovery controls must not open the removed legacy menu");
+  assert.equal((home.match(/onClick=\{openMegaCategoryMenu\}/g) || []).length, 2,
+    "View all categories and More categories must both open the current mega-menu");
+});
