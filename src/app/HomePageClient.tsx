@@ -23,9 +23,9 @@ import { trackMarketplaceEvent } from "@/lib/analytics-client";
 const iconMap: Record<string, typeof Smartphone> = {
   smartphone: Smartphone, shirt: Shirt, lamp: Lamp, laptop: Laptop, sparkles: Sparkles,
   "shopping-basket": ShoppingBasket, refrigerator: PackageCheck, bike: Bike,
-  baby: Heart, car: Truck, book: PackageCheck, "health-beauty": Sparkles,
-  "pet-supplies": Heart, "office-supplies": Laptop, "jewelry-watches": Clock3,
-  "garden-outdoors": Bike, furniture: Lamp, "food-drinks": ShoppingBasket
+  baby: Heart, car: Truck, book: FileText, "health-beauty": ShieldCheck,
+  "pet-supplies": Star, "office-supplies": Building2, "jewelry-watches": Clock3,
+  "garden-outdoors": Flag, furniture: Store, "food-drinks": ShoppingBag
 };
 
 type Language = "en" | "tw" | "fr";
