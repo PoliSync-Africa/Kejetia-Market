@@ -112,18 +112,6 @@ jobs:
     name: Delivery timeout API integration (isolated MongoDB)
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    services:
-      mongodb:
-        image: public.ecr.aws/docker/library/mongo:7.0
-        ports:
-          - 27017:27017
-        options: >-
-          --replSet rs0
-          --bind_ip_all
-          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 20
     env:
       MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
       MONGODB_DB: kejetia_delivery_api_test
@@ -149,7 +137,37 @@ jobs:
             nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       - name: Install committed dependencies
         run: npm ci
+      - name: Start isolated MongoDB replica set container
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --detach --name kejetia-mongodb --publish 27017:27017 public.ecr.aws/docker/library/mongo:7.0 mongod --replSet rs0 --bind_ip_all
       - name: Initialize isolated MongoDB replica set
+        shell: bash
+        run: |
+          set -euo pipefail
+          mongo_container="kejetia-mongodb"
+          for attempt in $(seq 1 30); do
+            if docker exec "$mongo_container" mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' >/dev/null 2>&1; then
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              docker logs "$mongo_container" || true
+              echo "MongoDB did not become ready" >&2
+              exit 1
+            fi
+            sleep 2
+          done
+          docker exec "$mongo_container" mongosh --quiet --eval 'rs.initiate({_id: "rs0", members: [{_id: 0, host: "127.0.0.1:27017"}]})'
+          for attempt in $(seq 1 30); do
+            if docker exec "$mongo_container" mongosh --quiet --eval 'db.hello().isWritablePrimary' 2>/dev/null | grep -q true; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker exec "$mongo_container" mongosh --quiet --eval 'rs.status()'
+          echo "MongoDB replica set did not become ready" >&2
+          exit 1
         shell: bash
         run: |
           set -euo pipefail
