@@ -16,6 +16,6 @@ test("the single mega-menu keeps every category available with an icon and categ
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   assert.match(home, /\{categories\.map\(category => \{/);
   assert.match(home, /const CategoryIcon = iconMap\[category\.icon\] \|\| ShoppingBag/);
-  assert.match(home, /MEGA_CATEGORY_IMAGE_HINTS/);
+  assert.match(home, /MEGA_MENU_IMAGE_HINTS/);
   assert.match(home, /kejetia-category-mega-menu/);
 });
