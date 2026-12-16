@@ -4,29 +4,27 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("homepage category bar renders visible category links and a More menu", () => {
+test("homepage category bar has an orange Categories trigger, visible links and More at the end", () => {
   const home = read("../src/app/HomePageClient.tsx");
   const css = read("../src/app/premium-interface-polish.css");
   const start = home.indexOf('<section className="trust-strip kejetia-benefits-strip"');
-  const end = home.indexOf("</section>", start);
+  const end = home.indexOf("</section>\\n      </header>", start);
   const bar = home.slice(start, end);
 
   assert.ok(start >= 0 && end > start, "homepage category bar should exist");
-  assert.match(bar, /categories\.slice\(0,\s*8\)\.map\(/, "bar should render up to eight category links");
-  assert.match(bar, /<span>More<\/span>/, "overflow categories should be reachable through More");
-  assert.doesNotMatch(bar, /Why choose Kejetia Online Mall\?|Discover Ghanaian businesses|Contact sellers directly/,
-    "benefit copy must not replace category navigation");
-  assert.match(css, /\.kejetia-category-links\s*\{[\s\S]*?display:\s*flex\s*!important;/,
-    "category links should stay on one horizontal line");
-  assert.match(css, /\.kejetia-category-links\s+button[\s\S]*?white-space:\s*nowrap/,
-    "category labels should not wrap onto multiple lines");
-  const finalStripFix = css.slice(css.lastIndexOf("Homepage category strip: one continuous, visible grey navigation row"));
-  assert.match(finalStripFix, /height:\s*36px\s*!important;[\s\S]*?min-height:\s*36px\s*!important;/,
-    "the final category strip override should keep a consistent 36px height");
-  assert.match(finalStripFix, /button:nth-child\(n\+5\)[\s\S]*?display:\s*inline-flex\s*!important;/,
-    "mobile overrides must keep later categories visible and scrollable");
-  assert.match(finalStripFix, /overflow-x:\s*auto\s*!important;/,
-    "mobile category links should scroll horizontally instead of being clipped");
+  assert.match(bar, /kejetia-category-main-trigger[\\s\\S]*?<span>Categories<\\/span>/,
+    "the orange Categories control should appear at the start of the bar");
+  assert.match(bar, /categories\\.slice\\(0,\\s*6\\)\\.map\\(/, "a small set of individual categories should appear in the bar");
+  assert.match(bar, /kejetia-category-more-trigger[\\s\\S]*?<span>More<\\/span>/,
+    "More should remain at the far end of the bar");
+  assert.match(bar, /id="kejetia-category-mega-menu"/, "Categories should reveal the full category menu");
+  assert.match(home, /kejetia-category-main-wrap, \.kejetia-category-more-wrap, \.kejetia-category-mega-menu/,
+    "both category controls and the menu should participate in hover opening");
+  assert.match(css, /background(?:-color)?: #3d434a !important;/, "the bar should use a deep grey background");
+  assert.match(css, /\.kejetia-category-main-trigger[\\s\\S]*?background: #ff5a00 !important;/,
+    "the main Categories control should remain orange");
+  assert.match(css, /\.kejetia-category-links > button[\\s\\S]*?flex: 1 1 0 !important;/,
+    "desktop category links should distribute across the available width");
 });
 
 test("category bar remains in normal flow and is responsive", () => {
