@@ -7579,57 +7579,152 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
 }
 
 
-/* Homepage category strip: one continuous, visible grey navigation row. */
+/* Homepage category strip: one continuous, visible grey navigation row.
+   Keep the strip, its contents and controls at the same 36px height. */
 html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip {
   display: block !important;
   visibility: visible !important;
+  box-sizing: border-box !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
   background: #454b52 !important;
   color: #fff !important;
+}
+html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip > .container.trust-inner {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0 !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding: 0 clamp(10px, 2vw, 24px) !important;
   overflow: visible !important;
+  background: #454b52 !important;
+  color: #fff !important;
 }
 html body main.storefront-rebuild-v1 .kejetia-category-links {
   display: flex !important;
+  flex: 1 1 auto !important;
   align-items: center !important;
+  justify-content: space-between !important;
   flex-wrap: nowrap !important;
-  gap: clamp(12px, 1.5vw, 24px) !important;
-  width: 100% !important;
+  gap: clamp(8px, 1.2vw, 18px) !important;
+  width: auto !important;
   min-width: 0 !important;
-  min-height: 42px !important;
-  padding: 0 14px !important;
-  background: #454b52 !important;
-  color: #fff !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
   overflow: hidden !important;
   white-space: nowrap !important;
 }
-html body main.storefront-rebuild-v1 .kejetia-category-links > button,
-html body main.storefront-rebuild-v1 .kejetia-category-mega-trigger {
-  flex: 0 0 auto !important;
+html body main.storefront-rebuild-v1 .kejetia-category-links > button {
+  display: inline-flex !important;
+  flex: 0 1 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
   min-width: 0 !important;
-  padding: 8px 0 !important;
+  max-width: 18% !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
-  color: #fff !important;
-  font-size: 13px !important;
+  color: #f8fafc !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
+  line-height: 1 !important;
+  text-overflow: ellipsis !important;
   white-space: nowrap !important;
-}
-html body main.storefront-rebuild-v1 .kejetia-category-mega-wrap {
-  flex: 0 0 auto !important;
-  margin-left: auto !important;
-  background: #454b52 !important;
+  cursor: pointer !important;
 }
 html body main.storefront-rebuild-v1 .kejetia-category-links > button:hover,
-html body main.storefront-rebuild-v1 .kejetia-category-mega-trigger:hover {
+html body main.storefront-rebuild-v1 .kejetia-category-links > button:focus-visible,
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-trigger:hover {
   color: #ffd7bf !important;
 }
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-wrap {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  margin: 0 0 0 8px !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: #454b52 !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-trigger {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding: 0 8px !important;
+  border: 0 !important;
+  border-left: 1px solid rgba(255,255,255,.18) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #fff !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-menu {
+  z-index: 10040 !important;
+}
 @media (max-width: 760px) {
-  html body main.storefront-rebuild-v1 .kejetia-category-links {
-    gap: 14px !important;
-    min-height: 40px !important;
-    padding-inline: 12px !important;
-    overflow-x: auto !important;
-    scrollbar-width: none;
+  html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip,
+  html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip > .container.trust-inner,
+  html body main.storefront-rebuild-v1 .kejetia-category-links,
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-wrap,
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-trigger {
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
   }
-  html body main.storefront-rebuild-v1 .kejetia-category-links::-webkit-scrollbar { display: none; }
+  html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip {
+    margin-bottom: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip > .container.trust-inner {
+    gap: 0 !important;
+    padding-inline: 10px !important;
+  }
+  html body main.storefront-rebuild-v1 .kejetia-category-links {
+    justify-content: flex-start !important;
+    gap: 14px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  html body main.storefront-rebuild-v1 .kejetia-category-links::-webkit-scrollbar {
+    display: none !important;
+  }
+  html body main.storefront-rebuild-v1 .kejetia-category-links > button,
+  html body main.storefront-rebuild-v1 .kejetia-category-links > button:nth-child(n+5),
+  html body main.storefront-rebuild-v1 .kejetia-category-links > button:nth-child(n+6) {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    max-width: none !important;
+    font-size: 11px !important;
+  }
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-trigger {
+    padding-inline: 7px !important;
+    font-size: 11px !important;
+  }
 }
