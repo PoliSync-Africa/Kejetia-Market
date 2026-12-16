@@ -11,7 +11,7 @@ export default function SupportPolicyPage() {
         <header className="legal-header">
           <span className="section-kicker"><FileText size={15} /> KEJETIA ONLINE MALL · LEGAL CENTRE</span>
           <h1>Legal Contracts and Customer Support Policy</h1>
-          <p><strong>Version 1.0 · Effective date: 1 November 2026</strong></p>
+          <p><strong>Version 1.1 · Effective date: 16 December 2026</strong></p>
           <p>This policy sets standards for buyer and seller contracts, customer support, orders, payments, delivery, complaints, refunds, platform enforcement and legal escalation on Kejetia Online Mall.</p>
 
         </header>
@@ -39,7 +39,7 @@ export default function SupportPolicyPage() {
         <article className="legal-document">
           <section id="purpose">
             <h2>1. Purpose and scope</h2>
-            <p>This policy applies to users of Kejetia Online Mall, including buyers, individual sellers, registered businesses, advertisers and delivery partners, and to the website, mobile experiences, accounts, listings, checkout, order management, advertising, payment integrations and customer-support tools operated by the Platform.</p>
+            <p>This policy applies to users of Kejetia Online Mall, including buyers, individual sellers, registered businesses and advertisers, and to the website, accounts, listings, vendor contact, subscriptions, advertising and customer-support tools. Ordinary marketplace purchases are negotiated and paid directly between buyer and vendor; Kejetia does not provide buyer checkout for those sales.</p>
             <p>It is intended to establish clear responsibilities, consistent support practices, proportionate enforcement, secure handling of complaints and fair processes for addressing transaction disputes. It must be read with the Terms and Conditions, Privacy Policy, Returns and Refunds Policy, Seller Agreement, Advertising Terms and any service-specific agreement that applies to a transaction.</p>
           </section>
           <section id="contract">
@@ -98,14 +98,13 @@ export default function SupportPolicyPage() {
             <p>Advertisers are responsible for the accuracy and authorization of their materials. The Platform may reject or remove unlawful, misleading or infringing advertisements. Unless expressly guaranteed in writing, advertising does not guarantee a particular number of views, clicks, sales or revenue.</p>
           </section>
           <section id="orders">
-            <h2>8. Orders, payments and checkout</h2>
-            <h3>8.1 Order information</h3>
-            <p>Before payment, checkout should clearly show the seller, items, quantity, price, currency, delivery charges, applicable taxes, total payable amount, payment method and material cancellation or returns terms. The Platform should clearly explain when the purchase contract is formed and whether an automated acknowledgement is only confirmation of receipt.</p>
-            <h3>8.2 Payment status</h3>
-            <p>Pending, initiated or processing payments must not be represented as successful until the relevant provider confirms the transaction. A screenshot, debit alert or customer-supplied receipt is not sufficient proof by itself. The payment method shown at checkout is processed by the relevant provider and is subject to that provider&apos;s terms, eligibility requirements, limits and availability. Kejetia Online Mall does not promise uninterrupted payment-channel availability.</p>
-            <h3>8.3 Failed, duplicated or unauthorized charges</h3>
-            <p>Support should verify the order and transaction reference, review the provider&apos;s available status, establish whether the payment is pending, successful, failed, refunded or reversed, escalate to the provider when necessary, and explain the next step. The Platform must not promise a refund, reversal or settlement date that the provider has not confirmed. If a provider reports a reversal or dispute, the Platform may request order and fulfilment evidence and may restrict the affected seller proceeds while the matter is reviewed, where permitted by the applicable agreement and law.</p>
-            <p>Users must not send money outside the documented checkout flow in response to unofficial requests claiming to be from Kejetia Online Mall.</p>
+            <h2>8. Direct sales, platform payments and historical orders</h2>
+            <h3>8.1 Direct-sale information</h3>
+            <p>Ordinary marketplace listings do not use Kejetia buyer checkout. Before paying, buyers should confirm seller identity, product condition and availability, quantity, final price, delivery charges, payment method, collection/delivery arrangements and return/warranty terms directly with the vendor. Keep the agreement and receipts. This section does not describe any historical platform-managed transaction.</p>
+            <h3>8.2 Payment status and security</h3>
+            <p>For direct sales, the buyer and vendor must verify payment through their own bank or mobile-money provider; Kejetia does not receive or verify those purchase funds. A screenshot or debit alert should not be treated as proof that the vendor has received cleared funds. Platform-service payments, such as subscriptions and paid promotions, are processed through the approved provider flow and remain subject to provider terms, limits and availability. Kejetia does not promise uninterrupted payment-channel availability.</p>
+            <h3>8.3 Payment problems and suspicious requests</h3>
+            <p>For a direct buyer–vendor payment problem, contact your own bank or mobile-money provider and the vendor; support cannot query or reverse a transfer it did not process. For a platform-service payment, give support the provider reference so the status can be checked. Kejetia must not promise a refund, reversal or settlement date the provider has not confirmed. Users must not send passwords, PINs or one-time codes to anyone claiming to represent Kejetia.</p>
           </section>
           <section id="delivery">
             <h2>9. Delivery and order tracking</h2>
@@ -115,11 +114,11 @@ export default function SupportPolicyPage() {
             <p>For a non-delivery, wrong-address, missing-parcel or inaccurate-delivery complaint, support should review order history, delivery records, seller communications, available proof of delivery and proportionate additional evidence. A bare status entry should not automatically defeat a credible complaint.</p>
           </section>
           <section id="refunds">
-            <h2>10. Cancellations, returns and refunds</h2>
-            <p>Refund and cancellation decisions must follow the separate Returns and Refunds Policy, the applicable transaction terms and mandatory law. Depending on the circumstances, a remedy may be available for non-delivery, incorrect goods, material misdescription, damage, defects, seller non-fulfillment, duplicate charges, unauthorized transactions or another legally recognized ground.</p>
-            <p>Reasonable reporting windows may help preserve evidence, but they must not unlawfully extinguish statutory rights, applicable warranty rights or claims that could not reasonably have been discovered earlier. For example, a 48-hour request to report visible damage must not automatically defeat a valid legal claim solely because it was reported later.</p>
-            <p>For an approved refund, support should state the amount, reason, required return steps and the payment provider handling the refund. Refunds should normally return to the original payment method where feasible and lawful. Paystack currently advises that refunds generally reach customers within 3–10 working days after initiation, but the actual time depends on the provider and receiving bank or mobile-money operator. A refund must not be described as completed until the provider confirms completion.</p>
-            <p>A non-refundable fee clause cannot override mandatory consumer rights, duplicate-payment correction, unauthorized charges or a legally required refund.</p>
+            <h2>10. Direct-sale complaints and platform-service refunds</h2>
+            <p>For ordinary marketplace purchases, the buyer and vendor must discuss cancellation, return, repair, replacement or refund directly and follow their agreement and mandatory law. Kejetia does not collect the sale price and cannot issue or reverse a direct-sale payment. Support may review reports, preserve available platform records and take proportionate action under marketplace rules, but does not guarantee a private-sale remedy. Refunds for fees paid to Kejetia for subscriptions or promotions are separate and follow the relevant platform-service terms.</p>
+            <p>Kejetia does not impose a general 48-hour cutoff on direct-sale claims. Reporting promptly can help preserve evidence, but vendors must honour applicable statutory rights and warranty protections, including for later-discovered defects or non-delivery.</p>
+            <p>For an approved refund of a platform-service payment, support should state the amount, reason, any required steps and the payment provider handling the refund. Where supported and lawful, a platform-service refund is normally returned through the original payment method. Processing times depend on the provider and receiving bank or mobile-money operator. A refund must not be described as completed until the provider confirms completion. This provider process does not apply to direct buyer–vendor payments.</p>
+            <p>A non-refundable platform fee clause cannot override mandatory consumer rights, correction of duplicate or unauthorised platform charges, or a legally required refund. Nothing here creates a Kejetia refund obligation for money paid directly to a vendor.</p>
           </section>
           <section id="complaints">
             <h2>11. Complaints and dispute resolution</h2>

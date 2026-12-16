@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 };
 
-const effectiveDate = "1 November 2026";
+const effectiveDate = "16 December 2026";
 const headingStyle = { color: "#f05a00", fontSize: "15px", margin: "14px 0 5px" };
 
 export default function TermsPage() {
@@ -41,7 +41,7 @@ export default function TermsPage() {
       <h2 style={headingStyle}>3. Listings, payments and subscriptions</h2>
       <p>Vendors must keep listings, prices, stock and product details accurate. Buyers should confirm the final price, availability, payment method and delivery terms directly with the vendor before paying. New open-marketplace sales have no per-sale platform commission. Vendor access costs GH₵100 monthly or GH₵1,050 yearly. Newly approved vendors receive a 30-day trial; seven-day advance renewal reminders apply. Shops and listings are hidden at expiry until a renewal is verified; there is no grace period. Historical order and financial records remain unchanged. Paid promotions are separate services and must be paid for through the displayed approved payment flow.</p>
       <h2 style={headingStyle} id="returns">4. Returns, refunds and disputes</h2>
-      <p>For direct purchases, contact the vendor first and follow the agreed return, warranty and remedy terms, subject to mandatory consumer rights. Kejetia cannot reverse a direct payment it did not process. If a legacy platform checkout transaction applies, the transaction record and relevant payment, cancellation and refund terms govern. Keep receipts and communications. Report fraud, unsafe products or unresolved concerns to <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a>.</p>
+      <p>Kejetia Online Mall does not operate buyer checkout for ordinary marketplace listings and does not collect, hold, transfer or refund the purchase price for those direct buyer–seller transactions. Buyers must contact the vendor to agree any cancellation, return, repair, replacement or refund and must pay or receive money directly from the vendor. The vendor must honour the agreement and all non-excludable legal rights. Kejetia may review reports, moderate listings, preserve relevant platform records or help users communicate, but this is not a platform refund service and does not guarantee recovery of direct payments. Refunds for Kejetia platform charges (such as subscriptions or paid promotions) are separate and governed by the terms disclosed for that service. Historical transactions actually processed through a legacy platform checkout remain subject to their transaction-specific terms. Report suspected fraud, unsafe products or unresolved concerns to <a href="mailto:support@kejetiaonlinemall.com">support@kejetiaonlinemall.com</a>.</p>
       <h2 style={headingStyle} id="support">5. Platform content, service and support</h2>
       <p>You retain rights in content you own, while allowing us to host and display submitted listings and campaign materials as needed to operate the service. Do not submit content you lack permission to use. We work to keep the Platform available but cannot promise uninterrupted service or guarantee a vendor’s conduct, sales results or product quality. Nothing in these terms excludes liability or a remedy that cannot lawfully be excluded.</p>
       <h2 style={headingStyle}>6. Changes and governing law</h2>

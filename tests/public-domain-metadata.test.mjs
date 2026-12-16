@@ -100,7 +100,7 @@ test("public legal/help copy does not duplicate the effective-date masthead and 
   const sellerGuide = read("../src/app/seller-guide/page.tsx");
   const legal = read("../src/app/legal/LegalPageClient.tsx");
   const masthead = help.slice(help.indexOf('<header className="legal-header">'), help.indexOf("</header>"));
-  assert.equal((masthead.match(/<p><strong>.*Effective 1 November 2026.*<\/strong><\/p>/g) || []).length, 1);
+  assert.equal((masthead.match(/<p><strong>.*Effective \d{1,2} [A-Z][a-z]+ \d{4}.*<\/strong><\/p>/g) || []).length, 1);
   assert.doesNotMatch(masthead, /KEJETIA MARKET ONLINE SHOPPING MALL/);
   assert.match(sellerGuide, /at least 21 years old[\s\S]*?any of Ghana’s 16 regions[\s\S]*?GPS location capture is optional/);
   assert.match(legal, /Vendor accounts are restricted to adults aged 21 or older/);

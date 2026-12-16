@@ -11,9 +11,9 @@ export default function SellerGuidePage() {
         <header className="legal-header">
           <span className="section-kicker"><FileText size={15} /> KEJETIA ONLINE MALL · VENDOR RESOURCES</span>
           <h1>Official Vendor Guide &amp; Public Safety Standards</h1>
-          <p><strong>Version 1.0 · Effective date: 1 November 2026</strong></p>
+          <p><strong>Version 1.1 · Effective date: 16 December 2026</strong></p>
           <p>This guide explains vendor onboarding, product listings, consumer rights, product safety, fulfilment, refunds, advertising, privacy, fraud prevention and marketplace enforcement. It applies to vendors using Kejetia Online Mall.</p>
-          <p><strong>Policy status:</strong> This is the published Vendor Guide and Public Safety Standard of Kejetia Online Mall, effective 1 November 2026. It is binding on vendors using the Platform to the extent permitted by applicable law and must be read with the Platform Terms and Conditions, Vendor Policies, Returns and Refunds Policy, Privacy Policy and any vendor-specific terms.</p>
+          <p><strong>Policy status:</strong> This is the published Vendor Guide and Public Safety Standard of Kejetia Online Mall, effective 16 December 2026. It is binding on vendors using the Platform to the extent permitted by applicable law and must be read with the Platform Terms and Conditions, Vendor Policies, Returns and Refunds Policy, Privacy Policy and any vendor-specific terms.</p>
         </header>
         <nav className="legal-index" aria-label="Vendor guide contents">
           <h2>Contents</h2>
@@ -104,10 +104,10 @@ export default function SellerGuidePage() {
             <p>If delivery is delayed, an address is incorrect or the recipient cannot be reached, notify the buyer through an authorised channel and update the order status. Do not falsely claim delivery or buyer refusal. Follow the applicable redelivery, cancellation, return-to-sender and refund procedure.</p>
           </section>
           <section id="returns">
-            <h2>10. Returns, refunds, cancellations and warranties</h2>
-            <p>Publish accurate return, exchange, refund and warranty terms and comply with Kejetia Online Mall&apos;s applicable policies and mandatory law. A blanket “no refunds” statement must not be used to defeat rights that law requires a vendor to honour.</p>
+            <h2>10. Direct-sale returns, refunds, cancellations and warranties</h2>
+            <p>Because buyers negotiate and pay vendors directly, each vendor is responsible for handling cancellation, return, refund, repair, replacement and warranty requests for its sales. Publish clear terms before the buyer commits, honour the agreement and comply with mandatory law. A blanket “no refunds” statement must not be used to defeat rights that law requires a vendor to honour. Kejetia does not collect the sale price or operate a platform refund process for these transactions.</p>
             <p>Complaints may concern non-delivery, material misdescription, defective or damaged goods, counterfeit products, missing items, duplicate or unauthorised charges, cancellation or warranty failures. The appropriate remedy depends on the facts, policy and law; a vendor must not reject a valid remedy solely because the product has been opened or the vendor prefers not to accept a return.</p>
-            <p>Acknowledge complaints promptly, review listing/order/payment/tracking records, request reasonable evidence where needed, explain the proposed resolution and complete any agreed or legally required refund, replacement, repair or other remedy through the authorised process. Do not claim a refund is issued unless the transaction has actually been initiated or completed as stated.</p>
+            <p>Acknowledge complaints promptly, review your own listing, communications, payment and delivery records, request reasonable evidence where needed, explain the proposed resolution and complete any agreed or legally required refund, replacement, repair or other remedy directly with the buyer. Do not claim a refund is issued unless you have actually initiated or completed it. Kejetia may review platform records or enforce vendor rules but does not reimburse direct-sale purchases.</p>
           </section>
           <section id="privacy">
             <h2>11. Customer privacy and data protection</h2>
