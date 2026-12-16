@@ -11,8 +11,8 @@ test("homepage renders one category navigation implementation and no legacy More
   assert.equal((home.match(/className="kejetia-category-mega-trigger"/g) || []).length, 1, "there must be exactly one Categories mega-menu trigger");
   assert.equal((home.match(/className="kejetia-category-links"/g) || []).length, 1, "quick links must live in one category bar");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(css, /kejetia-category-mega-trigger[\\s\\S]*?background: #FF5A00 !important/);
-  assert.match(css, /kejetia-category-links button:nth-child\\(n\\+4\\)/, "mobile quick links should be limited to three");
+  assert.match(css, /kejetia-category-mega-trigger[\s\S]*?background: #FF5A00 !important/);
+  assert.match(css, /kejetia-category-links button:nth-child\(n\\+4\)/, "mobile quick links should be limited to three");
 });
 
 test("the single mega-menu keeps every category available with an icon and category image hints", async () => {
