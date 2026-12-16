@@ -86,18 +86,18 @@ export default function LegalPage() {
 
         <section id="refunds">
           <h2>4. Refunds, Returns and Cancellations Policy</h2>
-          <h3>4.1 Before dispatch</h3>
-          <p>A buyer may request cancellation before dispatch. Cancellation depends on the order status, vendor fulfilment activity, payment-provider rules and applicable law. If an order is cancelled and payment was collected, any due refund should be initiated through the original payment channel where practicable.</p>
+          <h3>4.1 Direct-sale cancellations</h3>
+          <p>For ordinary marketplace listings, buyers and vendors negotiate and complete the sale directly; Kejetia does not create a new checkout order, collect the purchase price or manage cancellation. Contact the vendor promptly and follow the agreed terms and mandatory law. This does not limit statutory cancellation rights.</p>
           <h3>4.2 Incorrect, damaged, defective or undelivered goods</h3>
           <p>For a direct seller-arranged sale, contact the vendor promptly and agree a remedy consistent with the sale terms and applicable law; Kejetia Online Mall cannot reverse a direct payment it did not process. For a legacy platform checkout transaction, contact support with the order reference, issue details and relevant evidence. Do not send payment-card details, passwords or one-time codes. The Platform may review the records available to it and apply the transaction-specific policy, without guaranteeing a particular outcome beyond its express commitments and applicable law.</p>
           <h3>4.3 Change of mind and product-specific terms</h3>
           <p>Change-of-mind returns may depend on the vendor&apos;s clearly disclosed return terms, the product type and applicable law. Vendors must not use a “no refunds” statement to remove mandatory consumer rights. Hygiene, personalised, perishable or digital goods may have different lawful conditions, but any exclusions must be disclosed before purchase and cannot override mandatory rights.</p>
-          <h3>4.4 Refund timing and fees</h3>
-          <p>Refunds may be full or partial and are normally submitted to the original payment method where supported and lawful. Paystack currently advises that refunds generally reach customers within 3–10 working days after initiation and that its original transaction processing fee is not returned to the merchant. Actual timing depends on the provider and receiving bank or mobile-money operator. A provider fee not returned to the merchant does not automatically authorise a deduction from a buyer&apos;s refund. Provider rules may change, and no term here limits a mandatory legal remedy.</p>
+          <h3>4.4 Platform-service refunds and payment fees</h3>
+          <p>This section applies to fees paid to Kejetia for platform services such as vendor subscriptions and paid promotions, not to direct buyer–vendor purchases. Any refund of a platform-service fee is assessed under the terms disclosed for that service, applicable law and the payment provider&apos;s rules. Where a platform-service refund is approved, processing time depends on the provider and receiving bank or mobile-money operator; a refund is not complete until the provider confirms it. Provider fees do not automatically authorise a deduction from an amount a buyer is legally entitled to receive.</p>
           <h3>4.5 Advertising and other services</h3>
           <p>Advertising or promotion purchases should show the placement, duration, price, start conditions and cancellation/refund terms before payment. If a paid campaign fails to start because of a platform-side error, contact support for review and an appropriate remedy. Refunds are not automatically guaranteed for a campaign that has already delivered its agreed service, except where required by law or the disclosed campaign terms.</p>
-          <h3>4.6 How to request a refund</h3>
-          <p>Use the order details or the platform&apos;s available support channel and include the order reference, payment reference, reason and supporting evidence. Do not post sensitive identity or payment information publicly. Keep the original receipt until the issue is resolved.</p>
+          <h3>4.6 Direct-sale complaints and platform-fee refund requests</h3>
+          <p>For a marketplace purchase, contact the vendor directly about the sale, cancellation, return or refund. Kejetia cannot refund or reverse money paid directly to a vendor. To request review of a subscription or promotion fee paid to Kejetia, contact support with the platform-service reference, payment reference, reason and relevant evidence. Do not post sensitive identity or payment information publicly. Keep the original receipt until the issue is resolved.</p>
         </section>
 
         <section id="privacy">
