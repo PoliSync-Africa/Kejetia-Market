@@ -628,7 +628,7 @@ test("outside clicks clear only the dismissed menu pin and preserve the menu bei
   const handler = home.slice(start, end);
   assert.ok(start >= 0 && end > start);
   assert.doesNotMatch(handler, /pinnedDropdownsRef\.current\.clear\(\)/);
-  for (const key of ["wishlistMenu", "accountMenu", "supportMenu", "filters", "languageMenu", "categories", "megaCategories", "workspace"]) {
+  for (const key of ["wishlistMenu", "accountMenu", "supportMenu", "filters", "languageMenu", "megaCategories", "workspace"]) {
     assert.ok(handler.includes('pinnedDropdownsRef.current.delete("' + key + '")'), "outside dismissal must clear " + key);
   }
 });

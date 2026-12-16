@@ -386,7 +386,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     const hoverMenus = [
       { key: "workspace", selector: ".workspace-menu-row, .workspace-menu-panel", setOpen: setMobileMenu },
       { key: "filters", selector: ".header-filter-wrap, .mobile-filter-panel", setOpen: setHeaderFiltersOpen },
-      { key: "categories", selector: ".all-categories-wrap, #all-categories-menu", setOpen: setCategoryMenuOpen },
       // The backdrop is a page overlay, not part of the trigger-to-panel hover bridge.
       { key: "megaCategories", selector: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu", setOpen: setMegaMenuOpen },
       { key: "languageMenu", selector: ".storefront-language-wrap", setOpen: setLanguageMenuOpen },
@@ -404,7 +403,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     const hoverMenuSelectors = [
       ".workspace-menu-row, .workspace-menu-panel",
       ".header-filter-wrap, .mobile-filter-panel",
-      ".all-categories-wrap, #all-categories-menu",
       ".kejetia-category-mega-wrap, .kejetia-category-mega-menu",
       ".storefront-language-wrap",
       ".account-switcher-wrap",
@@ -438,10 +436,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
       if (!target.closest(".storefront-language-wrap")) {
         setLanguageMenuOpen(false);
         pinnedDropdownsRef.current.delete("languageMenu");
-      }
-      if (!target.closest(".all-categories-wrap, #all-categories-menu")) {
-        setCategoryMenuOpen(false);
-        pinnedDropdownsRef.current.delete("categories");
       }
       if (!target.closest(".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop")) {
         setMegaMenuOpen(false);
@@ -523,7 +517,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
       
       setHeaderFiltersOpen(false);
       setLanguageMenuOpen(false);
-      setCategoryMenuOpen(false);
       setMegaMenuOpen(false);
       setMobileMenu(false);
     }
@@ -666,9 +659,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const [visibleNavCategoryCount, setVisibleNavCategoryCount] = useState(8);
-  const categoryMenuRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const updateVisibleNavCategories = () => {
       const width = window.innerWidth;
@@ -1682,6 +1673,21 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     return { label, image };
   });
 
+  const openMegaCategoryMenu = () => {
+    setMegaMenuActiveCategory("Featured");
+    setMegaMenuOpen(true);
+    pinnedDropdownsRef.current.add("megaCategories");
+
+    setHeaderFiltersOpen(false);
+    pinnedDropdownsRef.current.delete("filters");
+    setLanguageMenuOpen(false);
+    pinnedDropdownsRef.current.delete("languageMenu");
+
+    window.requestAnimationFrame(() => {
+      document.querySelector(".kejetia-category-mega-wrap")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
   const applyMegaMenuSelection = (query: string, category: string) => {
     setSearch(query);
     setVisualMatches(null);
@@ -1690,10 +1696,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     refreshCatalogueWithFilters({}, query, category, activeBusinessType);
     setMegaMenuOpen(false);
     pinnedDropdownsRef.current.delete("megaCategories");
-    setCategoryMenuOpen(false);
-    pinnedDropdownsRef.current.delete("categories");
-    setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");
-    setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
     window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
@@ -2089,11 +2091,8 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                 pinnedDropdownsRef.current.delete("filters");
                 setLanguageMenuOpen(false);
                 pinnedDropdownsRef.current.delete("languageMenu");
-                setCategoryMenuOpen(false);
-                pinnedDropdownsRef.current.delete("categories");
                 closeDropdownByUser("filters", setHeaderFiltersOpen);
                 closeDropdownByUser("languageMenu", setLanguageMenuOpen);
-                closeDropdownByUser("categories", setCategoryMenuOpen);
               }}
             >
               <LayoutGrid size={17} strokeWidth={1.9} aria-hidden="true" />
@@ -2285,7 +2284,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
           <section id="categories" className="storefront-reference-categories container" aria-labelledby="storefront-reference-categories-title">
             <div className="storefront-reference-section-head">
               <h2 id="storefront-reference-categories-title">Shop by Category</h2>
-              <button type="button" onClick={() => { setCategoryMenuOpen(true); document.querySelector(".all-categories-wrap")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>View all categories <ArrowUpRight size={17} aria-hidden="true" /></button>
+              <button type="button" onClick={openMegaCategoryMenu}>View all categories <ArrowUpRight size={17} aria-hidden="true" /></button>
             </div>
             <div className="storefront-reference-category-grid">
               {categories.slice(0, 7).map((category) => {
@@ -2299,10 +2298,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                   <strong>{categoryName(category.name)}</strong>
                 </button>;
               })}
-              <button type="button" className="storefront-reference-category-tile storefront-reference-category-more" onClick={() => {
-                setCategoryMenuOpen(true);
-                document.querySelector(".all-categories-wrap")?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}>
+              <button type="button" className="storefront-reference-category-tile storefront-reference-category-more" onClick={openMegaCategoryMenu}>
                 <span className="storefront-reference-category-icon"><LayoutGrid size={27} strokeWidth={1.8} aria-hidden="true" /></span>
                 <strong>More categories</strong>
               </button>
