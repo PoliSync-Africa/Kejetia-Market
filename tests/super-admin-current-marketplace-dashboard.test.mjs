@@ -16,6 +16,7 @@ test("Super Admin workspace reflects the direct-contact marketplace model", () =
   assert.ok(!dashboard.includes('title: "Order disputes"'));
   assert.ok(!dashboard.includes('title: "Mobile Money payout review"'));
   assert.ok(!dashboard.includes('title: "Unpaid payment-expiry review"'));
+  assert.ok(!dashboard.includes('title: "Seller reconciliation"'), "seller payout/reconciliation workflows must not be promoted for direct buyer-vendor sales");
   assert.ok(dashboard.includes('"Historical / read-only"'));
 
   assert.ok(finance.includes("Kejetia does not collect payment for new buyer-to-vendor marketplace sales"));
