@@ -1,28 +1,28 @@
 # Kejetia Online Mall
 
-**A Ghana-focused online shopping mall connecting buyers, independent sellers, retailers, wholesalers and businesses.**
+**A Ghana-focused open marketplace connecting buyers directly with independent sellers, retailers, wholesalers and businesses.**
 
-Kejetia Online Mall helps customers discover products, compare seller offers, place orders and follow delivery updates. Sellers can present their shops, manage listings and fulfil orders. Businesses may apply to promote eligible products, services and campaigns.
+Kejetia Online Mall helps customers discover products and contact vendors. Buyers and vendors negotiate the final terms and complete payment, collection or delivery directly with each other. Ordinary marketplace purchases do not use Kejetia buyer checkout; the Platform does not collect purchase funds, take a per-sale commission, or guarantee a direct transaction. Vendors can present their shops and manage listings. Businesses may apply to promote eligible products, services and campaigns.
 
 ## For buyers
 
 - Browse products across categories and search for items.
 - View seller information, product descriptions, prices, availability and promotions.
-- Save products, open product details, and contact sellers directly to agree on payment and delivery.
-- Review order and delivery updates.
-- Contact support about orders, payments, returns and refunds.
+- Save products, open product details, and contact sellers directly to agree on the sale.
+- Negotiate final price, payment method, delivery or collection, and after-sales terms with the seller.
+- Use available historical order or tracking features only for the records and updates they actually provide.
 
-Before paying a seller directly, review the seller and product details, confirm availability and agree on the final price, payment method and delivery or collection. Kejetia does not collect payment for these direct sales. Never share a PIN, password, card security code or one-time code with a seller.
+Before paying, verify the seller and product details, confirm availability and condition, agree the total price and delivery/collection terms, and keep your own receipts and communications. Pay the seller directly and verify receipt through your own bank or mobile-money provider. Kejetia does not collect, verify, hold or reverse these purchase payments. Never share a PIN, password, card security code or one-time code with a seller.
 
 ## For sellers
 
 - Apply to open a seller shop and complete the required verification.
 - Create and maintain product listings, prices and stock.
-- Manage accepted orders and provide accurate dispatch and delivery information.
-- Respond to buyer questions, complaints, returns and refund requests.
-- Review seller fees and payout information presented in the seller account.
+- Respond to buyer enquiries and negotiate the sale directly, including final price, payment, delivery/collection, cancellation, returns and warranty terms.
+- Receive buyer payments directly and keep accurate transaction records; Kejetia does not pay out direct-sale proceeds.
+- Resolve direct-sale complaints and provide any refund, repair, replacement or other remedy required by the agreement and applicable law.
 
-Sellers must list goods they are authorised to sell, describe products accurately, fulfil accepted orders, protect buyer information and cooperate with legitimate payment, delivery and dispute reviews.
+Sellers must list goods they are authorised to sell, describe products accurately, honour the terms they agree with buyers, protect buyer information and cooperate with legitimate platform-policy, safety or fraud reviews.
 
 ## For businesses and advertisers
 
@@ -40,11 +40,11 @@ Eligible businesses may apply for company advertising access. Campaigns are subj
 
 Never share a password, mobile-money PIN, card security code or one-time payment authorisation code with a seller, delivery person or support representative. Verify the seller and payment details independently before sending money; Kejetia cannot verify or reverse direct payments.
 
-## Delivery, returns and refunds
+## Direct-sale cancellations, returns and refunds
 
-Delivery estimates are provided for guidance unless expressly stated otherwise. Sellers must provide accurate fulfilment information and buyers should report delivery problems promptly.
+For ordinary marketplace purchases, the buyer and vendor negotiate and transact directly. Contact the vendor to discuss cancellation, return, repair, replacement or refund under the terms agreed and applicable law. Kejetia does not collect the purchase price and does not operate a platform-managed refund or chargeback process for these sales. There is no platform-imposed 48-hour cutoff that removes mandatory legal rights. Kejetia may review reports, moderate listings or accounts, and assist with communication where practicable, but does not guarantee recovery of money paid directly to a vendor.
 
-Return, cancellation, replacement and refund requests are handled under the published Returns, Refunds, Cancellations and Disputes Policy and applicable law. Refund timing depends on the payment provider and receiving bank or mobile-money operator. Payment-provider processing charges that are not returned to the merchant do not automatically reduce a buyer's lawful refund entitlement.
+Refunds of fees paid to Kejetia for vendor subscriptions, promotions or advertising are separate platform-service transactions and follow the applicable disclosed service terms and payment-provider process. Historical transactions actually processed through a legacy platform checkout remain subject to their transaction-specific terms.
 
 ## Privacy, safety and support
 
@@ -65,7 +65,7 @@ The Legal Centre consolidates public policy documents into four concise pages:
 
 [Cookie Preferences](/cookies) remains available as a separate control page, and the [Help Centre](/help) provides support guidance. Legacy policy routes remain available for compatibility where referenced by existing workflows.
 
-**Policy reference date: 1 November 2026.** The published policies are intended to be read together and remain subject to applicable law. Payment-provider rules may change; the terms presented by the relevant provider also apply to the payment service it supplies.
+**Policy reference date: 16 December 2026.** The published policies are intended to be read together and remain subject to applicable law. These descriptions reflect Kejetia’s direct buyer-to-seller marketplace model. Payment-provider rules may change; the terms presented by the relevant provider also apply to platform-service payments.
 
 ---
 
