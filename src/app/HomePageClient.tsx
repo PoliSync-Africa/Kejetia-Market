@@ -437,8 +437,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
         setLanguageMenuOpen(false);
         pinnedDropdownsRef.current.delete("languageMenu");
       }
-        pinnedDropdownsRef.current.delete("categories");
-      }
       if (!target.closest(".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop")) {
         setMegaMenuOpen(false);
         pinnedDropdownsRef.current.delete("megaCategories");
@@ -1684,7 +1682,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     pinnedDropdownsRef.current.delete("filters");
     setLanguageMenuOpen(false);
     pinnedDropdownsRef.current.delete("languageMenu");
-    pinnedDropdownsRef.current.delete("categories");
 
     window.requestAnimationFrame(() => {
       document.querySelector(".kejetia-category-mega-wrap")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1699,8 +1696,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     refreshCatalogueWithFilters({}, query, category, activeBusinessType);
     setMegaMenuOpen(false);
     pinnedDropdownsRef.current.delete("megaCategories");
-    pinnedDropdownsRef.current.delete("categories");
-    setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");
     window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
@@ -2096,7 +2091,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                 pinnedDropdownsRef.current.delete("filters");
                 setLanguageMenuOpen(false);
                 pinnedDropdownsRef.current.delete("languageMenu");
-                pinnedDropdownsRef.current.delete("categories");
                 closeDropdownByUser("filters", setHeaderFiltersOpen);
                 closeDropdownByUser("languageMenu", setLanguageMenuOpen);
               }}
