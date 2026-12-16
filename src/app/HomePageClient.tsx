@@ -2136,7 +2136,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
       <section className="trust-strip kejetia-benefits-strip" aria-label="Shop product categories">
         <div className="container trust-inner">
           <nav className="kejetia-category-links" aria-label="Browse product categories">
-            {categories.map((category) => <button key={category.name} type="button" onClick={() => applyMegaMenuSelection("", category.name)}>{categoryName(category.name)}</button>)}
+            {categories.slice(0, 8).map((category) => <button key={category.name} type="button" onClick={() => applyMegaMenuSelection("", category.name)}>{categoryName(category.name)}</button>)}
           </nav>
           <div className="kejetia-category-mega-wrap">
             <button
