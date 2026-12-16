@@ -130,7 +130,7 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
           ) : (
             <WorkspaceMenuContent onNavigate={close} />
           )}
-          <div className="global-workspace-settings">
+          {(accessMode === "super-admin" || accessMode === "staff") && <div className="global-workspace-settings">
             <label><Languages size={17} /><span>Language</span><select aria-label="Workspace language" value={language} onChange={event => changeLanguage(event.target.value)}><option value="en">English</option><option value="tw">Asante Twi</option><option value="fr">Français</option></select></label>
             <Link href="/settings/language" onClick={close}><Languages size={17} /> Language preferences</Link>
             {accessMode === "super-admin" ? (
@@ -143,7 +143,7 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
                 <Link href="/forgot-password" onClick={close}><KeyRound size={17} /> Password recovery</Link>
               </>
             )}
-          </div>
+          </div>}
         </nav>
       )}
       </div>
