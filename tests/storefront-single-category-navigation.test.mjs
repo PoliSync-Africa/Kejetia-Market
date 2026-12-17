@@ -35,3 +35,17 @@ test("homepage category discovery controls open the current mega-menu instead of
   assert.equal((home.match(/onClick=\{openMegaCategoryMenu\}/g) || []).length, 2,
     "View all categories and More categories must both open the current mega-menu");
 });
+
+test("category selection applies the selected category and catalogue matching ignores case", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const api = await readFile(new URL("../src/app/api/products/route.ts", import.meta.url), "utf8");
+  assert.ok(home.includes('onClick={() => applyMegaMenuSelection("", category.name)}'), "clicking a category must apply the filter");
+  assert.ok(api.includes('if (category) baseFilter.category = { $regex: `^${escapeRegex(category)}$`, $options: "i" };'), "category matching must be exact but case-insensitive");
+});
+
+test("category mega-menu is viewport-positioned and search header remains compact", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.ok(css.includes("position: fixed !important; top: 112px !important;"), "category menu must escape parent clipping");
+  assert.ok(css.includes("z-index: 2147483003 !important;"), "category menu must layer above overlays");
+  assert.ok(css.includes("max-width: 600px !important; min-width: 160px !important; height: 38px !important;"), "search area must remain compact");
+});
