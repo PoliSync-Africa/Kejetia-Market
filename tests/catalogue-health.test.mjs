@@ -77,7 +77,9 @@ test("display accessibility preview does not fabricate a product, rating, or pri
 test("featured collections are queried independently from shopper filters and pagination", () => {
   const page = read("../src/app/HomePageClient.tsx");
   assert.match(page, /new URLSearchParams\(\{ spotlight: spotlightCollection, limit: "12", offset: "0" \}\)/);
-  assert.match(page, /if \(spotlightCollection === "featured"\) return filtered;\s*return spotlightProducts;/);
+  assert.match(page, /if \(spotlightCollection !== "featured"\) return spotlightProducts;/);
+  // Featured keeps the server-filtered catalogue; only its order follows the shopper's saved and viewed products.
+  assert.match(page, /return rankProductsByPreference\(filtered, shopperPreferences,/);
   assert.doesNotMatch(page, /return filtered\.filter\(product => matchingIds\.has\(product\.id\)\)/);
   assert.match(page, /featured: item\.featured === true/);
   assert.match(page, /spotlightCollection === "featured" && product\.featured === true/);

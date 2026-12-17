@@ -4,16 +4,16 @@ import { readFileSync } from "node:fs";
 import { MOBILE_DESTINATIONS, MOBILE_MENU_EVENT, isMobileDestinationActive, nextMobileSlide, isPhoneUserAgent } from "../src/lib/mobile-navigation.mjs";
 const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 test("mobile bar is the menu button followed by the four approved destinations", () => {
-  assert.deepEqual(MOBILE_DESTINATIONS.map(item => item.label), ["Categories", "Sell", "Messages", "Account"]);
-  assert.deepEqual(MOBILE_DESTINATIONS.map(item => item.href), ["/mobile/categories", "/mobile/sell", "/mobile/messages", "/mobile/account"]);
+  assert.deepEqual(MOBILE_DESTINATIONS.map(item => item.label), ["Categories", "Wishlist", "Messages", "Notifications"]);
+  assert.deepEqual(MOBILE_DESTINATIONS.map(item => item.href), ["/mobile/categories", "/?saved=1", "/mobile/messages", "/?notifications=1"]);
   const nav = read("src/components/mobile/MobileBottomNav.tsx");
   assert.match(nav, /MOBILE_MENU_EVENT/);
   assert.equal(typeof MOBILE_MENU_EVENT, "string");
 });
 test("each mobile page activates only its own destination", () => {
   for (const item of MOBILE_DESTINATIONS) assert.deepEqual(MOBILE_DESTINATIONS.filter(other => isMobileDestinationActive(item.href, other.href)).map(other => other.label), [item.label]);
-  assert.equal(isMobileDestinationActive("/mobile/account/profile", "/mobile/account"), true);
-  assert.equal(isMobileDestinationActive("/mobile/accounting", "/mobile/account"), false);
+  assert.equal(isMobileDestinationActive("/mobile/messages/thread", "/mobile/messages"), true);
+  assert.equal(isMobileDestinationActive("/mobile/messagesx", "/mobile/messages"), false);
 });
 test("mobile carousel wraps through exactly three collections in both directions", () => {
   assert.equal(nextMobileSlide(0,-1),2); assert.equal(nextMobileSlide(2,1),0); assert.equal(nextMobileSlide(0,1),1); assert.equal(nextMobileSlide(1,-1),0);
@@ -30,7 +30,21 @@ test("phones get the mobile storefront; tablets and computers do not", () => {
 test("one mobile storefront only: /mobile redirects home and the old phone bar is not rendered with the new one", () => {
   assert.match(read("src/app/mobile/page.tsx"), /permanentRedirect\("\/"\)/);
   const home = read("src/app/HomePageClient.tsx");
-  assert.match(home, /mobileLayout \? <MobileBottomNav \/> : <nav className="mobile-bottom-nav"/);
+  assert.match(home, /mobileLayout \? <MobileBottomNav[\s\S]{0,900}?\/> : <nav className="mobile-bottom-nav"/);
   assert.match(read("src/app/page.tsx"), /isPhoneUserAgent/);
   assert.doesNotMatch(read("src/components/mobile/MobileCollections.tsx"), /<Pause|<Play|Pause mobile collections/);
+});
+test("phone storefront: announcements first with no arrows, Wishlist and Notifications counted in the bar, footer always rendered", () => {
+  const css = read("src/app/mobile-storefront.css");
+  assert.match(css, /\.header > \.market-announcement-carousel \{ order: 0 !important/);
+  assert.match(css, /\.header \.market-announcement-step \{ display: none !important; \}/);
+  assert.doesNotMatch(read("src/components/mobile/MobileCollections.tsx"), /Previous mobile collection|Next mobile collection/);
+  const home = read("src/app/HomePageClient.tsx");
+  assert.match(home, /counts=\{\{ wishlist: wishlist\.length, messages: messagesUnreadCount, notifications: notificationsUnreadCount \}\}/);
+  assert.match(home, /\{mobileLayout && <MobileServicesFooter \/>\}\n<footer id="help"/);
+});
+test("seasonal promotions that are not running are left out instead of shown disabled", () => {
+  const home = read("src/app/HomePageClient.tsx");
+  for (const key of ["black-friday", "christmas"]) assert.match(home, new RegExp(`\\{activeFeaturedSeasonalKey === "${key}" && <button type="button" className="campaign-deal-tile campaign-deal-${key}"`));
+  assert.doesNotMatch(home, /campaign-deal-tile[^>]*disabled=\{activeFeaturedSeasonalKey/);
 });
