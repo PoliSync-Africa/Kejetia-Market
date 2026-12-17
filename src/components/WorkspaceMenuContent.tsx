@@ -4,7 +4,7 @@ import Link from "next/link";
 import {
   Home, UserRound, Heart, PackageCheck, LogIn, Building2, Store, Megaphone,
   ShieldCheck, FileText, Cookie, Settings, Globe, LockKeyhole,
-  Accessibility
+  Accessibility, CircleHelp, Sparkles, MessageCircle
 } from "lucide-react";
 
 type WorkspaceMenuContentProps = { onNavigate?: () => void };
@@ -18,6 +18,12 @@ const groups = [
     { label: "Saved items", href: "/?saved=1", icon: Heart },
     { label: "Track my orders", href: "/orders", icon: PackageCheck },
     { label: "Sign in or register", href: "/account", icon: LogIn },
+  ]},
+  { title: "Help & Support", items: [
+    { label: "Help centre", href: "/help", icon: CircleHelp },
+    { label: "Kejetia AI chat", href: "/support/ai", icon: Sparkles },
+    { label: "Chat on WhatsApp", href: "https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support", icon: MessageCircle },
+    { label: "Safety centre", href: "/legal/support-policy", icon: ShieldCheck },
   ]},
   { title: "Business", items: [
     { label: "Business account", href: "/advertise", icon: Building2 },

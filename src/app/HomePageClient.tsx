@@ -22,6 +22,7 @@ import MobileBottomNav from "@/components/mobile/MobileBottomNav";
 import MobileCategoryRail from "@/components/mobile/MobileCategoryRail";
 import { MOBILE_MENU_EVENT } from "@/lib/mobile-navigation.mjs";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
+import { PaymentBrandLogo, SocialBrandIcon } from "@/components/BrandIcons";
 import { PREFERENCE_STORAGE_KEY, emptyPreferences, parsePreferences, rankProductsByPreference, recordProductView } from "@/lib/storefront-preferences.mjs";
 import WorkspaceMenuContent from "@/components/WorkspaceMenuContent";
 import WorkspaceMenuHeader from "@/components/WorkspaceMenuHeader";
@@ -1791,7 +1792,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
             </div>
           </section>}
           {livePremiumAds.length > 0 && <section className="campaign-premium-deals" aria-label="Sponsored brand features">
-            <div className="campaign-section-heading campaign-premium-heading"><div className="campaign-premium-title-group"><h2><Crown size={22} /> Featured brands <span>Sponsored</span></h2></div></div>
+            <div className="campaign-section-heading campaign-premium-heading"><div className="campaign-premium-title-group"><h2><Crown size={22} /> <em className="kj-featured-word">Featured</em> brands <span>Sponsored</span></h2></div></div>
             <div className="campaign-premium-grid campaign-premium-reference-grid" aria-label="Sponsored brand placements">
               {livePremiumAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={safeAdDestination(ad.destinationUrl)} campaignId={ad.id} className="campaign-premium-tile">
                 <Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />
@@ -2197,10 +2198,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
       </section>
       </header>
 
-      {mobileLayout ? <>
-        <MobileCategoryRail active={activeCategory} categories={categories.map(category => ({ name: category.name, label: categoryName(category.name), Icon: iconMap[category.icon] || ShoppingBag }))} onSelect={name => applyMegaMenuSelection("", name)} />
-        <MobileCollections slides={MOBILE_HERO_SLIDES} onBrowse={category => applyMegaMenuSelection("", category)} />
-      </> : <section className="fresh-home-hero" aria-label="Featured shopping collections">
+      {mobileLayout ? <MobileCollections slides={MOBILE_HERO_SLIDES} onBrowse={category => applyMegaMenuSelection("", category)} /> : <section className="fresh-home-hero" aria-label="Featured shopping collections">
         <div className="fresh-home-pair">
           {([0, 1] as const).map((offset) => {
             const slideIndex = (homeHeroIndex + offset) % HOME_HERO_SLIDES.length;
@@ -2237,6 +2235,8 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
       </section>
 
       }
+      {/* The moving category row sits directly under the main carousel on every device. */}
+      <MobileCategoryRail active={activeCategory} categories={categories.map(category => ({ name: category.name, label: categoryName(category.name), Icon: iconMap[category.icon] || ShoppingBag }))} onSelect={name => applyMegaMenuSelection("", name)} />
 
       <h1 className="homepage-seo-heading">Shop Products from Ghanaian Vendors on Kejetia Online Mall</h1>
 
@@ -2359,7 +2359,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
 
 
       <section id="products" className="section container product-section">
-        <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{language === "fr" ? "Produits à la une" : language === "tw" ? "Nneɛma a yɛapaw" : "Featured Products"}</h2><p>{spotlightCollection === "featured" && displayedProducts !== filtered ? (language === "fr" ? "Classés selon ce que vous enregistrez et consultez" : language === "tw" ? "Yɛahyehyɛ no sɛnea wokora na wohwɛ" : "Ordered by what you save and view") : (language === "fr" ? "Sélectionnés pour vous" : language === "tw" ? "Wɔapaw ama wo" : "Handpicked for you")}</p>{activeCollectionStatus === "error" && <small className="catalogue-note" role="status">{spotlightCollection === "featured" ? "We couldn’t load products right now. Please try again shortly." : "This collection couldn’t be loaded. Please try again shortly."}</small>}</div><div className="product-controls"><span>{activeCollectionStatus === "loading" ? t("loadingProducts") : `${spotlightCollection === "featured" ? (visualMatches !== null ? filtered.length : catalogueTotal) : spotlightTotal} ${t("items")}`}</span></div></div>
+        <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{language === "fr" ? <>Produits <em className="kj-featured-word">à la une</em></> : language === "tw" ? <em className="kj-featured-word">Nneɛma a yɛapaw</em> : <><em className="kj-featured-word">Featured</em> Products</>}</h2><p>{spotlightCollection === "featured" && displayedProducts !== filtered ? (language === "fr" ? "Classés selon ce que vous enregistrez et consultez" : language === "tw" ? "Yɛahyehyɛ no sɛnea wokora na wohwɛ" : "Ordered by what you save and view") : (language === "fr" ? "Sélectionnés pour vous" : language === "tw" ? "Wɔapaw ama wo" : "Handpicked for you")}</p>{activeCollectionStatus === "error" && <small className="catalogue-note" role="status">{spotlightCollection === "featured" ? "We couldn’t load products right now. Please try again shortly." : "This collection couldn’t be loaded. Please try again shortly."}</small>}</div><div className="product-controls"><span>{activeCollectionStatus === "loading" ? t("loadingProducts") : `${spotlightCollection === "featured" ? (visualMatches !== null ? filtered.length : catalogueTotal) : spotlightTotal} ${t("items")}`}</span></div></div>
         {seoProductLinks.length > 0 && <nav className="seo-listing-links" aria-label="Browse current product listings"><span>Browse current listings: </span>{seoProductLinks.map((item, index) => <span key={item.slug}>{index > 0 ? " · " : ""}<a href={`/product/${encodeURIComponent(item.slug)}`}>{item.name}</a></span>)}</nav>}
         <div className="spotlight-collection-tabs" role="tablist" aria-label="Featured product collections">
           {([
@@ -2380,7 +2380,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
             ["flash-sale", "Flash Sale"],
             ["limited-time", language === "fr" ? "Offre à durée limitée" : language === "tw" ? "Mfaso a bere sua" : "Limited-Time Offers"],
             ["percentage-off", language === "fr" ? "Réductions en pourcentage" : language === "tw" ? "Boɔ a wɔate" : "Percentage-Off Sales"]
-          ] as const).filter(([key]) => !seasonalFeaturedKeys.has(key) || key === activeFeaturedSeasonalKey).map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={spotlightCollection === key} className={spotlightCollection === key ? "spotlight-collection-tab is-active" : "spotlight-collection-tab"} onClick={() => setSpotlightCollection(key)}>{label}</button>)}
+          ] as const).filter(([key]) => !seasonalFeaturedKeys.has(key) || key === activeFeaturedSeasonalKey).map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={spotlightCollection === key} className={`spotlight-collection-tab${spotlightCollection === key ? " is-active" : ""}${key === "featured" ? " is-featured-tab" : ""}`} onClick={() => setSpotlightCollection(key)}>{label}</button>)}
         </div>
         <div className="active-filters">{activeCategory !== "All" && <button onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); }}>{activeCategory} <X size={13} /></button>}{activeBusinessType && <button onClick={() => { setActiveBusinessType(""); refreshCatalogueWithFilters({}, search, activeCategory, ""); }}>{businessTypeLabels[activeBusinessType as SellerBusinessType] || activeBusinessType} <X size={13} /></button>}{activeBrand && <button onClick={() => { setActiveBrand(""); refreshCatalogueWithFilters({ brand: "" }); }}>Brand: {activeBrand} <X size={13} /></button>}{minPrice !== "" && <button onClick={() => { setMinPrice(""); refreshCatalogueWithFilters({ minPrice: "" }); }}>From GH₵{minPrice} <X size={13} /></button>}{maxPrice !== "" && <button onClick={() => { setMaxPrice(""); refreshCatalogueWithFilters({ maxPrice: "" }); }}>To GH₵{maxPrice} <X size={13} /></button>}{minRating !== "" && <button onClick={() => { setMinRating(""); refreshCatalogueWithFilters({ minRating: "" }); }}>{minRating}+ stars <X size={13} /></button>}{stockStatus && <button onClick={() => { setStockStatus(""); refreshCatalogueWithFilters({ stockStatus: "" }); }}>{stockStatus === "in-stock" ? "In stock" : "Sold out"} <X size={13} /></button>}{dealsOnly && <button onClick={() => { setDealsOnly(false); refreshCatalogueWithFilters({ dealsOnly: false }); }}>Discounted only <X size={13} /></button>}{search && <button onClick={() => { setSearch(""); refreshCatalogueWithFilters({}, "", activeCategory, activeBusinessType); }}>Search: {search} <X size={13} /></button>}</div>
         {displayedProducts.length ? <><div className="product-grid">
@@ -2496,7 +2496,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
           </section>}
           </div>}
           {featuredStores.length > 0 && <section id="featured-stores" className="campaign-brand-spotlight" aria-label="Sponsored brand and seller spotlight">
-            <div className="campaign-section-heading"><div><h2><Store size={21}/> Featured Stores <span>Sponsored</span></h2><p>Discover brands and sellers on Kejetia Market.</p></div><Link href="/advertise">Advertise your store <ArrowRight size={15}/></Link></div>
+            <div className="campaign-section-heading"><div><h2><Store size={21}/> <em className="kj-featured-word">Featured</em> Stores <span>Sponsored</span></h2><p>Discover brands and sellers on Kejetia Market.</p></div><Link href="/advertise">Advertise your store <ArrowRight size={15}/></Link></div>
             <div className="campaign-brand-grid">
               {featuredStores.length ? featuredStores.map(store => <AdvertisingTrackedLink href={destination(store)} campaignId={store.id} className="campaign-brand-card" key={store.id}><span className="campaign-brand-image"><Image src={store.creativeUrl} alt={store.name} fill sizes="(max-width: 760px) 44vw, 180px" unoptimized/></span><strong>{store.name}</strong><small>Sponsored store</small><span className="campaign-brand-cta">Visit store <ArrowRight size={13}/></span></AdvertisingTrackedLink>) : <Link href="/advertise" className="campaign-brand-empty"><Store size={26}/><strong>Your brand could appear here</strong><span>Book a sponsored store spotlight on Kejetia Market.</span><b>Advertise your store <ArrowRight size={14}/></b></Link>}
             </div>
@@ -2657,12 +2657,12 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
       <div className="kejetia-footer-social">
         <h2>{t("socialMedia")}</h2>
         <div className="kejetia-footer-social-icons" role="group" aria-label={t("socialMedia")}>
-          <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support" title="WhatsApp"><img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="WhatsApp logo" width="20" height="20" loading="lazy" /></a>
-          <span role="img" aria-label="Facebook" title="Facebook"><img src="https://cdn.simpleicons.org/facebook/1877F2" alt="Facebook logo" width="20" height="20" loading="lazy" /></span>
-          <span role="img" aria-label="X" title="X"><img src="https://cdn.simpleicons.org/x/FFFFFF" alt="X logo" width="18" height="18" loading="lazy" /></span>
-          <a href="https://www.tiktok.com/@kejetia.online.ma?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><img src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="TikTok logo" width="20" height="20" loading="lazy" /></a>
-          <span role="img" aria-label="Instagram" title="Instagram"><img src="https://cdn.simpleicons.org/instagram/E4405F" alt="Instagram logo" width="20" height="20" loading="lazy" /></span>
-          <span role="img" aria-label="LinkedIn" title="LinkedIn"><img src="https://cdn.simpleicons.org/linkedin/0A66C2" alt="LinkedIn logo" width="20" height="20" loading="lazy" /></span>
+          <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support" title="WhatsApp"><SocialBrandIcon brand="whatsapp" size={20} /></a>
+          <span role="img" aria-label="Facebook" title="Facebook"><SocialBrandIcon brand="facebook" size={20} /></span>
+          <span role="img" aria-label="X" title="X"><SocialBrandIcon brand="x" size={18} /></span>
+          <a href="https://www.tiktok.com/@kejetia.online.ma?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><SocialBrandIcon brand="tiktok" size={20} /></a>
+          <span role="img" aria-label="Instagram" title="Instagram"><SocialBrandIcon brand="instagram" size={20} /></span>
+          <span role="img" aria-label="LinkedIn" title="LinkedIn"><SocialBrandIcon brand="linkedin" size={20} /></span>
         </div>
       </div>
     </section>
@@ -2684,15 +2684,13 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
     </section>
     <section className="kejetia-footer-column kejetia-footer-payment-column" aria-labelledby="kejetia-footer-payment">
       <h2 id="kejetia-footer-payment">We accept</h2>
-      <p className="kejetia-footer-payment-copy">Available payment providers and local payment options</p>
-      <div className="kejetia-footer-payments" aria-label="Configured payment providers and methods">
-        <span className="kejetia-payment-logo kejetia-payment-paystack" role="img" aria-label="Paystack"><b>paystack</b></span>
-        <span className="kejetia-payment-logo kejetia-payment-flutterwave" role="img" aria-label="Flutterwave"><b>flutterwave</b></span>
-        <span className="kejetia-payment-logo kejetia-payment-mtn" role="img" aria-label="MTN Mobile Money"><b>MTN</b><small>MoMo</small></span>
+      <p className="kejetia-footer-payment-copy">Mobile money and card payment options</p>
+      <div className="kejetia-footer-payments" aria-label="Payment methods">
+        <span className="kejetia-payment-logo kejetia-payment-mtn" role="img" aria-label="MTN Mobile Money"><PaymentBrandLogo brand="mtn" /><small>MoMo</small></span>
         <span className="kejetia-payment-logo kejetia-payment-telecel" role="img" aria-label="Telecel Cash"><b>Telecel</b><small>Cash</small></span>
         <span className="kejetia-payment-logo kejetia-payment-at" role="img" aria-label="AT Money"><b>AT</b><small>Money</small></span>
-        <span className="kejetia-payment-logo kejetia-payment-visa" role="img" aria-label="Visa"><b>VISA</b></span>
-        <span className="kejetia-payment-logo kejetia-payment-mastercard" role="img" aria-label="Mastercard"><i></i><i></i><b>mastercard</b></span>
+        <span className="kejetia-payment-logo kejetia-payment-visa" role="img" aria-label="Visa"><PaymentBrandLogo brand="visa" /></span>
+        <span className="kejetia-payment-logo kejetia-payment-mastercard" role="img" aria-label="Mastercard"><PaymentBrandLogo brand="mastercard" /></span>
       </div>
       <Link href="/policies">Payment and platform policies</Link>
     </section>
