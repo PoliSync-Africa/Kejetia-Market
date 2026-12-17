@@ -57,7 +57,7 @@ test("Kejetia AI voice prioritizes clear, unhurried Ghanaian delivery and a clea
   assert.match(speak, /unhurried cadence/i);
   assert.match(speak, /avoid imposing an English or foreign accent/i);
   assert.match(speak, /GEMINI_TTS_VOICE.*"Kore"/);
-  assert.match(homepage, /player\.playbackRate = 0\.78/);
+  assert.match(homepage, /player\.playbackRate = 1\.0/);
 });
 
 test("Asante Twi prompts attend to pronunciation contrasts and user corrections", () => {

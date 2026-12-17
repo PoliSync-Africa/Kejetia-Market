@@ -874,7 +874,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     const player = assistantAudioRef.current;
     if (!player) return;
     // Slow the generated audio itself; prompt instructions alone do not control playback speed.
-    player.playbackRate = 0.78;
+    player.playbackRate = 1.0;
     if (!playAssistantAudioOnReadyRef.current) return;
     playAssistantAudioOnReadyRef.current = false;
     void player.play().catch(() => {
