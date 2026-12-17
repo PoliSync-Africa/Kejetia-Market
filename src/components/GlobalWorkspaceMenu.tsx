@@ -37,6 +37,13 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
     return () => window.removeEventListener("kejetia:language-change", onLanguageChange);
   }, [initialLanguage]);
 
+  // The mobile bottom bar's Menu button opens this same menu on inner pages.
+  useEffect(() => {
+    const openMenu = () => setOpen(true);
+    window.addEventListener("kejetia:open-workspace-menu", openMenu);
+    return () => window.removeEventListener("kejetia:open-workspace-menu", openMenu);
+  }, []);
+
   function changeLanguage(value: string) {
     if (value !== "en" && value !== "tw" && value !== "fr") return;
     setLanguage(value);

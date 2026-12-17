@@ -261,13 +261,13 @@ footer.kj-mobile-services li a small {
   line-height: 1.3 !important;
 }
 
-.kj-mobile-shell footer.kj-mobile-services li a svg {
+footer.kj-mobile-services li a svg {
   color: #F36F21 !important;
   stroke: #F36F21 !important;
   flex-shrink: 0 !important;
 }
 
-.kj-mobile-shell footer.kj-mobile-services li a svg:last-child {
+footer.kj-mobile-services li a svg:last-child {
   color: #697079 !important;
   stroke: #697079 !important;
 }

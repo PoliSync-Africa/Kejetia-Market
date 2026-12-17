@@ -18,6 +18,9 @@ import AdvertisingTrackedLink from "@/components/AdvertisingTrackedLink";
 import VisitorSignInPrompt from "@/components/VisitorSignInPrompt";
 import MobileCollections from "@/components/mobile/MobileCollections";
 import MobileServicesFooter from "@/components/mobile/MobileServicesFooter";
+import MobileBottomNav from "@/components/mobile/MobileBottomNav";
+import MobileCategoryRail from "@/components/mobile/MobileCategoryRail";
+import { MOBILE_MENU_EVENT } from "@/lib/mobile-navigation.mjs";
 import WorkspaceMenuContent from "@/components/WorkspaceMenuContent";
 import WorkspaceMenuHeader from "@/components/WorkspaceMenuHeader";
 import { getPromotionLabel } from "@/lib/product-pricing";
@@ -224,6 +227,12 @@ function getResponsiveHeroImageSrcSet(src: string): string | undefined {
 
 // The hero advances one card at a time: the right card becomes the next left card,
 // and the next item enters on the right. One shared indicator row controls the sequence.
+// The three approved mobile collections; each opens an existing category.
+const MOBILE_HERO_SLIDES = [
+  { eyebrow: "MARKET FRESH", title: "Find it in the market, from your phone", copy: "", cta: "Browse groceries", category: "Groceries", image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&h=760&q=80" },
+  { eyebrow: "FASHION", title: "Clothes, shoes and bags from local sellers", copy: "", cta: "Browse fashion", category: "Fashion", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=760&q=80" },
+  { eyebrow: "FURNITURE", title: "Pieces for the home, agreed directly with the seller", copy: "", cta: "Browse furniture", category: "Furniture", image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1200&h=760&q=80" },
+] as const;
 const HOME_HERO_SLIDES = [
   { eyebrow: "SHOP SMART, SAVE MORE", title: "Shop the Best Deals Across Ghana", copy: "Thousands of products from trusted sellers, all in one place.", cta: "Shop Now", href: "#products", image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1200&h=760&q=85", theme: "warm" },
   { eyebrow: "FRESH FINDS", title: "New Arrivals Just for You", copy: "Discover the latest products from sellers across Ghana.", cta: "Explore Now", href: "#products", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" },
@@ -328,7 +337,18 @@ const HEADER_ANNOUNCEMENT_GROUPS: readonly (readonly HeaderAnnouncement[])[] = [
 
 type SeoProductLink = { slug: string; name: string };
 
-export default function HomePage({ seoProductLinks = [], mobileLayout = false }: { seoProductLinks?: SeoProductLink[]; mobileLayout?: boolean }) {
+export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevice = false }: { seoProductLinks?: SeoProductLink[]; mobileLayout?: boolean }) {
+  // Phones are recognised on the server; a narrow window on any other device
+  // switches to the same single mobile storefront once the page has loaded.
+  const [narrowViewport, setNarrowViewport] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 767px)");
+    const update = () => setNarrowViewport(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  const mobileLayout = phoneDevice || narrowViewport;
   const [search, setSearch] = useState("");
   const [searchResultsVisible, setSearchResultsVisible] = useState(false);
   const [visualMatches, setVisualMatches] = useState<MarketplaceProduct[] | null>(null);
@@ -374,6 +394,13 @@ export default function HomePage({ seoProductLinks = [], mobileLayout = false }:
     pinnedDropdownsRef.current.delete(key);
     setOpen(false);
   }
+
+  // The mobile bottom bar's Menu button opens the existing workspace menu.
+  useEffect(() => {
+    const openMenu = () => { pinnedDropdownsRef.current.add("workspace"); setMobileMenu(true); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    window.addEventListener(MOBILE_MENU_EVENT, openMenu);
+    return () => window.removeEventListener(MOBILE_MENU_EVENT, openMenu);
+  }, []);
 
   function toggleDropdownByUser(key: string, isOpen: boolean, setOpen: (open: boolean) => void) {
     if (isOpen) {
@@ -1703,7 +1730,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout = false }:
   };
 
   return (
-    <main className={`storefront-rebuild-v1${searchResultsVisible ? " storefront-search-active" : ""}`}>
+    <main className={`storefront-rebuild-v1${searchResultsVisible ? " storefront-search-active" : ""}${mobileLayout ? " kj-mobile-home" : ""}`}>
       {(() => {
         const liveTopStripAds = activeAdCampaigns.filter(c => c.placement === "top_strip" && (c.creativeText.trim() || /\.gif(?:[?#]|$)/i.test(c.creativeUrl)));
         const liveSpotlightAds = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl);
@@ -2149,7 +2176,10 @@ export default function HomePage({ seoProductLinks = [], mobileLayout = false }:
       </section>
       </header>
 
-      {mobileLayout ? <MobileCollections slides={[HOME_HERO_SLIDES[0], HOME_HERO_SLIDES[1], HOME_HERO_SLIDES[4]]} onBrowse={() => { setSearchResultsVisible(true); window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" })); }} /> : <section className="fresh-home-hero" aria-label="Featured shopping collections">
+      {mobileLayout ? <>
+        <MobileCategoryRail active={activeCategory} categories={categories.map(category => ({ name: category.name, label: categoryName(category.name), Icon: iconMap[category.icon] || ShoppingBag }))} onSelect={name => applyMegaMenuSelection("", name)} />
+        <MobileCollections slides={MOBILE_HERO_SLIDES} onBrowse={category => applyMegaMenuSelection("", category)} />
+      </> : <section className="fresh-home-hero" aria-label="Featured shopping collections">
         <div className="fresh-home-pair">
           {([0, 1] as const).map((offset) => {
             const slideIndex = (homeHeroIndex + offset) % HOME_HERO_SLIDES.length;
@@ -2660,7 +2690,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout = false }:
 
 
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label={t("closeMessage")} onClick={() => setNotice("")}><X size={16} /></button></div>}
-      <nav className="mobile-bottom-nav" aria-label="Account and marketplace shortcuts">
+      {mobileLayout ? <MobileBottomNav /> : <nav className="mobile-bottom-nav" aria-label="Account and marketplace shortcuts">
         <Link
           href={accountAuthLoading ? "/account" : isAuthenticated ? "/account?section=profile" : "/account"}
           aria-label={isAuthenticated ? "Profile" : "Sign in"}
@@ -2707,7 +2737,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout = false }:
             <SlidersHorizontal aria-hidden="true" /><span>Filter</span>
           </button>
         </div>
-      </nav>
+      </nav>}
     </main>
   );
 }
