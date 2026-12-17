@@ -832,3 +832,19 @@ test("search precedes Filter in the desktop flex breakpoint as requested", async
   assert.match(finalFix, /\.search-bar\.kejetia-ai-search-bar\s*\{\s*order: 3 !important/);
   assert.match(finalFix, /\.header-filter-wrap\s*\{\s*order: 4 !important/);
 });
+
+
+test("category entry points use the single mega menu and selection clears its pin", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(home, /className="storefront-primary-nav"/, "legacy primary category navigation must remain absent");
+  assert.doesNotMatch(home, /all-categories-wrap|setCategoryMenuOpen|categoryMenuOpen/, "obsolete category menu state and selectors must remain absent");
+  const selectionStart = home.indexOf("const applyMegaMenuSelection = (query: string, category: string) => {");
+  const selectionEnd = home.indexOf("\n\n  return (", selectionStart);
+  const selection = home.slice(selectionStart, selectionEnd);
+  assert.ok(selectionStart >= 0 && selectionEnd > selectionStart, "single category selection handler should exist");
+  assert.match(selection, /setActiveCategory\(category\)/, "selection should apply the selected category");
+  assert.match(selection, /setMegaMenuOpen\(false\)/, "selection should close the visible category menu");
+  assert.match(selection, /pinnedDropdownsRef\.current\.delete\("megaCategories"\)/, "selection should clear the visible category menu pin");
+  assert.match(home, /setMegaMenuOpen\(true\); document\.querySelector\("\.kejetia-category-mega-wrap"\)/,
+    "reference category CTAs should open and scroll to the visible Categories mega-menu");
+});
