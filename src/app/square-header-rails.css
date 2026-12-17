@@ -3,8 +3,8 @@
 html body main.storefront-rebuild-v1 > header,
 html body main.storefront-rebuild-v1 > header.header,
 html body main.storefront-rebuild-v1 .header,
-html body main.storefront-rebuild-v1 .header-main,
-html body main.storefront-rebuild-v1 .header-main.container,
+html body main.storefront-rebuild-v1 .header .header-main,
+html body main.storefront-rebuild-v1 .header .header-main.container,
 html body main.storefront-rebuild-v1 .market-announcement-carousel,
 html body main.storefront-rebuild-v1 .market-announcement-lane,
 html body main.storefront-rebuild-v1 .market-announcement-lane-primary,
@@ -28,8 +28,8 @@ html body main.storefront-rebuild-v1 > header::before,
 html body main.storefront-rebuild-v1 > header::after,
 html body main.storefront-rebuild-v1 .header::before,
 html body main.storefront-rebuild-v1 .header::after,
-html body main.storefront-rebuild-v1 .header-main::before,
-html body main.storefront-rebuild-v1 .header-main::after,
+html body main.storefront-rebuild-v1 .header .header-main::before,
+html body main.storefront-rebuild-v1 .header .header-main::after,
 html body main.storefront-rebuild-v1 .market-announcement-carousel::before,
 html body main.storefront-rebuild-v1 .market-announcement-carousel::after,
 html body main.storefront-rebuild-v1 .market-announcement-lane-primary::before,
@@ -58,4 +58,1046 @@ html body main.storefront-rebuild-v1 .header .market-announcement-carousel .mark
 html body main.storefront-rebuild-v1 .header .market-announcement-carousel .market-announcement-lane-services {
   border-top-left-radius: 0 !important;
   border-top-right-radius: 0 !important;
+}
+
+/* Kejetia marketplace visual system — final presentation layer.
+   Existing handlers, data, routes and business rules remain unchanged. */
+html body main.storefront-rebuild-v1 {
+  --storefront-orange: #F36F21;
+  --storefront-orange-dark: #9A430C;
+  --storefront-charcoal: #202124;
+  --storefront-muted: #5F6368;
+  --storefront-border: #E0E2E5;
+  --storefront-green: #168447;
+  color: var(--storefront-charcoal);
+}
+
+html body main.storefront-rebuild-v1 :is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--storefront-orange-dark) !important;
+  outline-offset: 2px !important;
+}
+
+/* Readable, manually scrollable announcement lanes; autoplay behavior is untouched. */
+html body main.storefront-rebuild-v1 .market-announcement-carousel {
+  height: 64px !important;
+  min-height: 64px !important;
+  max-height: 64px !important;
+  background: var(--storefront-charcoal) !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-primary,
+html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-services {
+  flex: 0 0 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary {
+  background: var(--storefront-orange) !important;
+  color: var(--storefront-charcoal) !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-lane-services {
+  background: var(--storefront-charcoal) !important;
+  color: #FFFFFF !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-track,
+html body main.storefront-rebuild-v1 .market-announcement-service-viewport {
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-track::-webkit-scrollbar,
+html body main.storefront-rebuild-v1 .market-announcement-service-viewport::-webkit-scrollbar {
+  display: none !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-marquee-track,
+html body main.storefront-rebuild-v1 .market-announcement-service-track {
+  display: flex !important;
+  width: max-content !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  transform: none !important;
+  animation: none !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-promo {
+  flex: 0 0 min(440px, 100vw) !important;
+  width: min(440px, 100vw) !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding-inline: 16px !important;
+  border-right: 1px solid rgba(32, 33, 36, .2) !important;
+  color: var(--storefront-charcoal) !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-promo-clone,
+html body main.storefront-rebuild-v1 .market-announcement-service-clone {
+  display: none !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-promo-copy strong,
+html body main.storefront-rebuild-v1 .market-announcement-promo-copy small,
+html body main.storefront-rebuild-v1 .market-announcement-promo-icon,
+html body main.storefront-rebuild-v1 .market-announcement-promo-arrow {
+  color: var(--storefront-charcoal) !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-item {
+  flex: 0 0 390px !important;
+  width: 390px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding-inline: 16px !important;
+  color: #FFFFFF !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-item > strong,
+html body main.storefront-rebuild-v1 .market-announcement-service-item > svg {
+  color: #FFFFFF !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-service-detail {
+  color: #E8EAED !important;
+}
+
+/* One authoritative compact header at every width. */
+html body main.storefront-rebuild-v1 > header.header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  background: #FFFFFF !important;
+  border-bottom: 1px solid var(--storefront-border) !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container {
+  position: relative !important;
+  z-index: 1 !important;
+  display: grid !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 8px 20px !important;
+  column-gap: 10px !important;
+  row-gap: 8px !important;
+  background: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .workspace-menu-row,
+html body main.storefront-rebuild-v1 .header .header-main.container > .brand-logo-link,
+html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar,
+html body main.storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap,
+html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions {
+  grid-area: auto !important;
+  position: relative !important;
+  inset: auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .brand-logo-link {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 150px !important;
+  max-width: 150px !important;
+  height: 44px !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main .kejetia-official-logo {
+  display: block !important;
+  width: 100% !important;
+  max-width: 150px !important;
+  height: auto !important;
+  max-height: 40px !important;
+  object-fit: contain !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main .workspace-menu-toggle {
+  width: 40px !important;
+  min-width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  border: 1px solid var(--storefront-border) !important;
+  border-radius: 6px !important;
+  background: #FFFFFF !important;
+  color: var(--storefront-charcoal) !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  padding: 3px 4px 3px 6px !important;
+  gap: 4px !important;
+  border: 1px solid #9AA0A6 !important;
+  border-radius: 6px !important;
+  background: #FFFFFF !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar:focus-within {
+  border-color: var(--storefront-orange-dark) !important;
+  outline: 2px solid rgba(154, 67, 12, .18) !important;
+  outline-offset: 1px !important;
+  box-shadow: none !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar input:not([type="file"]) {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 4px !important;
+  background: transparent !important;
+  color: var(--storefront-charcoal) !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar input::placeholder {
+  color: var(--storefront-muted) !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar :is(.search-tool-button, .search-submit-icon, .clear-search) {
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  max-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  color: var(--storefront-charcoal) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar .search-submit-icon.kejetia-ai-submit,
+html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar .search-submit-icon.kejetia-ai-submit:hover {
+  flex-basis: 36px !important;
+  width: 36px !important;
+  min-width: 36px !important;
+  max-width: 36px !important;
+  background: var(--storefront-orange) !important;
+  color: var(--storefront-charcoal) !important;
+  filter: none !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap,
+html body main.storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap > .header-filter-button {
+  width: 82px !important;
+  min-width: 82px !important;
+  max-width: 82px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap > .header-filter-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  padding: 0 10px !important;
+  border: 1px solid var(--storefront-border) !important;
+  border-radius: 6px !important;
+  background: #FFFFFF !important;
+  color: var(--storefront-charcoal) !important;
+  font-size: 12px !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 4px !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions > * {
+  position: relative !important;
+  inset: auto !important;
+  flex: 0 0 auto !important;
+  transform: none !important;
+  margin: 0 !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions :is(.header-action, .notification-trigger, .storefront-language-button) {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  padding: 2px 4px !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: var(--storefront-charcoal) !important;
+  font-size: 10px !important;
+  line-height: 12px !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions :is(.header-action, .notification-trigger, .storefront-language-button):hover {
+  background: #F5F6F7 !important;
+  color: var(--storefront-orange-dark) !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions .storefront-language-button {
+  flex-direction: row !important;
+  width: 108px !important;
+  min-width: 108px !important;
+  max-width: 108px !important;
+  gap: 4px !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions .storefront-language-full {
+  display: inline !important;
+  font-size: 10px !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions .storefront-language-short {
+  display: none !important;
+}
+html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions :is(.header-action, .notification-trigger) > span,
+html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions .account-profile-label {
+  display: block !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  color: inherit !important;
+  font-size: 10px !important;
+  line-height: 12px !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+@media (min-width: 1100px) {
+  html body main.storefront-rebuild-v1 .header .header-main.container {
+    grid-template-columns: 40px 150px minmax(160px, 1fr) 82px max-content !important;
+    grid-template-areas: "menu logo search filter actions" !important;
+    align-items: center !important;
+    height: 64px !important;
+    min-height: 64px !important;
+    max-height: 64px !important;
+    padding-block: 10px !important;
+  }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .workspace-menu-row { grid-area: menu !important; }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .brand-logo-link { grid-area: logo !important; }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar { grid-area: search !important; }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap { grid-area: filter !important; }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions { grid-area: actions !important; }
+}
+
+@media (min-width: 761px) and (max-width: 1099px) {
+  html body main.storefront-rebuild-v1 .header .header-main.container {
+    grid-template-columns: 40px 130px minmax(0, 1fr) 82px !important;
+    grid-template-areas: "menu logo search filter" "actions actions actions actions" !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 8px 16px !important;
+  }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .workspace-menu-row { grid-area: menu !important; }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .brand-logo-link { grid-area: logo !important; width: 130px !important; }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar { grid-area: search !important; }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap { grid-area: filter !important; }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions {
+    grid-area: actions !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    width: 100% !important;
+  }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions > * {
+    width: 100% !important;
+  }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions :is(.header-action, .notification-trigger, .storefront-language-button) {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .market-announcement-carousel {
+    height: 88px !important;
+    min-height: 88px !important;
+    max-height: 88px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-primary,
+  html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-services,
+  html body main.storefront-rebuild-v1 .market-announcement-track,
+  html body main.storefront-rebuild-v1 .market-announcement-service-viewport,
+  html body main.storefront-rebuild-v1 .market-announcement-marquee-track,
+  html body main.storefront-rebuild-v1 .market-announcement-service-track {
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-primary,
+  html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-services {
+    flex-basis: 44px !important;
+  }
+  html body main.storefront-rebuild-v1 .market-announcement-promo,
+  html body main.storefront-rebuild-v1 .market-announcement-service-item {
+    flex-basis: 100vw !important;
+    width: 100vw !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    padding-inline: 12px !important;
+  }
+  html body main.storefront-rebuild-v1 .header .header-main.container {
+    grid-template-columns: 44px minmax(0, 1fr) 44px !important;
+    grid-template-areas: "menu logo filter" "search search search" "actions actions actions" !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 8px 12px !important;
+    gap: 8px !important;
+  }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .workspace-menu-row { grid-area: menu !important; display: flex !important; }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .brand-logo-link { grid-area: logo !important; width: 132px !important; max-width: 132px !important; height: 44px !important; }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar { grid-area: search !important; height: 52px !important; min-height: 52px !important; max-height: 52px !important; }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap { grid-area: filter !important; display: flex !important; width: 44px !important; min-width: 44px !important; max-width: 44px !important; }
+  html body main.storefront-rebuild-v1 .header .header-main .workspace-menu-toggle,
+  html body main.storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap > .header-filter-button {
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    padding: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap > .header-filter-button span { display: none !important; }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions {
+    grid-area: actions !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    gap: 2px !important;
+  }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions > * {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions :is(.header-action, .notification-trigger, .storefront-language-button) {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    padding-inline: 1px !important;
+  }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions .storefront-language-full { display: none !important; }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions .storefront-language-short { display: inline !important; }
+  html body main.storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar :is(.search-tool-button, .search-submit-icon, .clear-search) {
+    flex-basis: 44px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+  }
+}
+
+/* Categories stay visible and the panel is anchored directly below its trigger. */
+html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejetia-benefits-strip {
+  position: relative !important;
+  z-index: 30 !important;
+  isolation: isolate !important;
+  display: block !important;
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: #F1F3F4 !important;
+  border-top: 1px solid var(--storefront-border) !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-benefits-strip > .container.trust-inner {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 39px !important;
+  min-height: 39px !important;
+  max-height: 39px !important;
+  margin: 0 !important;
+  padding: 0 20px !important;
+  gap: 12px !important;
+  overflow: visible !important;
+  background: #F1F3F4 !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-links {
+  display: flex !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 39px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-links::-webkit-scrollbar { display: none !important; }
+html body main.storefront-rebuild-v1 .kejetia-category-links > button {
+  flex: 0 0 auto !important;
+  height: 39px !important;
+  min-height: 39px !important;
+  padding: 0 12px !important;
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #3C4043 !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-links > button:hover,
+html body main.storefront-rebuild-v1 .kejetia-category-links > button:focus-visible {
+  border-bottom-color: var(--storefront-orange) !important;
+  background: #E8EAED !important;
+  color: var(--storefront-orange-dark) !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-category-mega-wrap {
+  position: relative !important;
+  z-index: 1002 !important;
+  isolation: auto !important;
+  display: flex !important;
+  flex: 0 0 auto !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  overflow: visible !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-category-mega-trigger {
+  position: relative !important;
+  z-index: 1002 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--storefront-orange) !important;
+  color: var(--storefront-charcoal) !important;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1000 !important;
+  background: rgba(32, 33, 36, .48) !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
+  position: absolute !important;
+  top: calc(100% + 8px) !important;
+  right: 0 !important;
+  left: auto !important;
+  z-index: 1001 !important;
+  display: grid !important;
+  grid-template-columns: 230px minmax(0, 1fr) !important;
+  width: min(980px, calc(100vw - 32px)) !important;
+  max-width: calc(100vw - 32px) !important;
+  max-height: calc(100dvh - 170px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: auto !important;
+  border: 1px solid var(--storefront-border) !important;
+  border-radius: 8px !important;
+  background: #FFFFFF !important;
+  color: var(--storefront-charcoal) !important;
+  box-shadow: 0 12px 30px rgba(32, 33, 36, .16) !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-sidebar {
+  min-width: 0 !important;
+  max-height: inherit !important;
+  overflow-y: auto !important;
+  border-right: 1px solid var(--storefront-border) !important;
+  background: #F5F6F7 !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-option,
+html body main.storefront-rebuild-v1 .kejetia-category-close,
+html body main.storefront-rebuild-v1 .kejetia-category-view-all {
+  min-height: 44px !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-mega-content {
+  min-width: 0 !important;
+  padding: 20px !important;
+  background: #FFFFFF !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-tile {
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejetia-benefits-strip,
+  html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-category-mega-wrap,
+  html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-category-mega-trigger {
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+  }
+  html body main.storefront-rebuild-v1 .kejetia-benefits-strip > .container.trust-inner {
+    height: 43px !important;
+    min-height: 43px !important;
+    max-height: 43px !important;
+    padding: 0 0 0 4px !important;
+    gap: 4px !important;
+  }
+  html body main.storefront-rebuild-v1 .kejetia-category-links,
+  html body main.storefront-rebuild-v1 .kejetia-category-links > button {
+    height: 43px !important;
+    min-height: 43px !important;
+  }
+  html body main.storefront-rebuild-v1 .kejetia-category-links > button { padding-inline: 10px !important; }
+  html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
+    grid-template-columns: 122px minmax(0, 1fr) !important;
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: calc(100dvh - 180px) !important;
+  }
+  html body main.storefront-rebuild-v1 .kejetia-category-mega-content { padding: 12px !important; }
+  html body main.storefront-rebuild-v1 .kejetia-category-tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+/* Balanced promotional carousel with exactly three generous dot targets. */
+html body main.storefront-rebuild-v1 .fresh-home-hero {
+  position: relative !important;
+  z-index: 1 !important;
+  margin: 16px 0 0 !important;
+  padding: 0 20px 8px !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-pair {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-card {
+  height: 230px !important;
+  min-height: 230px !important;
+  border: 1px solid var(--storefront-border) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-card-copy {
+  max-width: 66% !important;
+  padding: 24px !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-card-shade {
+  right: auto !important;
+  width: 68% !important;
+  background: rgba(255, 255, 255, .9) !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-shade {
+  background: rgba(243, 111, 33, .94) !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-copy,
+html body main.storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-copy strong,
+html body main.storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-copy > span,
+html body main.storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-copy small {
+  color: var(--storefront-charcoal) !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-pagination {
+  gap: 0 !important;
+  padding-top: 4px !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-pagination button,
+html body main.storefront-rebuild-v1 .fresh-home-pagination button.is-active {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  transform: none !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-pagination button::after {
+  content: "" !important;
+  display: block !important;
+  width: 8px !important;
+  height: 8px !important;
+  border-radius: 999px !important;
+  background: #BDC1C6 !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-pagination button.is-active::after {
+  width: 22px !important;
+  background: var(--storefront-orange) !important;
+}
+html body main.storefront-rebuild-v1 .homepage-seo-heading {
+  width: min(1240px, calc(100% - 40px)) !important;
+  margin: 18px auto 0 !important;
+  color: var(--storefront-charcoal) !important;
+  font-size: 24px !important;
+  line-height: 1.25 !important;
+  letter-spacing: -.02em !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .fresh-home-hero { margin-top: 12px !important; padding: 0 12px 4px !important; }
+  html body main.storefront-rebuild-v1 .fresh-home-pair { grid-template-columns: minmax(0, 1fr) !important; }
+  html body main.storefront-rebuild-v1 .fresh-home-card:nth-child(n + 2) { display: none !important; }
+  html body main.storefront-rebuild-v1 .fresh-home-card { height: 218px !important; min-height: 218px !important; }
+  html body main.storefront-rebuild-v1 .fresh-home-card-copy { max-width: 72% !important; padding: 18px !important; }
+  html body main.storefront-rebuild-v1 .fresh-home-card-copy strong { font-size: 24px !important; line-height: 1.12 !important; }
+  html body main.storefront-rebuild-v1 .fresh-home-pagination button,
+  html body main.storefront-rebuild-v1 .fresh-home-pagination button.is-active { width: 44px !important; min-width: 44px !important; height: 44px !important; min-height: 44px !important; }
+  html body main.storefront-rebuild-v1 .homepage-seo-heading { width: calc(100% - 24px) !important; margin-top: 14px !important; font-size: 20px !important; }
+}
+
+/* Compact, consistent cards and one-row seller-contact actions. */
+html body main.storefront-rebuild-v1 #products.product-section {
+  width: min(1320px, calc(100% - 40px)) !important;
+  padding-top: 36px !important;
+  padding-bottom: 40px !important;
+}
+html body main.storefront-rebuild-v1 #products .section-head h2 {
+  font-size: 26px !important;
+  letter-spacing: -.02em !important;
+}
+html body main.storefront-rebuild-v1 #products .product-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  align-items: stretch !important;
+}
+html body main.storefront-rebuild-v1 #products .product-card {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  border: 1px solid var(--storefront-border) !important;
+  border-radius: 8px !important;
+  background: #FFFFFF !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  transition: border-color .16s ease, box-shadow .16s ease !important;
+}
+html body main.storefront-rebuild-v1 #products .product-card:hover {
+  transform: none !important;
+  border-color: #F8C5A5 !important;
+  box-shadow: 0 4px 12px rgba(32, 33, 36, .08) !important;
+}
+html body main.storefront-rebuild-v1 #products .product-image {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 4 / 3 !important;
+  border-bottom: 1px solid #F1F3F4 !important;
+  background: #F5F6F7 !important;
+  overflow: hidden !important;
+}
+html body main.storefront-rebuild-v1 #products .product-image-open {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: #F5F6F7 !important;
+}
+html body main.storefront-rebuild-v1 #products .product-image-open img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+html body main.storefront-rebuild-v1 #products .heart-button {
+  width: 40px !important;
+  min-width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  border: 1px solid var(--storefront-border) !important;
+  border-radius: 6px !important;
+  background: #FFFFFF !important;
+  box-shadow: none !important;
+}
+html body main.storefront-rebuild-v1 #products .product-info {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  padding: 12px !important;
+}
+html body main.storefront-rebuild-v1 #products .product-category {
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--storefront-muted) !important;
+  font-size: 10px !important;
+  line-height: 1.3 !important;
+}
+html body main.storefront-rebuild-v1 #products .product-title-button {
+  display: -webkit-box !important;
+  min-height: 38px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--storefront-charcoal) !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+  line-height: 1.45 !important;
+  text-align: left !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+html body main.storefront-rebuild-v1 #products .product-price {
+  margin: 0 !important;
+}
+html body main.storefront-rebuild-v1 #products .product-price b {
+  color: var(--storefront-orange-dark) !important;
+  font-size: 16px !important;
+  line-height: 1.25 !important;
+}
+html body main.storefront-rebuild-v1 #products .product-description-preview {
+  display: -webkit-box !important;
+  min-height: 34px !important;
+  margin: 0 !important;
+  color: var(--storefront-muted) !important;
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+html body main.storefront-rebuild-v1 #products .product-card .product-card-actions {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  width: 100% !important;
+  margin-top: auto !important;
+  padding-top: 4px !important;
+}
+html body main.storefront-rebuild-v1 #products .product-card .product-card-actions > button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+  min-height: 38px !important;
+  padding: 4px 2px !important;
+  border: 1px solid #BDC1C6 !important;
+  border-radius: 4px !important;
+  background: #FFFFFF !important;
+  color: var(--storefront-charcoal) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}
+html body main.storefront-rebuild-v1 #products .product-card .product-card-actions > .product-whatsapp-button {
+  border-color: var(--storefront-green) !important;
+  background: var(--storefront-green) !important;
+  color: #FFFFFF !important;
+}
+html body main.storefront-rebuild-v1 #products .product-card .product-card-actions > .product-details-button {
+  border-color: var(--storefront-charcoal) !important;
+  background: var(--storefront-charcoal) !important;
+  color: #FFFFFF !important;
+}
+html body main.storefront-rebuild-v1 #products .product-card .product-card-actions > button:hover {
+  border-color: var(--storefront-orange-dark) !important;
+  background: var(--storefront-orange-dark) !important;
+  color: #FFFFFF !important;
+}
+@media (min-width: 761px) and (max-width: 1023px) {
+  html body main.storefront-rebuild-v1 #products .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 #products.product-section { width: calc(100% - 24px) !important; padding-top: 28px !important; }
+  html body main.storefront-rebuild-v1 #products .section-head h2 { font-size: 22px !important; }
+  html body main.storefront-rebuild-v1 #products .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  html body main.storefront-rebuild-v1 #products .product-image { aspect-ratio: 1 / 1 !important; }
+  html body main.storefront-rebuild-v1 #products .product-info { padding: 9px !important; gap: 5px !important; }
+  html body main.storefront-rebuild-v1 #products .product-title-button { font-size: 12px !important; }
+  html body main.storefront-rebuild-v1 #products .product-description-preview { font-size: 10px !important; }
+  html body main.storefront-rebuild-v1 #products .heart-button { width: 44px !important; min-width: 44px !important; height: 44px !important; min-height: 44px !important; }
+  html body main.storefront-rebuild-v1 #products .product-card .product-card-actions { gap: 3px !important; }
+  html body main.storefront-rebuild-v1 #products .product-card .product-card-actions > button { min-height: 44px !important; padding-inline: 1px !important; font-size: 9px !important; gap: 2px !important; }
+  html body main.storefront-rebuild-v1 #products .product-card .product-card-actions > button svg { width: 12px !important; height: 12px !important; }
+}
+@media (max-width: 380px) {
+  html body main.storefront-rebuild-v1 #products .product-card .product-card-actions > button { font-size: 0 !important; gap: 0 !important; }
+  html body main.storefront-rebuild-v1 #products .product-card .product-card-actions > button svg { width: 16px !important; height: 16px !important; }
+}
+
+/* Quiet, clean-edged promotion and shared workspace surfaces. */
+html body main.storefront-rebuild-v1 :is(.campaign-deal-tile, .storefront-reference-category-tile, .campaign-premium-deals, .campaign-savings-banner) {
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+html body main.storefront-rebuild-v1 .campaign-deal-cta {
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--storefront-orange-dark) !important;
+  box-shadow: none !important;
+}
+html body main.storefront-rebuild-v1 .campaign-savings-cta {
+  border-radius: 6px !important;
+  background: var(--storefront-orange) !important;
+  color: var(--storefront-charcoal) !important;
+  box-shadow: none !important;
+}
+html body .workspace-menu-panel {
+  border-radius: 8px !important;
+  box-shadow: 0 12px 30px rgba(32, 33, 36, .14) !important;
+}
+html body .workspace-menu-panel :is(a, button, select) {
+  min-height: 44px !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body main.storefront-rebuild-v1 #products .product-card,
+  html body main.storefront-rebuild-v1 #products .product-image img {
+    transition: none !important;
+  }
+}
+
+/* Final cascade corrections for legacy max-height rules. */
+html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel .market-announcement-lane-primary .market-announcement-track,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel .market-announcement-lane-services .market-announcement-service-viewport,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel .market-announcement-lane-primary .market-announcement-marquee-track,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel .market-announcement-lane-services .market-announcement-service-track,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel .market-announcement-lane-primary .market-announcement-promo,
+html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel .market-announcement-lane-services .market-announcement-service-item {
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+}
+html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejetia-benefits-strip > .container.trust-inner .kejetia-category-mega-wrap,
+html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejetia-benefits-strip > .container.trust-inner .kejetia-category-mega-trigger {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-card-copy > b {
+  min-height: 40px !important;
+  padding: 0 16px !important;
+  border: 1px solid var(--storefront-orange) !important;
+  border-radius: 6px !important;
+  background: var(--storefront-orange) !important;
+  color: var(--storefront-charcoal) !important;
+  box-shadow: none !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-copy > b {
+  border-color: #FFFFFF !important;
+  background: #FFFFFF !important;
+  color: var(--storefront-charcoal) !important;
+}
+html body main.storefront-rebuild-v1 #products .product-card .product-card-actions > button {
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel .market-announcement-lane-primary .market-announcement-track,
+  html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel .market-announcement-lane-services .market-announcement-service-viewport,
+  html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel .market-announcement-lane-primary .market-announcement-marquee-track,
+  html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel .market-announcement-lane-services .market-announcement-service-track,
+  html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel .market-announcement-lane-primary .market-announcement-promo,
+  html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel .market-announcement-lane-services .market-announcement-service-item {
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+  }
+  html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel .market-announcement-lane-primary .market-announcement-promo,
+  html body main.storefront-rebuild-v1 > header.header .market-announcement-carousel .market-announcement-lane-services .market-announcement-service-item {
+    flex: 0 0 100vw !important;
+    width: 100vw !important;
+    min-width: 100vw !important;
+    max-width: 100vw !important;
+  }
+  html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejetia-benefits-strip > .container.trust-inner,
+  html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejetia-benefits-strip > .container.trust-inner .kejetia-category-mega-wrap,
+  html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejetia-benefits-strip > .container.trust-inner .kejetia-category-mega-trigger,
+  html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejetia-benefits-strip > .container.trust-inner .kejetia-category-links,
+  html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejetia-benefits-strip > .container.trust-inner .kejetia-category-links > button {
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+  }
+  html body main.storefront-rebuild-v1 #products .product-card .product-card-actions > button {
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    padding-inline: 0 !important;
+    gap: 0 !important;
+    font-size: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 #products .product-card .product-card-actions > button svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+}
+
+/* Phone usability: every actionable control retains a 44px target. */
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 > header.header .market-announcement-service-item .market-announcement-service-action {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+  }
+  html body main.storefront-rebuild-v1 #products.section.container.product-section {
+    width: calc(100% - 24px) !important;
+    max-width: calc(100% - 24px) !important;
+  }
+  html body main.storefront-rebuild-v1 #products.product-section > .product-grid {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  html body main.storefront-rebuild-v1 .campaign-advertise-brand-cta,
+  html body main.storefront-rebuild-v1 .storefront-reference-section-head > button {
+    min-height: 44px !important;
+  }
+  html body aside[aria-label="Order alert installation tip"] button[aria-label="Dismiss order-alert installation tip"] {
+    flex-basis: 44px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+  }
+  html body main.storefront-rebuild-v1 #products .spotlight-collection-tab,
+  html body main.storefront-rebuild-v1 #products .product-card .product-title-button,
+  html body main.storefront-rebuild-v1 #products .product-card .seller-store-label,
+  html body main.storefront-rebuild-v1 .campaign-savings-cta,
+  html body main.storefront-rebuild-v1 .campaign-section-header a,
+  html body main.storefront-rebuild-v1 .storefront-reference-section .section-link {
+    min-height: 44px !important;
+  }
+  html body main.storefront-rebuild-v1 #products .product-card .product-title-button {
+    height: auto !important;
+    max-height: none !important;
+    align-items: flex-start !important;
+  }
+  html body main.storefront-rebuild-v1 #products .product-card .seller-store-label {
+    height: auto !important;
+    max-height: none !important;
+    align-items: center !important;
+  }
 }

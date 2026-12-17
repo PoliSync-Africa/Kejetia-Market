@@ -18,7 +18,8 @@ test("announcement bar and both ticker lanes have square top corners", () => {
   assert.match(css, /\.market-announcement-lane-primary[\s\S]*?border-top-left-radius:\s*0 !important;[\s\S]*?border-top-right-radius:\s*0 !important/);
   assert.match(css, /\.market-announcement-lane-services[\s\S]*?border-top-left-radius:\s*0 !important;[\s\S]*?border-top-right-radius:\s*0 !important/);
   assert.match(css, /background-clip:\s*border-box !important/);
-  assert.doesNotMatch(css, /box-shadow:\s*none !important/);
+  assert.match(css, /Kejetia marketplace visual system — final presentation layer/);
+  assert.match(css, /box-shadow:\s*none !important/);
 });
 
 test("square top-corner overrides load after existing header styles", () => {

@@ -337,8 +337,8 @@ html body main.storefront-rebuild-v1 .market-announcement-carousel .market-annou
   box-shadow: none !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-primary {
-  background: #ff5a00 !important;
-  color: #ffffff !important;
+  background: #f36f21 !important;
+  color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-carousel .market-announcement-lane-services {
   background: #111111 !important;
@@ -847,8 +847,8 @@ html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip .keje
   margin: 0 !important;
   padding: 0 16px !important;
   border-radius: 0 !important;
-  background: #ff5a00 !important;
-  color: #ffffff !important;
+  background: #f36f21 !important;
+  color: #202124 !important;
   font-size: 12px !important;
   line-height: 1 !important;
 }
@@ -1070,8 +1070,8 @@ html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-stri
 
 html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-mega-trigger {
   padding: 0 16px !important;
-  background: #ff5a00 !important;
-  color: #ffffff !important;
+  background: #f36f21 !important;
+  color: #202124 !important;
   line-height: 1 !important;
 }
 
@@ -1258,8 +1258,8 @@ html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejet
   padding: 0 16px !important;
   border: 0 !important;
   border-radius: 0 !important;
-  background: #ff5a00 !important;
-  color: #ffffff !important;
+  background: #f36f21 !important;
+  color: #202124 !important;
   line-height: 1 !important;
   white-space: nowrap !important;
 }
@@ -1378,7 +1378,7 @@ html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-searc
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar:focus-within {
   border-color: #70737a !important;
-  outline: 2px solid rgba(255,90,0,.13) !important;
+  outline: 2px solid rgba(243,111,33,.13) !important;
   outline-offset: 1px !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 3px 12px rgba(0,0,0,.12) !important;
 }
@@ -1457,9 +1457,9 @@ html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-searc
   height: 42px !important;
   min-height: 42px !important;
   max-height: 42px !important;
-  background: linear-gradient(145deg, #ff8a00 0%, #ff5a00 48%, #9d4edd 100%) !important;
+  background: linear-gradient(145deg, #ff8a00 0%, #f36f21 48%, #9d4edd 100%) !important;
   color: #ffffff !important;
-  box-shadow: 0 0 0 2px rgba(255,255,255,.06), 0 2px 8px rgba(255,90,0,.25) !important;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.06), 0 2px 8px rgba(243,111,33,.25) !important;
   cursor: pointer !important;
   transition: transform .15s ease, filter .15s ease !important;
 }
@@ -1470,7 +1470,7 @@ html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-searc
 html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-submit-icon.kejetia-ai-submit:hover {
   filter: brightness(1.08) !important;
   transform: scale(1.04) !important;
-  background: linear-gradient(145deg, #ff8a00 0%, #ff5a00 48%, #9d4edd 100%) !important;
+  background: linear-gradient(145deg, #ff8a00 0%, #f36f21 48%, #9d4edd 100%) !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar .search-submit-icon.kejetia-ai-submit:disabled {
   cursor: wait !important;

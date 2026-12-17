@@ -75,14 +75,14 @@ export function LiquidMetalButton({
         height: size ?? 40,
         overflow: "hidden",
         padding: iconOnly ? 0 : "0 16px",
-        border: "1px solid #d94d00",
-        borderRadius: 999,
-        backgroundColor: disabled ? "#f3f4f6" : "#ff5a00",
-        color: disabled ? "#7b8490" : "#ffffff",
+        border: "1px solid #9a430c",
+        borderRadius: 8,
+        backgroundColor: disabled ? "#f3f4f6" : "#f36f21",
+        color: disabled ? "#7b8490" : "#202124",
         boxShadow: isPressed
           ? "inset 0 1px 3px rgba(0,0,0,.16)"
           : isHovered
-            ? "0 3px 10px rgba(255,90,0,.2)"
+            ? "0 3px 10px rgba(243,111,33,.2)"
             : "0 1px 2px rgba(23,27,36,.08)",
         fontFamily: "inherit",
         fontSize: 13,

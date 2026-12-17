@@ -3,8 +3,8 @@
  * Visual-only overrides: preserve application flows, component behavior and brand orange.
  */
 :root {
-  --km-premium-orange: #FF5A00;
-  --km-premium-orange-hover: #FF5A00;
+  --km-premium-orange: #F36F21;
+  --km-premium-orange-hover: #F36F21;
   --km-premium-ink: #171b24;
   --km-premium-muted: #59636e;
   --km-premium-line: #e1e5eb;
@@ -27,7 +27,7 @@ body {
 }
 button, input, select, textarea { font: inherit; }
 ::selection { color: #fff; background: var(--km-premium-orange); }
-:focus-visible { outline: 3px solid rgba(255,90,0, .52); outline-offset: 3px; }
+:focus-visible { outline: 3px solid rgba(243,111,33, .52); outline-offset: 3px; }
 h1, h2, h3, h4, h5, h6 {
   color: #17191c;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -73,13 +73,13 @@ label, .field-label, .form-label { color: #272b31; }
   background: #f9fafb !important;
   box-shadow: inset 0 1px 1px rgba(17,24,39,.025) !important;
 }
-.search-bar:focus-within { border-color: var(--km-premium-orange) !important; box-shadow: 0 0 0 4px rgba(255,90,0, .12) !important; }
+.search-bar:focus-within { border-color: var(--km-premium-orange) !important; box-shadow: 0 0 0 4px rgba(243,111,33, .12) !important; }
 .search-bar input { background: transparent; }
 .header-action { color: #252a30; border-radius: 10px; }
-.header-action:hover { color: #FF5A00; background: #fff2e8; }
+.header-action:hover { color: #F36F21; background: #fff2e8; }
 .category-nav { color: #333b44; border-top-color: #eef0f2 !important; }
 .category-nav a, .category-nav button { transition: color .16s ease; }
-.category-nav a:hover, .category-nav button:hover { color: #FF5A00 !important; }
+.category-nav a:hover, .category-nav button:hover { color: #F36F21 !important; }
 .hero.container {
   border-color: #f5ddc9 !important;
   box-shadow: 0 18px 48px rgba(91, 48, 15, .075) !important;
@@ -90,8 +90,8 @@ label, .field-label, .form-label { color: #272b31; }
 .section-head { align-items: end; }
 .section-head h2 { font-weight: 800 !important; letter-spacing: -.045em !important; }
 .section-head p { color: #59616b !important; }
-.section-kicker, .eyebrow { color: #FF5A00 !important; }
-.section-link, .text-link { color: #FF5A00 !important; font-weight: 750 !important; }
+.section-kicker, .eyebrow { color: #F36F21 !important; }
+.section-link, .text-link { color: #F36F21 !important; font-weight: 750 !important; }
 .category-tile {
   color: #20252b !important;
   border: 1px solid #e8e9ec !important;
@@ -101,7 +101,7 @@ label, .field-label, .form-label { color: #272b31; }
 }
 .category-tile:hover, .category-tile.selected {
   border-color: #ffb37e !important;
-  box-shadow: 0 10px 24px rgba(255,90,0, .10) !important;
+  box-shadow: 0 10px 24px rgba(243,111,33, .10) !important;
 }
 .product-grid { align-items: stretch; gap: clamp(12px, 1.5vw, 20px) !important; }
 .product-card {
@@ -248,7 +248,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   font-weight: 800 !important;
 }
 .storefront-rebuild-v1 .campaign-spotlight-carousel .campaign-savings-copy strong {
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   font-size: clamp(28px, 4.1vw, 48px) !important;
   line-height: 1.04 !important;
   letter-spacing: -.045em !important;
@@ -265,8 +265,8 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   min-height: 48px !important;
   padding: 0 23px !important;
   border-radius: 14px !important;
-  background: #FF5A00 !important;
-  color: #fff !important;
+  background: #F36F21 !important;
+  color: #202124 !important;
   font-size: 14px !important;
   font-weight: 800 !important;
   box-shadow: none !important;
@@ -292,7 +292,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
 }
 .storefront-rebuild-v1 .campaign-spotlight-controls .campaign-carousel-controls button:last-child {
   width: 34px !important;
-  background: #FF5A00 !important;
+  background: #F36F21 !important;
 }
 .storefront-rebuild-v1 .category-grid {
   grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
@@ -313,14 +313,14 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
 .storefront-rebuild-v1 .category-tile:hover,
 .storefront-rebuild-v1 .category-tile.selected {
   border-color: #ffb36f !important;
-  box-shadow: 0 7px 20px rgba(255,90,0, .09) !important;
+  box-shadow: 0 7px 20px rgba(243,111,33, .09) !important;
 }
 .storefront-rebuild-v1 .category-icon {
   width: 56px !important;
   height: 56px !important;
   border-radius: 14px !important;
   background: #fff4ec !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
 }
 .storefront-rebuild-v1 .product-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -341,7 +341,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   padding: 8px !important;
 }
 .storefront-rebuild-v1 .product-info { padding: 15px !important; }
-.storefront-rebuild-v1 .product-price b { color: #FF5A00 !important; }
+.storefront-rebuild-v1 .product-price b { color: #F36F21 !important; }
 .storefront-rebuild-v1 .mobile-bottom-nav {
   display: none !important;
 }
@@ -445,7 +445,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   }
   .storefront-rebuild-v1 .mobile-bottom-nav > a:first-child,
   .storefront-rebuild-v1 .mobile-bottom-nav > a:first-child svg {
-    color: #FF5A00 !important;
+    color: #F36F21 !important;
   }
   .storefront-rebuild-v1 .mobile-bottom-nav svg {
     width: 23px !important;
@@ -491,7 +491,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   font-weight: 750;
   font-size: 13px;
   white-space: nowrap;
@@ -522,7 +522,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
 .storefront-rebuild-v1 .storefront-reference-category-tile:hover {
   transform: translateY(-2px);
   border-color: #ffb36f;
-  box-shadow: 0 7px 20px rgba(255,90,0, .09);
+  box-shadow: 0 7px 20px rgba(243,111,33, .09);
 }
 .storefront-rebuild-v1 .storefront-reference-category-icon {
   display: grid;
@@ -531,7 +531,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   place-items: center;
   border-radius: 14px;
   background: #fff1e7;
-  color: #FF5A00;
+  color: #F36F21;
 }
 .storefront-rebuild-v1 .storefront-reference-category-tile strong {
   font-size: 12px;
@@ -569,7 +569,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   .storefront-rebuild-v1 .storefront-reference-category-icon { width: 48px; height: 48px; }
 }
 
-.storefront-rebuild-v1 .storefront-reference-section-head button { display:inline-flex; align-items:center; gap:6px; border:0; padding:0; background:transparent; color:#FF5A00; font:inherit; font-size:13px; font-weight:750; white-space:nowrap; cursor:pointer; }
+.storefront-rebuild-v1 .storefront-reference-section-head button { display:inline-flex; align-items:center; gap:6px; border:0; padding:0; background:transparent; color:#F36F21; font:inherit; font-size:13px; font-weight:750; white-space:nowrap; cursor:pointer; }
 @media(max-width:760px){.storefront-rebuild-v1 .storefront-reference-section-head button{font-size:12px}}
 
 
@@ -586,8 +586,8 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   min-height: 32px !important;
   height: 32px !important;
   padding: 0 14px !important;
-  background: #FF5A00 !important;
-  color: #fff !important;
+  background: #F36F21 !important;
+  color: #202124 !important;
   border: 0 !important;
 }
 .storefront-rebuild-v1 .market-announcement-static {
@@ -665,7 +665,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   animation: fresh-home-pair-in .32s ease both;
 }
 .storefront-rebuild-v1 .fresh-home-card {
-  background: #FF5A00;
+  background: #F36F21;
   position: relative;
   display: flex;
   align-items: center;
@@ -693,16 +693,16 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   position: absolute;
   z-index: 0;
   inset: 0 48% 0 0;
-  background: #FF5A00;
+  background: #F36F21;
   pointer-events: none;
 }
 .storefront-rebuild-v1 .fresh-home-card--warm,
 .storefront-rebuild-v1 .fresh-home-card--orange {
-  background: #FF5A00;
+  background: #F36F21;
 }
 .storefront-rebuild-v1 .fresh-home-card--warm .fresh-home-card-shade,
 .storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-shade {
-  background: #FF5A00;
+  background: #F36F21;
 }
 .storefront-rebuild-v1 .fresh-home-card-copy {
   position: relative;
@@ -747,16 +747,16 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   margin-top: 3px;
   padding: 12px 19px;
   border-radius: 999px;
-  background: #FF5A00;
-  color: #fff;
+  background: #F36F21;
+  color: #202124;
   font-size: clamp(12px, .95vw, 16px);
   font-weight: 800;
-  box-shadow: 0 4px 0 rgba(255,90,0, .14);
+  box-shadow: 0 4px 0 rgba(243,111,33, .14);
   transition: transform .18s ease, background .18s ease;
 }
 .storefront-rebuild-v1 .fresh-home-card--orange .fresh-home-card-copy > b {
   background: #fff;
-  color: #FF5A00;
+  color: #F36F21;
 }
 .storefront-rebuild-v1 .fresh-home-card:hover .fresh-home-card-copy > b { transform: translateY(-1px); }
 .storefront-rebuild-v1 .fresh-home-pagination {
@@ -779,9 +779,9 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
 }
 .storefront-rebuild-v1 .fresh-home-pagination button.is-active {
   width: 24px;
-  background: #FF5A00;
+  background: #F36F21;
 }
-.storefront-rebuild-v1 .fresh-home-pagination button:focus-visible { outline: 3px solid #FF5A00; outline-offset: 4px; }
+.storefront-rebuild-v1 .fresh-home-pagination button:focus-visible { outline: 3px solid #F36F21; outline-offset: 4px; }
 @keyframes fresh-home-pair-in { from { opacity: .72; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 1120px) {
   .storefront-rebuild-v1 .header-main { gap: 10px !important; padding-inline: 14px !important; }
@@ -827,8 +827,8 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
 
 /* Reference-led storefront polish: crisp white chrome, vivid Kejetia orange, readable hero copy. */
 .storefront-rebuild-v1 {
-  --kejetia-orange: #FF5A00;
-  --kejetia-orange-dark: #FF5A00;
+  --kejetia-orange: #F36F21;
+  --kejetia-orange-dark: #F36F21;
   --kejetia-ink: #17212b;
   --kejetia-soft: #fff2e8;
   background: #fff !important;
@@ -910,7 +910,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   box-shadow: none !important;
 }
 .storefront-rebuild-v1 .search-bar:focus-within {
-  outline: 3px solid rgba(255, 90, 0, .16);
+  outline: 3px solid rgba(243, 111, 33, .16);
   outline-offset: 2px;
 }
 .storefront-rebuild-v1 .search-bar input {
@@ -1337,12 +1337,12 @@ html body main.storefront-rebuild-v1 .campaign-seller-cta-icon {
   height: 52px !important;
   margin-top: 2px !important;
   border-radius: 14px !important;
-  background: #FF5A00 !important;
-  color: #ffffff !important;
+  background: #F36F21 !important;
+  color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-advertiser-cta .campaign-seller-cta-icon {
-  background: #FF5A00 !important;
-  color: #ffffff !important;
+  background: #F36F21 !important;
+  color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-cta-content {
   display: flex !important;
@@ -1356,7 +1356,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-cta-content {
 html body main.storefront-rebuild-v1 .campaign-seller-cta-eyebrow {
   display: inline-block !important;
   margin: 0 !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   font-size: 11px !important;
   font-weight: 850 !important;
   letter-spacing: .12em !important;
@@ -1390,7 +1390,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-cta-note {
   border: 1px solid #ffdfcc !important;
   border-radius: 999px !important;
   background: #fff2e8 !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   font-size: 11px !important;
   font-weight: 750 !important;
   line-height: 1.2 !important;
@@ -1403,10 +1403,10 @@ html body main.storefront-rebuild-v1 .campaign-seller-cta-action {
   min-height: 42px !important;
   margin-top: auto !important;
   padding: 0 17px !important;
-  border: 1px solid #FF5A00 !important;
+  border: 1px solid #F36F21 !important;
   border-radius: 999px !important;
-  background: #FF5A00 !important;
-  color: #ffffff !important;
+  background: #F36F21 !important;
+  color: #202124 !important;
   font-size: 13px !important;
   font-weight: 800 !important;
   line-height: 1 !important;
@@ -1414,8 +1414,8 @@ html body main.storefront-rebuild-v1 .campaign-seller-cta-action {
   transition: background .18s ease, border-color .18s ease !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-cta-action:hover {
-  border-color: #FF5A00 !important;
-  background: #FF5A00 !important;
+  border-color: #F36F21 !important;
+  background: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-cta-action:focus-visible {
   outline: 3px solid #f9a477 !important;
@@ -1481,7 +1481,7 @@ html body main.storefront-rebuild-v1 .header-actions .account-avatar-only {
   border: 1px solid #e6e8ec !important;
   border-radius: 12px !important;
   background: #ffffff !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   box-shadow: 0 2px 8px rgba(25, 35, 45, .055) !important;
   text-decoration: none !important;
   transition: background .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease !important;
@@ -1492,8 +1492,8 @@ html body main.storefront-rebuild-v1 .header-actions .wishlist-head:hover,
 html body main.storefront-rebuild-v1 .header-actions .account-avatar-only:hover {
   border-color: #ffc39f !important;
   background: #fff4ec !important;
-  color: #FF5A00 !important;
-  box-shadow: 0 4px 12px rgba(255,90,0, .10) !important;
+  color: #F36F21 !important;
+  box-shadow: 0 4px 12px rgba(243,111,33, .10) !important;
   transform: translateY(-1px);
 }
 html body main.storefront-rebuild-v1 .header-actions .messages-head-icon,
@@ -1531,15 +1531,15 @@ html body main.storefront-rebuild-v1 .header-actions .saved-head-icon i {
   min-width: 17px !important;
   height: 17px !important;
   border: 2px solid #ffffff !important;
-  background: #FF5A00 !important;
-  color: #ffffff !important;
+  background: #F36F21 !important;
+  color: #202124 !important;
   box-shadow: 0 1px 3px rgba(25, 35, 45, .14) !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .messages-header-action:focus-visible,
 html body main.storefront-rebuild-v1 .header-actions .notification-trigger:focus-visible,
 html body main.storefront-rebuild-v1 .header-actions .wishlist-head:focus-visible,
 html body main.storefront-rebuild-v1 .header-actions .account-avatar-only:focus-visible {
-  outline: 3px solid rgba(255,90,0, .28) !important;
+  outline: 3px solid rgba(243,111,33, .28) !important;
   outline-offset: 2px !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .messages-header-action:active,
@@ -1624,13 +1624,13 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-icon {
   flex: 0 0 15px !important;
   width: 15px !important;
   height: 15px !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   stroke-width: 1.7 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-name {
   flex: 0 0 auto !important;
   /* Keep the base service label contrast-safe; the scoped row rule below agrees. */
-  color: #C44700 !important;
+  color: #9A430C !important;
   font-size: 12px !important;
   font-weight: 500 !important;
   line-height: 1.35 !important;
@@ -1648,7 +1648,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-action {
   flex: 0 0 auto !important;
   align-items: center !important;
   gap: 3px !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   font-size: 11px !important;
   font-weight: 500 !important;
   line-height: 1.35 !important;
@@ -1662,7 +1662,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-divider {
   background: #e6e8ec !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-item:focus-visible {
-  outline: 2px solid rgba(255,90,0, .32) !important;
+  outline: 2px solid rgba(243,111,33, .32) !important;
   outline-offset: 1px !important;
 }
 @media (max-width: 900px) {
@@ -1770,7 +1770,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
   flex: 0 0 16px !important;
   width: 16px !important;
   height: 16px !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   stroke-width: 1.65 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-copy {
@@ -1803,7 +1803,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-action {
   flex: 0 0 auto !important;
   align-items: center !important;
   gap: 2px !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   font-size: 10.5px !important;
   font-weight: 500 !important;
   line-height: 1.3 !important;
@@ -1813,7 +1813,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-divider {
   display: none !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-item:focus-visible {
-  outline: 2px solid rgba(255,90,0, .32) !important;
+  outline: 2px solid rgba(243,111,33, .32) !important;
   outline-offset: 2px !important;
 }
 @media (max-width: 900px) {
@@ -1873,7 +1873,7 @@ html body main.storefront-rebuild-v1 .header-actions .account-avatar-only {
   border: 1px solid #e5e8ed !important;
   border-radius: 10px !important;
   background: #ffffff !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   box-shadow: 0 2px 7px rgba(25, 35, 45, .045) !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon,
@@ -1887,7 +1887,7 @@ html body main.storefront-rebuild-v1 .header-actions .account-avatar-only .accou
   min-width: 20px !important;
   height: 20px !important;
   min-height: 20px !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon > svg,
 html body main.storefront-rebuild-v1 .header-actions .notification-trigger > svg,
@@ -1896,7 +1896,7 @@ html body main.storefront-rebuild-v1 .header-actions .account-avatar-only .accou
   display: block !important;
   width: 18px !important;
   height: 18px !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   stroke: currentColor !important;
   stroke-width: 1.8 !important;
 }
@@ -1936,8 +1936,8 @@ html body main.storefront-rebuild-v1 .header-actions .wishlist-head:hover,
 html body main.storefront-rebuild-v1 .header-actions .account-avatar-only:hover {
   border-color: #ffc39f !important;
   background: #fff7f1 !important;
-  color: #FF5A00 !important;
-  box-shadow: 0 3px 9px rgba(255,90,0, .08) !important;
+  color: #F36F21 !important;
+  box-shadow: 0 3px 9px rgba(243,111,33, .08) !important;
   transform: translateY(-1px) !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .messages-head-icon i,
@@ -1947,15 +1947,15 @@ html body main.storefront-rebuild-v1 .header-actions .saved-head-icon i {
   min-width: 15px !important;
   height: 15px !important;
   border: 2px solid #ffffff !important;
-  background: #FF5A00 !important;
-  color: #ffffff !important;
+  background: #F36F21 !important;
+  color: #202124 !important;
   font-size: 9px !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .messages-header-action:focus-visible,
 html body main.storefront-rebuild-v1 .header-actions .notification-trigger:focus-visible,
 html body main.storefront-rebuild-v1 .header-actions .wishlist-head:focus-visible,
 html body main.storefront-rebuild-v1 .header-actions .account-avatar-only:focus-visible {
-  outline: 2px solid rgba(255,90,0, .32) !important;
+  outline: 2px solid rgba(243,111,33, .32) !important;
   outline-offset: 2px !important;
 }
 @media (max-width: 760px) {
@@ -2003,7 +2003,7 @@ html body main.storefront-rebuild-v1 .header-actions .wishlist-head > .wishlist-
   margin: 0 !important;
   padding: 0 !important;
   overflow: visible !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   background: transparent !important;
   font-size: 8px !important;
   font-weight: 400 !important;
@@ -2046,13 +2046,13 @@ html body main.storefront-rebuild-v1 .header-actions .wishlist-head {
   min-width: 78px !important;
   max-width: 78px !important;
   border-color: #ffd4c1 !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   background: #fff7f2 !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .wishlist-head .saved-head-icon,
 html body main.storefront-rebuild-v1 .header-actions .wishlist-head .saved-head-icon svg {
-  color: #FF5A00 !important;
-  stroke: #FF5A00 !important;
+  color: #F36F21 !important;
+  stroke: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .wishlist-head .wishlist-action-label {
   display: block !important;
@@ -2062,7 +2062,7 @@ html body main.storefront-rebuild-v1 .header-actions .wishlist-head .wishlist-ac
   margin: 0 !important;
   padding: 0 !important;
   overflow: hidden !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   background: transparent !important;
   font-size: 8px !important;
   font-weight: 500 !important;
@@ -2075,7 +2075,7 @@ html body main.storefront-rebuild-v1 .header-actions .wishlist-head .wishlist-ac
 html body main.storefront-rebuild-v1 .header-actions .wishlist-head:hover {
   border-color: #ffb58f !important;
   background: #fff0e7 !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
 }
 @media (max-width: 760px) {
   html body main.storefront-rebuild-v1 > .header,
@@ -2121,7 +2121,7 @@ html body main.storefront-rebuild-v1 .header-main > .search-bar {
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar:focus-within {
   border-color: #f6a477 !important;
-  outline: 3px solid rgba(255,90,0, .10) !important;
+  outline: 3px solid rgba(243,111,33, .10) !important;
   outline-offset: 1px !important;
   box-shadow: 0 3px 12px rgba(23, 33, 43, .055) !important;
 }
@@ -2165,7 +2165,7 @@ html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-but
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button:focus-visible {
   border-color: #ffc6a7 !important;
   background: #fff4ec !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   outline: none !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-ask-button {
@@ -2179,7 +2179,7 @@ html body main.storefront-rebuild-v1 .header-main > .search-bar .search-ask-butt
   gap: 0 !important;
   border-radius: 50% !important;
   background: #fff7f2 !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-ask-button .search-ask-label {
   display: none !important;
@@ -2202,8 +2202,8 @@ html body main.storefront-rebuild-v1 .header-main > .search-bar .search-submit-i
   place-items: center !important;
   border: 0 !important;
   border-radius: 50% !important;
-  background: #FF5A00 !important;
-  color: #ffffff !important;
+  background: #F36F21 !important;
+  color: #202124 !important;
   box-shadow: none !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-submit-icon svg {
@@ -2211,7 +2211,7 @@ html body main.storefront-rebuild-v1 .header-main > .search-bar .search-submit-i
   height: 18px !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-submit-icon:hover {
-  background: #FF5A00 !important;
+  background: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap {
   flex: 0 0 auto !important;
@@ -2240,7 +2240,7 @@ html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .heade
 html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .header-filter-button svg {
   width: 17px !important;
   height: 17px !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   stroke-width: 1.8 !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .header-filter-button:hover {
@@ -2249,7 +2249,7 @@ html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .heade
   box-shadow: 0 3px 10px rgba(23, 33, 43, .055) !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .header-filter-button:focus-visible {
-  outline: 3px solid rgba(255,90,0, .14) !important;
+  outline: 3px solid rgba(243,111,33, .14) !important;
   outline-offset: 2px !important;
 }
 @media (max-width: 1100px) and (min-width: 761px) {
@@ -2360,7 +2360,7 @@ html body main.storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card {
 
 /* Accessible storefront service-card contrast: orange headings, green supporting text. */
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-name {
-  color: #C44700 !important;
+  color: #9A430C !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-detail {
   color: #216342 !important;
@@ -2369,7 +2369,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
   color: #216342 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-icon {
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-item:hover .campaign-seller-service-action,
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-item:focus-visible .campaign-seller-service-action {
@@ -2388,26 +2388,26 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button {
   border-color: #ffd0b7 !important;
   background: #fff7f2 !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button svg {
-  color: #FF5A00 !important;
-  stroke: #FF5A00 !important;
+  color: #F36F21 !important;
+  stroke: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button:hover,
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button:focus-visible {
-  border-color: #FF5A00 !important;
+  border-color: #F36F21 !important;
   background: #ffeadf !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button:hover svg,
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-tool-button:focus-visible svg {
-  color: #FF5A00 !important;
-  stroke: #FF5A00 !important;
+  color: #F36F21 !important;
+  stroke: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-submit-icon {
-  background: #FF5A00 !important;
-  color: #ffffff !important;
+  background: #F36F21 !important;
+  color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .header-main > .search-bar .search-submit-icon svg {
   color: #ffffff !important;
@@ -2548,7 +2548,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-ai-actions .campaign-selle
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   box-shadow: none !important;
   font-family: inherit !important;
   font-size: 10px !important;
@@ -2565,7 +2565,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-ai-actions .campaign-selle
   transform: none !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-ai-actions .campaign-seller-service-action:focus-visible {
-  outline: 2px solid rgba(255,90,0,.28) !important;
+  outline: 2px solid rgba(243,111,33,.28) !important;
   outline-offset: 2px !important;
   border-radius: 3px !important;
 }
@@ -2633,11 +2633,11 @@ html body main.storefront-rebuild-v1 .kejetia-category-mega-trigger {
   height: 42px !important;
   min-height: 42px !important;
   padding: 0 13px !important;
-  border: 1px solid #FF5A00 !important;
+  border: 1px solid #F36F21 !important;
   border-radius: 22px !important;
-  background: #FF5A00 !important;
-  color: #ffffff !important;
-  box-shadow: 0 2px 7px rgba(255, 90, 0, .16) !important;
+  background: #F36F21 !important;
+  color: #202124 !important;
+  box-shadow: 0 2px 7px rgba(243, 111, 33, .16) !important;
   font-family: inherit !important;
   font-size: 12px !important;
   font-weight: 600 !important;
@@ -2649,10 +2649,10 @@ html body main.storefront-rebuild-v1 .kejetia-category-mega-trigger:hover,
 html body main.storefront-rebuild-v1 .kejetia-category-mega-trigger[aria-expanded="true"] {
   background: #df4a00 !important;
   border-color: #df4a00 !important;
-  box-shadow: 0 3px 10px rgba(255, 90, 0, .22) !important;
+  box-shadow: 0 3px 10px rgba(243, 111, 33, .22) !important;
 }
 html body main.storefront-rebuild-v1 .kejetia-category-mega-trigger:focus-visible {
-  outline: 3px solid rgba(255, 90, 0, .26) !important;
+  outline: 3px solid rgba(243, 111, 33, .26) !important;
   outline-offset: 2px !important;
 }
 html body main.storefront-rebuild-v1 .kejetia-category-backdrop {
@@ -2721,7 +2721,7 @@ html body main.storefront-rebuild-v1 .kejetia-category-sidebar-heading > div {
 html body main.storefront-rebuild-v1 .kejetia-category-sidebar-heading small,
 html body main.storefront-rebuild-v1 .kejetia-category-mega-heading small {
   display: block !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   font-size: 9px !important;
   font-weight: 700 !important;
   letter-spacing: .1em !important;
@@ -2778,7 +2778,7 @@ html body main.storefront-rebuild-v1 .kejetia-category-option:focus-visible {
   color: #bf3e00 !important;
 }
 html body main.storefront-rebuild-v1 .kejetia-category-option.is-active {
-  border-left-color: #FF5A00 !important;
+  border-left-color: #F36F21 !important;
   background: #fff0e6 !important;
   color: #bd3c00 !important;
   font-weight: 600 !important;
@@ -2790,7 +2790,7 @@ html body main.storefront-rebuild-v1 .kejetia-category-option > svg {
   color: #89919b !important;
 }
 html body main.storefront-rebuild-v1 .kejetia-category-option.is-active > svg {
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .kejetia-category-option-label {
   display: inline-flex !important;
@@ -2808,7 +2808,7 @@ html body main.storefront-rebuild-v1 .kejetia-category-option-label > svg {
   color: #6b7480 !important;
 }
 html body main.storefront-rebuild-v1 .kejetia-category-option.is-active .kejetia-category-option-label > svg {
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .kejetia-category-mega-content {
   min-width: 0 !important;
@@ -2863,7 +2863,7 @@ html body main.storefront-rebuild-v1 .kejetia-category-view-all {
   cursor: pointer !important;
 }
 html body main.storefront-rebuild-v1 .kejetia-category-view-all:hover {
-  border-color: #FF5A00 !important;
+  border-color: #F36F21 !important;
   background: #fff0e7 !important;
 }
 html body main.storefront-rebuild-v1 .kejetia-category-tile-grid {
@@ -3113,7 +3113,7 @@ html body main.storefront-rebuild-v1 .market-announcement-promo-icon {
   justify-content: center !important;
   width: 28px !important;
   height: 28px !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-promo-icon svg {
   width: 21px !important;
@@ -3150,7 +3150,7 @@ html body main.storefront-rebuild-v1 .market-announcement-promo-arrow {
   flex: 0 0 15px !important;
   width: 15px !important;
   height: 15px !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   transform: rotate(-90deg) !important;
 }
 @keyframes kejetia-announcement-in {
@@ -3189,14 +3189,14 @@ html body main.storefront-rebuild-v1 .header-actions .header-support-action svg 
   flex: 0 0 17px !important;
   width: 17px !important;
   height: 17px !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .header-support-action:hover,
 html body main.storefront-rebuild-v1 .header-actions .header-support-action:focus-visible {
-  border-color: #FF5A00 !important;
+  border-color: #F36F21 !important;
   background: #fff0e7 !important;
   color: #a83100 !important;
-  outline: 2px solid rgba(255, 90, 0, .18) !important;
+  outline: 2px solid rgba(243, 111, 33, .18) !important;
   outline-offset: 2px !important;
 }
 
@@ -3555,7 +3555,7 @@ html body main.storefront-rebuild-v1 .kejetia-benefit-item small {
    interactive category states on light surfaces. */
 html body main.storefront-rebuild-v1 .market-announcement-carousel,
 html body main.storefront-rebuild-v1 .market-announcement-track {
-  background-color: #A83B00 !important;
+  background-color: #7F3709 !important;
   color: #ffffff !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-promo,
@@ -3568,8 +3568,8 @@ html body main.storefront-rebuild-v1 .market-announcement-promo-copy small {
   color: #ffffff !important;
 }
 html body main.storefront-rebuild-v1 .category-rail .category-rail-card:hover {
-  background: #a83b00 !important;
-  border-color: #a83b00 !important;
+  background: #7f3709 !important;
+  border-color: #7f3709 !important;
   color: #ffffff !important;
 }
 html body main.storefront-rebuild-v1 .category-rail .category-rail-card.active {
@@ -3578,7 +3578,7 @@ html body main.storefront-rebuild-v1 .category-rail .category-rail-card.active {
   color: #ffffff !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-name {
-  color: #C44700 !important;
+  color: #9A430C !important;
 }
 @media (max-width: 760px) {
   html body main.storefront-rebuild-v1 .campaign-premium-reference-grid .campaign-premium-tile:nth-child(n+2) {
@@ -3608,7 +3608,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-sell
     align-items: stretch !important;
     overflow: visible !important;
     background: rgba(255, 255, 255, 0.98) !important;
-    border: 1px solid #ff5a00 !important;
+    border: 1px solid #f36f21 !important;
     border-radius: 24px !important;
     box-shadow: 0 8px 28px rgba(35, 28, 20, 0.13) !important;
     backdrop-filter: blur(16px) !important;
@@ -3773,7 +3773,7 @@ html body main.storefront-rebuild-v1 .market-announcement-carousel {
   height: 44px !important;
   margin: 0 !important;
   padding: 0 !important;
-  background: #FF5A00 !important;
+  background: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-static {
   min-height: 44px !important;
@@ -3875,8 +3875,8 @@ html body main.storefront-rebuild-v1 .kejetia-category-mega-trigger {
   height: 34px !important;
   padding: 0 13px !important;
   border-radius: 5px !important;
-  background: #FF5A00 !important;
-  color: #fff !important;
+  background: #F36F21 !important;
+  color: #202124 !important;
   font-size: 12px !important;
   font-weight: 700 !important;
   box-shadow: none !important;
@@ -4128,7 +4128,7 @@ html body main.storefront-rebuild-v1 .market-announcement-service-item {
   border-right: 1px solid rgba(255,255,255,.38) !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-service-item > svg {
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
 }
 
 /* Accessible mobile and announcement contrast recovery. */
@@ -4137,7 +4137,7 @@ html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-a
 }
 html body main.storefront-rebuild-v1 .header-actions .header-support-action {
   background: #fff6f0 !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
 }
 
 /* Premium second announcement lane: black surface, white copy, subtle white dividers. */
@@ -4159,7 +4159,7 @@ html body main.storefront-rebuild-v1 .market-announcement-service-action {
   border-left: 1px solid rgba(255,255,255,.38) !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-service-item > svg {
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
 }
 
 /* Final announcement sizing and square top edge: +5% height, no curves. */
@@ -4187,7 +4187,7 @@ html body main.storefront-rebuild-v1 .market-announcement-carousel {
   width: 100% !important;
   max-width: none !important;
   margin: 0 !important;
-  background: #FF5A00 !important;
+  background: #F36F21 !important;
   border: 0 !important;
   border-radius: 0 !important;
   outline: 0 !important;
@@ -4196,7 +4196,7 @@ html body main.storefront-rebuild-v1 .market-announcement-carousel {
 }
 html body main.storefront-rebuild-v1 .market-announcement-lane-primary,
 html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-track {
-  background: #FF5A00 !important;
+  background: #F36F21 !important;
   border: 0 !important;
   border-radius: 0 !important;
   outline: 0 !important;
@@ -4311,7 +4311,7 @@ html body main.storefront-rebuild-v1 .header-actions .header-action {
   gap: 3px !important;
   min-width: 48px !important;
   padding: 3px 5px !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
   white-space: nowrap !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .header-action > span:not(.messages-head-icon):not(.saved-head-icon):not(.account-avatar-fallback) {
@@ -4383,7 +4383,7 @@ html body main.storefront-rebuild-v1 .header-actions .account-avatar-only {
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  color: #FF5A00 !important;
+  color: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .wishlist-action-label {
   display: block !important;
@@ -4492,7 +4492,7 @@ html body main.storefront-rebuild-v1 .header-actions .wishlist-head:hover,
 html body main.storefront-rebuild-v1 .header-actions .account-avatar-only:hover,
 html body main.storefront-rebuild-v1 .header-actions .header-support-action:hover {
   background: transparent !important;
-  color: #ff5a00 !important;
+  color: #f36f21 !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .messages-header-action > span.messages-head-icon,
 html body main.storefront-rebuild-v1 .header-actions .wishlist-head > span.saved-head-icon,
@@ -4547,8 +4547,8 @@ html body main.storefront-rebuild-v1 .header-actions .saved-head-icon i {
   height: 16px !important;
   padding: 0 4px !important;
   border-radius: 999px !important;
-  background: #ff5a00 !important;
-  color: #fff !important;
+  background: #f36f21 !important;
+  color: #202124 !important;
   font-size: 10px !important;
   font-style: normal !important;
   line-height: 1 !important;
@@ -4561,7 +4561,7 @@ html body main.storefront-rebuild-v1 .header-actions .account-header-action.acco
 html body main.storefront-rebuild-v1 .header-actions .account-header-action.account-avatar-only:hover > .account-profile-label,
 html body main.storefront-rebuild-v1 .header-actions .account-header-action.account-avatar-only:hover .account-avatar-fallback,
 html body main.storefront-rebuild-v1 .header-actions .account-header-action.account-avatar-only:hover .account-dropdown-indicator {
-  color: #ff5a00 !important;
+  color: #f36f21 !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .account-avatar-only .header-profile-photo,
 html body main.storefront-rebuild-v1 .header-actions .account-avatar-only .account-avatar-fallback {
@@ -4706,7 +4706,7 @@ html body main.storefront-rebuild-v1 .header-actions .account-header-action.acco
 html body main.storefront-rebuild-v1 .header-actions .account-header-action.account-avatar-only:hover > .account-profile-label,
 html body main.storefront-rebuild-v1 .header-actions .account-header-action.account-avatar-only:hover .account-avatar-fallback,
 html body main.storefront-rebuild-v1 .header-actions .account-header-action.account-avatar-only:hover .account-dropdown-indicator {
-  color: #ff5a00 !important;
+  color: #f36f21 !important;
 }
 
 /* Premium Kejetia carousel themes and restrained product-card finish.
@@ -4725,8 +4725,8 @@ html body main.storefront-rebuild-v1 .header-actions .account-header-action.acco
   color: #ffffff;
 }
 .storefront-rebuild-v1 .fresh-home-card--charcoal .fresh-home-card-copy > b {
-  background: #ff5a00;
-  color: #ffffff;
+  background: #f36f21;
+  color: #202124;
 }
 .storefront-rebuild-v1 .fresh-home-card--white {
   background: #ffffff;
@@ -4744,8 +4744,8 @@ html body main.storefront-rebuild-v1 .header-actions .account-header-action.acco
   color: #4c5158;
 }
 .storefront-rebuild-v1 .fresh-home-card--white .fresh-home-card-copy > b {
-  background: #ff5a00;
-  color: #ffffff;
+  background: #f36f21;
+  color: #202124;
 }
 .storefront-rebuild-v1 .product-card {
   overflow: hidden;
@@ -4777,7 +4777,7 @@ html body main.storefront-rebuild-v1 .header-actions .account-header-action.acco
   letter-spacing: -.015em;
 }
 .storefront-rebuild-v1 .product-price b {
-  color: #ff5a00;
+  color: #f36f21;
   font-weight: 800;
 }
 .storefront-rebuild-v1 .product-badge.discount-percentage-badge {
@@ -4809,7 +4809,7 @@ html body main.storefront-rebuild-v1 .market-announcement-carousel {
   justify-content: flex-start !important; gap: 0 !important; width: 100% !important;
   max-width: none !important; height: 80px !important; max-height: none !important;
   min-height: 80px !important; margin: 0 !important; padding: 0 !important;
-  overflow: hidden !important; background: #FF5A00 !important; color: #FFFFFF !important;
+  overflow: hidden !important; background: #F36F21 !important; color: #202124 !important;
   border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-lane-primary,
@@ -4822,7 +4822,7 @@ html body main.storefront-rebuild-v1 .market-announcement-lane-services {
 }
 html body main.storefront-rebuild-v1 .market-announcement-lane-primary,
 html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-track {
-  background: #FF5A00 !important; color: #FFFFFF !important;
+  background: #F36F21 !important; color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-track,
 html body main.storefront-rebuild-v1 .market-announcement-marquee-track {
@@ -4872,7 +4872,7 @@ html body main.storefront-rebuild-v1 .market-announcement-service-item {
 }
 html body main.storefront-rebuild-v1 .market-announcement-service-item > svg,
 html body main.storefront-rebuild-v1 .market-announcement-service-item .market-announcement-service-action svg {
-  flex: 0 0 auto !important; color: #FF5A00 !important; stroke: #FF5A00 !important;
+  flex: 0 0 auto !important; color: #F36F21 !important; stroke: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-service-item strong,
 html body main.storefront-rebuild-v1 .market-announcement-service-detail,
@@ -4973,7 +4973,7 @@ html body main.storefront-rebuild-v1 .market-announcement-carousel {
   min-height: 80px !important;
   max-height: 80px !important;
   overflow: hidden !important;
-  background: #FF5A00 !important;
+  background: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-lane-primary {
   display: block !important;
@@ -4983,7 +4983,7 @@ html body main.storefront-rebuild-v1 .market-announcement-lane-primary {
   min-height: 40px !important;
   max-height: 40px !important;
   overflow: hidden !important;
-  background: #FF5A00 !important;
+  background: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-track {
   display: flex !important;
@@ -4992,7 +4992,7 @@ html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-a
   height: 40px !important;
   min-height: 40px !important;
   overflow: hidden !important;
-  background: #FF5A00 !important;
+  background: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-marquee-track {
   display: flex !important;
@@ -5012,8 +5012,8 @@ html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-a
   height: 40px !important;
   min-height: 40px !important;
   padding: 0 22px !important;
-  background: #FF5A00 !important;
-  color: #FFFFFF !important;
+  background: #F36F21 !important;
+  color: #202124 !important;
   white-space: nowrap !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-promo-copy {
@@ -5080,8 +5080,8 @@ html body main.storefront-rebuild-v1 .market-announcement-service-item {
 html body main.storefront-rebuild-v1 .market-announcement-service-item > svg {
   width: 16px !important;
   height: 16px !important;
-  color: #FF5A00 !important;
-  stroke: #FF5A00 !important;
+  color: #F36F21 !important;
+  stroke: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-service-item strong,
 html body main.storefront-rebuild-v1 .market-announcement-service-detail,
@@ -5112,8 +5112,8 @@ html body main.storefront-rebuild-v1 .market-announcement-service-action {
 }
 html body main.storefront-rebuild-v1 .market-announcement-service-action svg {
   flex: 0 0 auto !important;
-  color: #FF5A00 !important;
-  stroke: #FF5A00 !important;
+  color: #F36F21 !important;
+  stroke: #F36F21 !important;
 }
 @media (max-width: 760px) {
   html body main.storefront-rebuild-v1 .market-announcement-carousel {
@@ -5347,6 +5347,8 @@ html body main.storefront-rebuild-v1 .category-nav {
   }
   html body main.storefront-rebuild-v1 .category-nav {
     min-height: 42px !important;
+  }
+}
 /* Approved compact utility header: keep all five actions visible at every viewport width. */
 html body main.storefront-rebuild-v1 .header-actions {
   box-sizing: border-box !important;
@@ -6382,8 +6384,8 @@ html body main.storefront-rebuild-v1 > #products.product-section .product-grid {
   color: #252a30;
 }
 .storefront-rebuild-v1 #products .product-details-button:hover {
-  border-color: #ff5a00;
-  color: #c44700;
+  border-color: #f36f21;
+  color: #9a430c;
 }
 @media (max-width: 760px) {
   .storefront-rebuild-v1 #products .product-info { padding: 10px !important; gap: 7px; }
@@ -6402,7 +6404,7 @@ html body main.storefront-rebuild-v1 > #products.product-section .product-grid {
   text-align: left;
   cursor: pointer;
 }
-.storefront-rebuild-v1 #products button.seller-store-label:hover strong { color: #c44700; text-decoration: underline; }
+.storefront-rebuild-v1 #products button.seller-store-label:hover strong { color: #9a430c; text-decoration: underline; }
 
 
 /* Product card contact actions: keep WhatsApp, Call and Details in one
@@ -6541,7 +6543,7 @@ html body main.storefront-rebuild-v1 #products .product-info h3 {
 html body main.storefront-rebuild-v1 #products .rating { margin: 0 !important; font-size: 10px !important; }
 html body main.storefront-rebuild-v1 #products .product-price { margin: 1px 0 !important; line-height: 1.2 !important; }
 html body main.storefront-rebuild-v1 #products .product-price b {
-  color: #ff5a00 !important;
+  color: #f36f21 !important;
   font-size: 15px !important;
   font-weight: 850 !important;
 }
@@ -7142,8 +7144,8 @@ html body main.storefront-rebuild-v1 > .trust-strip.kejetia-benefits-strip .keje
   padding: 0 16px !important;
   border: 0 !important;
   border-radius: 0 !important;
-  background: #ff5a00 !important;
-  color: #ffffff !important;
+  background: #f36f21 !important;
+  color: #202124 !important;
   font-size: 12px !important;
   line-height: 1 !important;
 }
@@ -7277,7 +7279,7 @@ html body .mobile-bottom-nav > a[aria-label="Wishlist"] {
 
 /* Keep the header workspace menu as a clean doorway, not a second workspace. */
 .workspace-menu-panel .workspace-menu-intro{margin:8px 12px 14px;color:#68717d;font-size:12px;line-height:1.55}
-.workspace-menu-panel a.workspace-menu-open{display:flex;align-items:center;gap:9px;margin:0 8px 8px;padding:12px 13px;border:1px solid #ffd3bd;border-radius:9px;background:#fff3ec;color:#c44700;font-size:13px;font-weight:750;text-decoration:none}
+.workspace-menu-panel a.workspace-menu-open{display:flex;align-items:center;gap:9px;margin:0 8px 8px;padding:12px 13px;border:1px solid #ffd3bd;border-radius:9px;background:#fff3ec;color:#9a430c;font-size:13px;font-weight:750;text-decoration:none}
 .workspace-menu-panel a.workspace-menu-open svg:last-child{margin-left:auto}
 .workspace-menu-panel a.workspace-menu-open:hover{background:#ffe8db;border-color:#ffb38a}
 
@@ -7317,7 +7319,7 @@ html body main.storefront-rebuild-v1 .fresh-home-pagination button {
 }
 html body main.storefront-rebuild-v1 .fresh-home-pagination button.is-active {
   width: 26px !important;
-  background: #ff5a00 !important;
+  background: #f36f21 !important;
 }
 html body main.storefront-rebuild-v1 .fresh-home-pagination button:hover {
   transform: scale(1.12);
@@ -7524,8 +7526,8 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
   border: 0 !important;
   border-left: 0 !important;
   border-radius: 0 !important;
-  background: #FF5A00 !important;
-  color: #ffffff !important;
+  background: #F36F21 !important;
+  color: #202124 !important;
   font-size: 12px !important;
   font-weight: 700 !important;
   line-height: 1 !important;
@@ -7750,8 +7752,8 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
 html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-trigger {
   min-width: 108px !important;
   padding-inline: 12px !important;
-  background: #ff5a00 !important;
-  color: #ffffff !important;
+  background: #f36f21 !important;
+  color: #202124 !important;
   border: 0 !important;
   font-weight: 700 !important;
 }

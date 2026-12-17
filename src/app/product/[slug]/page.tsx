@@ -117,7 +117,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           {firstImage ? <Image src={firstImage} alt={title} width={1100} height={1100} unoptimized sizes="(max-width: 640px) 100vw, 50vw" style={{ width: "100%", height: "auto", maxHeight: 560, objectFit: "contain" }} /> : <span>No product image available</span>}
         </div>
         <section>
-          <p style={{ color: "#FF5A00", fontWeight: 700 }}>{String(publicProduct.category || "Product")}</p>
+          <p style={{ color: "#9A430C", fontWeight: 700 }}>{String(publicProduct.category || "Product")}</p>
           <h1 style={{ fontSize: "clamp(1.8rem, 4vw, 2.5rem)", lineHeight: 1.15 }}>{title}</h1>
           {brand && <p>Brand: {brand}</p>}
           {price !== null && <p style={{ fontSize: "1.8rem", fontWeight: 800, margin: "20px 0" }}>GH₵ {price.toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>}
@@ -128,13 +128,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <p style={{ margin: "0 0 16px", color: "#555" }}>Agree on availability, payment and delivery directly with the vendor. Kejetia does not collect payment for marketplace purchases.</p>
             {vendorContact?.storeName ? <p style={{ margin: "0 0 12px" }}>Seller: <strong>{vendorContact.storeName}</strong></p> : null}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-              {vendorPhone ? <a href={"tel:" + vendorPhone} style={{ display: "inline-block", background: "#FF5A00", color: "#fff", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>Call {vendorPhone}</a> : null}
+              {vendorPhone ? <a href={"tel:" + vendorPhone} style={{ display: "inline-block", background: "#F36F21", color: "#202124", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>Call {vendorPhone}</a> : null}
               {vendorWhatsAppDigits ? <a href={"https://wa.me/" + vendorWhatsAppDigits} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", border: "1px solid #16834a", color: "#16834a", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>WhatsApp seller</a> : null}
               <Link href={"/messages?productId=" + encodeURIComponent(product._id.toString())} style={{ display: "inline-block", border: "1px solid #ddd", color: "#222", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>Message seller</Link>
             </div>
             {!vendorPhone && !vendorWhatsAppDigits ? <p role="status" style={{ margin: "12px 0 0", color: "#666" }}>Seller contact details are not available for this listing yet. You can still message the seller.</p> : null}
           </section>
-          <Link href="/#products" style={{ display: "inline-block", marginTop: 16, background: "#FF5A00", color: "#fff", padding: "12px 20px", borderRadius: 8, fontWeight: 700, textDecoration: "none" }}>Browse more products</Link>
+          <Link href="/#products" style={{ display: "inline-block", marginTop: 16, background: "#F36F21", color: "#202124", padding: "12px 20px", borderRadius: 8, fontWeight: 700, textDecoration: "none" }}>Browse more products</Link>
         </section>
       </article>
     </main>

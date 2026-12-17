@@ -22,12 +22,12 @@ test("homepage category chips and arrows use WCAG AA contrast-safe brand colors"
   const brandOrangeContrast = globals.match(/--brand-orange-contrast:\s*(#[0-9a-f]{6})/i)?.[1];
 
   assert.ok(brandOrangeContrast, "shared accessible orange token is defined");
-  assert.match(styles, /\.category-rail \.category-rail-card:hover\s*\{[^}]*background: #a83b00 !important;[^}]*color: #ffffff !important;/i);
+  assert.match(styles, /\.category-rail \.category-rail-card:hover\s*\{[^}]*background: #7f3709 !important;[^}]*color: #ffffff !important;/i);
   assert.match(styles, /\.category-rail \.category-rail-card\.active\s*\{[^}]*background: #963700 !important;[^}]*color: #ffffff !important;/i);
   assert.match(globals, /\.category-rail-arrow/);
   assert.match(globals, /\.category-rail-card:focus-visible/);
 
-  for (const background of [brandOrangeContrast, "#a83b00", "#963700"]) {
+  for (const background of [brandOrangeContrast, "#7f3709", "#963700"]) {
     assert.ok(contrastRatio("#ffffff", background) >= 4.5, `white text must reach 4.5:1 on ${background}`);
   }
   assert.ok(contrastRatio(brandOrangeContrast, "#ffffff") >= 4.5, "category arrows must reach 4.5:1 on white");

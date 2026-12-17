@@ -19,7 +19,7 @@ test("premium carousel themes use charcoal, white and orange, not red background
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(css, /\.fresh-home-card--charcoal\s*\{\s*background:\s*#262626/);
   assert.match(css, /\.fresh-home-card--white\s*\{\s*background:\s*#ffffff/);
-  assert.match(css, /\.fresh-home-card--white \.fresh-home-card-copy > b\s*\{[\s\S]*?background:\s*#ff5a00/);
+  assert.match(css, /\.fresh-home-card--white \.fresh-home-card-copy > b\s*\{[\s\S]*?background:\s*#f36f21/);
   assert.match(css, /\.product-card\s*\{[\s\S]*?background:\s*#ffffff/);
   assert.match(css, /\.product-badge\.discount-percentage-badge\s*\{\s*background:\s*#c62828/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);

@@ -23,13 +23,12 @@ test("campaign creative feed accepts GIFs and Text Carousel can render them", as
   assert.match(home, /gif/);
 });
 
-test("announcement carousel uses orange background and white hover text", async () => {
-  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  const start = css.indexOf("/* Kejetia orange announcement carousel");
-  const block = css.slice(start, start + 2600);
-  assert.match(block, /background:\s*#FF5A00/i);
-  assert.match(block, /color:\s*#ffffff/i);
-  assert.match(block, /market-announcement-slide a:hover \{ color: #ffffff/i);
+test("announcement carousel uses orange with contrast-safe charcoal text", async () => {
+  const css = await readFile(new URL("../src/app/square-header-rails.css", import.meta.url), "utf8");
+  assert.match(css, /--storefront-orange: #F36F21/);
+  assert.match(css, /--storefront-charcoal: #202124/);
+  assert.match(css, /market-announcement-lane-primary\s*\{[\s\S]*?background: var\(--storefront-orange\) !important;[\s\S]*?color: var\(--storefront-charcoal\) !important/);
+  assert.match(css, /market-announcement-promo-copy small[\s\S]*?color: var\(--storefront-charcoal\) !important/);
 });
 
 

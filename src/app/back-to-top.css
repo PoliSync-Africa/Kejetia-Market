@@ -9,17 +9,18 @@
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 999px;
-  background: #ff5a00;
-  color: #fff;
-  box-shadow: 0 5px 18px rgb(0 0 0 / 22%);
+  border-radius: 8px;
+  background: #f36f21;
+  color: #202124;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
   cursor: pointer;
   transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
 
 .kejetia-back-to-top:hover {
-  background: #e84f00;
-  box-shadow: 0 7px 22px rgb(0 0 0 / 28%);
+  background: #7f3709;
+  color: #fff;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 16%);
   transform: translateY(-2px);
 }
 

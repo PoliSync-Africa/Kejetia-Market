@@ -12,7 +12,7 @@
 .workspace-page{background:#f7f8fa;color:#20242b}
 .workspace-topbar{justify-content:flex-end;border-bottom-color:#e7e9ed}
 .workspace-eyebrow{color:#d94d00}
-.workspace-primary{background:#ff5a00;color:#fff}
+.workspace-primary{background:#f36f21;color: #202124}
 .workspace-primary:hover{background:#e94f00}
 .workspace-account-link{color:#262b33;border-color:#e1e4e9;border-radius:8px}
 .workspace-hero{padding:34px 0 28px;gap:24px}
@@ -21,7 +21,7 @@
 .workspace-avatar{background:#fff0e8;color:#e65300;border-radius:10px}
 .workspace-profile i.connected{background:#2b9565;box-shadow:0 0 0 4px #e8f7ef}
 .workspace-language{border-color:#e5e8ed;border-radius:10px}
-.workspace-language select{outline-color:#ff5a00;border-color:#dfe3e8}
+.workspace-language select{outline-color:#f36f21;border-color:#dfe3e8}
 .workspace-tools-heading{margin:30px 0 18px}
 .workspace-tools-heading h2{margin:7px 0}
 .workspace-groups{gap:14px}
