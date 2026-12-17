@@ -49,3 +49,14 @@ test("category mega-menu is viewport-positioned and search header remains compac
   assert.ok(css.includes("z-index: 2147483003 !important;"), "category menu must layer above overlays");
   assert.ok(css.includes("max-width: 600px !important; min-width: 160px !important; height: 38px !important;"), "search area must remain compact");
 });
+
+
+test("two announcement lanes stay fully visible and vertically centered above the compact header", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  assert.match(css, /announcement-lanes-layout-fix[\s\S]*?market-announcement-carousel[\s\S]*?height: 76px !important/,
+    "the two-line announcement area must have a deliberate total height");
+  assert.match(css, /announcement-lanes-layout-fix[\s\S]*?market-announcement-lane-services[\s\S]*?align-items: center !important/,
+    "the black service announcement line must vertically center its content instead of clipping it at the bottom");
+  assert.match(css, /announcement-lanes-layout-fix[\s\S]*?header-main\.container[\s\S]*?margin-top: 0 !important/,
+    "the compact header must start directly below the two announcement lanes");
+});
