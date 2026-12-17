@@ -2041,7 +2041,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               <span>Support</span>
             </button>
             {supportMenuOpen && <div role="menu" aria-label="Kejetia customer support" className="kejetia-support-dropdown" style={{ position: "absolute", zIndex: 1200, top: "calc(100% + 8px)", right: 0, width: "min(292px, calc(100vw - 24px))", padding: "0 6px 6px", border: "1px solid #e5e7eb", borderRadius: "7px", background: "#fff", color: "#252525", boxShadow: "0 10px 28px rgba(0,0,0,.16)", overflow: "hidden" }}>
-              <div style={{ margin: "0 -6px 5px", padding: "8px 11px", background: "#f97316", color: "#fff", fontSize: "12px", fontWeight: 500, lineHeight: 1.3 }}>Customer support</div>
+              <div style={{ margin: "0 -6px 5px", padding: "8px 11px", background: "#F36F21", color: "#202124", fontSize: "12px", fontWeight: 500, lineHeight: 1.3 }}>Customer support</div>
               {[
                 { label: "Support centre", detail: "Account and shopping help", href: "/help", icon: <Headphones size={16} /> },
                 { label: "Kejetia AI Chat Bot", detail: "Ask questions and get guided help", href: "/support/ai", icon: <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><linearGradient id="kejetia-ai-sparkle-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#4285F4" /><stop offset="42%" stopColor="#A142F4" /><stop offset="72%" stopColor="#EA4335" /><stop offset="100%" stopColor="#FBBC04" /></linearGradient></defs><path d="M12 1.5C13.7 7.2 16.8 10.3 22.5 12C16.8 13.7 13.7 16.8 12 22.5C10.3 16.8 7.2 13.7 1.5 12C7.2 10.3 10.3 7.2 12 1.5Z" fill="url(#kejetia-ai-sparkle-gradient)" /></svg> },

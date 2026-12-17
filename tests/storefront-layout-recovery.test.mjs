@@ -67,7 +67,7 @@ test("header utility icons use consistent professional controls with accessible 
     assert.ok(css.includes("header-actions ." + selector), "missing styling for header action: " + selector);
   }
   assert.match(css, /Consistent header utility controls: messages, alerts, saved items and account/);
-  assert.match(css, /:focus-visible[\s\S]*?outline: 3px solid rgba\(255,90,0, \.28\)/);
+  assert.match(css, /:focus-visible[\s\S]*?outline: 3px solid rgba\(243,111,33, \.28\)/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?header-actions \.messages-header-action[\s\S]*?width: 36px !important/);
   assert.match(css, /Header utility cards with compact captions/);
   assert.match(css, /messages-header-action > span\.messages-head-icon \+ span[\s\S]*?font-size: 9px !important;[\s\S]*?font-weight: 400 !important/);
@@ -109,7 +109,7 @@ test("header has iPhone-inspired rounded top corners and orange Wishlist label",
   assert.match(css, /iPhone-inspired rounded upper silhouette and orange Wishlist action/);
   assert.match(css, /border-top-left-radius: 25px !important/);
   assert.match(css, /border-top-right-radius: 25px !important/);
-  assert.match(css, /wishlist-head \.wishlist-action-label[\s\S]*?color: #C44700 !important;[\s\S]*?font-size: 8px !important/);
+  assert.match(css, /wishlist-head \.wishlist-action-label[\s\S]*?color: #9A430C !important;[\s\S]*?font-size: 8px !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?border-top-left-radius: 21px !important/);
 });
 
@@ -140,37 +140,37 @@ test("lower announcement service ticker uses black text with restrained orange i
   assert.match(css, /market-announcement-service-item strong[\s\S]*?color: #171b24 !important/);
   assert.match(css, /market-announcement-service-detail[\s\S]*?color: #171b24 !important/);
   assert.match(css, /market-announcement-service-action[\s\S]*?color: #171b24 !important/);
-  assert.match(css, /market-announcement-service-item > svg[\s\S]*?color: #FF5A00 !important/);
+  assert.match(css, /market-announcement-service-item > svg[\s\S]*?color: #F36F21 !important/);
 });
 
-test("Kejetia AI search uses the current dark prompt styling and responsive control heights", async () => {
-  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
-  assert.match(css, /\.search-bar\.kejetia-ai-search-bar[\s\S]*?background: linear-gradient\(110deg, #202124 0%, #111214 100%\) !important/);
-  assert.match(css, /\.search-submit-icon\.kejetia-ai-submit[\s\S]*?background: linear-gradient\(145deg, #ff8a00 0%, #ff5a00 48%, #9d4edd 100%\) !important/);
-  assert.match(css, /\.search-submit-icon\.kejetia-ai-submit:hover[\s\S]*?filter: brightness\(1\.08\) !important/);
+test("Kejetia AI search uses the approved flat styling and responsive control heights", async () => {
+  const css = await readFile(new URL("../src/app/square-header-rails.css", import.meta.url), "utf8");
+  assert.match(css, /\.search-bar\.kejetia-ai-search-bar[\s\S]*?background: #FFFFFF !important/);
+  assert.match(css, /\.search-submit-icon\.kejetia-ai-submit[\s\S]*?background: var\(--storefront-orange\) !important/);
+  assert.match(css, /\.search-submit-icon\.kejetia-ai-submit:hover[\s\S]*?filter: none !important/);
   assert.match(css, /grid-template-areas: "menu logo search filter actions"/);
-  assert.match(css, /header-filter-wrap > \.header-filter-button[\s\S]*?height: 54px !important/);
-  assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1280px\)[\s\S]*?search-bar\.kejetia-ai-search-bar[\s\S]*?height: 50px !important/);
-  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?search-bar\.kejetia-ai-search-bar[\s\S]*?height: 48px !important/);
+  assert.match(css, /header-filter-wrap > \.header-filter-button[\s\S]*?height: 42px !important/);
+  assert.match(css, /search-bar\.kejetia-ai-search-bar\s*\{[\s\S]*?height: 42px !important/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?search-bar\.kejetia-ai-search-bar\s*\{[\s\S]*?height: 52px !important/);
 });
 
 test("global and premium styles use the exact sampled Kejetia orange for strong orange accents", async () => {
   const globalCss = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const premiumCss = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(globalCss, /--brand-orange:#FF5A00/);
-  assert.match(globalCss, /--brand-orange-rgb:255,90,0/);
-  assert.match(globalCss, /--brand-orange-contrast:#C44700/);
-  assert.match(premiumCss, /--km-premium-orange: #FF5A00/);
+  assert.match(globalCss, /--brand-orange:#F36F21/);
+  assert.match(globalCss, /--brand-orange-rgb:243,111,33/);
+  assert.match(globalCss, /--brand-orange-contrast:#9A430C/);
+  assert.match(premiumCss, /--km-premium-orange: #F36F21/);
   assert.match(premiumCss, /Two-line compact announcement marquee/);
   assert.match(premiumCss, /market-announcement-service-item strong[\s\S]*?color: #171b24 !important/);
-  assert.match(premiumCss, /search-tool-button\s*\{[\s\S]*?color: #FF5A00 !important/);
+  assert.match(premiumCss, /search-tool-button\s*\{[\s\S]*?color: #F36F21 !important/);
 });
 
 test("search input has no inset border or shadow while parent keeps focus feedback", async () => {
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(css, /Remove the nested input focus border so the search field reads as one clean pill/);
   assert.match(css, /header-main > \.search-bar > input:not\(\[type="file"\]\),[\s\S]*?border: 0 !important;[\s\S]*?outline: 0 !important;[\s\S]*?box-shadow: none !important/);
-  assert.match(css, /header-main > \.search-bar:focus-within[\s\S]*?outline: 3px solid rgba\(255,90,0, \.10\) !important/);
+  assert.match(css, /header-main > \.search-bar:focus-within[\s\S]*?outline: 3px solid rgba\(243,111,33, \.10\) !important/);
 });
 
 test("header filter and language menus render above the carousel and close on outside tap or Escape", async () => {
@@ -436,7 +436,7 @@ test("header utility actions retain visible names, transparent styling, and unre
     ".account-avatar-only", ".header-support-action"
   ]) assert.ok(finalLayer.includes(selector), `missing responsive utility selector: ${selector}`);
   assert.match(finalLayer, /background:\s*transparent !important/);
-  assert.match(finalLayer, /messages-head-icon i[\s\S]*?background:\s*#ff5a00 !important/);
+  assert.match(finalLayer, /messages-head-icon i[\s\S]*?background:\s*#f36f21 !important/);
   assert.match(finalLayer, /wishlist-head > \.wishlist-action-label[\s\S]*?visibility:\s*visible !important/);
   assert.match(finalLayer, /header-support-action > span[\s\S]*?display:\s*inline !important/);
   assert.match(finalLayer, /@media \(max-width: 760px\)[\s\S]*?account-avatar-only > \.account-profile-label[\s\S]*?visibility:\s*visible !important/);
@@ -711,6 +711,7 @@ test("compact header hides Wishlist from the header but preserves the header-onl
 test("Kejetia storefront uses one AI-first search bar with plus-photo, microphone and sparkle submit on all breakpoints", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const finalCss = await readFile(new URL("../src/app/square-header-rails.css", import.meta.url), "utf8");
   const start = home.indexOf('<form className="search-bar kejetia-ai-search-bar"');
   const end = home.indexOf("</form>", start);
   assert.notEqual(start, -1, "unified AI search form should exist");
@@ -725,7 +726,7 @@ test("Kejetia storefront uses one AI-first search bar with plus-photo, microphon
   assert.match(css, /\.search-bar\.kejetia-ai-search-bar/);
   assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1280px\)/);
   assert.match(css, /@media \(max-width: 760px\)/);
-  assert.match(css, /background: linear-gradient\(145deg, #ff8a00 0%, #ff5a00 48%, #9d4edd 100%\) !important/);
+  assert.match(finalCss, /search-submit-icon\.kejetia-ai-submit[\s\S]*?background: var\(--storefront-orange\) !important/);
 });
 
 

@@ -64,7 +64,7 @@ export default function KejetiaAiSupportPage() {
           <ArrowLeft size={16} /> Back to Kejetia Market
         </Link>
         <section style={{ overflow: "hidden", border: "1px solid #e7e7e7", borderRadius: 12, background: "#fff", boxShadow: "0 8px 28px rgba(0,0,0,.06)" }}>
-          <header style={{ background: "#f97316", color: "#fff", padding: "18px 20px", display: "flex", alignItems: "center", gap: 12 }}>
+          <header style={{ background: "#F36F21", color: "#202124", padding: "18px 20px", display: "flex", alignItems: "center", gap: 12 }}>
             <span style={{ display: "grid", placeItems: "center", width: 42, height: 42, borderRadius: 10, background: "rgba(255,255,255,.18)" }}><Bot size={23} /></span>
             <div style={{ flex: 1 }}>
               <h1 style={{ margin: 0, fontSize: 19, fontWeight: 600 }}>Kejetia AI Support</h1>
@@ -83,7 +83,7 @@ export default function KejetiaAiSupportPage() {
             {messages.map((message, index) => <div key={index} style={{ alignSelf: message.role === "user" ? "flex-end" : "flex-start", maxWidth: "88%", padding: "11px 13px", borderRadius: message.role === "user" ? "12px 12px 3px 12px" : "12px 12px 12px 3px", background: message.role === "user" ? "#fff0e6" : "#f3f4f6", color: "#292929", fontSize: 14, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{message.text}</div>)}
             {busy && <div role="status" aria-label="Bernice is typing" style={{ display: "inline-flex", alignItems: "center", gap: 9, alignSelf: "flex-start", width: "fit-content", padding: "11px 13px", borderRadius: "12px 12px 12px 3px", background: "#f3f4f6", color: "#555", fontSize: 13 }}>
               <span aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                {[0, 1, 2].map(dot => <span key={dot} className="kejetia-typing-dot" style={{ width: 7, height: 7, borderRadius: "50%", background: "#f97316", display: "inline-block", animationDelay: `${dot * 150}ms` }} />)}
+                {[0, 1, 2].map(dot => <span key={dot} className="kejetia-typing-dot" style={{ width: 7, height: 7, borderRadius: "50%", background: "#F36F21", display: "inline-block", animationDelay: `${dot * 150}ms` }} />)}
               </span>
               <span>Bernice is typing…</span>
             </div>}
@@ -93,8 +93,8 @@ export default function KejetiaAiSupportPage() {
             {quickQuestions.map(question => <button type="button" key={question} onClick={() => setDraft(question)} style={{ background: "#fff", border: "1px solid #e5e5e5", borderRadius: 20, padding: "8px 11px", fontSize: 12, color: "#555", cursor: "pointer" }}>{question}</button>)}
           </div>}
           <form onSubmit={sendMessage} style={{ padding: 14, borderTop: "1px solid #eee", display: "flex", gap: 9, alignItems: "center" }}>
-            <input aria-label="Ask Kejetia AI a question" value={draft} onChange={event => setDraft(event.target.value)} placeholder="Type your question…" maxLength={600} style={{ flex: 1, minWidth: 0, border: "1px solid #ddd", borderRadius: 8, padding: "12px 13px", fontSize: 14, outlineColor: "#f97316" }} />
-            <button type="submit" disabled={busy || draft.trim().length < 2} aria-label="Send question" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, border: 0, borderRadius: 8, background: busy || draft.trim().length < 2 ? "#f5b18b" : "#f97316", color: "#fff", padding: "12px 15px", cursor: busy ? "wait" : "pointer", fontSize: 13 }}><Send size={16} /> Ask</button>
+            <input aria-label="Ask Kejetia AI a question" value={draft} onChange={event => setDraft(event.target.value)} placeholder="Type your question…" maxLength={600} style={{ flex: 1, minWidth: 0, border: "1px solid #ddd", borderRadius: 8, padding: "12px 13px", fontSize: 14, outlineColor: "#F36F21" }} />
+            <button type="submit" disabled={busy || draft.trim().length < 2} aria-label="Send question" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, border: 0, borderRadius: 8, background: busy || draft.trim().length < 2 ? "#f5b18b" : "#F36F21", color: "#202124", padding: "12px 15px", cursor: busy ? "wait" : "pointer", fontSize: 13 }}><Send size={16} /> Ask</button>
           </form>
           {error && <p role="status" style={{ margin: "0 18px 14px", fontSize: 12, color: "#9a3412" }}>{error}</p>}
         </section>

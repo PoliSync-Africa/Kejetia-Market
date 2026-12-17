@@ -568,7 +568,7 @@
   padding: 22px 24px;
   border: 1px solid rgba(247, 245, 237, .16);
   border-radius: 18px;
-  background: linear-gradient(115deg, rgba(255, 90, 0, .13), rgba(255, 255, 255, .035) 62%);
+  background: linear-gradient(115deg, rgba(243, 111, 33, .13), rgba(255, 255, 255, .035) 62%);
 }
 .footer-premium .footer-help-band-copy { min-width: 0; }
 .footer-premium .footer-help-eyebrow {
@@ -620,7 +620,7 @@
 .footer-premium .footer-help-band-actions .footer-help-primary {
   border-color: var(--brand-orange);
   background: var(--brand-orange);
-  color: #fff;
+  color: #202124;
 }
 .footer-premium .footer-help-band-actions a:hover,
 .footer-premium .footer-help-band-actions a:focus-visible {
@@ -630,7 +630,8 @@
 }
 .footer-premium .footer-help-band-actions .footer-help-primary:hover,
 .footer-premium .footer-help-band-actions .footer-help-primary:focus-visible {
-  background: #FF5A00;
+  background: var(--brand-orange-hover);
+  color: #fff;
 }
 @media (max-width: 1100px) {
   .footer-premium .footer-premium-main {
@@ -703,7 +704,7 @@
 .kejetia-newsletter-form{display:flex;width:100%;max-width:460px;gap:8px;margin:2px 0 0}
 .kejetia-newsletter-form input{min-width:0;flex:1;height:38px;padding:0 11px;border:1px solid #494949;border-radius:3px;background:#181818;color:#fff;font-size:12px}
 .kejetia-newsletter-form input::placeholder{color:#bcbcbc}
-.kejetia-newsletter-form button{height:38px;padding:0 15px;border:0;border-radius:3px;background:var(--brand-orange);color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.kejetia-newsletter-form button{height:38px;padding:0 15px;border:0;border-radius:3px;background:var(--brand-orange);color:#202124;font-size:12px;font-weight:700;cursor:pointer}
 .kejetia-footer-newsletter>small{font-size:10px;line-height:1.5;color:#aaa}
 .kejetia-footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #303030;padding-top:16px;padding-bottom:16px;font-size:11px;color:#aaa}
 .kejetia-footer-bottom nav{display:flex;gap:16px;flex-wrap:wrap}

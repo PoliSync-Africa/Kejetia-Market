@@ -17,5 +17,5 @@ test("homepage footer has responsive professional layout and accessible navigati
   assert.match(home, /aria-labelledby="kejetia-footer-customer"/);
   assert.match(css, /\.kejetia-approved-footer \.kejetia-footer-main\s*\{[\s\S]*?display: grid !important;[\s\S]*?grid-template-columns:/);
   assert.match(css, /@media \(max-width: 640px\)\s*\{[\s\S]*?\.kejetia-approved-footer \.kejetia-footer-main/);
-  assert.match(css, /background: #FF5A00 !important;[\s\S]*?color: #fff !important;/);
+  assert.match(css, /background: #F36F21 !important;[\s\S]*?color: #202124 !important;/);
 });
