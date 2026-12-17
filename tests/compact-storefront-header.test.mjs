@@ -129,8 +129,8 @@ test("approval preview uses one final desktop header order and consistent 50px s
 test("Shark grey category bar preserves the orange Categories action", () => {
   const css = readFileSync(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
   const sharkRules = css.slice(css.lastIndexOf("Shark grey category bar color"));
-  assert.match(sharkRules, /section\\.trust-strip\\.kejetia-benefits-strip[\\s\\S]*?background:\\s*#697079 !important/);
-  assert.match(sharkRules, /trust-inner[\\s\\S]*?background-color:\\s*#697079 !important/);
-  assert.match(sharkRules, /kejetia-category-links[\\s\\S]*?background:\\s*transparent !important/);
-  assert.match(sharkRules, /kejetia-category-mega-trigger[\\s\\S]*?background:\\s*#F36F21 !important/);
+  assert.match(sharkRules, /section\.trust-strip\.kejetia-benefits-strip[\s\S]*?background:\s*#697079 !important/);
+  assert.match(sharkRules, /trust-inner[\s\S]*?background-color:\s*#697079 !important/);
+  assert.match(sharkRules, /kejetia-category-links[\s\S]*?background:\s*transparent !important/);
+  assert.match(sharkRules, /kejetia-category-mega-trigger[\s\S]*?background:\s*#F36F21 !important/);
 });
