@@ -16,6 +16,8 @@ import MarketplaceImage from "@/components/MarketplaceImage";
 import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
 import AdvertisingTrackedLink from "@/components/AdvertisingTrackedLink";
 import VisitorSignInPrompt from "@/components/VisitorSignInPrompt";
+import MobileCollections from "@/components/mobile/MobileCollections";
+import MobileServicesFooter from "@/components/mobile/MobileServicesFooter";
 import WorkspaceMenuContent from "@/components/WorkspaceMenuContent";
 import WorkspaceMenuHeader from "@/components/WorkspaceMenuHeader";
 import { getPromotionLabel } from "@/lib/product-pricing";
@@ -326,7 +328,7 @@ const HEADER_ANNOUNCEMENT_GROUPS: readonly (readonly HeaderAnnouncement[])[] = [
 
 type SeoProductLink = { slug: string; name: string };
 
-export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: SeoProductLink[] }) {
+export default function HomePage({ seoProductLinks = [], mobileLayout = false }: { seoProductLinks?: SeoProductLink[]; mobileLayout?: boolean }) {
   const [search, setSearch] = useState("");
   const [searchResultsVisible, setSearchResultsVisible] = useState(false);
   const [visualMatches, setVisualMatches] = useState<MarketplaceProduct[] | null>(null);
@@ -689,12 +691,12 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
 
   useEffect(() => {
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motionPreference.matches) return;
+    if (mobileLayout || motionPreference.matches) return;
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") setHomeHeroIndex((current) => (current + 1) % HOME_HERO_SLIDES.length);
     }, 6500);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [mobileLayout]);
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
   const [spotlightCollection, setSpotlightCollection] = useState<"featured" | "top-rated" | "new-arrivals" | "best-deals" | "popular-picks" | "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae" | "lucky-day-sales" | "bronya-akyedee" | "otekokooso" | "opemsuo" | "flash-sale" | "limited-time" | "percentage-off">("featured");
@@ -2147,7 +2149,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
       </section>
       </header>
 
-      <section className="fresh-home-hero" aria-label="Featured shopping collections">
+      {mobileLayout ? <MobileCollections slides={[HOME_HERO_SLIDES[0], HOME_HERO_SLIDES[1], HOME_HERO_SLIDES[4]]} onBrowse={() => { setSearchResultsVisible(true); window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" })); }} /> : <section className="fresh-home-hero" aria-label="Featured shopping collections">
         <div className="fresh-home-pair">
           {([0, 1] as const).map((offset) => {
             const slideIndex = (homeHeroIndex + offset) % HOME_HERO_SLIDES.length;
@@ -2182,6 +2184,8 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
           })}
         </div>
       </section>
+
+      }
 
       <h1 className="homepage-seo-heading">Shop Products from Ghanaian Vendors on Kejetia Online Mall</h1>
 
@@ -2593,7 +2597,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
 
 
       
-<footer id="help" className="footer footer-premium kejetia-approved-footer">
+{mobileLayout ? <MobileServicesFooter /> : <footer id="help" className="footer footer-premium kejetia-approved-footer">
   <div className="container kejetia-footer-main">
     <section className="kejetia-footer-brand" aria-label="Kejetia Online Mall">
       <div className="footer-brand-name" role="img" aria-label="Kejetia Online Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">ONLINE</span><span className="footer-brand-tagline">MALL</span></div>
@@ -2652,7 +2656,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     <span>© {new Date().getFullYear()} Kejetia Online Mall. {t("allRightsReserved")}</span>
     <nav aria-label="Legal links"><Link href="/policies">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/cookies">Cookie preferences</Link></nav>
   </div>
-</footer>
+</footer>}
 
 
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label={t("closeMessage")} onClick={() => setNotice("")}><X size={16} /></button></div>}
