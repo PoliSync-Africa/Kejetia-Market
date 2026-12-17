@@ -154,7 +154,7 @@ export async function GET(request: NextRequest) {
     const calendarSettings = await db.collection<{ _id: string; schedule?: unknown; updatedAt?: Date; updatedBy?: unknown; defaultLowStockThreshold?: number }>("platform_settings").findOne({ _id: "featured_promotion_calendar" }, { projection: { schedule: 1 } });
     const activeSeasonalKey = resolveActiveFeaturedPromotionKey(calendarSettings?.schedule, new Date());
     const baseFilter: Record<string, unknown> = { status: "active" };
-    if (category) baseFilter.category = category;
+    if (category) baseFilter.category = { $regex: new RegExp("^" + escapeRegex(category) + "$", "i") };
     if (query) {
       const safeQuery = escapeRegex(query);
       baseFilter.$or = ["name", "description", "category", "brand"].map((field) => ({
