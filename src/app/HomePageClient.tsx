@@ -2137,7 +2137,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                       aria-pressed={isActive}
                       onMouseEnter={() => setMegaMenuActiveCategory(category.name)}
                       onFocus={() => setMegaMenuActiveCategory(category.name)}
-                      onClick={() => setMegaMenuActiveCategory(category.name)}
+                      onClick={() => applyMegaMenuSelection("", category.name)}
                     >
                       <span className="kejetia-category-option-label"><CategoryIcon size={16} aria-hidden="true" /> {categoryName(category.name)}</span>
                       <ArrowRight size={14} aria-hidden="true" />
