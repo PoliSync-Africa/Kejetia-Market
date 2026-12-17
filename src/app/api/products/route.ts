@@ -16,33 +16,25 @@ const MAX_CATALOGUE_PRICE = 1_000_000_000;
 
 // These examples are visual-only: never written to MongoDB and only returned
 // for unfiltered catalogue pages when no eligible real listings exist.
-const DEMO_CATALOGUE_TEMPLATES = [
-  { name: "Android Smartphone", category: "Phones & tablets", price: 1899, image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80", brand: "Sample Electronics" },
-  { name: "Wireless Headphones", category: "Computing", price: 450, image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80", brand: "Sample Audio" },
-  { name: "Everyday Handbag", category: "Fashion", price: 280, image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80", brand: "Sample Fashion" },
-  { name: "Kitchen Blender", category: "Appliances", price: 620, image: "https://images.unsplash.com/photo-1570222094114-d054a817e56b?auto=format&fit=crop&w=900&q=80", brand: "Sample Home" },
-  { name: "Living Room Sofa", category: "Furniture", price: 3400, image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=80", brand: "Sample Living" },
-  { name: "Laptop Computer", category: "Computing", price: 5200, image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=80", brand: "Sample Tech" },
-  { name: "Women's Dress", category: "Fashion", price: 320, image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=80", brand: "Sample Style" },
-  { name: "Home Decor Lamp", category: "Home & living", price: 210, image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=80", brand: "Sample Home" },
-  { name: "Running Sneakers", category: "Shoes & accessories", price: 390, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80", brand: "Sample Active" },
-  { name: "Classic Wristwatch", category: "Jewelry & watches", price: 550, image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80", brand: "Sample Time" },
-  { name: "Digital Camera", category: "Electronics", price: 2450, image: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=900&q=80", brand: "Sample Imaging" },
-  { name: "Casual Jacket", category: "Fashion", price: 480, image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80", brand: "Sample Style" },
-  { name: "Women's Shoes", category: "Shoes & accessories", price: 260, image: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=900&q=80", brand: "Sample Footwear" },
-  { name: "Travel Backpack", category: "Bags & luggage", price: 340, image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80", brand: "Sample Travel" },
-  { name: "Fragrance Gift Set", category: "Beauty", price: 310, image: "https://images.unsplash.com/photo-1547887538-e3a2f32cb1cc?auto=format&fit=crop&w=900&q=80", brand: "Sample Beauty" },
-  { name: "Skincare Essentials", category: "Beauty", price: 195, image: "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?auto=format&fit=crop&w=900&q=80", brand: "Sample Care" },
-  { name: "Accent Chair", category: "Furniture", price: 980, image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=80", brand: "Sample Living" },
-  { name: "Decorative Vase", category: "Home & living", price: 145, image: "https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=900&q=80", brand: "Sample Home" },
-  { name: "Beauty Care Set", category: "Beauty", price: 225, image: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=900&q=80", brand: "Sample Care" },
-  { name: "Modern Lounge Chair", category: "Furniture", price: 1250, image: "https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=900&q=80", brand: "Sample Living" },
-  { name: "Bedroom Furniture", category: "Furniture", price: 2850, image: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=900&q=80", brand: "Sample Living" },
-  { name: "Reusable Water Bottle", category: "Sports & outdoors", price: 85, image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=900&q=80", brand: "Sample Active" },
-  { name: "Mobile Phone Accessory", category: "Phones & tablets", price: 95, image: "https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?auto=format&fit=crop&w=900&q=80", brand: "Sample Electronics" },
-  { name: "Wireless Speaker", category: "Electronics", price: 420, image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=900&q=80", brand: "Sample Audio" },
-  { name: "Fashion Accessories", category: "Fashion", price: 160, image: "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=900&q=80", brand: "Sample Style" }
-] as const;
+// Each sample fills the same public fields a real listing uses (category,
+// pricing, discount, stock, options, condition, warranty and delivery notes)
+// so the storefront can be reviewed exactly as it renders with live listings.
+type DemoCatalogueTemplate = {
+  name: string; category: string; price: number; previousPrice: number; stock: number; featured: boolean;
+  image: string; brand: string; sizes: string[]; colors: string[]; warranty: string; shippingInfo: string; details: string;
+};
+const DEMO_CATALOGUE_TEMPLATES: DemoCatalogueTemplate[] = [
+  { name: "Android Smartphone 128GB", category: "Phones & tablets", price: 1899, previousPrice: 2110, stock: 12, featured: true, image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80", brand: "Sample Electronics", sizes: [], colors: ["Black", "Blue"], warranty: "Demo: 12-month vendor warranty", shippingInfo: "Demo: delivery arranged with the vendor", details: "6.5-inch display, dual SIM and 128GB storage." },
+  { name: "Wireless Headphones", category: "Electronics", price: 450, previousPrice: 0, stock: 20, featured: true, image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80", brand: "Sample Audio", sizes: [], colors: ["Black"], warranty: "Demo: 6-month vendor warranty", shippingInfo: "Demo: pickup or delivery in Kumasi", details: "Over-ear, Bluetooth, up to 20 hours of playback." },
+  { name: "Everyday Handbag", category: "Fashion", price: 238, previousPrice: 280, stock: 8, featured: false, image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80", brand: "Sample Fashion", sizes: [], colors: ["Red", "Black", "Tan"], warranty: "", shippingInfo: "Demo: delivery arranged with the vendor", details: "Structured handbag with a top handle and inner pocket." },
+  { name: "Kitchen Blender Set", category: "Appliances", price: 620, previousPrice: 0, stock: 5, featured: false, image: "https://images.unsplash.com/photo-1570222094114-d054a817e56b?auto=format&fit=crop&w=900&q=80", brand: "Sample Home", sizes: [], colors: [], warranty: "Demo: 12-month vendor warranty", shippingInfo: "Demo: delivery within Greater Kumasi", details: "1.5L jar, grinder cup and three speed settings." },
+  { name: "Three-Seater Sofa", category: "Furniture", price: 3400, previousPrice: 0, stock: 2, featured: true, image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=80", brand: "Sample Living", sizes: [], colors: ["Green", "Grey"], warranty: "", shippingInfo: "Demo: delivery fee confirmed by the vendor", details: "Velvet three-seater with solid wooden legs." },
+  { name: "14-inch Laptop Computer", category: "Computing", price: 4680, previousPrice: 5200, stock: 6, featured: true, image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=80", brand: "Sample Tech", sizes: [], colors: ["Silver"], warranty: "Demo: 12-month vendor warranty", shippingInfo: "Demo: nationwide delivery available", details: "8GB memory, 256GB SSD and a full-size keyboard." },
+  { name: "Women's Occasion Dress", category: "Fashion", price: 320, previousPrice: 0, stock: 10, featured: false, image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=80", brand: "Sample Style", sizes: ["S", "M", "L", "XL"], colors: ["Red"], warranty: "", shippingInfo: "Demo: delivery arranged with the vendor", details: "Flowing maxi dress for weddings and events." },
+  { name: "Home Decor Desk Lamp", category: "Home & living", price: 210, previousPrice: 0, stock: 0, featured: false, image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=80", brand: "Sample Home", sizes: [], colors: ["Charcoal"], warranty: "", shippingInfo: "Demo: pickup in Kumasi", details: "Adjustable metal lamp for desks and bedsides." },
+  { name: "Running Sneakers", category: "Shoes & accessories", price: 331.5, previousPrice: 390, stock: 15, featured: false, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80", brand: "Sample Active", sizes: ["40", "41", "42", "43", "44"], colors: ["Red"], warranty: "", shippingInfo: "Demo: delivery arranged with the vendor", details: "Lightweight knit upper with a cushioned sole." },
+  { name: "Skincare Essentials Set", category: "Beauty", price: 195, previousPrice: 0, stock: 25, featured: false, image: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=900&q=80", brand: "Sample Care", sizes: [], colors: [], warranty: "", shippingInfo: "Demo: nationwide delivery available", details: "Cleanser, toner and moisturiser for daily care." }
+];
 
 // Ten curated, explicitly labelled visual samples; never persisted to MongoDB.
 // They demonstrate the PRD's product, category, pricing, description and store fields
@@ -52,20 +44,26 @@ const DEMO_CATALOGUE_PRODUCTS = Array.from({ length: 10 }, (_, index) => {
   const sampleNumber = index + 1;
   return {
     _id: `d${String(sampleNumber).padStart(23, "0")}`,
-    name: `DEMO — ${template.name} · Sample ${sampleNumber}`,
+    name: `DEMO — ${template.name}`,
     category: template.category,
-    price: template.price + Math.floor(index / DEMO_CATALOGUE_TEMPLATES.length) * 10,
-    description: "Demo",
+    price: template.price,
+    ...(template.previousPrice > template.price ? { previousPrice: template.previousPrice } : {}),
+    description: `Demo listing. ${template.details} Not a real product for sale.`,
     images: [template.image],
     brand: template.brand,
+    sizes: template.sizes,
+    colors: template.colors,
+    warranty: template.warranty,
+    shippingInfo: template.shippingInfo,
     rating: 0,
     reviews: 0,
-    stock: 1,
-    seller: "Demo",
-    sellerName: "Demo",
-    sellerStoreName: "Demo",
+    stock: template.stock,
+    featured: template.featured,
+    seller: "Demo only",
+    sellerName: "Demo only",
+    sellerStoreName: "Kejetia Demo Store",
     sellerBusinessVerified: false,
-    condition: "Demo",
+    condition: "New",
     badge: "Demo"
   };
 });
