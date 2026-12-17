@@ -57,6 +57,6 @@ test("two announcement lanes stay fully visible and vertically centered above th
     "the two-line announcement area must have a deliberate total height");
   assert.match(css, /announcement-lanes-layout-fix[\s\S]*?market-announcement-lane-services[\s\S]*?align-items: center !important/,
     "the black service announcement line must vertically center its content instead of clipping it at the bottom");
-  assert.match(css, /announcement-lanes-layout-fix[\s\S]*?header-main\.container[\s\S]*?margin-top: 0 !important/,
+  assert.match(css, /announcement-lanes-layout-fix[\s\S]*?header-main\.container[\s\S]*?margin: 0 !important/,
     "the compact header must start directly below the two announcement lanes");
 });
