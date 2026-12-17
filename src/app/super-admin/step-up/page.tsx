@@ -43,7 +43,7 @@ export default function SuperAdminStepUpPage() {
     }
   }
 
-  return <main className="app-page" style={{ minHeight: "calc(100vh - 120px)", display: "grid", placeItems: "center", padding: "32px 16px" }}>
+  return <main className="app-page kj-auth-screen" style={{ minHeight: "calc(100vh - 120px)", display: "grid", placeItems: "center", padding: "32px 16px" }}>
     <section aria-labelledby="step-up-title" style={{ width: "100%", maxWidth: 480, background: "white", border: "1px solid #e9e4da", borderRadius: 18, padding: 28, boxShadow: "0 16px 45px rgba(35,43,34,.08)" }}>
       <Link href="/super-admin" className="back-link"><ArrowLeft size={16} /> Platform control</Link>
       <div style={{ width: 48, height: 48, borderRadius: 14, background: "#285944", color: "#fff", display: "grid", placeItems: "center", margin: "20px 0" }}><LockKeyhole size={24} /></div>

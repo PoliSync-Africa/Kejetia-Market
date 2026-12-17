@@ -4,6 +4,7 @@ import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import { prepareImageFileForUpload } from "@/lib/image-client";
 import Link from "next/link";
+import AuthModeToggle from "@/components/AuthModeToggle";
 import { canReviewAdvertising, canManageStaff } from "@/lib/role-permissions.mjs";
 import { formatGhanaMobileInput, normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 import { Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound, Megaphone, Eye, EyeOff, CheckCircle2, Circle } from "lucide-react";
@@ -452,7 +453,7 @@ export default function AccountPage() {
     }
   }
 
-  return <main className={`app-page ${!authLoading && !user ? "account-auth-wallpaper" : ""}`}>
+  return <main className={`app-page kj-auth-screen ${!authLoading && !user ? "account-auth-wallpaper" : ""}`}>
     <div className="app-shell">
       <div className="account-layout">
         <section className="account-intro">
@@ -489,6 +490,7 @@ export default function AccountPage() {
               <button className="button button-dark" onClick={signOut}><LogOut size={16} /> Sign out</button>
             </div>
           </> : <>
+            <AuthModeToggle active={mode} signInHref="/account" signUpHref={signupContinuation || "/signup"} busy={busy} />
             <h2>{mode === "signin" ? "Welcome back" : "Create your account"}</h2>
             <p className="muted">{mode === "signin" ? "Enter your email or phone number and password." : "Create an account to shop and manage orders."}</p>
 

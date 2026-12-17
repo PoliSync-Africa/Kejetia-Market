@@ -822,16 +822,16 @@ export default function SellerRegistrationPage() {
   }
 
   if (authState === "checking") {
-    return <main className="app-page"><div className="app-shell"><section className="account-card" role="status" aria-live="polite"><h1>Checking your account…</h1><p className="muted">We’ll keep buyer sign-in separate and use your existing account if you are already signed in.</p></section></div></main>;
+    return <main className="app-page kj-auth-screen"><div className="app-shell"><section className="account-card" role="status" aria-live="polite"><h1>Checking your account…</h1><p className="muted">We’ll keep buyer sign-in separate and use your existing account if you are already signed in.</p></section></div></main>;
   }
 
   if (authState === "blocked") {
-    return <main className="app-page"><div className="app-shell"><section className="account-card"><h1>Vendor registration unavailable</h1><p className="muted">Sign in with a buyer or vendor account to continue. Staff and privileged accounts cannot be converted into vendor accounts.</p><Link className="button button-primary" href="/account">Go to account</Link></section></div></main>;
+    return <main className="app-page kj-auth-screen"><div className="app-shell"><section className="account-card"><h1>Vendor registration unavailable</h1><p className="muted">Sign in with a buyer or vendor account to continue. Staff and privileged accounts cannot be converted into vendor accounts.</p><Link className="button button-primary" href="/account">Go to account</Link></section></div></main>;
   }
 
   if (isExistingAccount && accountUser?.role === "seller" && ["approved", "suspended"].includes(sellerStatus)) {
     const approved = sellerStatus === "approved";
-    return <main className="app-page"><div className="app-shell"><Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Online Mall</Link><section className="account-card">
+    return <main className="app-page kj-auth-screen"><div className="app-shell"><Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Online Mall</Link><section className="account-card">
       <div className="signed-in-badge">{approved ? "Vendor approved" : "Vendor access restricted"}</div>
       <h1>{approved ? "Your shop is ready" : "Contact vendor support"}</h1>
       <p className="muted">{approved ? "Your vendor account is approved. Continue to the Vendor Centre to manage products and orders." : "Your vendor account is suspended. Contact support for help with the review."}</p>
@@ -841,7 +841,7 @@ export default function SellerRegistrationPage() {
   }
 
   if (isExistingAccount && accountUser?.role === "seller" && sellerStatus === "pending") {
-    return <main className="app-page"><div className="app-shell"><Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Online Mall</Link><section className="account-card">
+    return <main className="app-page kj-auth-screen"><div className="app-shell"><Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Online Mall</Link><section className="account-card">
       <div className="signed-in-badge">Application under review</div>
       <h1>Your vendor application is being reviewed</h1>
       <p className="muted">You do not need to register again. You can track your status in Vendor Centre. If your application was submitted before mobile verification was introduced, verify the number on your application below.</p>
