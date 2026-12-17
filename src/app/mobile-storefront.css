@@ -111,3 +111,14 @@ html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) #pro
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) #products .section-head .section-kicker { display: none !important; }
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) #products .section-head .product-controls { display: none !important; }
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) > footer.kejetia-approved-footer .kejetia-footer-bottom { padding-bottom: 16px !important; }
+
+/* The Support menu opens downward from the top row. An older phone rule pinned its bottom edge above the
+   screen, which left the menu with no height. */
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions .kejetia-support-dropdown { bottom: auto !important; height: auto !important; }
+
+/* The category row is shared with tablets and computers, where it sits under the main carousel. */
+@media (min-width: 768px) {
+  .kj-mobile-category-rail ul { gap: 8px; width: min(100% - 40px, 1440px); margin: 0 auto; padding: 14px 0 12px; }
+  .kj-mobile-category-rail li { flex: 0 0 104px; }
+  .kj-mobile-category-rail button > b { font-size: 12.5px; }
+}

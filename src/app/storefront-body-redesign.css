@@ -167,7 +167,7 @@ main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .produ
   background: #202124 !important; color: #FFFFFF !important; font-size: 10px !important; line-height: 20px !important; font-weight: 700 !important; letter-spacing: .03em !important; box-shadow: none !important;
 }
 main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-grid .product-card .product-badge.discount-percentage-badge { background: #F36F21 !important; color: #FFFFFF !important; }
-main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-grid .product-card .product-badge.featured-product-badge { background: #168447 !important; color: #FFFFFF !important; }
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-grid .product-card .product-badge.featured-product-badge { background: #DC2626 !important; color: #FFFFFF !important; }
 main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-grid .product-card .product-badge + .product-badge { top: 32px !important; }
 main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-grid .product-card .product-badge + .product-badge + .product-badge { top: 56px !important; }
 main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-grid .product-card .heart-button {
@@ -322,3 +322,18 @@ html body main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-lega
 @media (min-width: 1100px) {
   html body main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy):not(#kejetia-promo-legacy) .campaign-deal-tiles { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important; }
 }
+
+/* "Featured" wording is red on every device. */
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .kj-featured-word { color: #DC2626 !important; font-style: normal !important; font-weight: inherit !important; }
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) #products .spotlight-collection-tab.is-featured-tab { border-color: #DC2626 !important; color: #B91C1C !important; }
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) #products .spotlight-collection-tab.is-featured-tab.is-active { border-color: #DC2626 !important; background: #DC2626 !important; color: #FFFFFF !important; }
+
+/* Payment logos: three even tiles per row, each mark drawn in the page. */
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .kejetia-footer-payments { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; max-width: 264px !important; }
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .kejetia-footer-payments > .kejetia-payment-logo { min-height: 34px !important; height: 34px !important; overflow: hidden !important; }
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .kejetia-footer-payments > .kejetia-payment-logo .kj-payment-mark { display: block !important; flex: 0 0 auto !important; height: auto !important; }
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .kejetia-footer-payments > .kejetia-payment-logo .kj-payment-mark--mtn { width: 30px !important; }
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .kejetia-footer-payments > .kejetia-payment-logo .kj-payment-mark--visa { width: 42px !important; }
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .kejetia-footer-payments > .kejetia-payment-logo .kj-payment-mark--mastercard { width: 34px !important; }
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .kejetia-footer-payments > .kejetia-payment-mtn { background: #FFCB05 !important; border-color: #FFCB05 !important; color: #000000 !important; }
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .kejetia-footer-payments > .kejetia-payment-mtn small { color: #000000 !important; font-size: 9px !important; font-weight: 800 !important; }
