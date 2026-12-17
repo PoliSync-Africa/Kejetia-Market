@@ -13,6 +13,7 @@ import {
 import { categories } from "@/data/products";
 import type { Product } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
+import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
 import AdvertisingTrackedLink from "@/components/AdvertisingTrackedLink";
 import VisitorSignInPrompt from "@/components/VisitorSignInPrompt";
 import WorkspaceMenuContent from "@/components/WorkspaceMenuContent";
@@ -1784,121 +1785,93 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
 
       <header className="header">
         <div className="market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
-          <div className="market-announcement-lane market-announcement-lane-primary" aria-label="Marketplace announcements">
-            <div className="market-announcement-track">
-              <div className="market-announcement-marquee-track">
-                {HEADER_ANNOUNCEMENT_GROUPS.flatMap((group) => group).map((item, index) => <Link
-                  key={`primary-${index}-${item.title}`}
-                  href={item.href}
-                  className="market-announcement-promo"
-                  onClick={(event) => {
-                    if (item.href !== "#products") return;
-                    event.preventDefault();
-                    setSearchResultsVisible(true);
-                    window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-                  }}
-                >
-                  <span className="market-announcement-promo-icon" aria-hidden="true">
-                    {item.icon === "store" ? <Store size={14} strokeWidth={2} /> :
-                      item.icon === "message" ? <MessageCircle size={14} strokeWidth={2} /> :
-                      item.icon === "heart" ? <Heart size={14} strokeWidth={2} /> :
-                      item.icon === "shield" ? <ShieldCheck size={14} strokeWidth={2} /> :
-                      item.icon === "support" ? <Headphones size={14} strokeWidth={2} /> :
-                      <Sparkles size={14} strokeWidth={2} />}
-                  </span>
-                  <span className="market-announcement-promo-copy">
-                    <strong>{item.title}</strong><small>{item.detail}</small>
-                  </span>
-                  <span className="market-announcement-promo-arrow" aria-hidden="true">›</span>
-                </Link>)}
-                {HEADER_ANNOUNCEMENT_GROUPS.flatMap((group) => group).map((item, index) => <Link
-                  key={`primary-duplicate-${index}-${item.title}`}
-                  href={item.href}
-                  className="market-announcement-promo market-announcement-promo-clone"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  onClick={(event) => event.preventDefault()}
-                >
-                  <span className="market-announcement-promo-icon" aria-hidden="true">
-                    {item.icon === "store" ? <Store size={14} strokeWidth={2} /> :
-                      item.icon === "message" ? <MessageCircle size={14} strokeWidth={2} /> :
-                      item.icon === "heart" ? <Heart size={14} strokeWidth={2} /> :
-                      item.icon === "shield" ? <ShieldCheck size={14} strokeWidth={2} /> :
-                      item.icon === "support" ? <Headphones size={14} strokeWidth={2} /> :
-                      <Sparkles size={14} strokeWidth={2} />}
-                  </span>
-                  <span className="market-announcement-promo-copy">
-                    <strong>{item.title}</strong><small>{item.detail}</small>
-                  </span>
-                  <span className="market-announcement-promo-arrow" aria-hidden="true">›</span>
-                </Link>)}
-              </div>
-            </div>
-          </div>
-          <div className="market-announcement-lane market-announcement-lane-services" aria-label="Marketplace services">
-            <div className="market-announcement-service-viewport">
-              <div className="market-announcement-service-track">
-                <div className="market-announcement-service-item">
-                  <Store size={14} strokeWidth={2} aria-hidden="true" />
-                  <strong>Sell on Kejetia</strong>
-                  <span className="market-announcement-service-detail">List products · 1-month free trial</span>
-                  <Link href="/seller/register" className="market-announcement-service-action">Start <ArrowRight size={11} aria-hidden="true" /></Link>
-                </div>
-                <div className="market-announcement-service-item">
-                  <Building2 size={14} strokeWidth={2} aria-hidden="true" />
-                  <strong>Find trusted business partners</strong>
-                  <span className="market-announcement-service-detail">Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall.</span>
-                  <button type="button" className="market-announcement-service-action" onClick={() => {
-                    setSpotlightCollection("featured");
-                    resetFilters();
-                    setSearchResultsVisible(true);
-                    setHeaderFiltersOpen(false);
-                    pinnedDropdownsRef.current.delete("filters");
-                    setLanguageMenuOpen(false);
-                    pinnedDropdownsRef.current.delete("languageMenu");
-                    setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
-                    setLanguageMenuOpen(false); pinnedDropdownsRef.current.delete("languageMenu");
-                    window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-                  }}>Explore <ArrowRight size={11} aria-hidden="true" /></button>
-                </div>
-                <div className="market-announcement-service-item">
-                  <Volume2 size={14} strokeWidth={2} aria-hidden="true" />
-                  <strong>Kejetia AI</strong>
-                  <span className="market-announcement-service-detail">Ask in Twi or find products from a picture.</span>
-                  <button type="button" className="market-announcement-service-action" onClick={() => {
-                    setLanguage("tw");
-                    window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: "tw" }));
-                    setAssistantAutoSpeak(true);
-                    setAssistantQuestion("Mepa wo kyɛw, boa me ma menhu nneɛma wɔ Kejetia Market.");
-                    setAssistantAnswer("");
-                    setAssistantAnswerLanguage("tw");
-                    setAssistantAudioUrl("");
-                    setAssistantOpen(true);
-                    window.requestAnimationFrame(() => document.getElementById("kejetia-ai-assistant")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-                  }}>Try Kejetia AI <ArrowRight size={11} aria-hidden="true" /></button>
-                  <button type="button" className="market-announcement-service-action" onClick={() => imageSearchInputRef.current?.click()}><ImagePlus size={11} aria-hidden="true" /> Search by photo</button>
-                </div>
-                <div className="market-announcement-service-item">
-                  <Megaphone size={14} strokeWidth={2} aria-hidden="true" />
-                  <strong>Advertise with us</strong>
-                  <span className="market-announcement-service-detail">Promote products · Reviewed campaigns</span>
-                  <Link href="/advertiser/signup" className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></Link>
-                </div>
-                <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
-                  <Store size={14} strokeWidth={2} aria-hidden="true" /><strong>Sell on Kejetia</strong><span className="market-announcement-service-detail">List products · 1-month free trial</span><span className="market-announcement-service-action">Start <ArrowRight size={11} aria-hidden="true" /></span>
-                </div>
-                <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
-                  <Building2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Find trusted business partners</strong><span className="market-announcement-service-detail">Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall.</span><span className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></span>
-                </div>
-                <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
-                  <Volume2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Kejetia AI</strong><span className="market-announcement-service-detail">Ask in Twi or find products from a picture.</span><span className="market-announcement-service-action">Try Kejetia AI · Search by photo</span>
-                </div>
-                <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
-                  <Megaphone size={14} strokeWidth={2} aria-hidden="true" /><strong>Advertise with us</strong><span className="market-announcement-service-detail">Promote products · Reviewed campaigns</span><span className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <MarketplaceAnnouncementPanel
+            id="marketplace-announcements"
+            label="Marketplace announcements"
+            className="market-announcement-lane-primary"
+            viewportClassName="market-announcement-track"
+            trackClassName="market-announcement-marquee-track"
+            interval={5600}
+            columns={{ desktop: 3, tablet: 2, mobile: 1 }}
+            items={HEADER_ANNOUNCEMENT_GROUPS.flatMap((group) => group).map((item, index) => <Link
+              key={`primary-${index}-${item.title}`}
+              href={item.href}
+              className="market-announcement-promo"
+              onClick={(event) => {
+                if (item.href !== "#products") return;
+                event.preventDefault();
+                setSearchResultsVisible(true);
+                window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+              }}
+            >
+              <span className="market-announcement-promo-icon" aria-hidden="true">
+                {item.icon === "store" ? <Store size={14} strokeWidth={2} /> :
+                  item.icon === "message" ? <MessageCircle size={14} strokeWidth={2} /> :
+                  item.icon === "heart" ? <Heart size={14} strokeWidth={2} /> :
+                  item.icon === "shield" ? <ShieldCheck size={14} strokeWidth={2} /> :
+                  item.icon === "support" ? <Headphones size={14} strokeWidth={2} /> :
+                  <Sparkles size={14} strokeWidth={2} />}
+              </span>
+              <span className="market-announcement-promo-copy">
+                <strong>{item.title}</strong><small>{item.detail}</small>
+              </span>
+              <span className="market-announcement-promo-arrow" aria-hidden="true">›</span>
+            </Link>)}
+          />
+          <MarketplaceAnnouncementPanel
+            id="marketplace-services"
+            label="Marketplace services"
+            className="market-announcement-lane-services"
+            viewportClassName="market-announcement-service-viewport"
+            trackClassName="market-announcement-service-track"
+            interval={6800}
+            items={[
+              <div className="market-announcement-service-item" key="sell-on-kejetia">
+                <Store size={14} strokeWidth={2} aria-hidden="true" />
+                <strong>Sell on Kejetia</strong>
+                <span className="market-announcement-service-detail">List products · 1-month free trial</span>
+                <Link href="/seller/register" className="market-announcement-service-action">Start <ArrowRight size={11} aria-hidden="true" /></Link>
+              </div>,
+              <div className="market-announcement-service-item" key="trusted-business-partners">
+                <Building2 size={14} strokeWidth={2} aria-hidden="true" />
+                <strong>Find trusted business partners</strong>
+                <span className="market-announcement-service-detail">Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall.</span>
+                <button type="button" className="market-announcement-service-action" onClick={() => {
+                  setSpotlightCollection("featured");
+                  resetFilters();
+                  setSearchResultsVisible(true);
+                  setHeaderFiltersOpen(false);
+                  pinnedDropdownsRef.current.delete("filters");
+                  setLanguageMenuOpen(false);
+                  pinnedDropdownsRef.current.delete("languageMenu");
+                  window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+                }}>Explore <ArrowRight size={11} aria-hidden="true" /></button>
+              </div>,
+              <div className="market-announcement-service-item" key="kejetia-ai">
+                <Volume2 size={14} strokeWidth={2} aria-hidden="true" />
+                <strong>Kejetia AI</strong>
+                <span className="market-announcement-service-detail">Ask in Twi or find products from a picture.</span>
+                <button type="button" className="market-announcement-service-action" onClick={() => {
+                  setLanguage("tw");
+                  window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: "tw" }));
+                  setAssistantAutoSpeak(true);
+                  setAssistantQuestion("Mepa wo kyɛw, boa me ma menhu nneɛma wɔ Kejetia Market.");
+                  setAssistantAnswer("");
+                  setAssistantAnswerLanguage("tw");
+                  setAssistantAudioUrl("");
+                  setAssistantOpen(true);
+                  window.requestAnimationFrame(() => document.getElementById("kejetia-ai-assistant")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+                }}>Try Kejetia AI <ArrowRight size={11} aria-hidden="true" /></button>
+                <button type="button" className="market-announcement-service-action" onClick={() => imageSearchInputRef.current?.click()}><ImagePlus size={11} aria-hidden="true" /> Search by photo</button>
+              </div>,
+              <div className="market-announcement-service-item" key="advertise-with-us">
+                <Megaphone size={14} strokeWidth={2} aria-hidden="true" />
+                <strong>Advertise with us</strong>
+                <span className="market-announcement-service-detail">Promote products · Reviewed campaigns</span>
+                <Link href="/advertiser/signup" className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></Link>
+              </div>,
+            ]}
+          />
         </div>
         <div className={mobileMenu ? "container header-main workspace-menu-is-open" : "container header-main"}>
           <div className="workspace-menu-row">
@@ -1926,7 +1899,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
             <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); setSearchResultsVisible(false); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
             {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);setSearchResultsVisible(false);refreshCatalogueWithFilters({}, "", activeCategory, activeBusinessType);}}><X size={16} /></button>}
             <button type="button" className="search-tool-button search-microphone-button" aria-label={voiceListening ? "Finish voice search" : "Start voice search"} title={voiceListening ? "Finish voice search" : `Voice search (${language === "tw" ? "Asante Twi" : language === "fr" ? "French" : "English"})`} disabled={voiceTranscribing} onClick={() => void startOrStopVoiceSearch()}>{voiceTranscribing ? <LoaderCircle size={19} className="search-spin" /> : <Mic size={19} fill={voiceListening ? "currentColor" : "none"} />}</button>
-            <button type="submit" className="search-submit-icon kejetia-ai-submit" aria-label="Ask Kejetia AI" title="Ask Kejetia AI" disabled={assistantBusy}><Sparkles size={21} strokeWidth={1.9} /></button>
+            <button type="submit" className="search-submit-icon kejetia-ai-submit" aria-label="Ask Kejetia AI" title="Ask Kejetia AI" disabled={assistantBusy}><Sparkles size={18} strokeWidth={1.9} /></button>
           </form>
           <div className="header-filter-wrap">
             <button type="button" className="header-filter-button" aria-label="Open product filters" aria-expanded={headerFiltersOpen} onClick={() => toggleDropdownByUser("filters", headerFiltersOpen, setHeaderFiltersOpen)}><SlidersHorizontal size={17}/><span>Filter</span></button>
@@ -1959,6 +1932,48 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                   <button type="button" role="menuitemradio" aria-checked={language === "fr"} className={language === "fr" ? "is-selected" : ""} onClick={() => { setLanguage("fr"); closeDropdownByUser("languageMenu", setLanguageMenuOpen); window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: "fr" })); }}>Français <span aria-hidden="true">{language === "fr" ? "✓" : ""}</span></button>
                 </div>}
               </div>
+            <div className="header-support-menu-wrap" style={{ position: "relative", flex: "0 0 auto" }} onMouseEnter={() => setSupportMenuOpen(true)}>
+            <button type="button" className="header-action header-support-action" aria-label="Open support menu" title="Support and help centre" aria-haspopup="menu" aria-expanded={supportMenuOpen} onClick={() => {
+              toggleDropdownByUser("supportMenu", supportMenuOpen, setSupportMenuOpen);
+              setNotificationsOpen(false);
+              setSavedOpen(false);
+              pinnedDropdownsRef.current.delete("wishlistMenu");
+              setAccountSwitcherOpen(false);
+              pinnedDropdownsRef.current.delete("accountMenu");
+              setHeaderFiltersOpen(false);
+              pinnedDropdownsRef.current.delete("filters");
+              setLanguageMenuOpen(false);
+              pinnedDropdownsRef.current.delete("languageMenu");
+              setMegaMenuOpen(false);
+              pinnedDropdownsRef.current.delete("megaCategories");
+              setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu");
+              setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");
+              setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
+              setLanguageMenuOpen(false); pinnedDropdownsRef.current.delete("languageMenu");
+              setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");
+            }}>
+              <Headphones size={18} strokeWidth={2} aria-hidden="true" />
+              <span>Support</span>
+            </button>
+            {supportMenuOpen && <div role="menu" aria-label="Kejetia customer support" className="kejetia-support-dropdown" style={{ position: "absolute", zIndex: 1200, top: "calc(100% + 8px)", right: 0, width: "min(292px, calc(100vw - 24px))", padding: "0 6px 6px", border: "1px solid #e5e7eb", borderRadius: "7px", background: "#fff", color: "#252525", boxShadow: "0 10px 28px rgba(0,0,0,.16)", overflow: "hidden" }}>
+              <div style={{ margin: "0 -6px 5px", padding: "8px 11px", background: "#F36F21", color: "#202124", fontSize: "12px", fontWeight: 500, lineHeight: 1.3 }}>Customer support</div>
+              {[
+                { label: "Support centre", detail: "Account and shopping help", href: "/help", icon: <Headphones size={16} /> },
+                { label: "Kejetia AI Chat Bot", detail: "Ask questions and get guided help", href: "/support/ai", icon: <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><linearGradient id="kejetia-ai-sparkle-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#4285F4" /><stop offset="42%" stopColor="#A142F4" /><stop offset="72%" stopColor="#EA4335" /><stop offset="100%" stopColor="#FBBC04" /></linearGradient></defs><path d="M12 1.5C13.7 7.2 16.8 10.3 22.5 12C16.8 13.7 13.7 16.8 12 22.5C10.3 16.8 7.2 13.7 1.5 12C7.2 10.3 10.3 7.2 12 1.5Z" fill="url(#kejetia-ai-sparkle-gradient)" /></svg> },
+                { label: "Chat on WhatsApp", detail: "Get help through WhatsApp", href: "https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support", external: true, icon: <MessageCircle size={16} /> },
+                { label: "Email support", detail: "Email our customer care team", href: "mailto:support@kejetiaonlinemall.com", external: true, icon: <Headphones size={16} /> },
+                { label: "Safety centre", detail: "Shop safely and avoid scams", href: "/legal/support-policy", icon: <ShieldCheck size={16} /> },
+                { label: "Purchase guidance", detail: "Learn about buying, returns, and dispute resolution", href: "/legal/support-policy", icon: <PackageCheck size={16} /> }
+              ].map((item) => {
+                const style = { display: "flex", alignItems: "center", gap: "9px", width: "100%", minHeight: "38px", padding: "6px 8px", borderRadius: "5px", color: "#30343a", textDecoration: "none" as const, fontWeight: 400 };
+                const copy = <span style={{ display: "flex", flexDirection: "column", gap: "2px", textAlign: "left", minWidth: 0 }}><span style={{ fontSize: "12px", fontWeight: 400, lineHeight: 1.25 }}>{item.label}</span><small style={{ fontSize: "10px", fontWeight: 400, lineHeight: 1.25, color: "#737b85" }}>{item.detail}</small></span>;
+                if ("external" in item && item.external) return <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</a>;
+                return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</Link>;
+                if ("external" in item && item.external) return <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => closeDropdownByUser("supportMenu", setSupportMenuOpen)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</a>;
+                return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => closeDropdownByUser("supportMenu", setSupportMenuOpen)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</Link>;
+              })}
+            </div>}
+          </div>
             <Link
               href={isAuthenticated ? "/messages" : "/account?returnTo=%2Fmessages"}
               className="header-action messages-header-action"
@@ -1970,9 +1985,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
             </Link>
             <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label={t("notifications")} aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>{t("notifications")}</span></button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label={t("notifications")}><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">{t("loadingNotifications")}</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">{t("caughtUp")}</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? t("loadingNotifications") : t("loadOlder")}</button></div>}</div>}</div>
             <div className="saved-wrap">
-              <button type="button" className="header-action wishlist-head" aria-label={`Wishlist${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; } toggleDropdownByUser("wishlistMenu", savedOpen, setSavedOpen); setNotificationsOpen(false); setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters"); }}>
-                <span className="saved-head-icon"><Heart fill={wishlist.length ? "currentColor" : "none"}/>{wishlist.length > 0 && <i>{wishlist.length > 99 ? "99+" : wishlist.length}</i>}</span><span className="wishlist-action-label">Wishlist</span>
-              </button>
               {savedOpen && <div className="saved-panel" role="dialog" aria-label={t("savedItems")}>
                 <div className="saved-panel-heading"><strong>{t("savedItems")} ({wishlist.length})</strong><button type="button" aria-label={t("savedItems")} onClick={() => closeDropdownByUser("wishlistMenu", setSavedOpen)}><X size={16}/></button></div>
                 {wishlist.length === 0 ? <div className="saved-empty"><Heart size={28}/><strong>{t("noSaved")}</strong><p>{t("tapHeart")}</p><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("exploreProducts")}</button></div> : <div className="saved-items-list">{wishlist.map(id => {const product=catalogue.find(item=>item.id===id); if(!product)return null; return <div className="saved-product" key={id}><button type="button" className="saved-product-main" onClick={()=>{setSelectedProduct(product);setActivePhoto(0);setSelectedSize("");setSelectedColor("");setSavedOpen(false);pinnedDropdownsRef.current.delete("wishlistMenu");}}><MarketplaceImage src={product.image} alt={product.name}/><span><strong>{product.name}</strong><b>{ghanaCedis(productPricing(product).price)}</b></span></button><button type="button" className="saved-remove" onClick={()=>toggleWishlist(id)} aria-label={`Remove ${product.name} from saved items`}><X size={15}/></button></div>;})}</div>}
@@ -2017,48 +2029,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                 </>}
               </div>}
             </div>
-            <div className="header-support-menu-wrap" style={{ position: "relative", flex: "0 0 auto" }} onMouseEnter={() => setSupportMenuOpen(true)}>
-            <button type="button" className="header-action header-support-action" aria-label="Open support menu" title="Support and help centre" aria-haspopup="menu" aria-expanded={supportMenuOpen} onClick={() => {
-              toggleDropdownByUser("supportMenu", supportMenuOpen, setSupportMenuOpen);
-              setNotificationsOpen(false);
-              setSavedOpen(false);
-              pinnedDropdownsRef.current.delete("wishlistMenu");
-              setAccountSwitcherOpen(false);
-              pinnedDropdownsRef.current.delete("accountMenu");
-              setHeaderFiltersOpen(false);
-              pinnedDropdownsRef.current.delete("filters");
-              setLanguageMenuOpen(false);
-              pinnedDropdownsRef.current.delete("languageMenu");
-              setMegaMenuOpen(false);
-              pinnedDropdownsRef.current.delete("megaCategories");
-              setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu");
-              setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");
-              setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
-              setLanguageMenuOpen(false); pinnedDropdownsRef.current.delete("languageMenu");
-              setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");
-            }}>
-              <Headphones size={18} strokeWidth={2} aria-hidden="true" />
-              <span>Support</span>
-            </button>
-            {supportMenuOpen && <div role="menu" aria-label="Kejetia customer support" className="kejetia-support-dropdown" style={{ position: "absolute", zIndex: 1200, top: "calc(100% + 8px)", right: 0, width: "min(292px, calc(100vw - 24px))", padding: "0 6px 6px", border: "1px solid #e5e7eb", borderRadius: "7px", background: "#fff", color: "#252525", boxShadow: "0 10px 28px rgba(0,0,0,.16)", overflow: "hidden" }}>
-              <div style={{ margin: "0 -6px 5px", padding: "8px 11px", background: "#F36F21", color: "#202124", fontSize: "12px", fontWeight: 500, lineHeight: 1.3 }}>Customer support</div>
-              {[
-                { label: "Support centre", detail: "Account and shopping help", href: "/help", icon: <Headphones size={16} /> },
-                { label: "Kejetia AI Chat Bot", detail: "Ask questions and get guided help", href: "/support/ai", icon: <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><linearGradient id="kejetia-ai-sparkle-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#4285F4" /><stop offset="42%" stopColor="#A142F4" /><stop offset="72%" stopColor="#EA4335" /><stop offset="100%" stopColor="#FBBC04" /></linearGradient></defs><path d="M12 1.5C13.7 7.2 16.8 10.3 22.5 12C16.8 13.7 13.7 16.8 12 22.5C10.3 16.8 7.2 13.7 1.5 12C7.2 10.3 10.3 7.2 12 1.5Z" fill="url(#kejetia-ai-sparkle-gradient)" /></svg> },
-                { label: "Chat on WhatsApp", detail: "Get help through WhatsApp", href: "https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support", external: true, icon: <MessageCircle size={16} /> },
-                { label: "Email support", detail: "Email our customer care team", href: "mailto:support@kejetiaonlinemall.com", external: true, icon: <Headphones size={16} /> },
-                { label: "Safety centre", detail: "Shop safely and avoid scams", href: "/legal/support-policy", icon: <ShieldCheck size={16} /> },
-                { label: "Purchase guidance", detail: "Learn about buying, returns, and dispute resolution", href: "/legal/support-policy", icon: <PackageCheck size={16} /> }
-              ].map((item) => {
-                const style = { display: "flex", alignItems: "center", gap: "9px", width: "100%", minHeight: "38px", padding: "6px 8px", borderRadius: "5px", color: "#30343a", textDecoration: "none" as const, fontWeight: 400 };
-                const copy = <span style={{ display: "flex", flexDirection: "column", gap: "2px", textAlign: "left", minWidth: 0 }}><span style={{ fontSize: "12px", fontWeight: 400, lineHeight: 1.25 }}>{item.label}</span><small style={{ fontSize: "10px", fontWeight: 400, lineHeight: 1.25, color: "#737b85" }}>{item.detail}</small></span>;
-                if ("external" in item && item.external) return <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</a>;
-                return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</Link>;
-                if ("external" in item && item.external) return <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => closeDropdownByUser("supportMenu", setSupportMenuOpen)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</a>;
-                return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => closeDropdownByUser("supportMenu", setSupportMenuOpen)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</Link>;
-              })}
-            </div>}
-          </div>
           </div>
         </div>
       <section className="trust-strip kejetia-benefits-strip" aria-label="Shop product categories">

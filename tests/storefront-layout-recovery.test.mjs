@@ -60,7 +60,6 @@ test("header utility icons use consistent professional controls with accessible 
   for (const selector of [
     "messages-header-action",
     "notification-trigger",
-    "wishlist-head",
     "account-avatar-only",
   ]) {
     assert.ok(home.includes(selector), "expected header action: " + selector);
@@ -104,8 +103,9 @@ test("marketplace service messages are integrated into the slim two-lane announc
 test("header has iPhone-inspired rounded top corners and orange Wishlist label", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(home, /aria-label={\x60Wishlist\$\{wishlist\.length \? \x60, \$\{wishlist\.length\} saved\x60 : ""\}\x60}/);
-  assert.match(home, /<span className="wishlist-action-label">Wishlist<\/span>/);
+  // The Wishlist trigger no longer renders in the top header; saved items open from the workspace menu.
+  assert.doesNotMatch(home, /className="header-action wishlist-head"/);
+  assert.match(home, /className="saved-panel" role="dialog"/);
   assert.match(css, /iPhone-inspired rounded upper silhouette and orange Wishlist action/);
   assert.match(css, /border-top-left-radius: 25px !important/);
   assert.match(css, /border-top-right-radius: 25px !important/);
@@ -121,7 +121,7 @@ test("AI-first search and Filter use consistent responsive rounded controls", as
   assert.match(home, /search-microphone-button/);
   assert.match(home, /search-submit-icon kejetia-ai-submit/);
   assert.match(home, /void askAssistant\(search\)/);
-  assert.match(home, /<Sparkles size=\{21\}/);
+  assert.match(home, /<Sparkles size=\{18\}/);
   assert.match(css, /\.search-bar\.kejetia-ai-search-bar[\s\S]*?border-radius: 28px !important/);
   assert.match(css, /header-filter-wrap > \.header-filter-button[\s\S]*?height: 54px !important/);
   assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1280px\)[\s\S]*?height: 50px !important/);
@@ -189,8 +189,8 @@ test("header filter and language menus render above the carousel and close on ou
 test("Kejetia AI launch and photo search remain available in the downward service ticker", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  const start = home.indexOf('className="market-announcement-service-track"');
-  const end = home.indexOf("</div>\n              </div>\n            </div>", start);
+  const start = home.indexOf('trackClassName="market-announcement-service-track"');
+  const end = home.indexOf('<div className={mobileMenu ? "container header-main', start);
   const ticker = home.slice(start, end);
   assert.ok(start >= 0 && end > start, "service ticker must exist inside the header");
   assert.match(ticker, /Try Kejetia AI/);
@@ -336,7 +336,7 @@ test("header message, support, notifications, wishlist and account actions use t
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.ok(home.includes('className="header-action messages-header-action"'));
   assert.ok(home.includes('className="header-action notification-trigger"'));
-  assert.match(home, /className="wishlist-action-label">Wishlist/);
+  assert.doesNotMatch(home, /className="wishlist-action-label">Wishlist/);
   assert.ok(home.includes('account-avatar-only ${isAuthenticated ? "account-avatar-authenticated" : "account-avatar-signed-out"}'));
   assert.match(home, /className="header-action header-support-action"/);
   const start = css.lastIndexOf("Final header action refinement: remove capsule buttons and give every icon a readable label.");
@@ -354,7 +354,7 @@ test("header utility labels remain visible and concise across desktop and mobile
   assert.ok(home.includes("<span>Messages</span>"));
   assert.ok(home.includes("<span>Support</span>"));
   assert.ok(home.includes('<span>{t("notifications")}</span>'));
-  assert.ok(home.includes('className="wishlist-action-label">Wishlist'));
+  assert.ok(!home.includes('className="wishlist-action-label">Wishlist'));
   assert.match(home, /account-profile-label.*Hi,.*Sign In/);
   assert.ok(css.includes("Header utility labels: consistently stack each orange icon above a readable text label"));
   assert.ok(css.includes("flex-direction: column !important"));
@@ -664,7 +664,7 @@ test("final compact header override wins over pale-grey strip rules and preserve
 test("Wishlist and order tracking stay in workspace while Support remains header-only", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
-  assert.match(home, /className="header-action wishlist-head"/);
+  assert.doesNotMatch(home, /className="header-action wishlist-head"/);
   assert.match(home, /className="header-action header-support-action"/);
   const sharedMenu = await readFile(new URL("../src/components/WorkspaceMenuContent.tsx", import.meta.url), "utf8");
   assert.match(sharedMenu, /label: "Saved items", href: "\/\?saved=1"/);
