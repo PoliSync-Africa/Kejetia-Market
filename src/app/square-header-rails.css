@@ -1307,24 +1307,24 @@ main.storefront-rebuild-v1:not(#kejetia-legacy) .header .header-main.container >
   main.storefront-rebuild-v1:not(#kejetia-legacy) .header .header-main.container > .header-filter-wrap > .header-filter-button { border-radius: 12px !important; }
 }
 
-/* 5–6. Category navigation: one continuous charcoal bar with an orange Categories section of identical height. */
+/* 5–6. Category navigation: one continuous grey bar with an orange Categories section of identical height. */
 main.storefront-rebuild-v1:not(#kejetia-legacy) > header.header > section.trust-strip.kejetia-benefits-strip,
 main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip > .container.trust-inner {
   box-sizing: border-box !important; height: 40px !important; min-height: 40px !important; max-height: 40px !important;
-  margin: 0 !important; border: 0 !important; background: var(--storefront-charcoal) !important; background-color: var(--storefront-charcoal) !important;
+  margin: 0 !important; border: 0 !important; background: #E5E7EB !important; background-color: #E5E7EB !important;
 }
 main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip > .container.trust-inner { padding: 0 16px !important; gap: 8px !important; align-items: stretch !important; overflow: visible !important; }
 main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip .kejetia-category-links { height: 40px !important; min-height: 40px !important; max-height: 40px !important; background: transparent !important; }
 main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip .kejetia-category-links > button {
   box-sizing: border-box !important; height: 40px !important; min-height: 40px !important; max-height: 40px !important;
   margin: 0 !important; padding: 0 12px !important; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important;
-  background: transparent !important; color: #F1F3F4 !important; font-size: 12px !important; font-weight: 600 !important; line-height: 16px !important;
+  background: transparent !important; color: var(--storefront-charcoal) !important; font-size: 12px !important; font-weight: 600 !important; line-height: 16px !important;
 }
 main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip .kejetia-category-links > button:hover,
 main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip .kejetia-category-links > button:focus-visible {
-  border-bottom-color: var(--storefront-orange) !important; background: #303134 !important; color: #FFFFFF !important;
+  border-bottom-color: var(--storefront-orange) !important; background: #D1D5DB !important; color: var(--storefront-charcoal) !important;
 }
-main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip :is(a, button):focus-visible { outline: 2px solid #FFFFFF !important; outline-offset: -3px !important; }
+main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip :is(a, button):focus-visible { outline: 2px solid var(--storefront-charcoal) !important; outline-offset: -3px !important; }
 main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip .kejetia-category-mega-wrap,
 main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip .kejetia-category-mega-trigger {
   box-sizing: border-box !important; align-self: stretch !important; height: 40px !important; min-height: 40px !important; max-height: 40px !important; margin: 0 !important;
