@@ -20,7 +20,7 @@ test("rebuilt storefront uses a scoped responsive layout system", async () => {
 
 test("rebuilt storefront scopes the new visual system without removing announcement rotation or homepage functionality", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(home, /<main className=\{`storefront-rebuild-v1\$\{searchResultsVisible \? " storefront-search-active" : ""\}`\}>/);
+  assert.match(home, /<main className=\{`storefront-rebuild-v1\$\{searchResultsVisible \? " storefront-search-active" : ""\}\$\{mobileLayout \? " kj-mobile-home" : ""\}`\}>/);
   assert.match(home, /market-announcement-carousel/);
   assert.match(home, /const HEADER_ANNOUNCEMENT_GROUPS: readonly \(readonly HeaderAnnouncement\[\]\)\[\] = \[/);
   assert.match(home, /market-announcement-marquee-track/);

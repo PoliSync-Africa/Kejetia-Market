@@ -24,9 +24,10 @@ test("the redesign layer loads last so it is the single authority for the storef
   const layout = await read("../src/app/layout.tsx");
   const imports = [...layout.matchAll(/^import "\.\/([^"]+\.css)";$/gm)].map((match) => match[1]);
   const storefrontLayer = imports.indexOf("storefront-body-redesign.css");
-  // Only the authentication/administration layer may follow it; that layer is
-  // scoped to sign-in and admin screens and never touches the storefront body.
-  assert.deepEqual(imports.slice(storefrontLayer), ["storefront-body-redesign.css", "auth-admin-redesign.css"]);
+  // Only the authentication/administration layer and the phone-only layers may
+  // follow it; those are scoped to sign-in/admin screens and to the mobile
+  // storefront, and never touch the desktop or tablet storefront body.
+  assert.deepEqual(imports.slice(storefrontLayer), ["storefront-body-redesign.css", "auth-admin-redesign.css", "mobile/mobile.css", "mobile-storefront.css"]);
 });
 
 test("header menus paint above the grey category bar and its orange Categories button", async () => {

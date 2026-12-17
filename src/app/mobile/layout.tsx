@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import MobileBottomNav from "@/components/mobile/MobileBottomNav";
-import "./mobile.css";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Mobile marketplace", description: "Browse Kejetia listings and use your existing account on the mobile marketplace.", robots: { index: false, follow: true } };
 export default function MobileLayout({ children }: { children: ReactNode }) {

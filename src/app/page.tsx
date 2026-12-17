@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { headers } from "next/headers";
+import { isPhoneUserAgent } from "@/lib/mobile-navigation.mjs";
 import { getHomepageProductLinks } from "@/lib/homepage-seo-products";
 import { redirect } from "next/navigation";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
@@ -65,7 +67,7 @@ export default async function HomePage() {
       <Script id="site-structured-data" type="application/ld+json">
         {JSON.stringify(structuredData).replace(/</g, "\\u003c")}
       </Script>
-      <HomePageClient seoProductLinks={seoProductLinks} />
+      <HomePageClient seoProductLinks={seoProductLinks} mobileLayout={isPhoneUserAgent((await headers()).get("user-agent"))} />
     </>
   );
 }
