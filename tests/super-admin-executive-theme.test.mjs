@@ -5,8 +5,8 @@ import { readFile } from "node:fs/promises";
 const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
 const layout = await readFile(new URL("../src/app/super-admin/layout.tsx", import.meta.url), "utf8");
 
-test("all Super Admin routes inherit the shared executive theme wrapper", () => {
-  assert.match(layout, /className="super-admin-premium-theme"/);
+test("all Super Admin routes inherit the shared administration workspace wrapper", () => {
+  assert.match(layout, /className="kj-admin-workspace"/);
 });
 
 test("Super Admin uses compact dashboard-scale typography and charcoal surfaces", () => {

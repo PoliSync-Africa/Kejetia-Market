@@ -66,7 +66,7 @@ export default function SuperAdminMfaSetupPage() {
   }
 
   return (
-    <main className="app-page" style={{ minHeight: "calc(100vh - 120px)", display: "grid", placeItems: "center", padding: "32px 16px" }}>
+    <main className="app-page kj-auth-screen" style={{ minHeight: "calc(100vh - 120px)", display: "grid", placeItems: "center", padding: "32px 16px" }}>
       <section style={{ width: "100%", maxWidth: 560, background: "#fff", border: "1px solid #e9e4da", borderRadius: 18, padding: 28, boxShadow: "0 16px 45px rgba(35,43,34,.08)" }}>
         <div style={{ width: 48, height: 48, borderRadius: 14, background: "#285944", color: "#fff", display: "grid", placeItems: "center", marginBottom: 20 }}><ShieldCheck size={25} /></div>
         <span className="section-kicker">KEJETIA MARKET / MULTI-FACTOR SECURITY</span>

@@ -3,6 +3,8 @@
 import "../seller-registration-responsive.css";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import AuthModeToggle from "@/components/AuthModeToggle";
 import { trackMarketplaceEvent } from "@/lib/analytics-client";
 import { formatGhanaMobileInput, normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 import { ArrowLeft, CheckCircle2, Circle, Eye, EyeOff, ShieldCheck, Store, ChevronRight } from "lucide-react";
@@ -179,17 +181,12 @@ export default function BuyerSignupPage() {
       <Link className="back-link" href="/"><ArrowLeft size={16}/> Back to shopping</Link>
       <section className="account-card" style={{ width: "100%", maxWidth: 620, margin: "20px auto 0", padding: "clamp(22px, 4vw, 36px)" }}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, marginBottom: 18 }}>
-          <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 58, height: 58, borderRadius: 18, background: "linear-gradient(145deg, #ff8a24 0%, #ed5b00 100%)", boxShadow: "0 8px 20px rgba(237,91,0,.22)" }}>
-            <svg width="34" height="34" viewBox="0 0 40 40" fill="none" focusable="false">
-              <path d="M7 16.5 10.2 8h19.6l3.2 8.5" stroke="white" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M6 16.5h28v15H6z" fill="white" fillOpacity=".16" stroke="white" strokeWidth="2.2" strokeLinejoin="round"/>
-              <path d="M14 31.5V21h12v10.5M6 16.5c0 2.2 1.6 3.8 3.7 3.8s3.7-1.6 3.7-3.8c0 2.2 1.6 3.8 3.7 3.8s3.7-1.6 3.7-3.8c0 2.2 1.6 3.8 3.7 3.8s3.7-1.6 3.7-3.8c0 2.2 1.6 3.8 3.8 3.8s3.7-1.6 3.7-3.8" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </span>
+          <Image className="auth-brand-logo" src="/kejetia-logo-square-512.png" alt="" width={48} height={48} unoptimized priority />
           <span style={{ color: "var(--text-color, #202124)", fontSize: 15, fontWeight: 800, letterSpacing: "-.25px" }}>KEJETIA <span style={{ color: "var(--brand-orange-contrast)" }}>ONLINE MALL</span></span>
         </div>
         <h1 style={{ textAlign: "center", marginBottom: 8 }}>Create your Kejetia account</h1>
         <p className="muted" style={{ textAlign: "center", margin: "0 auto 24px", maxWidth: 480 }}>Create a personal account to shop, save favourites, track orders and manage deliveries.</p>
+        <AuthModeToggle active="signup" signInHref={signInHref} signUpHref="/signup" busy={busy || otpBusy} />
         <div aria-label="Signup progress" style={{ marginBottom: 24 }}>
           <p className="muted" style={{ textAlign: "center", fontWeight: 600 }}>Step {step + 1} of 3</p>
           <ol style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, padding: 0, margin: 0, listStyle: "none" }}>

@@ -18,6 +18,7 @@ import "./storefront-header-control-refinement.css";
 import "./square-header-rails.css";
 import "./workspace-menu-groups.css";
 import "./storefront-body-redesign.css";
+import "./auth-admin-redesign.css";
 import PwaRegister from "@/components/PwaRegister";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import PwaPushNotifications from "@/components/PwaPushNotifications";

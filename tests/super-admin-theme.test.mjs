@@ -4,10 +4,12 @@ import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("all Super Admin routes inherit the premium black theme", async () => {
+test("all Super Admin routes use the light administration workspace, not the retired black theme", async () => {
   const layout = await read("src/app/super-admin/layout.tsx");
   const css = await read("src/app/globals.css");
-  assert.match(layout, /super-admin-premium-theme/);
+  assert.match(layout, /className="kj-admin-workspace"/);
+  assert.doesNotMatch(layout, /super-admin-premium-theme/);
+  // The retired theme rules stay in globals.css but no longer apply to any route.
   assert.match(css, /--sa-premium-bg:\s*#080b0f/);
   assert.match(css, /--sa-premium-text:\s*#ffffff/);
   // Keep this contract aligned with Kejetia's current brand-orange token.
