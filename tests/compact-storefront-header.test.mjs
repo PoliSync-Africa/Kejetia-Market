@@ -111,3 +111,16 @@ test("structural Categories strip styles target the header child and bound deskt
   assert.match(css, /grid-template-columns: 42px 165px minmax\(300px, 1fr\) 110px minmax\(340px, 420px\) !important;/);
   assert.match(css, /grid-template-areas: "menu logo search filter actions"/);
 });
+
+
+test("approval preview uses one final desktop header order and consistent 50px search/filter controls", () => {
+  const finalRules = css.slice(css.lastIndexOf("Approval preview: one authoritative desktop header layout"));
+  assert.ok(finalRules.length > 0, "approval preview override should be present");
+  assert.match(finalRules, /grid-template-areas: "menu logo search filter actions" !important/);
+  assert.match(finalRules, /\.search-bar\.kejetia-ai-search-bar\s*\{[\s\S]*?height: 50px !important/);
+  assert.match(finalRules, /\.header-filter-wrap\s*\{[\s\S]*?height: 50px !important/);
+  assert.match(finalRules, /\.header-actions > \.messages-header-action \{ order: 1 !important/);
+  assert.match(finalRules, /\.header-actions > \.notification-wrap \{ order: 2 !important/);
+  assert.match(finalRules, /\.header-actions > \.account-switcher-wrap \{ order: 3 !important/);
+  assert.match(finalRules, /\.header-actions \.messages-header-action,[\s\S]*?\.account-header-action\s*\{[\s\S]*?width: 58px !important/);
+});
