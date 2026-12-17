@@ -845,6 +845,11 @@ test("category entry points use the single mega menu and selection clears its pi
   assert.match(selection, /setActiveCategory\(category\)/, "selection should apply the selected category");
   assert.match(selection, /setMegaMenuOpen\(false\)/, "selection should close the visible category menu");
   assert.match(selection, /pinnedDropdownsRef\.current\.delete\("megaCategories"\)/, "selection should clear the visible category menu pin");
-  assert.match(home, /setMegaMenuOpen\(true\); document\.querySelector\("\.kejetia-category-mega-wrap"\)/,
-    "reference category CTAs should open and scroll to the visible Categories mega-menu");
+  const openStart = home.indexOf("const openMegaCategoryMenu = () => {");
+  const openEnd = home.indexOf("\n  const applyMegaMenuSelection", openStart);
+  const openHandler = home.slice(openStart, openEnd);
+  assert.ok(openStart >= 0 && openEnd > openStart, "shared category-menu opener should exist");
+  assert.match(openHandler, /setMegaMenuOpen\\(true\\)/, "category opener should show the mega-menu");
+  assert.match(openHandler, /pinnedDropdownsRef\\.current\\.add\\("megaCategories"\\)/, "category opener should pin the visible menu");
+  assert.match(openHandler, /document\\.querySelector\\("\\.kejetia-category-mega-wrap"\\)\\?\\.scrollIntoView/, "category opener should scroll to the rendered mega-menu");
 });
