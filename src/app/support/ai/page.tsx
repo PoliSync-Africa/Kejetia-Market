@@ -2,7 +2,8 @@
 
 import { FormEvent, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Bot, Headphones, Mail, MessageCircle, Send, Sparkles } from "lucide-react";
+import { ArrowLeft, Bot, Headphones, Mail, MessageCircle, Sparkles } from "lucide-react";
+import { AIChatInput } from "@/components/ui/ai-chat-input";
 
 type ChatMessage = { role: "user" | "assistant"; text: string };
 
@@ -12,7 +13,7 @@ const SUPPORT_EMAIL = "support@kejetiaonlinemall.com";
 export default function KejetiaAiSupportPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([{
     role: "assistant",
-    text: "Hi there! 👋\n\nPlease, I’m Bernice, your friendly Kejetia AI assistant at Kejetia Online Mall. 😊 It’s lovely to have you here!\n\nHow can I help you today? 💛"
+    text: "Hi there! 👋\n\nPlease, I’m Ama, your friendly Kejetia AI assistant at Kejetia Online Mall. 😊 It’s lovely to have you here!\n\nHow can I help you today? 💛"
   }]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -81,21 +82,20 @@ export default function KejetiaAiSupportPage() {
           <div aria-live="polite" style={{ padding: 18, minHeight: 270, maxHeight: 480, overflowY: "auto", display: "flex", flexDirection: "column", gap: 12 }}>
             <style>{`@keyframes kejetiaTypingBounce { 0%, 60%, 100% { transform: translateY(0); opacity: .55; } 30% { transform: translateY(-6px); opacity: 1; } } .kejetia-typing-dot { animation: kejetiaTypingBounce 900ms ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { .kejetia-typing-dot { animation: none !important; } }`}</style>
             {messages.map((message, index) => <div key={index} style={{ alignSelf: message.role === "user" ? "flex-end" : "flex-start", maxWidth: "88%", padding: "11px 13px", borderRadius: message.role === "user" ? "12px 12px 3px 12px" : "12px 12px 12px 3px", background: message.role === "user" ? "#fff0e6" : "#f3f4f6", color: "#292929", fontSize: 14, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{message.text}</div>)}
-            {busy && <div role="status" aria-label="Bernice is typing" style={{ display: "inline-flex", alignItems: "center", gap: 9, alignSelf: "flex-start", width: "fit-content", padding: "11px 13px", borderRadius: "12px 12px 12px 3px", background: "#f3f4f6", color: "#555", fontSize: 13 }}>
+            {busy && <div role="status" aria-label="Ama is typing" style={{ display: "inline-flex", alignItems: "center", gap: 9, alignSelf: "flex-start", width: "fit-content", padding: "11px 13px", borderRadius: "12px 12px 12px 3px", background: "#f3f4f6", color: "#555", fontSize: 13 }}>
               <span aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
                 {[0, 1, 2].map(dot => <span key={dot} className="kejetia-typing-dot" style={{ width: 7, height: 7, borderRadius: "50%", background: "#f97316", display: "inline-block", animationDelay: `${dot * 150}ms` }} />)}
               </span>
-              <span>Bernice is typing…</span>
+              <span>Ama is typing…</span>
             </div>}
             <div ref={bottomRef} />
           </div>
           {messages.length === 1 && <div style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "0 18px 16px" }}>
             {quickQuestions.map(question => <button type="button" key={question} onClick={() => setDraft(question)} style={{ background: "#fff", border: "1px solid #e5e5e5", borderRadius: 20, padding: "8px 11px", fontSize: 12, color: "#555", cursor: "pointer" }}>{question}</button>)}
           </div>}
-          <form onSubmit={sendMessage} style={{ padding: 14, borderTop: "1px solid #eee", display: "flex", gap: 9, alignItems: "center" }}>
-            <input aria-label="Ask Kejetia AI a question" value={draft} onChange={event => setDraft(event.target.value)} placeholder="Type your question…" maxLength={600} style={{ flex: 1, minWidth: 0, border: "1px solid #ddd", borderRadius: 8, padding: "12px 13px", fontSize: 14, outlineColor: "#f97316" }} />
-            <button type="submit" disabled={busy || draft.trim().length < 2} aria-label="Send question" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, border: 0, borderRadius: 8, background: busy || draft.trim().length < 2 ? "#f5b18b" : "#f97316", color: "#fff", padding: "12px 15px", cursor: busy ? "wait" : "pointer", fontSize: 13 }}><Send size={16} /> Ask</button>
-          </form>
+          <div style={{ padding: 14, borderTop: "1px solid #eee" }}>
+            <AIChatInput value={draft} onChange={setDraft} onSubmit={sendMessage} busy={busy} />
+          </div>
           {error && <p role="status" style={{ margin: "0 18px 14px", fontSize: 12, color: "#9a3412" }}>{error}</p>}
         </section>
         <section style={{ marginTop: 14, padding: 16, border: "1px solid #e8e8e8", borderRadius: 10, background: "#fff" }}>
