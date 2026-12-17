@@ -44,11 +44,11 @@ test("both announcement strips use white text and show previous and next arrows"
   assert.match(css, /\.market-announcement-lane-primary \.market-announcement-step,\s*[^{]*\.market-announcement-lane-services \.market-announcement-step \{ display: inline-flex !important; \}/);
 });
 
-test("product card contact buttons are compact: WhatsApp and Call green, Message orange", async () => {
+test("product card contact buttons are compact: WhatsApp, Call and Message green", async () => {
   const css = await read("../src/app/storefront-body-redesign.css");
   assert.match(rule(css, ".product-grid .product-card .product-card-actions > button"), /height: 30px !important/);
   assert.match(css, /\.product-whatsapp-button,\s*[^{]*\.product-call-button \{ border-color: #168447 !important; background: #168447 !important; color: #FFFFFF !important; \}/);
-  assert.match(rule(css, ".product-grid .product-card .product-details-button"), /background: #F36F21 !important; color: #FFFFFF !important/);
+  assert.match(rule(css, ".product-grid .product-card .product-details-button"), /background: #168447 !important; color: #FFFFFF !important/);
 });
 
 test("card buttons keep their existing handlers and the Message link to the signed-in inbox", async () => {

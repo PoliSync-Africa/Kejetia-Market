@@ -10,7 +10,7 @@ test("saved-items links open the actual saved-items panel", () => {
   assert.ok(workspacePage.includes('href: "/?saved=1"'));
   assert.match(homePage, /params\.get\("saved"\) === "1"/);
   assert.match(homePage, /setSavedOpen\(true\)/);
-  assert.match(homePage, /\{t\("savedItems"\)\} \(\{wishlist\.length\}\)/);
+  assert.match(homePage, /<div className="saved-panel-heading"><strong>\{t\("savedItems"\)\}<\/strong>/);
 });
 
 test("header workspace menu keeps saved items and order tracking without a workspace overview link", () => {

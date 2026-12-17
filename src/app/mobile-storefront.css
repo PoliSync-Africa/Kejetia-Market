@@ -1,6 +1,6 @@
 /* Mobile storefront — the single phone layout of the homepage.
-   Order: logo + Support/Language/Notifications, search + Filter, one
-   announcement strip, category row, collections, products, services footer.
+   Order: one announcement strip (no arrows), logo + Support/Language/Account,
+   search + Filter, category row, collections, products, services and footer.
    Presentation only: every control keeps its existing handler. */
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important; overflow-x: clip !important; background: #F5F6F7 !important; }
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header { display: flex !important; flex-direction: column !important; background: #FFFFFF !important; border-bottom: 1px solid #E5E7EB !important; box-shadow: none !important; }
@@ -14,8 +14,7 @@ html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .hea
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-main > .header-filter-wrap > .header-filter-button { width: 46px !important; min-width: 46px !important; height: 46px !important; min-height: 46px !important; padding: 0 !important; border-radius: 14px !important; }
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-main > .header-filter-wrap > .header-filter-button span { display: none !important; }
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-main > .header-actions { grid-area: actions !important; display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-end !important; gap: 2px !important; width: auto !important; min-width: 0 !important; height: 44px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; position: static !important; }
-html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions > .messages-header-action,
-html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions > .account-switcher-wrap { display: none !important; }
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions > .messages-header-action { display: none !important; }
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions > .header-support-menu-wrap { order: 1 !important; display: flex !important; position: relative !important; width: 44px !important; min-width: 44px !important; height: 44px !important; }
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions > .storefront-language-wrap { order: 2 !important; display: flex !important; position: relative !important; width: auto !important; min-width: 44px !important; height: 44px !important; align-items: center !important; }
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions > .notification-wrap { order: 3 !important; display: flex !important; position: relative !important; width: 44px !important; min-width: 44px !important; height: 44px !important; }
@@ -32,13 +31,13 @@ html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .hea
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions .storefront-language-button > .storefront-language-short { display: inline !important; }
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions .storefront-language-menu,
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions .kejetia-support-dropdown,
-html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions .notification-panel { position: fixed !important; top: 60px !important; right: 12px !important; left: auto !important; width: min(300px, calc(100vw - 24px)) !important; max-height: calc(100vh - 140px) !important; overflow-y: auto !important; z-index: 12000 !important; }
-html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-filter-wrap > .header-filter-panel { position: fixed !important; top: 116px !important; right: 12px !important; left: 12px !important; width: auto !important; max-width: none !important; max-height: calc(100vh - 190px) !important; overflow-y: auto !important; z-index: 12000 !important; }
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions .notification-panel { position: fixed !important; top: 96px !important; right: 12px !important; left: auto !important; width: min(300px, calc(100vw - 24px)) !important; max-height: calc(100vh - 140px) !important; overflow-y: auto !important; z-index: 12000 !important; }
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-filter-wrap > .header-filter-panel { position: fixed !important; top: 152px !important; right: 12px !important; left: 12px !important; width: auto !important; max-width: none !important; max-height: calc(100vh - 190px) !important; overflow-y: auto !important; z-index: 12000 !important; }
 /* The sticky header is the positioning box for its menus, so the menu is sized from the screen height. */
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .workspace-menu-panel { position: fixed !important; top: 0 !important; left: 0 !important; right: auto !important; bottom: auto !important; width: min(330px, 88vw) !important; max-width: none !important; height: auto !important; max-height: calc(100dvh - 150px) !important; margin: 0 !important; overflow-y: auto !important; overscroll-behavior: contain !important; border-radius: 0 0 14px 0 !important; z-index: 12000 !important; }
 
 /* One announcement strip, no play/pause control. */
-html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header > .market-announcement-carousel { order: 2 !important; display: block !important; height: 36px !important; min-height: 36px !important; }
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header > .market-announcement-carousel { order: 0 !important; display: block !important; height: 36px !important; min-height: 36px !important; }
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .market-announcement-lane-services { display: none !important; }
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .market-announcement-lane-primary { height: 36px !important; min-height: 36px !important; }
 html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .market-announcement-playback { display: none !important; }
@@ -73,3 +72,42 @@ html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) #cat
 /* Floating helpers sit above the bottom bar instead of under it. */
 body:has(.kj-mobile-bottom-nav) aside[aria-label="Install Kejetia Online Mall"] { bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important; z-index: 1001 !important; }
 body:has(.kj-mobile-bottom-nav) .kejetia-back-to-top { bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* Announcements are swiped by hand on phones: no back or next arrows. */
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .market-announcement-step { display: none !important; }
+
+/* Account sits in the top row; Notifications and Wishlist open from the bottom bar, so only their panels stay here. */
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions > .account-switcher-wrap { order: 3 !important; display: flex !important; position: relative !important; width: 44px !important; min-width: 44px !important; height: 44px !important; margin: 0 !important; }
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions > .account-switcher-wrap > .account-header-action { display: grid !important; place-items: center !important; width: 44px !important; min-width: 44px !important; height: 44px !important; min-height: 44px !important; padding: 0 !important; border: 0 !important; border-radius: 12px !important; background: none !important; box-shadow: none !important; color: #202124 !important; }
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions > .account-switcher-wrap > .account-header-action > .account-dropdown-indicator,
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions > .account-switcher-wrap > .account-header-action > .account-profile-label { display: none !important; }
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions > .account-switcher-wrap .account-avatar-fallback { display: grid !important; place-items: center !important; width: 30px !important; height: 30px !important; border: 0 !important; border-radius: 50% !important; background: #F1F3F4 !important; color: #202124 !important; }
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions > .account-switcher-wrap .account-avatar-fallback svg { width: 19px !important; height: 19px !important; color: #202124 !important; stroke: #202124 !important; }
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions > .account-switcher-wrap .header-profile-photo { width: 30px !important; height: 30px !important; border-radius: 50% !important; object-fit: cover !important; }
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions > .notification-wrap,
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions > .saved-wrap { order: 4 !important; display: block !important; position: static !important; width: 0 !important; min-width: 0 !important; height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: visible !important; }
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions > .notification-wrap > .notification-trigger { display: none !important; }
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions .notification-panel,
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions .saved-panel,
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions .account-switcher-menu { position: fixed !important; top: 152px !important; right: 12px !important; left: 12px !important; bottom: auto !important; width: auto !important; max-width: none !important; max-height: calc(100dvh - 240px) !important; margin: 0 !important; overflow-y: auto !important; overscroll-behavior: contain !important; transform: none !important; z-index: 12000 !important; }
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions .storefront-language-menu,
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) .header .header-actions .kejetia-support-dropdown { top: 96px !important; }
+
+/* The product section does not show a running total on phones. */
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) #products .product-controls > span { display: none !important; }
+
+/* Marketplace services, then the full footer, both part of the page. */
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) > footer.kejetia-approved-footer { display: block !important; visibility: visible !important; }
+
+/* Count badges in the bottom bar (saved items, unread messages and notifications). */
+.kj-mobile-nav-icon { position: relative; display: inline-flex; }
+.kj-mobile-nav-badge { position: absolute; top: -6px; left: calc(100% - 9px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #C2410C; color: #FFFFFF; font-size: 10px; font-style: normal; font-weight: 700; line-height: 16px; text-align: center; }
+.kj-mobile-collection-controls { justify-content: center; }
+.whatsapp-brand-icon { flex: 0 0 auto; }
+
+/* Featured products heading: one clear title and one line under it. */
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) #products .section-head { display: block !important; margin: 0 0 10px !important; }
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) #products .section-head > div:first-child { display: block !important; width: 100% !important; max-width: none !important; margin: 0 !important; text-align: left !important; }
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) #products .section-head .section-kicker { display: none !important; }
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) #products .section-head .product-controls { display: none !important; }
+html body main.storefront-rebuild-v1.kj-mobile-home:not(#a):not(#b):not(#c) > footer.kejetia-approved-footer .kejetia-footer-bottom { padding-bottom: 16px !important; }

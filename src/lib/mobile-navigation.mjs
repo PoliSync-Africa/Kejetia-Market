@@ -2,9 +2,9 @@
 export const MOBILE_MENU_EVENT = "kejetia:open-workspace-menu";
 export const MOBILE_DESTINATIONS = [
   { href: "/mobile/categories", label: "Categories", icon: "categories" },
-  { href: "/mobile/sell", label: "Sell", icon: "sell" },
+  { href: "/?saved=1", label: "Wishlist", icon: "wishlist" },
   { href: "/mobile/messages", label: "Messages", icon: "messages" },
-  { href: "/mobile/account", label: "Account", icon: "account" },
+  { href: "/?notifications=1", label: "Notifications", icon: "notifications" },
 ];
 export function isMobileDestinationActive(pathname, href) {
   return pathname === href || pathname.startsWith(href + "/");

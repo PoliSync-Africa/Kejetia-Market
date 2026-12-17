@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { nextMobileSlide } from "@/lib/mobile-navigation.mjs";
 type Slide = { eyebrow: string; title: string; copy: string; cta: string; image: string; category: string };
 export default function MobileCollections({ slides, onBrowse }: { slides: readonly [Slide, Slide, Slide]; onBrowse: (category: string) => void }) {
@@ -34,6 +33,6 @@ export default function MobileCollections({ slides, onBrowse }: { slides: readon
       <img src={slide.image} width={1200} height={760} alt="" fetchPriority="high" />
       <div className="kj-mobile-collection-copy" role="group" aria-roledescription="slide" aria-label={`${index + 1} of 3`}><small>{slide.eyebrow}</small><h2>{slide.title}</h2><p>{slide.copy}</p><button type="button" onClick={() => onBrowse(slide.category)}>{slide.cta}</button></div>
     </div>
-    <div className="kj-mobile-collection-controls"><button type="button" aria-label="Previous mobile collection" onClick={() => move(-1)}><ChevronLeft size={18}/></button><div role="group" aria-label="Choose mobile collection">{[0,1,2].map(i => <button key={i} type="button" aria-label={`Show mobile collection ${i+1} of 3`} aria-pressed={i === index} onClick={() => setIndex(i)}><span /></button>)}</div><button type="button" aria-label="Next mobile collection" onClick={() => move(1)}><ChevronRight size={18}/></button></div>
+    <div className="kj-mobile-collection-controls"><div role="group" aria-label="Choose mobile collection">{[0,1,2].map(i => <button key={i} type="button" aria-label={`Show mobile collection ${i+1} of 3`} aria-pressed={i === index} onClick={() => setIndex(i)}><span /></button>)}</div></div>
   </section>;
 }

@@ -211,8 +211,8 @@ main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .produ
 main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-grid .product-card .product-call-button { border-color: #168447 !important; background: #168447 !important; color: #FFFFFF !important; }
 main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-grid .product-card .product-whatsapp-button:hover,
 main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-grid .product-card .product-call-button:hover { border-color: #0F6435 !important; background: #0F6435 !important; color: #FFFFFF !important; }
-main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-grid .product-card .product-details-button { border-color: #F36F21 !important; background: #F36F21 !important; color: #FFFFFF !important; }
-main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-grid .product-card .product-details-button:hover { border-color: #9A430C !important; background: #9A430C !important; color: #FFFFFF !important; }
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-grid .product-card .product-details-button { border-color: #168447 !important; background: #168447 !important; color: #FFFFFF !important; }
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-grid .product-card .product-details-button:hover { border-color: #0F6435 !important; background: #0F6435 !important; color: #FFFFFF !important; }
 main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-grid .product-card .product-card-actions > button:focus-visible { outline: 2px solid #202124 !important; outline-offset: 2px !important; }
 main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) #products .catalogue-pagination { margin: 16px 0 0 !important; }
 main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) #products .catalogue-pagination .button { min-height: 38px !important; height: 38px !important; padding: 0 18px !important; border-radius: 8px !important; font-size: 13px !important; }
@@ -231,8 +231,8 @@ main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .produ
   border: 1px solid #168447 !important; border-radius: 8px !important; background: #168447 !important; color: #FFFFFF !important; font-size: 13px !important; font-weight: 700 !important; box-shadow: none !important; text-decoration: none !important;
 }
 main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-modal .vendor-contact-actions > a:hover { border-color: #0F6435 !important; background: #0F6435 !important; color: #FFFFFF !important; }
-main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-modal .vendor-contact-actions > a[href^="/messages"] { border-color: #F36F21 !important; background: #F36F21 !important; color: #FFFFFF !important; }
-main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-modal .vendor-contact-actions > a[href^="/messages"]:hover { border-color: #9A430C !important; background: #9A430C !important; color: #FFFFFF !important; }
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-modal .vendor-contact-actions > a[href^="/messages"] { border-color: #168447 !important; background: #168447 !important; color: #FFFFFF !important; }
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-modal .vendor-contact-actions > a[href^="/messages"]:hover { border-color: #0F6435 !important; background: #0F6435 !important; color: #FFFFFF !important; }
 
 /* ---------- Footer ---------- */
 main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) > footer.kejetia-approved-footer {
@@ -313,4 +313,12 @@ main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .kejet
   main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .kejetia-footer-main > .kejetia-footer-payment-column { grid-column: 1 / -1 !important; }
   main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .kejetia-footer-column > a { padding: 6px 0 !important; }
   main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .kejetia-footer-bottom { width: calc(100% - 24px) !important; padding-bottom: 88px !important; }
+}
+
+/* ---------- Promotions ---------- */
+/* Only running promotions are shown: an empty sponsored banner or an unsold premium slot is hidden. */
+html body main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy):not(#kejetia-promo-legacy) .campaign-savings-banner:not(.campaign-spotlight-carousel),
+html body main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy):not(#kejetia-promo-legacy) .campaign-premium-deals:has(.campaign-premium-slot) { display: none !important; }
+@media (min-width: 1100px) {
+  html body main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy):not(#kejetia-promo-legacy) .campaign-deal-tiles { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important; }
 }
