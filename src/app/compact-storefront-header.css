@@ -1670,7 +1670,7 @@ html body main.storefront-rebuild-v1 .header-main.container {
    The previous override only named search and Filter, allowing auto-placement to put
    Filter before search in production. Keep all controls on one compact horizontal line. */
 @media (min-width: 1281px) {
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main {
+  html body .storefront-rebuild-v1 .header .header-main.container {
     display: grid !important;
     grid-template-columns: 38px 150px minmax(220px, 1fr) 92px max-content !important;
     grid-template-areas: "menu logo search filter actions" !important;
@@ -1686,7 +1686,7 @@ html body main.storefront-rebuild-v1 .header-main.container {
     overflow: visible !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .workspace-menu-row {
+  html body .storefront-rebuild-v1 .header .header-main.container > .workspace-menu-row {
     grid-area: menu !important;
     align-self: center !important;
     justify-self: start !important;
@@ -1696,7 +1696,7 @@ html body main.storefront-rebuild-v1 .header-main.container {
     align-items: center !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .brand-logo-link {
+  html body .storefront-rebuild-v1 .header .header-main.container > .brand-logo-link {
     grid-area: logo !important;
     align-self: center !important;
     justify-self: center !important;
@@ -1710,7 +1710,7 @@ html body main.storefront-rebuild-v1 .header-main.container {
     margin: 0 !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .brand-logo-link .kejetia-official-logo {
+  html body .storefront-rebuild-v1 .header .header-main.container > .brand-logo-link .kejetia-official-logo {
     display: block !important;
     width: 150px !important;
     max-width: 100% !important;
@@ -1719,7 +1719,7 @@ html body main.storefront-rebuild-v1 .header-main.container {
     object-fit: contain !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .search-bar.kejetia-ai-search-bar {
+  html body .storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar {
     grid-area: search !important;
     align-self: center !important;
     justify-self: stretch !important;
@@ -1734,7 +1734,7 @@ html body main.storefront-rebuild-v1 .header-main.container {
     margin: 0 !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-filter-wrap {
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap {
     grid-area: filter !important;
     align-self: center !important;
     justify-self: stretch !important;
@@ -1747,7 +1747,7 @@ html body main.storefront-rebuild-v1 .header-main.container {
     align-items: center !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-filter-wrap > .header-filter-button {
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap > .header-filter-button {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -1764,7 +1764,7 @@ html body main.storefront-rebuild-v1 .header-main.container {
     white-space: nowrap !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions {
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions {
     grid-area: actions !important;
     align-self: center !important;
     justify-self: end !important;
@@ -1779,18 +1779,18 @@ html body main.storefront-rebuild-v1 .header-main.container {
     padding: 0 !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions > * {
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions > * {
     align-self: center !important;
     margin-block: 0 !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main .workspace-menu-toggle,
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main .storefront-language-button,
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main .search-tool-button {
+  html body .storefront-rebuild-v1 .header .header-main.container .workspace-menu-toggle,
+  html body .storefront-rebuild-v1 .header .header-main.container .storefront-language-button,
+  html body .storefront-rebuild-v1 .header .header-main.container .search-tool-button {
     align-self: center !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main .search-bar.kejetia-ai-search-bar input:not([type="file"]) {
+  html body .storefront-rebuild-v1 .header .header-main.container .search-bar.kejetia-ai-search-bar input:not([type="file"]) {
     min-width: 0 !important;
     height: 34px !important;
     line-height: 20px !important;
@@ -1798,7 +1798,7 @@ html body main.storefront-rebuild-v1 .header-main.container {
     align-self: center !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main .search-bar.kejetia-ai-search-bar .search-submit-icon.kejetia-ai-submit {
+  html body .storefront-rebuild-v1 .header .header-main.container .search-bar.kejetia-ai-search-bar .search-submit-icon.kejetia-ai-submit {
     width: 34px !important;
     min-width: 34px !important;
     max-width: 34px !important;
@@ -1810,7 +1810,7 @@ html body main.storefront-rebuild-v1 .header-main.container {
 }
 
 @media (min-width: 761px) and (max-width: 1280px) {
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main {
+  html body .storefront-rebuild-v1 .header .header-main.container {
     align-items: center !important;
     column-gap: 8px !important;
     padding-block: 3px !important;
@@ -1819,9 +1819,9 @@ html body main.storefront-rebuild-v1 .header-main.container {
     max-height: 52px !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .search-bar.kejetia-ai-search-bar,
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-filter-wrap,
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-filter-wrap > .header-filter-button {
+  html body .storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar,
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap,
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap > .header-filter-button {
     height: 38px !important;
     min-height: 38px !important;
     max-height: 38px !important;
@@ -1830,15 +1830,15 @@ html body main.storefront-rebuild-v1 .header-main.container {
 }
 
 @media (max-width: 760px) {
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .search-bar.kejetia-ai-search-bar,
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-filter-wrap > .header-filter-button {
+  html body .storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar,
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap > .header-filter-button {
     height: 38px !important;
     min-height: 38px !important;
     max-height: 38px !important;
     align-self: center !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main .search-bar.kejetia-ai-search-bar input:not([type="file"]) {
+  html body .storefront-rebuild-v1 .header .header-main.container .search-bar.kejetia-ai-search-bar input:not([type="file"]) {
     line-height: 20px !important;
     padding-block: 0 !important;
     align-self: center !important;
@@ -1847,9 +1847,9 @@ html body main.storefront-rebuild-v1 .header-main.container {
 
 /* Remove decorative horizontal rules without hiding the announcement carousel. */
 html body main.storefront-rebuild-v1 > header.header,
-html body main.storefront-rebuild-v1 > header.header > .container.header-main,
-html body main.storefront-rebuild-v1 > header.header > .container.header-main::before,
-html body main.storefront-rebuild-v1 > header.header > .container.header-main::after {
+html body .storefront-rebuild-v1 .header .header-main.container,
+html body .storefront-rebuild-v1 .header .header-main.container::before,
+html body .storefront-rebuild-v1 .header .header-main.container::after {
   border-top: 0 !important;
   border-bottom: 0 !important;
   box-shadow: none !important;
@@ -2409,7 +2409,7 @@ html body .header-main.container .search-bar.kejetia-ai-search-bar .search-submi
 
 /* Approval preview: one authoritative desktop header layout overrides earlier conflicting rules. */
 @media (min-width: 1100px) {
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main {
+  html body .storefront-rebuild-v1 .header .header-main.container {
     display: grid !important;
     grid-template-columns: 38px 150px minmax(220px, 1fr) 92px max-content !important;
     grid-template-areas: "menu logo search filter actions" !important;
@@ -2425,7 +2425,7 @@ html body .header-main.container .search-bar.kejetia-ai-search-bar .search-submi
     overflow: visible !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .workspace-menu-row {
+  html body .storefront-rebuild-v1 .header .header-main.container > .workspace-menu-row {
     grid-area: menu !important;
     display: flex !important;
     align-items: center !important;
@@ -2435,7 +2435,7 @@ html body .header-main.container .search-bar.kejetia-ai-search-bar .search-submi
     margin: 0 !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .brand-logo-link {
+  html body .storefront-rebuild-v1 .header .header-main.container > .brand-logo-link {
     grid-area: logo !important;
     display: flex !important;
     align-items: center !important;
@@ -2448,7 +2448,7 @@ html body .header-main.container .search-bar.kejetia-ai-search-bar .search-submi
     margin: 0 !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .search-bar.kejetia-ai-search-bar {
+  html body .storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar {
     grid-area: search !important;
     display: flex !important;
     align-items: center !important;
@@ -2467,7 +2467,7 @@ html body .header-main.container .search-bar.kejetia-ai-search-bar .search-submi
     border-radius: 999px !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .search-bar.kejetia-ai-search-bar input:not([type="file"]) {
+  html body .storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar input:not([type="file"]) {
     flex: 1 1 0% !important;
     width: 0 !important;
     min-width: 0 !important;
@@ -2482,7 +2482,7 @@ html body .header-main.container .search-bar.kejetia-ai-search-bar .search-submi
     white-space: nowrap !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .search-bar.kejetia-ai-search-bar .search-tool-button {
+  html body .storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar .search-tool-button {
     flex: 0 0 30px !important;
     width: 30px !important;
     min-width: 30px !important;
@@ -2492,7 +2492,7 @@ html body .header-main.container .search-bar.kejetia-ai-search-bar .search-submi
     max-height: 30px !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .search-bar.kejetia-ai-search-bar .search-submit-icon.kejetia-ai-submit {
+  html body .storefront-rebuild-v1 .header .header-main.container > .search-bar.kejetia-ai-search-bar .search-submit-icon.kejetia-ai-submit {
     flex: 0 0 42px !important;
     width: 42px !important;
     min-width: 42px !important;
@@ -2503,7 +2503,7 @@ html body .header-main.container .search-bar.kejetia-ai-search-bar .search-submi
     border-radius: 999px !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-filter-wrap {
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap {
     grid-area: filter !important;
     display: flex !important;
     align-items: center !important;
@@ -2515,7 +2515,7 @@ html body .header-main.container .search-bar.kejetia-ai-search-bar .search-submi
     margin: 0 !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-filter-wrap > .header-filter-button {
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-filter-wrap > .header-filter-button {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -2531,7 +2531,7 @@ html body .header-main.container .search-bar.kejetia-ai-search-bar .search-submi
     white-space: nowrap !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions {
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions {
     grid-area: actions !important;
     display: flex !important;
     align-items: center !important;
@@ -2549,15 +2549,15 @@ html body .header-main.container .search-bar.kejetia-ai-search-bar .search-submi
     overflow: visible !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions > .messages-header-action { order: 1 !important; }
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions > .notification-wrap { order: 2 !important; }
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions > .account-switcher-wrap { order: 3 !important; }
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions > .storefront-language-wrap { order: 4 !important; }
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions > .saved-wrap { order: 5 !important; }
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions > .messages-header-action { order: 1 !important; }
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions > .notification-wrap { order: 2 !important; }
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions > .account-switcher-wrap { order: 3 !important; }
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions > .storefront-language-wrap { order: 4 !important; }
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions > .saved-wrap { order: 5 !important; }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions .messages-header-action,
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions .notification-trigger,
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions .account-header-action {
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .messages-header-action,
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .notification-trigger,
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .account-header-action {
     box-sizing: border-box !important;
     display: inline-flex !important;
     flex: 0 0 58px !important;
@@ -2578,9 +2578,9 @@ html body .header-main.container .search-bar.kejetia-ai-search-bar .search-submi
     white-space: nowrap !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions .messages-head-icon,
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions .notification-trigger > svg,
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions .account-avatar-fallback {
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .messages-head-icon,
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .notification-trigger > svg,
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .account-avatar-fallback {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -2592,9 +2592,9 @@ html body .header-main.container .search-bar.kejetia-ai-search-bar .search-submi
     margin: 0 !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions .messages-head-icon > svg,
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions .notification-trigger > svg,
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions .account-avatar-fallback > svg {
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .messages-head-icon > svg,
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .notification-trigger > svg,
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .account-avatar-fallback > svg {
     display: block !important;
     width: 20px !important;
     min-width: 20px !important;
@@ -2605,9 +2605,9 @@ html body .header-main.container .search-bar.kejetia-ai-search-bar .search-submi
     flex: 0 0 20px !important;
   }
 
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions .messages-header-action > span:not(.messages-head-icon),
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions .notification-trigger > span,
-  html body main.storefront-rebuild-v1 > header.header > .container.header-main > .header-actions .account-profile-label {
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .messages-header-action > span:not(.messages-head-icon),
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .notification-trigger > span,
+  html body .storefront-rebuild-v1 .header .header-main.container > .header-actions .account-profile-label {
     display: block !important;
     max-width: 100% !important;
     margin: 0 !important;
