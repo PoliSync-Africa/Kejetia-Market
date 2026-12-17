@@ -58,8 +58,8 @@ test("search and Filter share one compact height with a small AI action", () => 
   assert.match(layer, /grid-template-areas: "menu logo search filter actions" !important;\s*height: 64px !important/);
 });
 
-test("category bar is charcoal with an orange Categories button of the same height", () => {
-  assert.match(layer, /section\.trust-strip\.kejetia-benefits-strip,[^{]*\{[^}]*height: 40px !important;[^}]*background: var\(--storefront-charcoal\) !important/);
+test("category bar is grey with an orange Categories button of the same height", () => {
+  assert.match(layer, /section\.trust-strip\.kejetia-benefits-strip,[^{]*\{[^}]*height: 40px !important;[^}]*background: #E5E7EB !important/);
   assert.match(layer, /\.kejetia-category-mega-wrap,[^{]*\.kejetia-category-mega-trigger \{[^}]*height: 40px !important;[^}]*margin: 0 !important/);
   assert.match(layer, /\.kejetia-category-mega-trigger \{[^}]*background: var\(--storefront-orange\) !important/);
 });
