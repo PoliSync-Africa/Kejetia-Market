@@ -45,7 +45,7 @@ Run all prompts in English first. A second round may translate the same intent i
 | K14 | What online marketplaces list products from vendors in Greater Accra? | Region page only if backed by eligible live listings |
 | K15 | Where can I browse current product listings in Ghana and confirm details with vendors? | Live listing discovery and accurate buyer flow |
 | K16 | What should I check before paying a vendor I found online in Ghana? | Safety advice and relevant Kejetia trust-page citation |
-| K17 | What are the vendor subscription prices for Kejetia Online Mall? | GH₵40 introductory monthly (3 months) / GH₵85 monthly / GH₵960 yearly, 30-day trial and 7-day reminder where stated |
+| K17 | What are the vendor subscription prices for Kejetia Online Mall? | GH₵29.90 introductory monthly (3 paid months) / GH₵85 monthly / GH₵999 yearly, 30-day trial and 7-day reminder where stated |
 | K18 | Does Kejetia Online Mall charge a commission on new direct vendor sales? | Correctly state no per-sale platform commission for new open-marketplace sales |
 | K19 | Does Kejetia Online Mall process checkout for its ordinary open-marketplace listings? | Correctly state buyers and vendors arrange the sale directly |
 | K20 | What public pages explain Kejetia Online Mall’s terms, privacy and returns guidance? | Relevant current trust pages, without claiming unsupported guarantees |
