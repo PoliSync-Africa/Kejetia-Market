@@ -35,12 +35,12 @@ Priorities are strategic hypotheses pending Search Console and keyword-volume va
 
 ### TOFU — awareness and education
 
-1. Safe Online Shopping in Ghana: A Practical Buyer Checklist — published.
-2. Questions to Ask Before Paying an Online Vendor — published.
+1. Safe Online Shopping in Ghana: A Practical Buyer Checklist — drafted in this branch.
+2. Questions to Ask Before Paying an Online Vendor — drafted in this branch.
 3. How to Spot Suspicious Online Listings and Payment Requests.
 4. What to Check Before Buying a Used Phone in Ghana.
-5. How to Compare Mobile Phones Online in Ghana — published.
-6. Buying Fashion Online in Ghana: Sizes, Quality and Delivery — published.
+5. How to Compare Mobile Phones Online in Ghana — drafted in this branch.
+6. Buying Fashion Online in Ghana: Sizes, Quality and Delivery — drafted in this branch.
 7. How to Compare Home Appliances Before Contacting a Seller.
 8. A Checklist for Buying Furniture Online in Ghana.
 9. How to Confirm Product Condition When Buying Online.
@@ -53,7 +53,7 @@ Priorities are strategic hypotheses pending Search Console and keyword-volume va
 
 ### MOFU — comparison and consideration
 
-16. How Small Businesses Can Start Selling Online in Ghana — published.
+16. How Small Businesses Can Start Selling Online in Ghana — drafted in this branch.
 17. How to Write a Product Listing Customers Can Understand.
 18. Product Photography Tips for Small Ghanaian Businesses.
 19. A Vendor Checklist for Managing Stock and Availability.
