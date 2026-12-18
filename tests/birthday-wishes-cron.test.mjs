@@ -23,6 +23,8 @@ test("birthday wishes are persisted idempotently and include in-app notification
   assert.match(route, /body: "Wishing you a joyful celebration and great success in the year ahead\."/);
   assert.match(route, /link: "\/account", read: false/);
   assert.match(route, /ARKESEL_API_KEY/);
+  assert.match(route, /smsFailed > 0 \? 503 : 200/);
+  assert.match(route, /smsSkipped/);
   assert.match(route, /sms\.arkesel\.com\/api\/v2\/sms\/send/);
 });
 
