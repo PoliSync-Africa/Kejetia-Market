@@ -6,6 +6,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const helper = read("../src/lib/vendor-billing-notifications.ts");
 const webhook = read("../src/app/api/payments/paystack/webhook/route.ts");
 const verify = read("../src/app/api/seller/subscription/verify/route.ts");
+const retryCron = read("../src/app/api/cron/retry-order-emails/route.ts");
 
 test("billing notices are idempotent and cannot change payment state", () => {
   assert.match(helper, /vendor-subscription-paid:\$\{input\.reference\}/);
