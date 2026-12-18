@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
+import { VENDOR_SUBSCRIPTION_PRICING, isAwaitingFirstListing, quoteVendorSubscription, resolveIntroductoryOffer } from "@/lib/vendor-subscription-pricing.mjs";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -20,14 +21,28 @@ export async function GET() {
   const parsedEnd = rawEnd instanceof Date ? rawEnd : typeof rawEnd === "string" ? new Date(rawEnd) : null;
   const end = parsedEnd && Number.isFinite(parsedEnd.getTime()) ? parsedEnd : null;
   const isWithinPeriod = Boolean(end && end > now);
-  const status = isWithinPeriod && subscription.status === "trial" ? "trial"
+  const awaitingFirstListing = isAwaitingFirstListing(subscription);
+  const status = awaitingFirstListing ? "awaiting_first_listing"
+    : isWithinPeriod && subscription.status === "trial" ? "trial"
     : isWithinPeriod && subscription.status === "active" ? "active"
     : "expired";
+  // The same server rules that price the checkout produce what the vendor is shown.
+  const monthlyQuote = quoteVendorSubscription(subscription, "monthly", now);
+  const offer = resolveIntroductoryOffer(subscription, now);
   return NextResponse.json({
     status,
     currency: "GHS",
-    monthlyPriceGhs: 100,
-    yearlyPriceGhs: 1050,
+    monthlyPriceGhs: monthlyQuote.amountGhs,
+    monthlyPricingTier: monthlyQuote.tier,
+    standardMonthlyPriceGhs: VENDOR_SUBSCRIPTION_PRICING.standardMonthlyPriceGhs,
+    introductoryMonthlyPriceGhs: VENDOR_SUBSCRIPTION_PRICING.introductoryMonthlyPriceGhs,
+    yearlyPriceGhs: VENDOR_SUBSCRIPTION_PRICING.annualPriceGhs,
+    introductory: {
+      eligible: offer.eligible,
+      monthsPaid: offer.monthsPaid,
+      monthsRemaining: offer.monthsRemaining,
+      totalMonths: VENDOR_SUBSCRIPTION_PRICING.introductoryMonths
+    },
     plan: subscription.plan === "yearly" ? "yearly" : subscription.plan === "monthly" ? "monthly" : null,
     transitionPeriod: subscription.transitionPeriod === true,
     renewalReminderDays: 7,
@@ -35,6 +50,6 @@ export async function GET() {
     trialEndsAt: subscription.trialEndsAt || null,
     currentPeriodEndAt: end,
     daysRemaining: end && end > now ? Math.ceil((end.getTime() - now.getTime()) / 86400000) : 0,
-    canRenew: true
+    canRenew: !awaitingFirstListing
   }, { headers: NO_STORE });
 }

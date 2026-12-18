@@ -35,8 +35,8 @@ test("policies preserve historical transaction treatment without a live checkout
 
 test("policy alignment preserves subscription enforcement and historical commission records", () => {
   for (const document of [terms, sellerPolicies, legal, officialGuide]) {
-    assert.match(document, /GH₵100/);
-    assert.match(document, /GH₵1,050/);
+    assert.match(document, /GH₵85/);
+    assert.match(document, /GH₵960/);
     assert.match(document, /30-day trial/);
     assert.match(document, /no grace period/i);
     assert.match(document, /seven-day advance (?:renewal )?reminders?/i);

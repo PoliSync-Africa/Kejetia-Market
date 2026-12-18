@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
+import { vendorTrialWindow } from "@/lib/vendor-subscription-pricing.mjs";
 
 export const dynamic = "force-dynamic";
 const PAGE_SIZE = 50;
@@ -81,7 +82,7 @@ export async function PATCH(request: Request) {
     await session.withTransaction(async () => {
       const current = await db.collection("products").findOne(
         { _id: targetId },
-        { session, projection: { status: 1, reviewReturnStatus: 1 } }
+        { session, projection: { status: 1, reviewReturnStatus: 1, sellerId: 1 } }
       );
       if (!current) { outcome = "not_found"; return; }
       const allowedTransitions: Record<string, string[]> = {
@@ -119,6 +120,37 @@ export async function PATCH(request: Request) {
         action: current.status === "pending_review" && status === "active" ? "product_listing_approved" : status === "removed" ? "product_listing_rejected" : status === "suspended" ? "product_suspended" : "product_restored",
         targetType: "product", targetId, reason, previousStatus: current.status, nextStatus, createdAt: now
       }, { session });
+      // The vendor's 30-day free trial starts at the exact moment their first
+      // listing is approved. The guard makes it start once: later approvals,
+      // repeated requests and vendors who already had a trial or a paid period
+      // never match it.
+      if (current.status === "pending_review" && status === "active" && typeof current.sellerId === "string" && ObjectId.isValid(current.sellerId)) {
+        const trial = vendorTrialWindow(now);
+        const trialStart = await db.collection("seller_profiles").updateOne(
+          {
+            userId: new ObjectId(current.sellerId), status: "approved",
+            "vendorSubscription.status": "pending_first_listing",
+            "vendorSubscription.trialStartedAt": { $exists: false },
+            "vendorSubscription.currentPeriodEndAt": { $exists: false }
+          },
+          { $set: {
+            "vendorSubscription.status": "trial",
+            "vendorSubscription.trialStartedAt": trial.trialStartedAt,
+            "vendorSubscription.trialEndsAt": trial.trialEndsAt,
+            "vendorSubscription.currentPeriodEndAt": trial.trialEndsAt,
+            "vendorSubscription.trialFirstApprovedListingId": targetId,
+            "vendorSubscription.updatedAt": now
+          } },
+          { session }
+        );
+        if (trialStart.modifiedCount === 1) {
+          await db.collection("admin_audit_log").insertOne({
+            actorId: admin._id, actorType: "super_admin", action: "vendor_trial_started",
+            targetType: "vendor_subscription", targetId: new ObjectId(current.sellerId), firstApprovedListingId: targetId,
+            trialStartedAt: trial.trialStartedAt, trialEndsAt: trial.trialEndsAt, createdAt: now
+          }, { session });
+        }
+      }
       outcome = "updated";
     });
   } finally {

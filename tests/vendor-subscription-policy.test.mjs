@@ -17,26 +17,26 @@ const sellerProducts = read("../src/app/api/seller/products/route.ts");
 
 test("Paystack checkout supports both approved subscription plans", () => {
   assert.match(initialize, /parsed\.value\.plan === "yearly"/);
-  assert.match(initialize, /plan === "yearly" \? 1050 : 100/);
+  assert.match(initialize, /quoteVendorSubscription\(/);
   assert.match(initialize, /amountSubunit = amountGhs \* 100/);
   assert.match(initialize, /metadata: \{ purpose: "vendor_subscription", plan/);
-  assert.match(verify, /plan === "yearly" \? 105000 : 10000/);
+  assert.match(verify, /expectedAmountSubunit = expectedPaymentAmountSubunit\(payment\)/);
   assert.match(verify, /Number\(payment\.amountSubunit\) !== expectedAmountSubunit/);
-  assert.match(verify, /periodDays = plan === "yearly" \? 365 : 30/);
-  assert.match(webhook, /subscriptionPlan === "yearly" \? 105000 : 10000/);
-  assert.match(webhook, /periodDays = subscriptionPlan === "yearly" \? 365 : 30/);
+  assert.match(verify, /applyVerifiedVendorPayment\(/);
+  assert.match(webhook, /expectedSubscriptionAmount = expectedPaymentAmountSubunit\(payment\)/);
+  assert.match(webhook, /applyVerifiedVendorPayment\(/);
   assert.match(verify, /status: "manual_review"/);
   assert.match(webhook, /payment.status === "paid".*NextResponse.json/);
   assert.match(verify, /subscriptionDeactivatedAt:.*\$exists: true/);
   assert.match(webhook, /subscriptionDeactivatedAt:.*\$exists: true/);
 });
 
-test("trial begins on approval and vendor panel discloses pricing and advance reminder", () => {
-  assert.match(approval, /trialStartedAt": reviewedAt/);
-  assert.match(approval, /trialEndAt = new Date\(reviewedAt\.getTime\(\) \+ 30 \* 24 \* 60 \* 60 \* 1000\)/);
+test("trial begins at first listing approval and vendor panel discloses pricing and advance reminder", () => {
+  assert.match(read("../src/app/api/admin/products/route.ts"), /"vendorSubscription\.trialStartedAt": trial\.trialStartedAt/);
+  assert.match(approval, /pending_first_listing/);
   assert.match(status, /renewalReminderDays: 7/);
-  assert.match(panel, /GH₵1,050/);
-  assert.match(panel, /GH₵100/);
+  assert.match(panel, /GH₵960/);
+  assert.match(panel, /GH₵85/);
   assert.match(panel, /Renewal reminder/);
 });
 
