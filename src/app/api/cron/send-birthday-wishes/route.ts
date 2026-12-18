@@ -28,7 +28,7 @@ function firstName(value: unknown) {
   return name ? name.slice(0, 60) : "there";
 }
 
-async function sendBirthdaySms(phone: string, name: string) {
+async function sendBirthdaySms(phone: string, name: string): Promise<{ ok: true; reason?: undefined } | { ok: false; reason: string }> {
   const apiKey = process.env.ARKESEL_API_KEY;
   const sender = process.env.ARKESEL_SENDER_ID;
   if (!apiKey || !sender) return { ok: false, reason: "not_configured" };
