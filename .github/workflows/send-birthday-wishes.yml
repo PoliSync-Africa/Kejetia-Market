@@ -1,0 +1,37 @@
+name: Kejetia Online Mall birthday wishes
+
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kejetia-birthday-wishes
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send birthday wishes at 08:00 UTC (08:00 Ghana time)
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${CRON_SECRET:-}" ]]; then
+            echo "Missing repository Actions secret: CRON_SECRET" >&2
+            exit 1
+          fi
+          status=$(curl --fail-with-body --silent --show-error \
+            --max-time 120 \
+            --retry 3 --retry-delay 10 --retry-max-time 60 \
+            --write-out '%{http_code}' \
+            --request POST \
+            --header "Authorization: Bearer ${CRON_SECRET}" \
+            https://kejetia-market.onrender.com/api/cron/send-birthday-wishes)
+          echo "Birthday wishes cron HTTP status: ${status}"
