@@ -1750,6 +1750,8 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
     refreshCatalogueWithFilters({}, query, category, activeBusinessType);
     setMegaMenuOpen(false);
     pinnedDropdownsRef.current.delete("megaCategories");
+    setCategoryMenuOpen(false);
+    pinnedDropdownsRef.current.delete("categories");
     window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
