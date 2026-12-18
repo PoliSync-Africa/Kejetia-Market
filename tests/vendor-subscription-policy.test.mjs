@@ -26,7 +26,7 @@ test("Paystack checkout supports both approved subscription plans", () => {
   assert.match(webhook, /expectedSubscriptionAmount = expectedPaymentAmountSubunit\(payment\)/);
   assert.match(webhook, /applyVerifiedVendorPayment\(/);
   assert.match(verify, /status: "manual_review"/);
-  assert.match(webhook, /payment.status === "paid".*NextResponse.json/);
+  assert.match(webhook, /payment\.status === "paid"[\s\S]*?NextResponse\.json/);
   assert.match(verify, /subscriptionDeactivatedAt:.*\$exists: true/);
   assert.match(webhook, /subscriptionDeactivatedAt:.*\$exists: true/);
 });
