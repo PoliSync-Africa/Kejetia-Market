@@ -132,6 +132,7 @@ export async function POST(request: Request) {
           key, recipientId: id, type: "birthday_wish",
           title: "Happy Birthday from Kejetia Online Mall! 🎂",
           body: "Wishing you a joyful celebration and great success in the year ahead.",
+          message: "Wishing you a joyful celebration and great success in the year ahead.",
           link: "/account", read: false, createdAt: now
         }
       }, { upsert: true });
