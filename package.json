@@ -36,10 +36,10 @@
     "sharp": "^0.35.5"
   },
   "devDependencies": {
-    "@capacitor/android": "^9.1.1",
-    "@capacitor/cli": "^9.1.1",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
     "@capacitor/core": "^9.1.1",
-    "@capacitor/ios": "^9.1.1",
+    "@capacitor/ios": "^9.2.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.0.3",
