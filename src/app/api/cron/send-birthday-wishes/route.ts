@@ -76,7 +76,7 @@ export async function POST(request: Request) {
     db.collection("seller_profiles").find({
       ...dobFilter,
       status: "approved"
-    }, { projection: { userId: 1, dateOfBirth: 1 } }).limit(10000).toArray()
+    }, { projection: { userId: 1, dateOfBirth: 1, phone: 1 } }).limit(10000).toArray()
   ]);
 
   const candidates = new Map();
@@ -95,7 +95,10 @@ export async function POST(request: Request) {
     }, { projection: { _id: 1, firstName: 1, surname: 1, name: 1, phone: 1, dateOfBirth: 1 } }).toArray();
     for (const user of profileUsers) {
       if (birthdayMatchesUtcDate(user.dateOfBirth, now) || profiles.some(p => String(p.userId) === String(user._id) && birthdayMatchesUtcDate(p.dateOfBirth, now))) {
-        candidates.set(String(user._id), user);
+        {
+          const matchingProfile = profiles.find(p => String(p.userId) === String(user._id) && birthdayMatchesUtcDate(p.dateOfBirth, now));
+          candidates.set(String(user._id), { ...user, phone: typeof user.phone === "string" && user.phone.trim() ? user.phone : matchingProfile?.phone });
+        }
       }
     }
   }
