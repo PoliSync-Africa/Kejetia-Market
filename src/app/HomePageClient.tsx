@@ -1681,8 +1681,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     pinnedDropdownsRef.current.delete("megaCategories");
     setCategoryMenuOpen(false);
     pinnedDropdownsRef.current.delete("categories");
-    setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");
-    setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
     window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
