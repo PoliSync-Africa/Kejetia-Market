@@ -4,6 +4,7 @@ import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { applyVerifiedVendorPayment, expectedPaymentAmountSubunit } from "@/lib/vendor-subscription-pricing.mjs";
+import { notifyVerifiedVendorBillingPayment } from "@/lib/vendor-billing-notifications";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -20,7 +21,15 @@ export async function POST(request: Request) {
   const payments = db.collection("vendor_subscription_payments");
   const payment = await payments.findOne({ reference, userId: user._id, provider: "paystack" });
   if (!payment) return NextResponse.json({ error: "This payment reference does not belong to your Vendor Account." }, { status: 404, headers: NO_STORE });
-  if (payment.status === "paid") return NextResponse.json({ paid: true, message: "Subscription payment is already verified." }, { headers: NO_STORE });
+  if (payment.status === "paid") {
+    try {
+      await notifyVerifiedVendorBillingPayment(db, {
+        userId: user._id, reference, plan: payment.plan === "yearly" ? "yearly" : "monthly",
+        amountSubunit: Number(payment.amountSubunit)
+      });
+    } catch { /* Payment state remains authoritative; notifications are best-effort. */ }
+    return NextResponse.json({ paid: true, message: "Subscription payment is already verified." }, { headers: NO_STORE });
+  }
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) return NextResponse.json({ error: "Paystack verification is not configured." }, { status: 503, headers: NO_STORE });
   let response: Response;
@@ -139,6 +148,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Payment was verified by Paystack but the subscription update could not be completed safely. Retry verification or contact support." }, { status: 503, headers: NO_STORE });
   } finally {
     await session.endSession();
+  }
+  if (result.paid) {
+    try {
+      await notifyVerifiedVendorBillingPayment(db, {
+        userId: user._id, reference, plan, amountSubunit: expectedAmountSubunit
+      });
+    } catch { /* Payment state remains authoritative; notifications are best-effort. */ }
   }
   return NextResponse.json({ paid: result.paid, periodEndAt: result.periodEndAt || null, message: "Paystack payment verified successfully." }, { headers: NO_STORE });
 }
