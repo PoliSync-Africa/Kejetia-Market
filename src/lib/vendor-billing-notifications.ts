@@ -48,18 +48,6 @@ export async function createVendorBillingNotification(db: Db, input: BillingNoti
   const end = input.periodEndAt ? new Date(input.periodEndAt) : null;
   const until = end && Number.isFinite(end.getTime()) ? ` Your access is active until ${end.toISOString().slice(0, 10)}.` : "";
   const body = `Your Kejetia Online Mall vendor subscription payment of GH₵${input.amountGhs.toFixed(2)} was confirmed for the ${planLabel} plan.${until}`;
-  try {
-    await db.collection("notifications").updateOne({ key }, {
-      $setOnInsert: {
-        key, recipientId: userId, type: "vendor_subscription_paid",
-        title: "Vendor subscription payment confirmed",
-        body, message: body, link: "/seller/subscription", read: false, createdAt: new Date()
-      }
-    }, { upsert: true });
-  } catch {
-    // Communication failures must never roll back a verified payment.
-  }
-
   const outbox = db.collection("vendor_billing_notification_outbox");
   try {
     await outbox.updateOne({ _id: key }, {
@@ -77,6 +65,19 @@ export async function createVendorBillingNotification(db: Db, input: BillingNoti
       $inc: { attempts: 1 }
     }, { returnDocument: "after" });
     if (!claim) return;
+  try {
+    await db.collection("notifications").updateOne({ key }, {
+      $setOnInsert: {
+        key, recipientId: userId, type: "vendor_subscription_paid",
+        title: "Vendor subscription payment confirmed",
+        body, message: body, link: "/seller/subscription", read: false, createdAt: new Date()
+      }
+    }, { upsert: true });
+  } catch {
+    await outbox.updateOne({ _id: key, status: "sending" }, { $set: { status: "failed", smsStatus: "notification_persistence_failed", updatedAt: new Date() }, $unset: { leaseUntil: "" } });
+    return;
+  }
+
     const user = await db.collection("users").findOne({ _id: userId }, { projection: { phone: 1 } });
     const phone = typeof user?.phone === "string" ? user.phone.trim() : "";
     const sent = phone ? await sendBillingSms(phone, body) : false;
