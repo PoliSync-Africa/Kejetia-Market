@@ -130,7 +130,8 @@ export async function POST(request: Request) {
   const [users, profiles] = await Promise.all([
     db.collection("users").find({
       ...dobFilter,
-      status: { $nin: ["suspended", "deleted", "disabled", "pending_deletion"] }
+      status: { $nin: ["suspended", "deleted", "disabled", "pending_deletion"] },
+      deletedAt: { $exists: false }, disabledAt: { $ne: true }, deletionRequestedAt: { $exists: false }
     }, { projection: { _id: 1, firstName: 1, surname: 1, name: 1, phone: 1, dateOfBirth: 1 } }).limit(10000).toArray(),
     db.collection("seller_profiles").find({
       ...dobFilter,
@@ -149,7 +150,8 @@ export async function POST(request: Request) {
   if (profileIds.length) {
     const profileUsers = await db.collection("users").find({
       _id: { $in: profileIds },
-      status: { $nin: ["suspended", "deleted", "disabled", "pending_deletion"] }
+      status: { $nin: ["suspended", "deleted", "disabled", "pending_deletion"] },
+      deletedAt: { $exists: false }, disabledAt: { $ne: true }, deletionRequestedAt: { $exists: false }
     }, { projection: { _id: 1, firstName: 1, surname: 1, name: 1, phone: 1, dateOfBirth: 1 } }).toArray();
     for (const user of profileUsers) {
       if (birthdayMatchesUtcDate(user.dateOfBirth, now) || profiles.some(p => String(p.userId) === String(user._id) && birthdayMatchesUtcDate(p.dateOfBirth, now))) {
