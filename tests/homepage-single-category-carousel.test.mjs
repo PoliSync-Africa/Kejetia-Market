@@ -11,7 +11,9 @@ test("homepage keeps one Shop by Category carousel instead of duplicate category
   assert.match(home, /Shop by Category/);
   assert.match(home, /className="category-rail-track"/);
   assert.doesNotMatch(home, /className="category-rail-arrow"/);
-  assert.match(home, /onPointerDown=\{\(\) => setCategoryRailPaused\(true\)\}/);
+  assert.match(home, /onPointerDown=\{\(event\) =>/);
+  assert.match(home, /onPointerMove=\{\(event\) =>/);
+  assert.match(home, /setPointerCapture\(event\.pointerId\)/);
   assert.match(home, /onTouchStart=\{\(\) => setCategoryRailPaused\(true\)\}/);
   assert.match(styles, /\.storefront-rebuild-v1 > \.category-rail \{[\s\S]*?display: block !important/);
 });
