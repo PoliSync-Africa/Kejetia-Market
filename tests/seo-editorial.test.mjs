@@ -32,7 +32,7 @@ test("editorial routes provide unique metadata, canonicals, and article structur
 });
 
 test("editorial roadmap contains 30 topics, 25 AI prompts, and explicit measurement caveats", () => {
-  for (const phrase of ["30-topic editorial backlog", "25 natural-language questions", "qualitative review", "not a verified estimate", "weekly SEO and AI visibility loop"]) {
+  for (const phrase of ["30-topic editorial backlog", "25 natural-language questions", "qualitative review", "not a verified estimate", "/weekly SEO and AI visibility loop/i"]) {
     assert.ok(roadmap.includes(phrase), "Missing roadmap section: " + phrase);
   }
   assert.match(roadmap, /Do not equate impressions or AI mentions with sales/);
