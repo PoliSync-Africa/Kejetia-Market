@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const home = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+const styles = readFileSync(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
 
 test("homepage keeps one Shop by Category carousel instead of duplicate category grids and arrow rails", () => {
   assert.doesNotMatch(home, /storefront-reference-category-grid/);
@@ -12,4 +13,5 @@ test("homepage keeps one Shop by Category carousel instead of duplicate category
   assert.doesNotMatch(home, /className="category-rail-arrow"/);
   assert.match(home, /onPointerDown=\{\(\) => setCategoryRailPaused\(true\)\}/);
   assert.match(home, /onTouchStart=\{\(\) => setCategoryRailPaused\(true\)\}/);
+  assert.match(styles, /\.storefront-rebuild-v1 > \.category-rail \{[\s\S]*?display: block !important/);
 });
