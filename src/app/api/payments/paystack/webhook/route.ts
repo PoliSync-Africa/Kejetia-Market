@@ -4,6 +4,7 @@ import { ObjectId } from "mongodb";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { createOrderNotification } from "@/lib/order-notifications";
 import { createVendorBillingNotification } from "@/lib/vendor-billing-notifications";
+import { storePendingVendorCardAuthorization } from "@/lib/vendor-card-auto-renewal.mjs";
 import { holdSellerPayoutsForManualReview } from "@/lib/seller-payout-accounting";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
 import type { Db, Document } from "mongodb";
@@ -65,6 +66,7 @@ async function postWebhook(request: Request) {
       status?: string;
       amount?: string | number;
       currency?: string;
+      authorization?: { authorization_code?: string; reusable?: boolean; channel?: string; last4?: string; exp_month?: string | number; exp_year?: string | number };
     };
   };
   try {
@@ -437,6 +439,11 @@ async function postWebhook(request: Request) {
       return NextResponse.json({ ok: true, manualReview: true });
     }
     if (payment.status === "paid") {
+      try {
+        await storePendingVendorCardAuthorization({ db, userId: payment.userId, payment, authorization: data.authorization, now: new Date() });
+      } catch (error) {
+        console.error("Could not securely stage vendor card auto-renewal authorization:", error instanceof Error ? error.message : "unknown error");
+      }
       const profile = await db.collection("seller_profiles").findOne({ userId: payment.userId, status: "approved" }, { projection: { "vendorSubscription.currentPeriodEndAt": 1 } });
       await createVendorBillingNotification(db, { userId: payment.userId, reference, amountGhs: Number(payment.amountSubunit) / 100, plan: subscriptionPlan, periodEndAt: profile?.vendorSubscription?.currentPeriodEndAt });
       return NextResponse.json({ ok: true });
@@ -491,6 +498,12 @@ async function postWebhook(request: Request) {
       return new NextResponse("Vendor subscription payment requires retry or manual reconciliation", { status: 503 });
     } finally {
       await session.endSession();
+    }
+    try {
+      const verifiedPayment = await payments.findOne({ _id: payment._id });
+      await storePendingVendorCardAuthorization({ db, userId: payment.userId, payment: verifiedPayment, authorization: data.authorization, now: new Date() });
+    } catch (error) {
+      console.error("Could not securely stage vendor card auto-renewal authorization:", error instanceof Error ? error.message : "unknown error");
     }
     const paidProfile = await db.collection("seller_profiles").findOne({ userId: payment.userId, status: "approved" }, { projection: { "vendorSubscription.currentPeriodEndAt": 1 } });
     await createVendorBillingNotification(db, { userId: payment.userId, reference, amountGhs: Number(payment.amountSubunit) / 100, plan: subscriptionPlan, periodEndAt: paidProfile?.vendorSubscription?.currentPeriodEndAt });
