@@ -27,6 +27,7 @@ Create the database and indexes with a controlled migration/setup step. Index se
 - Before rollout, run `npm run vendor:transition:migrate` as a dry run and review the target database, eligible count, and transition dates. Only after explicit rollout approval, run `npm run vendor:transition:migrate -- --apply`. The legacy `vendor:trials:migrate` command remains as a compatibility alias but now applies the transition policy, not additional trials.
 - Both trials and paid subscriptions receive a seven-day advance email reminder. Expiry has zero grace days: public listings are hidden at the period end and the cron deactivates listings; verified renewal is required to restore listings that were deactivated by expiry.
 - Configure `/api/cron/expire-vendor-subscriptions` as an authenticated hourly scheduled request with `Authorization: Bearer $CRON_SECRET`. The server-side scheduler must keep `CRON_SECRET` private. The job initializes the one-time transition anchor if needed, sends deduplicated reminders, and expires subscriptions.
+- Birthday wishes are scheduled daily at 08:00 UTC (08:00 Ghana time) by `.github/workflows/send-birthday-wishes.yml`. The job calls `/api/cron/send-birthday-wishes` with the same private `CRON_SECRET`; birthday SMS also requires `ARKESEL_API_KEY` and `ARKESEL_SENDER_ID`. Notifications are deduplicated by account and calendar year, and disabled/deleted/deletion-pending accounts are excluded.
 
 ## Hosting
 1. Provision MongoDB and a production service.
