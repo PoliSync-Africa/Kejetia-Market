@@ -5,6 +5,7 @@ import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { applyVerifiedVendorPayment, expectedPaymentAmountSubunit } from "@/lib/vendor-subscription-pricing.mjs";
 import { createVendorBillingNotification } from "@/lib/vendor-billing-notifications";
+import { storePendingVendorCardAuthorization } from "@/lib/vendor-card-auto-renewal.mjs";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) return NextResponse.json({ error: "Paystack verification is not configured." }, { status: 503, headers: NO_STORE });
   let response: Response;
-  let payload: { status?: boolean; data?: { status?: string; reference?: string; amount?: number | string; currency?: string; id?: number | string } } | null;
+  let payload: { status?: boolean; data?: { status?: string; reference?: string; amount?: number | string; currency?: string; id?: number | string; authorization?: { authorization_code?: string; reusable?: boolean; channel?: string; last4?: string; exp_month?: string | number; exp_year?: string | number } } } | null;
   try {
     response = await fetch(getPaystackApiUrl(`/transaction/verify/${encodeURIComponent(reference)}`), {
       headers: { Authorization: `Bearer ${secret}` }, cache: "no-store", signal: AbortSignal.timeout(10000)
@@ -146,6 +147,12 @@ export async function POST(request: Request) {
     await session.endSession();
   }
   if (result.paid) {
+    const latestPayment = await payments.findOne({ _id: payment._id });
+    try {
+      await storePendingVendorCardAuthorization({ db, userId: user._id, payment: latestPayment, authorization: data.authorization, now: new Date() });
+    } catch (error) {
+      console.error("Could not securely stage vendor card auto-renewal authorization:", error instanceof Error ? error.message : "unknown error");
+    }
     await createVendorBillingNotification(db, { userId: user._id, reference, amountGhs: expectedAmountGhs, plan, periodEndAt: result.periodEndAt });
   }
   return NextResponse.json({ paid: result.paid, periodEndAt: result.periodEndAt || null, message: "Paystack payment verified successfully." }, { headers: NO_STORE });
