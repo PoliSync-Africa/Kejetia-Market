@@ -650,7 +650,7 @@ html body main.storefront-rebuild-v1 .kejetia-benefits-strip .kejetia-category-m
    as the announcement ticker, without hiding essential controls or changing flows. */
 @media (min-width: 761px) {
   html body main.storefront-rebuild-v1 > header.header,
-  html body main.storefront-rebuild-v1 > header.header > .header-main,
+  html body main.storefront-rebuild-v1 header.header > .header-main,
   html body main.storefront-rebuild-v1 .header-main.container {
     box-sizing: border-box !important;
     margin-block: 0 !important;
@@ -1193,7 +1193,7 @@ html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-stri
 /* Structural header correction: the Categories strip now lives inside the sticky
    header, immediately after the shopping/navigation rows. Keep one authoritative
    desktop layout and avoid relying on the strip being a main-level sibling. */
-html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejetia-benefits-strip {
+html body main.storefront-rebuild-v1 header.header > section.trust-strip.kejetia-benefits-strip {
   display: block !important;
   position: relative !important;
   inset: auto !important;
@@ -1220,7 +1220,7 @@ html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejet
   box-shadow: none !important;
   z-index: 21 !important;
 }
-html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejetia-benefits-strip > .container.trust-inner {
+html body main.storefront-rebuild-v1 header.header > section.trust-strip.kejetia-benefits-strip > .container.trust-inner {
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
@@ -1235,7 +1235,7 @@ html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejet
   padding: 0 clamp(16px, 2.6vw, 44px) !important;
   background: #e5e7eb !important;
 }
-html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejetia-benefits-strip .kejetia-category-mega-wrap {
+html body main.storefront-rebuild-v1 header.header > section.trust-strip.kejetia-benefits-strip .kejetia-category-mega-wrap {
   display: flex !important;
   align-items: center !important;
   flex: 0 0 auto !important;
@@ -1245,7 +1245,7 @@ html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejet
   margin: 0 !important;
   padding: 0 !important;
 }
-html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejetia-benefits-strip .kejetia-category-mega-trigger {
+html body main.storefront-rebuild-v1 header.header > section.trust-strip.kejetia-benefits-strip .kejetia-category-mega-trigger {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -1287,8 +1287,8 @@ html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejet
   html body main.storefront-rebuild-v1 .header .header-main.container > .header-actions { grid-area: actions !important; display: flex !important; justify-content: flex-end !important; gap: 8px !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; margin: 0 !important; }
 }
 @media (max-width: 760px) {
-  html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejetia-benefits-strip,
-  html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejetia-benefits-strip > .container.trust-inner {
+  html body main.storefront-rebuild-v1 header.header > section.trust-strip.kejetia-benefits-strip,
+  html body main.storefront-rebuild-v1 header.header > section.trust-strip.kejetia-benefits-strip > .container.trust-inner {
     height: 28px !important;
     min-height: 28px !important;
     max-height: 28px !important;
@@ -1632,7 +1632,7 @@ html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .heade
 }
 
 @media (min-width: 761px) and (max-width: 1280px) {
-  html body main.storefront-rebuild-v1 > header.header > .header-main,
+  html body main.storefront-rebuild-v1 header.header > .header-main,
   html body main.storefront-rebuild-v1 .header-main.container {
     min-height: 54px !important;
     height: 54px !important;
@@ -1657,7 +1657,7 @@ html body main.storefront-rebuild-v1 .header-main > .header-filter-wrap > .heade
 }
 
 html body main.storefront-rebuild-v1 > header.header,
-html body main.storefront-rebuild-v1 > header.header > .header-main,
+html body main.storefront-rebuild-v1 header.header > .header-main,
 html body main.storefront-rebuild-v1 .header-main.container {
   border: 0 !important;
   border-top: 0 !important;
