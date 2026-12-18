@@ -33,4 +33,4 @@
 - Never change subscription or listing access based solely on a browser callback.
 - Do not remove pending-payment locks, Paystack signature verification, amount/currency/reference checks, or manual-review reconciliation.
 - Notification delivery failures must not reverse a verified payment.
-- Do not merge or deploy this branch without Daniel's explicit approval.
+- Do not merge or deploy this branch without the user's explicit approval.
