@@ -32,6 +32,7 @@ export default function VendorSubscriptionPanel() {
   const [status, setStatus] = useState<SubscriptionStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [plan, setPlan] = useState<"monthly" | "yearly">("monthly");
+  const [autoRenewConsent, setAutoRenewConsent] = useState(false);
   const [error, setError] = useState("");
   const [unresolvedReference, setUnresolvedReference] = useState("");
 
@@ -58,7 +59,7 @@ export default function VendorSubscriptionPanel() {
     try {
       const response = await fetch("/api/seller/subscription/initialize", {
         method: "POST", credentials: "same-origin", cache: "no-store",
-        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan })
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan, autoRenewConsent })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || typeof data.authorizationUrl !== "string") {
@@ -128,6 +129,7 @@ export default function VendorSubscriptionPanel() {
     </div>
     {status && status.canRenew && <p className="muted" role="status">Next charge: <strong>GH₵{nextCharge.toLocaleString("en-GH")}</strong> for {plan === "yearly" ? "12 months" : "one month"}. Payment deadline: <strong>{status.daysRemaining > 0 ? formatDate(status.currentPeriodEndAt) : "now — your shop stays hidden until payment is verified"}</strong>. Renewal is manual: you choose and confirm every payment, and nothing is charged automatically.</p>}
     {status && status.daysRemaining > 0 && status.daysRemaining <= 7 && <p className="form-message" role="status">Renewal reminder: your {status.status === "trial" ? "free trial" : "subscription"} ends in {status.daysRemaining} day(s). Renew before expiry to keep your shop and listings visible.</p>}
+    <label className="subscription-plan-option" style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBlock: 12 }}><input type="checkbox" checked={autoRenewConsent} onChange={(event) => setAutoRenewConsent(event.target.checked)} disabled={busy} /><span><strong>Opt in to card auto-renewal (optional)</strong><span style={{ display: "block" }}>If you choose a bank card and Paystack confirms it supports reusable authorization, we will securely save the authorization for setup. Automatic charges are not enabled yet; you will not be charged again automatically until this feature is fully activated, and you can withdraw this preference before activation.</span></span></label>
     <button type="button" className="button button-primary" onClick={() => void renew()} disabled={busy || !status?.canRenew}><CreditCard size={16}/>{busy ? "Opening secure checkout…" : `Pay GH₵${nextCharge.toLocaleString("en-GH")} — ${plan === "yearly" ? "Annual Plan" : introductoryOffer ? "introductory month" : "Standard Monthly"}`}</button>
     {unresolvedReference && <div className="form-message" role="status">
       <p>The previous checkout has no resumable payment link. Verify its provider status before attempting another charge.</p>

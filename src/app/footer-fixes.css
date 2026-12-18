@@ -699,7 +699,8 @@
 .kejetia-footer-payments>img{display:block;width:auto;max-width:42px;height:22px;object-fit:contain}
 .kejetia-footer-payments>span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:10px;line-height:1;font-weight:750}
 .kejetia-footer-payments>span small{font-size:9px;font-weight:650}
-.kejetia-payment-mtn{color:#ffcc00}.kejetia-payment-telecel{color:#ed1c24}.kejetia-payment-at{color:#ed1c24}
+.kejetia-payment-mtn{color:#ffcc00}.kejetia-payment-telecel{color:#ed1c24}.kejetia-payment-at{color:#003399}
+.kj-payment-mark--telecel,.kj-payment-mark--at{display:block;flex:0 0 auto;max-width:100%;height:auto}
 .kejetia-footer-newsletter{grid-column:2/-1;border-top:1px solid #303030;padding-top:20px}
 .kejetia-newsletter-form{display:flex;width:100%;max-width:460px;gap:8px;margin:2px 0 0}
 .kejetia-newsletter-form input{min-width:0;flex:1;height:38px;padding:0 11px;border:1px solid #494949;border-radius:3px;background:#181818;color:#fff;font-size:12px}

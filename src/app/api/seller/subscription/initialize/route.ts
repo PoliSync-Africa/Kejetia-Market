@@ -20,6 +20,7 @@ export async function POST(request: Request) {
   const parsed = await readJsonObjectLimited(request, 8 * 1024);
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Invalid subscription plan request." }, { status: parsed.kind === "too_large" ? 413 : 400, headers: NO_STORE });
   const plan = parsed.value.plan === "yearly" ? "yearly" : parsed.value.plan === "monthly" || parsed.value.plan == null ? "monthly" : null;
+  const autoRenewConsent = parsed.value.autoRenewConsent === true;
   if (!plan) return NextResponse.json({ error: "Choose a monthly or yearly subscription plan." }, { status: 400, headers: NO_STORE });
 
   const db = await getDatabase();
@@ -93,6 +94,7 @@ export async function POST(request: Request) {
   try {
     await payments.insertOne({
       reference, userId: user._id, provider: "paystack", plan, pricingTier: quote.tier, introductorySlot: quote.introductorySlot, amountSubunit, amountGhs,
+      autoRenewConsent, autoRenewConsentAt: autoRenewConsent ? now : null, autoRenewConsentVersion: autoRenewConsent ? "vendor-card-auto-renewal-v1" : null,
       currency: "GHS", status: "initializing", createdAt: now, updatedAt: now
     });
   } finally {

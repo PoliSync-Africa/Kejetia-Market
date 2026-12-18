@@ -822,6 +822,8 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
   const [promoIndex, setPromoIndex] = useState(0);
   const [promoOrder, setPromoOrder] = useState<string[]>([]);
   const categoryRailRef = useRef<HTMLDivElement | null>(null);
+  const categoryRailDragRef = useRef<{ pointerId: number; startX: number; scrollLeft: number; dragging: boolean } | null>(null);
+  const suppressCategoryClickRef = useRef(false);
   const [categoryRailPaused, setCategoryRailPaused] = useState(false);
   const t = (key: string) => translations[language][key] || translations.en[key] || key;
   const conversationStarters = language === "tw"
@@ -2306,29 +2308,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
             </>}
           </section>
 
-          <section id="categories" className="storefront-reference-categories container" aria-labelledby="storefront-reference-categories-title">
-            <div className="storefront-reference-section-head">
-              <h2 id="storefront-reference-categories-title">Shop by Category</h2>
-              <button type="button" onClick={openMegaCategoryMenu}>View all categories <ArrowUpRight size={17} aria-hidden="true" /></button>
-            </div>
-            <div className="storefront-reference-category-grid">
-              {categories.slice(0, 7).map((category) => {
-                const CategoryIcon = iconMap[category.icon] || ShoppingBag;
-                return <button type="button" className="storefront-reference-category-tile" key={category.name} onClick={() => {
-                  setActiveCategory(category.name);
-                  refreshCatalogueWithFilters({}, search, category.name, activeBusinessType);
-                  document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}>
-                  <span className="storefront-reference-category-icon"><CategoryIcon size={27} strokeWidth={1.8} aria-hidden="true" /></span>
-                  <strong>{categoryName(category.name)}</strong>
-                </button>;
-              })}
-              <button type="button" className="storefront-reference-category-tile storefront-reference-category-more" onClick={openMegaCategoryMenu}>
-                <span className="storefront-reference-category-icon"><LayoutGrid size={27} strokeWidth={1.8} aria-hidden="true" /></span>
-                <strong>More categories</strong>
-              </button>
-            </div>
-          </section>
+
 
         </section>;
       })()}
@@ -2511,14 +2491,13 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
         </section>;
       })()}
 
-      <section className="category-rail" aria-label="Quick shop by category">
+      <section className="category-rail" aria-label="Shop by category">
         <div className="category-rail-inner">
+          <div className="category-rail-heading"><h2>Shop by Category</h2><button type="button" onClick={openMegaCategoryMenu}>View all categories <ArrowUpRight size={17} aria-hidden="true" /></button></div>
           <div className="category-rail-carousel-shell" aria-label="Scrollable product categories">
-            <button type="button" className="category-rail-arrow" aria-label={t("scrollCategoriesBack")} onClick={() => { pauseCategoryRailTemporarily(); categoryRailRef.current?.scrollBy({left:-240,behavior:"smooth"}); }}>‹</button>
-            <div id="category-rail-track" ref={categoryRailRef} className="category-rail-track" onPointerDown={() => setCategoryRailPaused(true)} onPointerUp={pauseCategoryRailTemporarily} onPointerCancel={pauseCategoryRailTemporarily} onTouchStart={() => setCategoryRailPaused(true)} onTouchEnd={pauseCategoryRailTemporarily} onTouchCancel={pauseCategoryRailTemporarily} onMouseEnter={() => setCategoryRailPaused(true)} onMouseLeave={() => setCategoryRailPaused(false)} onFocus={() => setCategoryRailPaused(true)} onBlur={() => setCategoryRailPaused(false)}>
+            <div id="category-rail-track" ref={categoryRailRef} className="category-rail-track" onPointerDown={(event) => { if (event.pointerType === "mouse" && event.button !== 0) return; categoryRailDragRef.current = { pointerId: event.pointerId, startX: event.clientX, scrollLeft: event.currentTarget.scrollLeft, dragging: false }; event.currentTarget.setPointerCapture(event.pointerId); setCategoryRailPaused(true); }} onPointerMove={(event) => { const drag = categoryRailDragRef.current; if (!drag || drag.pointerId !== event.pointerId) return; const delta = event.clientX - drag.startX; if (Math.abs(delta) > 4) drag.dragging = true; if (drag.dragging) { event.preventDefault(); event.currentTarget.scrollLeft = drag.scrollLeft - delta; } }} onPointerUp={(event) => { const drag = categoryRailDragRef.current; if (drag && drag.pointerId === event.pointerId) { if (drag.dragging) { suppressCategoryClickRef.current = true; window.setTimeout(() => { suppressCategoryClickRef.current = false; }, 0); } categoryRailDragRef.current = null; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); pauseCategoryRailTemporarily(); } }} onPointerCancel={() => { categoryRailDragRef.current = null; pauseCategoryRailTemporarily(); }} onClickCapture={(event) => { if (suppressCategoryClickRef.current) { event.preventDefault(); event.stopPropagation(); suppressCategoryClickRef.current = false; } }} onTouchStart={() => setCategoryRailPaused(true)} onTouchEnd={pauseCategoryRailTemporarily} onTouchCancel={pauseCategoryRailTemporarily} onMouseEnter={() => setCategoryRailPaused(true)} onMouseLeave={() => setCategoryRailPaused(false)} onFocus={() => setCategoryRailPaused(true)} onBlur={() => setCategoryRailPaused(false)}>
               {categories.map((category) => { const Icon = iconMap[category.icon] || ShoppingBag; return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {const nextCategory = activeCategory === category.name ? "All" : category.name;setActiveCategory(nextCategory);refreshCatalogueWithFilters({}, search, nextCategory, activeBusinessType);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><Icon size={17}/><span>{categoryName(category.name)}</span></button>; })}
             </div>
-            <button type="button" className="category-rail-arrow" aria-label={t("scrollCategoriesForward")} onClick={() => { pauseCategoryRailTemporarily(); categoryRailRef.current?.scrollBy({left:240,behavior:"smooth"}); }}>›</button>
           </div>
         </div>
       </section>
@@ -2687,8 +2666,8 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
       <p className="kejetia-footer-payment-copy">Mobile money and card payment options</p>
       <div className="kejetia-footer-payments" aria-label="Payment methods">
         <span className="kejetia-payment-logo kejetia-payment-mtn" role="img" aria-label="MTN Mobile Money"><PaymentBrandLogo brand="mtn" /><small>MoMo</small></span>
-        <span className="kejetia-payment-logo kejetia-payment-telecel" role="img" aria-label="Telecel Cash"><b>Telecel</b><small>Cash</small></span>
-        <span className="kejetia-payment-logo kejetia-payment-at" role="img" aria-label="AT Money"><b>AT</b><small>Money</small></span>
+        <span className="kejetia-payment-logo kejetia-payment-telecel" role="img" aria-label="Telecel Cash"><PaymentBrandLogo brand="telecel" /></span>
+        <span className="kejetia-payment-logo kejetia-payment-at" role="img" aria-label="AT Money"><PaymentBrandLogo brand="at" /></span>
         <span className="kejetia-payment-logo kejetia-payment-visa" role="img" aria-label="Visa"><PaymentBrandLogo brand="visa" /></span>
         <span className="kejetia-payment-logo kejetia-payment-mastercard" role="img" aria-label="Mastercard"><PaymentBrandLogo brand="mastercard" /></span>
       </div>
