@@ -21,6 +21,10 @@
 - Added Telecel Cash and AT Money vector wordmarks and applied the requested corporate colors.
 - Added automated regression tests for birthday-date rules, cron authentication/scheduling, billing notification integration, and the category carousel.
 
+## Billing auto-renewal work in progress
+
+- Started the card auto-renewal security foundation: added `src/lib/vendor-card-authorization.mjs`, which uses AES-256-GCM with vendor-account-bound authenticated data, and added focused tests for round-trip, cross-account rejection, tamper rejection, and invalid configuration. This helper is **not yet connected to payment verification or a renewal worker**; automatic charging remains disabled and incomplete. The eventual deployment will require a distinct `VENDOR_CARD_AUTH_ENCRYPTION_KEY` secret containing a base64-encoded 32-byte key.
+
 ## Remaining blockers before release
 
 1. **Card auto-renewal is not implemented end-to-end.** The current subscription panel still describes manual renewal. A safe implementation requires explicit card-only consent, encrypted storage of reusable Paystack authorization data, an idempotent renewal worker, reconciliation for ambiguous charge outcomes, a way to disable auto-renew, and tests for failed/insufficient-funds payments. Do not advertise auto-renew or enable automatic charges until this is complete and verified.
