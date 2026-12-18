@@ -1,6 +1,23 @@
 import type { Db } from "mongodb";
 import { ObjectId } from "mongodb";
 
+type VendorBillingOutboxRecord = {
+  _id: string;
+  userId: ObjectId;
+  reference: string;
+  amountGhs: number;
+  plan: "monthly" | "yearly";
+  periodEndAt: Date | null;
+  status: string;
+  attempts: number;
+  createdAt: Date;
+  updatedAt: Date;
+  nextAttemptAt: Date | null;
+  leaseUntil?: Date;
+  smsStatus?: string;
+  sentAt?: Date | null;
+};
+
 type BillingNoticeInput = {
   userId: unknown;
   reference: string;
@@ -48,7 +65,7 @@ export async function createVendorBillingNotification(db: Db, input: BillingNoti
   const end = input.periodEndAt ? new Date(input.periodEndAt) : null;
   const until = end && Number.isFinite(end.getTime()) ? ` Your access is active until ${end.toISOString().slice(0, 10)}.` : "";
   const body = `Your Kejetia Online Mall vendor subscription payment of GH₵${input.amountGhs.toFixed(2)} was confirmed for the ${planLabel} plan.${until}`;
-  const outbox = db.collection("vendor_billing_notification_outbox");
+  const outbox = db.collection<VendorBillingOutboxRecord>("vendor_billing_notification_outbox");
   try {
     await outbox.updateOne({ _id: key }, {
       $setOnInsert: { _id: key, userId, reference: input.reference, amountGhs: input.amountGhs, plan: input.plan, periodEndAt: input.periodEndAt ? new Date(input.periodEndAt) : null, status: "pending", attempts: 0, createdAt: new Date(), updatedAt: new Date(), nextAttemptAt: new Date() }
@@ -101,7 +118,7 @@ export async function createVendorBillingNotification(db: Db, input: BillingNoti
 
 export async function retryPendingVendorBillingNotifications(db: Db, limit = 50) {
   const now = new Date();
-  const due = await db.collection("vendor_billing_notification_outbox").find({
+  const due = await db.collection<VendorBillingOutboxRecord>("vendor_billing_notification_outbox").find({
     status: "failed", attempts: { $lt: 5 }, nextAttemptAt: { $lte: now },
     userId: { $type: "objectId" }, reference: { $type: "string" }, amountGhs: { $type: "number" },
     plan: { $in: ["monthly", "yearly"] }
