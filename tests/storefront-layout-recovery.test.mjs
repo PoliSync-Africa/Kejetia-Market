@@ -561,16 +561,16 @@ test("dropdown dismissal clears stale pins and the category trigger remains abov
   assert.ok(backdropRule.includes("z-index: 10042 !important"));
 });
 
-test("category menu selections clear the category pin before closing", async () => {
+test("category mega-menu selections clear their pin and close the menu", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.ok(
-    home.includes('onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}'),
-    "All products selection must close and unpin the category menu"
-  );
-  assert.ok(
-    home.includes('onClick={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}'),
-    "individual category selection must close and unpin the category menu"
-  );
+  const start = home.indexOf("const applyMegaMenuSelection = (query: string, category: string) => {");
+  const end = home.indexOf("\n  };", start);
+  assert.ok(start >= 0 && end > start, "category selection handler must exist");
+  const handler = home.slice(start, end);
+  assert.match(handler, /setMegaMenuOpen\(false\);[\s\S]*?pinnedDropdownsRef\.current\.delete\("megaCategories"\)/);
+  assert.match(handler, /setCategoryMenuOpen\(false\);[\s\S]*?pinnedDropdownsRef\.current\.delete\("categories"\)/);
+  assert.match(handler, /refreshCatalogueWithFilters\(\{\}, query, category, activeBusinessType\)/);
+  assert.match(handler, /requestAnimationFrame\([\s\S]*?getElementById\("products"\)/);
 });
 
 test("dropdown pointer leave uses a short grace period and preserves pinned menus", async () => {
