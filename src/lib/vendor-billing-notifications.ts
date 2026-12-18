@@ -51,14 +51,14 @@ export async function createVendorBillingNotification(db: Db, input: BillingNoti
   const outbox = db.collection("vendor_billing_notification_outbox");
   try {
     await outbox.updateOne({ _id: key }, {
-      $setOnInsert: { _id: key, userId, reference: input.reference, status: "pending", attempts: 0, createdAt: new Date(), updatedAt: new Date() }
+      $setOnInsert: { _id: key, userId, reference: input.reference, amountGhs: input.amountGhs, plan: input.plan, periodEndAt: input.periodEndAt ? new Date(input.periodEndAt) : null, status: "pending", attempts: 0, createdAt: new Date(), updatedAt: new Date(), nextAttemptAt: new Date() }
     }, { upsert: true });
     const now = new Date();
     const claim = await outbox.findOneAndUpdate({
       _id: key,
       $or: [
-        { status: { $in: ["pending", "failed"] } },
-        { status: "sending", leaseUntil: { $lte: now } }
+        { status: { $in: ["pending", "failed"] }, nextAttemptAt: { $lte: now }, attempts: { $lt: 5 } },
+        { status: "sending", leaseUntil: { $lte: now }, attempts: { $lt: 5 } }
       ]
     }, {
       $set: { status: "sending", leaseUntil: new Date(now.getTime() + 60_000), updatedAt: now },
@@ -74,7 +74,7 @@ export async function createVendorBillingNotification(db: Db, input: BillingNoti
       }
     }, { upsert: true });
   } catch {
-    await outbox.updateOne({ _id: key, status: "sending" }, { $set: { status: "failed", smsStatus: "notification_persistence_failed", updatedAt: new Date() }, $unset: { leaseUntil: "" } });
+    await outbox.updateOne({ _id: key, status: "sending" }, { $set: { status: "failed", smsStatus: "notification_persistence_failed", nextAttemptAt: new Date(Date.now() + 60_000), updatedAt: new Date() }, $unset: { leaseUntil: "" } });
     return;
   }
 
@@ -82,11 +82,14 @@ export async function createVendorBillingNotification(db: Db, input: BillingNoti
     const phone = typeof user?.phone === "string" ? user.phone.trim() : "";
     const sent = phone ? await sendBillingSms(phone, body) : false;
     const completedAt = new Date();
+    const attempts = Number(claim.attempts || 1);
+    const retryDelayMs = Math.min(6 * 60 * 60_000, 5 * 60_000 * (2 ** Math.max(0, attempts - 1)));
     await outbox.updateOne({ _id: key, status: "sending" }, {
       $set: {
         status: sent ? "sent" : "failed",
         smsStatus: sent ? "sent" : phone ? "provider_error" : "phone_missing",
         sentAt: sent ? completedAt : null,
+        nextAttemptAt: sent ? null : new Date(completedAt.getTime() + retryDelayMs),
         updatedAt: completedAt
       },
       $unset: { leaseUntil: "" }
@@ -94,4 +97,22 @@ export async function createVendorBillingNotification(db: Db, input: BillingNoti
   } catch {
     // Leave verified payment state untouched if notification persistence fails.
   }
+}
+
+export async function retryPendingVendorBillingNotifications(db: Db, limit = 50) {
+  const now = new Date();
+  const due = await db.collection("vendor_billing_notification_outbox").find({
+    status: "failed", attempts: { $lt: 5 }, nextAttemptAt: { $lte: now },
+    userId: { $type: "objectId" }, reference: { $type: "string" }, amountGhs: { $type: "number" },
+    plan: { $in: ["monthly", "yearly"] }
+  }).sort({ nextAttemptAt: 1, createdAt: 1 }).limit(Math.max(1, Math.min(100, limit))).toArray();
+  let retried = 0;
+  for (const item of due) {
+    await createVendorBillingNotification(db, {
+      userId: item.userId, reference: item.reference, amountGhs: Number(item.amountGhs),
+      plan: item.plan, periodEndAt: item.periodEndAt ?? null
+    });
+    retried += 1;
+  }
+  return { scanned: due.length, retried };
 }
