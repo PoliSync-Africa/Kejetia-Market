@@ -1,0 +1,33 @@
+name: Birthday wishes
+
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send-birthday-wishes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate required secrets
+        env:
+          SITE_URL: ${{ secrets.PRODUCTION_SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          test -n "$SITE_URL" || { echo "PRODUCTION_SITE_URL secret is required"; exit 1; }
+          test -n "$CRON_SECRET" || { echo "CRON_SECRET secret is required"; exit 1; }
+      - name: Trigger birthday wishes
+        env:
+          SITE_URL: ${{ secrets.PRODUCTION_SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --max-time 120 \
+            --request POST "${SITE_URL%/}/api/cron/send-birthday-wishes" \
+            --header "Authorization: Bearer ${CRON_SECRET}" \
+            --header "Content-Type: application/json" \
+            --data '{}'
