@@ -20,7 +20,7 @@ test("rebuilt storefront uses a scoped responsive layout system", async () => {
 
 test("rebuilt storefront scopes the new visual system without removing announcement rotation or homepage functionality", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(home, /<main className=\{`storefront-rebuild-v1\$\{searchResultsVisible \? " storefront-search-active" : ""\}`\}>/);
+  assert.match(home, /<main className=\{`storefront-rebuild-v1\$\{searchResultsVisible \? " storefront-search-active" : ""\}\$\{mobileLayout \? " kj-mobile-home" : ""\}`\}>/);
   assert.match(home, /market-announcement-carousel/);
   assert.match(home, /const HEADER_ANNOUNCEMENT_GROUPS: readonly \(readonly HeaderAnnouncement\[\]\)\[\] = \[/);
   assert.match(home, /market-announcement-marquee-track/);
@@ -60,14 +60,13 @@ test("header utility icons use consistent professional controls with accessible 
   for (const selector of [
     "messages-header-action",
     "notification-trigger",
-    "wishlist-head",
     "account-avatar-only",
   ]) {
     assert.ok(home.includes(selector), "expected header action: " + selector);
     assert.ok(css.includes("header-actions ." + selector), "missing styling for header action: " + selector);
   }
   assert.match(css, /Consistent header utility controls: messages, alerts, saved items and account/);
-  assert.match(css, /:focus-visible[\s\S]*?outline: 3px solid rgba\(255,90,0, \.28\)/);
+  assert.match(css, /:focus-visible[\s\S]*?outline: 3px solid rgba\(243,111,33, \.28\)/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?header-actions \.messages-header-action[\s\S]*?width: 36px !important/);
   assert.match(css, /Header utility cards with compact captions/);
   assert.match(css, /messages-header-action > span\.messages-head-icon \+ span[\s\S]*?font-size: 9px !important;[\s\S]*?font-weight: 400 !important/);
@@ -104,12 +103,13 @@ test("marketplace service messages are integrated into the slim two-lane announc
 test("header has iPhone-inspired rounded top corners and orange Wishlist label", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(home, /aria-label={\x60Wishlist\$\{wishlist\.length \? \x60, \$\{wishlist\.length\} saved\x60 : ""\}\x60}/);
-  assert.match(home, /<span className="wishlist-action-label">Wishlist<\/span>/);
+  // The Wishlist trigger no longer renders in the top header; saved items open from the workspace menu.
+  assert.doesNotMatch(home, /className="header-action wishlist-head"/);
+  assert.match(home, /className="saved-panel" role="dialog"/);
   assert.match(css, /iPhone-inspired rounded upper silhouette and orange Wishlist action/);
   assert.match(css, /border-top-left-radius: 25px !important/);
   assert.match(css, /border-top-right-radius: 25px !important/);
-  assert.match(css, /wishlist-head \.wishlist-action-label[\s\S]*?color: #C44700 !important;[\s\S]*?font-size: 8px !important/);
+  assert.match(css, /wishlist-head \.wishlist-action-label[\s\S]*?color: #9A430C !important;[\s\S]*?font-size: 8px !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?border-top-left-radius: 21px !important/);
 });
 
@@ -121,7 +121,7 @@ test("AI-first search and Filter use consistent responsive rounded controls", as
   assert.match(home, /search-microphone-button/);
   assert.match(home, /search-submit-icon kejetia-ai-submit/);
   assert.match(home, /void askAssistant\(search\)/);
-  assert.match(home, /<Sparkles size=\{21\}/);
+  assert.match(home, /<Sparkles size=\{18\}/);
   assert.match(css, /\.search-bar\.kejetia-ai-search-bar[\s\S]*?border-radius: 28px !important/);
   assert.match(css, /header-filter-wrap > \.header-filter-button[\s\S]*?height: 54px !important/);
   assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1280px\)[\s\S]*?height: 50px !important/);
@@ -140,37 +140,37 @@ test("lower announcement service ticker uses black text with restrained orange i
   assert.match(css, /market-announcement-service-item strong[\s\S]*?color: #171b24 !important/);
   assert.match(css, /market-announcement-service-detail[\s\S]*?color: #171b24 !important/);
   assert.match(css, /market-announcement-service-action[\s\S]*?color: #171b24 !important/);
-  assert.match(css, /market-announcement-service-item > svg[\s\S]*?color: #FF5A00 !important/);
+  assert.match(css, /market-announcement-service-item > svg[\s\S]*?color: #F36F21 !important/);
 });
 
-test("Kejetia AI search uses the current dark prompt styling and responsive control heights", async () => {
-  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
-  assert.match(css, /\.search-bar\.kejetia-ai-search-bar[\s\S]*?background: linear-gradient\(110deg, #202124 0%, #111214 100%\) !important/);
-  assert.match(css, /\.search-submit-icon\.kejetia-ai-submit[\s\S]*?background: linear-gradient\(145deg, #ff8a00 0%, #ff5a00 48%, #9d4edd 100%\) !important/);
-  assert.match(css, /\.search-submit-icon\.kejetia-ai-submit:hover[\s\S]*?filter: brightness\(1\.08\) !important/);
+test("Kejetia AI search uses the approved flat styling and responsive control heights", async () => {
+  const css = await readFile(new URL("../src/app/square-header-rails.css", import.meta.url), "utf8");
+  assert.match(css, /\.search-bar\.kejetia-ai-search-bar[\s\S]*?background: #FFFFFF !important/);
+  assert.match(css, /\.search-submit-icon\.kejetia-ai-submit[\s\S]*?background: var\(--storefront-orange\) !important/);
+  assert.match(css, /\.search-submit-icon\.kejetia-ai-submit:hover[\s\S]*?filter: none !important/);
   assert.match(css, /grid-template-areas: "menu logo search filter actions"/);
-  assert.match(css, /header-filter-wrap > \.header-filter-button[\s\S]*?height: 54px !important/);
-  assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1280px\)[\s\S]*?search-bar\.kejetia-ai-search-bar[\s\S]*?height: 50px !important/);
-  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?search-bar\.kejetia-ai-search-bar[\s\S]*?height: 48px !important/);
+  assert.match(css, /header-filter-wrap > \.header-filter-button[\s\S]*?height: 42px !important/);
+  assert.match(css, /search-bar\.kejetia-ai-search-bar\s*\{[\s\S]*?height: 42px !important/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?search-bar\.kejetia-ai-search-bar\s*\{[\s\S]*?height: 52px !important/);
 });
 
 test("global and premium styles use the exact sampled Kejetia orange for strong orange accents", async () => {
   const globalCss = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const premiumCss = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(globalCss, /--brand-orange:#FF5A00/);
-  assert.match(globalCss, /--brand-orange-rgb:255,90,0/);
-  assert.match(globalCss, /--brand-orange-contrast:#C44700/);
-  assert.match(premiumCss, /--km-premium-orange: #FF5A00/);
+  assert.match(globalCss, /--brand-orange:#F36F21/);
+  assert.match(globalCss, /--brand-orange-rgb:243,111,33/);
+  assert.match(globalCss, /--brand-orange-contrast:#9A430C/);
+  assert.match(premiumCss, /--km-premium-orange: #F36F21/);
   assert.match(premiumCss, /Two-line compact announcement marquee/);
   assert.match(premiumCss, /market-announcement-service-item strong[\s\S]*?color: #171b24 !important/);
-  assert.match(premiumCss, /search-tool-button\s*\{[\s\S]*?color: #FF5A00 !important/);
+  assert.match(premiumCss, /search-tool-button\s*\{[\s\S]*?color: #F36F21 !important/);
 });
 
 test("search input has no inset border or shadow while parent keeps focus feedback", async () => {
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(css, /Remove the nested input focus border so the search field reads as one clean pill/);
   assert.match(css, /header-main > \.search-bar > input:not\(\[type="file"\]\),[\s\S]*?border: 0 !important;[\s\S]*?outline: 0 !important;[\s\S]*?box-shadow: none !important/);
-  assert.match(css, /header-main > \.search-bar:focus-within[\s\S]*?outline: 3px solid rgba\(255,90,0, \.10\) !important/);
+  assert.match(css, /header-main > \.search-bar:focus-within[\s\S]*?outline: 3px solid rgba\(243,111,33, \.10\) !important/);
 });
 
 test("header filter and language menus render above the carousel and close on outside tap or Escape", async () => {
@@ -189,8 +189,8 @@ test("header filter and language menus render above the carousel and close on ou
 test("Kejetia AI launch and photo search remain available in the downward service ticker", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  const start = home.indexOf('className="market-announcement-service-track"');
-  const end = home.indexOf("</div>\n              </div>\n            </div>", start);
+  const start = home.indexOf('trackClassName="market-announcement-service-track"');
+  const end = home.indexOf('<div className={mobileMenu ? "container header-main', start);
   const ticker = home.slice(start, end);
   assert.ok(start >= 0 && end > start, "service ticker must exist inside the header");
   assert.match(ticker, /Try Kejetia AI/);
@@ -336,7 +336,7 @@ test("header message, support, notifications, wishlist and account actions use t
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.ok(home.includes('className="header-action messages-header-action"'));
   assert.ok(home.includes('className="header-action notification-trigger"'));
-  assert.match(home, /className="wishlist-action-label">Wishlist/);
+  assert.doesNotMatch(home, /className="wishlist-action-label">Wishlist/);
   assert.ok(home.includes('account-avatar-only ${isAuthenticated ? "account-avatar-authenticated" : "account-avatar-signed-out"}'));
   assert.match(home, /className="header-action header-support-action"/);
   const start = css.lastIndexOf("Final header action refinement: remove capsule buttons and give every icon a readable label.");
@@ -354,7 +354,7 @@ test("header utility labels remain visible and concise across desktop and mobile
   assert.ok(home.includes("<span>Messages</span>"));
   assert.ok(home.includes("<span>Support</span>"));
   assert.ok(home.includes('<span>{t("notifications")}</span>'));
-  assert.ok(home.includes('className="wishlist-action-label">Wishlist'));
+  assert.ok(!home.includes('className="wishlist-action-label">Wishlist'));
   assert.match(home, /account-profile-label.*Hi,.*Sign In/);
   assert.ok(css.includes("Header utility labels: consistently stack each orange icon above a readable text label"));
   assert.ok(css.includes("flex-direction: column !important"));
@@ -436,7 +436,7 @@ test("header utility actions retain visible names, transparent styling, and unre
     ".account-avatar-only", ".header-support-action"
   ]) assert.ok(finalLayer.includes(selector), `missing responsive utility selector: ${selector}`);
   assert.match(finalLayer, /background:\s*transparent !important/);
-  assert.match(finalLayer, /messages-head-icon i[\s\S]*?background:\s*#ff5a00 !important/);
+  assert.match(finalLayer, /messages-head-icon i[\s\S]*?background:\s*#f36f21 !important/);
   assert.match(finalLayer, /wishlist-head > \.wishlist-action-label[\s\S]*?visibility:\s*visible !important/);
   assert.match(finalLayer, /header-support-action > span[\s\S]*?display:\s*inline !important/);
   assert.match(finalLayer, /@media \(max-width: 760px\)[\s\S]*?account-avatar-only > \.account-profile-label[\s\S]*?visibility:\s*visible !important/);
@@ -561,16 +561,16 @@ test("dropdown dismissal clears stale pins and the category trigger remains abov
   assert.ok(backdropRule.includes("z-index: 10042 !important"));
 });
 
-test("category mega-menu selections clear their pin and close the menu", async () => {
+test("mega-menu category selections clear the active pin and close the menu", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  const start = home.indexOf("const applyMegaMenuSelection = (query: string, category: string) => {");
-  const end = home.indexOf("\n  };", start);
-  assert.ok(start >= 0 && end > start, "category selection handler must exist");
-  const handler = home.slice(start, end);
-  assert.match(handler, /setMegaMenuOpen\(false\);[\s\S]*?pinnedDropdownsRef\.current\.delete\("megaCategories"\)/);
-  assert.match(handler, /setCategoryMenuOpen\(false\);[\s\S]*?pinnedDropdownsRef\.current\.delete\("categories"\)/);
-  assert.match(handler, /refreshCatalogueWithFilters\(\{\}, query, category, activeBusinessType\)/);
-  assert.match(handler, /requestAnimationFrame\([\s\S]*?getElementById\("products"\)/);
+  const selectionStart = home.indexOf("const applyMegaMenuSelection =");
+  const selectionEnd = home.indexOf("\n\n  return (", selectionStart);
+  assert.ok(selectionStart >= 0 && selectionEnd > selectionStart, "the current mega-menu selection handler must exist");
+  const selectionHandler = home.slice(selectionStart, selectionEnd);
+  assert.match(selectionHandler, /setActiveCategory\(category\)/);
+  assert.match(selectionHandler, /refreshCatalogueWithFilters\(\{\}, query, category, activeBusinessType\)/);
+  assert.match(selectionHandler, /setMegaMenuOpen\(false\)/);
+  assert.match(selectionHandler, /pinnedDropdownsRef\.current\.delete\("megaCategories"\)/);
 });
 
 test("dropdown pointer leave uses a short grace period and preserves pinned menus", async () => {
@@ -628,7 +628,7 @@ test("outside clicks clear only the dismissed menu pin and preserve the menu bei
   const handler = home.slice(start, end);
   assert.ok(start >= 0 && end > start);
   assert.doesNotMatch(handler, /pinnedDropdownsRef\.current\.clear\(\)/);
-  for (const key of ["wishlistMenu", "accountMenu", "supportMenu", "filters", "languageMenu", "categories", "megaCategories", "workspace"]) {
+  for (const key of ["wishlistMenu", "accountMenu", "supportMenu", "filters", "languageMenu", "megaCategories", "workspace"]) {
     assert.ok(handler.includes('pinnedDropdownsRef.current.delete("' + key + '")'), "outside dismissal must clear " + key);
   }
 });
@@ -664,7 +664,7 @@ test("final compact header override wins over pale-grey strip rules and preserve
 test("Wishlist and order tracking stay in workspace while Support remains header-only", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
-  assert.match(home, /className="header-action wishlist-head"/);
+  assert.doesNotMatch(home, /className="header-action wishlist-head"/);
   assert.match(home, /className="header-action header-support-action"/);
   const sharedMenu = await readFile(new URL("../src/components/WorkspaceMenuContent.tsx", import.meta.url), "utf8");
   assert.match(sharedMenu, /label: "Saved items", href: "\/\?saved=1"/);
@@ -711,6 +711,7 @@ test("compact header hides Wishlist from the header but preserves the header-onl
 test("Kejetia storefront uses one AI-first search bar with plus-photo, microphone and sparkle submit on all breakpoints", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+  const finalCss = await readFile(new URL("../src/app/square-header-rails.css", import.meta.url), "utf8");
   const start = home.indexOf('<form className="search-bar kejetia-ai-search-bar"');
   const end = home.indexOf("</form>", start);
   assert.notEqual(start, -1, "unified AI search form should exist");
@@ -725,7 +726,7 @@ test("Kejetia storefront uses one AI-first search bar with plus-photo, microphon
   assert.match(css, /\.search-bar\.kejetia-ai-search-bar/);
   assert.match(css, /@media \(min-width: 761px\) and \(max-width: 1280px\)/);
   assert.match(css, /@media \(max-width: 760px\)/);
-  assert.match(css, /background: linear-gradient\(145deg, #ff8a00 0%, #ff5a00 48%, #9d4edd 100%\) !important/);
+  assert.match(finalCss, /search-submit-icon\.kejetia-ai-submit[\s\S]*?background: var\(--storefront-orange\) !important/);
 });
 
 
@@ -831,4 +832,25 @@ test("search precedes Filter in the desktop flex breakpoint as requested", async
   const finalFix = css.slice(css.lastIndexOf("/* Keep AI search before Filter at the flex breakpoint too"));
   assert.match(finalFix, /\.search-bar\.kejetia-ai-search-bar\s*\{\s*order: 3 !important/);
   assert.match(finalFix, /\.header-filter-wrap\s*\{\s*order: 4 !important/);
+});
+
+
+test("category entry points use the single mega menu and selection clears its pin", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(home, /className="storefront-primary-nav"/, "legacy primary category navigation must remain absent");
+  assert.doesNotMatch(home, /all-categories-wrap|setCategoryMenuOpen|categoryMenuOpen/, "obsolete category menu state and selectors must remain absent");
+  const selectionStart = home.indexOf("const applyMegaMenuSelection = (query: string, category: string) => {");
+  const selectionEnd = home.indexOf("\n\n  return (", selectionStart);
+  const selection = home.slice(selectionStart, selectionEnd);
+  assert.ok(selectionStart >= 0 && selectionEnd > selectionStart, "single category selection handler should exist");
+  assert.match(selection, /setActiveCategory\(category\)/, "selection should apply the selected category");
+  assert.match(selection, /setMegaMenuOpen\(false\)/, "selection should close the visible category menu");
+  assert.match(selection, /pinnedDropdownsRef\.current\.delete\("megaCategories"\)/, "selection should clear the visible category menu pin");
+  const openStart = home.indexOf("const openMegaCategoryMenu = () => {");
+  const openEnd = home.indexOf("\n  const applyMegaMenuSelection", openStart);
+  const openHandler = home.slice(openStart, openEnd);
+  assert.ok(openStart >= 0 && openEnd > openStart, "shared category-menu opener should exist");
+  assert.match(openHandler, /setMegaMenuOpen\(true\)/, "category opener should show the mega-menu");
+  assert.match(openHandler, /pinnedDropdownsRef\.current\.add\("megaCategories"\)/, "category opener should pin the visible menu");
+  assert.match(openHandler, /document\.querySelector\("\.kejetia-category-mega-wrap"\)\?\.scrollIntoView/, "category opener should scroll to the rendered mega-menu");
 });
