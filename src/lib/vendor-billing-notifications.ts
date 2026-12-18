@@ -86,10 +86,10 @@ export async function createVendorBillingNotification(db: Db, input: BillingNoti
     const retryDelayMs = Math.min(6 * 60 * 60_000, 5 * 60_000 * (2 ** Math.max(0, attempts - 1)));
     await outbox.updateOne({ _id: key, status: "sending" }, {
       $set: {
-        status: sent ? "sent" : "failed",
+        status: sent ? "sent" : phone ? "failed" : "skipped",
         smsStatus: sent ? "sent" : phone ? "provider_error" : "phone_missing",
         sentAt: sent ? completedAt : null,
-        nextAttemptAt: sent ? null : new Date(completedAt.getTime() + retryDelayMs),
+        nextAttemptAt: sent || !phone ? null : new Date(completedAt.getTime() + retryDelayMs),
         updatedAt: completedAt
       },
       $unset: { leaseUntil: "" }
