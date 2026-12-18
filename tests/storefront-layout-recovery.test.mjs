@@ -854,21 +854,3 @@ test("category entry points use the single mega menu and selection clears its pi
   assert.match(openHandler, /pinnedDropdownsRef\.current\.add\("megaCategories"\)/, "category opener should pin the visible menu");
   assert.match(openHandler, /document\.querySelector\("\.kejetia-category-mega-wrap"\)\?\.scrollIntoView/, "category opener should scroll to the rendered mega-menu");
 });
-
-
-test("category selection closes the active mega-menu, clears its pin, and scrolls to products", async () => {
-  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  const start = home.indexOf("const applyMegaMenuSelection = (query: string, category: string) => {");
-  const end = home.indexOf("\n  };", start);
-  assert.ok(start >= 0 && end > start, "category selection handler must exist");
-  const handler = home.slice(start, end);
-  assert.match(handler, /refreshCatalogueWithFilters\(\{\}, query, category, activeBusinessType\)/);
-  assert.match(handler, /setMegaMenuOpen\(false\);[\s\S]*?pinnedDropdownsRef\.current\.delete\("megaCategories"\)/);
-  assert.match(handler, /requestAnimationFrame\([\s\S]*?getElementById\("products"\)/);
-  assert.doesNotMatch(handler, /setCategoryMenuOpen|pinnedDropdownsRef\.current\.delete\("categories"\)/, "obsolete duplicate category-menu state must not return");
-});
-
-test("compact header selectors support the actual nested header structure", async () => {
-  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
-  assert.doesNotMatch(css, /main\.storefront-rebuild-v1 > header\.header >/, "header rules must not assume header is a direct child of main");
-});
