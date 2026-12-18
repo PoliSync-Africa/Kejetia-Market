@@ -24,6 +24,11 @@ const schedules = [
     workflow: "../.github/workflows/purge-scheduled-account-deletions.yml",
     route: "../src/app/api/cron/purge-scheduled-account-deletions/route.ts",
     endpoint: "/api/cron/purge-scheduled-account-deletions"
+  },
+  {
+    workflow: "../.github/workflows/send-birthday-wishes.yml",
+    route: "../src/app/api/cron/send-birthday-wishes/route.ts",
+    endpoint: "/api/cron/send-birthday-wishes"
   }
 ];
 
