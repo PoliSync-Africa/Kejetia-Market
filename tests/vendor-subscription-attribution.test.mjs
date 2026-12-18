@@ -31,7 +31,7 @@ test("vendor registration makes referral attribution optional but requires an ex
 });
 
 test("vendor registration offers a same-number option and validates a separate WhatsApp number when selected", () => {
-  assert.match(onboarding, /Use the same phone number for calls and WhatsApp/);
+  assert.match(onboarding, /Use one phone number for both calls and WhatsApp/);
   assert.match(onboarding, /!form\.whatsappSameAsPhone && <label className="field-label">WhatsApp contact number/);
   assert.match(onboarding, /placeholder="\+233xxxxxxxxx"[\s\S]*?required/);
   assert.match(onboarding, /GhanaPostGPS digital address <span className="muted">\(optional\)<\/span>/);
@@ -53,20 +53,19 @@ test("vendor registration offers a same-number option and validates a separate W
   assert.match(read("../src/app/HomePageClient.tsx"), /tel:/);
 });
 
-test("approved vendor applications start a 30-day trial", () => {
-  assert.match(approval, /30 \* 24 \* 60 \* 60 \* 1000/);
-  assert.match(approval, /vendorSubscription\.trialStartedAt/);
-  assert.match(approval, /vendorSubscription\.trialEndsAt/);
+test("approved vendor applications wait for their first approved listing before the 30-day trial", () => {
+  assert.match(approval, /pending_first_listing/);
+  assert.match(approval, /awaitingFirstListing/);
   assert.match(approval, /hasCurrentPaidSubscription/);
 });
 
 test("monthly and yearly subscription checkout and verification bind exact GHS prices", () => {
-  assert.match(initialize, /plan === "yearly" \? 1050 : 100/);
+  assert.match(initialize, /quoteVendorSubscription\(/);
   assert.match(initialize, /amountSubunit = amountGhs \* 100/);
   assert.match(initialize, /purpose: "vendor_subscription", plan/);
-  assert.match(verify, /expectedAmountSubunit = plan === "yearly" \? 105000 : 10000/);
+  assert.match(verify, /expectedAmountSubunit = expectedPaymentAmountSubunit\(payment\)/);
   assert.match(verify, /Number\(data\.amount\) !== expectedAmountSubunit/);
-  assert.match(webhook, /expectedSubscriptionAmount = subscriptionPlan === "yearly" \? 105000 : 10000/);
+  assert.match(webhook, /expectedSubscriptionAmount = expectedPaymentAmountSubunit\(payment\)/);
   assert.match(verify, /String\(data\.currency \|\| ""\)\.toUpperCase\(\) !== "GHS"/);
   assert.match(webhook, /reference\.startsWith\("vendor-sub-"\)/);
   assert.match(webhook, /vendor_subscription_amount_currency_mismatch/);

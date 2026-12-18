@@ -28,7 +28,7 @@ export async function GET() {
       editableSettings: ["defaultLowStockThreshold"]
     },
     operationalCounts: { activeProducts, pendingSellerApplications },
-    notice: "The default low-stock threshold is configurable here. Vendor subscription prices are GH₵100 monthly and GH₵1,050 yearly; payment verification, trial eligibility and expiry enforcement are handled by the subscription workflow."
+    notice: "The default low-stock threshold is configurable here. Vendor subscription prices are GH₵85 monthly and GH₵960 yearly, with an introductory GH₵40 per month for the first three paid months; payment verification, trial eligibility and expiry enforcement are handled by the subscription workflow."
   }, { headers: { "Cache-Control": "no-store" } });
 }
 

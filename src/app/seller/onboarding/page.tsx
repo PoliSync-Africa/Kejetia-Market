@@ -80,7 +80,7 @@ const INITIAL_FORM: SellerForm = {
   email: "",
   phone: "",
   whatsappPhone: "",
-  whatsappSameAsPhone: true,
+  whatsappSameAsPhone: false,
   referralOther: "",
   ghanaCardNumber: "",
   ghanaPostGpsAddress: "",
@@ -265,7 +265,7 @@ export default function SellerRegistrationPage() {
           referralSource: profileData.referralSource || current.referralSource,
           referralOther: profileData.referralOther || current.referralOther,
           whatsappPhone: profileData.whatsappPhone || current.whatsappPhone,
-          whatsappSameAsPhone: profileData.whatsappSameAsPhone !== false,
+          whatsappSameAsPhone: profileData.whatsappSameAsPhone === true,
         }));
       } catch {
         if (active) setAuthState("guest");
@@ -1021,7 +1021,7 @@ export default function SellerRegistrationPage() {
                   onChange={(event) => update("whatsappSameAsPhone", event.target.checked)}
                   style={{ width: 18, height: 18, marginTop: 3, flexShrink: 0 }}
                 />
-                <span><strong>Use the same phone number for calls and WhatsApp</strong><small className="muted" style={{ display: "block" }}>Customers will use your verified Ghana phone number for both contact methods.</small></span>
+                <span><strong>Use one phone number for both calls and WhatsApp</strong><small className="muted" style={{ display: "block" }}>Customers will use your verified Ghana phone number for both contact methods.</small></span>
               </label>
               {!form.whatsappSameAsPhone && <label className="field-label">WhatsApp contact number
                 <input

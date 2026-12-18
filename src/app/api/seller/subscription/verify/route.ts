@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
 import { readJsonObjectLimited } from "@/lib/limited-json";
+import { applyVerifiedVendorPayment, expectedPaymentAmountSubunit } from "@/lib/vendor-subscription-pricing.mjs";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -75,7 +76,7 @@ export async function POST(request: Request) {
     }, { status: 409, headers: NO_STORE });
   }
   const plan = payment.plan === "yearly" ? "yearly" : "monthly";
-  const expectedAmountSubunit = plan === "yearly" ? 105000 : 10000;
+  const expectedAmountSubunit = expectedPaymentAmountSubunit(payment);
   const expectedAmountGhs = expectedAmountSubunit / 100;
   if (String(data.reference || "") !== reference || Number(data.amount) !== expectedAmountSubunit ||
       Number(payment.amountSubunit) !== expectedAmountSubunit ||
@@ -98,29 +99,15 @@ export async function POST(request: Request) {
       const profiles = db.collection("seller_profiles");
       const profile = await profiles.findOne({ userId: user._id, status: "approved" }, { session, projection: { vendorSubscription: 1 } });
       if (!profile) throw new Error("APPROVED_VENDOR_PROFILE_NOT_FOUND");
-      const rawExistingEnd = profile.vendorSubscription?.currentPeriodEndAt;
-      const parsedExistingEnd = rawExistingEnd instanceof Date ? rawExistingEnd : typeof rawExistingEnd === "string" ? new Date(rawExistingEnd) : null;
-      const existingEnd = parsedExistingEnd && Number.isFinite(parsedExistingEnd.getTime()) ? parsedExistingEnd : now;
-      const periodStartAt = existingEnd > now ? existingEnd : now;
-      const periodDays = plan === "yearly" ? 365 : 30;
-      const periodEndAt = new Date(periodStartAt.getTime() + periodDays * 24 * 60 * 60 * 1000);
+      const applied = applyVerifiedVendorPayment(profile.vendorSubscription, { plan, pricingTier: current.pricingTier, reference }, now);
+      if (!applied.ok) throw new Error("INTRODUCTORY_ENTITLEMENT_UNAVAILABLE");
+      const { periodStartAt, periodEndAt } = applied;
       const paymentUpdate = await payments.updateOne({ _id: payment._id, status: current.status }, {
         $set: { status: "paid", paidAt: now, providerTransactionId: String(data.id || ""), verifiedAmountSubunit: expectedAmountSubunit, verifiedCurrency: "GHS", updatedAt: now }
       }, { session });
       if (paymentUpdate.modifiedCount !== 1) throw new Error("SUBSCRIPTION_PAYMENT_CONFLICT");
       const profileUpdate = await profiles.updateOne({ userId: user._id, status: "approved" }, {
-        $set: {
-          "vendorSubscription.status": "active",
-          "vendorSubscription.currency": "GHS",
-          "vendorSubscription.monthlyPriceGhs": 100,
-          "vendorSubscription.plan": plan,
-          "vendorSubscription.yearlyPriceGhs": 1050,
-          "vendorSubscription.lastPaidPlan": plan,
-          "vendorSubscription.lastPaymentReference": reference,
-          "vendorSubscription.lastPaidPeriodStartAt": periodStartAt,
-          "vendorSubscription.currentPeriodEndAt": periodEndAt,
-          "vendorSubscription.updatedAt": now
-        },
+        $set: applied.set,
         $unset: { "vendorSubscription.transitionPeriod": "", "vendorSubscription.transitionStartedAt": "", "vendorSubscription.transitionIssuedBy": "" }
       }, { session });
       if (profileUpdate.matchedCount !== 1) throw new Error("VENDOR_SUBSCRIPTION_UPDATE_CONFLICT");
@@ -133,13 +120,21 @@ export async function POST(request: Request) {
       );
       await db.collection("admin_audit_log").insertOne({
         action: "vendor_subscription_payment_verified", actorId: user._id, actorRole: "vendor",
-        targetType: "vendor_subscription", targetId: user._id, reference, amountGhs: expectedAmountGhs, plan,
+        targetType: "vendor_subscription", targetId: user._id, reference, amountGhs: expectedAmountGhs, plan, pricingTier: applied.tier,
         currency: "GHS", periodStartAt, periodEndAt, createdAt: now
       }, { session });
       result = { paid: true, periodEndAt };
     });
   } catch (error) {
     const code = error instanceof Error ? error.message : "";
+    if (code === "INTRODUCTORY_ENTITLEMENT_UNAVAILABLE") {
+      // The payment was quoted at the introductory price but that month's
+      // entitlement is no longer available. Never activate; an administrator decides.
+      await payments.updateOne({ _id: payment._id, status: { $ne: "paid" } }, {
+        $set: { status: "manual_review", mismatchDetectedAt: new Date(), mismatchReason: "introductory_entitlement_unavailable", verifiedAmountSubunit: expectedAmountSubunit, verifiedCurrency: "GHS", updatedAt: new Date() }
+      });
+      return NextResponse.json({ error: "This payment was made at the introductory price, but that introductory month is no longer available. It has been flagged for manual review; no subscription was activated." }, { status: 409, headers: NO_STORE });
+    }
     if (code === "SUBSCRIPTION_PAYMENT_NOT_PAYABLE") return NextResponse.json({ error: "This payment is not in a verifiable state." }, { status: 409, headers: NO_STORE });
     return NextResponse.json({ error: "Payment was verified by Paystack but the subscription update could not be completed safely. Retry verification or contact support." }, { status: 503, headers: NO_STORE });
   } finally {

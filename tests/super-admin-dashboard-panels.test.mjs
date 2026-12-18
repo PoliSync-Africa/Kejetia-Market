@@ -52,7 +52,7 @@ test("platform settings safely update the supported low-stock threshold and audi
   assert.ok(route.includes("defaultLowStockThreshold"));
   assert.ok(route.includes("withTransaction"));
   assert.ok(route.includes('collection("admin_audit_log").insertOne'));
-  assert.ok(route.includes("Vendor subscription prices are GH₵100 monthly and GH₵1,050 yearly"));
+  assert.ok(route.includes("Vendor subscription prices are GH₵85 monthly and GH₵960 yearly"));
   assert.ok(sellerProducts.includes("platformSettings"));
   assert.ok(sellerProducts.includes("lowStockThreshold: defaultLowStockThreshold"));
 });

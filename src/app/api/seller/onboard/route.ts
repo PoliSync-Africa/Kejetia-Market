@@ -84,7 +84,8 @@ export async function GET() {
   referralSource:profile?.referralSource||"",
   referralOther:profile?.referralOther||"",
   whatsappPhone:profile?.whatsappPhone||profile?.phone||user.phone||"",
-  whatsappSameAsPhone:profile?.whatsappSameAsPhone !== false,
+  // Unticked until the vendor chooses it; a saved profile keeps what it stored.
+  whatsappSameAsPhone:profile ? profile.whatsappSameAsPhone !== false : false,
   phoneVerified:Boolean(profile?.phoneVerifiedAt),
   businessCertificateNumber:profile?.businessCertificateNumber||"",
   businessType:profile?.businessType||user.businessType||"",

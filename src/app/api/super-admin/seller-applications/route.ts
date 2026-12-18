@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { VENDOR_SUBSCRIPTION_PRICING } from "@/lib/vendor-subscription-pricing.mjs";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { ObjectId } from "mongodb";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
@@ -246,19 +247,19 @@ export async function POST(request: Request) {
         : null;
       const hasCurrentPaidSubscription = ["active", "paid"].includes(String(profile.vendorSubscription?.status || "")) &&
         Boolean(existingPeriodEnd && Number.isFinite(existingPeriodEnd.getTime()) && existingPeriodEnd > reviewedAt);
-      const trialEndAt = new Date(reviewedAt.getTime() + 30 * 24 * 60 * 60 * 1000);
+      // A vendor who already had a trial or a paid period never gets a second trial.
+      const awaitingFirstListing = !profile.vendorSubscription?.trialStartedAt && !existingPeriodEnd;
       const profileUpdate = await db.collection("seller_profiles").updateOne(
         { _id: profileId, status: "pending" },
         {
           $set: {
-            ...(decision === "approve" && !hasCurrentPaidSubscription ? {
-              "vendorSubscription.status": "trial",
-              "vendorSubscription.trialStartedAt": reviewedAt,
-              "vendorSubscription.trialEndsAt": trialEndAt,
-              "vendorSubscription.currentPeriodEndAt": trialEndAt,
-              "vendorSubscription.currency": "GHS",
-              "vendorSubscription.monthlyPriceGhs": 100,
-              "vendorSubscription.yearlyPriceGhs": 1050,
+            ...(decision === "approve" && !hasCurrentPaidSubscription && awaitingFirstListing ? {
+              // The 30-day trial starts later, when the first listing is approved.
+              "vendorSubscription.status": "pending_first_listing",
+              "vendorSubscription.currency": VENDOR_SUBSCRIPTION_PRICING.currency,
+              "vendorSubscription.monthlyPriceGhs": VENDOR_SUBSCRIPTION_PRICING.standardMonthlyPriceGhs,
+              "vendorSubscription.introductoryMonthlyPriceGhs": VENDOR_SUBSCRIPTION_PRICING.introductoryMonthlyPriceGhs,
+              "vendorSubscription.yearlyPriceGhs": VENDOR_SUBSCRIPTION_PRICING.annualPriceGhs,
               "vendorSubscription.updatedAt": reviewedAt,
             } : {}),
             status: nextStatus,
