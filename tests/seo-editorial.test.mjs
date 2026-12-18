@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const sitemap = read("../src/app/sitemap.ts");
+const robots = read("../src/app/robots.ts");
 const blogIndex = read("../src/app/blog/page.tsx");
 const blogArticle = read("../src/app/blog/[slug]/page.tsx");
 const content = read("../src/lib/seo-editorial-content.ts");
@@ -19,6 +20,15 @@ test("editorial hub and each published guide are explicitly included in the publ
     'path: "/blog/how-small-businesses-can-sell-online-in-ghana"',
     'path: "/blog/questions-to-ask-before-paying-an-online-vendor"',
   ]) assert.ok(sitemap.includes(path), "Missing sitemap entry: " + path);
+});
+
+test("SEO crawler policy exposes public search content and declares the sitemap", () => {
+  for (const agent of ["OAI-SearchBot", "Claude-SearchBot", "PerplexityBot", "Googlebot", "bingbot"]) {
+    assert.match(robots, new RegExp('userAgent: "' + agent + '"'));
+  }
+  assert.match(robots, /sitemap: `\$\{siteUrl\}\/sitemap\.xml`/);
+  assert.match(robots, /userAgent: "GPTBot"[\s\S]*?disallow: "\/"/);
+  assert.match(robots, /userAgent: "ClaudeBot"[\s\S]*?disallow: "\/"/);
 });
 
 test("editorial routes provide unique metadata, canonicals, and article structured data", () => {
