@@ -27,9 +27,9 @@ export async function storePendingVendorCardAuthorization({ db, userId, payment,
         consentPaymentReference: payment.reference,
         authorizationChannel: "card",
         reusable: true,
-        lastFour: typeof authorization.last4 === "string" && /^\\d{4}$/.test(authorization.last4) ? authorization.last4 : null,
-        expiryMonth: /^\\d{1,2}$/.test(String(authorization.exp_month || "")) ? Number(authorization.exp_month) : null,
-        expiryYear: /^\\d{4}$/.test(String(authorization.exp_year || "")) ? Number(authorization.exp_year) : null,
+        lastFour: typeof authorization.last4 === "string" && /^\d{4}$/.test(authorization.last4) ? authorization.last4 : null,
+        expiryMonth: /^\d{1,2}$/.test(String(authorization.exp_month || "")) ? Number(authorization.exp_month) : null,
+        expiryYear: /^\d{4}$/.test(String(authorization.exp_year || "")) ? Number(authorization.exp_year) : null,
         updatedAt: now
       },
       $setOnInsert: { createdAt: now }
