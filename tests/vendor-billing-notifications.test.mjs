@@ -17,6 +17,9 @@ test("billing notices are idempotent and cannot change payment state", () => {
   assert.match(helper, /status: \{ \$in: \["pending", "failed"\] \}/);
   assert.match(helper, /ARKESEL_API_KEY/);
   assert.match(helper, /sms\.arkesel\.com\/api\/v2\/sms\/send/);
+  assert.match(helper, /retryPendingVendorBillingNotifications/);
+  assert.match(helper, /nextAttemptAt/);
+  assert.match(retryCron, /retryPendingVendorBillingNotifications\(db, 50\)/);
 });
 
 test("both Paystack webhook and callback verification invoke the same billing notification service", () => {
