@@ -2664,8 +2664,8 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
       <p className="kejetia-footer-payment-copy">Mobile money and card payment options</p>
       <div className="kejetia-footer-payments" aria-label="Payment methods">
         <span className="kejetia-payment-logo kejetia-payment-mtn" role="img" aria-label="MTN Mobile Money"><PaymentBrandLogo brand="mtn" /><small>MoMo</small></span>
-        <span className="kejetia-payment-logo kejetia-payment-telecel" role="img" aria-label="Telecel Cash"><b>Telecel</b><small>Cash</small></span>
-        <span className="kejetia-payment-logo kejetia-payment-at" role="img" aria-label="AT Money"><b>AT</b><small>Money</small></span>
+        <span className="kejetia-payment-logo kejetia-payment-telecel" role="img" aria-label="Telecel Cash"><PaymentBrandLogo brand="telecel" /></span>
+        <span className="kejetia-payment-logo kejetia-payment-at" role="img" aria-label="AT Money"><PaymentBrandLogo brand="at" /></span>
         <span className="kejetia-payment-logo kejetia-payment-visa" role="img" aria-label="Visa"><PaymentBrandLogo brand="visa" /></span>
         <span className="kejetia-payment-logo kejetia-payment-mastercard" role="img" aria-label="Mastercard"><PaymentBrandLogo brand="mastercard" /></span>
       </div>
