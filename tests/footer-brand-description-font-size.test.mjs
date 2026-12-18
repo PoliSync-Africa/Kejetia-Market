@@ -14,5 +14,5 @@ test("footer brand description targets the live Kejetia footer markup", () => {
 
 test("final-loaded storefront stylesheet keeps footer description compact on desktop and mobile", () => {
   assert.match(footerStyles, /\.kejetia-approved-footer \.kejetia-footer-brand\s*>\s*p[^{}]*\{[^}]*font-size:\s*13px\s*!important/s);
-  assert.match(footerStyles, /@media\s*\(max-width:\s*640px\)[\s\S]*?\.kejetia-approved-footer \.kejetia-footer-brand\s*>\s*p[^{}]*\{[^}]*font-size:\s*12px\s*!important/s);
+  assert.match(footerStyles, /@media \(max-width: 640px\) \{\s*html body main\.storefront-rebuild-v1:not\(#kejetia-legacy\):not\(#kejetia-body-legacy\) > footer\.kejetia-approved-footer \.kejetia-footer-brand > p \{\s*font-size: 12px !important;/s);
 });
