@@ -2669,6 +2669,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
     <section className="kejetia-footer-column" aria-labelledby="kejetia-footer-customer">
       <h2 id="kejetia-footer-customer">Customer support</h2>
       <Link href="/help">Help centre</Link>
+      <Link href="/blog">Shopping guides</Link>
       <Link href="/legal/support-policy">Customer support</Link>
       <Link href="/orders">Track an order</Link>
       <Link href="/legal/returns">Returns &amp; refunds</Link>
@@ -2681,7 +2682,6 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
       <Link href="/seller-policies">Vendor policies</Link>
       <Link href="/advertiser/signup">Promotion services</Link>
       <Link href="/seller">Vendor workspace</Link>
-      <Link href="/blog">Shopping guides</Link>
     </section>
     <section className="kejetia-footer-column kejetia-footer-payment-column" aria-labelledby="kejetia-footer-payment">
       <h2 id="kejetia-footer-payment">We accept</h2>
