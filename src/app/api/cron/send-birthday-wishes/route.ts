@@ -103,7 +103,7 @@ export async function POST(request: Request) {
     }
   }
 
-  let created = 0, smsSent = 0, smsFailed = 0, skipped = 0;
+  let created = 0, smsSent = 0, smsFailed = 0, smsSkipped = 0, skipped = 0;
   const outbox = db.collection("birthday_wish_outbox");
   const notifications = db.collection("notifications");
   for (const user of candidates.values()) {
@@ -151,19 +151,21 @@ export async function POST(request: Request) {
     const completedAt = new Date();
     await outbox.updateOne({ _id: key, status: "sending" }, {
       $set: {
-        status: sms.ok ? "sent" : "failed",
-        smsStatus: sms.ok ? "sent" : "failed",
-        smsFailureReason: sms.ok ? null : sms.reason,
-        completedAt: sms.ok ? completedAt : null,
+        status: sms.ok || sms.reason === "phone_missing" ? "sent" : "failed",
+        smsStatus: sms.ok ? "sent" : sms.reason === "phone_missing" ? "skipped" : "failed",
+        smsFailureReason: sms.ok || sms.reason === "phone_missing" ? null : sms.reason,
+        completedAt: sms.ok || sms.reason === "phone_missing" ? completedAt : null,
         updatedAt: completedAt
       },
       $unset: { leaseUntil: "" }
     });
-    if (sms.ok) smsSent += 1; else smsFailed += 1;
+    if (sms.ok) smsSent += 1;
+    else if (sms.reason === "phone_missing") smsSkipped += 1;
+    else smsFailed += 1;
   }
 
   return NextResponse.json({
-    ok: true, date: now.toISOString().slice(0, 10), candidates: candidates.size,
-    notificationsCreated: created, smsSent, smsFailed, skipped
-  }, { headers: { "Cache-Control": "no-store" } });
+    ok: smsFailed === 0, date: now.toISOString().slice(0, 10), candidates: candidates.size,
+    notificationsCreated: created, smsSent, smsFailed, smsSkipped, skipped
+  }, { status: smsFailed > 0 ? 503 : 200, headers: { "Cache-Control": "no-store" } });
 }
