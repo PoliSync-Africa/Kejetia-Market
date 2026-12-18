@@ -9,6 +9,7 @@ import type { Db, Document } from "mongodb";
 import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
 import { isValidStoredCampaignCreative } from "@/lib/campaign-media";
 import { recordAdvertisingPaymentLedger } from "@/lib/advertising-payment-ledger";
+import { notifyVerifiedVendorBillingPayment } from "@/lib/vendor-billing-notifications";
 
 async function postWebhook(request: Request) {
   // Bound the webhook body before buffering it for signature verification.
@@ -435,7 +436,16 @@ async function postWebhook(request: Request) {
       }, { upsert: true });
       return NextResponse.json({ ok: true, manualReview: true });
     }
-    if (payment.status === "paid") return NextResponse.json({ ok: true });
+    if (payment.status === "paid") {
+      try {
+        await notifyVerifiedVendorBillingPayment(db, {
+          userId: payment.userId, reference,
+          plan: payment.plan === "yearly" ? "yearly" : "monthly",
+          amountSubunit: Number(payment.amountSubunit)
+        });
+      } catch { /* Payment state remains authoritative; notifications can be retried. */ }
+      return NextResponse.json({ ok: true });
+    }
     const session = client.startSession();
     try {
       await session.withTransaction(async () => {
@@ -487,6 +497,12 @@ async function postWebhook(request: Request) {
     } finally {
       await session.endSession();
     }
+    try {
+      await notifyVerifiedVendorBillingPayment(db, {
+        userId: payment.userId, reference, plan: subscriptionPlan,
+        amountSubunit: expectedSubscriptionAmount
+      });
+    } catch { /* Do not turn a verified payment into a webhook failure because a notice failed. */ }
     return NextResponse.json({ ok: true });
   }
 
