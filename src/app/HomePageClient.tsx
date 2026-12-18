@@ -2306,29 +2306,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
             </>}
           </section>
 
-          <section id="categories" className="storefront-reference-categories container" aria-labelledby="storefront-reference-categories-title">
-            <div className="storefront-reference-section-head">
-              <h2 id="storefront-reference-categories-title">Shop by Category</h2>
-              <button type="button" onClick={openMegaCategoryMenu}>View all categories <ArrowUpRight size={17} aria-hidden="true" /></button>
-            </div>
-            <div className="storefront-reference-category-grid">
-              {categories.slice(0, 7).map((category) => {
-                const CategoryIcon = iconMap[category.icon] || ShoppingBag;
-                return <button type="button" className="storefront-reference-category-tile" key={category.name} onClick={() => {
-                  setActiveCategory(category.name);
-                  refreshCatalogueWithFilters({}, search, category.name, activeBusinessType);
-                  document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}>
-                  <span className="storefront-reference-category-icon"><CategoryIcon size={27} strokeWidth={1.8} aria-hidden="true" /></span>
-                  <strong>{categoryName(category.name)}</strong>
-                </button>;
-              })}
-              <button type="button" className="storefront-reference-category-tile storefront-reference-category-more" onClick={openMegaCategoryMenu}>
-                <span className="storefront-reference-category-icon"><LayoutGrid size={27} strokeWidth={1.8} aria-hidden="true" /></span>
-                <strong>More categories</strong>
-              </button>
-            </div>
-          </section>
+
 
         </section>;
       })()}
@@ -2511,14 +2489,13 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
         </section>;
       })()}
 
-      <section className="category-rail" aria-label="Quick shop by category">
+      <section className="category-rail" aria-label="Shop by category">
         <div className="category-rail-inner">
+          <div className="category-rail-heading"><h2>Shop by Category</h2><button type="button" onClick={openMegaCategoryMenu}>View all categories <ArrowUpRight size={17} aria-hidden="true" /></button></div>
           <div className="category-rail-carousel-shell" aria-label="Scrollable product categories">
-            <button type="button" className="category-rail-arrow" aria-label={t("scrollCategoriesBack")} onClick={() => { pauseCategoryRailTemporarily(); categoryRailRef.current?.scrollBy({left:-240,behavior:"smooth"}); }}>‹</button>
             <div id="category-rail-track" ref={categoryRailRef} className="category-rail-track" onPointerDown={() => setCategoryRailPaused(true)} onPointerUp={pauseCategoryRailTemporarily} onPointerCancel={pauseCategoryRailTemporarily} onTouchStart={() => setCategoryRailPaused(true)} onTouchEnd={pauseCategoryRailTemporarily} onTouchCancel={pauseCategoryRailTemporarily} onMouseEnter={() => setCategoryRailPaused(true)} onMouseLeave={() => setCategoryRailPaused(false)} onFocus={() => setCategoryRailPaused(true)} onBlur={() => setCategoryRailPaused(false)}>
               {categories.map((category) => { const Icon = iconMap[category.icon] || ShoppingBag; return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {const nextCategory = activeCategory === category.name ? "All" : category.name;setActiveCategory(nextCategory);refreshCatalogueWithFilters({}, search, nextCategory, activeBusinessType);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><Icon size={17}/><span>{categoryName(category.name)}</span></button>; })}
             </div>
-            <button type="button" className="category-rail-arrow" aria-label={t("scrollCategoriesForward")} onClick={() => { pauseCategoryRailTemporarily(); categoryRailRef.current?.scrollBy({left:240,behavior:"smooth"}); }}>›</button>
           </div>
         </div>
       </section>
