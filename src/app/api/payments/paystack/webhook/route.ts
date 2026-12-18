@@ -3,6 +3,7 @@ import { applyVerifiedVendorPayment, expectedPaymentAmountSubunit } from "@/lib/
 import { ObjectId } from "mongodb";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { createOrderNotification } from "@/lib/order-notifications";
+import { createVendorBillingNotification } from "@/lib/vendor-billing-notifications";
 import { holdSellerPayoutsForManualReview } from "@/lib/seller-payout-accounting";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
 import type { Db, Document } from "mongodb";
@@ -435,7 +436,11 @@ async function postWebhook(request: Request) {
       }, { upsert: true });
       return NextResponse.json({ ok: true, manualReview: true });
     }
-    if (payment.status === "paid") return NextResponse.json({ ok: true });
+    if (payment.status === "paid") {
+      const profile = await db.collection("seller_profiles").findOne({ userId: payment.userId, status: "approved" }, { projection: { "vendorSubscription.currentPeriodEndAt": 1 } });
+      await createVendorBillingNotification(db, { userId: payment.userId, reference, amountGhs: Number(payment.amountSubunit) / 100, plan: subscriptionPlan, periodEndAt: profile?.vendorSubscription?.currentPeriodEndAt });
+      return NextResponse.json({ ok: true });
+    }
     const session = client.startSession();
     try {
       await session.withTransaction(async () => {
@@ -487,6 +492,8 @@ async function postWebhook(request: Request) {
     } finally {
       await session.endSession();
     }
+    const paidProfile = await db.collection("seller_profiles").findOne({ userId: payment.userId, status: "approved" }, { projection: { "vendorSubscription.currentPeriodEndAt": 1 } });
+    await createVendorBillingNotification(db, { userId: payment.userId, reference, amountGhs: Number(payment.amountSubunit) / 100, plan: subscriptionPlan, periodEndAt: paidProfile?.vendorSubscription?.currentPeriodEndAt });
     return NextResponse.json({ ok: true });
   }
 
