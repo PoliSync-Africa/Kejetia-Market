@@ -734,3 +734,18 @@
 .kejetia-footer-payments>.kejetia-payment-mtn{background:#ffcb05;border-color:#ffcb05;color:#000}
 .kejetia-footer-payments>.kejetia-payment-mtn small{font-size:10px;font-weight:800;color:#000}
 .kejetia-footer-social-icons .kj-brand-icon{display:block;flex:0 0 auto}
+
+
+/* Keep the footer brand description compact on mobile without changing the wordmark. */
+html body .footer-premium .kejetia-footer-brand > p {
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+  max-width: 330px !important;
+}
+@media (max-width: 760px) {
+  html body .footer-premium .kejetia-footer-brand > p {
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+    max-width: 100% !important;
+  }
+}
