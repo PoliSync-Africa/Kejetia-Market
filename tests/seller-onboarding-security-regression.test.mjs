@@ -179,3 +179,17 @@ test("shop-name migration rejects extra partial-filter and index options", () =>
   assert.match(migration, /index\.collation === undefined/);
   assert.match(migration, /index\.sparse !== true/);
 });
+
+
+test("Ghana Card verification is explicit opt-in and skipping it does not block vendor review submission", () => {
+  assert.match(signup, /const verifyIdentityNow = body\.verifyIdentityNow === true \|\| body\.verifyIdentityNow === "true";/);
+  assert.match(onboard, /const verifyIdentityNow = body\?\.verifyIdentityNow === true;/);
+  assert.doesNotMatch(signup, /verifyIdentityNow === undefined && Boolean\(ghanaCardNumber\)/);
+  assert.doesNotMatch(onboard, /!\("verifyIdentityNow" in body\) && Boolean\(ghanaCardNumber\)/);
+  assert.match(onboard, /if \(verifyIdentityNow && !\/\^GHA-/);
+  assert.match(onboard, /if \(verifyIdentityNow\) \{/);
+  assert.match(onboard, /status: "pending"/);
+  assert.match(onboardingPage, /setVerifyIdentityNow\(false\)/);
+  assert.match(onboardingPage, /Identity verification is optional at sign-up/);
+  assert.match(onboardingPage, /verifyIdentityNow: String\(verifyIdentityNow\)/);
+});
