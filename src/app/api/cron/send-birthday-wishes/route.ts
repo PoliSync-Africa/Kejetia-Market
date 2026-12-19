@@ -102,7 +102,21 @@ export async function POST(request: Request) {
   }
 
   let created = 0, smsSent = 0, smsFailed = 0, smsSkipped = 0, skipped = 0;
-  const outbox = db.collection("birthday_wish_outbox");
+  const outbox = db.collection<{
+    _id: string;
+    userId: ObjectId;
+    year: number;
+    status: string;
+    attempts: number;
+    leaseUntil?: Date;
+    lastAttemptAt?: Date;
+    completedAt?: Date | null;
+    smsStatus?: string;
+    smsFailureReason?: string | null;
+    lastError?: string;
+    createdAt: Date;
+    updatedAt: Date;
+  }>("birthday_wish_outbox");
   const notifications = db.collection("notifications");
   for (const user of candidates.values()) {
     const id = accountId(user._id);

@@ -208,6 +208,7 @@ async function postWebhook(request: Request) {
     amount?: number | string;
     currency?: string;
     id?: number | string;
+    authorization?: { authorization_code?: string; reusable?: boolean; channel?: string; last4?: string; exp_month?: string | number; exp_year?: string | number };
   } } | null;
   try {
     verifyResponse = await fetch(getPaystackApiUrl(`/transaction/verify/${encodeURIComponent(reference)}`), {

@@ -9,6 +9,23 @@ type BillingNoticeInput = {
   periodEndAt?: Date | string | null;
 };
 
+type VendorBillingOutboxRecord = {
+  _id: string;
+  userId: ObjectId;
+  reference: string;
+  amountGhs: number;
+  plan: "monthly" | "yearly";
+  periodEndAt?: Date | null;
+  status: "pending" | "sending" | "sent" | "failed" | "skipped";
+  attempts: number;
+  nextAttemptAt?: Date | null;
+  leaseUntil?: Date;
+  smsStatus?: string;
+  sentAt?: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
 function asObjectId(value: unknown) {
   if (value instanceof ObjectId) return value;
   const text = typeof value === "string" ? value : "";
@@ -48,7 +65,7 @@ export async function createVendorBillingNotification(db: Db, input: BillingNoti
   const end = input.periodEndAt ? new Date(input.periodEndAt) : null;
   const until = end && Number.isFinite(end.getTime()) ? ` Your access is active until ${end.toISOString().slice(0, 10)}.` : "";
   const body = `Your Kejetia Online Mall vendor subscription payment of GH₵${input.amountGhs.toFixed(2)} was confirmed for the ${planLabel} plan.${until}`;
-  const outbox = db.collection("vendor_billing_notification_outbox");
+  const outbox = db.collection<VendorBillingOutboxRecord>("vendor_billing_notification_outbox");
   try {
     await outbox.updateOne({ _id: key }, {
       $setOnInsert: { _id: key, userId, reference: input.reference, amountGhs: input.amountGhs, plan: input.plan, periodEndAt: input.periodEndAt ? new Date(input.periodEndAt) : null, status: "pending", attempts: 0, createdAt: new Date(), updatedAt: new Date(), nextAttemptAt: new Date() }

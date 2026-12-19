@@ -26,7 +26,8 @@ test("Paystack checkout supports both approved subscription plans", () => {
   assert.match(webhook, /expectedSubscriptionAmount = expectedPaymentAmountSubunit\(payment\)/);
   assert.match(webhook, /applyVerifiedVendorPayment\(/);
   assert.match(verify, /status: "manual_review"/);
-  assert.match(webhook, /payment.status === "paid".*NextResponse.json/);
+  assert.match(webhook, /if \(payment\.status === "paid"\) \{[\s\S]*?return NextResponse\.json\(\{ ok: true \}\)/, "duplicate paid webhook delivery must be acknowledged idempotently");
+  assert.match(verify, /if \(payment\.status === "paid"\) \{[\s\S]*?return NextResponse\.json\(\{ paid: true/, "duplicate callback verification must return the already-paid result");
   assert.match(verify, /subscriptionDeactivatedAt:.*\$exists: true/);
   assert.match(webhook, /subscriptionDeactivatedAt:.*\$exists: true/);
 });
