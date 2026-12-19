@@ -48,7 +48,7 @@ export async function createVendorBillingNotification(db: Db, input: BillingNoti
   const end = input.periodEndAt ? new Date(input.periodEndAt) : null;
   const until = end && Number.isFinite(end.getTime()) ? ` Your access is active until ${end.toISOString().slice(0, 10)}.` : "";
   const body = `Your Kejetia Online Mall vendor subscription payment of GH₵${input.amountGhs.toFixed(2)} was confirmed for the ${planLabel} plan.${until}`;
-  const outbox = db.collection("vendor_billing_notification_outbox");
+  const outbox = db.collection<VendorBillingOutboxRecord>("vendor_billing_notification_outbox");
   try {
     await outbox.updateOne({ _id: key }, {
       $setOnInsert: { _id: key, userId, reference: input.reference, amountGhs: input.amountGhs, plan: input.plan, periodEndAt: input.periodEndAt ? new Date(input.periodEndAt) : null, status: "pending", attempts: 0, createdAt: new Date(), updatedAt: new Date(), nextAttemptAt: new Date() }
