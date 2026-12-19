@@ -241,7 +241,9 @@ export default function SellerRegistrationPage() {
           passportPhoto: profileData.identityDocuments?.passportPhoto === true,
           companyDocument: Number(profileData.businessDocumentCount || 0) > 0,
         });
-        setVerifyIdentityNow(Boolean(profileData.ghanaCardNumber || profileData.identityDocuments?.ghanaCardFront || profileData.identityDocuments?.ghanaCardBack || profileData.identityDocuments?.passportPhoto));
+        // Existing or partially uploaded identity documents must not silently opt an applicant into KYC.
+        // Vendors can explicitly choose identity verification; skipping it must remain a valid path.
+        setVerifyIdentityNow(false);
         setForm((current) => ({
           ...current,
           firstName: user.firstName || profileData.legalFirstName || current.firstName,
