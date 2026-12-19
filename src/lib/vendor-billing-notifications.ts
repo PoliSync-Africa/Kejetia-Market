@@ -9,6 +9,23 @@ type BillingNoticeInput = {
   periodEndAt?: Date | string | null;
 };
 
+type VendorBillingOutboxRecord = {
+  _id: string;
+  userId: ObjectId;
+  reference: string;
+  amountGhs: number;
+  plan: "monthly" | "yearly";
+  periodEndAt?: Date | null;
+  status: "pending" | "sending" | "sent" | "failed" | "skipped";
+  attempts: number;
+  nextAttemptAt?: Date | null;
+  leaseUntil?: Date;
+  smsStatus?: string;
+  sentAt?: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
 function asObjectId(value: unknown) {
   if (value instanceof ObjectId) return value;
   const text = typeof value === "string" ? value : "";
