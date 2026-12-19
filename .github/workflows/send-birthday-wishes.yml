@@ -38,5 +38,6 @@ jobs:
             --write-out '%{http_code}' \
             --request POST \
             --header "Authorization: Bearer $CRON_SECRET" \
+            --header "x-kejetia-origin-verify: $ORIGIN_VERIFY_SECRET" \
             https://kejetia-market.onrender.com/api/cron/send-birthday-wishes)
           echo "Birthday wishes cron HTTP status: ${status}"
