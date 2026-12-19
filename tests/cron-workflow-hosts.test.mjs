@@ -48,9 +48,9 @@ test("scheduled cron jobs call the direct Render origin and match an authenticat
 
 test("birthday cron supplies origin verification for the currently deployed Render middleware", () => {
   const workflow = read("../.github/workflows/send-birthday-wishes.yml");
-  assert.match(workflow, /ORIGIN_VERIFY_SECRET: \\$\\{\\{ secrets\\.ORIGIN_VERIFY_SECRET \\}\\}/);
-  assert.match(workflow, /if \\[ -z "\\$ORIGIN_VERIFY_SECRET" \\]/);
-  assert.match(workflow, /x-kejetia-origin-verify: \\$ORIGIN_VERIFY_SECRET/);
+  assert.match(workflow, /ORIGIN_VERIFY_SECRET: \$\{\{ secrets\.ORIGIN_VERIFY_SECRET \}\}/);
+  assert.match(workflow, /if \[ -z "\$ORIGIN_VERIFY_SECRET" \]/);
+  assert.match(workflow, /x-kejetia-origin-verify: \$ORIGIN_VERIFY_SECRET/);
 });
 
 test("scheduled workflows fail fast when CRON_SECRET is empty", () => {
