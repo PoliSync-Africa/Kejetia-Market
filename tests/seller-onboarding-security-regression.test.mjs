@@ -98,17 +98,16 @@ test("Ghana Card front upload uses AI to compare printed name and DOB before acc
   assert.match(documentUpload, /verifyGhanaCardNameAndDob\(file, applicantFirstName, applicantSurname, applicantDateOfBirth\)/);
   assert.match(wizard, /I consent to Kejetia Online Mall using Google Gemini AI/);
   assert.match(wizard, /identityAiConsent/);
-  assert.match(signup, /GHANA_CARD_AI_UNREADABLE/);
-  assert.match(documentUpload, /GHANA_CARD_AI_UNREADABLE/);
-  assert.match(signup, /resubmit/);
-  assert.match(documentUpload, /re-upload a sharp, well-lit photo/);
-  assert.match(signup, /GHANA_CARD_AI_QUOTA/);
+  // A card the automatic check cannot confirm goes to a person; it never blocks registration.
+  assert.match(signup, /resolveGhanaCardCheck\(identityMatch\)/);
+  assert.match(documentUpload, /resolveGhanaCardCheck\(match\)/);
+  assert.match(signup, /ghanaCardManualReview: \{ reason: ghanaCardManualReviewReason/);
+  assert.match(documentUpload, /ghanaCardManualReview: \{ reason: ghanaCardManualReviewReason/);
+  assert.doesNotMatch(signup, /Your application has not been submitted/);
+  assert.doesNotMatch(documentUpload, /Your card has not been accepted/);
   assert.match(cardAi, /GHANA_CARD_AI_UNAVAILABLE/);
   assert.match(cardAi, /GHANA_CARD_IMAGE_INVALID/);
-  assert.match(documentUpload, /Your card has not been accepted/);
-  assert.match(documentUpload, /contact Kejetia Online Mall Support/);
-  assert.match(signup, /Your application has not been submitted/);
-  assert.match(wizard, /If the image cannot be read or a service error occurs, I will be asked to upload it again or correct my details/);
+  assert.match(wizard, /a person at Kejetia Online Mall will review it and my registration still goes ahead/);
   assert.match(wizard, /setMessage\(error instanceof Error \? error\.message/);
 });
 
@@ -122,9 +121,12 @@ test("Ghana Card verification is bound to the account, current applicant details
   assert.match(signup, /applicantDetailsFingerprint: createGhanaCardApplicantDetailsFingerprint/);
   assert.match(documentUpload, /cardFrontKey: key/);
   assert.match(documentUpload, /applicantDetailsFingerprint: ghanaCardApplicantDetailsFingerprint/);
-  assert.match(onboard, /aiCardCheck\.cardFrontKey !== uploadedIdentity\.ghanaCardFrontKey/);
-  assert.match(onboard, /aiCardCheck\.applicantDetailsFingerprint !== expectedCardFingerprint/);
-  assert.match(onboard, /currentAiCheck\.cardFrontKey !== currentProfile\.ghanaCardFrontKey/);
+  // An automatic match only counts for the exact card and applicant details on file;
+  // anything else is flagged for a person instead of rejecting the application.
+  assert.match(onboard, /currentAiCheck\.cardFrontKey === currentProfile\.ghanaCardFrontKey/);
+  assert.match(onboard, /currentAiCheck\.applicantDetailsFingerprint === expectedCardFingerprint/);
+  assert.match(onboard, /if \(!automaticMatchIsCurrent\)/);
+  assert.match(onboard, /if \(!currentProfile\?\.ghanaCardFrontKey\) throw new Error\("SELLER_APPLICATION_IDENTITY_CONFLICT"\)/);
   assert.match(onboard, /SELLER_APPLICATION_IDENTITY_CONFLICT/);
 });
 

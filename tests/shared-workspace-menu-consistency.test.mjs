@@ -12,7 +12,7 @@ test("homepage and internal workspace menus use the same shared feature content"
   assert.match(homepage, /WorkspaceMenuContent onNavigate=/);
   assert.match(homepage, /className="icon-button workspace-menu-toggle global-workspace-toggle"/);
   assert.match(internal, /WorkspaceMenuContent onNavigate=\{close\}/);
-  for (const heading of ["My Account", "Business", "Privacy & Security", "Settings & Accessibility"]) {
+  for (const heading of ["My Account", "Ads & promotions", "Privacy & Security", "Settings & Accessibility"]) {
     assert.ok(shared.includes(heading), `shared workspace menu should include ${heading}`);
   }
   assert.doesNotMatch(shared, /workspace-menu-group-chevron|workspace-menu-submenu-chevron/);

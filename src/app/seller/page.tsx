@@ -947,6 +947,7 @@ export default function SellerPage() {
                 Sales analytics
               </Link>
               <Link href="/seller/direct-deals" className="button button-soft">Direct deals</Link>
+              <Link href="/advertise" className="button button-soft">Ads &amp; promotions</Link>
             </>
           )}
         </div>

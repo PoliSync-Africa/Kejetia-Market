@@ -18,6 +18,7 @@ import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
 import { verifySignedGooglePayload } from "@/lib/google-oauth";
 import { assertSellerStoreNameIndex, isSellerStoreNameDuplicateError, isSellerStoreNameTaken, normalizeStoreName } from "@/lib/seller-store-name";
 import { verifyGhanaCardNameAndDob } from "@/lib/seller-ghana-card-ai";
+import { resolveGhanaCardCheck } from "@/lib/seller-identity-review.mjs";
 import { createGhanaCardApplicantDetailsFingerprint } from "@/lib/seller-ghana-card-normalization";
 
 export const dynamic = "force-dynamic";
@@ -280,7 +281,7 @@ export async function POST(request: Request) {
   const ageEligibilityConsent = body.ageEligibilityConsent === true || body.ageEligibilityConsent === "true";
   const dateOfBirth = textValue(body.dateOfBirth);
   const ghanaCardNumber = textValue(body.ghanaCardNumber).toUpperCase();
-  const verifyIdentityNow = body.verifyIdentityNow === true || body.verifyIdentityNow === "true" || (body.verifyIdentityNow === undefined && Boolean(ghanaCardNumber));
+  const verifyIdentityNow = body.verifyIdentityNow === true || body.verifyIdentityNow === "true";
   const sellerConsent = body.sellerConsent === true || body.sellerConsent === "true";
   const legalConsent = body.legalConsent === true || body.legalConsent === "true";
   const legalVersion = textValue(body.legalVersion);
@@ -447,6 +448,7 @@ export async function POST(request: Request) {
 
   let verifiedShopGps: SignupGpsVerification | null = null;
   let ghanaCardAiVerification: { nameMatch: true; dateOfBirthMatch: true; provider: "gemini"; model: string; verifiedAt: Date } | null = null;
+  let ghanaCardManualReviewReason: string | null = null;
   if (wantsSeller) {
     if (!["later", "bank", "mobile_money"].includes(payoutMethod)) return jsonError("Choose a valid seller payout method.");
     if (payoutMethod !== "later") {
@@ -501,28 +503,20 @@ export async function POST(request: Request) {
       if (!(identityFiles.ghanaCardFront instanceof File) || !(identityFiles.ghanaCardBack instanceof File) || !(identityFiles.passportPhoto instanceof File)) {
         return jsonError("Upload the front and back of your Ghana Card and a passport-size photo to request identity verification.");
       }
+      // The automatic text check never stops a registration: a card it cannot
+      // confirm is kept and passed to a person for review instead.
+      let cardCheck;
       try {
         const identityMatch = await verifyGhanaCardNameAndDob(identityFiles.ghanaCardFront, firstName, surname, dateOfBirth);
-        if (!identityMatch.nameMatch) {
-          return jsonError("The name read from your Ghana Card does not match your registration name. Check and correct your first name and surname to match the card, then resubmit. If your name is genuinely recorded differently, contact Kejetia Online Mall Support for help.", 422);
-        }
-        if (!identityMatch.dateOfBirthMatch) {
-          return jsonError("The date of birth read from your Ghana Card does not match the date you entered. Correct your date of birth to match the card, then resubmit. If you believe the card was read incorrectly, upload a clearer image or contact Kejetia Online Mall Support.", 422);
-        }
-        ghanaCardAiVerification = { nameMatch: true, dateOfBirthMatch: true, provider: "gemini", model: identityMatch.model, verifiedAt: new Date() };
+        cardCheck = resolveGhanaCardCheck(identityMatch);
+        if (cardCheck.automaticMatch) ghanaCardAiVerification = { nameMatch: true, dateOfBirthMatch: true, provider: "gemini", model: identityMatch.model, verifiedAt: new Date() };
       } catch (error) {
-        const code = error instanceof Error ? error.message : "";
-        if (code === "GHANA_CARD_AI_NOT_CONFIGURED") {
-          return jsonError("AI Ghana Card verification is not configured. You can complete registration and verify later, or contact support.", 503);
-        }
-        if (code === "GHANA_CARD_AI_UNREADABLE" || code === "GHANA_CARD_IMAGE_INVALID") {
-          return jsonError("We couldn't read your Ghana Card clearly, so your application has not been submitted. Please re-upload a sharp, well-lit photo of the entire front of the card with no glare or cropped edges. If the error continues, check that your name and date of birth are entered exactly as printed, then contact Kejetia Online Mall Support for help.", 422);
-        }
-        if (code === "GHANA_CARD_AI_QUOTA") {
-          return jsonError("Ghana Card checking is temporarily busy. Your application has not been submitted. Please try uploading the card again later; if this keeps happening, contact Kejetia Online Mall Support.", 503);
-        }
-        return jsonError("We couldn't complete Ghana Card checking because of a temporary service error. Your application has not been submitted. Please try again; if it happens again, contact Kejetia Online Mall Support and tell them 'Ghana Card verification error' so they can help you correct it.", 503);
+        cardCheck = resolveGhanaCardCheck({ errorCode: error instanceof Error && error.message ? error.message : "GHANA_CARD_AI_UNAVAILABLE" });
       }
+      if (!cardCheck.accepted) {
+        return jsonError("The Ghana Card front is not a usable picture. Upload a JPG, PNG or WebP photo of the card, or choose to verify later.", 422);
+      }
+      ghanaCardManualReviewReason = cardCheck.manualReviewReason;
     }
     if (!form) return jsonError("Seller registration form data is required.");
     if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before submitting your seller registration.");
@@ -622,6 +616,7 @@ export async function POST(request: Request) {
             applicantDetailsFingerprint: createGhanaCardApplicantDetailsFingerprint(userId.toString(), firstName, surname, dateOfBirth),
           }
         } : {}),
+        ...(ghanaCardManualReviewReason ? { ghanaCardManualReview: { reason: ghanaCardManualReviewReason, flaggedAt: now } } : {}),
         businessDocumentKeys,
         consentGivenAt: now,
         ageEligibilityConfirmedAt: now,

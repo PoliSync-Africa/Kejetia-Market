@@ -50,10 +50,20 @@ test("Super Admin advertising API remains MFA-protected and exposes Business Acc
   assert.match(superAdminPanel, /Vendor Promotions/);
 });
 
-test("Customer and Business Account labels are distinct from Vendor Account", () => {
+test("Ads are reached from the Customer and Vendor accounts, with no separate Business Account sign-up", async () => {
   assert.match(profileSwitcher, /<strong>Customer Account<\/strong>/);
   assert.match(profileSwitcher, /<strong>Vendor Account<\/strong>/);
-  assert.match(profileSwitcher, /<strong>Business Account<\/strong>/);
+  assert.match(profileSwitcher, /<strong>Ads &amp; promotions<\/strong>/);
+  assert.doesNotMatch(profileSwitcher, /advertiser\/signup|Business Account/);
+  const nextConfig = await read("../next.config.ts");
+  assert.match(nextConfig, /source: "\/advertiser\/signup", destination: "\/advertise"/);
+  const sharedMenu = await read("../src/components/WorkspaceMenuContent.tsx");
+  const vendorCentre = await read("../src/app/seller/page.tsx");
+  const accountPage = await read("../src/app/account/page.tsx");
+  assert.doesNotMatch(sharedMenu, /advertiser\/signup|Create business account/);
+  assert.match(vendorCentre, /<Link href="\/advertise" className="button button-soft">Ads &amp; promotions<\/Link>/);
+  assert.match(accountPage, /href="\/advertise"><Megaphone size=\{16\} \/> Ads &amp; promotions<\/Link>/);
+  assert.match(advertisePage, /router\.replace\("\/account\?returnTo=%2Fadvertise"\)/);
 });
 
 test("Self-service Business Accounts record both ownership fields", () => {

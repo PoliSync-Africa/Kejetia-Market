@@ -16,7 +16,7 @@ test("homepage and internal pages render the same shared workspace feature compo
   assert.match(home, /<WorkspaceMenuHeader onClose=/);
   assert.match(globalMenu, /<WorkspaceMenuHeader/);
   assert.match(sharedHeader, /className="workspace-menu-heading"/);
-  for (const category of ["My Account", "Business", "Privacy & Security", "Settings & Accessibility"]) {
+  for (const category of ["My Account", "Ads & promotions", "Privacy & Security", "Settings & Accessibility"]) {
     assert.ok(sharedMenu.includes(`title: "${category}"`), `shared menu should include ${category}`);
   }
   for (const feature of ["Saved items", "Track my orders", "Language preferences"]) {

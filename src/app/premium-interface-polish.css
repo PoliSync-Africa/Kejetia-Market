@@ -8112,6 +8112,9 @@ html body main.storefront-rebuild-v1 .header-main > .header-actions svg {
   white-space: nowrap !important;
 }
 .storefront-rebuild-v1 .category-rail-carousel-shell { width: 100% !important; min-width: 0 !important; }
+/* The carousel has no arrow buttons, so the row of categories takes the full width instead of an arrow-sized column. */
+.storefront-rebuild-v1 .category-rail-carousel-shell { display: block !important; max-width: 100% !important; margin-left: 0 !important; }
+html body .storefront-rebuild-v1 .category-rail .category-rail-track { max-width: 100% !important; }
 .storefront-rebuild-v1 .category-rail-track {
   display: flex !important;
   width: 100% !important;
