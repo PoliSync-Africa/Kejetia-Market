@@ -154,7 +154,7 @@ export async function POST(request: Request) {
   const legalSurname = typeof body?.legalSurname === "string" ? body.legalSurname.trim().slice(0, 100) : "";
   const dateOfBirth = typeof body?.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
   const ghanaCardNumber = typeof body?.ghanaCardNumber === "string" ? body.ghanaCardNumber.trim().toUpperCase() : "";
-  const verifyIdentityNow = body?.verifyIdentityNow === true || (!("verifyIdentityNow" in body) && Boolean(ghanaCardNumber));
+  const verifyIdentityNow = body?.verifyIdentityNow === true;
   const submittedPhone = typeof body?.phone === "string" ? body.phone.trim() : "";
   const phone = normalizeGhanaMobilePhone(submittedPhone) || "";
   if (!phone) {
