@@ -28,9 +28,13 @@ test("birthday wishes are persisted idempotently and include in-app notification
   assert.match(route, /sms\.arkesel\.com\/api\/v2\/sms\/send/);
 });
 
-test("birthday wishes run daily at 08:00 UTC with the cron secret and direct-origin endpoint", () => {
+test("birthday wishes run daily at 08:00 UTC with both cron and direct-origin secrets", () => {
   assert.match(workflow, /cron: "0 8 \* \* \*"/);
   assert.match(workflow, /secrets\.CRON_SECRET/);
-  assert.match(workflow, /Authorization: Bearer \$\{CRON_SECRET\}/);
+  assert.match(workflow, /Authorization: Bearer \$CRON_SECRET/);
+  assert.match(workflow, /secrets\.ORIGIN_VERIFY_SECRET/);
+  assert.match(workflow, /x-kejetia-origin-verify: \$ORIGIN_VERIFY_SECRET/);
   assert.match(workflow, /kejetia-market\.onrender\.com\/api\/cron\/send-birthday-wishes/);
+  assert.match(workflow, /if \[ -z "\$CRON_SECRET" \]/);
+  assert.match(workflow, /if \[ -z "\$ORIGIN_VERIFY_SECRET" \]/);
 });
