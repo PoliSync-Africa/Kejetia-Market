@@ -25,11 +25,9 @@ const groups = [
     { label: "Chat on WhatsApp", href: "https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support", icon: MessageCircle },
     { label: "Safety centre", href: "/legal/support-policy", icon: ShieldCheck },
   ]},
-  { title: "Business", items: [
-    { label: "Business account", href: "/advertise", icon: Building2 },
-    { label: "Create business account", href: "/advertiser/signup", icon: Store },
-    { label: "Advertise with Kejetia", href: "/advertiser/signup", icon: Megaphone },
-    { label: "Business advertising portal", href: "/advertise", icon: Building2 },
+  // Ads are managed from the same buyer or vendor login; there is no separate business sign-up.
+  { title: "Ads & promotions", items: [
+    { label: "Create and manage ads", href: "/advertise", icon: Megaphone },
   ]},
   { title: "Privacy & Security", items: [
     { label: "Privacy policy", href: "/privacy", icon: FileText },

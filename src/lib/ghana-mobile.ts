@@ -11,5 +11,7 @@ export function formatGhanaMobileInput(value: string): string {
   if (trimmed.startsWith("+") || digits.startsWith("233")) {
     return "+" + digits.slice(0, 12);
   }
+  // A complete local number (0 followed by 9 digits) becomes the international form.
+  if (/^0\d{9}$/.test(digits)) return "+233" + digits.slice(1);
   return digits.slice(0, 13);
 }

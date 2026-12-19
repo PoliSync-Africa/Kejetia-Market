@@ -68,8 +68,8 @@ export default function AccountPage() {
     const requestedReturnToForSignup = params.get("returnTo");
     const requestedReasonParam = params.get("authReason") || "";
     const requestedReasonForSignup = allowedAuthReasons.includes(requestedReasonParam) ? requestedReasonParam : null;
-    const allowedReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"];
-    const safeReturnToForSignup = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"].includes(requestedReturnToForSignup || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnToForSignup || "") ? requestedReturnToForSignup : null;
+    const allowedReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"];
+    const safeReturnToForSignup = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(requestedReturnToForSignup || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnToForSignup || "") ? requestedReturnToForSignup : null;
     setSignupContinuation(safeReturnToForSignup ? `/signup?returnTo=${encodeURIComponent(safeReturnToForSignup)}${requestedReasonForSignup ? `&authReason=${encodeURIComponent(requestedReasonForSignup)}` : ""}` : "/signup");
     if (params.get("google") === "mfa-required") {
       window.location.replace("/account/mfa");
@@ -295,13 +295,13 @@ export default function AccountPage() {
       const data = await response.json().catch(() => ({}));
       if (mode === "signin" && data.mfaRequired === true) {
         const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
-        const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
+        const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
         window.location.assign(safeReturnTo ? "/account/mfa?returnTo=" + encodeURIComponent(safeReturnTo) : "/account/mfa");
         return;
       }
       if (data.requiresEmailVerification === true) {
         const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
-        const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
+        const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
         window.location.assign(`/verify-email?email=${encodeURIComponent(data.email || form.email || form.identifier)}${safeReturnTo ? `&returnTo=${encodeURIComponent(safeReturnTo)}` : ""}`);
         return;
       }
@@ -333,7 +333,7 @@ export default function AccountPage() {
       }
       const redirectParams = new URLSearchParams(window.location.search);
       const requestedReturnTo = redirectParams.get("returnTo");
-        const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
+        const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
       if (safeReturnTo) {
         window.location.assign(safeReturnTo);
         return;
@@ -483,7 +483,7 @@ export default function AccountPage() {
               <Link className="button button-soft" href="/orders">My orders</Link>
               {user.role === "buyer" && <Link className="button button-soft" href="/seller/register"><Store size={16} /> Apply to become a seller</Link>}
               <Link className="button button-soft" href="/settings">Settings</Link>
-              {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/advertise"><Megaphone size={16} /> Business &amp; advertising portal</Link>}
+              {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/advertise"><Megaphone size={16} /> Ads &amp; promotions</Link>}
               {canManageStaff(user.role) && <><Link className="button button-soft" href="/admin/staff"><ShieldCheck size={16} /> Staff access</Link><Link className="button button-soft" href="/admin/advertising"><Megaphone size={16} /> Advertising review</Link></>}
               {canReviewAdvertising(user.role, user.staffPermissions) && user.role !== "super_admin" && <Link className="button button-soft" href="/admin/advertising"><ShieldCheck size={16} /> Advertising review</Link>}
               {user.role === "seller" && <Link className="button button-soft" href="/seller"><Store size={16} /> Vendor Centre</Link>}

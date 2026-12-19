@@ -67,10 +67,10 @@ export default function AdvertisePage() {
         fetch("/api/advertising/applications",{cache:"no-store"}),
         fetch("/api/advertising/campaigns",{cache:"no-store"})
       ]);
-      if (!me.ok) { router.replace("/advertiser/signup"); return; }
+      if (!me.ok) { router.replace("/account?returnTo=%2Fadvertise"); return; }
       const mePayload = await me.json();
       if (mePayload?.authenticated !== true || !mePayload.user) {
-        router.replace("/advertiser/signup");
+        router.replace("/account?returnTo=%2Fadvertise");
         return;
       }
       setUser(mePayload.user);

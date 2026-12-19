@@ -53,10 +53,10 @@ test("seller registration does not repeat the global header logo", () => {
   assert.match(wizard, /Vendor Account Registration/);
 });
 
-test("seller onboarding uses seven form pages and a separate Kejetia confirmation page", () => {
+test("seller onboarding uses six form pages and a separate Kejetia confirmation page", () => {
   const stages = wizard.match(/const STEPS = \[([\s\S]*?)\];/)?.[1];
   assert.ok(stages, "the stage configuration must be declared");
-  assert.equal((stages.match(/\{ title:/g) || []).length, 7, "seller onboarding must have exactly seven stages");
+  assert.equal((stages.match(/\{ title:/g) || []).length, 6, "seller onboarding must have exactly six stages");
   assert.match(wizard, /title: "Personal Details"/);
   assert.match(wizard, /title: "Verify Contact"/);
   assert.match(wizard, /title: "Business Details"/);
@@ -71,7 +71,7 @@ test("seller onboarding uses seven form pages and a separate Kejetia confirmatio
   assert.match(businessDocuments, /identityVerificationStatus: "pending_review"/);
   assert.match(sellerPage, /Ghana Card number before uploading the card front/);
   assert.match(wizard, /title: "Eligibility Consent"/);
-  assert.match(wizard, /title: "Payout Setup"/);
+  assert.doesNotMatch(wizard, /title: "Payout Setup"/);
   assert.match(wizard, /title: "Review & Submit"/);
   assert.match(wizard, /step === 0 && <section className="form-stack" aria-label="Personal details">/);
   assert.match(wizard, /Only applicants aged 21 or older/);
@@ -93,7 +93,7 @@ test("seller onboarding uses seven form pages and a separate Kejetia confirmatio
   assert.match(wizard, /step === 2 && <section className="form-stack" aria-label="Shop and dispatch details">/);
   assert.match(wizard, /step === 3 && <section className="form-stack" aria-label="Ghana Card verification and identity documents">/);
   assert.match(wizard, /step === 4 && <section className="form-stack" aria-label="Eligibility consent and vendor policies">/);
-  assert.match(wizard, /step === 6 && <section className="form-stack seller-registration-review" aria-label="Review and submit vendor registration">/);
+  assert.match(wizard, /step === 5 && <section className="form-stack seller-registration-review" aria-label="Review and submit vendor registration">/);
   assert.match(wizard, /Ghana Card — front/);
   assert.match(wizard, /Ghana Card — back/);
   assert.match(wizard, /passport-size photo/);

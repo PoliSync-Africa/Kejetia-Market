@@ -99,8 +99,8 @@ export default function AccountProfileSwitcher() {
           <CircleUserRound size={15} /><span className="profile-option"><strong>Customer Account</strong><small>Shop, contact vendors and manage saved items</small></span>
           
         </Link>
-        <Link role="menuitem" href={companies.length > 0 ? "/advertise" : "/advertiser/signup"} onClick={() => setOpen(false)} className={onCompanyArea ? "is-active" : ""}>
-          <Building2 size={15} /><span className="profile-option"><strong>Business Account</strong><small>Advertisements, billing and campaign reports</small></span>
+        <Link role="menuitem" href="/advertise" onClick={() => setOpen(false)} className={onCompanyArea ? "is-active" : ""}>
+          <Building2 size={15} /><span className="profile-option"><strong>Ads &amp; promotions</strong><small>Create ads, pay and see campaign reports</small></span>
           
         </Link>
         <Link role="menuitem" href="/seller" onClick={() => setOpen(false)} className={onSellerArea ? "is-active" : ""}>

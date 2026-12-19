@@ -219,7 +219,9 @@ test("approved homepage paid-promotion layout keeps content ordered and seller C
   const sellerRegisterCta = home.indexOf('href="/seller/register" className="market-announcement-service-action"');
   const headerEnd = home.indexOf("</header>");
   assert.ok(premium >= 0 && dealTiles > premium && campaignBanner > dealTiles && products > campaignBanner, "premium cards, deal tiles, sponsored campaign banner, and featured products should appear in order");
-  assert.ok(paidZone > products && category > paidZone, "additional paid placements and category navigation should follow featured products");
+  const hero = home.indexOf('className="fresh-home-hero"');
+  assert.ok(paidZone > products, "additional paid placements should follow featured products");
+  assert.ok(hero >= 0 && category > hero && category < products, "the category row sits directly under the main carousel, before the products");
   assert.ok(sellerRegisterCta >= 0 && sellerRegisterCta < headerEnd && home.includes('trackClassName="market-announcement-service-track"'), "seller CTA should remain available in the compact header service ticker");
   assert.equal((home.match(/className="category-rail"/g) || []).length, 1, "category rail must not be duplicated");
   const categoryStart = home.indexOf('className="category-rail"');

@@ -91,23 +91,13 @@ test("phone sign-in, staff creation, and seller profile use the same strict coun
   assert.ok(sellerWorkspacePage.includes("formatGhanaMobileInput"));
 });
 
-test("seller mobile-money payout number uses +233 while bank account numbers remain unrestricted", () => {
-  assert.ok(sellerPage.includes('pattern={form.payoutMethod === "mobile_money" ? "[+]233[0-9]{9}" : undefined}'));
-  assert.ok(sellerPage.includes('minLength={form.payoutMethod === "mobile_money" ? 13 : undefined}'));
-  // The controlled handler enforces length so the browser does not truncate
-  // the +233 value before React can normalize it.
-  assert.ok(sellerPage.includes('maxLength={form.payoutMethod === "mobile_money" ? undefined : 40}'));
-  assert.ok(sellerPage.includes('value.slice(0, 40)'));
+test("vendor registration no longer collects a payout destination", () => {
+  // Buyers pay vendors directly, so registration must not ask for bank or mobile-money payout details.
+  assert.doesNotMatch(sellerPage, /payoutAccountNumber|payoutBankCode|payoutProvider|Payout Setup/);
+  assert.equal((sellerPage.match(/payoutMethod: "later"/g) || []).length, 2);
 });
 
-test("seller payout method changes clear incompatible destination details", () => {
-  assert.ok(sellerPage.includes('payoutAccountNumber: ""'));
-  assert.ok(sellerPage.includes('payoutAccountHolderName: ""'));
-  assert.ok(sellerPage.includes('payoutBankCode: payoutMethod === "bank" ? current.payoutBankCode : ""'));
-  assert.ok(sellerPage.includes('payoutBankName: payoutMethod === "bank" ? current.payoutBankName : ""'));
-});
-
-test("seller mobile-money payout input preserves overlong pasted numbers for validation", () => {
+test("vendor registration phone input preserves overlong pasted numbers for validation", () => {
   const helperStart = sellerPage.indexOf("function formatGhanaMobileInput(value: string)");
   const helperEnd = sellerPage.indexOf("\n}\n", helperStart) + 2;
   assert.ok(helperStart >= 0 && helperEnd > helperStart);
@@ -115,6 +105,4 @@ test("seller mobile-money payout input preserves overlong pasted numbers for val
   assert.ok(helper.includes('return "+" + digits;'));
   assert.ok(helper.includes("return digits;"));
   assert.doesNotMatch(helper, /digits\.slice\(/);
-  assert.ok(sellerPage.includes('pattern={form.payoutMethod === "mobile_money" ? "[+]233[0-9]{9}" : undefined}'));
-  assert.ok(sellerPage.includes('maxLength={form.payoutMethod === "mobile_money" ? undefined : 40}'));
 });

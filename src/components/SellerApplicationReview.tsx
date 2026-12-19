@@ -16,6 +16,7 @@ type SellerApplication = {
   application: {
     dateOfBirth: string | null;
     ghanaCardNumberMasked: string | null;
+    ghanaCardReviewNote?: string | null;
     ghanaPostGpsAddress: string;
     shopLocation: string;
     townCity: string;
@@ -171,7 +172,7 @@ export default function SellerApplicationReview() {
                 <div><small>Contact phone</small><p style={{ margin: "3px 0" }}>{entry.applicant.phone || "Not supplied"} · {details.phoneVerified ? "Verified" : "Not verified"}</p></div>
                 <div><small>Referral source</small><p style={{ margin: "3px 0" }}>{details.referralSource || "Not supplied"}</p></div>
                 <div><small>Date of birth</small><p style={{ margin: "3px 0" }}>{details.dateOfBirth || "Not supplied"}</p></div>
-                <div><small>Ghana Card</small><p style={{ margin: "3px 0" }}>{details.ghanaCardNumberMasked || "Not supplied"}</p></div>
+                <div><small>Ghana Card</small><p style={{ margin: "3px 0" }}>{details.ghanaCardNumberMasked || "Not supplied (optional)"}</p>{details.ghanaCardReviewNote && <p style={{ margin: "3px 0" }}><strong>Check the card by eye:</strong> {details.ghanaCardReviewNote}</p>}</div>
                 <div><small>Business certificate</small><p style={{ margin: "3px 0" }}>{details.businessCertificateNumber || "Not provided"}</p></div>
                 <div><small>Business certificate documents</small><p style={{ margin: "3px 0", display: "flex", gap: 10, flexWrap: "wrap" }}>{details.businessDocumentCount > 0 ? Array.from({ length: Math.min(details.businessDocumentCount, 5) }, (_, index) => <a key={index} href={`/api/super-admin/seller-applications/${entry.id}/documents?kind=businessDocument&index=${index}`} target="_blank" rel="noreferrer">View certificate {index + 1}</a>) : details.ownershipType === "company" ? "Required — not received" : "Not provided (optional)"}</p></div>
                 <div><small>Identity documents</small><p style={{ margin: "3px 0", display: "flex", gap: 10, flexWrap: "wrap" }}>

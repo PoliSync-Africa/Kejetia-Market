@@ -5,6 +5,7 @@ import { ObjectId } from "mongodb";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { sendBrevoEmail } from "@/lib/brevo-email";
+import { describeGhanaCardManualReview } from "@/lib/seller-identity-review.mjs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -65,6 +66,8 @@ export async function GET() {
         referralSource: 1,
         businessDocumentKeys: 1,
         ghanaCardFrontKey: 1,
+        ghanaCardManualReview: 1,
+        identityVerificationStatus: 1,
         ghanaCardBackKey: 1,
         passportPhotoKey: 1,
         identityDocuments: 1,
@@ -105,6 +108,7 @@ export async function GET() {
       application: {
         dateOfBirth: typeof profile.dateOfBirth === "string" ? profile.dateOfBirth : null,
         ghanaCardNumberMasked: maskGhanaCardNumber(profile.ghanaCardNumber),
+        ghanaCardReviewNote: describeGhanaCardManualReview(profile.ghanaCardManualReview?.reason),
         ghanaPostGpsAddress: typeof profile.ghanaPostGpsAddress === "string" ? profile.ghanaPostGpsAddress : "",
         shopLocation: typeof profile.shopLocation === "string" ? profile.shopLocation : "",
         townCity: typeof profile.townCity === "string" ? profile.townCity : "",
