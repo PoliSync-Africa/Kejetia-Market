@@ -32,8 +32,10 @@ test("homepage category discovery controls open the current mega-menu instead of
     "a shared action should open the current mega-menu");
   assert.doesNotMatch(home, /setCategoryMenuOpen\(true\);\s*document\.querySelector\("\.all-categories-wrap"\)/,
     "category discovery controls must not open the removed legacy menu");
-  assert.equal((home.match(/onClick=\{openMegaCategoryMenu\}/g) || []).length, 2,
-    "View all categories and More categories must both open the current mega-menu");
+  assert.equal((home.match(/onClick=\{openMegaCategoryMenu\}/g) || []).length, 1,
+    "the single current category discovery control must open the current mega-menu");
+  assert.match(home, /<button type="button" onClick=\{openMegaCategoryMenu\}>View all categories/, 
+    "the visible View all categories control must open the current mega-menu");
 });
 
 test("category selection applies the selected category and catalogue matching ignores case", async () => {
