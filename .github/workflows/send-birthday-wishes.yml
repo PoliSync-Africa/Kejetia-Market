@@ -32,6 +32,6 @@ jobs:
             --retry 3 --retry-delay 10 --retry-max-time 60 \
             --write-out '%{http_code}' \
             --request POST \
-            --header "Authorization: Bearer ${CRON_SECRET}" \
+            --header "Authorization: Bearer $CRON_SECRET" \
             https://kejetia-market.onrender.com/api/cron/send-birthday-wishes)
           echo "Birthday wishes cron HTTP status: ${status}"
