@@ -300,8 +300,8 @@ test("header contains continuous announcements, black service ticker, support, a
   assert.ok(home.includes('label: "Purchase guidance", detail: "Learn about buying, returns, and dispute resolution", href: "/legal/support-policy", icon: <PackageCheck size={16} />'));
   assert.match(home, /Support and help centre/);
   assert.match(home, /className="trust-strip kejetia-benefits-strip"/);
-  assert.match(home, /aria-label="Browse product categories"/);
-  assert.match(home, /categories\.slice\(0, 8\)\.map\(/);
+  assert.doesNotMatch(home, /aria-label="Browse product categories"/);
+  assert.match(home, /className="category-rail" aria-label="Shop by category"/);
   assert.doesNotMatch(home, /Why choose Kejetia Online Mall\?/);
   assert.doesNotMatch(home, /activeAnnouncementSet|announcementIndex/);
   const headerEnd = home.indexOf("</header>");
