@@ -5,17 +5,25 @@ import Link from "next/link";
 import Image from "next/image";
 import AdvertisingTemplateStudio from "./AdvertisingTemplateStudio";
 import { useRouter } from "next/navigation";
+import { AD_PLACEMENT_RATES, adCtaHref, adCtaLabel, normalizeAdCta, quoteAdCampaign, type AdCtaType } from "@/lib/advertising-rules.mjs";
 import { ArrowLeft, BarChart3, Building2, CalendarDays, CheckCircle2, Megaphone, ShieldCheck, Sparkles, Search, Eye, WalletCards, Target, Clock3 } from "lucide-react";
 
 type Application = { _id: string; businessName: string; contactName?: string; email?: string; phone?: string; country: string; category: string; website?: string; registrationNumber?: string; objective?: string; status: string; createdAt: string; reviewNote?: string };
-type Campaign = { _id: string; name: string; placement: string; templateId?: string; objective: string; status: string; billingStatus: string; startAt: string; endAt: string; budget?: number | null; creativeUrl?: string; creativeText?: string; destinationUrl?: string; reviewNote?: string; performance?: { impressions: number; clicks: number; ctr: number; metricBasis: string } };
+type Campaign = { _id: string; name: string; placement: string; templateId?: string; objective: string; status: string; billingStatus: string; startAt: string; endAt: string; budget?: number | null; creativeUrl?: string; creativeText?: string; destinationUrl?: string; ctaType?: AdCtaType; ctaTarget?: string; reviewNote?: string; performance?: { impressions: number; clicks: number; ctr: number; metricBasis: string } };
 
 const campaignPackages = [
-  { id: "category_banner", name: "Category banner", price: 250, days: 7, placement: "category_feature", description: "Image-led banner at the top of a relevant category page." },
-  { id: "homepage_banner", name: "Homepage text carousel", price: 285, days: 7, placement: "top_strip", description: "Text-only message in the homepage top carousel." },
-  { id: "featured_campaign", name: "Business campaign", price: 1000, days: 7, placement: "homepage_spotlight", description: "A reviewed brand campaign with a selected homepage placement." },
-  { id: "multi_placement", name: "Multi-placement campaign", price: 3000, days: 30, placement: "homepage_spotlight", description: "A coordinated campaign across multiple approved placements." },
-  { id: "monthly_brand", name: "Monthly brand campaign", price: 1500, days: 30, placement: "brand_store", description: "A 30-day brand visibility campaign." }
+  { id: "sponsored_product", name: "Sponsored product", placement: "sponsored_product", description: "Your product shown among the product cards with a Sponsored tag." },
+  { id: "sponsored_search", name: "Sponsored search", placement: "sponsored_search", description: "Shown first when shoppers search for matching words." },
+  { id: "homepage_banner", name: "Top carousel text", placement: "top_strip", description: "Text-only message in the homepage top carousel." },
+  { id: "category_banner", name: "Category banner", placement: "category_feature", description: "Image-led banner at the top of a relevant category page." },
+  { id: "featured_campaign", name: "Homepage spotlight", placement: "homepage_spotlight", description: "A reviewed brand banner between homepage sections." },
+  { id: "festival_takeover", name: "Festival takeover", placement: "festival_takeover", description: "Seasonal banner for major sales and festivals." }
+];
+const ctaChoices: Array<{ value: AdCtaType; label: string; help: string }> = [
+  { value: "whatsapp", label: "WhatsApp", help: "Shoppers open a WhatsApp chat with you." },
+  { value: "call", label: "Call", help: "Shoppers call your number." },
+  { value: "message", label: "Message", help: "Shoppers message you inside Kejetia about one of your live listings." },
+  { value: "website", label: "Website", help: "Shoppers open your website or social page." }
 ];
 
 const placementNames: Record<string,string> = {
@@ -26,22 +34,10 @@ const placementNames: Record<string,string> = {
 };
 const money = (value?: number | null) => value == null ? "Not set" : new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(value);
 const toLocalDateTimeInput = (value: string) => { const date = new Date(value); if (Number.isNaN(date.getTime())) return ""; const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000); return local.toISOString().slice(0,16); };
-const placementRates: Record<string,{price:number;days:number;note?:string}> = {
-  top_strip:{price:285,days:7},
-  homepage_spotlight:{price:1000,days:7,note:"A multi-placement campaign may receive a separate quote."},
-  sponsored_search:{price:50,days:7,note:"Product promotion starting rate."},
-  sponsored_product:{price:50,days:7,note:"Product promotion starting rate."},
-  category_feature:{price:250,days:7},
-  brand_store:{price:1500,days:30},
-  festival_takeover:{price:0,days:0,note:"Custom quote after placement and dates are reviewed."},
-  deals_coupon:{price:0,days:0,note:"Custom quote after offer and placement are reviewed."},
-  wholesale_spotlight:{price:0,days:0,note:"Custom quote after campaign scope is reviewed."}
-};
-
 export default function AdvertisePage() {
   const router = useRouter();
   const [form,setForm] = useState({businessName:"",contactName:"",email:"",phone:"",country:"Ghana",category:"Retail / Consumer brand",website:"",registrationNumber:"",objective:"Reach and brand awareness"});
-  const [campaign,setCampaign] = useState({name:"",packageId:"homepage_banner",placement:"top_strip",templateId:"hero-sale",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",destinationUrl:"",startAt:"",endAt:"",budget:"285"});
+  const [campaign,setCampaign] = useState({name:"",packageId:"homepage_banner",placement:"top_strip",templateId:"hero-sale",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",destinationUrl:"",ctaType:"whatsapp" as AdCtaType,ctaTarget:"",startAt:"",endAt:"",budget:""});
   const [applications,setApplications] = useState<Application[]>([]);
   const [campaigns,setCampaigns] = useState<Campaign[]>([]);
   const [user,setUser] = useState<{firstName:string;role:string;sellerStatus?:string}|null>(null);
@@ -50,6 +46,7 @@ export default function AdvertisePage() {
   const [message,setMessage] = useState("");
   const [error,setError] = useState("");
   const [campaignSearch,setCampaignSearch] = useState("");
+  const [liveListings,setLiveListings] = useState<Array<{id:string;name:string}>>([]);
   const [campaignStatusFilter,setCampaignStatusFilter] = useState("all");
   const [paymentBusyId,setPaymentBusyId] = useState<string|null>(null);
   const [aiMode,setAiMode] = useState<"create"|"conversion">("create");
@@ -79,6 +76,18 @@ export default function AdvertisePage() {
     } catch { setError("Unable to connect. Please try again."); }
   }, [router]);
   useEffect(()=>{void load()},[load]);
+  const isApprovedVendor = user?.role === "seller" && user?.sellerStatus === "approved";
+  useEffect(() => {
+    // The Message action needs one of the vendor's own live listings.
+    if (!isApprovedVendor) return;
+    let cancelled = false;
+    fetch("/api/seller/products", { cache: "no-store" })
+      .then(response => response.ok ? response.json() : { items: [] })
+      .then(payload => { if (!cancelled) setLiveListings((Array.isArray(payload?.items) ? payload.items : []).filter((item: { status?: string }) => item?.status === "active").map((item: { _id?: unknown; name?: unknown }) => ({ id: String(item._id || ""), name: String(item.name || "Listing") })).filter((item: { id: string }) => /^[a-f\d]{24}$/i.test(item.id))); })
+      .catch(() => { if (!cancelled) setLiveListings([]); });
+    return () => { cancelled = true; };
+  }, [isApprovedVendor]);
+  const quotedPrice = quoteAdCampaign(campaign.placement, campaign.startAt, campaign.endAt);
 
   async function startCampaignPayment(campaignId: string) {
     setPaymentBusyId(campaignId); setError(""); setMessage("");
@@ -101,7 +110,7 @@ export default function AdvertisePage() {
     try {
       const response = await fetch("/api/advertising/ai-assistant", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: aiMode, brief: aiBrief, businessName: form.businessName, productOrOffer: campaign.name, placement: campaign.placement, objective: campaign.objective, currentCopy: campaign.creativeText, destinationUrl: campaign.destinationUrl, budget: campaign.budget, startAt: campaign.startAt, endAt: campaign.endAt })
+        body: JSON.stringify({ mode: aiMode, brief: aiBrief, businessName: form.businessName, productOrOffer: campaign.name, placement: campaign.placement, objective: campaign.objective, currentCopy: campaign.creativeText, destinationUrl: adCtaHref(campaign), budget: quotedPrice ? String(quotedPrice.amount) : "", startAt: campaign.startAt, endAt: campaign.endAt })
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload.result) throw new Error(payload.error || "The Promotions Assistant could not prepare suggestions.");
@@ -168,7 +177,9 @@ export default function AdvertisePage() {
       const unchangedLegacyCreative = Boolean(editingCampaignId && campaign.creativeUrl.startsWith("data:image/"));
       if (campaign.placement === "top_strip" ? !campaign.creativeText.trim() : !(hasR2Creative || unchangedLegacyCreative)) { setError(campaign.placement === "top_strip" ? "Enter the text to display in the homepage carousel." : "Upload a campaign image before submitting."); return; }
       if (new Date(campaign.endAt) <= new Date(campaign.startAt)) { setError("The campaign end date must be after its start date.");return; }
-      const campaignResponse = await fetch(editingCampaignId ? `/api/advertising/campaigns/${editingCampaignId}` : "/api/advertising/campaigns",{method:editingCampaignId?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...campaign,creativeUrl:campaign.placement === "top_strip" ? "" : campaign.creativeUrl,budget:campaign.budget===""?null:Number(campaign.budget)})});
+      const ctaCheck = normalizeAdCta(campaign);
+      if (!ctaCheck.ok) { setError(ctaCheck.error); return; }
+      const campaignResponse = await fetch(editingCampaignId ? `/api/advertising/campaigns/${editingCampaignId}` : "/api/advertising/campaigns",{method:editingCampaignId?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...campaign,destinationUrl:campaign.ctaType==="website"?campaign.ctaTarget:"",creativeUrl:campaign.placement === "top_strip" ? "" : campaign.creativeUrl})});
       const campaignPayload = await campaignResponse.json().catch(()=>({}));
       if (!campaignResponse.ok) {
         setError(campaignPayload.error||"Your campaign could not be submitted. Please review the details and try again.");
@@ -176,7 +187,7 @@ export default function AdvertisePage() {
       }
       setMessage(editingCampaignId ? "Your campaign changes have been saved and returned for review." : "Your campaign application has been submitted successfully and is now under review. Please allow our team time to review it. We will contact you with an update.");
       setEditingCampaignId(null);
-      setCampaign({name:"",packageId:"homepage_banner",placement:"top_strip",templateId:"hero-sale",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",destinationUrl:"",startAt:"",endAt:"",budget:"285"});
+      setCampaign({name:"",packageId:"homepage_banner",placement:"top_strip",templateId:"hero-sale",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",destinationUrl:"",ctaType:"whatsapp" as AdCtaType,ctaTarget:"",startAt:"",endAt:"",budget:""});
       await load();
     } catch { setError("Unable to connect. Please try again."); }
     finally { setBusy(false); }
@@ -270,23 +281,35 @@ export default function AdvertisePage() {
           <input placeholder="Business registration number (optional)" value={form.registrationNumber} onChange={e=>setForm({...form,registrationNumber:e.target.value})} maxLength={120} disabled={busy}/>
         </div>
         <input placeholder="Campaign name" value={campaign.name} onChange={e=>setCampaign({...campaign,name:e.target.value})} required maxLength={120} disabled={!canPlanCampaign}/>
-        <label className="field-label">Advertising package<select value={campaign.packageId} onChange={e=>{const selected=campaignPackages.find(pkg=>pkg.id===e.target.value)||campaignPackages[1];setCampaign({...campaign,packageId:selected.id,placement:selected.placement,budget:String(selected.id==="homepage_banner"?selected.price:Math.round(selected.price*0.92*100)/100)});}} disabled={!canPlanCampaign}>{campaignPackages.map(pkg=><option value={pkg.id} key={pkg.id}>{pkg.name} · {pkg.days} days</option>)}</select><small className="muted-copy">{campaignPackages.find(pkg=>pkg.id===campaign.packageId)?.description||"Select a package to see its placement details."}</small></label>
-        <label className="field-label">Where would you like your advertisement to appear?<select value={campaign.placement} onChange={e=>setCampaign({...campaign,placement:e.target.value})} disabled={!canPlanCampaign}>{Object.entries(placementNames).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select><small className="muted-copy">The rate below updates for the placement you select. Final availability and price are confirmed during review.</small></label>
+        <label className="field-label">Advertising package<select value={campaign.packageId} onChange={e=>{const selected=campaignPackages.find(pkg=>pkg.id===e.target.value)||campaignPackages[0];setCampaign({...campaign,packageId:selected.id,placement:selected.placement});}} disabled={!canPlanCampaign}>{campaignPackages.map(pkg=><option value={pkg.id} key={pkg.id}>{pkg.name} · from {money(AD_PLACEMENT_RATES[pkg.placement].weekly)} a week</option>)}</select><small className="muted-copy">{campaignPackages.find(pkg=>pkg.id===campaign.packageId)?.description||"Select a package to see its placement details."}</small></label>
+        <label className="field-label">Where would you like your advertisement to appear?<select value={campaign.placement} onChange={e=>setCampaign({...campaign,placement:e.target.value})} disabled={!canPlanCampaign}>{Object.entries(placementNames).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select><small className="muted-copy">The price below updates for the placement and dates you select. Kejetia Market approves every promotion before payment opens.</small></label>
         <div className="dashboard-card" style={{padding:16}}>
-          <div className="card-heading"><WalletCards/><div><h3 style={{margin:0}}>Selected placement rate</h3><p>Pricing is shown for your selected placement only.</p></div></div>
-          {placementRates[campaign.placement]?.price ? <><strong style={{display:"block",fontSize:24}}>{money(placementRates[campaign.placement].price)}</strong><span className="muted-copy">Standard rate · {placementRates[campaign.placement].days} days</span>{campaign.placement === "top_strip" ? <p className="muted-copy">Reduced by 43% from the previous GHS 500 rate. The text-only carousel rate is GHS 285 for 7 days.</p> : <p className="muted-copy">Eligible launch discount: 8%. Estimated discounted rate: <strong>{money(Math.round(placementRates[campaign.placement].price*0.92*100)/100)}</strong>. Final quote and any applicable taxes or payment fees will be shown before payment.</p>}</> : <p className="muted-copy">{placementRates[campaign.placement]?.note || "A custom quote will be provided after review."}</p>}
+          <div className="card-heading"><WalletCards/><div><h3 style={{margin:0}}>Price for this promotion</h3><p>Fixed prices: no bidding and no hidden fees.</p></div></div>
+          {AD_PLACEMENT_RATES[campaign.placement] ? <>
+            <strong style={{display:"block",fontSize:24}}>{quotedPrice ? money(quotedPrice.amount) : money(AD_PLACEMENT_RATES[campaign.placement].weekly)}</strong>
+            <span className="muted-copy">{quotedPrice ? `For the ${quotedPrice.days} day${quotedPrice.days===1?"":"s"} you selected.` : "For up to 7 days. Choose your dates to see your exact price."}</span>
+            <p className="muted-copy">{money(AD_PLACEMENT_RATES[campaign.placement].weekly)} for up to 7 days · {money(AD_PLACEMENT_RATES[campaign.placement].monthly)} for 30 days. You pay only after Kejetia Market approves the promotion.</p>
+          </> : <p className="muted-copy">Kejetia Market will confirm the price for this placement during review, before any payment.</p>}
         </div>
-        <label className="field-label">Destination link (optional)<input type="url" placeholder="https://your-website.com/product-or-offer" value={campaign.destinationUrl} onChange={e=>setCampaign({...campaign,destinationUrl:e.target.value})} maxLength={1000} disabled={!canPlanCampaign || busy}/><small className="muted-copy">If provided, this link will be reviewed with your campaign and can direct shoppers to your website or offer.</small></label>
+        <div className="form-grid">
+          <label className="field-label">What should shoppers do?<select value={campaign.ctaType} onChange={e=>setCampaign({...campaign,ctaType:e.target.value as AdCtaType,ctaTarget:""})} disabled={!canPlanCampaign || busy}>{ctaChoices.map(choice=><option value={choice.value} key={choice.value} disabled={choice.value==="message"&&liveListings.length===0}>{choice.label}{choice.value==="message"&&liveListings.length===0?" (needs a live listing)":""}</option>)}</select><small className="muted-copy">{ctaChoices.find(choice=>choice.value===campaign.ctaType)?.help}</small></label>
+          {campaign.ctaType === "message"
+            ? <label className="field-label">Listing shoppers message you about<select value={campaign.ctaTarget} onChange={e=>setCampaign({...campaign,ctaTarget:e.target.value})} required disabled={!canPlanCampaign || busy}><option value="">Choose a live listing</option>{liveListings.map(item=><option value={item.id} key={item.id}>{item.name}</option>)}</select></label>
+            : campaign.ctaType === "website"
+              ? <label className="field-label">Website link (optional)<input type="url" placeholder="https://your-website.com/product-or-offer" value={campaign.ctaTarget} onChange={e=>setCampaign({...campaign,ctaTarget:e.target.value})} maxLength={1000} disabled={!canPlanCampaign || busy}/><small className="muted-copy">Reviewed with your promotion.</small></label>
+              : <label className="field-label">{campaign.ctaType === "call" ? "Phone number to call" : "WhatsApp number"}<input type="tel" inputMode="tel" autoComplete="tel" placeholder="0241234567" value={campaign.ctaTarget} onChange={e=>setCampaign({...campaign,ctaTarget:e.target.value})} maxLength={20} required disabled={!canPlanCampaign || busy}/><small className="muted-copy">A Ghana number. It is shown to shoppers only as the button on your promotion.</small></label>}
+        </div>
         <label className="field-label">Campaign objective<select value={campaign.objective} onChange={e=>setCampaign({...campaign,objective:e.target.value})} disabled={!canPlanCampaign}><option>Reach and brand awareness</option><option>Product discovery</option><option>Website traffic</option><option>Sales and promotions</option><option>Festival sponsorship</option><option>Wholesale enquiries</option></select></label>
         <div className="form-grid"><label className="field-label">Start date and time<input type="datetime-local" value={campaign.startAt} onChange={e=>setCampaign({...campaign,startAt:e.target.value})} required disabled={!canPlanCampaign}/></label><label className="field-label">End date and time<input type="datetime-local" value={campaign.endAt} onChange={e=>setCampaign({...campaign,endAt:e.target.value})} required disabled={!canPlanCampaign}/></label></div>
-        <div className="form-grid"><label className="field-label">Estimated package budget (GHS)<input placeholder="Estimated package budget" type="number" min="0" step="0.01" value={campaign.budget} onChange={e=>setCampaign({...campaign,budget:e.target.value})} disabled={!canPlanCampaign}/><small className="muted-copy">You may adjust this estimate for review. The approved quote and checkout amount, when available, will be confirmed separately.</small></label><label className="field-label">{campaign.placement === "top_strip" ? "Carousel text (required)" : "Campaign image (required)"}{campaign.placement === "top_strip" ? <textarea placeholder="Enter the short message shoppers will see in the top carousel" value={campaign.creativeText} onChange={e=>setCampaign({...campaign,creativeText:e.target.value})} maxLength={180} required disabled={!canPlanCampaign || busy}/> : <AdvertisingTemplateStudio businessName={form.businessName} templateId={campaign.templateId} onTemplateChange={templateId => setCampaign(current => ({ ...current, templateId }))} disabled={!canPlanCampaign || busy} onCreativeReady={(url, templateId) => { setCampaign(current => ({ ...current, creativeUrl: url, templateId })); setMessage(url ? "Banner preview accepted and saved to your campaign draft." : ""); }} />}</label></div>
+        <div className="form-grid"><label className="field-label">{campaign.placement === "top_strip" ? "Carousel text (required)" : "Campaign image (required)"}{campaign.placement === "top_strip" ? <textarea placeholder="Enter the short message shoppers will see in the top carousel" value={campaign.creativeText} onChange={e=>setCampaign({...campaign,creativeText:e.target.value})} maxLength={180} required disabled={!canPlanCampaign || busy}/> : <AdvertisingTemplateStudio businessName={form.businessName} templateId={campaign.templateId} onTemplateChange={templateId => setCampaign(current => ({ ...current, templateId }))} disabled={!canPlanCampaign || busy} onCreativeReady={(url, templateId) => { setCampaign(current => ({ ...current, creativeUrl: url, templateId })); setMessage(url ? "Banner preview accepted and saved to your campaign draft." : ""); }} />}</label></div>
         <div className="dashboard-card" style={{padding:16}}>
           <div className="card-heading"><Eye/><div><h3 style={{margin:0}}>Campaign setup preview</h3><p>Preview the content shoppers will see in the selected placement.</p></div></div>
           {campaign.placement === "top_strip" && <div className="advertise-creative-preview"><p>{campaign.creativeText || "Your carousel text preview will appear here."}</p></div>}
           {campaign.placement !== "top_strip" && (campaign.creativeUrl.startsWith("https://") || campaign.creativeUrl.startsWith("data:image/")) && <div className="advertise-creative-preview"><Image src={campaign.creativeUrl} alt="Campaign image preview" loading="lazy" width={800} height={450} unoptimized style={{ width: "100%", height: "auto", objectFit: "contain" }} /></div>}
           {campaign.placement !== "top_strip" && campaign.creativeUrl && <button type="button" className="button" onClick={()=>setCampaign({...campaign,creativeUrl:""})} disabled={busy}>Remove selected image</button>}
+          <p className="muted-copy" style={{marginBottom:0}}>Button shoppers will see: <b>{adCtaLabel(campaign.ctaType)}</b>{adCtaHref(campaign) ? "" : campaign.ctaType === "website" ? " — no link added, so the promotion will not open anything." : " — add the details above."}</p>
           </div>
-        <div className="form-grid"><button className="button button-primary campaign-submit-button" disabled={busy||!canPlanCampaign}>{busy?(editingCampaignId?"Saving changes…":"Submitting for review…"):(editingCampaignId?"Save campaign changes":"Submit campaign for review")}</button>{editingCampaignId&&<button type="button" className="button" disabled={busy} onClick={()=>{setEditingCampaignId(null);setCampaign({name:"",packageId:"homepage_banner",placement:"top_strip",templateId:"hero-sale",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",destinationUrl:"",startAt:"",endAt:"",budget:"285"});setError("");setMessage("Campaign editing cancelled.");}}>Cancel editing</button>}</div>
+        <div className="form-grid"><button className="button button-primary campaign-submit-button" disabled={busy||!canPlanCampaign}>{busy?(editingCampaignId?"Saving changes…":"Submitting for review…"):(editingCampaignId?"Save campaign changes":"Submit campaign for review")}</button>{editingCampaignId&&<button type="button" className="button" disabled={busy} onClick={()=>{setEditingCampaignId(null);setCampaign({name:"",packageId:"homepage_banner",placement:"top_strip",templateId:"hero-sale",objective:"Reach and brand awareness",creativeUrl:"",creativeText:"",destinationUrl:"",ctaType:"whatsapp" as AdCtaType,ctaTarget:"",startAt:"",endAt:"",budget:""});setError("");setMessage("Campaign editing cancelled.");}}>Cancel editing</button>}</div>
         <small className="muted-copy">Policy summary: campaigns must use lawful, accurate creative and assets you are authorised to use; sponsored content must be clearly labelled; prohibited, misleading or unsafe ads may be rejected or removed. Submission does not reserve inventory or purchase placement. Verified payment and automated eligibility checks trigger immediate launch or scheduling; campaigns may be paused or removed if subsequent policy checks identify a violation. Any final price, discount, payment processing fee and applicable tax will be shown before payment.</small>
       </form>
     </section>
@@ -300,7 +323,7 @@ export default function AdvertisePage() {
         <label className="field-label">Search campaigns<input value={campaignSearch} onChange={e=>setCampaignSearch(e.target.value)} placeholder="Search by name, placement or objective"/></label>
         <label className="field-label">Filter status<select value={campaignStatusFilter} onChange={e=>setCampaignStatusFilter(e.target.value)}><option value="all">All statuses</option><option value="pending_review">Pending review</option><option value="approved">Approved</option><option value="active">Active</option><option value="scheduled">Scheduled</option><option value="paused">Paused</option><option value="ended">Ended</option><option value="rejected">Rejected</option></select></label>
       </div>
-      {campaigns.length===0?<div className="loading-card">No campaigns submitted yet.</div>:filteredCampaigns.length===0?<div className="loading-card">No campaigns match this search or status filter.</div>:<div className="advertise-status-list">{filteredCampaigns.map(c=><div className="advertise-status-row" key={c._id}><span><b>{c.name}</b><small>{placementNames[c.placement]||c.placement} · {new Date(c.startAt).toLocaleString()}</small></span><span className={`status-pill status-${c.status}`}>{c.status.replaceAll("_"," ")}</span><span>{money(c.budget)}</span><small>Billing: {c.billingStatus}</small>{c.performance && <small>Performance: {c.performance.impressions} impressions · {c.performance.clicks} valid clicks · {c.performance.ctr}% CTR <span title="Counts represent consented unique visitors per UTC day.">ⓘ</span></small>}{c.reviewNote&&<small>{c.reviewNote}</small>}{c.status==="approved"&&c.billingStatus!=="paid"&&<div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button type="button" className="button button-primary" disabled={paymentBusyId===c._id} onClick={()=>void startCampaignPayment(c._id)}>{paymentBusyId===c._id?"Opening checkout…":"Pay with Paystack"}</button></div>}{c.billingStatus==="paid"&&<small>Payment confirmed. Campaign status: {c.status.replaceAll("_"," ")}.</small>}{(["pending_review","rejected"].includes(c.status))&&<button type="button" className="button" disabled={busy} onClick={()=>{setEditingCampaignId(c._id);setCampaign({name:c.name,packageId:"homepage_banner",placement:c.placement,templateId:c.templateId || "hero-sale",objective:c.objective,creativeUrl:c.creativeUrl||"",creativeText:c.creativeText||"",destinationUrl:c.destinationUrl||"",startAt:toLocalDateTimeInput(c.startAt),endAt:toLocalDateTimeInput(c.endAt),budget:c.budget==null?"":String(c.budget)});setError("");setMessage(`Editing “${c.name}”. Save your changes to resubmit it for review.`);window.scrollTo({top:0,behavior:"smooth"});}}>Edit campaign</button>}</div>)}</div>}
+      {campaigns.length===0?<div className="loading-card">No campaigns submitted yet.</div>:filteredCampaigns.length===0?<div className="loading-card">No campaigns match this search or status filter.</div>:<div className="advertise-status-list">{filteredCampaigns.map(c=><div className="advertise-status-row" key={c._id}><span><b>{c.name}</b><small>{placementNames[c.placement]||c.placement} · {new Date(c.startAt).toLocaleString()}</small></span><span className={`status-pill status-${c.status}`}>{c.status.replaceAll("_"," ")}</span><span>{money(c.budget)}</span><small>Action: {adCtaLabel(c.ctaType || "website")}</small><small>Billing: {c.billingStatus}</small>{c.performance && <small>Performance: {c.performance.impressions} impressions · {c.performance.clicks} valid clicks · {c.performance.ctr}% CTR <span title="Counts represent consented unique visitors per UTC day.">ⓘ</span></small>}{c.reviewNote&&<small>{c.reviewNote}</small>}{c.status==="approved"&&c.billingStatus==="payment_pending"&&<small>Paid but still showing unpaid? Report it to support with your payment reference and receipt. Kejetia Market can confirm the payment after reviewing your evidence — do not pay twice.</small>}{c.status==="approved"&&c.billingStatus!=="paid"&&c.billingStatus!=="admin_comped"&&<div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button type="button" className="button button-primary" disabled={paymentBusyId===c._id} onClick={()=>void startCampaignPayment(c._id)}>{paymentBusyId===c._id?"Opening checkout…":"Pay with Paystack"}</button></div>}{c.billingStatus==="paid"&&<small>Payment confirmed. Campaign status: {c.status.replaceAll("_"," ")}.</small>}{(["pending_review","rejected"].includes(c.status))&&<button type="button" className="button" disabled={busy} onClick={()=>{setEditingCampaignId(c._id);setCampaign({name:c.name,packageId:campaignPackages.find(pkg=>pkg.placement===c.placement)?.id||"homepage_banner",placement:c.placement,templateId:c.templateId || "hero-sale",objective:c.objective,creativeUrl:c.creativeUrl||"",creativeText:c.creativeText||"",destinationUrl:c.destinationUrl||"",ctaType:c.ctaType||"website",ctaTarget:c.ctaTarget||c.destinationUrl||"",startAt:toLocalDateTimeInput(c.startAt),endAt:toLocalDateTimeInput(c.endAt),budget:c.budget==null?"":String(c.budget)});setError("");setMessage(`Editing “${c.name}”. Save your changes to resubmit it for review.`);window.scrollTo({top:0,behavior:"smooth"});}}>Edit campaign</button>}</div>)}</div>}
     </section>}
   </div></main>;
 }

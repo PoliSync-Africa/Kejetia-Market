@@ -5,6 +5,8 @@ import { getDatabase } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { validateCampaignCreativeUrl } from "@/lib/campaign-media";
 import { readJsonBodyLimited } from "@/lib/request-body";
+import { resolveCampaignCta } from "@/lib/advertising-cta";
+import { quoteAdCampaign } from "@/lib/advertising-rules.mjs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -57,17 +59,9 @@ export async function POST(request: Request) {
   const creativeUrl = typeof body?.creativeUrl === "string" ? body.creativeUrl.trim() : "";
   const creativeText = valueText(body.creativeText, 180);
   const templateId = valueText(body.templateId, 40);
-  const rawDestinationUrl = valueText(body.destinationUrl, 1000);
-  let destinationUrl = "";
-  if (rawDestinationUrl) {
-    try {
-      const parsedDestination = new URL(rawDestinationUrl);
-      if (!["http:", "https:"].includes(parsedDestination.protocol) || !parsedDestination.hostname) throw new Error("invalid URL");
-      destinationUrl = parsedDestination.toString();
-    } catch {
-      return NextResponse.json({ error: "Enter a valid destination link beginning with https:// or http://." }, { status: 400 });
-    }
-  }
+  const cta = await resolveCampaignCta(db, body, user._id.toString());
+  if (!cta.ok) return NextResponse.json({ error: cta.error }, { status: 400 });
+  const destinationUrl = cta.destinationUrl;
   let storedCreativeUrl = "";
   if (placement !== "top_strip") {
     const settings = await db.collection("platform_settings").findOne(({ _id: "advertising_template_settings" } as unknown as Filter<Document>));
@@ -92,7 +86,7 @@ export async function POST(request: Request) {
 
   const startAt = validDate(body.startAt);
   const endAt = validDate(body.endAt);
-  // Advertiser-supplied budgets are informational only; final prices are set by an authorized reviewer.
+  // The price comes from the approved rate card, never from the advertiser; a reviewer still approves it before payment.
 
   const placements = ["top_strip", "homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
   if (!name || !placements.includes(placement) || !objective || !startAt || !endAt || endAt <= startAt) {
@@ -100,14 +94,16 @@ export async function POST(request: Request) {
   }
   if (startAt.getTime() < Date.now() - 60_000) return NextResponse.json({ error: "Campaign start time cannot be in the past." }, { status: 400 });
 
+  const quote = quoteAdCampaign(placement, startAt, endAt);
   const now = new Date();
   const result = await db.collection("advertising_campaigns").insertOne({
     advertiserApplicationId: application._id,
     advertiserUserId: user._id,
     businessName: application.businessName,
     name, placement, objective, templateId: placement === "top_strip" ? null : templateId, creativeUrl: storedCreativeUrl, creativeText, destinationUrl,
+    ctaType: cta.ctaType, ctaTarget: cta.ctaTarget,
     startAt, endAt,
-    budget: null,
+    budget: quote ? quote.amount : null,
     currency: "GHS",
     pricingApprovedAt: null,
     pricingApprovedBy: null,
@@ -131,7 +127,8 @@ export async function POST(request: Request) {
     id: result.insertedId.toString(),
     status: "pending_review",
     billingStatus: "not_configured",
-    message: "Campaign submitted for review. Any submitted budget is not binding; Kejetia Market will set and approve the final price before payment becomes available."
+    quotedPrice: quote ? quote.amount : null,
+    message: quote ? `Campaign submitted for review. The listed price is GHS ${quote.amount.toFixed(2)}; payment opens once Kejetia Market approves the campaign.` : "Campaign submitted for review. Kejetia Market will confirm the price for this placement before payment becomes available."
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
 
@@ -142,7 +139,7 @@ export async function GET() {
   const db = await getDatabase();
   const items = await db.collection("advertising_campaigns")
     .find({ advertiserUserId: user._id })
-     .project({ name: 1, placement: 1, objective: 1, templateId: 1, creativeUrl: 1, creativeText: 1, destinationUrl: 1, startAt: 1, endAt: 1, budget: 1, currency: 1, pricingApprovedAt: 1, status: 1, billingStatus: 1, reviewNote: 1, createdAt: 1, updatedAt: 1 })
+     .project({ name: 1, placement: 1, objective: 1, templateId: 1, creativeUrl: 1, creativeText: 1, destinationUrl: 1, ctaType: 1, ctaTarget: 1, startAt: 1, endAt: 1, budget: 1, currency: 1, pricingApprovedAt: 1, status: 1, billingStatus: 1, reviewNote: 1, createdAt: 1, updatedAt: 1 })
     .sort({ updatedAt: -1 }).limit(50).toArray();
   const ids = items.map(item => item._id);
   const eventCounts = ids.length ? await db.collection("advertising_campaign_events").aggregate([

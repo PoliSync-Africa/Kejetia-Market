@@ -1,0 +1,10 @@
+export type AdCtaType = "website" | "message" | "call" | "whatsapp";
+export declare const AD_PLACEMENT_RATES: Readonly<Record<string, Readonly<{ weekly: number; monthly: number }>>>;
+export declare const LIVE_AD_STATUSES: readonly string[];
+export declare const AD_CTA_TYPES: readonly AdCtaType[];
+export declare function quoteAdCampaign(placement: string, startAt: unknown, endAt: unknown): { amount: number; days: number; weeklyRate: number; monthlyRate: number } | null;
+export declare function normalizeAdPhone(value: unknown): string | null;
+export declare function normalizeAdCta(input: unknown): { ok: true; ctaType: AdCtaType; ctaTarget: string } | { ok: false; error: string };
+export declare function adCtaHref(campaign: unknown): string;
+export declare function adCtaLabel(ctaType: unknown): string;
+export declare function manualAdPaymentDecision(campaign: unknown, evidence: unknown, now?: Date): { ok: true; reference: string; note: string; nextStatus: "active" | "scheduled"; amount: number } | { ok: false; error: string };

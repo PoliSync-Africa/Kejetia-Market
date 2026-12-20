@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 import { getDatabase } from "@/lib/mongodb";
 import { hashIdentifier } from "@/lib/marketplace-analytics";
+import { LIVE_AD_STATUSES } from "@/lib/advertising-rules.mjs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -84,7 +85,8 @@ export async function POST(request: Request) {
   const now = new Date();
   const campaign = await db.collection("advertising_campaigns").findOne({
     _id: new ObjectId(campaignId),
-    status: "approved",
+    // Same statuses as the public feed, so every promotion that shows can be measured.
+    status: { $in: [...LIVE_AD_STATUSES] },
     billingStatus: { $in: ["paid", "admin_comped"] },
     pricingApprovedAt: { $exists: true, $ne: null },
     startAt: { $lte: now },
