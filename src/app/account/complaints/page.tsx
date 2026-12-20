@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, LifeBuoy, ShieldAlert } from "lucide-react";
 import { COMPLAINT_CATEGORIES, validateComplaint } from "@/lib/complaints.mjs";
+import { MAX_COMPLAINT_EVIDENCE } from "@/lib/kejetia-assist-rules.mjs";
+import { prepareImageFileForUpload } from "@/lib/image-client";
 
-type Complaint = { id: string; category: string; categoryLabel: string; description: string; paymentReference: string; subject: string; status: string; resolutionNote: string; createdAt: string | null };
+type Complaint = { id: string; category: string; categoryLabel: string; description: string; paymentReference: string; subject: string; status: string; resolutionNote: string; evidenceCount?: number; createdAt: string | null };
 type Promotion = { _id: string; name: string; billingStatus: string };
 
 const statusLabels: Record<string, string> = { submitted: "Received", under_review: "Being reviewed", resolved: "Resolved", dismissed: "Closed" };
@@ -20,6 +22,25 @@ export default function AccountComplaintsPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [evidence, setEvidence] = useState<Array<{ key: string; name: string }>>([]);
+  const [evidenceBusy, setEvidenceBusy] = useState(false);
+  const [evidenceNote, setEvidenceNote] = useState("");
+
+  /** Upload one receipt or screenshot to private storage; it is attached when the complaint is sent. */
+  async function attachEvidence(file?: File) {
+    if (!file) return;
+    if (evidence.length >= MAX_COMPLAINT_EVIDENCE) { setEvidenceNote(`Attach at most ${MAX_COMPLAINT_EVIDENCE} photos.`); return; }
+    setEvidenceBusy(true); setEvidenceNote("");
+    try {
+      const body = new FormData();
+      body.append("file", await prepareImageFileForUpload(file, "document"));
+      const response = await fetch("/api/account/complaints/evidence", { method: "POST", body });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || typeof payload.key !== "string") { setEvidenceNote(payload.error || "The photo was not attached. Try again, or send the complaint without it."); return; }
+      setEvidence(current => [...current, { key: payload.key, name: file.name.slice(0, 60) || "Photo" }]);
+    } catch { setEvidenceNote("The photo was not attached. Check your connection and try again."); }
+    finally { setEvidenceBusy(false); }
+  }
 
   const load = useCallback(async () => {
     try {
@@ -47,10 +68,12 @@ export default function AccountComplaintsPage() {
     if (!check.ok) { setError(check.error); return; }
     setBusy(true);
     try {
-      const response = await fetch("/api/account/complaints", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      const response = await fetch("/api/account/complaints", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, evidenceKeys: evidence.map(item => item.key) }) });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) { setError(payload.error || "Your complaint could not be sent. Please try again."); return; }
       setForm(emptyForm);
+      setEvidence([]);
+      setEvidenceNote("");
       setMessage("Complaint sent. We will review it and reply here and in your notifications.");
       await load();
     } catch { setError("Unable to connect. Please try again."); }
@@ -76,7 +99,15 @@ export default function AccountComplaintsPage() {
         </>}
         {needsSubject && <label className="field-label">Who or what is it about?<input value={form.subject} onChange={e => setForm({ ...form, subject: e.target.value })} maxLength={200} required disabled={busy} placeholder="Shop name, phone number or listing link" /></label>}
         <label className="field-label">What happened?<textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} rows={5} minLength={20} maxLength={2000} required disabled={busy} placeholder={isPayment ? "Amount paid, date and time, and the number or card you paid with" : "Describe what happened, with dates and amounts if any"} /></label>
-        <div><button className="button button-primary" disabled={busy}>{busy ? "Sending…" : "Send complaint"}</button></div>
+        <div>
+          <label className="field-label" htmlFor="kj-complaint-evidence">Attach a receipt or screenshot (optional, up to {MAX_COMPLAINT_EVIDENCE} photos)</label>
+          <input id="kj-complaint-evidence" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || evidenceBusy || evidence.length >= MAX_COMPLAINT_EVIDENCE} onChange={event => { void attachEvidence(event.target.files?.[0]); event.target.value = ""; }} />
+          <small className="muted-copy" style={{ display: "block" }}>Photos are stored privately. Only the Kejetia Online Mall team reviewing your complaint can open them.</small>
+          {evidenceBusy && <small role="status" style={{ display: "block" }}>Attaching photo…</small>}
+          {evidenceNote && <small role="alert" style={{ display: "block" }}>{evidenceNote}</small>}
+          {evidence.length > 0 && <ul className="kj-evidence-list">{evidence.map((item, index) => <li key={item.key}>{item.name}<button type="button" className="text-link" aria-label={`Remove photo ${index + 1}`} onClick={() => setEvidence(current => current.filter(entry => entry.key !== item.key))}>Remove</button></li>)}</ul>}
+        </div>
+        <div><button className="button button-primary" disabled={busy || evidenceBusy}>{busy ? "Sending…" : "Send complaint"}</button></div>
       </form>
     </section>
 
@@ -87,6 +118,7 @@ export default function AccountComplaintsPage() {
         <p style={{ overflowWrap: "anywhere" }}>{item.description}</p>
         {item.paymentReference && <small style={{ display: "block", overflowWrap: "anywhere" }}>Payment reference: {item.paymentReference}</small>}
         {item.subject && <small style={{ display: "block", overflowWrap: "anywhere" }}>About: {item.subject}</small>}
+        {Boolean(item.evidenceCount) && <small style={{ display: "block" }}>{item.evidenceCount} photo{item.evidenceCount === 1 ? "" : "s"} attached</small>}
         <small style={{ display: "block" }}>Sent {item.createdAt ? new Date(item.createdAt).toLocaleString() : "—"}</small>
         {item.resolutionNote && <p style={{ marginBottom: 0, overflowWrap: "anywhere" }}><b>Reply from Kejetia Online Mall:</b> {item.resolutionNote}</p>}
       </div><span className={`status-pill status-${item.status}`}>{statusLabels[item.status] || item.status}</span></article>)}</div>}

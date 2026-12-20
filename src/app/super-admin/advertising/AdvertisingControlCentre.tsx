@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import BusinessEventsPanel from "./BusinessEventsPanel";
 import Link from "next/link";
 import AdvertisingTemplateControls from "./AdvertisingTemplateControls";
 import { ArrowLeft, Activity, AlertTriangle, BadgeCheck, Building2, CalendarClock, CircleDollarSign, Eye, Megaphone, Pause, Play, Plus, RefreshCw, ShieldAlert, Square, Trash2, TriangleAlert } from "lucide-react";
@@ -207,6 +208,7 @@ export default function AdvertisingControlCentre() {
     <header className="page-title"><div><span className="section-kicker">SUPER ADMIN / GOVERNANCE</span><h1>Promotions & Advertising Control Centre</h1><p>Manage Business Account advertising campaigns separately from Vendor Promotions. Business Account creation is self-service; campaign review, verified payment and audited lifecycle controls remain enforced.</p></div><span className="account-role"><ShieldAlert size={15}/> MFA protected</span></header>
     {message && <div className="form-message" role="status">{message}</div>}
     <div style={{display:"flex",justifyContent:"flex-end",marginBottom:14}}><button className="button button-soft" onClick={() => void load()} disabled={!!busy}><RefreshCw size={15}/> Refresh records</button></div>
+    <BusinessEventsPanel />
     <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,190px),1fr))",gap:14,marginBottom:22}}>
       <article className="dashboard-card"><div className="card-heading"><Megaphone/><div><h2>Campaigns</h2><p>Recorded total</p></div></div><strong style={{fontSize:28}}>{data?.metrics.campaignCount ?? "—"}</strong></article>
       <article className="dashboard-card"><div className="card-heading"><Activity/><div><h2>Active</h2><p>Stored status</p></div></div><strong style={{fontSize:28}}>{counts.active ?? 0}</strong></article>

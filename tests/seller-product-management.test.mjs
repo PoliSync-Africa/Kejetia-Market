@@ -56,7 +56,7 @@ test("seller delete is a soft archive and preserves order history", () => {
 });
 
 test("seller photo URL lists split on real newlines", () => {
-  assert.equal((sellerPage.match(/draft\.images\.split\(\/\\r\?\\n\/\)/g) || []).length, 2);
+  assert.equal((sellerPage.match(/draft\.images\.split\(\/\\r\?\\n\/\)/g) || []).length, 3);
 });
 
 test("seller workspace exposes editing, photo replacement, pause/resume, and archive actions", () => {

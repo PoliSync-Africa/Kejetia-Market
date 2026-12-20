@@ -9,6 +9,7 @@ import VendorSubscriptionPanel from "@/components/VendorSubscriptionPanel";
 
 type Product = {
   _id: string;
+  sellerId?: string;
   name: string;
   description?: string;
   price: number;
@@ -198,7 +199,15 @@ export default function SellerPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [showManualListing, setShowManualListing] = useState(false);
-  const [showAiPlanNotice, setShowAiPlanNotice] = useState(false);
+  const [aiNotes, setAiNotes] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiMessage, setAiMessage] = useState("");
+  const [aiDraftApplied, setAiDraftApplied] = useState(false);
+  const [inventorySearch, setInventorySearch] = useState("");
+  const [inventoryFilter, setInventoryFilter] = useState<"all" | "active" | "low" | "paused" | "archived">("all");
+  const [boostOpenId, setBoostOpenId] = useState<string | null>(null);
+  const [boostBusyId, setBoostBusyId] = useState<string | null>(null);
+  const [boostNotes, setBoostNotes] = useState<Record<string, string>>({});
   const [uploadingPhoto, setUploadingPhoto] = useState<number | null>(null);
   const [certificateBusy, setCertificateBusy] = useState(false);
   const [businessDocumentBusy, setBusinessDocumentBusy] = useState(false);
@@ -336,6 +345,22 @@ export default function SellerPage() {
     return item.stock > 0 && item.stock <= threshold;
   });
   const outOfStockProducts = products.filter((item) => item.stock <= 0);
+  const inventoryTabs: Array<{ id: "all" | "active" | "low" | "paused" | "archived"; label: string; count: number }> = [
+    { id: "all", label: "All", count: products.length },
+    { id: "active", label: "Live", count: products.filter((item) => item.status === "active").length },
+    { id: "low", label: "Low or out of stock", count: products.filter((item) => item.status !== "archived" && item.stock <= (item.lowStockThreshold ?? 20)).length },
+    { id: "paused", label: "Paused", count: products.filter((item) => item.status === "paused").length },
+    { id: "archived", label: "Archived", count: products.filter((item) => item.status === "archived").length },
+  ];
+  const inventoryQuery = inventorySearch.trim().toLowerCase();
+  const visibleInventory = products.filter((item) => {
+    if (inventoryQuery && !`${item.name} ${item.category}`.toLowerCase().includes(inventoryQuery)) return false;
+    if (inventoryFilter === "active") return item.status === "active";
+    if (inventoryFilter === "paused") return item.status === "paused";
+    if (inventoryFilter === "archived") return item.status === "archived";
+    if (inventoryFilter === "low") return item.status !== "archived" && item.stock <= (item.lowStockThreshold ?? 20);
+    return true;
+  });
   const activeProducts = products.filter((item) => item.status === "active");
   const currentPageOrderCounts = sellerOrders.reduce<Record<string, number>>((counts, order) => {
     counts[order.status] = (counts[order.status] || 0) + 1;
@@ -577,6 +602,95 @@ export default function SellerPage() {
     } finally {
       setInventoryBusyId(null);
     }
+  }
+
+  /** Kejetia AI Assist drafts the title, description and category; the vendor reviews everything before saving. */
+  async function runListingAssist() {
+    const notes = aiNotes.trim();
+    if (notes.length < 3) { setAiMessage("Tell Kejetia AI Assist what you are selling first."); return; }
+    setAiBusy(true);
+    setAiMessage("");
+    try {
+      const response = await fetch("/api/seller/products/ai-assist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ notes }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.draft) {
+        setAiMessage(data.error || "Kejetia AI Assist is not available right now. You can fill the form in yourself.");
+        return;
+      }
+      setProduct((current) => ({ ...current, name: data.draft.name, description: data.draft.description, category: data.draft.category || current.category }));
+      setAiDraftApplied(true);
+      setShowManualListing(true);
+      setAiMessage("");
+    } catch {
+      setAiMessage("Kejetia AI Assist is not available right now. You can fill the form in yourself.");
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
+  /** Quick stock change from the inventory row: one unit up or down, saved straight away. */
+  async function adjustStock(item: Product, change: 1 | -1) {
+    const stock = item.stock + change;
+    if (stock < 0) return;
+    setInventoryBusyId(item._id);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/seller/products/${encodeURIComponent(item._id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stock }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setMessage(data.error || "Unable to update stock.");
+        return;
+      }
+      setProducts((current) => current.map((productItem) => productItem._id === item._id ? { ...productItem, stock } : productItem));
+      setInventoryEdits((current) => {
+        const next = { ...current };
+        delete next[item._id];
+        return next;
+      });
+    } catch {
+      setMessage("Unable to update stock. Please try again.");
+    } finally {
+      setInventoryBusyId(null);
+    }
+  }
+
+  /** One-tap Boost: sends this listing for review as a Sponsored product. Nothing is charged here. */
+  async function boostListing(item: Product, days: 7 | 30) {
+    setBoostBusyId(item._id);
+    setBoostNotes((current) => ({ ...current, [item._id]: "" }));
+    try {
+      const response = await fetch(`/api/seller/products/${encodeURIComponent(item._id)}/boost`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ days }),
+      });
+      const data = await response.json().catch(() => ({}));
+      setBoostNotes((current) => ({ ...current, [item._id]: response.ok ? (data.message || "Boost sent for review. Nothing has been charged.") : (data.error || "The boost was not sent. Please try again.") }));
+    } catch {
+      setBoostNotes((current) => ({ ...current, [item._id]: "The boost was not sent. Check your connection and try again." }));
+    } finally {
+      setBoostBusyId(null);
+    }
+  }
+
+  /** Move one photo to the front so it becomes the cover shoppers see first. Saved with "Save details". */
+  function makeCoverPhoto(itemId: string, index: number) {
+    setProductDetailsEdits((current) => {
+      const draft = current[itemId];
+      if (!draft) return current;
+      const urls = draft.images.split(/\r?\n/).map((url) => url.trim()).filter(Boolean);
+      if (index <= 0 || index >= urls.length) return current;
+      const [cover] = urls.splice(index, 1);
+      return { ...current, [itemId]: { ...draft, images: [cover, ...urls].join("\n") } };
+    });
   }
 
   function beginProductDetailsEdit(item: Product) {
@@ -948,6 +1062,7 @@ export default function SellerPage() {
               </Link>
               <Link href="/seller/direct-deals" className="button button-soft">Direct deals</Link>
               <Link href="/advertise" className="button button-soft">Ads &amp; promotions</Link>
+              {products[0]?.sellerId && /^[a-f\d]{24}$/i.test(products[0].sellerId) && <Link href={`/profile/${products[0].sellerId}`} className="button button-soft">View public profile</Link>}
             </>
           )}
         </div>
@@ -1413,26 +1528,25 @@ export default function SellerPage() {
                 <div className="seller-listing-choice-card seller-listing-choice-ai">
                   <div className="seller-listing-choice-icon"><Sparkles size={23} aria-hidden="true" /></div>
                   <div className="seller-listing-choice-content">
-                    <h3>Write with AI</h3>
-                    <p>Add product photos and a few notes. AI drafts a title, description, and category for you to review.</p>
-                    <small>Your listing is free to post. AI drafting requires a separate plan.</small>
-                    <button type="button" className="seller-listing-ai-button" onClick={() => setShowAiPlanNotice((shown) => !shown)} aria-expanded={showAiPlanNotice}>
-                      View AI plans
-                    </button>
-                    {showAiPlanNotice && (
-                      <div className="seller-listing-ai-notice" role="status">
-                        <strong>AI listing plans are not available here yet.</strong>
-                        <span>Posting a listing is free. You can continue with the manual form now; no AI plan is needed.</span>
-                      </div>
-                    )}
+                    <h3>Kejetia AI Assist</h3>
+                    <p>Type a few words about what you are selling. Kejetia AI Assist drafts the title, description and category for you to check and change.</p>
+                    <small>Your listing is free to post. Nothing is saved until you review the draft and press Save product.</small>
+                    <div className="kj-ai-assist-box">
+                      <label className="field-label" htmlFor="kj-ai-notes">What are you selling?</label>
+                      <textarea id="kj-ai-notes" maxLength={600} value={aiNotes} onChange={(event) => setAiNotes(event.target.value)} placeholder="e.g. Samsung A54 128GB, used, with charger and box" />
+                      <button type="button" className="seller-listing-ai-button" onClick={() => void runListingAssist()} disabled={aiBusy}>
+                        {aiBusy ? "Writing your draft…" : "Write my listing"}
+                      </button>
+                      {aiMessage && <div className="seller-listing-ai-notice" role="alert"><span>{aiMessage}</span></div>}
+                    </div>
                   </div>
                 </div>
                 <div className="seller-listing-choice-card">
                   <div className="seller-listing-choice-icon seller-listing-choice-icon-manual"><Tag size={23} aria-hidden="true" /></div>
                   <div className="seller-listing-choice-content">
                     <h3>Fill it in yourself</h3>
-                    <p>Go straight to the category and listing form. No AI plan is needed.</p>
-                    <button type="button" className="seller-listing-manual-button" onClick={() => { setShowAiPlanNotice(false); setShowManualListing(true); }}>
+                    <p>Go straight to the category and listing form and write everything yourself.</p>
+                    <button type="button" className="seller-listing-manual-button" onClick={() => { setAiDraftApplied(false); setShowManualListing(true); }}>
                       Fill in manually
                     </button>
                   </div>
@@ -1443,7 +1557,7 @@ export default function SellerPage() {
                 <div className="seller-listing-manual-heading">
                   <div>
                     <h3>Fill in your listing</h3>
-                    <p>Your listing is free to post. Add accurate details and genuine product photos.</p>
+                    <p>{aiDraftApplied ? "Kejetia AI Assist wrote the name, description and category below. Check every detail, then add your price, stock and genuine photos." : "Your listing is free to post. Add accurate details and genuine product photos."}</p>
                   </div>
                   <button type="button" className="seller-listing-back-button" onClick={() => setShowManualListing(false)}>Back to options</button>
                 </div>
@@ -1723,15 +1837,51 @@ export default function SellerPage() {
               No inventory yet, or vendor approval is still pending.
             </div>
           ) : (
+            <>
+            <div className="kj-inventory-tools">
+              <label className="field-label" htmlFor="kj-inventory-search">Search your listings</label>
+              <input id="kj-inventory-search" type="search" value={inventorySearch} onChange={(event) => setInventorySearch(event.target.value)} placeholder="Search by name or category" />
+              <div className="kj-inventory-tabs" role="group" aria-label="Show listings">
+                {inventoryTabs.map((tab) => (
+                  <button type="button" key={tab.id} aria-pressed={inventoryFilter === tab.id} onClick={() => setInventoryFilter(tab.id)}>{tab.label} ({tab.count})</button>
+                ))}
+              </div>
+            </div>
+            {visibleInventory.length === 0 && <div className="loading-card" role="status">No listings match this search or filter.</div>}
             <div className="inventory-table">
-              {products.map((item) => (
+              {visibleInventory.map((item) => (
                 <div className="inventory-row" key={item._id}>
-                  <span>
-                    <b>{item.name}</b>
-                    <small>{item.category} · {item.status}</small>
-                    <small>{item.stock <= 0 ? "Out of stock" : item.stock <= (item.lowStockThreshold ?? 20) ? "Low stock" : "Stock healthy"}</small>
+                  <span className="kj-inventory-row-head">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- small vendor thumbnail from approved image storage */}
+                    {(item.images?.[0] || item.image) ? <img className="kj-inventory-thumb" src={item.images?.[0] || item.image} alt="" loading="lazy" width={52} height={52} /> : <i className="kj-inventory-thumb" aria-hidden="true" />}
+                    <span>
+                      <b>{item.name}</b>
+                      <small>{item.category} · {item.status}</small>
+                      <small>{item.stock <= 0 ? "Out of stock" : item.stock <= (item.lowStockThreshold ?? 20) ? "Low stock" : "Stock healthy"}</small>
+                    </span>
                   </span>
                   <b>GHS {item.price.toFixed(2)}</b>
+                  {item.status !== "archived" && (
+                    <div className="kj-inventory-quick">
+                      <span className="kj-stock-stepper" role="group" aria-label={`Stock for ${item.name}`}>
+                        <button type="button" aria-label={`Remove one from stock: ${item.name}`} disabled={inventoryBusyId === item._id || item.stock <= 0} onClick={() => void adjustStock(item, -1)}>−</button>
+                        <output aria-live="polite">{item.stock} in stock</output>
+                        <button type="button" aria-label={`Add one to stock: ${item.name}`} disabled={inventoryBusyId === item._id} onClick={() => void adjustStock(item, 1)}>+</button>
+                      </span>
+                      {item.status === "active" && <button type="button" className="kj-boost-button" aria-expanded={boostOpenId === item._id} onClick={() => setBoostOpenId((current) => current === item._id ? null : item._id)}>Boost</button>}
+                    </div>
+                  )}
+                  {boostOpenId === item._id && item.status === "active" && (
+                    <div className="kj-boost-panel">
+                      <strong>Boost this listing as a Sponsored product</strong>
+                      <span>It appears among the product cards with a Sponsored tag. Kejetia Market reviews it first; you pay only after approval, from Ads &amp; promotions. It starts about a day after you send it.</span>
+                      <div className="kj-boost-choices">
+                        <button type="button" className="button button-primary" disabled={boostBusyId === item._id} onClick={() => void boostListing(item, 7)}>{boostBusyId === item._id ? "Sending…" : "7 days · GH₵35"}</button>
+                        <button type="button" className="button button-soft" disabled={boostBusyId === item._id} onClick={() => void boostListing(item, 30)}>30 days · GH₵120</button>
+                      </div>
+                      {boostNotes[item._id] && <span role="status">{boostNotes[item._id]} <Link href="/advertise" className="text-link">Open Ads &amp; promotions</Link></span>}
+                    </div>
+                  )}
                   {item.status !== "archived" && (
                     <div className="form-grid">
                       <button type="button" className="button button-soft" onClick={() => beginProductDetailsEdit(item)} disabled={productDetailsBusyId === item._id}>
@@ -1760,6 +1910,13 @@ export default function SellerPage() {
                       <label className="field-label">Product photo URLs (one per line, up to five)
                         <textarea rows={3} value={productDetailsEdits[item._id].images} onChange={(event) => setProductDetailsEdits((current) => ({ ...current, [item._id]: { ...current[item._id], images: event.target.value } }))} placeholder="https://…" />
                       </label>
+                      {productDetailsEdits[item._id].images.split(/\r?\n/).filter((url) => url.trim()).length > 1 && (
+                        <div className="kj-inventory-tabs" role="group" aria-label="Choose the cover photo">
+                          {productDetailsEdits[item._id].images.split(/\r?\n/).filter((url) => url.trim()).map((url, photoIndex) => (
+                            <button type="button" key={url + photoIndex} aria-pressed={photoIndex === 0} onClick={() => makeCoverPhoto(item._id, photoIndex)}>{photoIndex === 0 ? "Cover photo" : `Use photo ${photoIndex + 1} as cover`}</button>
+                          ))}
+                        </div>
+                      )}
                       <div className="form-grid">
                         {[0, 1, 2, 3, 4].map((photoIndex) => (
                           <label className="field-label" key={photoIndex}>Upload/replace photo {photoIndex + 1}
@@ -1863,6 +2020,7 @@ export default function SellerPage() {
                 </div>
               ))}
             </div>
+            </>
           )}
           </section>
         )}

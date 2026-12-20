@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
+import { ObjectId } from "mongodb";
 import { LIVE_AD_STATUSES, adCtaHref, adCtaLabel, normalizeAdCta } from "@/lib/advertising-rules.mjs";
+import { isBoostCampaign, normalizeTextAnimation } from "@/lib/kejetia-assist-rules.mjs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -28,6 +30,8 @@ const PUBLIC_CAMPAIGN_FIELDS = {
   destinationUrl: 1,
   ctaType: 1,
   ctaTarget: 1,
+  textAnimation: 1,
+  boostProductId: 1,
   startAt: 1,
   endAt: 1,
   status: 1,
@@ -59,7 +63,12 @@ export async function GET() {
       .sort({ startAt: 1, createdAt: 1 })
       .toArray();
 
-    const campaigns = items.map((item) => {
+    // A boost shows only while its listing is still live and in stock; the product card itself comes from the public catalogue.
+    const boostIds = items.filter(isBoostCampaign).map((item) => new ObjectId(String(item.boostProductId)));
+    const liveBoostProducts = boostIds.length
+      ? new Set((await db.collection("products").find({ _id: { $in: boostIds }, status: "active", stock: { $gt: 0 } }, { projection: { _id: 1 } }).toArray()).map((product) => product._id.toString()))
+      : new Set<string>();
+    const campaigns = items.filter((item) => !isBoostCampaign(item) || liveBoostProducts.has(String(item.boostProductId))).map((item) => {
       const cta = normalizeAdCta(item);
       return {
       id: item._id.toString(),
@@ -68,6 +77,8 @@ export async function GET() {
       objective: typeof item.objective === "string" ? item.objective : "",
       creativeUrl: publicCreativeUrl(item.creativeUrl),
       creativeText: typeof item.creativeText === "string" ? item.creativeText : "",
+      textAnimation: item.placement === "top_strip" ? normalizeTextAnimation(item.textAnimation) : "none",
+      boostProductId: isBoostCampaign(item) ? String(item.boostProductId) : "",
       destinationUrl: typeof item.destinationUrl === "string" ? item.destinationUrl : "",
       ctaType: cta.ok ? cta.ctaType : "website",
       ctaLabel: adCtaLabel(cta.ok ? cta.ctaType : "website"),

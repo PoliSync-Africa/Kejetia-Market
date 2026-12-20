@@ -226,11 +226,11 @@ main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .produ
 main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-modal .vendor-contact-panel h3 { font-size: 16px !important; line-height: 22px !important; font-weight: 700 !important; letter-spacing: 0 !important; }
 main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-modal .vendor-contact-panel > p { font-size: 13px !important; line-height: 19px !important; }
 main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-modal .vendor-contact-actions { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
-main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-modal .vendor-contact-actions > a {
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-modal .vendor-contact-actions > a, main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-modal .vendor-contact-actions > button {
   display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important; min-height: 36px !important; height: 36px !important; padding: 0 14px !important;
   border: 1px solid #168447 !important; border-radius: 8px !important; background: #168447 !important; color: #FFFFFF !important; font-size: 13px !important; font-weight: 700 !important; box-shadow: none !important; text-decoration: none !important;
 }
-main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-modal .vendor-contact-actions > a:hover { border-color: #0F6435 !important; background: #0F6435 !important; color: #FFFFFF !important; }
+main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-modal .vendor-contact-actions > a:hover, main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-modal .vendor-contact-actions > button:hover { border-color: #0F6435 !important; background: #0F6435 !important; color: #FFFFFF !important; }
 main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-modal .vendor-contact-actions > a[href^="/messages"] { border-color: #168447 !important; background: #168447 !important; color: #FFFFFF !important; }
 main.storefront-rebuild-v1:not(#kejetia-legacy):not(#kejetia-body-legacy) .product-modal .vendor-contact-actions > a[href^="/messages"]:hover { border-color: #0F6435 !important; background: #0F6435 !important; color: #FFFFFF !important; }
 

@@ -54,6 +54,7 @@ export async function GET(request: Request) {
         subject: String(row.subject || ""),
         status: String(row.status || "submitted"),
         resolutionNote: typeof row.resolutionNote === "string" ? row.resolutionNote : "",
+        evidenceCount: Array.isArray(row.evidenceKeys) ? Math.min(row.evidenceKeys.length, 3) : 0,
         reporter: person(row.reporterId),
         targetAccount: person(row.targetAccountId),
         campaign: campaign ? { id: campaign._id.toString(), name: String(campaign.name || "Promotion"), status: String(campaign.status || ""), billingStatus: String(campaign.billingStatus || ""), price: typeof campaign.budget === "number" ? campaign.budget : null, paymentReference: typeof campaign.payment?.reference === "string" ? campaign.payment.reference : "" } : null,

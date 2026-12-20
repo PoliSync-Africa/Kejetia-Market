@@ -27,7 +27,7 @@ test("the redesign layer loads last so it is the single authority for the storef
   // Only the authentication/administration layer and the phone-only layers may
   // follow it; those are scoped to sign-in/admin screens and to the mobile
   // storefront, and never touch the desktop or tablet storefront body.
-  assert.deepEqual(imports.slice(storefrontLayer), ["storefront-body-redesign.css", "auth-admin-redesign.css", "mobile/mobile.css", "mobile-storefront.css"]);
+  assert.deepEqual(imports.slice(storefrontLayer), ["storefront-body-redesign.css", "auth-admin-redesign.css", "mobile/mobile.css", "mobile-storefront.css", "kejetia-updates-20261220.css"]);
 });
 
 test("header menus paint above the grey category bar and its orange Categories button", async () => {
@@ -51,11 +51,15 @@ test("product card contact buttons are compact: WhatsApp, Call and Message green
   assert.match(rule(css, ".product-grid .product-card .product-details-button"), /background: #168447 !important; color: #FFFFFF !important/);
 });
 
-test("card buttons keep their existing handlers and the Message link to the signed-in inbox", async () => {
+test("cards show View details and Contact vendor; the product view keeps the WhatsApp, Call and Message handlers", async () => {
   const home = await read("../src/app/HomePageClient.tsx");
-  assert.match(home, /className="product-whatsapp-button" onClick=\{\(event\) => \{ event\.stopPropagation\(\); void contactSellerOnWhatsApp\(product\); \}\}/);
-  assert.match(home, /className="product-call-button" onClick=\{\(event\) => \{ event\.stopPropagation\(\); void callSeller\(product\); \}\}/);
-  assert.match(home, /className="product-details-button" onClick=\{\(event\) => \{ event\.stopPropagation\(\); window\.location\.assign\("\/messages\?productId=" \+ encodeURIComponent\(product\.id\)\); \}\}/);
+  // Owner decision of 20 Dec 2026: no contact buttons on storefront cards.
+  assert.doesNotMatch(home, /product-whatsapp-button|product-call-button|product-details-button/);
+  assert.match(home, /className="product-card-link-details"[^>]*onClick=\{\(event\) => \{ event\.stopPropagation\(\); openProductDetails\(false\); \}\}>View details</);
+  assert.match(home, /className="product-card-link-contact"[^>]*onClick=\{\(event\) => \{ event\.stopPropagation\(\); openProductDetails\(true\); \}\}>Contact vendor</);
+  assert.match(home, /onClick=\{\(\) => void contactSellerOnWhatsApp\(detail\)\}/);
+  assert.match(home, /onClick=\{\(\) => void callSeller\(detail\)\}/);
+  assert.match(home, /href=\{"\/messages\?productId=" \+ encodeURIComponent\(detail\.id\)\}/);
 });
 
 test("the footer is visible on the homepage", async () => {

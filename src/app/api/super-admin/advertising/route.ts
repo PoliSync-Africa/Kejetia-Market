@@ -1,4 +1,5 @@
 import { ObjectId } from "mongodb";
+import { recordBusinessEvent } from "@/lib/business-events";
 import { NextResponse } from "next/server";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
@@ -207,6 +208,7 @@ export async function PATCH(request: Request) {
     await session.endSession();
   }
   if (!outcome.ok) return NextResponse.json({ error: outcome.error }, { status: outcome.error === "Campaign not found." ? 404 : 409, headers: { "Cache-Control": "no-store" } });
+  if (action === "confirm_manual_payment") await recordBusinessEvent(db, "payment_confirmation", `payment_confirmation:${id}`, { method: "manual_evidence", campaignId: id });
   try {
     const changedCampaign = await db.collection("advertising_campaigns").findOne({ _id: new ObjectId(id) }, { projection: { advertiserUserId: 1, name: 1, status: 1, updatedAt: 1, reviewNote: 1 } });
     if (changedCampaign?.advertiserUserId instanceof ObjectId) {

@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { validateCampaignCreativeUrl } from "@/lib/campaign-media";
+import { isBoostCampaign, normalizeTextAnimation } from "@/lib/kejetia-assist-rules.mjs";
 import { readJsonBodyLimited } from "@/lib/request-body";
 import { resolveCampaignCta } from "@/lib/advertising-cta";
 import { quoteAdCampaign } from "@/lib/advertising-rules.mjs";
@@ -85,6 +86,7 @@ export async function PATCH(request: Request) {
   const campaigns = db.collection("advertising_campaigns");
   const campaign = await campaigns.findOne({ _id: new ObjectId(id), advertiserUserId: user._id });
   if (!campaign) return NextResponse.json({ error: "Campaign not found for this account." }, { status: 404 });
+  if (isBoostCampaign(campaign)) return NextResponse.json({ error: "A boost follows its listing and cannot be edited here. Change the listing in your Vendor Centre instead." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   if (!["pending_review", "rejected"].includes(campaign.status)) {
     return NextResponse.json({ error: "Only campaigns awaiting review or rejected campaigns can be edited. Active or approved campaigns require support." }, { status: 409 });
   }
@@ -128,7 +130,7 @@ export async function PATCH(request: Request) {
     },
     {
       $set: {
-        name, placement, objective, templateId: placement === "top_strip" ? null : templateId, creativeUrl: storedCreativeUrl, creativeText, destinationUrl, ctaType: cta.ctaType, ctaTarget: cta.ctaTarget, startAt, endAt,
+        name, placement, objective, templateId: placement === "top_strip" ? null : templateId, creativeUrl: storedCreativeUrl, creativeText, destinationUrl, textAnimation: placement === "top_strip" ? normalizeTextAnimation(body.textAnimation) : "none", ctaType: cta.ctaType, ctaTarget: cta.ctaTarget, startAt, endAt,
         budget: quote ? quote.amount : null,
         status: "pending_review",
         updatedAt: now

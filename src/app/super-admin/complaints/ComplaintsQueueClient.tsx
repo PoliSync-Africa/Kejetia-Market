@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, LifeBuoy, RefreshCw, ShieldAlert } from "lucide-react";
 
 type Person = { id: string; name: string; phone: string | null; email: string | null; role: string } | null;
-type Complaint = { id: string; category: string; categoryLabel: string; description: string; paymentReference: string; subject: string; status: string; resolutionNote: string; reporter: Person; targetAccount: Person; campaign: { id: string; name: string; status: string; billingStatus: string; price: number | null; paymentReference: string } | null; createdAt: string | null };
+type Complaint = { id: string; category: string; categoryLabel: string; description: string; paymentReference: string; subject: string; status: string; resolutionNote: string; evidenceCount?: number; reporter: Person; targetAccount: Person; campaign: { id: string; name: string; status: string; billingStatus: string; price: number | null; paymentReference: string } | null; createdAt: string | null };
 type Payload = { items: Complaint[]; counts: Record<string, number>; pagination: { page: number; total: number; totalPages: number } };
 
 const date = (value: string | null) => value ? new Date(value).toLocaleString() : "—";
@@ -63,6 +63,7 @@ export default function ComplaintsQueueClient() {
           {item.targetAccount && <small style={{ display: "block", overflowWrap: "anywhere" }}>Linked account: {item.targetAccount.name} · <Link href={`/super-admin/accounts?account=${item.targetAccount.id}`}>trace account</Link></small>}
           {item.campaign && <small style={{ display: "block", overflowWrap: "anywhere" }}>Promotion: {item.campaign.name} · {item.campaign.status} · billing {item.campaign.billingStatus}{item.campaign.price != null ? ` · GHS ${item.campaign.price.toFixed(2)}` : ""}{item.campaign.paymentReference ? ` · started payment ${item.campaign.paymentReference}` : " · no payment started"} · <Link href="/super-admin/advertising">open advertising control centre</Link></small>}
           <small style={{ display: "block" }}>Sent {date(item.createdAt)}</small>
+          {Boolean(item.evidenceCount) && <small style={{ display: "block" }}>Evidence photos: {Array.from({ length: item.evidenceCount || 0 }, (_, index) => <a key={index} className="text-link" style={{ marginRight: 10 }} href={`/api/super-admin/complaints/${item.id}/evidence/${index}`} target="_blank" rel="noopener noreferrer">Open photo {index + 1}</a>)}</small>}
           {item.resolutionNote && <small style={{ display: "block", overflowWrap: "anywhere" }}>Last reply: {item.resolutionNote}</small>}
         </div>
         {open && <div style={{ display: "grid", gap: 8, flex: "1 1 280px", minWidth: 0 }}>

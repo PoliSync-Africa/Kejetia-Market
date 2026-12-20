@@ -8,6 +8,8 @@ import { readJsonBodyLimited } from "@/lib/request-body";
 import { resolveCampaignCta } from "@/lib/advertising-cta";
 import { quoteAdCampaign } from "@/lib/advertising-rules.mjs";
 import { ADS_FROZEN_MESSAGE, isAdvertisingFrozen } from "@/lib/advertising-account";
+import { normalizeTextAnimation } from "@/lib/kejetia-assist-rules.mjs";
+import { recordBusinessEvent } from "@/lib/business-events";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -104,6 +106,8 @@ export async function POST(request: Request) {
     businessName: application.businessName,
     name, placement, objective, templateId: placement === "top_strip" ? null : templateId, creativeUrl: storedCreativeUrl, creativeText, destinationUrl,
     ctaType: cta.ctaType, ctaTarget: cta.ctaTarget,
+    // Animated text is for the top announcement bar only.
+    textAnimation: placement === "top_strip" ? normalizeTextAnimation(body.textAnimation) : "none",
     startAt, endAt,
     budget: quote ? quote.amount : null,
     currency: "GHS",
@@ -113,6 +117,7 @@ export async function POST(request: Request) {
     status: "pending_review",
     createdAt: now, updatedAt: now
   });
+  await recordBusinessEvent(db, "promotion_submission", `promotion_submission:${result.insertedId.toString()}`, { placement, source: "planner", amount: quote ? quote.amount : undefined, assisted: body.aiAssisted === true, campaignId: result.insertedId.toString() });
   try {
     const notificationKey = `business-campaign-submitted:${result.insertedId.toString()}`;
     await db.collection("notifications").updateOne(
@@ -141,7 +146,7 @@ export async function GET() {
   const db = await getDatabase();
   const items = await db.collection("advertising_campaigns")
     .find({ advertiserUserId: user._id })
-     .project({ name: 1, placement: 1, objective: 1, templateId: 1, creativeUrl: 1, creativeText: 1, destinationUrl: 1, ctaType: 1, ctaTarget: 1, startAt: 1, endAt: 1, budget: 1, currency: 1, pricingApprovedAt: 1, status: 1, billingStatus: 1, reviewNote: 1, createdAt: 1, updatedAt: 1 })
+     .project({ name: 1, placement: 1, objective: 1, templateId: 1, creativeUrl: 1, creativeText: 1, textAnimation: 1, boostProductId: 1, destinationUrl: 1, ctaType: 1, ctaTarget: 1, startAt: 1, endAt: 1, budget: 1, currency: 1, pricingApprovedAt: 1, status: 1, billingStatus: 1, reviewNote: 1, createdAt: 1, updatedAt: 1 })
     .sort({ updatedAt: -1 }).limit(50).toArray();
   const ids = items.map(item => item._id);
   const eventCounts = ids.length ? await db.collection("advertising_campaign_events").aggregate([

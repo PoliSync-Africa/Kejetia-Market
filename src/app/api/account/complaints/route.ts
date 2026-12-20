@@ -4,6 +4,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { COMPLAINT_CATEGORIES, MAX_OPEN_COMPLAINTS, OPEN_COMPLAINT_STATUSES, validateComplaint } from "@/lib/complaints.mjs";
+import { validateComplaintEvidenceKeys } from "@/lib/kejetia-assist-rules.mjs";
+import { recordBusinessEvent } from "@/lib/business-events";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -16,7 +18,7 @@ export async function GET() {
   const db = await getDatabase();
   const items = await db.collection("user_complaints")
     .find({ reporterId: user._id })
-    .project({ category: 1, description: 1, paymentReference: 1, subject: 1, campaignId: 1, status: 1, resolutionNote: 1, createdAt: 1, updatedAt: 1 })
+    .project({ category: 1, description: 1, paymentReference: 1, subject: 1, campaignId: 1, status: 1, resolutionNote: 1, evidenceKeys: 1, createdAt: 1, updatedAt: 1 })
     .sort({ createdAt: -1, _id: -1 }).limit(50).toArray();
   return NextResponse.json({
     items: items.map(item => ({
@@ -28,6 +30,7 @@ export async function GET() {
       subject: String(item.subject || ""),
       status: String(item.status || "submitted"),
       resolutionNote: typeof item.resolutionNote === "string" ? item.resolutionNote : "",
+      evidenceCount: Array.isArray(item.evidenceKeys) ? item.evidenceKeys.length : 0,
       createdAt: item.createdAt ?? null,
       updatedAt: item.updatedAt ?? null
     }))
@@ -45,6 +48,9 @@ export async function POST(request: Request) {
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: NO_STORE });
   const complaint = validateComplaint(parsed.value);
   if (!complaint.ok) return NextResponse.json({ error: complaint.error }, { status: 400, headers: NO_STORE });
+  // Evidence must be photos this same user uploaded to their own private folder.
+  const evidence = validateComplaintEvidenceKeys((parsed.value as Record<string, unknown>).evidenceKeys, user._id.toString());
+  if (!evidence.ok) return NextResponse.json({ error: evidence.error }, { status: 400, headers: NO_STORE });
 
   const db = await getDatabase();
   const complaints = db.collection("user_complaints");
@@ -67,7 +73,7 @@ export async function POST(request: Request) {
     reporterId: user._id, reporterRole: user.role,
     category: complaint.value.category, description: complaint.value.description,
     paymentReference: complaint.value.paymentReference, subject: complaint.value.subject,
-    campaignId, targetAccountId: null,
+    campaignId, targetAccountId: null, evidenceKeys: evidence.keys,
     status: "submitted", resolutionNote: "",
     history: [{ status: "submitted", at: now }],
     createdAt: now, updatedAt: now
@@ -82,5 +88,6 @@ export async function POST(request: Request) {
   } catch {
     // The complaint is saved; a missing notice must not undo it.
   }
+  await recordBusinessEvent(db, "complaint_submission", `complaint_submission:${result.insertedId.toString()}`, { category: complaint.value.category, role: user.role, evidenceCount: evidence.keys.length });
   return NextResponse.json({ ok: true, id: result.insertedId.toString(), status: "submitted" }, { status: 201, headers: NO_STORE });
 }
