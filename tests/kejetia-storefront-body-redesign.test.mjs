@@ -11,15 +11,6 @@ const rule = (css, selector) => {
   return match[1];
 };
 
-async function demoProducts() {
-  const api = await read("../src/app/api/products/route.ts");
-  const start = api.indexOf("const DEMO_CATALOGUE_TEMPLATES");
-  const end = api.indexOf("function demoCatalogueResponse");
-  assert.ok(start > 0 && end > start);
-  const source = api.slice(start, end).replace(": DemoCatalogueTemplate[]", "");
-  return new Function(`${source}; return DEMO_CATALOGUE_PRODUCTS;`)();
-}
-
 test("the redesign layer loads last so it is the single authority for the storefront body", async () => {
   const layout = await read("../src/app/layout.tsx");
   const imports = [...layout.matchAll(/^import "\.\/([^"]+\.css)";$/gm)].map((match) => match[1]);
@@ -67,29 +58,11 @@ test("the footer is visible on the homepage", async () => {
   assert.match(rule(css, "> footer.kejetia-approved-footer"), /display: block !important/);
 });
 
-test("demo catalogue has at most 10 labelled samples with no real seller contact details", async () => {
-  const products = await demoProducts();
-  assert.ok(products.length > 0 && products.length <= 10);
-  assert.equal(new Set(products.map((product) => product._id)).size, products.length);
-  for (const product of products) {
-    assert.ok(product.name.startsWith("DEMO — "), "every sample is labelled as a demo");
-    assert.match(product.seller, /demo only/i, "the storefront's demo guard must recognise the seller");
-    assert.equal(product.sellerName, "Demo only");
-    assert.equal(product.sellerBusinessVerified, false);
-    assert.equal(product.rating, 0);
-    assert.equal(product.reviews, 0);
-    assert.equal(product.badge, "Demo");
-    assert.match(product.description, /^Demo listing\. .+ Not a real product for sale\.$/);
-    assert.ok(Number.isFinite(product.price) && product.price > 0);
-    assert.ok(!("previousPrice" in product) || product.previousPrice > product.price);
-    assert.doesNotMatch(JSON.stringify(product), /\+?233\d{6,}|\b0\d{9}\b|wa\.me|tel:|@[a-z0-9-]+\.[a-z]{2,}/i);
-  }
-});
-
-test("demo catalogue exercises the real listing states: discount, featured and sold out", async () => {
-  const products = await demoProducts();
-  assert.ok(products.some((product) => "previousPrice" in product));
-  assert.ok(products.some((product) => product.featured === true));
-  assert.ok(products.some((product) => product.stock === 0));
-  assert.ok(products.some((product) => product.sizes.length > 0));
+test("public catalogue API contains no synthetic demo listings and fails closed to real catalogue data", async () => {
+  const api = await read("../src/app/api/products/route.ts");
+  assert.doesNotMatch(api, /DEMO_CATALOGUE|demoCatalogueResponse|canUseDemoCatalogue|source: "demo"|isDemo: true/);
+  assert.match(api, /items: \[\]/);
+  assert.match(api, /source: "database"/);
+  assert.match(api, /status: "active"/);
+  assert.match(api, /sellerStatus: "approved"/);
 });
