@@ -10,6 +10,8 @@ import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee,
 import type { Db, Document } from "mongodb";
 import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
 import { isValidStoredCampaignCreative } from "@/lib/campaign-media";
+import { isBoostCampaign } from "@/lib/kejetia-assist-rules.mjs";
+import { recordBusinessEvent } from "@/lib/business-events";
 import { recordAdvertisingPaymentLedger } from "@/lib/advertising-payment-ledger";
 
 async function postWebhook(request: Request) {
@@ -683,7 +685,7 @@ async function postWebhook(request: Request) {
     const validDates = !Number.isNaN(startAt.getTime()) && !Number.isNaN(endAt.getTime()) && endAt > startAt && endAt > new Date();
     const validCreative = campaign.placement === "top_strip"
       ? typeof campaign.creativeText === "string" && Boolean(campaign.creativeText.trim()) && campaign.creativeText.length <= 180 && !(typeof campaign.creativeUrl === "string" && campaign.creativeUrl)
-      : typeof campaign.creativeUrl === "string" && isValidStoredCampaignCreative(campaign.creativeUrl, String(campaign.advertiserUserId));
+      : isBoostCampaign(campaign) || (typeof campaign.creativeUrl === "string" && isValidStoredCampaignCreative(campaign.creativeUrl, String(campaign.advertiserUserId)));
     const eligible = campaign.status === "approved" && applicationApproved &&
       allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
     const now = new Date();
@@ -729,6 +731,7 @@ async function postWebhook(request: Request) {
       persistedCampaign?.payment?.status === "paid" &&
       persistedCampaign?.payment?.reference === reference &&
       String(persistedCampaign?.payment?.transactionId || "") === String(campaignTransactionId);
+    if (paymentRecorded) await recordBusinessEvent(db, "payment_confirmation", `payment_confirmation:${campaign._id.toString()}`, { method: "paystack", placement: String(campaign.placement || ""), amount: typeof campaign.budget === "number" ? campaign.budget : undefined, campaignId: campaign._id.toString() });
     const expectedCampaignStatus = eligible
       ? nextStatus
       : String(campaign.status);

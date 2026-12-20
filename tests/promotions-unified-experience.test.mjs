@@ -67,7 +67,7 @@ test("premium campaign implementation remains preserved while the temporary home
   assert.match(home, /aria-label="Next spotlight promotion"/);
   assert.match(home, /setSponsoredAdIndex\(current => \(current \+ 1\) % sponsoredCount\), 6000\)/);
   assert.match(home, /aria-label="Next sponsored promotion"/);
-  assert.match(home, /campaign-announcement-track/);
+  assert.match(home, /kj-marquee-sponsored/);
   assert.match(home, /<video src=\{currentVideoAd\.creativeUrl\}/);
   assert.match(home, /\["lucky-day-sales", "Lucky Day Sales"\]/);
   assert.match(home, /\["bronya-akyedee", "Bronya Akyedeɛ"\]/);

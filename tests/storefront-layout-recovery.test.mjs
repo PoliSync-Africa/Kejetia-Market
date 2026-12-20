@@ -23,7 +23,7 @@ test("rebuilt storefront scopes the new visual system without removing announcem
   assert.match(home, /<main className=\{`storefront-rebuild-v1\$\{searchResultsVisible \? " storefront-search-active" : ""\}\$\{mobileLayout \? " kj-mobile-home" : ""\}`\}>/);
   assert.match(home, /market-announcement-carousel/);
   assert.match(home, /const HEADER_ANNOUNCEMENT_GROUPS: readonly \(readonly HeaderAnnouncement\[\]\)\[\] = \[/);
-  assert.match(home, /market-announcement-marquee-track/);
+  assert.match(home, /<MarketplaceAnnouncementMarquee/);
   assert.match(home, /market-announcement-service-track/);
   assert.doesNotMatch(home, /announcementIndex|activeAnnouncementSet/);
   assert.match(home, /campaign-premium-reference-grid/);
@@ -274,7 +274,7 @@ test("header contains continuous announcements, black service ticker, support, a
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(home, /const HEADER_ANNOUNCEMENT_GROUPS: readonly \(readonly HeaderAnnouncement\[\]\)\[\] = \[/);
-  assert.match(home, /market-announcement-marquee-track/);
+  assert.match(home, /<MarketplaceAnnouncementMarquee/);
   assert.match(home, /market-announcement-service-track/);
   assert.match(home, /Discover Ghanaian businesses/);
   assert.match(home, /Contact sellers directly/);

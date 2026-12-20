@@ -7,7 +7,7 @@ test("homepage product cards expose description, store/vendor identity and Whats
   assert.match(home, /className="product-description-preview"/);
   assert.match(home, /className="seller-store-label seller-store-search"/);
   assert.match(home, /Vendor: <strong>\{product\.seller \|\| "Marketplace vendor"\}/);
-  assert.match(home, /className="product-whatsapp-button"/);
+  assert.match(home, /className="product-card-link-contact"/);
   assert.match(home, /async function contactSellerOnWhatsApp\(product: MarketplaceProduct\)/);
   assert.match(home, /contact\.whatsappPhone \|\| \(contact\.whatsappSameAsPhone \? contact\.phone : ""\)/);
   assert.match(home, /Listed price:/);

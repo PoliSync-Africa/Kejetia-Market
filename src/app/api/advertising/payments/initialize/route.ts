@@ -5,6 +5,7 @@ import { getDatabase } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { isValidStoredCampaignCreative } from "@/lib/campaign-media";
+import { isBoostCampaign } from "@/lib/kejetia-assist-rules.mjs";
 import { ADS_FROZEN_MESSAGE, isAdvertisingFrozen } from "@/lib/advertising-account";
 
 export const dynamic = "force-dynamic";
@@ -51,6 +52,8 @@ export async function POST(request: Request) {
     if (typeof campaign.creativeText !== "string" || !campaign.creativeText.trim() || campaign.creativeText.length > 180 || (typeof campaign.creativeUrl === "string" && campaign.creativeUrl)) {
       return NextResponse.json({ error: "The top-carousel text must be present and no longer than 180 characters before payment." }, { status: 409 });
     }
+  } else if (isBoostCampaign(campaign)) {
+    // A boost shows the vendor's own live listing, so it carries no uploaded image.
   } else if (typeof campaign.creativeUrl !== "string" || !isValidStoredCampaignCreative(campaign.creativeUrl, user._id.toString())) {
     return NextResponse.json({ error: "Upload a valid campaign image through Kejetia Market before payment. The image must be stored in your account's approved R2 campaign folder." }, { status: 409 });
   }

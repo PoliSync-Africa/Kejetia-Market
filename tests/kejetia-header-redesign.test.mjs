@@ -39,7 +39,7 @@ test("each announcement panel owns its hover, focus, touch and playback state", 
   assert.match(panel, /onTouchEnd=\{handleTouchEnd\}/);
   assert.match(panel, /event\.key === "ArrowLeft"[\s\S]*?event\.key === "ArrowRight"/);
   assert.match(panel, /\$\{playing \? "Pause" : "Play"\}/);
-  assert.match(home, /columns=\{\{ desktop: 3, tablet: 2, mobile: 1 \}\}/);
+  assert.match(home, /<MarketplaceAnnouncementMarquee\s+label="Marketplace announcements"/);
   assert.doesNotMatch(home, /market-announcement-promo-clone|market-announcement-service-clone/);
 });
 

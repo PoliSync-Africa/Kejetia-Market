@@ -34,9 +34,8 @@ test("category panel and hero remain visible beneath the complete sticky header"
 test("product grid uses four desktop columns and two phone columns", () => {
   assert.match(finalStyles, /#products \.product-grid\s*\{[\s\S]*?grid-template-columns: repeat\(4, minmax\(0, 1fr\)\) !important/);
   assert.match(finalStyles, /@media \(max-width: 760px\)[\s\S]*?#products \.product-grid\s*\{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
-  assert.match(home, /product-whatsapp-button/);
-  assert.match(home, /product-call-button/);
-  assert.match(home, /product-details-button/);
+  assert.match(home, /product-card-link-details/);
+  assert.match(home, /product-card-link-contact/);
 });
 
 test("phone search, filter, carousel and contact actions retain 44px targets", () => {

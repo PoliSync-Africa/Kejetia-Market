@@ -23,7 +23,8 @@ test("product detail directs buyers to the seller instead of adding to cart", ()
   assert.match(modal, /t\("messageSeller"\)/);
   assert.match(modal, /href=\{"tel:" \+ \(vendorContact\?\.phone \?\? ""\)\}/,
     "seller phone links should remain null-safe");
-  assert.match(modal, /https:\/\/wa\.me\//);
+  assert.match(modal, /contactSellerOnWhatsApp\(detail\)/);
+  assert.match(homepage, /https:\/\/wa\.me\//);
   assert.match(modal, /href=\{"\/messages\?productId=" \+ encodeURIComponent\(detail\.id\)\}/,
     "buyers should be able to message the seller about the selected listing");
   assert.doesNotMatch(modal, /addToCart\(detail\.id\)/,

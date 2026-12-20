@@ -15,6 +15,9 @@ import { categories } from "@/data/products";
 import type { Product } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
+import MarketplaceAnnouncementMarquee, { AnimatedAnnouncementText } from "@/components/MarketplaceAnnouncementMarquee";
+import SponsoredCardTracker from "@/components/SponsoredCardTracker";
+import { sponsoredSlotPositions } from "@/lib/kejetia-assist-rules.mjs";
 import AdvertisingTrackedLink from "@/components/AdvertisingTrackedLink";
 import VisitorSignInPrompt from "@/components/VisitorSignInPrompt";
 import MobileCollections from "@/components/mobile/MobileCollections";
@@ -737,7 +740,32 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
   const [spotlightCollection, setSpotlightCollection] = useState<"featured" | "top-rated" | "new-arrivals" | "best-deals" | "popular-picks" | "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae" | "lucky-day-sales" | "bronya-akyedee" | "otekokooso" | "opemsuo" | "flash-sale" | "limited-time" | "percentage-off">("featured");
-  const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;ctaType?:string;ctaLabel?:string;ctaHref?:string;endAt:string}>>([]);
+  const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;ctaType?:string;ctaLabel?:string;ctaHref?:string;textAnimation?:string;boostProductId?:string;endAt:string}>>([]);
+  // Boosted listings shown among the product cards with a Sponsored tag.
+  const [sponsoredListings, setSponsoredListings] = useState<Array<{ campaignId: string; product: MarketplaceProduct }>>([]);
+  const openContactOnDetailRef = useRef(false);
+  // "Contact vendor" on a card opens the product view at its contact buttons.
+  useEffect(() => {
+    if (!selectedProduct?.id || !openContactOnDetailRef.current) return;
+    openContactOnDetailRef.current = false;
+    const frame = window.requestAnimationFrame(() => document.getElementById("kj-product-contact")?.scrollIntoView({ block: "center" }));
+    return () => window.cancelAnimationFrame(frame);
+  }, [selectedProduct?.id]);
+  // Each boosted listing is read through the public product route, so it shows only while its shop is eligible.
+  useEffect(() => {
+    const boosts = activeAdCampaigns.filter(campaign => campaign.placement === "sponsored_product" && /^[a-f\d]{24}$/i.test(campaign.boostProductId || "")).slice(0, 6);
+    let cancelled = false;
+    void Promise.all(boosts.map(async campaign => {
+      try {
+        const response = await fetch("/api/products/" + encodeURIComponent(campaign.boostProductId || ""), { cache: "no-store" });
+        if (!response.ok) return null;
+        const payload = await response.json();
+        const [product] = mapCatalogueItems([payload?.item]);
+        return product ? { campaignId: campaign.id, product } : null;
+      } catch { return null; }
+    })).then(rows => { if (!cancelled) setSponsoredListings(rows.filter((row): row is { campaignId: string; product: MarketplaceProduct } => row !== null)); });
+    return () => { cancelled = true; };
+  }, [activeAdCampaigns]);
   const [activeFeaturedSeasonalKey, setActiveFeaturedSeasonalKey] = useState<string | null>(null);
   const previousFeaturedSeasonalKey = useRef<string | null | undefined>(undefined);
   const [activeAdIndex, setActiveAdIndex] = useState(0);
@@ -1789,13 +1817,12 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
       <link rel="preload" as="image" href={HOME_HERO_SLIDES[0].image} imageSrcSet={getResponsiveHeroImageSrcSet(HOME_HERO_SLIDES[0].image)} imageSizes="50vw" media={phoneDevice ? "not all" : "(min-width: 768px)"} fetchPriority="high" />
       <link rel="preload" as="image" href={MOBILE_HERO_SLIDES[0].image} imageSrcSet={getResponsiveHeroImageSrcSet(MOBILE_HERO_SLIDES[0].image)} imageSizes="100vw" media={phoneDevice ? undefined : "(max-width: 767px)"} fetchPriority="high" />
       {(() => {
-        const liveTopStripAds = activeAdCampaigns.filter(c => c.placement === "top_strip" && (c.creativeText.trim() || /\.gif(?:[?#]|$)/i.test(c.creativeUrl)));
         const liveSpotlightAds = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl);
         const livePremiumAds = activeAdCampaigns.filter(c => ["festival_takeover", "brand_store"].includes(c.placement) && c.creativeUrl);
         const liveSponsoredProductAds = activeAdCampaigns.filter(c => ["sponsored_product", "category_feature"].includes(c.placement) && c.creativeUrl);
         const liveCouponAds = activeAdCampaigns.filter(c => c.placement === "deals_coupon" && (c.creativeText.trim() || c.creativeUrl));
         const liveVideoAds = activeAdCampaigns.filter(c => c.placement === "dedicated_video" && /\.(mp4|webm)(?:[?#]|$)/i.test(c.creativeUrl));
-        const liveHomeAdCount = liveTopStripAds.length + liveSpotlightAds.length + livePremiumAds.length + liveSponsoredProductAds.length + liveCouponAds.length + liveVideoAds.length;
+        const liveHomeAdCount = liveSpotlightAds.length + livePremiumAds.length + liveSponsoredProductAds.length + liveCouponAds.length + liveVideoAds.length;
         const safeAdDestination = (url: string) => {
           try {
             const parsed = new URL(url);
@@ -1805,12 +1832,6 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
         const adDestination = (ad: typeof activeAdCampaigns[number]) => safeAdActionHref(ad.ctaHref) || safeAdDestination(ad.destinationUrl);
         if (liveHomeAdCount === 0) return null;
         return <section className="kejetia-live-ad-campaigns" aria-label="Sponsored campaigns">
-          {liveTopStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcements">
-            <span className="campaign-announcement-tag">Sponsored</span>
-            <div className="campaign-announcement-track">
-              {liveTopStripAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={adDestination(ad)} campaignId={ad.id}>{ad.creativeText}{/\.gif(?:[?#]|$)/i.test(ad.creativeUrl) && <Image src={ad.creativeUrl} alt={ad.name} width={96} height={26} unoptimized style={{ width: 96, height: 26, objectFit: "contain", verticalAlign: "middle" }} />}</AdvertisingTrackedLink>)}
-            </div>
-          </div>}
           {liveSpotlightAds.length > 0 && <section className="campaign-premium-deals" aria-label="Sponsored homepage campaigns">
             <div className="campaign-section-heading campaign-premium-heading">
               <div className="campaign-premium-title-group"><h2><Megaphone size={22} /> Sponsored campaigns</h2><p className="campaign-premium-subtitle">Approved promotions from Kejetia advertisers.</p></div>
@@ -1872,15 +1893,12 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
 
       <header className="header">
         <div className="market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
-          <MarketplaceAnnouncementPanel
-            id="marketplace-announcements"
+          <MarketplaceAnnouncementMarquee
             label="Marketplace announcements"
-            className="market-announcement-lane-primary"
-            viewportClassName="market-announcement-track"
-            trackClassName="market-announcement-marquee-track"
-            interval={5600}
-            columns={{ desktop: 3, tablet: 2, mobile: 1 }}
-            items={HEADER_ANNOUNCEMENT_GROUPS.flatMap((group) => group).map((item, index) => <Link
+            items={[...activeAdCampaigns.filter(ad => ad.placement === "top_strip" && ad.creativeText.trim()).map(ad => <AdvertisingTrackedLink key={`sponsored-${ad.id}`} href={safeAdActionHref(ad.ctaHref) || "/advertise"} campaignId={ad.id} className="market-announcement-promo kj-marquee-sponsored">
+              <span className="kj-marquee-sponsored-tag">Sponsored</span>
+              <AnimatedAnnouncementText text={ad.creativeText.trim()} animation={ad.textAnimation} />
+            </AdvertisingTrackedLink>), ...HEADER_ANNOUNCEMENT_GROUPS.flatMap((group) => group).map((item, index) => <Link
               key={`primary-${index}-${item.title}`}
               href={item.href}
               className="market-announcement-promo"
@@ -1903,7 +1921,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
                 <strong>{item.title}</strong><small>{item.detail}</small>
               </span>
               <span className="market-announcement-promo-arrow" aria-hidden="true">›</span>
-            </Link>)}
+            </Link>)]}
           />
           <MarketplaceAnnouncementPanel
             id="marketplace-services"
@@ -2299,7 +2317,6 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
       <h1 className="homepage-seo-heading">Shop Products from Ghanaian Vendors on Kejetia Online Mall</h1>
 
       {(() => {
-        const topStripAds = activeAdCampaigns.filter(c => c.placement === "top_strip" && (c.creativeText || /\.gif(?:[?#]|$)/i.test(c.creativeUrl)));
         const spotlightAds = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl);
         const premiumAds = activeAdCampaigns.filter(c => ["festival_takeover", "brand_store"].includes(c.placement) && c.creativeUrl);
         const safeDestination = (url: string) => { try { const parsed = new URL(url); return ["https:", "http:"].includes(parsed.protocol) ? parsed.toString() : "/advertise"; } catch { return "/advertise"; } };
@@ -2343,7 +2360,6 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
             <button type="button" className="campaign-deal-tile campaign-deal-best" onClick={() => { setSpotlightCollection("top-rated"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className="campaign-deal-icon">★</span><strong>Best Sellers</strong><small>Popular picks</small><span className="campaign-deal-cta">{t("shopNow")} <ArrowRight size={14}/></span></button>
             <a href="#featured-stores" className="campaign-deal-tile campaign-deal-verified"><span className="campaign-deal-icon">✓</span><strong>Verified Stores</strong><small>Shop with confidence</small><span className="campaign-deal-cta">View stores <ArrowRight size={14}/></span></a>
           </section>
-          {topStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcement"><span className="campaign-announcement-tag">AD</span><div className="campaign-announcement-track">{topStripAds.map((c,i)=><Link key={c.id} href={destination(c)}>{c.creativeText}{/\.gif(?:[?#]|$)/i.test(c.creativeUrl) && <Image src={c.creativeUrl} alt="" width={96} height={26} unoptimized style={{ width: 96, height: 26, objectFit: "contain", verticalAlign: "middle" }}/>}{i<topStripAds.length-1?<span aria-hidden="true">　•　</span>:null}</Link>)}</div><span className="campaign-announcement-label">Sponsored</span></div>}
           <section className={spotlight ? "campaign-savings-banner campaign-spotlight-carousel" : "campaign-savings-banner"} aria-label={spotlight ? "Homepage spotlight promotion carousel" : "Promote your products"}>
             {spotlight ? <>
               <AdvertisingTrackedLink href={destination(spotlight)} campaignId={spotlight.id} className="campaign-spotlight-slide" key={spotlight.id}>
@@ -2420,16 +2436,19 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
         </div>
         <div className="active-filters">{activeCategory !== "All" && <button onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); }}>{activeCategory} <X size={13} /></button>}{activeBusinessType && <button onClick={() => { setActiveBusinessType(""); refreshCatalogueWithFilters({}, search, activeCategory, ""); }}>{businessTypeLabels[activeBusinessType as SellerBusinessType] || activeBusinessType} <X size={13} /></button>}{activeBrand && <button onClick={() => { setActiveBrand(""); refreshCatalogueWithFilters({ brand: "" }); }}>Brand: {activeBrand} <X size={13} /></button>}{minPrice !== "" && <button onClick={() => { setMinPrice(""); refreshCatalogueWithFilters({ minPrice: "" }); }}>From GH₵{minPrice} <X size={13} /></button>}{maxPrice !== "" && <button onClick={() => { setMaxPrice(""); refreshCatalogueWithFilters({ maxPrice: "" }); }}>To GH₵{maxPrice} <X size={13} /></button>}{minRating !== "" && <button onClick={() => { setMinRating(""); refreshCatalogueWithFilters({ minRating: "" }); }}>{minRating}+ stars <X size={13} /></button>}{stockStatus && <button onClick={() => { setStockStatus(""); refreshCatalogueWithFilters({ stockStatus: "" }); }}>{stockStatus === "in-stock" ? "In stock" : "Sold out"} <X size={13} /></button>}{dealsOnly && <button onClick={() => { setDealsOnly(false); refreshCatalogueWithFilters({ dealsOnly: false }); }}>Discounted only <X size={13} /></button>}{search && <button onClick={() => { setSearch(""); refreshCatalogueWithFilters({}, "", activeCategory, activeBusinessType); }}>Search: {search} <X size={13} /></button>}</div>
         {displayedProducts.length ? <><div className="product-grid">
-          {displayedProducts.map((product) => {
+          {(() => {
+          const renderProductCard = (product: MarketplaceProduct, sponsoredCampaignId?: string) => {
           const productRecord = product as typeof product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
           
-          return <article key={product.id} className="product-card" data-product-id={product.id}>
+          const openProductDetails = (showContact: boolean) => { openContactOnDetailRef.current = showContact; setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); };
+          return <article key={sponsoredCampaignId ? "sponsored-" + sponsoredCampaignId : product.id} className="product-card" data-product-id={product.id} data-sponsored={sponsoredCampaignId ? "true" : undefined}>
             <div className={`product-image ${typeof productRecord.stock === "number" && productRecord.stock < 1 ? "product-image-sold-out" : ""}`}>
               <button type="button" className="product-image-open" onClick={() => { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} aria-label={`View ${product.name}`}>
                 <MarketplaceImage src={product.image} alt={product.name} loading="lazy" />
               </button>
               {typeof productRecord.stock === "number" && productRecord.stock < 1 ? <span className="product-badge sold-out-badge">{t("soldOut")}</span> : <>{spotlightCollection === "featured" && product.featured === true && <span className="product-badge featured-product-badge">Featured</span>}{productPricing(product).hasDiscount && <span className="product-badge discount-percentage-badge">{productPricing(product).discountPercent}% OFF</span>}{activePromotionLabel(productRecord.promotion) && <span className="product-badge">{activePromotionLabel(productRecord.promotion)}</span>}{!productPricing(product).hasDiscount && !activePromotionLabel(productRecord.promotion) && product.badge && <span className="product-badge">{product.badge}</span>}</>}
               {typeof productRecord.stock === "number" && productRecord.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">{t("soldOut")}</span>}
+              {sponsoredCampaignId && <span className="kj-sponsored-badge">{t("sponsored")}</span>}
               <button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? t("removeSaved") : t("saveProduct")} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button>
             </div>
             <div className="product-info">
@@ -2442,14 +2461,23 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
                 <span className="seller-name">Vendor: <strong>{product.seller || "Marketplace vendor"}</strong>{product.sellerBusinessVerified && <BadgeCheck size={13} aria-label={t("verifiedBusiness")} />}</span>
               </div>
               <p className="product-description-preview">{product.description?.trim() || "The vendor has not added a description yet. Contact the vendor to confirm product details and availability."}</p>
-              <div className="product-card-actions" aria-label="Seller contact and listing actions">
-                <button type="button" className="product-whatsapp-button" onClick={(event) => { event.stopPropagation(); void contactSellerOnWhatsApp(product); }}><WhatsAppIcon size={14} /> WhatsApp</button>
-                <button type="button" className="product-call-button" onClick={(event) => { event.stopPropagation(); void callSeller(product); }}><Phone size={13} /> Call</button>
-                <button type="button" className="product-details-button" onClick={(event) => { event.stopPropagation(); window.location.assign("/messages?productId=" + encodeURIComponent(product.id)); }}><MessageCircle size={13} /> Message</button>
+              <div className="product-card-links">
+                <button type="button" className="product-card-link-details" aria-label={`View details: ${product.name}`} onClick={(event) => { event.stopPropagation(); openProductDetails(false); }}>View details</button>
+                <button type="button" className="product-card-link-contact" aria-label={`Contact vendor: ${product.name}`} onClick={(event) => { event.stopPropagation(); openProductDetails(true); }}>Contact vendor</button>
               </div>
             </div>
           </article>;
-        })}
+          };
+          // Sponsored listings sit among the product cards; with none to show, no slot is left empty.
+          const sponsoredSlots = visualMatches === null ? sponsoredSlotPositions(displayedProducts.length, sponsoredListings.length) : [];
+          return displayedProducts.flatMap((product, index) => {
+            const slot = sponsoredSlots.indexOf(index);
+            const card = renderProductCard(product);
+            if (slot < 0) return [card];
+            const sponsored = sponsoredListings[slot];
+            return [<SponsoredCardTracker key={"sponsored-" + sponsored.campaignId} campaignId={sponsored.campaignId}>{renderProductCard(sponsored.product, sponsored.campaignId)}</SponsoredCardTracker>, card];
+          });
+        })()}
         </div>{activeCollectionHasMore && <div className="catalogue-pagination"><button type="button" className="button button-primary" onClick={() => void (spotlightCollection === "featured" ? loadMoreProducts() : loadMoreSpotlightProducts())} disabled={spotlightCollection === "featured" ? catalogueLoadingMore : spotlightLoadingMore} aria-busy={spotlightCollection === "featured" ? catalogueLoadingMore : spotlightLoadingMore}>{(spotlightCollection === "featured" ? catalogueLoadingMore : spotlightLoadingMore) ? <><LoaderCircle size={16} className="search-spin"/> Loading products…</> : "Load more products"}</button></div>}</> : <div className="empty-state">
           {activeCollectionStatus === "loading" ? <>
             <LoaderCircle size={30} className="search-spin" />
@@ -2581,7 +2609,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
                 {sizes.length>0 && <fieldset className="variant-field"><legend>{t("chooseSize")}</legend><div className="variant-options">{sizes.map((size:string)=><button type="button" className={selectedSize===size?"selected":""} key={size} onClick={()=>setSelectedSize(size)}>{size}</button>)}</div></fieldset>}
                 {colors.length>0 && <fieldset className="variant-field"><legend>{t("chooseColour")}</legend><div className="variant-options">{colors.map((color:string)=><button type="button" className={selectedColor===color?"selected":""} key={color} onClick={()=>setSelectedColor(color)}>{color}</button>)}</div></fieldset>}
                 <div className="detail-facts"><span><b>{t("availabilityLabel")}</b>{hasStockCount ? (stockCount > 0 ? `${stockCount} in stock` : t("outOfStockNow")) : t("checkAvailability")}</span><span><b>{t("condition")}</b>{detail.condition||t("vendorSpecified")}</span><span><b>{t("warranty")}</b>{detail.warranty||t("asStatedVendor")}</span><span><b>{t("delivery")}</b>{detail.shippingInfo||t("deliveryCheckout")}</span></div>
-                <section className="vendor-contact-panel" aria-label="Arrange purchase directly with seller">
+                <section className="vendor-contact-panel" id="kj-product-contact" aria-label="Arrange purchase directly with seller">
                   <h3>{t("contactSellerHeading")}</h3>
                   <p>{t("contactSellerInstruction")}</p>
                   <div className="conversation-starters-wrap">
@@ -2639,8 +2667,8 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
                   </div>
                   {vendorContact?.phone && <p className="vendor-contact-phone"><Phone size={15}/> <a href={"tel:" + (vendorContact?.phone ?? "")}>{vendorContact?.phone}</a></p>}
                   <div className="vendor-contact-actions">
-                    {vendorContact?.phone && <a className="button button-primary" href={"tel:" + (vendorContact?.phone ?? "")}><Phone size={16}/> {t("callSeller")}</a>}
-                    {vendorContact?.whatsappPhone && <a className="button button-soft" href={"https://wa.me/" + (vendorContact?.whatsappPhone ?? "").replace(/\D/g, "")} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={17}/> {t("whatsappSeller")}</a>}
+                    {vendorContact?.phone && <button type="button" className="button button-primary" onClick={() => void callSeller(detail)}><Phone size={16}/> {t("callSeller")}</button>}
+                    {vendorContact?.whatsappPhone && <button type="button" className="button button-soft" onClick={() => void contactSellerOnWhatsApp(detail)}><WhatsAppIcon size={17}/> {t("whatsappSeller")}</button>}
                     <a className="button button-soft" href={"/messages?productId=" + encodeURIComponent(detail.id)}><MessageCircle size={16}/> {t("messageSeller")}</a>
                     {!vendorContact?.phone && !vendorContact?.whatsappPhone && <p role="status">Seller contact details are not available for this listing yet.</p>}
                   </div>

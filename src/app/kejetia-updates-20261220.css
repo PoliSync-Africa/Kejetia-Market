@@ -1,0 +1,80 @@
+/* 20 Dec 2026: top announcement drift, animated announcement text, simpler product
+   cards, sponsored listings in the grid, and Vendor Centre inventory tools. */
+
+/* Top orange announcement bar: slow drift to the left. */
+html body main.storefront-rebuild-v1 .market-announcement-carousel .kj-announcement-marquee { position: relative !important; gap: 0 !important; padding: 0 !important; overflow: hidden !important; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-viewport { width: 100%; min-width: 0; height: 100%; overflow: hidden; display: flex; align-items: center; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-viewport[data-still="true"] { overflow-x: auto; scrollbar-width: none; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-track { display: flex; flex: 0 0 auto; width: max-content; align-items: center; animation-name: kj-marquee-left; animation-timing-function: linear; animation-iteration-count: infinite; will-change: transform; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-group { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-around; min-width: 100vw; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-item { flex: 0 0 auto; padding: 0 22px; white-space: nowrap; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-item .market-announcement-promo { display: inline-flex !important; align-items: center !important; gap: 8px !important; width: auto !important; max-width: none !important; white-space: nowrap !important; color: #FFFFFF !important; text-decoration: none !important; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-item .market-announcement-promo-copy { display: inline-flex !important; align-items: baseline !important; gap: 8px !important; white-space: nowrap !important; overflow: visible !important; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-item .market-announcement-promo-copy strong,
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-item .market-announcement-promo-copy small { overflow: visible !important; text-overflow: clip !important; white-space: nowrap !important; max-width: none !important; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-playback { position: absolute !important; top: 50% !important; right: 6px !important; left: auto !important; transform: translateY(-50%) !important; z-index: 2; place-items: center; width: 26px !important; height: 26px !important; margin: 0 !important; padding: 0 !important; border: 1px solid rgba(255, 255, 255, .7) !important; border-radius: 4px !important; background: inherit !important; color: #FFFFFF !important; cursor: pointer; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-sponsored-tag { padding: 1px 6px; border: 1px solid rgba(255, 255, 255, .7); border-radius: 3px; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #FFFFFF; }
+@keyframes kj-marquee-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Animated announcement text: text only, white on the orange bar. */
+.kj-text-anim { font-size: inherit; font-weight: 800; color: #FFFFFF; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-sponsored .kj-text-anim { font-size: 13px !important; line-height: 1.2 !important; }
+.kj-text-anim-pulse { animation: kj-text-pulse 2.4s ease-in-out infinite; }
+.kj-text-anim-highlight { animation: kj-text-highlight 2.8s steps(1, end) infinite; }
+.kj-text-anim-wave > span { display: inline-block; animation: kj-text-wave 2.6s ease-in-out infinite; animation-delay: calc(var(--kj-i, 0) * 60ms); }
+@keyframes kj-text-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes kj-text-highlight { 0%, 100% { color: #FFFFFF; } 50% { color: #FFE8A3; } }
+@keyframes kj-text-wave { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-3px); } }
+.kj-text-anim-preview { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; background: #C2410C; border-radius: 4px; }
+
+/* Product cards: contact buttons live on the product view; the card keeps two small text links. */
+html body .product-card .product-card-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 4px; }
+html body .product-card .product-card-links button { min-height: 30px !important; height: auto !important; width: auto !important; padding: 6px 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; font-size: 11.5px !important; font-weight: 600 !important; line-height: 1.2 !important; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+html body .product-card .product-card-links .product-card-link-details { color: #202124; }
+html body .product-card .product-card-links .product-card-link-contact { color: #0F6B38; }
+html body .product-card .product-card-links button:focus-visible { outline: 2px solid #F36F21; outline-offset: 2px; }
+html body .product-card .product-image .kj-sponsored-badge { position: absolute; z-index: 4; display: inline-block !important; left: 8px; bottom: 8px; top: auto; right: auto; padding: 2px 7px; border-radius: 3px; background: #202124; color: #FFFFFF; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.kj-sponsored-card-wrap { display: contents; }
+
+/* Vendor Centre: inventory search, status tabs, quick stock and Boost. */
+.kj-inventory-tools { display: grid; gap: 10px; margin: 0 0 12px; }
+.kj-inventory-tools input[type="search"] { width: 100%; min-height: 44px; }
+.kj-inventory-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.kj-inventory-tabs button { min-height: 36px; padding: 0 12px; border: 1px solid #D1D5DB; border-radius: 4px; background: #FFFFFF; color: #202124; font-size: 12px; font-weight: 600; cursor: pointer; }
+.kj-inventory-tabs button[aria-pressed="true"] { border-color: #F36F21; background: #F36F21; color: #FFFFFF; }
+.kj-inventory-row-head { display: grid !important; grid-template-columns: 52px minmax(0, 1fr); gap: 10px !important; align-items: center; }
+.kj-inventory-thumb { width: 52px; height: 52px; border: 1px solid #E5E7EB; border-radius: 4px; object-fit: cover; background: #F3F4F6; }
+.kj-inventory-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; grid-column: 1 / -1; }
+.inventory-row .kj-stock-stepper { display: inline-flex !important; gap: 0 !important; align-items: center; border: 1px solid #D1D5DB; border-radius: 4px; overflow: hidden; }
+.kj-stock-stepper button { width: 40px; height: 40px; border: 0; background: #F3F4F6; color: #202124; font-size: 18px; font-weight: 700; cursor: pointer; }
+.kj-stock-stepper button:disabled { opacity: .45; cursor: not-allowed; }
+.kj-stock-stepper output { min-width: 54px; padding: 0 8px; text-align: center; font-size: 13px; font-weight: 700; }
+.kj-boost-button { min-height: 40px; padding: 0 14px; border: 1px solid #F36F21; border-radius: 4px; background: #FFFFFF; color: #B4480F; font-size: 12px; font-weight: 700; cursor: pointer; }
+.kj-boost-panel { grid-column: 1 / -1; display: grid; gap: 8px; padding: 12px; border: 1px solid #FED7AA; border-radius: 6px; background: #FFF7ED; font-size: 12px; }
+.kj-boost-panel .kj-boost-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.kj-ai-assist-box { display: grid; gap: 8px; margin-top: 10px; }
+.kj-ai-assist-box textarea { width: 100%; min-height: 72px; }
+.kj-mode-toggle { display: inline-flex; border: 1px solid #D1D5DB; border-radius: 4px; overflow: hidden; }
+.kj-mode-toggle button { min-height: 40px; padding: 0 14px; border: 0; background: #FFFFFF; color: #202124; font-size: 13px; font-weight: 600; cursor: pointer; }
+.kj-mode-toggle button[aria-pressed="true"] { background: #F36F21; color: #FFFFFF; }
+.kj-evidence-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 12px; }
+.kj-evidence-list li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid #D1D5DB; border-radius: 4px; }
+.kj-business-events { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.kj-business-events article { padding: 12px; border: 1px solid #E5E7EB; border-radius: 6px; background: #FFFFFF; }
+.kj-business-events article strong { display: block; font-size: 22px; }
+.kj-business-events article small { display: block; color: #4B5563; }
+@media (max-width: 640px) {
+  .inventory-row { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+/* Product details: keep the contact section inside the sheet on narrow phones. */
+html body .product-modal .detail-grid > * { min-width: 0 !important; }
+html body .product-modal .vendor-contact-panel { max-width: 100%; }
+html body .product-modal .vendor-contact-panel .conversation-starters-rail { max-width: 100%; }
+
+/* Vendor listings: name and price on the first line, every tool below it at full width. */
+.inventory-row { grid-template-columns: minmax(0, 1fr) auto !important; }
+.inventory-row > :not(.kj-inventory-row-head):not(b) { grid-column: 1 / -1; min-width: 0; }
+.inventory-row > b { white-space: nowrap; font-size: 13px; }
+.inventory-row .kj-inventory-row-head b { font-size: 13px; }
+.inventory-row .kj-inventory-row-head small { font-size: 11px; }
