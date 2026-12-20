@@ -22,10 +22,9 @@ test("homepage catalogue is visible independently of carousel/search interaction
   assert.match(css, /html body main\.storefront-rebuild-v1 > #products\.product-section \.product-grid\s*\{[\s\S]*?display: grid !important;[\s\S]*?visibility: visible !important;/);
 });
 
-test("demo products never offer a fake vendor WhatsApp link", async () => {
+test("homepage does not contain synthetic demo-product behaviour", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.ok(home.includes("product.name.startsWith(\"DEMO —\") && /demo only/i.test(product.seller || \"\")"));
-  assert.match(home, /Demo samples do not have real seller contact details/);
+  assert.doesNotMatch(home, /DEMO —|Demo samples do not have real seller contact details/);
 });
 
 test("first homepage carousel click navigates to the catalogue without requiring a second click", async () => {

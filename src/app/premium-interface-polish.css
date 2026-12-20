@@ -6372,7 +6372,6 @@ html body main.storefront-rebuild-v1 > #products.product-section .product-grid {
   color: #fff;
 }
 .storefront-rebuild-v1 #products .product-whatsapp-button:hover { background: #116c38; }
-.storefront-rebuild-v1 #products .product-whatsapp-button.is-demo,
 .storefront-rebuild-v1 #products .product-whatsapp-button:disabled {
   background: #e5e7eb;
   color: #4b5563;
@@ -6451,11 +6450,6 @@ html body main.storefront-rebuild-v1 #products .product-card-actions > button sv
   flex: 0 0 auto;
   width: 12px;
   height: 12px;
-}
-html body main.storefront-rebuild-v1 #products .product-card-actions > button.is-demo:disabled {
-  background: #e5e7eb !important;
-  border-color: #d1d5db !important;
-  color: #4b5563 !important;
 }
 @media (max-width: 760px) {
   html body main.storefront-rebuild-v1 #products .product-card-actions {
