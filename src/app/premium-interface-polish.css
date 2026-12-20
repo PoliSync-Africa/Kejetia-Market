@@ -8158,3 +8158,17 @@ html body .storefront-rebuild-v1 .category-rail .category-rail-track { max-width
   .storefront-rebuild-v1 .category-rail-heading h2 { font-size: 18px !important; }
   .storefront-rebuild-v1 .category-rail-card { min-height: 40px !important; padding: 8px 11px !important; font-size: 12px !important; }
 }
+
+/* Compact desktop category cards only; phone controls remain unchanged. */
+@media (min-width: 1024px) {
+  html body .storefront-rebuild-v1 .category-rail .category-rail-card {
+    min-height: 36px !important; padding: 6px 12px !important; gap: 6px !important;
+    font-size: 12.5px !important; font-weight: 500 !important;
+    border-color: #E5E7EB !important; background: #F9FAFB !important;
+  }
+  html body .storefront-rebuild-v1 .category-rail .category-rail-card svg { width: 15px; height: 15px; }
+  html body .storefront-rebuild-v1 .category-rail .category-rail-card:hover,
+  html body .storefront-rebuild-v1 .category-rail .category-rail-card.active {
+    background: #FFF3EA !important; border-color: #F36F21 !important; color: #7A350B !important;
+  }
+}
