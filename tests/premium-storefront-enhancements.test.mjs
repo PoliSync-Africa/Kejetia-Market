@@ -25,15 +25,10 @@ test("premium carousel themes use charcoal, white and orange, not red background
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
 
-test("demo catalogue contains exactly 10 curated labelled samples and preserves the safe fallback gate", async () => {
+test("public catalogue does not synthesize products when there are no approved real listings", async () => {
   const api = await readFile(new URL("../src/app/api/products/route.ts", import.meta.url), "utf8");
-  assert.match(api, /Array\.from\(\{ length: 10 \}/);
-  assert.match(api, /description: `Demo listing\. \$\{template\.details\} Not a real product for sale\.`/);
-  assert.match(api, /seller: "Demo only"/);
-  assert.match(api, /sellerStoreName: "Kejetia Demo Store"/);
-  assert.match(api, /const canUseDemoCatalogue = !query && !category && !businessType && !brand/);
-  assert.match(api, /if \(total === 0 && canUseDemoCatalogue\) return demoCatalogueResponse\(limit, offset\);/);
-  assert.match(api, /const hasMore = nextOffset < DEMO_CATALOGUE_PRODUCTS.length/);
-  assert.match(api, /length: 10/);
-  assert.match(api, /nextOffset: hasMore \? nextOffset : null/);
+  assert.doesNotMatch(api, /DEMO_CATALOGUE|demoCatalogueResponse|canUseDemoCatalogue|source: "demo"|isDemo: true/);
+  assert.match(api, /items: \[\]/);
+  assert.match(api, /source: "database"/);
+  assert.match(api, /Catalogue is temporarily unavailable/);
 });
