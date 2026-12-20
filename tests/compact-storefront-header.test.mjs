@@ -81,14 +81,12 @@ test("final override wins over platform design system desktop header flex rule",
   assert.match(finalRules, /html body main\.storefront-rebuild-v1 > section\.trust-strip\.kejetia-benefits-strip\s*\{[\s\S]*?display: block !important;[\s\S]*?visibility: visible !important;[\s\S]*?background-color: #e5e7eb !important;/);
 });
 
-test("homepage category navigation is explicitly rendered in the visible grey strip", () => {
+test("grey strip keeps Categories without duplicating the category carousel", () => {
   const source = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  const css = readFileSync(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(source, /<nav className="kejetia-category-links" aria-label="Browse product categories">/);
-  assert.match(source, /categories\.slice\(0, 8\)\.map\(/);
+  assert.doesNotMatch(source, /<nav className="kejetia-category-links" aria-label="Browse product categories">/);
+  assert.match(source, /<section className="category-rail" aria-label="Shop by category">/);
   assert.match(source, /<span>Categories<\/span>/);
   assert.doesNotMatch(source, /<span>More<\/span>/);
-  assert.match(css, /\.kejetia-category-links\s*\{[\s\S]*?background:\s*#454b52/);
 });
 
 

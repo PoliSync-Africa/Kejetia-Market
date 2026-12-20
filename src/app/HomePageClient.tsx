@@ -24,6 +24,7 @@ import { MOBILE_MENU_EVENT } from "@/lib/mobile-navigation.mjs";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { PaymentBrandLogo, SocialBrandIcon } from "@/components/BrandIcons";
 import { isHomeHeroSwipe } from "@/lib/carousel-swipe.mjs";
+import { SAVED_ITEM_LIFESPAN_MS, SAVED_PRODUCT_TIMES_KEY, SAVED_PRODUCTS_KEY, pruneSavedItems, restoreSavedItems, toggleSavedItem } from "@/lib/saved-items.mjs";
 import { PREFERENCE_STORAGE_KEY, emptyPreferences, parsePreferences, rankProductsByPreference, recordProductView } from "@/lib/storefront-preferences.mjs";
 import WorkspaceMenuContent from "@/components/WorkspaceMenuContent";
 import WorkspaceMenuHeader from "@/components/WorkspaceMenuHeader";
@@ -673,6 +674,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
   const [dealsOnly, setDealsOnly] = useState(false);
   const [sort, setSort] = useState("featured");
   const [wishlist, setWishlist] = useState<string[]>([]);
+  const [wishlistSavedAt, setWishlistSavedAt] = useState<Record<string, number>>({});
   const [wishlistReady, setWishlistReady] = useState(false);
   const [notice, setNotice] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<(Product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string; promotion?: MarketplacePromotion }) | null>(null);
@@ -1149,8 +1151,6 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
   useEffect(() => {
     try {
       setShopperPreferences(parsePreferences(window.localStorage.getItem(PREFERENCE_STORAGE_KEY)));
-      const saved: unknown = JSON.parse(window.localStorage.getItem("kejetia-market-saved-products") || "[]");
-      if (Array.isArray(saved)) setSavedAtOpen(saved.filter((id): id is string => typeof id === "string"));
     } catch { /* Preferences stay empty. */ }
   }, []);
   useEffect(() => {
@@ -1245,9 +1245,15 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem("kejetia-market-saved-products");
-      if (saved) { const parsed: unknown = JSON.parse(saved); if (Array.isArray(parsed)) setWishlist(parsed.filter((id): id is string => typeof id === "string")); }
-    } catch { /* Ignore invalid saved-product data. */ }
+      const restored = restoreSavedItems(
+        window.localStorage.getItem(SAVED_PRODUCTS_KEY),
+        window.localStorage.getItem(SAVED_PRODUCT_TIMES_KEY),
+        Date.now(),
+      );
+      setWishlist(restored.ids);
+      setWishlistSavedAt(restored.savedAt);
+      setSavedAtOpen(restored.ids);
+    } catch { /* Ignore unavailable device storage. */ }
     setWishlistReady(true);
   }, []);
   useEffect(() => {
@@ -1290,8 +1296,24 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
   }, [accountAuthLoading, savedOpen]);
   useEffect(() => {
     if (!wishlistReady) return;
-    try { window.localStorage.setItem("kejetia-market-saved-products", JSON.stringify(wishlist)); } catch { /* Saved items remain in this session. */ }
-  }, [wishlist, wishlistReady]);
+    try {
+      window.localStorage.setItem(SAVED_PRODUCTS_KEY, JSON.stringify(wishlist));
+      window.localStorage.setItem(SAVED_PRODUCT_TIMES_KEY, JSON.stringify(wishlistSavedAt));
+    } catch { /* Saved items remain in this session. */ }
+  }, [wishlist, wishlistSavedAt, wishlistReady]);
+  useEffect(() => {
+    if (!wishlistReady || wishlist.length === 0) return;
+    const timestamps = wishlist.map((id) => wishlistSavedAt[id]).filter((value): value is number => typeof value === "number");
+    if (timestamps.length === 0) return;
+    const nextExpiry = Math.min(...timestamps) + SAVED_ITEM_LIFESPAN_MS;
+    const timer = window.setTimeout(() => {
+      const pruned = pruneSavedItems(wishlist, wishlistSavedAt, Date.now());
+      if (pruned.ids.length === wishlist.length) return;
+      setWishlist(pruned.ids);
+      setWishlistSavedAt(pruned.savedAt);
+    }, Math.max(0, nextExpiry - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [wishlist, wishlistSavedAt, wishlistReady]);
   useEffect(() => {
     if (!isAuthenticated) {
       setMessagesUnreadCount(0);
@@ -1715,7 +1737,9 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
       window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved");
       return;
     }
-    setWishlist((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+    const next = toggleSavedItem({ ids: wishlist, savedAt: wishlistSavedAt }, id, Date.now());
+    setWishlist(next.ids);
+    setWishlistSavedAt(next.savedAt);
   }
 
   const megaMenuTileLabels = MEGA_MENU_SUBCATEGORY_LABELS[megaMenuActiveCategory] || MEGA_MENU_SUBCATEGORY_LABELS.Featured;
@@ -2052,6 +2076,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
             <div className="saved-wrap">
               {savedOpen && <div className="saved-panel" role="dialog" aria-label={t("savedItems")}>
                 <div className="saved-panel-heading"><strong>{t("savedItems")}</strong><button type="button" aria-label={t("savedItems")} onClick={() => closeDropdownByUser("wishlistMenu", setSavedOpen)}><X size={16}/></button></div>
+                <p className="saved-panel-lifetime">Each saved item is removed after 24 hours.</p>
                 {wishlist.length === 0 ? <div className="saved-empty"><Heart size={28}/><strong>{t("noSaved")}</strong><p>{t("tapHeart")}</p><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("exploreProducts")}</button></div> : <div className="saved-items-list">{wishlist.map(id => {const product=catalogue.find(item=>item.id===id); if(!product)return null; return <div className="saved-product" key={id}><button type="button" className="saved-product-main" onClick={()=>{setSelectedProduct(product);setActivePhoto(0);setSelectedSize("");setSelectedColor("");closeDropdownByUser("wishlistMenu", setSavedOpen);}}><MarketplaceImage src={product.image} alt={product.name}/><span><strong>{product.name}</strong><b>{ghanaCedis(productPricing(product).price)}</b></span></button><button type="button" className="saved-remove" onClick={()=>toggleWishlist(id)} aria-label={`Remove ${product.name} from saved items`}><X size={15}/></button></div>;})}</div>}
                 {wishlist.length > 0 && <div className="saved-panel-footer"><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("continueShopping")} <ArrowRight size={14}/></button></div>}
               </div>}
@@ -2096,9 +2121,6 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
         </div>
       <section className="trust-strip kejetia-benefits-strip" aria-label="Shop product categories">
         <div className="container trust-inner">
-          <nav className="kejetia-category-links" aria-label="Browse product categories">
-            {categories.slice(0, 8).map((category) => <button key={category.name} type="button" onClick={() => applyMegaMenuSelection("", category.name)}>{categoryName(category.name)}</button>)}
-          </nav>
           <div className="kejetia-category-mega-wrap">
             <button
               type="button"
