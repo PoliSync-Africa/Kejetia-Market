@@ -8,6 +8,7 @@ import { validateCampaignCreativeUrl } from "@/lib/campaign-media";
 import { readJsonBodyLimited } from "@/lib/request-body";
 import { resolveCampaignCta } from "@/lib/advertising-cta";
 import { quoteAdCampaign } from "@/lib/advertising-rules.mjs";
+import { ADS_FROZEN_MESSAGE, isAdvertisingFrozen } from "@/lib/advertising-account";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -66,6 +67,7 @@ export async function PATCH(request: Request) {
   if (startAt.getTime() < Date.now() - 60_000) return NextResponse.json({ error: "Campaign start time cannot be in the past." }, { status: 400 });
 
   const db = await getDatabase();
+  if (await isAdvertisingFrozen(db, user._id)) return NextResponse.json({ error: ADS_FROZEN_MESSAGE }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const cta = await resolveCampaignCta(db, body, user._id.toString());
   if (!cta.ok) return NextResponse.json({ error: cta.error }, { status: 400 });
   const destinationUrl = cta.destinationUrl;

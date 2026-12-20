@@ -7,6 +7,7 @@ import { validateCampaignCreativeUrl } from "@/lib/campaign-media";
 import { readJsonBodyLimited } from "@/lib/request-body";
 import { resolveCampaignCta } from "@/lib/advertising-cta";
 import { quoteAdCampaign } from "@/lib/advertising-rules.mjs";
+import { ADS_FROZEN_MESSAGE, isAdvertisingFrozen } from "@/lib/advertising-account";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -47,6 +48,7 @@ export async function POST(request: Request) {
   }
 
   const db = await getDatabase();
+  if (await isAdvertisingFrozen(db, user._id)) return NextResponse.json({ error: ADS_FROZEN_MESSAGE }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const application = await db.collection("advertiser_applications").findOne(
     { userId: user._id, status: { $in: ["pending", "approved"] } },
     { sort: { status: 1, createdAt: -1 } }

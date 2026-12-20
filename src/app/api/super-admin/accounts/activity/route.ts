@@ -1,0 +1,72 @@
+import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
+import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
+import { getDatabase } from "@/lib/mongodb";
+import { COMPLAINT_CATEGORIES } from "@/lib/complaints.mjs";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+const NO_STORE = { "Cache-Control": "no-store" };
+
+type TimelineEvent = { at: string; kind: string; text: string };
+const iso = (value: unknown) => (value instanceof Date && !Number.isNaN(value.getTime()) ? value.toISOString() : "");
+
+/**
+ * One account's recorded activity for tracing a reported or suspicious account:
+ * sign-ins, listings, promotions and their payments, complaints by and about
+ * the account, and sanctions. Every view is written to the audit log.
+ */
+export async function GET(request: Request) {
+  const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
+  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: NO_STORE });
+  const idText = new URL(request.url).searchParams.get("id") || "";
+  if (!ObjectId.isValid(idText)) return NextResponse.json({ error: "Provide a valid account record ID." }, { status: 400, headers: NO_STORE });
+  const id = new ObjectId(idText);
+  const db = await getDatabase();
+  const account = await db.collection("users").findOne(
+    { _id: id, role: { $in: ["buyer", "seller"] } },
+    { projection: { firstName: 1, surname: 1, email: 1, phone: 1, role: 1, sellerStatus: 1, createdAt: 1, disabledAt: 1, deletionRequestedAt: 1, accountGovernance: 1, adsFrozen: 1, advertiserAccount: 1 } }
+  );
+  if (!account) return NextResponse.json({ error: "Marketplace account not found." }, { status: 404, headers: NO_STORE });
+
+  const now = new Date();
+  const [sessions, activeSessions, listingTotal, listingsLive, listings, campaigns, sanctions, filed, about] = await Promise.all([
+    db.collection("sessions").find({ userId: id }, { projection: { createdAt: 1, expiresAt: 1 } }).sort({ createdAt: -1 }).limit(10).toArray(),
+    db.collection("sessions").countDocuments({ userId: id, expiresAt: { $gt: now } }),
+    db.collection("products").countDocuments({ sellerId: idText }),
+    db.collection("products").countDocuments({ sellerId: idText, status: "active" }),
+    db.collection("products").find({ sellerId: idText }, { projection: { name: 1, status: 1, createdAt: 1, updatedAt: 1 } }).sort({ updatedAt: -1 }).limit(10).toArray(),
+    db.collection("advertising_campaigns").find({ advertiserUserId: id }, { projection: { name: 1, placement: 1, status: 1, billingStatus: 1, budget: 1, "payment.reference": 1, createdAt: 1, updatedAt: 1 } }).sort({ updatedAt: -1 }).limit(10).toArray(),
+    db.collection("account_sanctions").find({ targetId: id }, { projection: { action: 1, reason: 1, status: 1, createdAt: 1 } }).sort({ createdAt: -1 }).limit(20).toArray(),
+    db.collection("user_complaints").find({ reporterId: id }, { projection: { category: 1, status: 1, subject: 1, createdAt: 1 } }).sort({ createdAt: -1 }).limit(10).toArray(),
+    db.collection("user_complaints").find({ targetAccountId: id }, { projection: { category: 1, status: 1, description: 1, createdAt: 1 } }).sort({ createdAt: -1 }).limit(10).toArray()
+  ]);
+  const label = (category: unknown) => COMPLAINT_CATEGORIES[String(category)] || COMPLAINT_CATEGORIES.other;
+  const timeline: TimelineEvent[] = [
+    ...(iso(account.createdAt) ? [{ at: iso(account.createdAt), kind: "account", text: "Account created" }] : []),
+    ...sessions.map(item => ({ at: iso(item.createdAt), kind: "sign-in", text: "Signed in" })),
+    ...listings.map(item => ({ at: iso(item.updatedAt) || iso(item.createdAt), kind: "listing", text: `Listing “${String(item.name || "Untitled")}” — ${String(item.status || "unknown")}` })),
+    ...campaigns.map(item => ({ at: iso(item.updatedAt) || iso(item.createdAt), kind: "promotion", text: `Promotion “${String(item.name || "Untitled")}” — ${String(item.status || "unknown")}, billing ${String(item.billingStatus || "unknown")}${typeof item.payment?.reference === "string" && item.payment.reference ? `, payment reference ${item.payment.reference}` : ""}` })),
+    ...sanctions.map(item => ({ at: iso(item.createdAt), kind: "sanction", text: `${String(item.action || "action").replaceAll("_", " ")}: ${String(item.reason || "")}` })),
+    ...filed.map(item => ({ at: iso(item.createdAt), kind: "complaint filed", text: `${label(item.category)} — ${String(item.status || "submitted").replaceAll("_", " ")}` })),
+    ...about.map(item => ({ at: iso(item.createdAt), kind: "reported", text: `Reported: ${label(item.category)} — ${String(item.status || "submitted").replaceAll("_", " ")}` }))
+  ].filter(event => event.at).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 60);
+
+  await db.collection("admin_audit_log").insertOne({ actorId: admin._id, actorType: "super_admin", action: "account_activity_viewed", targetType: "marketplace_account", targetId: id, createdAt: now });
+  return NextResponse.json({
+    account: {
+      id: idText,
+      name: [account.firstName, account.surname].filter(Boolean).join(" ") || "Unnamed account",
+      email: typeof account.email === "string" ? account.email : null,
+      phone: typeof account.phone === "string" ? account.phone : null,
+      role: account.advertiserAccount === true ? "business" : String(account.role || ""),
+      sellerStatus: typeof account.sellerStatus === "string" ? account.sellerStatus : null,
+      status: account.accountGovernance?.status === "suspended" ? "suspended" : account.disabledAt ? "disabled" : account.deletionRequestedAt ? "deletion_requested" : "active",
+      adsFrozen: Boolean(account.adsFrozen),
+      createdAt: iso(account.createdAt) || null
+    },
+    totals: { activeSessions, lastSignIn: iso(sessions[0]?.createdAt) || null, listings: listingTotal, liveListings: listingsLive, promotions: campaigns.length, sanctions: sanctions.length, complaintsFiled: filed.length, complaintsAbout: about.length },
+    timeline,
+    note: "Shows recorded sign-ins, listings, promotions, complaints and sanctions. Device, location and message contents are not recorded here."
+  }, { headers: NO_STORE });
+}

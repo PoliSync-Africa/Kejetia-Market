@@ -186,7 +186,10 @@ export async function PATCH(request: Request) {
       if (updated.matchedCount !== 1) { outcome = { ok: false, error: "Campaign changed concurrently. Refresh and try again." }; return; }
       if (manualPayment) {
         // Append-only record of the hand-confirmed payment, kept apart from provider-verified entries.
-        await db.collection("advertising_billing_ledger").insertOne({
+        // If Paystack's own verification already reached the ledger, keep that entry and add nothing.
+        const ledger = db.collection("advertising_billing_ledger");
+        const alreadyRecorded = await ledger.findOne({ provider: "paystack", reference: manualPayment.reference }, { session, projection: { _id: 1 } });
+        if (!alreadyRecorded) await ledger.insertOne({
           provider: "paystack", reference: manualPayment.reference, transactionId: `manual:${manualPayment.reference}`,
           campaignId: campaign._id, advertiserUserId: campaign.advertiserUserId ?? null,
           amountSubunit: Math.round(manualPayment.amount * 100), currency: "GHS",

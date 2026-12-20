@@ -14,10 +14,11 @@ type Summary = {
 };
 type Account = {
   id: string; firstName: string; surname: string; email: string | null; phone: string | null;
-  role: string; sellerStatus: string | null; status: string; protectedAccount: boolean;
+  role: string; sellerStatus: string | null; status: string; adsFrozen?: boolean; protectedAccount: boolean;
   createdAt: string | null; sanctionReason: string | null;
 };
 type Sanction = { id: string; targetId: string; targetRole: string; action: string; reason: string; status: string; actorType: string; nextStatus: string | null; createdAt: string | null };
+type Activity = { account: { id: string; name: string; email: string | null; phone: string | null; role: string; sellerStatus: string | null; status: string; adsFrozen: boolean; createdAt: string | null }; totals: { activeSessions: number; lastSignIn: string | null; listings: number; liveListings: number; promotions: number; sanctions: number; complaintsFiled: number; complaintsAbout: number }; timeline: Array<{ at: string; kind: string; text: string }>; note: string };
 type Payload = { summary: Summary; accounts: Account[]; sanctions: Sanction[]; pagination: { page: number; pageSize: number; totalItems: number; totalPages: number } };
 
 export default function SuperAdminAccountsPage() {
@@ -28,6 +29,7 @@ export default function SuperAdminAccountsPage() {
   const [page, setPage] = useState(1);
   const [message, setMessage] = useState("Loading account governance report…");
   const [busy, setBusy] = useState(false);
+  const [activity, setActivity] = useState<Activity | null>(null);
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -47,8 +49,26 @@ export default function SuperAdminAccountsPage() {
 
   useEffect(() => { void load(); }, [load]);
 
-  async function act(account: Account, action: "suspend" | "reactivate" | "warn") {
-    const label = action === "suspend" ? "suspend" : action === "reactivate" ? "reactivate" : "issue a formal warning to";
+  const trace = useCallback(async (id: string) => {
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/super-admin/accounts/activity?id=" + encodeURIComponent(id), { cache: "no-store", headers: { Accept: "application/json" } });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Account activity could not be loaded.");
+      setActivity(payload as Activity);
+      window.requestAnimationFrame(() => document.getElementById("account-activity")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Account activity could not be loaded."); }
+    finally { setBusy(false); }
+  }, []);
+
+  // Complaints link here with ?account=<record ID> to open that account's activity directly.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("account") || "";
+    if (/^[a-f\d]{24}$/i.test(id)) void trace(id);
+  }, [trace]);
+
+  async function act(account: Pick<Account, "id" | "firstName" | "surname" | "protectedAccount">, action: "suspend" | "reactivate" | "warn" | "freeze_ads" | "unfreeze_ads") {
+    const label = action === "suspend" ? "suspend" : action === "reactivate" ? "reactivate" : action === "freeze_ads" ? "freeze advertising for" : action === "unfreeze_ads" ? "restore advertising for" : "issue a formal warning to";
     if (account.protectedAccount) { setMessage("This account has a deletion request and cannot be changed from this workspace."); return; }
     if (!window.confirm("Confirm action: " + label + " " + [account.firstName, account.surname].filter(Boolean).join(" ") + "?")) return;
     const reason = window.prompt("Enter a clear disciplinary reason (minimum 10 characters):");
@@ -64,6 +84,7 @@ export default function SuperAdminAccountsPage() {
       if (!response.ok) throw new Error(payload.error || "Account action failed.");
       setMessage(payload.message || "Account action recorded.");
       await load();
+      if (activity?.account.id === account.id) await trace(account.id);
     } catch (error) { setMessage(error instanceof Error ? error.message : "Account action failed."); }
     finally { setBusy(false); }
   }
@@ -74,7 +95,7 @@ export default function SuperAdminAccountsPage() {
   return <main className="app-page admin-dashboard-orange"><div className="app-shell">
     <AdminWorkspaceBrand />
     <Link href="/super-admin" className="back-link"><ArrowLeft size={16} /> Super Admin Control Centre</Link>
-    <header className="page-title"><div><span className="section-kicker">SUPER ADMIN / GOVERNANCE</span><h1>Accounts & disciplinary control</h1><p>Review account totals, filter marketplace users, and apply reasoned, auditable warnings or suspensions.</p></div><span className="account-role"><ShieldCheck size={15} /> Super Admin only</span></header>
+    <header className="page-title"><div><span className="section-kicker">SUPER ADMIN / GOVERNANCE</span><h1>Accounts & disciplinary control</h1><p>Review account totals, trace an account&apos;s recorded activity, and apply reasoned, auditable warnings, advertising freezes or suspensions. User complaints are in the <Link href="/super-admin/complaints">complaints queue</Link>.</p></div><span className="account-role"><ShieldCheck size={15} /> Super Admin only</span></header>
     <div className="admin-dashboard-security-note" style={{ marginBottom: 20 }}><span className="admin-dashboard-security-icon"><ShieldAlert size={19} /></span><div><strong>Recent MFA required</strong><p>Account lists and disciplinary actions require a Super Admin session verified within the last 10 minutes. Suspensions revoke existing marketplace sessions.</p></div><Link href="/super-admin/step-up" className="admin-dashboard-panel-link">Verify session</Link></div>
     {message && <div className="form-message" role="status">{message}</div>}
     {data && <>
@@ -96,9 +117,26 @@ export default function SuperAdminAccountsPage() {
         <label>Search by name, email, phone or record ID<input value={query} onChange={e => setQuery(e.target.value)} maxLength={100} placeholder="Search accounts…" /></label>
         <div style={{ display: "flex", alignItems: "end", gap: 8 }}><button className="button button-primary" disabled={busy} type="submit">Search</button><button className="button button-secondary" type="button" disabled={busy} onClick={() => { setQuery(""); setPage(1); }}>Clear</button></div>
       </form>
-      {!data ? <div className="loading-card">Account data is unavailable. Complete recent MFA verification and refresh.</div> : data.accounts.length === 0 ? <div className="loading-card">No accounts match these filters.</div> : <div style={{ overflowX: "auto" }}><table className="admin-table" style={{ width: "100%" }}><thead><tr><th>Account</th><th>Type</th><th>Status</th><th>Joined</th><th>Disciplinary actions</th></tr></thead><tbody>{data.accounts.map(account => <tr key={account.id}><td><strong>{[account.firstName, account.surname].filter(Boolean).join(" ") || "Unnamed account"}</strong><br /><small>{account.email || account.phone || account.id}</small></td><td>{account.role}{account.sellerStatus ? <><br /><small>Seller: {account.sellerStatus.replaceAll("_", " ")}</small></> : null}</td><td><span className="admin-dashboard-panel-status available">{account.status.replaceAll("_", " ")}</span>{account.sanctionReason ? <><br /><small>{account.sanctionReason}</small></> : null}</td><td>{date(account.createdAt)}</td><td><div className="advertise-review-actions">{account.status === "suspended" || account.status === "disabled" ? <button type="button" className="button button-primary" disabled={busy || account.protectedAccount} onClick={() => void act(account, "reactivate")}><CheckCircle2 size={14} /> Reactivate</button> : <button type="button" className="button button-secondary" disabled={busy || account.protectedAccount || account.status !== "active"} onClick={() => void act(account, "suspend")}><Ban size={14} /> Suspend</button>}<button type="button" className="button button-secondary" disabled={busy || account.protectedAccount} onClick={() => void act(account, "warn")}>Warn</button></div>{account.protectedAccount ? <small>Deletion-protected</small> : null}</td></tr>)}</tbody></table></div>}
+      {!data ? <div className="loading-card">Account data is unavailable. Complete recent MFA verification and refresh.</div> : data.accounts.length === 0 ? <div className="loading-card">No accounts match these filters.</div> : <div style={{ overflowX: "auto" }}><table className="admin-table" style={{ width: "100%" }}><thead><tr><th>Account</th><th>Type</th><th>Status</th><th>Joined</th><th>Disciplinary actions</th></tr></thead><tbody>{data.accounts.map(account => <tr key={account.id}><td><strong>{[account.firstName, account.surname].filter(Boolean).join(" ") || "Unnamed account"}</strong><br /><small>{account.email || account.phone || account.id}</small></td><td>{account.role}{account.sellerStatus ? <><br /><small>Seller: {account.sellerStatus.replaceAll("_", " ")}</small></> : null}</td><td><span className="admin-dashboard-panel-status available">{account.status.replaceAll("_", " ")}</span>{account.sanctionReason ? <><br /><small>{account.sanctionReason}</small></> : null}</td><td>{date(account.createdAt)}</td><td><div className="advertise-review-actions">{account.status === "suspended" || account.status === "disabled" ? <button type="button" className="button button-primary" disabled={busy || account.protectedAccount} onClick={() => void act(account, "reactivate")}><CheckCircle2 size={14} /> Reactivate</button> : <button type="button" className="button button-secondary" disabled={busy || account.protectedAccount || account.status !== "active"} onClick={() => void act(account, "suspend")}><Ban size={14} /> Suspend</button>}<button type="button" className="button button-secondary" disabled={busy || account.protectedAccount} onClick={() => void act(account, "warn")}>Warn</button><button type="button" className="button button-secondary" disabled={busy || account.protectedAccount} onClick={() => void act(account, account.adsFrozen ? "unfreeze_ads" : "freeze_ads")}>{account.adsFrozen ? "Restore ads" : "Freeze ads"}</button><button type="button" className="button button-secondary" disabled={busy} onClick={() => void trace(account.id)}><Eye size={14} /> Activity</button></div>{account.adsFrozen ? <small>Advertising frozen</small> : null}{account.protectedAccount ? <small>Deletion-protected</small> : null}</td></tr>)}</tbody></table></div>}
       {data && <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginTop: 16 }}><small>{count(data.pagination.totalItems)} accounts · page {data.pagination.page} of {Math.max(1, data.pagination.totalPages)}</small><div className="advertise-review-actions"><button type="button" className="button button-secondary" disabled={busy || page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>Previous</button><button type="button" className="button button-secondary" disabled={busy || page >= data.pagination.totalPages} onClick={() => setPage(p => p + 1)}>Next</button></div></div>}
     </section>
+    {activity && <section id="account-activity" className="dashboard-card" style={{ marginTop: 18 }}>
+      <div className="card-heading"><Eye /><div><h2>Account activity: {activity.account.name}</h2><p>{activity.account.phone || activity.account.email || activity.account.id} · {activity.account.role}{activity.account.sellerStatus ? ` · seller ${activity.account.sellerStatus.replaceAll("_", " ")}` : ""} · {activity.account.status.replaceAll("_", " ")}{activity.account.adsFrozen ? " · advertising frozen" : ""}</p></div><button type="button" className="button button-secondary" onClick={() => setActivity(null)}>Close</button></div>
+      <p><small>Record ID: {activity.account.id}</small></p>
+      <section className="metric-grid" aria-label="Account activity totals" style={{ marginBottom: 16 }}>
+        <div className="metric-card"><span>Signed-in sessions</span><strong>{count(activity.totals.activeSessions)}</strong><small>Last sign-in: {activity.totals.lastSignIn ? new Date(activity.totals.lastSignIn).toLocaleString() : "none recorded"}</small></div>
+        <div className="metric-card"><span>Listings</span><strong>{count(activity.totals.listings)}</strong><small>{count(activity.totals.liveListings)} live</small></div>
+        <div className="metric-card"><span>Complaints about this account</span><strong>{count(activity.totals.complaintsAbout)}</strong><small>{count(activity.totals.complaintsFiled)} sent by this account (latest 10 each)</small></div>
+        <div className="metric-card"><span>Sanctions</span><strong>{count(activity.totals.sanctions)}</strong><small>{count(activity.totals.promotions)} recent promotions</small></div>
+      </section>
+      <div className="advertise-review-actions" style={{ marginBottom: 16 }}>
+        <button type="button" className="button button-secondary" disabled={busy} onClick={() => void act({ id: activity.account.id, firstName: activity.account.name, surname: "", protectedAccount: false }, "warn")}>Warn</button>
+        <button type="button" className="button button-secondary" disabled={busy} onClick={() => void act({ id: activity.account.id, firstName: activity.account.name, surname: "", protectedAccount: false }, activity.account.adsFrozen ? "unfreeze_ads" : "freeze_ads")}>{activity.account.adsFrozen ? "Restore ads" : "Freeze ads"}</button>
+        {activity.account.status === "active" ? <button type="button" className="button button-dark" disabled={busy} onClick={() => void act({ id: activity.account.id, firstName: activity.account.name, surname: "", protectedAccount: false }, "suspend")}><Ban size={14} /> Suspend</button> : activity.account.status !== "deletion_requested" ? <button type="button" className="button button-primary" disabled={busy} onClick={() => void act({ id: activity.account.id, firstName: activity.account.name, surname: "", protectedAccount: false }, "reactivate")}><CheckCircle2 size={14} /> Reactivate</button> : null}
+      </div>
+      {activity.timeline.length === 0 ? <div className="loading-card">No activity is recorded for this account.</div> : <div style={{ overflowX: "auto" }}><table className="admin-table" style={{ width: "100%" }}><thead><tr><th>When</th><th>Type</th><th>What happened</th></tr></thead><tbody>{activity.timeline.map((event, index) => <tr key={event.at + index}><td>{new Date(event.at).toLocaleString()}</td><td>{event.kind}</td><td style={{ overflowWrap: "anywhere" }}>{event.text}</td></tr>)}</tbody></table></div>}
+      <p className="admin-dashboard-footnote">{activity.note}</p>
+    </section>}
     <section className="dashboard-card" style={{ marginTop: 18 }}>
       <div className="card-heading"><ShieldAlert /><div><h2>Disciplinary history</h2><p>Recent warnings, suspensions and reactivations for accounts in the current directory page.</p></div></div>
       {!data || data.sanctions.length === 0 ? <div className="loading-card">No disciplinary records found for the accounts on this page.</div> : <div style={{ overflowX: "auto" }}><table className="admin-table" style={{ width: "100%" }}><thead><tr><th>Recorded</th><th>Account ID</th><th>Action</th><th>Reason</th><th>Outcome</th></tr></thead><tbody>{data.sanctions.map(item => <tr key={item.id}><td>{date(item.createdAt)}</td><td><small>{item.targetId}</small></td><td>{item.action.replaceAll("_", " ")}</td><td>{item.reason}</td><td>{item.nextStatus || item.status}</td></tr>)}</tbody></table></div>}
