@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
+import { resolveCampaignCta } from "@/lib/advertising-cta";
+import { manualAdPaymentDecision } from "@/lib/advertising-rules.mjs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -26,7 +28,7 @@ export async function GET(request: Request) {
   const businessAccountsCollection = db.collection("advertiser_applications");
   const [campaigns, campaignTotal, statusCounts, billingCounts, paidCampaigns, otherCurrencyPaidCount, investigations, investigationTotal, businessAccountTotal, businessAccountStatusCounts, businessAccountItems] = await Promise.all([
     campaignsCollection.find({})
-      .project({ name: 1, businessName: 1, placement: 1, objective: 1, creativeText: 1, destinationUrl: 1, status: 1, billingStatus: 1, budget: 1, currency: 1, startAt: 1, endAt: 1, pricingApprovedAt: 1, adminCompedAt: 1, createdAt: 1, updatedAt: 1, reviewNote: 1 })
+      .project({ name: 1, businessName: 1, placement: 1, objective: 1, creativeText: 1, destinationUrl: 1, ctaType: 1, ctaTarget: 1, "payment.reference": 1, "payment.amount": 1, "payment.initializedAt": 1, "payment.manualVerification.evidenceReference": 1, status: 1, billingStatus: 1, budget: 1, currency: 1, startAt: 1, endAt: 1, pricingApprovedAt: 1, adminCompedAt: 1, createdAt: 1, updatedAt: 1, reviewNote: 1 })
       .sort({ updatedAt: -1, _id: -1 }).skip((campaignPage - 1) * pageSize).limit(pageSize).toArray(),
     campaignsCollection.countDocuments({}),
     campaignsCollection.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]).toArray(),
@@ -77,7 +79,7 @@ export async function PATCH(request: Request) {
   const id = typeof body.id === "string" ? body.id : "";
   const action = body.action;
   const note = typeof body.note === "string" ? body.note.trim().slice(0, 1000) : "";
-  if (!ObjectId.isValid(id) || !["pause", "resume", "end", "approve", "reject", "publish_free", "edit"].includes(String(action))) {
+  if (!ObjectId.isValid(id) || !["pause", "resume", "end", "approve", "reject", "publish_free", "edit", "confirm_manual_payment"].includes(String(action))) {
     return NextResponse.json({ error: "Provide a valid campaign ID and supported campaign action." }, { status: 400 });
   }
   if (note.length < 10) return NextResponse.json({ error: "Provide a reason of at least 10 characters for the audit record." }, { status: 400 });
@@ -95,7 +97,20 @@ export async function PATCH(request: Request) {
       let nextStatus: string;
       let auditAction = `advertising_campaign_${String(action)}`;
       let extraSet: Record<string, unknown> = {};
-      if (action === "approve") {
+      let manualPayment: { reference: string; evidenceReference: string; amount: number } | null = null;
+      if (action === "confirm_manual_payment") {
+        // Only for an advertiser who paid while Paystack never confirmed it: the
+        // Super Admin records the evidence reviewed from the advertiser's report.
+        const decision = manualAdPaymentDecision(campaign, { reference: body.evidenceReference, note }, now);
+        if (!decision.ok) { outcome = { ok: false, error: decision.error }; return; }
+        nextStatus = decision.nextStatus;
+        auditAction = "advertising_campaign_payment_confirmed_manually";
+        manualPayment = { reference: String(campaign.payment.reference), evidenceReference: decision.reference, amount: decision.amount };
+        extraSet = {
+          billingStatus: "paid", "payment.status": "paid_manually_verified", "payment.verifiedAt": now,
+          "payment.manualVerification": { confirmedBy: admin._id, confirmedAt: now, evidenceReference: decision.reference, note: decision.note }
+        };
+      } else if (action === "approve") {
         if (!["pending_review", "rejected", "approved"].includes(String(campaign.status))) { outcome = { ok: false, error: "Only campaigns awaiting review, rejected campaigns, or approved campaigns can be approved." }; return; }
         if (!(campaign.startAt instanceof Date) || !(campaign.endAt instanceof Date) || campaign.endAt <= now) { outcome = { ok: false, error: "Campaign dates are missing or expired; edit the campaign dates before approval." }; return; }
         if (!(typeof campaign.budget === "number" && Number.isFinite(campaign.budget) && (campaign.budget > 0 || campaign.billingStatus === "admin_comped"))) { outcome = { ok: false, error: "Set a positive final campaign price before approval, or use Publish free to waive it." }; return; }
@@ -139,14 +154,15 @@ export async function PATCH(request: Request) {
             safeCreativeUrl = candidate.toString();
           } catch { outcome = { ok: false, error: "Image placements require a secure campaign image in the configured R2 bucket." }; return; }
         }
-        let safeDestination = "";
-        if (destinationUrl) {
-          try { const target = new URL(destinationUrl); if (!["https:", "http:"].includes(target.protocol) || !target.hostname) throw new Error("invalid"); safeDestination = target.toString(); }
-          catch { outcome = { ok: false, error: "Enter a valid http(s) destination URL." }; return; }
-        }
+        // Super Admin sets the same action choices as advertisers: website, message, call or WhatsApp.
+        const cta = await resolveCampaignCta(db, body.ctaType !== undefined
+          ? { ctaType: body.ctaType, ctaTarget: body.ctaTarget }
+          : body.destinationUrl !== undefined ? { ctaType: "website", ctaTarget: destinationUrl } : { ctaType: campaign.ctaType, ctaTarget: campaign.ctaTarget, destinationUrl }, null);
+        if (!cta.ok) { outcome = { ok: false, error: cta.error }; return; }
+        const safeDestination = cta.destinationUrl;
         if (!name || !objective || !allowedPlacements.includes(placement) || !(startAt instanceof Date) || Number.isNaN(startAt.getTime()) || !(endAt instanceof Date) || Number.isNaN(endAt.getTime()) || endAt <= startAt || typeof budget !== "number" || !Number.isFinite(budget) || budget < 0) { outcome = { ok: false, error: "Provide a name, objective, valid placement, dates and non-negative final price." }; return; }
         nextStatus = campaign.status === "rejected" ? "pending_review" : String(campaign.status);
-        extraSet = { name, objective, placement, startAt, endAt, budget: Math.round(budget * 100) / 100, currency: "GHS", creativeText, creativeUrl: safeCreativeUrl, destinationUrl: safeDestination, adminEditedAt: now, adminEditedBy: admin._id };
+        extraSet = { name, objective, placement, startAt, endAt, budget: Math.round(budget * 100) / 100, currency: "GHS", creativeText, creativeUrl: safeCreativeUrl, destinationUrl: safeDestination, ctaType: cta.ctaType, ctaTarget: cta.ctaTarget, adminEditedAt: now, adminEditedBy: admin._id };
         if (campaign.status === "rejected") extraSet.reviewNote = "";
         auditAction = "advertising_campaign_admin_edited";
       } else if (action === "pause") {
@@ -163,11 +179,24 @@ export async function PATCH(request: Request) {
         nextStatus = "ended";
       }
       const updated = await campaigns.updateOne(
-        { _id: campaign._id, status: campaign.status, updatedAt: campaign.updatedAt ?? null, ...(action === "publish_free" ? { billingStatus: { $nin: ["paid", "payment_pending"] } } : {}) },
+        { _id: campaign._id, status: campaign.status, updatedAt: campaign.updatedAt ?? null, ...(action === "publish_free" ? { billingStatus: { $nin: ["paid", "payment_pending"] } } : {}), ...(manualPayment ? { billingStatus: "payment_pending", "payment.reference": manualPayment.reference } : {}) },
         { $set: { ...extraSet, status: nextStatus, updatedAt: now, lifecycleUpdatedAt: now, lifecycleUpdatedBy: admin._id, lifecycleNote: note } },
         { session }
       );
       if (updated.matchedCount !== 1) { outcome = { ok: false, error: "Campaign changed concurrently. Refresh and try again." }; return; }
+      if (manualPayment) {
+        // Append-only record of the hand-confirmed payment, kept apart from provider-verified entries.
+        // If Paystack's own verification already reached the ledger, keep that entry and add nothing.
+        const ledger = db.collection("advertising_billing_ledger");
+        const alreadyRecorded = await ledger.findOne({ provider: "paystack", reference: manualPayment.reference }, { session, projection: { _id: 1 } });
+        if (!alreadyRecorded) await ledger.insertOne({
+          provider: "paystack", reference: manualPayment.reference, transactionId: `manual:${manualPayment.reference}`,
+          campaignId: campaign._id, advertiserUserId: campaign.advertiserUserId ?? null,
+          amountSubunit: Math.round(manualPayment.amount * 100), currency: "GHS",
+          type: "campaign_payment_confirmed_manually", status: "manually_verified",
+          evidenceReference: manualPayment.evidenceReference, confirmedBy: admin._id, verifiedAt: now, createdAt: now
+        }, { session });
+      }
       await db.collection("admin_audit_log").insertOne({
         actorId: admin._id, action: auditAction, targetId: campaign._id,
         note, previousStatus: campaign.status, nextStatus, billingStatus: extraSet.billingStatus ?? campaign.billingStatus, createdAt: now
@@ -236,13 +265,11 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "For image placements, use a secure campaign image already stored in Kejetia Market's configured R2 bucket." }, { status: 415 });
       }
     }
-    let safeDestination = "";
-    if (destinationUrl) {
-      try { const target = new URL(destinationUrl); if (!["https:", "http:"].includes(target.protocol) || !target.hostname) throw new Error("invalid"); safeDestination = target.toString(); }
-      catch { return NextResponse.json({ error: "Enter a valid http(s) destination URL." }, { status: 400 }); }
-    }
     const now = new Date();
     const db = await getDatabase();
+    const cta = await resolveCampaignCta(db, body.ctaType !== undefined ? { ctaType: body.ctaType, ctaTarget: body.ctaTarget } : { ctaType: "website", ctaTarget: destinationUrl }, null);
+    if (!cta.ok) return NextResponse.json({ error: cta.error }, { status: 400 });
+    const safeDestination = cta.destinationUrl;
     const client = await getMongoClient();
     const session = client.startSession();
     const createdId = new ObjectId();
@@ -250,7 +277,7 @@ export async function POST(request: Request) {
       await session.withTransaction(async () => {
         await db.collection("advertising_campaigns").insertOne({
           _id: createdId, name, businessName: "Kejetia Market Platform", objective, placement, creativeUrl: storedCreativeUrl, creativeText,
-          destinationUrl: safeDestination, startAt, endAt, budget: Math.round(budget * 100) / 100, currency: "GHS",
+          destinationUrl: safeDestination, ctaType: cta.ctaType, ctaTarget: cta.ctaTarget, startAt, endAt, budget: Math.round(budget * 100) / 100, currency: "GHS",
           advertiserUserId: admin._id, createdBySuperAdmin: admin._id, status: "pending_review", billingStatus: "not_configured",
           pricingApprovedAt: null, pricingApprovedBy: null, createdAt: now, updatedAt: now
         }, { session });

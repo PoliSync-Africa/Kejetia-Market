@@ -5,6 +5,7 @@ import { getDatabase } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { isValidStoredCampaignCreative } from "@/lib/campaign-media";
+import { ADS_FROZEN_MESSAGE, isAdvertisingFrozen } from "@/lib/advertising-account";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
   if (!secret) return NextResponse.json({ error: "Paystack checkout is not configured." }, { status: 503 });
 
   const db = await getDatabase();
+  if (await isAdvertisingFrozen(db, user._id)) return NextResponse.json({ error: ADS_FROZEN_MESSAGE }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const campaigns = db.collection("advertising_campaigns");
   const campaign = await campaigns.findOne({ _id: new ObjectId(campaignId), advertiserUserId: user._id });
   if (!campaign) return NextResponse.json({ error: "Campaign not found for this business account." }, { status: 404 });

@@ -23,12 +23,14 @@ test("approved paid campaigns render in the visible storefront before the hidden
   assert.match(home, /Sponsored products and category features/);
   assert.match(home, /Sponsored deals and coupons/);
   assert.match(home, /Sponsored video campaigns/);
-  assert.match(home, /AdvertisingTrackedLink key=\{ad\.id\} href=\{safeAdDestination\(ad\.destinationUrl\)\} campaignId=\{ad\.id\}/);
+  assert.match(home, /AdvertisingTrackedLink key=\{ad\.id\} href=\{adDestination\(ad\)\} campaignId=\{ad\.id\}/, "promotions follow the action the advertiser chose");
+  assert.match(home, /adDestination = \(ad: typeof activeAdCampaigns\[number\]\) => safeAdActionHref\(ad\.ctaHref\) \|\| safeAdDestination\(ad\.destinationUrl\)/);
 });
 
 test("public advertising feed only returns approved, paid or explicitly comped campaigns within their flight window", () => {
-    assert.match(activeApi, /status: "approved"/);
-    assert.match(eventsApi, /status: "approved"/, "tracking must accept only approved campaigns, matching the public feed");
+  // A confirmed payment stores "active" or "scheduled"; a free promotion stays "approved". Both must show and be measured.
+  assert.match(activeApi, /status: \{ \$in: \[\.\.\.LIVE_AD_STATUSES\] \}/);
+  assert.match(eventsApi, /status: \{ \$in: \[\.\.\.LIVE_AD_STATUSES\] \}/, "tracking must accept the same statuses as the public feed");
   assert.match(activeApi, /billingStatus: \{ \$in: \["paid", "admin_comped"\] \}/);
   assert.match(activeApi, /pricingApprovedAt: \{ \$exists: true, \$ne: null \}/);
   assert.match(activeApi, /startAt: \{ \$lte: now \}/);

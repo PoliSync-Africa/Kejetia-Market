@@ -23,6 +23,7 @@ const groups = [
     { label: "Help centre", href: "/help", icon: CircleHelp },
     { label: "Kejetia AI chat", href: "/support/ai", icon: Sparkles },
     { label: "Chat on WhatsApp", href: "https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support", icon: MessageCircle },
+    { label: "Complaints & reports", href: "/account/complaints", icon: ShieldCheck },
     { label: "Safety centre", href: "/legal/support-policy", icon: ShieldCheck },
   ]},
   // Ads are managed from the same buyer or vendor login; there is no separate business sign-up.

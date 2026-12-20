@@ -1,14 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { MOBILE_DESTINATIONS, MOBILE_MENU_EVENT, isMobileDestinationActive, nextMobileSlide, isPhoneUserAgent } from "../src/lib/mobile-navigation.mjs";
+import { MOBILE_DESTINATIONS, MOBILE_MENU_EVENT, isMobileDestinationActive, mobileAccountLabel, nextMobileSlide, isPhoneUserAgent } from "../src/lib/mobile-navigation.mjs";
 const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
-test("mobile bar is the menu button followed by the four approved destinations", () => {
-  assert.deepEqual(MOBILE_DESTINATIONS.map(item => item.label), ["Categories", "Wishlist", "Messages", "Notifications"]);
-  assert.deepEqual(MOBILE_DESTINATIONS.map(item => item.href), ["/mobile/categories", "/?saved=1", "/mobile/messages", "/?notifications=1"]);
+test("mobile bar is Home, Categories, Wishlist, Messages, Account; the menu and bell live in the header", () => {
+  assert.deepEqual(MOBILE_DESTINATIONS.map(item => item.label), ["Home", "Categories", "Wishlist", "Messages", "Account"]);
+  assert.deepEqual(MOBILE_DESTINATIONS.map(item => item.href), ["/", "/mobile/categories", "/?saved=1", "/mobile/messages", "/account"]);
+  assert.equal(mobileAccountLabel(false), "Sign in");
+  assert.equal(mobileAccountLabel(true), "Account");
+  assert.equal(mobileAccountLabel(undefined), "Account", "do not flash Sign in while the session is still being checked");
   const nav = read("src/components/mobile/MobileBottomNav.tsx");
-  assert.match(nav, /MOBILE_MENU_EVENT/);
+  assert.doesNotMatch(nav, /<Menu|<Bell/, "Menu and Notifications are no longer in the bottom bar");
   assert.equal(typeof MOBILE_MENU_EVENT, "string");
+  const css = read("src/app/mobile-storefront.css");
+  assert.match(css, /grid-template-areas: "menu logo actions actions" "search search search filter" !important/);
+  assert.match(css, /\.notification-wrap \{ order: 1 !important;[^}]*\}[\s\S]*\.storefront-language-wrap \{ order: 2 !important; \}[\s\S]*\.header-support-menu-wrap \{ order: 3 !important; \}/, "bell, then language, then support on the far right");
 });
 test("each mobile page activates only its own destination", () => {
   for (const item of MOBILE_DESTINATIONS) assert.deepEqual(MOBILE_DESTINATIONS.filter(other => isMobileDestinationActive(item.href, other.href)).map(other => other.label), [item.label]);
@@ -34,13 +40,14 @@ test("one mobile storefront only: /mobile redirects home and the old phone bar i
   assert.match(read("src/app/page.tsx"), /isPhoneUserAgent/);
   assert.doesNotMatch(read("src/components/mobile/MobileCollections.tsx"), /<Pause|<Play|Pause mobile collections/);
 });
-test("phone storefront: announcements first with no arrows, Wishlist and Notifications counted in the bar, footer always rendered", () => {
+test("phone storefront: announcements first with no arrows, Wishlist and Messages counted in the bar, footer always rendered", () => {
   const css = read("src/app/mobile-storefront.css");
   assert.match(css, /\.header > \.market-announcement-carousel \{ order: 0 !important/);
   assert.match(css, /\.header \.market-announcement-step \{ display: none !important; \}/);
   assert.doesNotMatch(read("src/components/mobile/MobileCollections.tsx"), /Previous mobile collection|Next mobile collection/);
   const home = read("src/app/HomePageClient.tsx");
-  assert.match(home, /counts=\{\{ wishlist: wishlist\.length, messages: messagesUnreadCount, notifications: notificationsUnreadCount \}\}/);
+  assert.match(home, /counts=\{\{ wishlist: wishlist\.length, messages: messagesUnreadCount \}\}/);
+  assert.match(home, /kj-header-bell-badge/, "unread notifications are counted on the header bell");
   assert.match(home, /\{mobileLayout && <MobileServicesFooter \/>\}\n<footer id="help"/);
 });
 test("seasonal promotions that are not running are left out instead of shown disabled", () => {
