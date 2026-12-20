@@ -14,74 +14,6 @@ function escapeRegex(value: string) {
 const MAX_CATALOGUE_OFFSET = 10_000;
 const MAX_CATALOGUE_PRICE = 1_000_000_000;
 
-// These examples are visual-only: never written to MongoDB and only returned
-// for unfiltered catalogue pages when no eligible real listings exist.
-// Each sample fills the same public fields a real listing uses (category,
-// pricing, discount, stock, options, condition, warranty and delivery notes)
-// so the storefront can be reviewed exactly as it renders with live listings.
-type DemoCatalogueTemplate = {
-  name: string; category: string; price: number; previousPrice: number; stock: number; featured: boolean;
-  image: string; brand: string; sizes: string[]; colors: string[]; warranty: string; shippingInfo: string; details: string;
-};
-const DEMO_CATALOGUE_TEMPLATES: DemoCatalogueTemplate[] = [
-  { name: "Android Smartphone 128GB", category: "Phones & tablets", price: 1899, previousPrice: 2110, stock: 12, featured: true, image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80", brand: "Sample Electronics", sizes: [], colors: ["Black", "Blue"], warranty: "Demo: 12-month vendor warranty", shippingInfo: "Demo: delivery arranged with the vendor", details: "6.5-inch display, dual SIM and 128GB storage." },
-  { name: "Wireless Headphones", category: "Electronics", price: 450, previousPrice: 0, stock: 20, featured: true, image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80", brand: "Sample Audio", sizes: [], colors: ["Black"], warranty: "Demo: 6-month vendor warranty", shippingInfo: "Demo: pickup or delivery in Kumasi", details: "Over-ear, Bluetooth, up to 20 hours of playback." },
-  { name: "Everyday Handbag", category: "Fashion", price: 238, previousPrice: 280, stock: 8, featured: false, image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80", brand: "Sample Fashion", sizes: [], colors: ["Red", "Black", "Tan"], warranty: "", shippingInfo: "Demo: delivery arranged with the vendor", details: "Structured handbag with a top handle and inner pocket." },
-  { name: "Kitchen Blender Set", category: "Appliances", price: 620, previousPrice: 0, stock: 5, featured: false, image: "https://images.unsplash.com/photo-1570222094114-d054a817e56b?auto=format&fit=crop&w=900&q=80", brand: "Sample Home", sizes: [], colors: [], warranty: "Demo: 12-month vendor warranty", shippingInfo: "Demo: delivery within Greater Kumasi", details: "1.5L jar, grinder cup and three speed settings." },
-  { name: "Three-Seater Sofa", category: "Furniture", price: 3400, previousPrice: 0, stock: 2, featured: true, image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=80", brand: "Sample Living", sizes: [], colors: ["Green", "Grey"], warranty: "", shippingInfo: "Demo: delivery fee confirmed by the vendor", details: "Velvet three-seater with solid wooden legs." },
-  { name: "14-inch Laptop Computer", category: "Computing", price: 4680, previousPrice: 5200, stock: 6, featured: true, image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=80", brand: "Sample Tech", sizes: [], colors: ["Silver"], warranty: "Demo: 12-month vendor warranty", shippingInfo: "Demo: nationwide delivery available", details: "8GB memory, 256GB SSD and a full-size keyboard." },
-  { name: "Women's Occasion Dress", category: "Fashion", price: 320, previousPrice: 0, stock: 10, featured: false, image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=80", brand: "Sample Style", sizes: ["S", "M", "L", "XL"], colors: ["Red"], warranty: "", shippingInfo: "Demo: delivery arranged with the vendor", details: "Flowing maxi dress for weddings and events." },
-  { name: "Home Decor Desk Lamp", category: "Home & living", price: 210, previousPrice: 0, stock: 0, featured: false, image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=80", brand: "Sample Home", sizes: [], colors: ["Charcoal"], warranty: "", shippingInfo: "Demo: pickup in Kumasi", details: "Adjustable metal lamp for desks and bedsides." },
-  { name: "Running Sneakers", category: "Shoes & accessories", price: 331.5, previousPrice: 390, stock: 15, featured: false, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80", brand: "Sample Active", sizes: ["40", "41", "42", "43", "44"], colors: ["Red"], warranty: "", shippingInfo: "Demo: delivery arranged with the vendor", details: "Lightweight knit upper with a cushioned sole." },
-  { name: "Skincare Essentials Set", category: "Beauty", price: 195, previousPrice: 0, stock: 25, featured: false, image: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=900&q=80", brand: "Sample Care", sizes: [], colors: [], warranty: "", shippingInfo: "Demo: nationwide delivery available", details: "Cleanser, toner and moisturiser for daily care." }
-];
-
-// Ten curated, explicitly labelled visual samples; never persisted to MongoDB.
-// They demonstrate the PRD's product, category, pricing, description and store fields
-// while clearly identifying that no real vendor or contact details are attached.
-const DEMO_CATALOGUE_PRODUCTS = Array.from({ length: 10 }, (_, index) => {
-  const template = DEMO_CATALOGUE_TEMPLATES[index % DEMO_CATALOGUE_TEMPLATES.length];
-  const sampleNumber = index + 1;
-  return {
-    _id: `d${String(sampleNumber).padStart(23, "0")}`,
-    name: `DEMO — ${template.name}`,
-    category: template.category,
-    price: template.price,
-    ...(template.previousPrice > template.price ? { previousPrice: template.previousPrice } : {}),
-    description: `Demo listing. ${template.details} Not a real product for sale.`,
-    images: [template.image],
-    brand: template.brand,
-    sizes: template.sizes,
-    colors: template.colors,
-    warranty: template.warranty,
-    shippingInfo: template.shippingInfo,
-    rating: 0,
-    reviews: 0,
-    stock: template.stock,
-    featured: template.featured,
-    seller: "Demo only",
-    sellerName: "Demo only",
-    sellerStoreName: "Kejetia Demo Store",
-    sellerBusinessVerified: false,
-    condition: "New",
-    badge: "Demo"
-  };
-});
-
-function demoCatalogueResponse(limit: number, offset: number) {
-  const items = DEMO_CATALOGUE_PRODUCTS.slice(offset, offset + limit);
-  const nextOffset = offset + items.length;
-  const hasMore = nextOffset < DEMO_CATALOGUE_PRODUCTS.length;
-  return NextResponse.json({
-    items,
-    brands: [],
-    source: "demo",
-    isDemo: true,
-    configured: true,
-    pagination: { offset, limit, hasMore, nextOffset: hasMore ? nextOffset : null, total: DEMO_CATALOGUE_PRODUCTS.length }
-  }, { headers: { "Cache-Control": "no-store" } });
-}
-
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get("q")?.trim().slice(0, 100) || "";
   const category = request.nextUrl.searchParams.get("category")?.trim().slice(0, 80) || "";
@@ -136,10 +68,6 @@ export async function GET(request: NextRequest) {
   const rawOffset = Number(request.nextUrl.searchParams.get("offset") || 0);
   // Bound offsets to discourage expensive scans while allowing normal catalogue browsing.
   const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.min(MAX_CATALOGUE_OFFSET, Math.floor(rawOffset))) : 0;
-  const canUseDemoCatalogue = !query && !category && !businessType && !brand &&
-    minPrice === null && maxPrice === null && minRating === null && !stockStatus && !dealsOnly && !spotlight;
-
-
   if (!process.env.MONGODB_URI) {
     return NextResponse.json(
       { error: "Catalogue is temporarily unavailable because the database is not configured." },
@@ -201,7 +129,6 @@ export async function GET(request: NextRequest) {
 
     // Never expose active product records from unapproved, suspended, or profile-less sellers.
     if (!approvedSellerIds.length) {
-      if (canUseDemoCatalogue) return demoCatalogueResponse(limit, offset);
       return NextResponse.json(
         {
           items: [],
@@ -414,7 +341,6 @@ export async function GET(request: NextRequest) {
     const items = pageItems.slice(0, limit);
     const nextOffset = offset + items.length;
     const total = Number(aggregation?.total?.[0]?.total || 0);
-    if (total === 0 && canUseDemoCatalogue) return demoCatalogueResponse(limit, offset);
     const brands = brandRows
       .map((brandResult) => String(brandResult._id || "").trim())
       .filter((value) => value.length > 0);
