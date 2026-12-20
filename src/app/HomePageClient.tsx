@@ -1106,10 +1106,6 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
   }, [spotlightCollection, spotlightRefreshVersion]);
 
   async function contactSellerOnWhatsApp(product: MarketplaceProduct) {
-    if (product.name.startsWith("DEMO —") && /demo only/i.test(product.seller || "")) {
-      setNotice("Demo");
-      return;
-    }
     const popup = window.open("about:blank", "_blank");
     if (popup) popup.opener = null;
     try {
@@ -1143,10 +1139,6 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
   }
 
   async function callSeller(product: MarketplaceProduct) {
-    if (product.name.startsWith("DEMO —") && /demo only/i.test(product.seller || "")) {
-      setNotice("Demo samples do not have real seller contact details.");
-      return;
-    }
     try {
       const response = await fetch("/api/products/" + encodeURIComponent(product.id), { cache: "no-store" });
       const payload = await response.json().catch(() => ({})) as {
