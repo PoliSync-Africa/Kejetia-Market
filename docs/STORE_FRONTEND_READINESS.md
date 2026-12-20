@@ -11,6 +11,7 @@
 - Brand choices and total matching result counts come from the complete eligible query, not only products in the first loaded page. Effective prices use active promotions before price filtering and ordering.
 - The explicit public-product allowlist includes SKU for search and a server-derived seller business type; store names remain searchable and visible only when the seller has opted into publication.
 - The UI handles loading, empty, error, and load-more states. Changing a normal search/filter clears stale image-search results so two different search modes are not mixed.
+- The public catalogue never synthesizes demo products: when no eligible real listings exist it returns an empty database-backed result, and database outages return an explicit unavailable response.
 - Listings without rating data appear as “New listing” rather than as artificial zero-star products.
 - Removed a review form that only stored temporary component state and could not persist a review. The UI now states clearly when customer reviews are not available to display.
 - The active storefront uses seller contact links for new marketplace purchases; saved items are managed through the wishlist rather than a purchase cart.
@@ -18,6 +19,7 @@
 ## Acceptance checks
 
 - [x] Search returns matching active listings only from currently approved sellers.
+- [x] No demo or placeholder product records are exposed by the public catalogue API.
 - [x] Searching product name, description, brand, SKU, category, or a publicly published store name works against the full eligible catalogue.
 - [x] Page offsets are deterministic with stable ordering, and the API stops offering more pages at its defined cap.
 - [x] Brand, effective price, minimum rating, stock availability, deal-only, and sort filters are applied to the full eligible result set before pagination.
