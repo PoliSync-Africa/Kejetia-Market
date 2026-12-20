@@ -8111,7 +8111,6 @@ html body a.support-float .support-float-label {
   .hero-buttons .button-primary,
   .search-bar > button[type="submit"],
   .search-bar > button.search-submit-icon[type="submit"],
-  .category-rail-card,
   .quick-add,
   .product-card-add,
   .spotlight-add,
@@ -8126,7 +8125,6 @@ html body a.support-float .support-float-label {
   .hero-buttons .button-primary,
   .search-bar > button[type="submit"],
   .search-bar > button.search-submit-icon[type="submit"],
-  .category-rail-card,
   .quick-add,
   .product-card-add,
   .spotlight-add,
@@ -8313,7 +8311,6 @@ html body .category-rail .category-rail-card {
   background-color: var(--brand-orange-contrast) !important;
   border-color: var(--brand-orange-contrast) !important;
   color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
 }
 
 html body .category-rail .category-rail-card:hover {
@@ -8321,7 +8318,6 @@ html body .category-rail .category-rail-card:hover {
   background-color: #7f3709 !important;
   border-color: #7f3709 !important;
   color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
 }
 
 html body .category-rail .category-rail-card.active {
@@ -8329,21 +8325,18 @@ html body .category-rail .category-rail-card.active {
   background-color: #963700 !important;
   border-color: #ffffff !important;
   color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
   box-shadow: inset 0 0 0 2px #ffffff, 0 4px 11px rgba(243,111,33, 0.22) !important;
 }
 
 html body .category-rail .category-rail-arrow {
   border-color: var(--brand-orange-contrast) !important;
   color: var(--brand-orange-contrast) !important;
-  -webkit-text-fill-color: var(--brand-orange-contrast) !important;
 }
 
 html body .category-rail .category-rail-arrow:hover {
   background: var(--brand-orange-contrast) !important;
   background-color: var(--brand-orange-contrast) !important;
   color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
 }
 
 html body .category-rail .category-rail-card:focus-visible,
