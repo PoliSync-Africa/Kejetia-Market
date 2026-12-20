@@ -23,3 +23,11 @@ test("guest display preferences remain available when no account is signed in", 
   assert.match(preferences, /data\?\.authenticated !== true \|\| !data\.user/);
   assert.match(preferences, /applyLocalPreferences\(\)/);
 });
+
+test("privileged guest session lookup reveals only signed-out state without an error status", async () => {
+  const route = await readFile(new URL("../src/app/api/super-admin/auth/me/route.ts", import.meta.url), "utf8");
+  assert.match(route, /if \(!superAdmin\) \{\s*return NextResponse\.json\(\{ authenticated: false \}, \{ headers:/);
+  assert.doesNotMatch(route, /status: 401/);
+  const admin = await readFile(new URL("../src/app/admin/page.tsx", import.meta.url), "utf8");
+  assert.match(admin, /privilegedData\.authenticated === true/);
+});

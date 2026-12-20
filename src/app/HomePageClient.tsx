@@ -1,4 +1,5 @@
 "use client";
+import { getResponsiveHeroImageSrcSet } from "@/lib/hero-images.mjs";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -213,22 +214,6 @@ const HOMEPAGE_PROMOTION_SLOT_COUNT = 20;
 // Build responsive source-CDN candidates for the homepage hero. The Unsplash URLs
 // already point at a public image CDN, so let the browser choose the smallest
 // suitable crop instead of downloading the 1200px source on narrow screens.
-function getResponsiveHeroImageSrcSet(src: string): string | undefined {
-  if (!src.startsWith("https://images.unsplash.com/")) return undefined;
-
-  const original = new URL(src);
-  const originalWidth = Number(original.searchParams.get("w")) || 1200;
-  const originalHeight = Number(original.searchParams.get("h")) || 760;
-  return [480, 768, 1200].map((width) => {
-    const candidate = new URL(original);
-    candidate.searchParams.set("w", String(width));
-    candidate.searchParams.set("h", String(Math.round(width * originalHeight / originalWidth)));
-    candidate.searchParams.set("q", "75");
-    candidate.searchParams.set("auto", "format");
-    candidate.searchParams.set("fit", "crop");
-    return `${candidate.toString()} ${width}w`;
-  }).join(", ");
-}
 
 // The hero advances one card at a time: the right card becomes the next left card,
 // and the next item enters on the right. One shared indicator row controls the sequence.
@@ -1791,6 +1776,8 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
 
   return (
     <main className={`storefront-rebuild-v1${searchResultsVisible ? " storefront-search-active" : ""}${mobileLayout ? " kj-mobile-home" : ""}`}>
+      <link rel="preload" as="image" href={HOME_HERO_SLIDES[0].image} imageSrcSet={getResponsiveHeroImageSrcSet(HOME_HERO_SLIDES[0].image)} imageSizes="50vw" media={phoneDevice ? "not all" : "(min-width: 768px)"} fetchPriority="high" />
+      <link rel="preload" as="image" href={MOBILE_HERO_SLIDES[0].image} imageSrcSet={getResponsiveHeroImageSrcSet(MOBILE_HERO_SLIDES[0].image)} imageSizes="100vw" media={phoneDevice ? undefined : "(max-width: 767px)"} fetchPriority="high" />
       {(() => {
         const liveTopStripAds = activeAdCampaigns.filter(c => c.placement === "top_strip" && (c.creativeText.trim() || /\.gif(?:[?#]|$)/i.test(c.creativeUrl)));
         const liveSpotlightAds = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl);
@@ -1957,7 +1944,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
                 <Megaphone size={14} strokeWidth={2} aria-hidden="true" />
                 <strong>Advertise with us</strong>
                 <span className="market-announcement-service-detail">Promote products · Reviewed campaigns</span>
-                <Link href="/advertise" className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></Link>
+                <Link href="/advertise" className="market-announcement-service-action">Explore advertising options <ArrowRight size={11} aria-hidden="true" /></Link>
               </div>,
             ]}
           />
@@ -2258,9 +2245,11 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
                 src={slide.image}
                 srcSet={getResponsiveHeroImageSrcSet(slide.image)}
                 sizes="50vw"
+                width={1200}
+                height={760}
                 alt=""
-                loading={slideIndex < 2 ? "eager" : "lazy"}
-                fetchPriority={slideIndex < 2 ? "high" : "auto"}
+                loading="eager"
+                fetchPriority={slideIndex === 0 ? "high" : "auto"}
               />
               <span className="fresh-home-card-shade" aria-hidden="true" />
               <span className="fresh-home-card-copy">

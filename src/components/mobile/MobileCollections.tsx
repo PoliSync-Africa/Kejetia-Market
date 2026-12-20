@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { getResponsiveHeroImageSrcSet } from "@/lib/hero-images.mjs";
 import { nextMobileSlide } from "@/lib/mobile-navigation.mjs";
 type Slide = { eyebrow: string; title: string; copy: string; cta: string; image: string; category: string };
 export default function MobileCollections({ slides, onBrowse }: { slides: readonly [Slide, Slide, Slide]; onBrowse: (category: string) => void }) {
@@ -30,7 +31,7 @@ export default function MobileCollections({ slides, onBrowse }: { slides: readon
     }}>
       {/* Existing repository image; dimensions reserve space before it loads. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={slide.image} width={1200} height={760} alt="" fetchPriority="high" />
+      <img src={slide.image} srcSet={getResponsiveHeroImageSrcSet(slide.image)} sizes="100vw" width={1200} height={760} alt="" loading="eager" fetchPriority={index === 0 ? "high" : "auto"} />
       <div className="kj-mobile-collection-copy" role="group" aria-roledescription="slide" aria-label={`${index + 1} of 3`}><small>{slide.eyebrow}</small><h2>{slide.title}</h2><p>{slide.copy}</p><button type="button" onClick={() => onBrowse(slide.category)}>{slide.cta}</button></div>
     </div>
     <div className="kj-mobile-collection-controls"><div role="group" aria-label="Choose mobile collection">{[0,1,2].map(i => <button key={i} type="button" aria-label={`Show mobile collection ${i+1} of 3`} aria-pressed={i === index} onClick={() => setIndex(i)}><span /></button>)}</div></div>
