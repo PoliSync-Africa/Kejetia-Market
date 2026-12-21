@@ -30,6 +30,7 @@ type Product = {
 type VendorContact = { phone?: string; whatsappPhone?: string; whatsappSameAsPhone?: boolean };
 type ProductDetail = { item: Product; vendorContact?: VendorContact };
 type CatalogueResponse = { items?: Product[]; pagination?: { total?: number; hasMore?: boolean; nextOffset?: number | null }; error?: string };
+type SeoProductLink = { slug: string; name: string };
 
 const CATEGORIES = [
   "Phones & tablets", "Fashion", "Home & living", "Computing", "Beauty", "Groceries",
@@ -48,7 +49,7 @@ const cleanPhone = (phone?: string) => {
   return digits;
 };
 
-export default function ProductsStorefront() {
+export default function ProductsStorefront({ seoProductLinks = [] }: { seoProductLinks?: SeoProductLink[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState("featured");
@@ -56,7 +57,7 @@ export default function ProductsStorefront() {
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(seoProductLinks.length > 0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<Product | null>(null);
@@ -137,6 +138,17 @@ export default function ProductsStorefront() {
           <div><span className={styles.eyebrow}>DISCOVER YOUR NEXT FIND</span><h2>Shop products</h2><p>Browse current listings from eligible vendors across Ghana.</p></div>
           <div className={styles.resultCount}>{shownRange}</div>
         </div>
+        {seoProductLinks.length > 0 && (
+          <nav aria-label="Browse current product listings" style={{ margin: "0 0 18px", lineHeight: 1.8 }}>
+            <span>Browse current listings: </span>
+            {seoProductLinks.map((item, index) => (
+              <span key={item.slug}>
+                {index > 0 ? " · " : ""}
+                <Link href={"/product/" + encodeURIComponent(item.slug)}>{item.name}</Link>
+              </span>
+            ))}
+          </nav>
+        )}
         <form className={styles.toolbar} onSubmit={(event) => { event.preventDefault(); void load(0, false); }}>
           <label className={styles.searchBox}><Search size={19} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products, brands or categories" aria-label="Search products" /><button type="submit">Search</button></label>
           <label className={styles.selectBox}><SlidersHorizontal size={17} /><select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Filter by category"><option value="">All categories</option>{CATEGORIES.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
