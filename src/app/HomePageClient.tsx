@@ -1761,7 +1761,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
 
   const usedMegaMenuImageSources = new Set<string>();
   const megaMenuTileLabels = MEGA_MENU_SUBCATEGORY_LABELS[megaMenuActiveCategory] || MEGA_MENU_SUBCATEGORY_LABELS.Featured;
-  const megaMenuTiles = megaMenuTileLabels.map((label, index) => {
+  const megaMenuTiles = megaMenuTileLabels.map((label) => {
     const normalizedLabel = label.toLowerCase();
     const searchTokens = normalizedLabel
       .replace(/[^a-z0-9]+/g, " ")
