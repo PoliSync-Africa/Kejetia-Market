@@ -124,7 +124,7 @@ test("products landing page server-renders crawlable links to genuine eligible l
   assert.match(productsStorefront, /Browse current product listings/);
   assert.match(productsStorefront, /seoProductLinks\.map/);
   assert.match(productsStorefront, /encodeURIComponent\(item\.slug\)/);
-  assert.match(productsStorefront, /useState\(seoProductLinks\.length > 0\)/);
+  assert.match(productsStorefront, /useState\(initialCatalogueStatus === "available"\)/);
 });
 
 test("product metadata uses the site title template and includes safe Product structured data", () => {
