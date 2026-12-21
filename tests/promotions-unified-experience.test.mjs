@@ -233,8 +233,15 @@ test("approved homepage paid-promotion layout keeps content ordered and seller C
   const dealSectionEnd = home.indexOf("</section>", dealSectionStart);
   const dealMarkup = home.slice(dealSectionStart, dealSectionEnd);
   assert.doesNotMatch(dealMarkup, /campaign-deal-(?:flash|top|best|verified)/, "Flash Sale, Top Deals, Best Sellers, and Verified Stores must not be duplicated in the storefront promotion tiles");
-  assert.match(home, /className="kejetia-category-promo-links"/, "shopping shortcuts must remain in the grey category bar");
-  for (const label of ["Flash Sale", "Top Deals", "Best Sellers", "Verified Stores"]) assert.ok(home.includes(label), `missing category-bar shortcut: ${label}`);
+  const promoLinksStart = home.indexOf('<nav className="kejetia-category-promo-links"');
+  const promoLinksEnd = home.indexOf("</nav>", promoLinksStart);
+  assert.ok(promoLinksStart >= 0 && promoLinksEnd > promoLinksStart, "the grey category bar must contain its dedicated shopping-shortcuts navigation");
+  const promoLinksMarkup = home.slice(promoLinksStart, promoLinksEnd);
+  assert.match(promoLinksMarkup, /kejetia-category-promo-title/, "the category-bar heading must remain inside the grey bar");
+  for (const label of ["Flash Sale", "Top Deals", "Best Sellers", "Verified Stores"]) {
+    assert.ok(promoLinksMarkup.includes(label), `missing category-bar shortcut: ${label}`);
+  }
+  assert.equal((promoLinksMarkup.match(/className="kejetia-category-promo-link"/g) || []).length, 4, "the grey bar must expose exactly four shopping shortcuts");
   assert.match(home, /activeFeaturedSeasonalKey === "black-friday"/, "seasonal Black Friday promotions should remain available");
   assert.match(home, /activeFeaturedSeasonalKey === "christmas"/, "seasonal Christmas promotions should remain available");
   assert.match(home, /AKWAABA · \{t\("premiumPromotion"\)\}/, "premium promotion eyebrow should retain the Akwaaba branding while using the localized label");
