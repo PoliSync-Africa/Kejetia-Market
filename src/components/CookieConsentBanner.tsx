@@ -5,10 +5,16 @@ import Link from "next/link";
 import { Cookie } from "lucide-react";
 
 type Consent = { necessary: true; analytics: boolean; advertising: boolean };
-type ConsentDecision = { choice: "accepted" | "rejected"; decidedAt: number };
+type ConsentDecision = { choice: "accepted" | "rejected"; decidedAt: number; nextReminderAt?: number };
 const STORAGE_KEY = "kejetia-cookie-preferences";
 const DECISION_KEY = "kejetia-cookie-consent-decision";
-const REJECTION_REMINDER_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000;
+const MIN_REJECTION_REMINDER_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_REJECTION_REMINDER_MS = 21 * 24 * 60 * 60 * 1000;
+
+function randomRejectionReminderAt(now: number) {
+  const range = MAX_REJECTION_REMINDER_MS - MIN_REJECTION_REMINDER_MS;
+  return now + MIN_REJECTION_REMINDER_MS + Math.floor(Math.random() * (range + 1));
+}
 
 export default function CookieConsentBanner() {
   const [visible, setVisible] = useState(false);
@@ -27,12 +33,21 @@ export default function CookieConsentBanner() {
           const decisionRaw = window.localStorage.getItem(DECISION_KEY);
           if (decisionRaw) {
             const decision = JSON.parse(decisionRaw) as Partial<ConsentDecision>;
-            if (
-              decision.choice === "rejected" &&
-              typeof decision.decidedAt === "number" &&
-              Date.now() - decision.decidedAt >= REJECTION_REMINDER_INTERVAL_MS
-            ) {
-              setVisible(true);
+            if (decision.choice === "rejected") {
+              const now = Date.now();
+              const nextReminderAt = typeof decision.nextReminderAt === "number"
+                ? decision.nextReminderAt
+                : randomRejectionReminderAt(typeof decision.decidedAt === "number" ? decision.decidedAt : now);
+              if (now >= nextReminderAt) {
+                setVisible(true);
+                // Advance the reminder window so a reload does not show the banner on every visit.
+                window.localStorage.setItem(DECISION_KEY, JSON.stringify({
+                  ...decision,
+                  nextReminderAt: randomRejectionReminderAt(now)
+                }));
+              } else if (typeof decision.nextReminderAt !== "number") {
+                window.localStorage.setItem(DECISION_KEY, JSON.stringify({ ...decision, nextReminderAt }));
+              }
             }
           }
         }
@@ -46,9 +61,12 @@ export default function CookieConsentBanner() {
 
   function save(analytics: boolean, advertising: boolean) {
     const consent: Consent = { necessary: true, analytics, advertising };
+    const now = Date.now();
+    const choice = analytics && advertising ? "accepted" : "rejected";
     const decision: ConsentDecision = {
-      choice: analytics && advertising ? "accepted" : "rejected",
-      decidedAt: Date.now()
+      choice,
+      decidedAt: now,
+      ...(choice === "rejected" ? { nextReminderAt: randomRejectionReminderAt(now) } : {})
     };
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(consent));
