@@ -192,7 +192,7 @@ export async function POST(request: Request) {
       outcome = "conflict";
       const profile = await db.collection("seller_profiles").findOne(
         { _id: profileId, status: "pending" },
-        { session, projection: { userId: 1, businessType: 1, businessDocumentKeys: 1, ownershipType: 1,, storeName: 1, dateOfBirth: 1, vendorSubscription: 1 } }
+        { session, projection: { userId: 1, businessType: 1, businessDocumentKeys: 1, ownershipType: 1, storeName: 1, dateOfBirth: 1, vendorSubscription: 1 } }
       );
       if (!profile) {
         outcome = "not_found";
