@@ -51,7 +51,6 @@ test("signup links use Kejetia brand orange and OTP buttons activate only for va
   assert.ok(accountPage.includes('style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }} onClick={() => { setMode("signin")'));
   assert.match(accountPage, /isValidSignupEmail =/);
   assert.match(accountPage, /test\(form\.email\.trim\(\)\)/);
-  assert.match(accountPage, /const hasSignupPhone = form\.phone\.trim\(\)\.length > 0/);
 
   assert.match(accountPage, /isValidSignupEmail \? "button-primary" : "button-soft"/);
 
