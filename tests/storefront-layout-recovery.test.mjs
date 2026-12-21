@@ -374,7 +374,7 @@ test("workspace keeps saved items and preserves guest sign-in return flow withou
   assert.match(sharedMenu, /label: "Saved items", href: "\/\?saved=1"/);
   assert.match(sharedMenu, /label: "Track my orders", href: "\/orders"/);
   assert.match(home, /if \(wantsSaved && isAuthenticated\) setSavedOpen\(true\)/);
-  assert.match(home, /router\.location\.assign\("\/account\?returnTo=%2F%3Fsaved%3D1&authReason=saved"\)/);
+  assert.match(home, /router\.push\("\/account\?returnTo=%2F%3Fsaved%3D1&authReason=saved"\)/);
   assert.match(home, /if \(url\.searchParams\.get\("saved"\) === "1"\)/);
   assert.doesNotMatch(home, /href="\/\?saved=1"\s+aria-label="Wishlist"/);
 });
