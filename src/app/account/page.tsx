@@ -4,6 +4,7 @@ import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import { prepareImageFileForUpload } from "@/lib/image-client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import AuthModeToggle from "@/components/AuthModeToggle";
 import { canReviewAdvertising, canManageStaff } from "@/lib/role-permissions.mjs";
 import { formatGhanaMobileInput, normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
@@ -15,6 +16,7 @@ type BusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
 type SellerDocuments = { cardFront: File | null; cardBack: File | null; passportPhoto: File | null };
 
 export default function AccountPage() {
+  const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", confirmPassword: "", dateOfBirth: "", ghanaCardNumber: "", businessType: "retail" as BusinessType, sellerConsent: false, legalConsent: false, ghanaPostGpsAddress: "", shopLocation: "", townCity: "", storeName: "", description: "", country: "Ghana", region: "", businessCertificateNumber: "" });
   const [signupAccountType] = useState<"buyer" | "seller">("buyer");
@@ -303,19 +305,19 @@ export default function AccountPage() {
       const requestedReturnTo = redirectParams.get("returnTo");
         const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
       if (safeReturnTo) {
-        window.location.assign(safeReturnTo);
+        router.push(safeReturnTo);
         return;
       }
       if (mode === "signup" && signupAccountType === "seller") {
-        window.location.assign("/seller");
+        router.push("/seller");
         return;
       }
       if (mode === "signup") {
-        window.location.assign("/");
+        router.push("/");
         return;
       }
       if (mode === "signin" && data.user?.advertiserAccount) {
-        window.location.assign("/advertise");
+        router.push("/advertise");
         return;
       }
       setMessage((current) => current || data.message || "Welcome to Kejetia Online Mall.");
