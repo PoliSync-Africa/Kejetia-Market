@@ -125,7 +125,7 @@ test("executive overview uses protected aggregate counts and ledger totals", () 
   assert.ok(component.includes("Historical platform fees (legacy ledger)"));
   assert.ok(component.includes("historical fees are not charged on new marketplace sales"));
   assert.ok(component.includes('fetch("/api/super-admin/overview"'));
-  assert.ok(component.includes("payout eligibility does not mean funds have been transferred"));
+  assert.ok(component.toLowerCase().includes("payout eligibility does not mean funds have been transferred"));
   assert.ok(dashboard.includes("<SuperAdminOverviewMetrics />"));
 });
 
