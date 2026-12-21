@@ -24,11 +24,11 @@ Seller registration remains Ghana-only, but shops may be located anywhere in Gha
 
 ## OTP and duplicate-account protections
 
-- Email verification and mobile verification are both mandatory before the user advances from page 2.
+- Email verification is required before the user advances from page 2. A phone number is collected as contact information and is not OTP-verified during registration.
 - Each email and phone value is checked against existing accounts before OTP issuance and again at final submission. Ghana phone values are compared in common local and international formats.
 - Once verified, the UI locks the value; the server binds each proof token to the challenge, contact value and (when applicable) existing signed-in account.
 - OTP codes are stored as HMAC hashes, expire after 10 minutes, have rate limits and bounded failed attempts. Verification tokens are random, stored as hashes, expire, and are consumed when the seller application is submitted.
-- Email and SMS provider configuration is required. Email OTP uses Brevo; SMS OTP uses Arkesel. Missing provider configuration fails closed rather than pretending a verification succeeded.
+- Email provider configuration is required for registration verification. Email OTP uses Brevo; missing provider configuration fails closed rather than pretending verification succeeded. SMS OTP is reserved for birthday wishes and password recovery.
 
 ## Verification, documents and review controls
 
@@ -36,7 +36,7 @@ Seller registration remains Ghana-only, but shops may be located anywhere in Gha
 - Identity files remain in private storage and are never served as public product images.
 - Age eligibility is checked by the client and by the seller APIs. Page 5 records the explicit 21+ confirmation with the seller agreement acceptance.
 - Seller application data, account status changes and challenge consumption are kept within the existing transactional flow for signed-in users; duplicate or already-submitted applications remain blocked.
-- Super Admin approval remains required before product publishing. Approval also re-checks the recorded date of birth and blocks invalid dates or applicants under 21, in addition to email/phone verification and applicable company-document checks.
+- Super Admin approval remains required before product publishing. Approval also re-checks the recorded date of birth and blocks invalid dates or applicants under 21, in addition to email verification and applicable company-document checks.
 
 ## Confirmation email
 
@@ -48,7 +48,7 @@ The optional “Save shop details in this tab” setting saves a limited set of 
 
 ## Required configuration before production
 
-- `ARKESEL_API_KEY` and `ARKESEL_SENDER_ID` for SMS OTP delivery.
+- `ARKESEL_API_KEY` and `ARKESEL_SENDER_ID` for SMS OTP delivery in birthday wishes and password recovery flows only.
 - `BREVO_API_KEY` and a verified `BREVO_SENDER_EMAIL` for email OTP and confirmation messages.
 - `AUTH_SECRET` or `EMAIL_VERIFICATION_CODE_PEPPER`, a stable secret of at least 32 characters, for hashing verification codes and tokens.
 - Existing private document storage credentials and MongoDB configuration needed by the seller signup flow.
@@ -58,7 +58,8 @@ Do not commit credentials. Before production rollout, test each delivery service
 ## Release checklist
 
 - [ ] CI type-check, lint, production build, secret scan and isolated MongoDB integration tests pass on the final commit.
-- [ ] Verify email OTP and SMS OTP delivery, expiry, wrong-code limits and resend throttling.
+- [ ] Verify email OTP delivery, expiry, wrong-code limits and resend throttling for registration.
+- [ ] Verify phone OTP remains available only for birthday wishes and password recovery.
 - [ ] Test duplicate email/phone rejection and confirm verified values cannot be changed or reused.
 - [ ] Test the age boundary (under 21 and 21+), all 16 Ghana regions and town/city acceptance with GPS both omitted and supplied, optional business certificate number, and applicable Company document validation.
 - [ ] Test both new seller signup and a signed-in buyer applying without creating a duplicate account.
