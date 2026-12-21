@@ -16,7 +16,7 @@ export async function sendVendorRegistrationConfirmationEmail(to: string, firstN
     "Your vendor account has been created successfully.",
     "Shop: " + displayShopName,
     "Account status: Approved.",
-    "You can access Vendor Centre now. Each new listing is reviewed separately and becomes public only after listing approval."
+    "You can access Vendor Centre now. Each new listing is reviewed separately and becomes public only after listing approval.",
     "",
     "Keep your account secure: use a strong, unique password and never share your password or OTP with anyone.",
     "You can access Kejetia Online Mall at " + siteUrl + " and install it from your browser when the option is available for your device.",
