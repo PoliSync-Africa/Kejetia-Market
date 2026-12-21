@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { shouldInitializeHomepagePrompts } from "@/lib/homepage-prompt-route-policy";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -54,6 +55,10 @@ export default function PwaInstallPrompt() {
   const [showIosSteps, setShowIosSteps] = useState(true);
 
   useEffect(() => {
+    // The install prompt is only shown on the homepage; avoid storage reads and
+    // browser event listeners on unrelated routes.
+    if (!shouldInitializeHomepagePrompts(pathname || "")) return;
+
     setDismissed(readDismissal());
 
     const userAgent = window.navigator.userAgent;
@@ -81,7 +86,7 @@ export default function PwaInstallPrompt() {
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
       window.removeEventListener("appinstalled", onInstalled);
     };
-  }, []);
+  }, [pathname]);
 
   if (pathname !== "/" || isStandalone || dismissed || (!installEvent && !isIos && !installError)) return null;
 
