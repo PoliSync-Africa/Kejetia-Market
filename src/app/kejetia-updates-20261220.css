@@ -178,10 +178,11 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
   inset: 112px auto auto clamp(8px, 2vw, 24px) !important;
   width: min(1120px, calc(100vw - 32px)) !important;
   max-width: calc(100vw - 32px) !important;
-  height: auto !important;
+  height: min(620px, calc(100dvh - 132px)) !important;
   max-height: min(620px, calc(100dvh - 132px)) !important;
   min-height: 0 !important;
   grid-template-columns: 238px minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
   overflow: hidden !important;
   z-index: 2147483003 !important;
   box-sizing: border-box !important;
@@ -256,8 +257,10 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
     right: 8px !important;
     width: auto !important;
     max-width: none !important;
+    height: calc(100dvh - 112px) !important;
     max-height: calc(100dvh - 112px) !important;
     grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
   }
   html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-sidebar {
     max-height: 38dvh !important;
