@@ -340,7 +340,7 @@ const HEADER_ANNOUNCEMENT_GROUPS: readonly (readonly HeaderAnnouncement[])[] = [
 
 type SeoProductLink = { slug: string; name: string };
 
-export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevice = false }: { seoProductLinks?: SeoProductLink[]; mobileLayout?: boolean }) {
+export default function HomePage({ seoProductLinks = [], initialCatalogueStatus = "unavailable", mobileLayout: phoneDevice = false }: { seoProductLinks?: SeoProductLink[]; initialCatalogueStatus?: "available" | "empty" | "unavailable"; mobileLayout?: boolean }) {
   // Phones are recognised on the server; a narrow window on any other device
   // switches to the same single mobile storefront once the page has loaded.
   const [narrowViewport, setNarrowViewport] = useState(false);
@@ -654,7 +654,9 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
   }, []);
   
   const [catalogue, setCatalogue] = useState<MarketplaceProduct[]>([]);
-  const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "loaded" | "error">("loading");
+  const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "loaded" | "error">(
+    initialCatalogueStatus === "empty" ? "loaded" : initialCatalogueStatus === "unavailable" ? "error" : "loading",
+  );
   const [catalogueParams, setCatalogueParams] = useState("limit=24");
   const [catalogueQueryVersion, setCatalogueQueryVersion] = useState(0);
   const [catalogueOffset, setCatalogueOffset] = useState(0);
