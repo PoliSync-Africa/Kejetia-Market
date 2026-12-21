@@ -8245,7 +8245,7 @@ html body main.storefront-rebuild-v1 .kejetia-category-tile-image {
 }
 @media (max-width: 1120px) and (min-width: 761px) {
   html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
-    width: calc(100vw - 32px) !important;
+    width: min(900px, calc(100vw - 32px)) !important;
     max-width: calc(100vw - 32px) !important;
     grid-template-columns: 220px minmax(0, 1fr) !important;
   }
