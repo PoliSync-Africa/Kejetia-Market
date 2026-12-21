@@ -333,3 +333,9 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
   background: #f2f3f5 !important;
   color: #697079 !important;
 }
+
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-view-all {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+}
