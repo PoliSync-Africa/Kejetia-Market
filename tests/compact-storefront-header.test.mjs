@@ -132,3 +132,11 @@ test("Shark grey category bar preserves the orange Categories action", () => {
   assert.match(sharkRules, /kejetia-category-links[\s\S]*?background:\s*transparent !important/);
   assert.match(sharkRules, /kejetia-category-mega-trigger[\s\S]*?background:\s*#F36F21 !important/);
 });
+
+
+test("desktop category bar uses Shark grey while preserving the orange Categories button", () => {
+  const desktopRules = css.slice(css.lastIndexOf("Desktop-only correction: keep the full category navigation bar in Shark grey"));
+  assert.match(desktopRules, /@media \(min-width: 761px\)/);
+  assert.match(desktopRules, /background(?:-color)?: #697079 !important/);
+  assert.match(desktopRules, /kejetia-category-mega-trigger\s*\{[\s\S]*?background: #F36F21 !important/);
+});
