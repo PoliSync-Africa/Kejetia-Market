@@ -9,7 +9,7 @@ type Overview = {
   orders: { paid: number; pendingPayment: number; cancelled: number };
   catalogue: { activeProducts: number; pendingProducts: number };
   queues: { pendingSellers: number; activeDisputes: number; pendingAdvertisers: number };
-  finance: { gross: number; platformFee: number; sellerNet: number; heldPayouts: number; eligiblePayouts: number; commissionRatePercent: number };
+  finance: { gross: number; historicalPlatformFees: number; sellerNet: number; heldPayouts: number; eligiblePayouts: number };
 };
 
 export default function SuperAdminOverviewMetrics() {
@@ -70,11 +70,11 @@ export default function SuperAdminOverviewMetrics() {
           <div className="metric-card"><Scale /><span>Active disputes</span><strong>{data.queues.activeDisputes}</strong></div>
           <div className="metric-card"><Users /><span>Pending advertiser applications</span><strong>{data.queues.pendingAdvertisers}</strong></div>
           <div className="metric-card"><Coins /><span>Gross sales ledger</span><strong>{money(data.finance.gross)}</strong></div>
-          <div className="metric-card"><BarChart3 /><span>Platform fees · {data.finance.commissionRatePercent}%</span><strong>{money(data.finance.platformFee)}</strong></div>
+          <div className="metric-card"><BarChart3 /><span>Historical platform fees (legacy ledger)</span><strong>{money(data.finance.historicalPlatformFees)}</strong></div>
           <div className="metric-card"><ShieldCheck /><span>Payouts held / blocked</span><strong>{data.finance.heldPayouts}</strong></div>
           <div className="metric-card"><Activity /><span>Eligible for settlement</span><strong>{data.finance.eligiblePayouts}</strong></div>
         </div>
-        <p className="admin-dashboard-footnote">Figures are aggregated from current database records. Gross sales and fees come from the internal financial ledger; payout eligibility does not mean funds have been transferred. Pending-payment and cancelled orders are shown separately from paid / processing orders.</p>
+        <p className="admin-dashboard-footnote">Figures are aggregated from current database records. Gross sales and historical platform fees come from the internal financial ledger; historical fees are not charged on new marketplace sales. Payout eligibility does not mean funds have been transferred. Pending-payment and cancelled orders are shown separately from paid / processing orders.</p>
       </>}
     </section>
   );
