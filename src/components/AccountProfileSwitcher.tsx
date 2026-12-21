@@ -7,11 +7,9 @@ import { usePathname } from "next/navigation";
 import { Building2, ChevronDown, CircleUserRound, Store, LogIn, UserPlus } from "lucide-react";
 
 type User = { firstName?: string; legalFirstName?: string; profilePhotoUrl?: string | null; role?: string; sellerStatus?: string };
-type Company = { _id?: string; businessName?: string; status?: string };
 
 export default function AccountProfileSwitcher() {
   const [user, setUser] = useState<User | null>(null);
-  const [companies, setCompanies] = useState<Company[]>([]);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
