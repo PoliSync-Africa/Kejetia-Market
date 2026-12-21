@@ -229,7 +229,7 @@ test("approved homepage paid-promotion layout keeps content ordered and seller C
   assert.ok(categoryEnd > categoryStart, "category rail section must have a closing boundary");
   const categoryMarkup = home.slice(categoryStart, categoryEnd);
   assert.doesNotMatch(categoryMarkup, /category-rail-title|All products/, "the category row should not repeat the heading or All Products chip");
-  const dealSectionStart = home.indexOf('className="campaign-deal-tiles container"');
+  const dealSectionStart = home.indexOf('<section id="deals" className="campaign-deal-tiles container"');
   const dealSectionEnd = home.indexOf("</section>", dealSectionStart);
   const dealMarkup = home.slice(dealSectionStart, dealSectionEnd);
   assert.doesNotMatch(dealMarkup, /campaign-deal-(?:flash|top|best|verified)/, "Flash Sale, Top Deals, Best Sellers, and Verified Stores must not be duplicated in the storefront promotion tiles");
