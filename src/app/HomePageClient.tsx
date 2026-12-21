@@ -3,6 +3,7 @@ import { getResponsiveHeroImageSrcSet, getResponsiveHeroImageUrl } from "@/lib/h
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2, Crown, Megaphone, Globe,
@@ -340,7 +341,8 @@ const HEADER_ANNOUNCEMENT_GROUPS: readonly (readonly HeaderAnnouncement[])[] = [
 
 type SeoProductLink = { slug: string; name: string };
 
-export default function HomePage({ seoProductLinks = [], initialCatalogueStatus = "unavailable", mobileLayout: phoneDevice = false }: { seoProductLinks?: SeoProductLink[]; initialCatalogueStatus?: "available" | "empty" | "unavailable"; mobileLayout?: boolean }) {
+export default function HomePage({
+  const router = useRouter(); seoProductLinks = [], initialCatalogueStatus = "unavailable", mobileLayout: phoneDevice = false }: { seoProductLinks?: SeoProductLink[]; initialCatalogueStatus?: "available" | "empty" | "unavailable"; mobileLayout?: boolean }) {
   // Phones are recognised on the server; a narrow window on any other device
   // switches to the same single mobile storefront once the page has loaded.
   const [narrowViewport, setNarrowViewport] = useState(false);
@@ -1732,7 +1734,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
 
   function toggleWishlist(id: string) {
     if (!isAuthenticated) {
-      window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved");
+      router.push("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved");
       return;
     }
     const next = toggleSavedItem({ ids: wishlist, savedAt: wishlistSavedAt }, id, Date.now());
@@ -2063,7 +2065,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
               <span className="messages-head-icon"><MessageCircle />{messagesUnreadCount > 0 && <i>{messagesUnreadCount > 99 ? "99+" : messagesUnreadCount}</i>}</span>
               <span>Messages</span>
             </Link>
-            <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label={notificationsUnreadCount > 0 ? `${t("notifications")}, ${notificationsUnreadCount} ${t("unread")}` : t("notifications")} aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>{t("notifications")}</span>{notificationsUnreadCount > 0 && <i className="kj-header-bell-badge" aria-hidden="true">{notificationsUnreadCount > 99 ? "99+" : notificationsUnreadCount}</i>}</button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label={t("notifications")}><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">{t("loadingNotifications")}</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">{t("caughtUp")}</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? t("loadingNotifications") : t("loadOlder")}</button></div>}</div>}</div>
+            <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label={notificationsUnreadCount > 0 ? `${t("notifications")}, ${notificationsUnreadCount} ${t("unread")}` : t("notifications")} aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { router.push("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>{t("notifications")}</span>{notificationsUnreadCount > 0 && <i className="kj-header-bell-badge" aria-hidden="true">{notificationsUnreadCount > 99 ? "99+" : notificationsUnreadCount}</i>}</button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label={t("notifications")}><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">{t("loadingNotifications")}</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">{t("caughtUp")}</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? t("loadingNotifications") : t("loadOlder")}</button></div>}</div>}</div>
             <div className="saved-wrap">
               {savedOpen && <div className="saved-panel" role="dialog" aria-label={t("savedItems")}>
                 <div className="saved-panel-heading"><strong>{t("savedItems")}</strong><button type="button" aria-label={t("savedItems")} onClick={() => closeDropdownByUser("wishlistMenu", setSavedOpen)}><X size={16}/></button></div>
@@ -2073,7 +2075,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
               </div>}
             </div>
             <div className="account-switcher-wrap">
-              <button type="button" className={`header-action account-header-action account-avatar-only ${isAuthenticated ? "account-avatar-authenticated" : "account-avatar-signed-out"}`} aria-label={accountAuthLoading ? "Checking account" : "Open account menu"} title={isAuthenticated ? fullName || "Account" : "Sign in or create an account"} aria-expanded={accountSwitcherOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"); return; } toggleDropdownByUser("accountMenu", accountSwitcherOpen, setAccountSwitcherOpen); setNotificationsOpen(false); }}>
+              <button type="button" className={`header-action account-header-action account-avatar-only ${isAuthenticated ? "account-avatar-authenticated" : "account-avatar-signed-out"}`} aria-label={accountAuthLoading ? "Checking account" : "Open account menu"} title={isAuthenticated ? fullName || "Account" : "Sign in or create an account"} aria-expanded={accountSwitcherOpen} onClick={() => { if (!isAuthenticated) { router.push("/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"); return; } toggleDropdownByUser("accountMenu", accountSwitcherOpen, setAccountSwitcherOpen); setNotificationsOpen(false); }}>
                 {isAuthenticated && profilePhotoUrl ? <Image className="header-profile-photo" src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback"><UserRound size={22} strokeWidth={2} /></span>}
                 <span className="account-dropdown-indicator" aria-hidden="true"><ChevronDown size={13} strokeWidth={2.5} /></span><span className="account-profile-label">{isAuthenticated ? `Hi, ${(fullName || "").trim().split(/\s+/)[0] || "there"}` : "Sign In"}</span>
               </button>
@@ -2095,7 +2097,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
                 <Link href="/help" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><CircleHelp size={17}/> {t("helpSupport")}</Link>
                 <Link href="/help" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Flag size={17}/> {t("reportProblem")}</Link>
                 <Link href="/settings/display-accessibility" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Accessibility size={17}/> {t("accessibility")}</Link>
-                <button type="button" role="menuitem" onClick={async () => { try { await fetch("/api/auth/signout", { method: "POST" }); } finally { window.location.assign("/account"); } }}><LogOut size={17}/> {t("logOut")}</button>
+                <button type="button" role="menuitem" onClick={async () => { try { await fetch("/api/auth/signout", { method: "POST" }); } finally { router.push("/account"); } }}><LogOut size={17}/> {t("logOut")}</button>
                 <div className="account-switcher-divider" />
                 <nav className="account-menu-footer-links" aria-label="Legal and information links">
                   <Link href="/privacy" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("privacy")}</Link>
@@ -2747,13 +2749,13 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
         counts={{ wishlist: wishlist.length, messages: messagesUnreadCount }}
         signedIn={accountAuthLoading ? undefined : isAuthenticated}
         onWishlist={() => {
-          if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; }
+          if (!isAuthenticated) { router.push("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; }
           setNotificationsOpen(false);
           toggleDropdownByUser("wishlistMenu", savedOpen, setSavedOpen);
         }}
         onAccount={() => {
           // Signed-out visitors go to sign in; signed-in users get the existing account menu.
-          if (!isAuthenticated) { window.location.assign("/account"); return; }
+          if (!isAuthenticated) { router.push("/account"); return; }
           setNotificationsOpen(false); setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu");
           toggleDropdownByUser("accountMenu", accountSwitcherOpen, setAccountSwitcherOpen);
         }}
@@ -2775,7 +2777,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
         <div className="notification-wrap mobile-bottom-notification-trigger">
           <button type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => {
             if (!isAuthenticated) {
-              window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications");
+              router.push("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications");
               return;
             }
             setNotificationsOpen(value => !value);
