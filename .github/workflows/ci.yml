@@ -96,7 +96,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          npm test 2>&1 | tee test-results.tap
+          node --experimental-strip-types --test --test-reporter=tap tests/*.test.mjs 2>&1 | tee test-results.tap
           test_status=${PIPESTATUS[0]}
           node scripts/report-skipped-tests.mjs test-results.tap
           report_status=$?
