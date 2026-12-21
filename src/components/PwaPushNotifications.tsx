@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { shouldInitializePushNotifications } from "@/lib/push-notification-route-policy";
 
 type PushStatus = "loading" | "ready" | "enabled" | "unsupported" | "unconfigured" | "installfirst" | "signedout" | "error";
 
@@ -29,6 +30,10 @@ export default function PwaPushNotifications() {
   const [installFirstDismissalLoaded, setInstallFirstDismissalLoaded] = useState(false);
 
   useEffect(() => {
+    // Push settings are only rendered on the homepage. Avoid storage checks, capability
+    // detection, service-worker waits, and a network request on every other route.
+    if (!shouldInitializePushNotifications(pathname || "")) return;
+
     try {
       setInstallFirstDismissed(window.localStorage.getItem(INSTALL_FIRST_DISMISSAL_KEY) === "true");
     } catch {
@@ -62,7 +67,7 @@ export default function PwaPushNotifications() {
         if (!cancelled) { setStatus("error"); setMessage(error instanceof Error ? error.message : "Unable to load notification settings."); }
       });
     return () => { cancelled = true; };
-  }, []);
+  }, [pathname]);
 
   async function enable() {
     setBusy(true);
