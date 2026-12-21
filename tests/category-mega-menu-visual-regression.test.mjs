@@ -17,7 +17,11 @@ test("final loaded stylesheet keeps category menu labels readable and bounds the
   assert.match(repair, /\.kejetia-category-tile-label\s*\{[^}]*color: #303944 !important/);
   assert.match(repair, /\.kejetia-category-view-all\s*\{[^}]*color: #c74300 !important/);
   assert.match(repair, /\.kejetia-category-tile-grid\s*\{[^}]*gap: 16px 12px !important/);
+  assert.match(repair, /height: min\(620px, calc\(100dvh - 132px\)\) !important/);
   assert.match(repair, /max-height: min\(620px, calc\(100dvh - 132px\)\) !important/);
+  assert.match(repair, /grid-template-rows: minmax\(0, 1fr\) !important/);
+  assert.match(repair, /overflow-y: auto !important/);
+  assert.match(repair, /height: calc\(100dvh - 112px\) !important/);
   assert.match(repair, /header-support-action > span[\s\S]*?display: none !important/);
   assert.match(home, /typeof candidate === "string" && candidate\.length > 0 && !usedMegaMenuImageSources\.has\(candidate\)/);
   assert.match(home, /<span className="kejetia-category-option-label"><CategoryIcon size=\{16\} aria-hidden="true" \/> \{categoryName\(category\.name\)\}<\/span>/);
