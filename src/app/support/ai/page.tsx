@@ -107,6 +107,29 @@ export default function KejetiaAiSupportPage() {
           </div>
           <p style={{ margin: "10px 0 0", fontSize: 11, color: "#777", display: "flex", alignItems: "center", gap: 6 }}><Headphones size={13} /> {SUPPORT_EMAIL}</p>
         </section>
+        <section aria-labelledby="support-faq-heading" style={{ marginTop: 14, padding: 18, border: "1px solid #e8e8e8", background: "#fff" }}>
+          <h2 id="support-faq-heading" style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 650 }}>Frequently asked questions</h2>
+          <p style={{ margin: "0 0 14px", fontSize: 13, lineHeight: 1.55, color: "#666" }}>Quick answers to common questions about buying, vendors, accounts and staying safe on Kejetia.</p>
+          <div style={{ display: "grid", gap: 0 }}>
+            {[
+              { question: "How do I find a product?", answer: "Use the search bar or browse categories. Check the listing details, photos, price and vendor information, then contact the vendor to confirm availability before arranging a purchase." },
+              { question: "How do I contact a vendor?", answer: "Open a product listing and use the available contact options, such as Call, WhatsApp or Message. Agree on the final price, delivery or collection, and payment method directly with the vendor." },
+              { question: "Does Kejetia collect payment for marketplace products?", answer: "Marketplace purchases are arranged directly between buyers and vendors. Do not assume Kejetia has collected or can reverse a direct payment. Follow any separate payment flow's own terms if one is explicitly presented." },
+              { question: "How can I register as a vendor?", answer: "Open vendor registration, complete the required details and phone verification, and submit your registration for review. Ghana Card information is optional; it should not be needed to submit your application for review." },
+              { question: "When does a vendor subscription trial begin?", answer: "The 30-day free trial begins after vendor approval and the first approved listings, according to the vendor subscription terms shown on the platform. Review your vendor account for the applicable plan and renewal details." },
+              { question: "What should I do if an item is unavailable or the vendor does not respond?", answer: "Contact the vendor to confirm availability before paying. If you cannot resolve a platform or listing concern, contact Kejetia support and include the listing link and relevant details." },
+              { question: "How do I report suspected fraud or a misleading listing?", answer: "Stop the transaction, keep messages and payment records, and contact support@kejetiaonlinemall.com. Never share your password, mobile-money PIN, card security code or payment authorisation code." },
+              { question: "What if I cannot sign in or receive an OTP?", answer: "Check that your phone number is correct and can receive SMS, then try again after a short wait. If the issue continues, contact support and tell us the affected account step and the exact error. Never send support your password or OTP." },
+              { question: "How do I reach a human support representative?", answer: "Use the WhatsApp or email buttons above. Include a short description of the issue, the page or listing involved, and any error message. Do not include passwords, PINs or OTPs." }
+            ].map((item) => (
+              <details key={item.question} style={{ borderTop: "1px solid #eee", padding: "12px 0" }}>
+                <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 600, lineHeight: 1.5, color: "#292929" }}>{item.question}</summary>
+                <p style={{ margin: "9px 0 0", fontSize: 13, lineHeight: 1.65, color: "#555" }}>{item.answer}</p>
+              </details>
+            ))}
+          </div>
+          <p style={{ margin: "12px 0 0", fontSize: 12, color: "#666" }}>Need more detail? Visit our <Link href="/faq" style={{ color: "#9a3412", textDecoration: "underline" }}>full FAQ page</Link>.</p>
+        </section>
       </div>
     </main>
   );
