@@ -31,12 +31,13 @@ export default function SettingsPage() {
   const [deliveryBusy,setDeliveryBusy]=useState(false);
   const [deliveryMessage,setDeliveryMessage]=useState("");
   const [accountEmail,setAccountEmail]=useState("");
+  const [accountPhone,setAccountPhone]=useState("");
   useEffect(() => {
     fetch("/api/auth/me", { cache: "no-store" }).then(async r => {
       if (!r.ok) return null;
       const data = await r.json();
       if (data?.authenticated !== true || !data.user) return null;
-      setSignedIn(true); setPhoto(data.user?.profilePhotoUrl || null); setProfileId(String(data.user?._id || data.user?.id || "")); setAccountEmail(typeof data.user?.email === "string" ? data.user.email : ""); const profileName = [data.user?.firstName || data.user?.legalFirstName, data.user?.surname || data.user?.legalSurname || data.user?.lastName].filter(Boolean).join(" "); const username = typeof data.user?.username === "string" ? data.user.username.replace(/^@/, "") : ""; const slugSource = profileName || username; setProfileSlug(slugSource.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
+      setSignedIn(true); setPhoto(data.user?.profilePhotoUrl || null); setProfileId(String(data.user?._id || data.user?.id || "")); setAccountEmail(typeof data.user?.email === "string" ? data.user.email : ""); setAccountPhone(typeof data.user?.phone === "string" && /^\+233\d{9}$/.test(data.user.phone) ? data.user.phone : ""); const profileName = [data.user?.firstName || data.user?.legalFirstName, data.user?.surname || data.user?.legalSurname || data.user?.lastName].filter(Boolean).join(" "); const username = typeof data.user?.username === "string" ? data.user.username.replace(/^@/, "") : ""; const slugSource = profileName || username; setProfileSlug(slugSource.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
       if (data.user?.settings) setPrefs(p => ({ ...p, ...Object.fromEntries(Object.entries(data.user.settings).filter(([k]) => k in defaults && k !== "currency")), currency: "GHS" }));
       return data;
     }).catch(() => {}).finally(() => setLoading(false));
@@ -132,6 +133,7 @@ export default function SettingsPage() {
       {!loading && signedIn && <section className="settings-card"><h2><ShieldCheck size={18}/> Contact verification</h2>
         <p>Email verification is required for registration. Phone OTP is reserved for birthday wishes and password recovery.</p>
         <div className="setting-row"><span><strong>Email address</strong><small>{accountEmail || "No email address on file"}</small></span><span>{accountEmail ? "Required" : "Missing"}</span></div>
+        <label className="setting-row"><span><strong>Ghana mobile number</strong><small>Optional contact number · no registration OTP</small></span><input type="tel" value={accountPhone} readOnly placeholder="+233241234567" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} autoComplete="tel" /></label>
       </section>}
       <section className="settings-card"><h2><UserRound size={18}/> Profile & account</h2><p>Keep your account details and profile photo up to date.</p><div className="setting-row"><span className="settings-avatar">{photo ? <Image src={photo} alt="Your profile photo" width={40} height={40} unoptimized /> : <UserRound size={24}/>}</span><span style={{flex:1}}><strong>Profile photo</strong><small>{photo ? "Your updated photo is active on your account." : "Add a photo to personalize your account."}</small></span><Link href="/account" className="button button-soft">Edit</Link></div><div className="settings-footer"><Link className="button button-soft" href="/account">Account details</Link><Link className="button button-soft" href="/orders">Order history</Link></div></section>
       <section className="settings-card"><h2><UserRound size={18}/> Delivery information</h2><p>Save a default delivery address for faster checkout. You can update or delete it at any time; existing orders keep their original delivery details.</p>
