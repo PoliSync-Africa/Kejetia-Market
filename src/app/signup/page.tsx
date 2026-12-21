@@ -96,8 +96,7 @@ export default function BuyerSignupPage() {
       if (!passwordRules.every(rule => rule.met)) {
         setError(true); setMessage("Your password does not meet all the requirements."); return;
       }
-      if (hasPhone && !validPhone) { setError(true); setMessage("Enter a valid Ghana phone number in +233xxxxxxxxx format, or leave it blank."); return; }
-    if (form.password !== form.confirmPassword) {
+      if (form.password !== form.confirmPassword) {
         setError(true); setMessage("Your passwords do not match."); return;
       }
       setStep(2);
@@ -109,6 +108,7 @@ export default function BuyerSignupPage() {
     if (!emailVerified || !emailChallengeId || !emailToken) {
       setError(true); setMessage("Verify your email address before creating your account."); return;
     }
+    if (hasPhone && !validPhone) { setError(true); setMessage("Enter a valid Ghana phone number in +233xxxxxxxxx format, or leave it blank."); return; }
     if (form.password !== form.confirmPassword) {
       setError(true); setMessage("Your passwords do not match."); return;
     }
