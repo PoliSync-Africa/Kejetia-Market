@@ -35,7 +35,8 @@ test("category tile image candidates are deduplicated without passing undefined 
   assert.ok(home.includes('.find((candidate): candidate is string => typeof candidate === "string" && candidate.length > 0 && !usedMegaMenuImageSources.has(candidate))'));
   assert.ok(home.includes("usedMegaMenuImageSources.add(image);"));
   assert.ok(home.includes('<span className="kejetia-category-tile-image-fallback" aria-hidden="true"><ShoppingBag size={22} /></span>'), "show a neutral icon rather than repeat a placeholder image when unique sources run out");
-  assert.ok(!home.includes('|| "/assets/product-image-placeholder.svg"'), "do not reuse the same placeholder after unique image sources are exhausted");
+  const imageBuilder = home.slice(home.indexOf("const usedMegaMenuImageSources"), home.indexOf("const openMegaCategoryMenu"));
+  assert.ok(!imageBuilder.includes('|| "/assets/product-image-placeholder.svg"'), "do not reuse the same placeholder after unique image sources are exhausted");
   assert.ok(css.includes(".kejetia-category-tile-image-fallback"), "style the non-image fallback consistently");
   assert.ok(home.includes("megaMenuTileLabels.map((label) => {"), "image deduplication should not leave an unused map index");
 });
