@@ -11,8 +11,8 @@ test("public FAQ is standalone and keeps current marketplace guidance independen
 
   assert.match(faq, /FrequentlyAskedQuestionsPage/);
   assert.match(faq, /const faqs = \[/);
-  assert.match(faq, /Vendor registration is automatically approved/);
-  assert.match(faq, /product listings remain pending review/);
+  assert.doesNotMatch(faq, /Vendor registration is automatically approved/);
+  assert.match(faq, /new listings remain pending moderation/);
   assert.match(faq, /Phone OTP verification is not required for ordinary account registration/);
   assert.match(faq, /GH₵40/);
   assert.match(faq, /GH₵85/);
