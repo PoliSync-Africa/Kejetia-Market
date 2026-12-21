@@ -14,7 +14,7 @@ The `/seller/register` page separates sign-in from seller registration. Existing
 The wizard shows one page at a time. The progress indicator reaches 80% on the fifth form page; a successful submission automatically approves the vendor account and opens the separate confirmation page at 100%. Product listings still require separate moderation and remain hidden until approved.
 
 1. **Page 1 — Personal Data:** legal first name, surname and date of birth. Seller applicants must be at least **21 years old**.
-2. **Page 2 — Email Address & Phone Number:** enter a unique email address and Ghana mobile number. Verify each with a one-time code on this page before proceeding. Email and phone fields lock after their respective verification. Landline numbers are not accepted.
+2. **Page 2 — Email Address & Phone Number:** enter a unique email address and Ghana mobile contact number. Verify the email address with a one-time code before proceeding. The phone number is contact information only and is not OTP-verified during registration. Landline numbers are not accepted.
 3. **Page 3 — Password:** create and confirm a password of 8–128 characters with uppercase and lowercase letters, a number and a special character. The create and confirm password fields have separate show/hide controls. An existing signed-in buyer keeps their current account password.
 4. **Page 4 — Shop:** choose Individual or Company; provide the shop name, applicable business details, shop address, GhanaPostGPS digital address and dispatch address. Sellers may enter any town or city in Ghana and select any of Ghana’s 16 regions. The business certificate number is optional; the registered company name and applicable company documents are handled separately.
 5. **Page 4 — Optional Identity Verification:** choose to submit a Ghana Card number and front/back images plus a passport-size photo for private identity review now, or skip this and request identity verification later from the Vendor Centre. Company accounts still provide the applicable company registration document. Age-eligibility confirmation and agreement to applicable Kejetia policies remain required.
@@ -24,11 +24,11 @@ Seller registration remains Ghana-only, but shops may be located anywhere in Gha
 
 ## OTP and duplicate-account protections
 
-- Email verification and mobile verification are both mandatory before the user advances from page 2.
-- Each email and phone value is checked against existing accounts before OTP issuance and again at final submission. Ghana phone values are compared in common local and international formats.
-- Once verified, the UI locks the value; the server binds each proof token to the challenge, contact value and (when applicable) existing signed-in account.
+- Email verification is required before the user advances from page 2. A phone number is collected as contact information and is not OTP-verified during registration.
+- Email is checked against existing accounts before email OTP issuance and again at final submission. Ghana phone values are validated and checked for duplicates as contact details, but are not phone-OTP verified during registration.
+- The verified email is locked in the registration UI; the server binds the email proof token to its challenge, email address and (when applicable) existing signed-in account.
 - OTP codes are stored as HMAC hashes, expire after 10 minutes, have rate limits and bounded failed attempts. Verification tokens are random, stored as hashes, expire, and are consumed when the seller application is submitted.
-- Email and SMS provider configuration is required. Email OTP uses Brevo; SMS OTP uses Arkesel. Missing provider configuration fails closed rather than pretending a verification succeeded.
+- Email provider configuration is required for registration verification. Email OTP uses Brevo; missing provider configuration fails closed rather than pretending verification succeeded. Birthday wishes use SMS notifications; password recovery currently uses email OTP. The legacy seller phone-OTP endpoints are retired. Any future phone OTP must be purpose-scoped to birthday wishes or password recovery, never registration.
 
 ## Verification, documents and review controls
 
@@ -36,7 +36,7 @@ Seller registration remains Ghana-only, but shops may be located anywhere in Gha
 - Identity files remain in private storage and are never served as public product images.
 - Age eligibility is checked by the client and by the seller APIs. Page 5 records the explicit 21+ confirmation with the seller agreement acceptance.
 - Seller application data, account status changes and challenge consumption are kept within the existing transactional flow for signed-in users; duplicate or already-submitted applications remain blocked.
-- Super Admin approval remains required before product publishing. Approval also re-checks the recorded date of birth and blocks invalid dates or applicants under 21, in addition to email/phone verification and applicable company-document checks.
+- Super Admin approval remains required before product publishing. Approval also re-checks the recorded date of birth and blocks invalid dates or applicants under 21, in addition to email verification and applicable company-document checks.
 
 ## Confirmation email
 
@@ -48,7 +48,7 @@ The optional “Save shop details in this tab” setting saves a limited set of 
 
 ## Required configuration before production
 
-- `ARKESEL_API_KEY` and `ARKESEL_SENDER_ID` for SMS OTP delivery.
+- `ARKESEL_API_KEY` and `ARKESEL_SENDER_ID` for birthday-wish SMS notifications. Password recovery currently uses email OTP.
 - `BREVO_API_KEY` and a verified `BREVO_SENDER_EMAIL` for email OTP and confirmation messages.
 - `AUTH_SECRET` or `EMAIL_VERIFICATION_CODE_PEPPER`, a stable secret of at least 32 characters, for hashing verification codes and tokens.
 - Existing private document storage credentials and MongoDB configuration needed by the seller signup flow.
@@ -58,8 +58,9 @@ Do not commit credentials. Before production rollout, test each delivery service
 ## Release checklist
 
 - [ ] CI type-check, lint, production build, secret scan and isolated MongoDB integration tests pass on the final commit.
-- [ ] Verify email OTP and SMS OTP delivery, expiry, wrong-code limits and resend throttling.
-- [ ] Test duplicate email/phone rejection and confirm verified values cannot be changed or reused.
+- [ ] Verify email OTP delivery, expiry, wrong-code limits and resend throttling for registration.
+- [ ] Confirm registration never requests or accepts phone OTP; any future phone OTP flow must be explicitly scoped to birthday wishes or password recovery.
+- [ ] Test duplicate email/phone rejection and confirm the verified email cannot be changed or its token reused.
 - [ ] Test the age boundary (under 21 and 21+), all 16 Ghana regions and town/city acceptance with GPS both omitted and supplied, optional business certificate number, and applicable Company document validation.
 - [ ] Test both new seller signup and a signed-in buyer applying without creating a duplicate account.
 - [ ] Confirm KYC files stay private and product APIs reject pending sellers.

@@ -30,20 +30,14 @@ export default function AccountPage() {
   const [busy, setBusy] = useState(false);
   const [contactVerificationBusy, setContactVerificationBusy] = useState(false);
   const [emailVerificationCode, setEmailVerificationCode] = useState("");
-  const [phoneVerificationCode, setPhoneVerificationCode] = useState("");
   const [emailVerificationChallengeId, setEmailVerificationChallengeId] = useState("");
   const [emailVerificationToken, setEmailVerificationToken] = useState("");
-  const [phoneVerificationChallengeId, setPhoneVerificationChallengeId] = useState("");
-  const [phoneVerificationToken, setPhoneVerificationToken] = useState("");
   const [emailVerified, setEmailVerified] = useState(false);
-  const [phoneVerified, setPhoneVerified] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [profileLinkMessage, setProfileLinkMessage] = useState("");
   const [pendingPhoto, setPendingPhoto] = useState<string | null>(null);
   const photoInput = useRef<HTMLInputElement>(null);
   const isValidSignupEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
-  const hasSignupPhone = form.phone.trim().length > 0;
-  const isValidSignupPhone = !hasSignupPhone || normalizeGhanaMobilePhone(form.phone) !== null;
   const passwordRequirements = [
     { label: "8–128 characters", met: form.password.length >= 8 && form.password.length <= 128 },
     { label: "At least one uppercase letter (A–Z)", met: /[A-Z]/.test(form.password) },
@@ -159,32 +153,11 @@ export default function AccountPage() {
       const response = await fetch("/api/seller/email-verification/verify", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store", body: JSON.stringify({ email: form.email.trim(), challengeId: emailVerificationChallengeId, code: emailVerificationCode }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data.verified !== true || typeof data.verificationToken !== "string") throw new Error(data.error || "Email verification failed.");
-      setEmailVerificationToken(data.verificationToken); setEmailVerified(true); setPhoneVerified(false); setPhoneVerificationToken(""); setPhoneVerificationChallengeId(""); setMessage("Email address verified successfully.");
+      setEmailVerificationToken(data.verificationToken); setEmailVerified(true); setMessage("Email address verified successfully.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Email verification failed."); }
     finally { setContactVerificationBusy(false); }
   }
 
-  async function requestPhoneCode() {
-    setContactVerificationBusy(true); setMessage("");
-    try {
-      const response = await fetch("/api/seller/phone-verification/request", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store", body: JSON.stringify({ email: form.email.trim(), phone: form.phone.trim(), emailVerificationChallengeId, emailVerificationToken }) });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || typeof data.challengeId !== "string") throw new Error(data.error || "Could not send the mobile verification code.");
-      setPhoneVerificationChallengeId(data.challengeId); setPhoneVerificationToken(""); setPhoneVerificationCode(""); setPhoneVerified(false); setMessage(data.message || "Mobile verification code sent.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not send the mobile verification code."); }
-    finally { setContactVerificationBusy(false); }
-  }
-
-  async function verifyPhoneCode() {
-    setContactVerificationBusy(true); setMessage("");
-    try {
-      const response = await fetch("/api/seller/phone-verification/verify", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store", body: JSON.stringify({ challengeId: phoneVerificationChallengeId, code: phoneVerificationCode }) });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || data.verified !== true || typeof data.verificationToken !== "string") throw new Error(data.error || "Mobile verification failed.");
-      setPhoneVerificationToken(data.verificationToken); setPhoneVerified(true); setMessage("Mobile number verified successfully.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Mobile verification failed."); }
-    finally { setContactVerificationBusy(false); }
-  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (mode === "signup") {
@@ -233,8 +206,6 @@ export default function AccountPage() {
           phone: form.phone,
           emailVerificationChallengeId,
           emailVerificationToken,
-          phoneVerificationChallengeId,
-          phoneVerificationToken,
           password: form.password,
           accountType: "seller",
           businessType: sellerDetails.businessType,
@@ -275,8 +246,6 @@ export default function AccountPage() {
           phone: form.phone,
           emailVerificationChallengeId,
           emailVerificationToken,
-          phoneVerificationChallengeId,
-          phoneVerificationToken,
           password: form.password,
           dateOfBirth: form.dateOfBirth,
           accountType: "buyer",
@@ -515,9 +484,6 @@ export default function AccountPage() {
                         setEmailVerified(false);
                         setEmailVerificationChallengeId("");
                         setEmailVerificationToken("");
-                        setPhoneVerified(false);
-                        setPhoneVerificationChallengeId("");
-                        setPhoneVerificationToken("");
                       }}
                       type="email" autoComplete="email" inputMode="email" maxLength={254}
                       aria-describedby="signup-contact-guidance" required
@@ -529,17 +495,13 @@ export default function AccountPage() {
                       value={form.phone}
                       onChange={e => {
                         setForm({...form, phone:formatGhanaMobileInput(e.target.value)});
-                        setPhoneVerified(false);
-                        setPhoneVerificationChallengeId("");
-                        setPhoneVerificationToken("");
                       }}
                       type="tel" autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13}
                       placeholder="+233241234567 (optional)" aria-describedby="signup-contact-guidance"
-                      readOnly={phoneVerified}
                     />
                   </label>
                   <small id="signup-contact-guidance" className="muted form-grid-full">
-                    Email verification is required. Phone verification is optional; leave the number blank or verify it now, and you can verify it later in account settings.
+                    Email verification is required. A phone number is optional and is collected for contact only.
                   </small>
                   <div className="contact-verification-panel form-grid-full">
                       <div className="contact-verification-item">
@@ -553,22 +515,6 @@ export default function AccountPage() {
                               <div className="verification-code-row">
                                 <input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={emailVerificationCode} onChange={e => setEmailVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" />
                                 <button type="button" className="button button-primary" disabled={contactVerificationBusy || emailVerificationCode.length !== 6} onClick={verifyEmailCode}>Verify email</button>
-                              </div>
-                            )}
-                          </>
-                        )}
-                      </div>
-                      <div className="contact-verification-item">
-                        <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile number (optional)"}</strong>
-                        {!phoneVerified && (
-                          <>
-                            <button type="button" className={`button ${hasSignupPhone && isValidSignupPhone ? "button-primary" : "button-soft"}`} disabled={contactVerificationBusy || !emailVerified || !hasSignupPhone || !isValidSignupPhone} onClick={requestPhoneCode}>
-                              {contactVerificationBusy ? "Please wait…" : phoneVerificationChallengeId ? "Resend mobile code" : "Send mobile code"}
-                            </button>
-                            {phoneVerificationChallengeId && (
-                              <div className="verification-code-row">
-                                <input aria-label="Mobile verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={phoneVerificationCode} onChange={e => setPhoneVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" />
-                                <button type="button" className="button button-primary" disabled={contactVerificationBusy || phoneVerificationCode.length !== 6} onClick={verifyPhoneCode}>Verify mobile</button>
                               </div>
                             )}
                           </>
