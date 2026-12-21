@@ -30,6 +30,7 @@ test("final loaded stylesheet keeps category menu labels readable and bounds the
 
 test("category tile image candidates are deduplicated without passing undefined to Set.has", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/kejetia-updates-20261220.css", import.meta.url), "utf8");
   assert.ok(home.includes("const usedMegaMenuImageSources = new Set<string>();"));
   assert.ok(home.includes('.find((candidate): candidate is string => typeof candidate === "string" && candidate.length > 0 && !usedMegaMenuImageSources.has(candidate))'));
   assert.ok(home.includes("usedMegaMenuImageSources.add(image);"));
