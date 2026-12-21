@@ -2131,6 +2131,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
         </div>
       <section className="trust-strip kejetia-benefits-strip" aria-label="Shop product categories">
         <div className="container trust-inner">
+          <div className="kejetia-category-bar-title" aria-label="Shop Products from Ghanaian Vendors on Kejetia Online Mall"><span className="kejetia-category-bar-label">Category</span><h1 className="homepage-seo-heading">Shop Products from Ghanaian Vendors on Kejetia Online Mall</h1></div>
           <div className="kejetia-category-mega-wrap">
             <button
               type="button"
@@ -2314,7 +2315,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
         </div>
       </section>}
 
-      <h1 className="homepage-seo-heading">Shop Products from Ghanaian Vendors on Kejetia Online Mall</h1>
+      
 
       {(() => {
         const spotlightAds = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl);
