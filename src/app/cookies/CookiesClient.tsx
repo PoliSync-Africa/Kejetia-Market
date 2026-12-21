@@ -32,7 +32,11 @@ export default function CookiePreferencesPage() {
   function save(nextAnalytics = analytics, nextAdvertising = advertising) {
     const consent: Consent = { necessary: true, analytics: nextAnalytics, advertising: nextAdvertising };
     const now = Date.now();
-    const choice = nextAnalytics && nextAdvertising ? "accepted" : "rejected";
+    const choice = nextAnalytics && nextAdvertising
+      ? "accepted"
+      : !nextAnalytics && !nextAdvertising
+        ? "rejected"
+        : "customized";
     const decision = {
       choice,
       decidedAt: now,
