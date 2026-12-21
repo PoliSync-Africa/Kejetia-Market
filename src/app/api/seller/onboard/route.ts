@@ -244,7 +244,10 @@ export async function POST(request: Request) {
   if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !shopLocation || !storeName || !country || !townCity || !isAllowedSellerRegion || !allowedGhanaRegions.some((allowed) => allowed.toLocaleLowerCase("en") === normalizedRegion) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
     return NextResponse.json({ error: "Complete all required identity, contact and store fields, including a valid Ghana region and town or city." }, { status: 400 });
   }
-  if (referralSource && !allowedReferralSources.includes(referralSource)) {
+  if (!referralSource) {
+    return NextResponse.json({ error: "Please tell us where you heard about Kejetia Online Mall." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  if (!allowedReferralSources.includes(referralSource)) {
     return NextResponse.json({ error: "Choose where you heard about Kejetia Online Mall." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   if (referralSource === "other" && !referralOther) {
