@@ -169,11 +169,13 @@ test("email OTP is rate-limited, expires, uses hashed single-use tokens and chec
   assert.match(emailHelper, /kejetia:seller-email-token:v1:/);
 });
 
-test("seller confirmation page and email confirm creation and five-business-day review", () => {
+test("seller confirmation page and email confirm immediate vendor approval", () => {
   assert.match(confirmationPage, /Your shop has been successfully created/);
-  assert.match(confirmationPage, /5 business days/);
+  assert.match(confirmationPage, /Your Vendor Centre is ready/);
+  assert.match(confirmationPage, /listing moderation/);
   assert.match(confirmationEmail, /Your vendor account has been created successfully/);
-  assert.match(confirmationEmail, /Account status: Pending review/);
+  assert.match(confirmationEmail, /Account status: Approved/);
+  assert.match(confirmationEmail, /Each new listing is reviewed separately/);
   assert.match(confirmationEmail, /never share your password or OTP with anyone/);
   assert.match(wizard, /seller\/registration-complete/);
 });
