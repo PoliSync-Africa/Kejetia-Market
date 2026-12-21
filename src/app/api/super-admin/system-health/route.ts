@@ -34,7 +34,10 @@ export async function GET() {
 
   let database: "reachable" | "unreachable" | "not_configured" = "not_configured";
   let databaseLatencyMs: number | null = null;
-  if (process.env.MONGODB_URI?.trim()) {
+  const databaseConfigured = process.env.SUPER_ADMIN_MFA_STAGING_MODE === "true"
+    ? Boolean(process.env.MFA_STAGING_MONGODB_URI?.trim())
+    : Boolean(process.env.MONGODB_URI?.trim());
+  if (databaseConfigured) {
     const startedAt = Date.now();
     try {
       await (await getDatabase()).command({ ping: 1 }, { timeoutMS: 3000 });

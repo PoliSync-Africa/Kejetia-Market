@@ -1399,3 +1399,20 @@ main.storefront-rebuild-v1:not(#kejetia-legacy) .header .header-main.container >
     color: inherit !important; font-size: 10px !important; line-height: 12px !important;
   }
 }
+
+
+/* Final desktop-only color correction. This stylesheet loads after the older
+   compact-header rules, so it must own the effective desktop strip background.
+   Preserve the mobile color/layout and keep the Categories control orange. */
+@media (min-width: 761px) {
+  main.storefront-rebuild-v1:not(#kejetia-legacy) > header.header > section.trust-strip.kejetia-benefits-strip,
+  main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip > .container.trust-inner {
+    background: #697079 !important;
+    background-color: #697079 !important;
+    background-image: none !important;
+  }
+
+  main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip .kejetia-category-mega-trigger {
+    background: #F36F21 !important;
+  }
+}

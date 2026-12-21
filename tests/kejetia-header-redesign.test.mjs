@@ -58,8 +58,17 @@ test("search and Filter share one compact height with a small AI action", () => 
   assert.match(layer, /grid-template-areas: "menu logo search filter actions" !important;\s*height: 64px !important/);
 });
 
-test("category bar is grey with an orange Categories button of the same height", () => {
-  assert.match(layer, /section\.trust-strip\.kejetia-benefits-strip,[^{]*\{[^}]*height: 40px !important;[^}]*background: #E5E7EB !important/);
+test("category bar keeps equal-height geometry and an orange Categories button", () => {
+  assert.match(layer, /section\.trust-strip\.kejetia-benefits-strip,[^{]*\{[^}]*height: 40px !important/);
   assert.match(layer, /\.kejetia-category-mega-wrap,[^{]*\.kejetia-category-mega-trigger \{[^}]*height: 40px !important;[^}]*margin: 0 !important/);
   assert.match(layer, /\.kejetia-category-mega-trigger \{[^}]*background: var\(--storefront-orange\) !important/);
+});
+
+
+test("desktop category bar uses Shark grey in the final imported stylesheet", () => {
+  const finalDesktopRules = layer.slice(layer.lastIndexOf("Final desktop-only color correction"));
+  assert.match(finalDesktopRules, /@media \(min-width: 761px\)/);
+  assert.match(finalDesktopRules, /section\.trust-strip\.kejetia-benefits-strip,[\s\S]*?background-color: #697079 !important/);
+  assert.match(finalDesktopRules, /container\.trust-inner[\s\S]*?background-color: #697079 !important/);
+  assert.match(finalDesktopRules, /kejetia-category-mega-trigger[\s\S]*?background: #F36F21 !important/);
 });

@@ -118,7 +118,9 @@ test("executive overview uses protected aggregate counts and ledger totals", () 
   assert.ok(route.includes('collection("order_disputes").countDocuments'));
   assert.ok(route.includes('collection("financial_ledger").aggregate'));
   assert.ok(route.includes('collection("seller_payouts").countDocuments'));
-  assert.ok(route.includes("commissionRatePercent: 5"));
+  assert.doesNotMatch(route, /commissionRatePercent\s*:\s*5/);
+  assert.doesNotMatch(component, /Platform fees · \{data\.finance\.commissionRatePercent\}%/);
+  assert.match(component, /Recorded platform fees \(historical ledger\)/);
   assert.ok(component.includes('fetch("/api/super-admin/overview"'));
   assert.ok(component.includes("payout eligibility does not mean funds have been transferred"));
   assert.ok(dashboard.includes("<SuperAdminOverviewMetrics />"));
@@ -141,6 +143,8 @@ test("Super Admin system health uses runtime provider variables and handles expi
   assert.ok(route.includes('code: "SUPER_ADMIN_AUTH_REQUIRED"'));
   assert.ok(route.includes('code: "RECENT_MFA_REQUIRED"'));
   assert.ok(route.includes("const timestamp = new Date().toISOString()"));
+  assert.ok(route.includes('process.env.SUPER_ADMIN_MFA_STAGING_MODE === "true"'));
+  assert.ok(route.includes("process.env.MFA_STAGING_MONGODB_URI"));
   assert.ok(route.includes("process.env.R2_PUBLIC_URL"));
   assert.ok(client.includes('payload.code === "SUPER_ADMIN_AUTH_REQUIRED"'));
   assert.ok(client.includes('payload.code === "RECENT_MFA_REQUIRED"'));
