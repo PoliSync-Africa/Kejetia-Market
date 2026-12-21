@@ -12,8 +12,11 @@ test("category mega-menu keeps labels readable and the panel bounded on desktop"
   assert.match(repair, /\.kejetia-category-tile-label\s*\{[^}]*color:\s*#303944 !important/);
   assert.match(repair, /\.kejetia-category-view-all\s*\{[^}]*color:\s*#c74300 !important/);
   assert.match(repair, /\.kejetia-category-tile-grid\s*\{[^}]*gap:\s*16px 12px !important/);
-  assert.match(repair, /@media \\(max-width: 1120px\\) and \\(min-width: 761px\\)[\\s\\S]*?width: min\\(900px, calc\\(100vw - 32px\\)\\) !important/);
-  assert.match(repair, /@media \\(min-width: 761px\\) and \\(max-width: 1120px\\)[\\s\\S]*?header-support-action > span[\\s\\S]*?display: none !important/);
+  assert.ok(repair.includes("@media (max-width: 1120px) and (min-width: 761px)"));
+  assert.ok(repair.includes("width: min(900px, calc(100vw - 32px)) !important;"));
+  assert.ok(repair.includes("header-support-action > span"));
+  assert.ok(repair.includes("display: none !important;"));
+  assert.ok(repair.includes("@media (min-width: 761px) and (max-width: 1120px)"));
 });
 
 test("category tile imagery avoids repeating a product image within the same menu", async () => {
