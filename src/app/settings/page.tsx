@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 import Image from "next/image";
 import { ArrowLeft, Bell, Eye, Globe2, LockKeyhole, ShieldCheck, SlidersHorizontal, UserRound, AlertTriangle, Trash2, PauseCircle, Copy, Share2, Link2 } from "lucide-react";
@@ -15,6 +16,7 @@ type Preferences = {
 const defaults: Preferences = { orderUpdates: true, promotions: false, sellerUpdates: true, wishlistAlerts: true, profileVisibility: true, personalizedRecommendations: true, language: "en", currency: "GHS", reducedMotion: false };
 
 export default function SettingsPage() {
+  const router = useRouter();
   const [prefs, setPrefs] = useState<Preferences>(defaults);
   const [photo, setPhoto] = useState<string | null>(null);
   const [profileId, setProfileId] = useState("");
@@ -121,7 +123,7 @@ export default function SettingsPage() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Account action could not be completed.");
       setMessage(data.message || "Account settings updated.");
-      window.location.assign("/account");
+      router.push("/account");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Account action could not be completed."); }
     finally { setLifecycleBusy(false); }
   }
