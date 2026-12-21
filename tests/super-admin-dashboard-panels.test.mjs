@@ -118,7 +118,9 @@ test("executive overview uses protected aggregate counts and ledger totals", () 
   assert.ok(route.includes('collection("order_disputes").countDocuments'));
   assert.ok(route.includes('collection("financial_ledger").aggregate'));
   assert.ok(route.includes('collection("seller_payouts").countDocuments'));
-  assert.ok(route.includes("commissionRatePercent: 5"));
+  assert.doesNotMatch(route, /commissionRatePercent\s*:\s*5/);
+  assert.doesNotMatch(component, /Platform fees · \{data\.finance\.commissionRatePercent\}%/);
+  assert.match(component, /Recorded platform fees \(historical ledger\)/);
   assert.ok(component.includes('fetch("/api/super-admin/overview"'));
   assert.ok(component.includes("payout eligibility does not mean funds have been transferred"));
   assert.ok(dashboard.includes("<SuperAdminOverviewMetrics />"));
