@@ -266,13 +266,13 @@ export default function AccountPage() {
       if (mode === "signin" && data.mfaRequired === true) {
         const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
         const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
-        window.location.assign(safeReturnTo ? "/account/mfa?returnTo=" + encodeURIComponent(safeReturnTo) : "/account/mfa");
+        router.push(safeReturnTo ? "/account/mfa?returnTo=" + encodeURIComponent(safeReturnTo) : "/account/mfa");
         return;
       }
       if (data.requiresEmailVerification === true) {
         const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
         const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
-        window.location.assign(`/verify-email?email=${encodeURIComponent(data.email || form.email || form.identifier)}${safeReturnTo ? `&returnTo=${encodeURIComponent(safeReturnTo)}` : ""}`);
+        router.push(`/verify-email?email=${encodeURIComponent(data.email || form.email || form.identifier)}${safeReturnTo ? `&returnTo=${encodeURIComponent(safeReturnTo)}` : ""}`);
         return;
       }
 
@@ -298,7 +298,7 @@ export default function AccountPage() {
 
       const continueToSeller = new URLSearchParams(window.location.search).get("continue") === "seller";
       if (continueToSeller && (mode === "signin" || mode === "signup")) {
-        window.location.assign(data.user?.role === "seller" ? "/seller" : "/seller/onboarding");
+        router.push(data.user?.role === "seller" ? "/seller" : "/seller/onboarding");
         return;
       }
       const redirectParams = new URLSearchParams(window.location.search);
