@@ -85,7 +85,7 @@ export default function ActionControl({
         <span>{state === "running" ? runningLabel : children}</span>
         {state === "success" ? <span aria-hidden="true" className="km-action-control__success-mark">✓</span> : null}
       </button>
-      <span className="km-action-control__announcement" aria-live="polite" aria-atomic="true">
+      <span className="km-action-control__announcement" role="status" aria-live="polite" aria-atomic="true">
         {state !== "error" ? announcement : ""}
       </span>
       {state === "error" ? (
