@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { VENDOR_SUBSCRIPTION_PRICING } from "@/lib/vendor-subscription-pricing.mjs";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
@@ -392,7 +393,7 @@ export async function POST(request: Request) {
 
       const currentProfile = await db.collection("seller_profiles").findOne(
         { userId: user._id },
-        { session, projection: { status: 1, ghanaCardNumber: 1, identityVerificationStatus: 1, ghanaCardFrontKey: 1, ghanaCardAiVerification: 1, ghanaCardManualReview: 1 } }
+        { session, projection: { status: 1, vendorSubscription: 1, ghanaCardNumber: 1, identityVerificationStatus: 1, ghanaCardFrontKey: 1, ghanaCardAiVerification: 1, ghanaCardManualReview: 1 } }
       );
       if (["pending", "approved", "suspended"].includes(String(currentProfile?.status || ""))) {
         throw new Error("SELLER_APPLICATION_PROFILE_CONFLICT");
@@ -454,7 +455,17 @@ export async function POST(request: Request) {
             consentGivenAt: submittedAt,
             ageEligibilityConfirmedAt: submittedAt,
             submittedAt,
-            status: "pending",
+            status: "approved",
+            approvedAt: submittedAt,
+            approvalMethod: "automatic_registration",
+            ...(!currentProfile?.vendorSubscription?.trialStartedAt && !currentProfile?.vendorSubscription?.currentPeriodEndAt ? {
+              "vendorSubscription.status": "pending_first_listing",
+              "vendorSubscription.currency": VENDOR_SUBSCRIPTION_PRICING.currency,
+              "vendorSubscription.monthlyPriceGhs": VENDOR_SUBSCRIPTION_PRICING.standardMonthlyPriceGhs,
+              "vendorSubscription.introductoryMonthlyPriceGhs": VENDOR_SUBSCRIPTION_PRICING.introductoryMonthlyPriceGhs,
+              "vendorSubscription.yearlyPriceGhs": VENDOR_SUBSCRIPTION_PRICING.annualPriceGhs,
+              "vendorSubscription.updatedAt": submittedAt,
+            } : {}),
             updatedAt: submittedAt
           },
           $setOnInsert: { createdAt: submittedAt },
@@ -484,7 +495,7 @@ export async function POST(request: Request) {
         { _id: user._id, role: { $in: ["buyer", "seller"] }, sellerStatus: { $nin: ["pending", "approved", "suspended"] } },
         { $set: {
           role: "seller",
-          sellerStatus: "pending",
+          sellerStatus: "approved",
           phone,
           phoneVerifiedAt: submittedAt,
           businessType,
@@ -508,7 +519,7 @@ export async function POST(request: Request) {
       // Keep the submitted application if the notification provider is temporarily unavailable.
       console.error("Seller confirmation email delivery failed.");
     }
-    return NextResponse.json({ ok: true, status: "pending", message: "Your shop profile has been created and submitted for seller review." }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ ok: true, status: "approved", message: "Your vendor account is approved. You can access Vendor Centre now. New listings remain pending review until approved." }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (isSellerStoreNameDuplicateError(error)) {
       return NextResponse.json({ error: "This shop name is already taken. Please choose another name." }, { status: 409, headers: { "Cache-Control": "no-store" } });
