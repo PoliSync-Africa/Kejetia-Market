@@ -6,6 +6,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const sitemap = read("../src/app/sitemap.ts");
 const productPage = read("../src/app/product/[slug]/page.tsx");
 const productsLandingPage = read("../src/app/products/page.tsx");
+const productsStorefront = read("../src/app/products/ProductsStorefront.tsx");
 const productLookup = read("../src/lib/public-product-page.ts");
 const siteUrl = read("../src/lib/site-url.ts");
 const robots = read("../src/app/robots.ts");
@@ -111,6 +112,16 @@ test("vendor age requirements stay aligned across public policy and role documen
 
 test("product listing landing page declares its own canonical URL", () => {
   assert.match(productsLandingPage, /alternates: \{ canonical: new URL\("\/products", getPublicSiteUrl\(\)\)\.toString\(\) \}/);
+});
+
+test("products landing page server-renders crawlable links to genuine eligible listings", () => {
+  assert.match(productsLandingPage, /getHomepageProductLinks/);
+  assert.match(productsLandingPage, /await getHomepageProductLinks\(\)/);
+  assert.match(productsLandingPage, /seoProductLinks=\{seoProductLinks\}/);
+  assert.match(productsStorefront, /Browse current product listings/);
+  assert.match(productsStorefront, /seoProductLinks\.map/);
+  assert.match(productsStorefront, /encodeURIComponent\(item\.slug\)/);
+  assert.match(productsStorefront, /useState\(seoProductLinks\.length > 0\)/);
 });
 
 test("product metadata uses the site title template and includes safe Product structured data", () => {
