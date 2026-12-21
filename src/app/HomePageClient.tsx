@@ -1,5 +1,5 @@
 "use client";
-import { getResponsiveHeroImageSrcSet } from "@/lib/hero-images.mjs";
+import { getResponsiveHeroImageSrcSet, getResponsiveHeroImageUrl } from "@/lib/hero-images.mjs";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -34,18 +34,6 @@ import WorkspaceMenuContent from "@/components/WorkspaceMenuContent";
 import WorkspaceMenuHeader from "@/components/WorkspaceMenuHeader";
 import { getPromotionLabel } from "@/lib/product-pricing";
 import { trackMarketplaceEvent } from "@/lib/analytics-client";
-
-const unsplashPromotionImageLoader = ({ src, width }: { src: string; width: number }) => {
-  const candidate = new URL(src);
-  const originalWidth = Number(candidate.searchParams.get("w")) || 1200;
-  const originalHeight = Number(candidate.searchParams.get("h")) || 675;
-  candidate.searchParams.set("w", String(width));
-  candidate.searchParams.set("h", String(Math.round(width * originalHeight / originalWidth)));
-  candidate.searchParams.set("q", "75");
-  candidate.searchParams.set("auto", "format");
-  candidate.searchParams.set("fit", "crop");
-  return candidate.toString();
-};
 
 const iconMap: Record<string, typeof Smartphone> = {
   smartphone: Smartphone, shirt: Shirt, lamp: Lamp, laptop: Laptop, sparkles: Sparkles,
@@ -2351,7 +2339,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
                   ? "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=675&q=80"
                   : "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1200&h=675&q=80";
                 return <Link href="#products" className={`campaign-premium-tile campaign-premium-slot campaign-premium-akwaaba ${womanSlide ? "campaign-premium-akwaaba-welcome" : "campaign-premium-akwaaba-deals"}`} key={`premium-slot-${slotIndex}`} aria-label={`Replaceable premium promotion slot ${slotIndex + 1}`}>
-                  <Image src={promotionImage} loader={unsplashPromotionImageLoader} alt="" fill sizes="(max-width: 760px) 100vw, 50vw" priority={slot === 0} fetchPriority={slot === 0 ? "high" : "auto"} />
+                  <Image src={promotionImage} loader={({ src, width }) => getResponsiveHeroImageUrl(src, width)} alt="" fill sizes="(max-width: 760px) 100vw, 50vw" priority={slot === 0} fetchPriority={slot === 0 ? "high" : "auto"} />
                   <span className="campaign-image-shade" />
                   <span className="campaign-premium-copy"><small><Sparkles size={13} /> AKWAABA · {t("premiumPromotion")}</small><strong>{womanSlide ? t("shopSmartSaveMore") : t("welcomeDeals")}</strong><span>{womanSlide ? t("favouriteMarketplace") : t("greatProductsSpecialPrices")}</span><span className="campaign-premium-discover">{t("shopNow")} <ArrowRight size={14} /></span></span>
                   <span className="campaign-ad-tag">Akwaaba</span>
