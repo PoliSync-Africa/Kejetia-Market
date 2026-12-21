@@ -2237,7 +2237,13 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
               </section>
             </>}
           </div>
-
+          <nav className="kejetia-category-promo-links" aria-label="Featured shopping shortcuts">
+            <span className="kejetia-category-promo-title">Shop Products from Ghanaian Vendors on Kejetia Online Mall</span>
+            <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("flash-sale"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">ϟ</span> Flash Sale</button>
+            <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("best-deals"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">◆</span> Top Deals</button>
+            <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("top-rated"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">★</span> Best Sellers</button>
+            <a className="kejetia-category-promo-link" href="#featured-stores"><span aria-hidden="true">✓</span> Verified Stores</a>
+          </nav>
         </div>
       </section>
       </header>
