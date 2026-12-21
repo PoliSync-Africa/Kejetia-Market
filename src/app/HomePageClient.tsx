@@ -9,7 +9,7 @@ import {
   Clock3, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, Plus, LoaderCircle, Volume2, Send, MessageCircle,
   PackageCheck, Phone, Search, SlidersHorizontal, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, LogIn, X, Settings, CircleHelp, Flag, Accessibility, LogOut, LayoutGrid,
-  ChevronRight, CreditCard, FileText, Cookie, Mail, LockKeyhole
+  FileText
 } from "lucide-react";
 import { categories } from "@/data/products";
 import type { Product } from "@/data/products";
@@ -433,15 +433,6 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
         hoverCloseTimer = null;
       }
     }
-    const hoverMenuSelectors = [
-      ".workspace-menu-row, .workspace-menu-panel",
-      ".header-filter-wrap, .mobile-filter-panel",
-      ".kejetia-category-mega-wrap, .kejetia-category-mega-menu",
-      ".storefront-language-wrap",
-      ".account-switcher-wrap",
-      ".saved-wrap, .mobile-saved-panel",
-      ".header-support-menu-wrap",
-    ];
     function closeDropdownsOutside(event: PointerEvent) {
       const target = event.target;
       if (!(target instanceof Element)) return;
@@ -695,16 +686,6 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [visibleNavCategoryCount, setVisibleNavCategoryCount] = useState(8);
-  useEffect(() => {
-    const updateVisibleNavCategories = () => {
-      const width = window.innerWidth;
-      setVisibleNavCategoryCount(width >= 1440 ? 8 : width >= 1280 ? 7 : width >= 1080 ? 6 : width >= 760 ? 5 : 4);
-    };
-    updateVisibleNavCategories();
-    window.addEventListener("resize", updateVisibleNavCategories);
-    return () => window.removeEventListener("resize", updateVisibleNavCategories);
-  }, []);
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [megaMenuActiveCategory, setMegaMenuActiveCategory] = useState("Featured");
   const [headerFiltersOpen, setHeaderFiltersOpen] = useState(false);
