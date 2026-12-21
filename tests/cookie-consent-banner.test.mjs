@@ -4,12 +4,14 @@ import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("cookie consent banner provides accept, reject, and settings controls", async () => {
+test("cookie consent banner provides accept, reject, and manage controls", async () => {
   const banner = await read("../src/components/CookieConsentBanner.tsx");
-  assert.match(banner, /Accept all/);
-  assert.match(banner, /Reject optional/);
+  assert.match(banner, />Accept</);
+  assert.match(banner, />Reject</);
+  assert.match(banner, /Manage preferences/);
   assert.match(banner, /href="\/cookies"/);
   assert.match(banner, /kejetia-cookie-preferences/);
+  assert.doesNotMatch(banner, /Meta Pixel|metapixel/i);
 });
 
 test("cookie banner saves explicit choices and notifies existing trackers", async () => {
@@ -18,7 +20,7 @@ test("cookie banner saves explicit choices and notifies existing trackers", asyn
   assert.match(banner, /save\(false, false\)/);
   assert.match(banner, /kejetia-cookie-preferences-updated/);
   assert.match(banner, /setVisible\(false\)/);
-  assert.match(banner, /Optional tracking stays off unless you choose to allow it/);
+  assert.match(banner, /Optional cookies help us understand site usage/);
 });
 
 test("cookie consent banner is mounted in the shared application layout", async () => {
