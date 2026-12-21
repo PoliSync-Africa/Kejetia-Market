@@ -48,10 +48,10 @@ const shareImage = "/og-image.png";
 
 export const metadata: Metadata = {
   title: {
-    default: "The Best Place to Buy and Sell in Ghana | Kejetia Online Mall",
+    default: "Kejetia Online Mall Ghana | The Best Place to Buy and Sell in Ghana",
     template: "%s | Kejetia Online Mall"
   },
-  description: "The best place to buy and sell in Ghana. Discover current product listings from vendors and local businesses on Kejetia Online Mall, and contact vendors directly.",
+  description: "Discover Kejetia Online Mall, the best place to buy and sell in Ghana. Explore products from Ghanaian vendors, compare listings and connect directly with businesses nationwide.",
   applicationName: "Kejetia Online Mall",
   icons: {
     icon: [
@@ -68,8 +68,8 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   metadataBase: new URL(siteUrl),
   openGraph: {
-    title: "The Best Place to Buy and Sell in Ghana | Kejetia Online Mall",
-    description: "The best place to buy and sell in Ghana. Discover products, browse marketplace categories, and connect directly with vendors and businesses.",
+    title: "Kejetia Online Mall Ghana | The Best Place to Buy and Sell in Ghana",
+    description: "Discover Kejetia Online Mall, the best place to buy and sell in Ghana. Explore products from Ghanaian vendors, compare listings and connect directly with businesses nationwide.",
     type: "website",
     url: siteUrl,
     siteName: "Kejetia Online Mall",
@@ -84,8 +84,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "The Best Place to Buy and Sell in Ghana | Kejetia Online Mall",
-    description: "Discover products and local businesses on Kejetia Online Mall, the best place to buy and sell in Ghana.",
+    title: "Kejetia Online Mall Ghana | The Best Place to Buy and Sell in Ghana",
+    description: "Discover Kejetia Online Mall, the best place to buy and sell in Ghana. Explore products from Ghanaian vendors, compare listings and connect directly with businesses nationwide.",
     images: [
       {
         url: shareImage,
