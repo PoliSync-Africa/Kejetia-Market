@@ -8172,3 +8172,95 @@ html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .kejetia-approved-f
 html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .kejetia-approved-footer .kejetia-newsletter-email-link:hover { color: #FFFFFF !important; }
 html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .active-filters button { color: #7A350B !important; }
 html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) #products .empty-state .button-primary { background: #C2410C !important; color: #FFFFFF !important; }
+
+
+/* Category mega-menu visual regression repair */
+html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
+  position: fixed !important;
+  top: 112px !important;
+  left: clamp(8px, 2vw, 24px) !important;
+  right: auto !important;
+  width: min(900px, calc(100vw - 32px)) !important;
+  max-width: calc(100vw - 32px) !important;
+  max-height: min(620px, calc(100dvh - 132px)) !important;
+  min-height: 0 !important;
+  grid-template-columns: 238px minmax(0, 1fr) !important;
+  overflow: hidden !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-sidebar,
+html body main.storefront-rebuild-v1 .kejetia-category-mega-content {
+  min-height: 0 !important;
+  max-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-option-label,
+html body main.storefront-rebuild-v1 .kejetia-category-option-label *,
+html body main.storefront-rebuild-v1 .kejetia-category-option > svg {
+  color: #303944 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-option.is-active .kejetia-category-option-label,
+html body main.storefront-rebuild-v1 .kejetia-category-option.is-active .kejetia-category-option-label > svg {
+  color: #bd3c00 !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-tile {
+  color: #303944 !important;
+  font-size: 12px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-tile-label {
+  display: block !important;
+  max-width: 132px !important;
+  color: #303944 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  -webkit-line-clamp: unset !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-view-all {
+  color: #c74300 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-tile-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  align-items: start !important;
+  gap: 16px 12px !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-tile-image {
+  width: 64px !important;
+  height: 64px !important;
+}
+@media (max-width: 1120px) and (min-width: 761px) {
+  html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
+    width: calc(100vw - 32px) !important;
+    max-width: calc(100vw - 32px) !important;
+    grid-template-columns: 220px minmax(0, 1fr) !important;
+  }
+  html body main.storefront-rebuild-v1 .kejetia-category-tile-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .kejetia-category-mega-menu {
+    top: 104px !important;
+    left: 8px !important;
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    max-height: calc(100dvh - 112px) !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  html body main.storefront-rebuild-v1 .kejetia-category-sidebar {
+    max-height: 38dvh !important;
+  }
+  html body main.storefront-rebuild-v1 .kejetia-category-tile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
