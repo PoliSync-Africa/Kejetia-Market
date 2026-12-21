@@ -6,12 +6,13 @@ import Link from "next/link";
 import Image from "next/image";
 import AuthModeToggle from "@/components/AuthModeToggle";
 import { trackMarketplaceEvent } from "@/lib/analytics-client";
+import { formatGhanaMobileInput, normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 import { ArrowLeft, CheckCircle2, Circle, Eye, EyeOff, ShieldCheck, Store, ChevronRight } from "lucide-react";
 
 const LEGAL_VERSION = "2026-10-27";
 
 export default function BuyerSignupPage() {
-  const [form, setForm] = useState({ firstName: "", surname: "", email: "", password: "", confirmPassword: "", dateOfBirth: "", legalConsent: false });
+  const [form, setForm] = useState({ firstName: "", surname: "", email: "", phone: "", password: "", confirmPassword: "", dateOfBirth: "", legalConsent: false });
   const [step, setStep] = useState(0);
   const [emailChallengeId, setEmailChallengeId] = useState("");
   const [emailToken, setEmailToken] = useState("");
@@ -39,6 +40,8 @@ export default function BuyerSignupPage() {
   }, []);
 
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
+  const hasPhone = form.phone.trim().length > 0;
+  const validPhone = !hasPhone || normalizeGhanaMobilePhone(form.phone) !== null;
   const maxBirthDate = useMemo(() => new Date(Date.UTC(new Date().getUTCFullYear() - 18, new Date().getUTCMonth(), new Date().getUTCDate())).toISOString().slice(0, 10), []);
   const passwordRules = [
     { label: "8–128 characters", met: form.password.length >= 8 && form.password.length <= 128 },
@@ -51,6 +54,11 @@ export default function BuyerSignupPage() {
   function updateEmail(value: string) {
     setForm(current => ({ ...current, email: value }));
     setEmailChallengeId(""); setEmailToken(""); setEmailCode(""); setEmailVerified(false);
+    setMessage("");
+  }
+
+  function updatePhone(value: string) {
+    setForm(current => ({ ...current, phone: formatGhanaMobileInput(value) }));
     setMessage("");
   }
   async function requestEmailCode() {
@@ -81,13 +89,15 @@ export default function BuyerSignupPage() {
       if (!emailVerified || !emailChallengeId || !emailToken) {
         setError(true); setMessage("Verify your email address before continuing."); return;
       }
+      if (hasPhone && !validPhone) { setError(true); setMessage("Enter a valid Ghana phone number in +233xxxxxxxxx format, or leave it blank."); return; }
       setStep(1); return;
     }
     if (step === 1) {
       if (!passwordRules.every(rule => rule.met)) {
         setError(true); setMessage("Your password does not meet all the requirements."); return;
       }
-      if (form.password !== form.confirmPassword) {
+      if (hasPhone && !validPhone) { setError(true); setMessage("Enter a valid Ghana phone number in +233xxxxxxxxx format, or leave it blank."); return; }
+    if (form.password !== form.confirmPassword) {
         setError(true); setMessage("Your passwords do not match."); return;
       }
       setStep(2);
@@ -110,7 +120,7 @@ export default function BuyerSignupPage() {
       const response = await fetch("/api/auth/signup", {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store",
         body: JSON.stringify({
-          firstName: form.firstName.trim(), surname: form.surname.trim(), email: form.email.trim(),
+          firstName: form.firstName.trim(), surname: form.surname.trim(), email: form.email.trim(), phone: form.phone.trim(),
           emailVerificationChallengeId: emailChallengeId, emailVerificationToken: emailToken,
           password: form.password, dateOfBirth: form.dateOfBirth, accountType: "buyer",
           legalConsent: form.legalConsent, legalVersion: LEGAL_VERSION,
@@ -160,6 +170,7 @@ export default function BuyerSignupPage() {
               {emailChallengeId && !emailVerified && <div className="verification-code-row"><input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={emailCode} onChange={e => setEmailCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || emailCode.length !== 6} onClick={() => void verifyEmailCode()}>Verify email</button></div>}
             </div>
           </section>
+          <label>Ghana mobile number (optional)<input type="tel" value={form.phone} onChange={e => updatePhone(e.target.value)} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233241234567 (optional)" /><small className="muted">Contact number only. No phone OTP is required during registration.</small></label>
           <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm(current => ({ ...current, dateOfBirth: e.target.value }))} min="1900-01-01" max={maxBirthDate} required /><small className="muted">You must be at least 18. Your date of birth is private and is not shown on your public profile.</small></label>
           </>}
           {step === 1 && <>
