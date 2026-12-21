@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import "../../seller-registration-responsive.css";
 import {
   ArrowLeft, ArrowRight, Building2, Check, CircleAlert, Clock3, Eye, EyeOff,
@@ -143,6 +144,7 @@ function safeDraftFromForm(form: SellerForm) {
 }
 
 export default function SellerRegistrationPage() {
+  const router = useRouter();
   const [form, setForm] = useState<SellerForm>(INITIAL_FORM);
   const [shopGps, setShopGps] = useState<{ latitude: number; longitude: number; accuracy: number; capturedAt: string } | null>(null);
   const [gpsBusy, setGpsBusy] = useState(false);
