@@ -183,3 +183,15 @@ test("shop-name migration rejects extra partial-filter and index options", () =>
   assert.match(migration, /index\.collation === undefined/);
   assert.match(migration, /index\.sparse !== true/);
 });
+
+
+test("vendor registration copy matches automatic approval and email-only OTP", () => {
+  const faq = read("../src/app/faq/page.tsx");
+  const registrationDocs = read("../docs/SELLER_REGISTRATION_FLOW.md");
+  assert.match(onboardingPage, /Confirm your email address with a one-time code/);
+  assert.match(onboardingPage, /phone OTP is not required during registration/);
+  assert.doesNotMatch(onboardingPage, /Confirm your email address and Ghana phone number with one-time passwords/);
+  assert.match(faq, /vendor account is approved automatically when the required registration and eligibility checks succeed/);
+  assert.match(registrationDocs, /the vendor account is automatically approved/);
+  assert.doesNotMatch(registrationDocs, /average review time of five business days|pending-review status|Super Admin approval remains required before product publishing/);
+});
