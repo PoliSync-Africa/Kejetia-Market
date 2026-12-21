@@ -2269,7 +2269,7 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
                 width={1200}
                 height={760}
                 alt=""
-                loading="eager"
+                loading={slideIndex === 0 ? "eager" : "lazy"}
                 fetchPriority={slideIndex === 0 ? "high" : "auto"}
               />
               <span className="fresh-home-card-shade" aria-hidden="true" />
