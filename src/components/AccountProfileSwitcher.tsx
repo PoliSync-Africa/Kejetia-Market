@@ -27,21 +27,12 @@ export default function AccountProfileSwitcher() {
         const currentUser = me.ok && meData?.authenticated === true ? meData.user : null;
         setUser(currentUser || null);
         if (!currentUser) {
-          setCompanies([]);
           setOpen(false);
           return;
-        }
-        const apps = await fetch("/api/advertising/applications", { cache: "no-store", credentials: "same-origin" });
-        if (apps.ok) {
-          const appData = await apps.json().catch(() => ({}));
-          if (active && currentRequest === requestId && Array.isArray(appData.items)) {
-            setCompanies(appData.items.filter((item: Company) => item && typeof item.businessName === "string"));
-          }
         }
       } catch {
         if (active && currentRequest === requestId) {
           setUser(null);
-          setCompanies([]);
           setOpen(false);
         }
       }
