@@ -63,7 +63,7 @@ test("buyer signup requires verified email, allows phone verification to be skip
   assert.match(signupApi, /if \(wantsSeller && \(!phoneVerificationChallengeId \|\| !phoneVerificationToken\)\)/);
   assert.match(signupApi, /Phone OTP is mandatory for sellers, but optional for buyer accounts/);
   assert.match(signupApi, /role: wantsSeller \? "seller" : "buyer"/);
-  assert.match(signupApi, /sellerStatus: wantsSeller \? "pending" : "not_seller"/);
+  assert.match(signupApi, /sellerStatus: wantsSeller \? "approved" : "not_seller"/);
 });
 
 
