@@ -447,3 +447,95 @@ main :is(.success-message, .alert-success) {
     flex: 0 0 18px !important;
   }
 }
+
+
+/* Shared asynchronous action controls: visual state only; handlers own outcomes. */
+.km-action-control-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 100%;
+}
+
+button.km-action-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  transition: transform 150ms ease, box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  transform: translateY(0);
+}
+
+button.km-action-control:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+button.km-action-control:not(:disabled):active {
+  transform: translateY(1px) scale(.985);
+}
+
+button.km-action-control--running {
+  cursor: progress;
+}
+
+button.km-action-control--success {
+  border-color: var(--km-success, #168447);
+}
+
+.km-action-control__spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: km-action-control-spin 700ms linear infinite;
+}
+
+.km-action-control__success-mark {
+  font-weight: 800;
+  line-height: 1;
+}
+
+.km-action-control__announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.km-action-control__error {
+  color: var(--km-danger, #b42318);
+  font-size: var(--km-text-xs, 12px);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+@keyframes km-action-control-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.km-action-control,
+  button.km-action-control:not(:disabled):hover,
+  button.km-action-control:not(:disabled):active {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .km-action-control__spinner {
+    animation: none !important;
+    border-right-color: currentColor;
+    opacity: .75;
+  }
+}
