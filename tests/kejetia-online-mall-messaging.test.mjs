@@ -133,7 +133,9 @@ test("shared navigation, registration completion and authenticator labels use cu
   assert.match(accessibility, /supported Kejetia Online Mall screens/);
   assert.match(payoutRoute, /Contact Kejetia Online Mall support/);
   assert.match(superAdminMfaSetup, /Add Kejetia Online Mall to an authenticator app/);
-  assert.match(serviceWorker, /showNotification\("Kejetia Online Mall"/);\n  assert.match(serviceWorker, /body: "You have an update\. Open the app to view it\."/);\n  assert.doesNotMatch(serviceWorker, /data\.(?:title|body)/);
+  assert.match(serviceWorker, /showNotification\("Kejetia Online Mall"/);
+  assert.match(serviceWorker, /body: "You have an update\. Open the app to view it\."/);
+  assert.doesNotMatch(serviceWorker, /data\.(?:title|body)/);
 });
 
 
