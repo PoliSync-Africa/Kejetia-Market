@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Cookie } from "lucide-react";
 
 type Consent = { necessary: true; analytics: boolean; advertising: boolean };
-type ConsentDecision = { choice: "accepted" | "rejected"; decidedAt: number; nextReminderAt?: number };
+type ConsentDecision = { choice: "accepted" | "rejected" | "customized"; decidedAt: number; nextReminderAt?: number };
 const STORAGE_KEY = "kejetia-cookie-preferences";
 const DECISION_KEY = "kejetia-cookie-consent-decision";
 const MIN_REJECTION_REMINDER_MS = 7 * 24 * 60 * 60 * 1000;
