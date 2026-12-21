@@ -1759,6 +1759,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
     setWishlistSavedAt(next.savedAt);
   }
 
+  const usedMegaMenuImageSources = new Set<string>();
   const megaMenuTileLabels = MEGA_MENU_SUBCATEGORY_LABELS[megaMenuActiveCategory] || MEGA_MENU_SUBCATEGORY_LABELS.Featured;
   const megaMenuTiles = megaMenuTileLabels.map((label, index) => {
     const normalizedLabel = label.toLowerCase();
@@ -1774,9 +1775,11 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
       .sort((left, right) => right.score - left.score)[0];
     const neededScore = searchTokens.length > 1 ? 2 : 1;
     const hintedImage = MEGA_MENU_IMAGE_HINTS.find((hint) => hint.keywords.some((keyword) => normalizedLabel.includes(keyword)));
-    const image = bestProduct && bestProduct.score >= neededScore && bestProduct.product.image
-      ? bestProduct.product.image
-      : hintedImage?.src || MEGA_MENU_DEFAULT_IMAGES[index % MEGA_MENU_DEFAULT_IMAGES.length];
+    const productImage = bestProduct && bestProduct.score >= neededScore ? bestProduct.product.image : undefined;
+    const image = [productImage, hintedImage?.src, ...MEGA_MENU_DEFAULT_IMAGES]
+      .find((candidate): candidate is string => Boolean(candidate) && !usedMegaMenuImageSources.has(candidate))
+      || "/assets/product-image-placeholder.svg";
+    usedMegaMenuImageSources.add(image);
     return { label, image };
   });
 
