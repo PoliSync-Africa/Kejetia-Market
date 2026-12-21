@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { headers } from "next/headers";
 import { isPhoneUserAgent } from "@/lib/mobile-navigation.mjs";
-import { getHomepageProductLinks } from "@/lib/homepage-seo-products";
+import { getHomepageProductLinksResult } from "@/lib/homepage-seo-products";
 import { redirect } from "next/navigation";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import HomePageClient from "./HomePageClient";
@@ -40,7 +40,9 @@ export default async function HomePage() {
   await connection();
   // A valid privileged session belongs in the Super Admin workspace, not the storefront.
   if (await getCurrentSuperAdmin()) redirect("/super-admin");
-  const seoProductLinks = await getHomepageProductLinks();
+  const homepageProductResult = await getHomepageProductLinksResult();
+  const seoProductLinks = homepageProductResult.links;
+  const initialCatalogueStatus = homepageProductResult.status;
   const siteUrl = getPublicSiteUrl();
   const structuredData = [
     {
@@ -67,7 +69,7 @@ export default async function HomePage() {
       <Script id="site-structured-data" type="application/ld+json">
         {JSON.stringify(structuredData).replace(/</g, "\\u003c")}
       </Script>
-      <HomePageClient seoProductLinks={seoProductLinks} mobileLayout={isPhoneUserAgent((await headers()).get("user-agent"))} />
+      <HomePageClient seoProductLinks={seoProductLinks} initialCatalogueStatus={initialCatalogueStatus} mobileLayout={isPhoneUserAgent((await headers()).get("user-agent"))} />
     </>
   );
 }

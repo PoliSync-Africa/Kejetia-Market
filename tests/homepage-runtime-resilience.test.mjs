@@ -42,3 +42,15 @@ test("storefront has a recoverable client error boundary", () => {
   assert.match(errorBoundary, /window\.location\.reload\(\)/);
   assert.match(errorBoundary, /Your account and orders have not been changed/);
 });
+
+
+test("homepage server catalogue state distinguishes a confirmed empty catalogue from database unavailability", () => {
+  const homeRoute = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+  const seoProducts = readFileSync(new URL("../src/lib/homepage-seo-products.ts", import.meta.url), "utf8");
+  assert.match(homeRoute, /getHomepageProductLinksResult/);
+  assert.match(homeRoute, /initialCatalogueStatus=\{initialCatalogueStatus\}/);
+  assert.match(seoProducts, /status: "available" \| "empty" \| "unavailable"/);
+  assert.match(seoProducts, /status: "unavailable", links: \[\]/);
+  assert.match(seoProducts, /status: "empty", links: \[\]/);
+  assert.match(homePage, /initialCatalogueStatus === "empty" \? "loaded" : initialCatalogueStatus === "unavailable" \? "error" : "loading"/);
+});
