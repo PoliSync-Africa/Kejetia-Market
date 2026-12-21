@@ -141,7 +141,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker run --detach --name kejetia-mongodb --publish 27017:27017 public.ecr.aws/docker/library/mongo:7.0 mongod --replSet rs0 --bind_ip_all
+          # ECR Public can temporarily reject pulls when its shared data quota is exhausted.
+          # Fall back to the official Docker Hub MongoDB image so integration tests
+          # fail only if both registries are unavailable.
+          mongo_image="public.ecr.aws/docker/library/mongo:7.0"
+          if ! docker pull "$mongo_image"; then
+            echo "ECR Public MongoDB pull failed; falling back to Docker Hub."
+            mongo_image="mongo:7.0"
+            docker pull "$mongo_image"
+          fi
+          docker run --detach --name kejetia-mongodb --publish 27017:27017 "$mongo_image" mongod --replSet rs0 --bind_ip_all
       - name: Initialize isolated MongoDB replica set
         shell: bash
         run: |
