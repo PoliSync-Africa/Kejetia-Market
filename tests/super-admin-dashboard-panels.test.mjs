@@ -118,7 +118,12 @@ test("executive overview uses protected aggregate counts and ledger totals", () 
   assert.ok(route.includes('collection("order_disputes").countDocuments'));
   assert.ok(route.includes('collection("financial_ledger").aggregate'));
   assert.ok(route.includes('collection("seller_payouts").countDocuments'));
-  assert.ok(route.includes("commissionRatePercent: 5"));
+  assert.ok(route.includes("historicalPlatformFees: Number.isFinite(totals.platformFee) ? totals.platformFee : 0"));
+  assert.ok(!route.includes("commissionRatePercent"));
+  assert.ok(!component.includes("commissionRatePercent"));
+  assert.ok(!component.includes("Platform fees ·"));
+  assert.ok(component.includes("Historical platform fees (legacy ledger)"));
+  assert.ok(component.includes("historical fees are not charged on new marketplace sales"));
   assert.ok(component.includes('fetch("/api/super-admin/overview"'));
   assert.ok(component.includes("payout eligibility does not mean funds have been transferred"));
   assert.ok(dashboard.includes("<SuperAdminOverviewMetrics />"));
