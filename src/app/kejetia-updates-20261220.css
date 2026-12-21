@@ -78,3 +78,90 @@ html body .product-modal .vendor-contact-panel .conversation-starters-rail { max
 .inventory-row > b { white-space: nowrap; font-size: 13px; }
 .inventory-row .kj-inventory-row-head b { font-size: 13px; }
 .inventory-row .kj-inventory-row-head small { font-size: 11px; }
+
+
+/* Desktop: keep the homepage discovery shortcuts inside the Shark-grey category rail. */
+@media (min-width: 761px) {
+  .kejetia-benefits-strip .trust-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .kejetia-benefits-strip .kejetia-category-mega-wrap {
+    flex: 0 0 auto;
+  }
+  .kejetia-category-promo-links {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(8px, 1.1vw, 18px);
+    flex: 1 1 auto;
+    min-width: 0;
+    color: #fff;
+  }
+  .kejetia-category-promo-title {
+    flex: 1 1 220px;
+    min-width: 0;
+    overflow: hidden;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kejetia-category-promo-link {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 36px;
+    padding: 0 5px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .kejetia-category-promo-link span {
+    color: #ffb36f;
+    font-size: 15px;
+    line-height: 1;
+  }
+  .kejetia-category-promo-link:hover,
+  .kejetia-category-promo-link:focus-visible {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .kejetia-category-promo-link:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  .campaign-deal-tiles {
+    display: none !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1050px) {
+  .kejetia-category-promo-title {
+    display: none;
+  }
+  .kejetia-category-promo-links {
+    gap: 8px;
+  }
+  .kejetia-category-promo-link {
+    font-size: 11px;
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 760px) {
+  .kejetia-category-promo-links {
+    display: none;
+  }
+}
