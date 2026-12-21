@@ -13,10 +13,6 @@ type Preferences = {
 };
 const defaults: Preferences = { orderUpdates: true, promotions: false, sellerUpdates: true, wishlistAlerts: true, profileVisibility: true, personalizedRecommendations: true, language: "en", currency: "GHS", reducedMotion: false };
 
-function localGhanaPhone(value: unknown) {
-  return typeof value === "string" && /^\+233\d{9}$/.test(value) ? value : "";
-}
-
 export default function SettingsPage() {
   const [prefs, setPrefs] = useState<Preferences>(defaults);
   const [photo, setPhoto] = useState<string | null>(null);
