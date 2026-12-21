@@ -33,4 +33,5 @@ test("category tile image candidates are deduplicated without passing undefined 
   assert.ok(home.includes("const usedMegaMenuImageSources = new Set<string>();"));
   assert.ok(home.includes('.find((candidate): candidate is string => typeof candidate === "string" && candidate.length > 0 && !usedMegaMenuImageSources.has(candidate))'));
   assert.ok(home.includes("usedMegaMenuImageSources.add(image);"));
+  assert.ok(home.includes("megaMenuTileLabels.map((label) => {")), "image deduplication should not leave an unused map index");
 });
