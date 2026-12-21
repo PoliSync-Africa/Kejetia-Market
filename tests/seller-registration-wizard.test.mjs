@@ -22,7 +22,6 @@ const signup = read("../src/app/api/auth/signup/route.ts");
 const onboard = read("../src/app/api/seller/onboard/route.ts");
 const phoneRequest = read("../src/app/api/seller/phone-verification/request/route.ts");
 const phoneVerify = read("../src/app/api/seller/phone-verification/verify/route.ts");
-const phoneHelper = read("../src/lib/seller-phone-verification.ts");
 const emailRequest = read("../src/app/api/seller/email-verification/request/route.ts");
 const emailVerify = read("../src/app/api/seller/email-verification/verify/route.ts");
 const emailHelper = read("../src/lib/seller-email-verification.ts");
