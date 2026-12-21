@@ -9,7 +9,7 @@ if (!reportPath) {
 const tap = readFileSync(reportPath, "utf8");
 const skipped = tap
   .split(/\r?\n/)
-  .map((line) => line.match(/^\\s*ok \d+ - (.*?) # SKIP (.+)$/))
+  .map((line) => line.match(/^\s*ok \d+ - (.*?) # SKIP (.+)$/))
   .filter(Boolean)
   .map((match) => ({ title: match[1], reason: match[2] }));
 
