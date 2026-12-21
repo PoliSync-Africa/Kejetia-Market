@@ -115,9 +115,12 @@ test("product listing landing page declares its own canonical URL", () => {
 });
 
 test("products landing page server-renders crawlable links to genuine eligible listings", () => {
-  assert.match(productsLandingPage, /getHomepageProductLinks/);
-  assert.match(productsLandingPage, /await getHomepageProductLinks\(\)/);
-  assert.match(productsLandingPage, /seoProductLinks=\{seoProductLinks\}/);
+  assert.match(productsLandingPage, /getHomepageProductLinksResult/);
+  assert.match(productsLandingPage, /await getHomepageProductLinksResult\(\)/);
+  assert.match(productsLandingPage, /seoProductLinks=\{productResult\.links\}/);
+  assert.match(productsLandingPage, /initialCatalogueStatus=\{productResult\.status\}/);
+  assert.match(productsStorefront, /initialCatalogueStatus === "unavailable"/);
+  assert.match(productsStorefront, /initialCatalogueStatus === "available"/);
   assert.match(productsStorefront, /Browse current product listings/);
   assert.match(productsStorefront, /seoProductLinks\.map/);
   assert.match(productsStorefront, /encodeURIComponent\(item\.slug\)/);
