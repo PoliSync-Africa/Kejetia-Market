@@ -128,7 +128,7 @@ export default function PwaPushNotifications() {
     if (!installFirstDismissalLoaded || installFirstDismissed) return null;
     return (
       <aside aria-label="Notification setup guidance" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, margin: "12px 0", padding: "8px 10px 8px 0", borderRadius: 8, color: "#374151", background: "#fff", fontSize: 13, lineHeight: 1.45 }}>
-        <p style={{ margin: 0, minWidth: 0 }}>To enable push notifications, add Kejetia Online Mall to your device's home screen and open the installed app.</p>
+        <p style={{ margin: 0, minWidth: 0 }}>To enable push notifications, add Kejetia Online Mall to your device&apos;s home screen and open the installed app.</p>
         <button
           type="button"
           aria-label="Dismiss notification setup guidance"
