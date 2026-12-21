@@ -12,7 +12,7 @@ const availableStatuses = new Set(
 
 test("Super Admin dashboard exposes the existing sensitive-action security control", () => {
   assert.ok(dashboard.includes('href: "/super-admin/step-up"') && dashboard.includes('status: "Security control"'));
-  for (const status of ["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access", "Campaign approval"]) {
+  for (const status of ["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access", "Campaign approval", "Trust & safety"]) {
     assert.ok(availableStatuses.has(status), `Expected available panel status ${status}`);
   }
 });
@@ -131,15 +131,38 @@ test("Super Admin system health uses runtime provider variables and handles expi
   const route = read("../src/app/api/super-admin/system-health/route.ts");
   const client = read("../src/app/super-admin/system-health/SystemHealthClient.tsx");
   assert.ok(route.includes("getCurrentSuperAdmin({ requireRecentMfa: true })"));
-  assert.ok(route.includes("process.env.FLUTTERWAVE_SECRET_HASH"));
-  assert.ok(!route.includes("process.env.FLW_SECRET_HASH"));
+  assert.ok(route.includes("process.env.FLW_SECRET_HASH"));
+  assert.ok(!route.includes("process.env.FLUTTERWAVE_SECRET_HASH"));
   assert.ok(route.includes('process.env.BREVO_API_KEY || ""'));
   assert.ok(!route.includes("process.env.EMAIL_PROVIDER_API_KEY"));
   assert.ok(route.includes("process.env.ARKESEL_SENDER_ID"));
-  assert.ok(route.includes("process.env.R2_PUBLIC_URL"));
+  assert.ok(route.includes("EMAIL_VERIFICATION_CODE_PEPPER"));
+  assert.ok(route.includes("verificationPepperConfigured"));
+  assert.ok(route.includes("databaseLatencyMs"));
+  assert.ok(route.includes("timeoutMS: 3000"));
+  assert.ok(route.includes('code: "SUPER_ADMIN_AUTH_REQUIRED"'));
+  assert.ok(route.includes('code: "RECENT_MFA_REQUIRED"'));
+  assert.ok(route.includes("const timestamp = new Date().toISOString()"));
   assert.ok(route.includes('process.env.SUPER_ADMIN_MFA_STAGING_MODE === "true"'));
   assert.ok(route.includes("process.env.MFA_STAGING_MONGODB_URI"));
-  assert.ok(client.includes("response.status === 403"));
+  assert.ok(route.includes("process.env.R2_PUBLIC_URL"));
+  assert.ok(client.includes('payload.code === "SUPER_ADMIN_AUTH_REQUIRED"'));
+  assert.ok(client.includes('payload.code === "RECENT_MFA_REQUIRED"'));
+  assert.ok(client.includes('state === "authentication-required"'));
   assert.ok(client.includes('state === "reauthentication-required"'));
+  assert.ok(client.includes('href="/super-admin/login"'));
   assert.ok(client.includes('href="/super-admin/step-up"'));
+});
+
+
+test("complaints panel is exposed when its existing Trust & safety feature is enabled", () => {
+  assert.ok(dashboard.includes('title: "Complaints & payment assistance"'));
+  assert.ok(dashboard.includes('href: "/super-admin/complaints"'));
+  assert.ok(dashboard.includes('status: "Trust & safety"'));
+  assert.ok(availableStatuses.has("Trust & safety"), "Trust & safety status must render an Open panel link");
+  const page = read("../src/app/super-admin/complaints/page.tsx");
+  const route = read("../src/app/api/super-admin/complaints/route.ts");
+  assert.ok(page.includes("ComplaintsQueueClient"));
+  assert.ok(route.includes('getCurrentSuperAdmin({ requireRecentMfa: true })'));
+  assert.ok(route.includes('action: "complaint_status_changed"'));
 });

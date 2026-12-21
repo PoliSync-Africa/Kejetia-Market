@@ -16,9 +16,11 @@ type HealthPayload = {
     ai?: { gemini?: "configured" | "partial" | "not_configured" };
   };
   scope?: string;
+  code?: "SUPER_ADMIN_AUTH_REQUIRED" | "RECENT_MFA_REQUIRED";
+  error?: string;
 };
 
-type HealthState = "loading" | "healthy" | "degraded" | "unreachable" | "reauthentication-required";
+type HealthState = "loading" | "healthy" | "degraded" | "unreachable" | "authentication-required" | "reauthentication-required";
 
 function formatTimestamp(value?: string) {
   if (!value) return "Not available";
@@ -37,13 +39,17 @@ export default function SystemHealthClient() {
     try {
       const response = await fetch("/api/super-admin/system-health", { cache: "no-store", headers: { Accept: "application/json" } });
       const payload = await response.json() as HealthPayload;
-      if (response.status === 403) {
-        setHealth(null);
-        setState("reauthentication-required");
-        setMessage("Your recent MFA verification has expired. Complete Super Admin step-up verification, then run the checks again.");
+      setHealth(payload);
+      if (response.status === 403 && payload.code === "SUPER_ADMIN_AUTH_REQUIRED") {
+        setState("authentication-required");
+        setMessage("Your Super Admin session is missing or expired. Sign in again to access system diagnostics.");
         return;
       }
-      setHealth(payload);
+      if (response.status === 403 && payload.code === "RECENT_MFA_REQUIRED") {
+        setState("reauthentication-required");
+        setMessage("Recent MFA verification is required. Complete step-up verification, then run the checks again.");
+        return;
+      }
       if (response.ok && payload.status === "ok" && payload.checks?.database === "reachable") {
         setState("healthy");
         setMessage("The database is reachable. Dependency rows below report configuration presence, not provider uptime.");
@@ -60,8 +66,8 @@ export default function SystemHealthClient() {
 
   useEffect(() => { void checkHealth(); }, [checkHealth]);
 
-  const statusLabel = state === "healthy" ? "Healthy" : state === "degraded" ? "Degraded" : state === "unreachable" ? "Check failed" : state === "reauthentication-required" ? "MFA required" : "Checking";
-  const StatusIcon = state === "healthy" ? CheckCircle2 : state === "degraded" ? AlertTriangle : state === "unreachable" ? XCircle : state === "reauthentication-required" ? ShieldCheck : Clock3;
+  const statusLabel = state === "healthy" ? "Healthy" : state === "degraded" ? "Degraded" : state === "unreachable" ? "Check failed" : state === "authentication-required" ? "Sign-in required" : state === "reauthentication-required" ? "MFA required" : "Checking";
+  const StatusIcon = state === "healthy" ? CheckCircle2 : state === "degraded" ? AlertTriangle : state === "unreachable" ? XCircle : state === "authentication-required" || state === "reauthentication-required" ? ShieldCheck : Clock3;
 
   return (
     <main className="app-page">
@@ -84,7 +90,7 @@ export default function SystemHealthClient() {
                 <span className="section-kicker">CURRENT CHECK</span>
                 <h2 style={{ margin: "4px 0" }}>{statusLabel}</h2>
                 <p style={{ margin: 0 }}>{message}</p>
-                {state === "reauthentication-required" && <p style={{ margin: "8px 0 0" }}><Link href="/super-admin/step-up">Complete MFA verification</Link></p>}
+                {state === "authentication-required" && <p style={{ margin: "8px 0 0" }}><Link href="/super-admin/login">Sign in to Super Admin</Link></p>}{state === "reauthentication-required" && <p style={{ margin: "8px 0 0" }}><Link href="/super-admin/step-up">Complete MFA verification</Link></p>}
               </div>
             </div>
             <button type="button" onClick={() => void checkHealth()} disabled={state === "loading"}>
@@ -102,7 +108,7 @@ export default function SystemHealthClient() {
           <div className="metric-card">
             <Activity />
             <span>Health endpoint</span>
-            <strong>{state === "healthy" ? "Responding" : state === "loading" ? "Checking…" : "Degraded / unavailable"}</strong>
+            <strong>{state === "loading" ? "Checking…" : state === "unreachable" ? "Unavailable" : state === "authentication-required" || state === "reauthentication-required" ? "Access restricted" : health ? "Responding" : "Unknown"}</strong>
           </div>
           <div className="metric-card">
             <Clock3 />
