@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Cookie, X } from "lucide-react";
+import { Cookie } from "lucide-react";
 
 type Consent = { necessary: true; analytics: boolean; advertising: boolean };
 const STORAGE_KEY = "kejetia-cookie-preferences";
@@ -72,19 +72,16 @@ export default function CookieConsentBanner() {
       <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
         <Cookie aria-hidden="true" size={22} color="#F36F21" style={{ flex: "0 0 auto", marginTop: 2 }} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <h2 style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 800 }}>Manage your cookie preferences</h2>
+          <h2 style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 800 }}>Your cookie preferences</h2>
           <p style={{ margin: "0 0 12px" }}>
-            Kejetia Online Mall uses essential cookies and browser storage to operate securely. With your consent, we may also use optional analytics and advertising technologies, including Meta Pixel, to understand site usage and measure advertising performance. Optional tracking remains disabled unless you choose to enable it. You can change your preferences at any time.
+            Kejetia Online Mall uses essential cookies to keep the site working. With your permission, optional cookies help us understand site usage and improve your experience. Choose whether to accept or reject optional cookies, or manage your preferences at any time.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-            <button type="button" onClick={() => save(true, true)} style={{ border: "1px solid #F36F21", borderRadius: 3, padding: "9px 13px", background: "#F36F21", color: "#fff", fontWeight: 700, cursor: "pointer" }}>Accept all cookies</button>
-            <button type="button" onClick={() => save(false, false)} style={{ border: "1px solid #202124", borderRadius: 3, padding: "9px 13px", background: "#202124", color: "#fff", fontWeight: 700, cursor: "pointer" }}>Reject optional cookies</button>
+            <button type="button" onClick={() => save(true, true)} style={{ border: "1px solid #F36F21", borderRadius: 3, padding: "9px 16px", background: "#F36F21", color: "#fff", fontWeight: 700, cursor: "pointer" }}>Accept</button>
+            <button type="button" onClick={() => save(false, false)} style={{ border: "1px solid #202124", borderRadius: 3, padding: "9px 16px", background: "#202124", color: "#fff", fontWeight: 700, cursor: "pointer" }}>Reject</button>
             <Link href="/cookies" style={{ display: "inline-flex", alignItems: "center", minHeight: 38, padding: "0 6px", color: "#202124", textDecoration: "underline", fontWeight: 700 }}>Manage preferences</Link>
           </div>
         </div>
-        <button type="button" aria-label="Close cookie consent notice without saving a choice" title="Close notice" onClick={() => setVisible(false)} style={{ flex: "0 0 auto", display: "grid", placeItems: "center", width: 30, height: 30, border: "1px solid #d1d5db", borderRadius: 3, background: "#fff", color: "#4b5563", cursor: "pointer" }}>
-          <X size={16} />
-        </button>
       </div>
     </aside>
   );
