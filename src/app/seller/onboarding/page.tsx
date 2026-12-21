@@ -5,7 +5,7 @@ import Link from "next/link";
 import "../../seller-registration-responsive.css";
 import {
   ArrowLeft, ArrowRight, Building2, Check, CircleAlert, Clock3, Eye, EyeOff,
-  LockKeyhole, Mail, Phone, ShieldCheck, UploadCloud, UserRound,
+  LockKeyhole, Mail, ShieldCheck, UploadCloud, UserRound,
 } from "lucide-react";
 
 type OwnershipType = "individual" | "company";
