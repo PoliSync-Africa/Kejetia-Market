@@ -15,7 +15,7 @@ test("cookie consent banner provides accept, reject, and manage controls", async
   assert.doesNotMatch(banner, /Choose whether to accept or reject optional cookies, or manage your preferences at any time/);
 });
 
-test("cookie banner remembers consent and only repeats a rejection reminder after 30 days", async () => {
+test("cookie banner remembers consent and repeats rejection reminders at randomized intervals", async () => {
   const banner = await read("../src/components/CookieConsentBanner.tsx");
   assert.match(banner, /save\(true, true\)/);
   assert.match(banner, /save\(false, false\)/);
