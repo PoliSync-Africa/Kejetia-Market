@@ -54,7 +54,7 @@ const LEGAL_VERSION = "2026-11-07";
 const DRAFT_KEY = "kejetia-seller-registration-draft-v1";
 const STEPS = [
   { title: "Personal Details", description: "Tell us about yourself. These details will be used to verify your identity." },
-  { title: "Verify Contact", description: "Confirm your email address and Ghana phone number with one-time passwords (OTP)." },
+  { title: "Verify Contact", description: "Confirm your email address with a one-time code. Your Ghana phone number is collected for contact only; phone OTP is not required during registration." },
   { title: "Business Details", description: "Create your secure account and add your shop information." },
   { title: "Optional Identity Verification", description: "Verify your identity now or complete this step later after registration." },
   { title: "Eligibility Consent", description: "Confirm your eligibility and review the vendor policies." },
