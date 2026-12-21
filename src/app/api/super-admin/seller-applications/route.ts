@@ -51,7 +51,6 @@ export async function GET() {
         dateOfBirth: 1,
         ghanaCardNumber: 1,
         phone: 1,
-        phoneVerifiedAt: 1,
         ghanaPostGpsAddress: 1,
         shopLocation: 1,
         dispatchLocation: 1,
@@ -133,7 +132,6 @@ export async function GET() {
         companyName: typeof profile.companyName === "string" ? profile.companyName : "",
         dispatchLocation: typeof profile.dispatchLocation === "string" ? profile.dispatchLocation : "",
         referralSource: typeof profile.referralSource === "string" ? profile.referralSource : "",
-        phoneVerified: Boolean(profile.phoneVerifiedAt),
         emailVerified: Boolean(user?.emailVerifiedAt || user?.verified === true),
         submittedAt: profile.submittedAt || profile.createdAt || profile.updatedAt || null
       }
@@ -194,7 +192,7 @@ export async function POST(request: Request) {
       outcome = "conflict";
       const profile = await db.collection("seller_profiles").findOne(
         { _id: profileId, status: "pending" },
-        { session, projection: { userId: 1, businessType: 1, businessDocumentKeys: 1, ownershipType: 1, phoneVerifiedAt: 1, storeName: 1, dateOfBirth: 1, vendorSubscription: 1 } }
+        { session, projection: { userId: 1, businessType: 1, businessDocumentKeys: 1, ownershipType: 1,, storeName: 1, dateOfBirth: 1, vendorSubscription: 1 } }
       );
       if (!profile) {
         outcome = "not_found";
