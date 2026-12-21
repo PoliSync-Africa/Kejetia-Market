@@ -54,7 +54,7 @@ const LEGAL_VERSION = "2026-11-07";
 const DRAFT_KEY = "kejetia-seller-registration-draft-v1";
 const STEPS = [
   { title: "Personal Details", description: "Tell us about yourself. These details will be used to verify your identity." },
-  { title: "Verify Contact", description: "Confirm your email address and Ghana phone number with one-time passwords (OTP)." },
+  { title: "Verify Contact", description: "Confirm your email address with a one-time code. Your Ghana phone number is collected for contact only; phone OTP is not required during registration." },
   { title: "Business Details", description: "Create your secure account and add your shop information." },
   { title: "Optional Identity Verification", description: "Verify your identity now or complete this step later after registration." },
   { title: "Eligibility Consent", description: "Confirm your eligibility and review the vendor policies." },
@@ -422,6 +422,10 @@ export default function SellerRegistrationPage() {
     if (step === 2) {
       if (!form.whatsappSameAsPhone && form.whatsappPhone.trim() && !normalizeGhanaMobile(form.whatsappPhone)) {
         setMessage("Enter a valid WhatsApp number in the format +233xxxxxxxxx, leave it blank to offer calls only, or use your phone number for both.");
+        return false;
+      }
+      if (!form.referralSource) {
+        setMessage("Please tell us where you heard about Kejetia Online Mall.");
         return false;
       }
       if (form.referralSource === "other" && !form.referralOther.trim()) {
@@ -889,8 +893,8 @@ export default function SellerRegistrationPage() {
               <input value={form.dispatchLocation} onChange={(event) => update("dispatchLocation", event.target.value)} maxLength={200} placeholder="Dispatch address anywhere in Ghana (optional)" />
               <small className="muted">Use an address within your selected shop city.</small>
             </label>
-            <label className="field-label">Where did you hear about Kejetia Online Mall? <span className="muted">(optional)</span>
-              <select value={form.referralSource} onChange={(event) => update("referralSource", event.target.value as ReferralSource | "")}>
+            <label className="field-label">Where did you hear about Kejetia Online Mall? <strong>Required</strong>
+              <select value={form.referralSource} onChange={(event) => update("referralSource", event.target.value as ReferralSource | "")} required>
                 <option value="">Choose a source</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option><option value="instagram">Instagram</option><option value="google">Google / another search engine</option><option value="friend">Friend or family referral</option><option value="whatsapp">WhatsApp</option><option value="advertisement">Online advertisement</option><option value="radio">Radio</option><option value="television">Television</option><option value="influencer">Influencer / content creator</option><option value="event">Event / community outreach</option><option value="other">Other</option>
               </select>
             </label>

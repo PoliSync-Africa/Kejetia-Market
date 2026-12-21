@@ -272,7 +272,8 @@ export async function POST(request: Request) {
   const submittedWhatsappPhone = textValue(body.whatsappPhone);
   const whatsappPhone = whatsappSameAsPhone ? phone : (submittedWhatsappPhone ? (normalizeGhanaMobilePhone(submittedWhatsappPhone) || "") : "");
   if (wantsSeller && !whatsappSameAsPhone && submittedWhatsappPhone && !whatsappPhone) return jsonError("Enter a valid WhatsApp number or leave it blank to offer phone contact only.");
-  if (wantsSeller && referralSource && !REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number])) return jsonError("Choose a valid referral source or leave it blank.");
+  if (wantsSeller && !referralSource) return jsonError("Please tell us where you heard about Kejetia Online Mall.");
+  if (wantsSeller && !REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number])) return jsonError("Choose a valid referral source.");
   if (wantsSeller && referralSource === "other" && !referralOther) return jsonError("Please specify where you heard about Kejetia Online Mall.");
   if (wantsSeller && referralSource !== "other" && referralOther) return jsonError("Only provide an explanation when you select Other.");
   const emailVerificationChallengeId = textValue(body.emailVerificationChallengeId);
