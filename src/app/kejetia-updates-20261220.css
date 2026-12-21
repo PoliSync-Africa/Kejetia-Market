@@ -333,3 +333,58 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
   background: #f2f3f5 !important;
   color: #697079 !important;
 }
+
+
+/* Category menu interaction polish: keep the trigger out of the open panel and
+   make the View all action persistently visible at narrow and wide widths. */
+html body main.storefront-rebuild-v1 .kejetia-category-mega-trigger[aria-expanded="true"] {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-heading {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-heading > div {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-view-all {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-width: max-content !important;
+  min-height: 36px !important;
+  margin: 0 !important;
+  padding: 7px 10px !important;
+  border: 1px solid #c74300 !important;
+  background: #ffffff !important;
+  color: #c74300 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-view-all:focus-visible {
+  outline: 2px solid #c74300 !important;
+  outline-offset: 3px !important;
+}
+@media (max-width: 420px) {
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-heading {
+    gap: 6px !important;
+  }
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-view-all {
+    min-height: 32px !important;
+    padding: 6px 7px !important;
+    font-size: 11px !important;
+  }
+}
