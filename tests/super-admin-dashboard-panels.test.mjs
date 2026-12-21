@@ -137,7 +137,7 @@ test("Super Admin system health uses runtime provider variables and handles expi
   assert.ok(route.includes("EMAIL_VERIFICATION_CODE_PEPPER"));
   assert.ok(route.includes("verificationPepperConfigured"));
   assert.ok(route.includes("databaseLatencyMs"));
-  assert.ok(route.includes("maxTimeMS: 3000"));
+  assert.ok(route.includes("timeoutMS: 3000"));
   assert.ok(route.includes('code: "SUPER_ADMIN_AUTH_REQUIRED"'));
   assert.ok(route.includes('code: "RECENT_MFA_REQUIRED"'));
   assert.ok(route.includes("const timestamp = new Date().toISOString()"));
