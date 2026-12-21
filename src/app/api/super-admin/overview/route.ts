@@ -60,8 +60,7 @@ export async function GET() {
       platformFee: Number.isFinite(totals.platformFee) ? totals.platformFee : 0,
       sellerNet: Number.isFinite(totals.sellerNet) ? totals.sellerNet : 0,
       heldPayouts,
-      eligiblePayouts,
-      commissionRatePercent: 5
+      eligiblePayouts
     }
   }, { headers: { "Cache-Control": "no-store" } });
 }
