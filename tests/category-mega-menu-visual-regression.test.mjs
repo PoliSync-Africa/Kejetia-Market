@@ -10,6 +10,8 @@ test("final loaded stylesheet keeps category menu labels readable and bounds the
   assert.ok(layout.indexOf('import "./kejetia-updates-20261220.css"') > layout.indexOf('import "./premium-interface-polish.css"'), "repair stylesheet must load after the earlier category styles");
   const repair = css.slice(css.lastIndexOf("/* Category mega-menu final cascade repair."));
   assert.ok(repair.length > 0, "final cascade repair must exist at the end of the last-loaded stylesheet");
+  assert.ok(repair.includes("main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-menu"), "selector must match the category rail nested inside the header, not assume it is a direct child of main");
+  assert.ok(!repair.includes("main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip"), "do not use a direct-child selector that misses the nested category rail");
   assert.match(repair, /\.kejetia-category-mega-menu\s*\{[^}]*width:\s*min\(1120px, calc\(100vw - 32px\)\) !important/);
   assert.match(repair, /\.kejetia-category-option-label[\s\S]*?color: #303944 !important/);
   assert.match(repair, /\.kejetia-category-tile-label\s*\{[^}]*color: #303944 !important/);
