@@ -27,3 +27,13 @@ test("shared action-control motion respects reduced-motion preferences", async (
   assert.match(styles, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   assert.match(styles, /animation:\s*none\s*!important/);
 });
+
+test("historical orders refresh uses shared async feedback and awaits the real request", async () => {
+  const page = await read("src/app/admin/orders/page.tsx");
+
+  assert.match(page, /import ActionControl from ["']@\/components\/ActionControl["']/);
+  assert.match(page, /const loadOrders = useCallback\(async \(\) =>/);
+  assert.match(page, /await fetch\(["']\/api\/admin\/orders/);
+  assert.match(page, /<ActionControl[\s\S]*?onAction=\{loadOrders\}[\s\S]*?runningLabel=["']Refreshing…["']/);
+  assert.doesNotMatch(page, /setRefreshKey/);
+});
