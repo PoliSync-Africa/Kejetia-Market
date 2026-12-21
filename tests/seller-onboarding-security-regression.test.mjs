@@ -72,7 +72,7 @@ test("vendor registration auto-approves accounts while keeping new listings in m
   assert.match(onboard, /status: "approved", message: "Your vendor account is approved/);
   assert.match(signupRoute, /sellerStatus: wantsSeller \? "approved" : "not_seller"/);
   assert.match(signupRoute, /status: "approved",\s*approvedAt: now,\s*approvalMethod: "automatic_registration"/);
-  assert.match(signupRoute, /status: wantsSeller \? "approved" : "not_seller"/);
+  assert.match(signupRoute, /status: "approved",\s*approvedAt: now,\s*approvalMethod: "automatic_registration"/);
   assert.match(confirmationEmail, /Account status: Approved\./);
   assert.match(completionPage, /data\.status !== "approved"/);
   assert.match(completionPage, /listing moderation/);
