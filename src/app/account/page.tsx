@@ -62,7 +62,6 @@ export default function AccountPage() {
     const requestedReturnToForSignup = params.get("returnTo");
     const requestedReasonParam = params.get("authReason") || "";
     const requestedReasonForSignup = allowedAuthReasons.includes(requestedReasonParam) ? requestedReasonParam : null;
-    const allowedReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"];
     const safeReturnToForSignup = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(requestedReturnToForSignup || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnToForSignup || "") ? requestedReturnToForSignup : null;
     setSignupContinuation(safeReturnToForSignup ? `/signup?returnTo=${encodeURIComponent(safeReturnToForSignup)}${requestedReasonForSignup ? `&authReason=${encodeURIComponent(requestedReasonForSignup)}` : ""}` : "/signup");
     if (params.get("google") === "mfa-required") {
