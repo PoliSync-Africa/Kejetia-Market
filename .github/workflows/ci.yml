@@ -92,8 +92,19 @@ jobs:
             npm-audit-fix-dry-run.stderr
           if-no-files-found: warn
           retention-days: 7
-      - name: Role permission tests
-        run: npm test
+      - name: Role permission tests and skipped-test audit
+        shell: bash
+        run: |
+          set +e
+          node --experimental-strip-types --test --test-reporter=tap tests/*.test.mjs 2>&1 | tee test-results.tap
+          test_status=${PIPESTATUS[0]}
+          node scripts/report-skipped-tests.mjs test-results.tap
+          report_status=$?
+          set -e
+          if [ "$test_status" -ne 0 ]; then
+            exit "$test_status"
+          fi
+          exit "$report_status"
       - name: Type-check
         run: npm run typecheck
       - name: Lint
