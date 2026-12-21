@@ -5,6 +5,7 @@ import { sendVendorRegistrationConfirmationEmail } from "@/lib/seller-confirmati
 import { sendAccountWelcomeEmail } from "@/lib/account-welcome-email";
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
+import { VENDOR_SUBSCRIPTION_PRICING } from "@/lib/vendor-subscription-pricing.mjs";
 import { cookies } from "next/headers";
 import { ObjectId } from "mongodb";
 import { getDatabase } from "@/lib/mongodb";
@@ -568,7 +569,7 @@ export async function POST(request: Request) {
       ...(googleSubject ? { googleSubject } : {}),
       passwordHash,
       role: wantsSeller ? "seller" : "buyer",
-      sellerStatus: wantsSeller ? "pending" : "not_seller",
+      sellerStatus: wantsSeller ? "approved" : "not_seller",
       ...(dateOfBirth ? { dateOfBirth } : {}),
       ...(wantsSeller ? { businessType, ownershipType, ...(companyName ? { companyName } : {}), phoneVerifiedAt: now } : {}),
       verified: true,
@@ -620,7 +621,17 @@ export async function POST(request: Request) {
         businessDocumentKeys,
         consentGivenAt: now,
         ageEligibilityConfirmedAt: now,
-        status: "pending",
+        status: "approved",
+        approvedAt: now,
+        approvalMethod: "automatic_registration",
+        vendorSubscription: {
+          status: "pending_first_listing",
+          currency: VENDOR_SUBSCRIPTION_PRICING.currency,
+          monthlyPriceGhs: VENDOR_SUBSCRIPTION_PRICING.standardMonthlyPriceGhs,
+          introductoryMonthlyPriceGhs: VENDOR_SUBSCRIPTION_PRICING.introductoryMonthlyPriceGhs,
+          yearlyPriceGhs: VENDOR_SUBSCRIPTION_PRICING.annualPriceGhs,
+          updatedAt: now,
+        },
         createdAt: now,
         updatedAt: now
       });
@@ -700,8 +711,8 @@ export async function POST(request: Request) {
       }
       await createSession(userId);
       return clearGoogleSignupCookie(NextResponse.json({
-        user: { _id: userId.toString(), firstName, surname, email, phone: phone || null, role: "seller", sellerStatus: "pending", businessType },
-        message: "Your shop profile has been created and submitted for seller review."
+        user: { _id: userId.toString(), firstName, surname, email, phone: phone || null, role: "seller", sellerStatus: "approved", businessType },
+        message: "Your vendor account is approved. You can access Vendor Centre now. New listings remain pending review until approved."
       }, { status: 201, headers: { "Cache-Control": "no-store" } }));
     }
 
@@ -714,8 +725,8 @@ export async function POST(request: Request) {
       }
     }
     return clearGoogleSignupCookie(NextResponse.json({
-      user: { _id: userId.toString(), firstName, surname, email, phone, role: wantsSeller ? "seller" : "buyer", sellerStatus: wantsSeller ? "pending" : "not_seller", businessType: wantsSeller ? businessType : null },
-      message: wantsSeller ? "Seller account created. Your complete application is securely submitted and awaiting review." : "Account created."
+      user: { _id: userId.toString(), firstName, surname, email, phone, role: wantsSeller ? "seller" : "buyer", sellerStatus: wantsSeller ? "approved" : "not_seller", businessType: wantsSeller ? businessType : null },
+      message: wantsSeller ? "Your vendor account is approved. You can access Vendor Centre now. New listings remain pending review until approved." : "Account created."
     }, { status: 201, headers: { "Cache-Control": "no-store" } }));
   } catch (error) {
     const shopNameConflict = isSellerStoreNameDuplicateError(error);
