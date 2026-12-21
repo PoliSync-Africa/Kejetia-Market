@@ -137,6 +137,8 @@ test("Super Admin system health uses runtime provider variables and handles expi
   assert.ok(!route.includes("process.env.EMAIL_PROVIDER_API_KEY"));
   assert.ok(route.includes("process.env.ARKESEL_SENDER_ID"));
   assert.ok(route.includes("process.env.R2_PUBLIC_URL"));
+  assert.ok(route.includes('process.env.SUPER_ADMIN_MFA_STAGING_MODE === "true"'));
+  assert.ok(route.includes("process.env.MFA_STAGING_MONGODB_URI"));
   assert.ok(client.includes("response.status === 403"));
   assert.ok(client.includes('state === "reauthentication-required"'));
   assert.ok(client.includes('href="/super-admin/step-up"'));
