@@ -771,7 +771,10 @@ test("production header explicitly places search before Filter and keeps control
 
 test("production header override matches the rendered storefront ancestry and orders search before Filter", async () => {
   const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
-  const fix = css.slice(css.lastIndexOf("/* Final production override: use the actual storefront/header ancestry."));
+  const marker = "/* Final production override: use the actual storefront/header ancestry.";
+  const start = css.lastIndexOf(marker);
+  const nextSection = css.indexOf("\n/* ", start + marker.length);
+  const fix = css.slice(start, nextSection === -1 ? css.length : nextSection);
   assert.ok(fix.length > 0);
   assert.match(fix, /html body \.storefront-rebuild-v1 \.header \.header-main\.container/);
   assert.match(fix, /grid-template-areas:\s*"menu logo search filter actions"/);
