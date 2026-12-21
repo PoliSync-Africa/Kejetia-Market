@@ -73,7 +73,7 @@ export default function PwaPushNotifications() {
     setBusy(true);
     setMessage("");
     try {
-      if (!isStandalone()) throw new Error("Add Kejetia Online Mall to your device's home screen, then open the installed app to enable notifications.");
+      if (!isStandalone()) throw new Error("Add Kejetia Online Mall to your device&apos;s home screen, then open the installed app to enable notifications.");
       if (!publicKey) throw new Error("Push notifications are not configured yet.");
       const permission = await Notification.requestPermission();
       if (permission !== "granted") throw new Error("Notification permission was not granted. You can update this permission in your device settings.");
