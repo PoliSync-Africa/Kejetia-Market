@@ -120,7 +120,7 @@ test("seller entry uses the shared Kejetia account page and keeps seller onboard
   assert.match(authPage, /redirect\("\/seller\/onboarding"\)/);
   assert.match(accountPage, /Create an account to shop and manage orders/);
   assert.match(accountPage, /continueToSeller/);
-  assert.match(accountPage, /window\.location\.assign\(data\.user\?\.role === "seller" \? "\/seller" : "\/seller\/onboarding"\)/);
+  assert.match(accountPage, /router\.push\(data\.user\?\.role === "seller" \? "\/seller" : "\/seller\/onboarding"\)/);
   assert.match(wizard, /fetch\("\/api\/auth\/me"/);
   assert.match(wizard, /fetch\("\/api\/seller\/onboard"/);
 });
