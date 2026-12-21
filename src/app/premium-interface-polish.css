@@ -8201,6 +8201,11 @@ html body main.storefront-rebuild-v1 .kejetia-category-option > svg {
   opacity: 1 !important;
   visibility: visible !important;
 }
+html body main.storefront-rebuild-v1 .kejetia-category-option-label {
+  color: #303944 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
 html body main.storefront-rebuild-v1 .kejetia-category-option.is-active .kejetia-category-option-label,
 html body main.storefront-rebuild-v1 .kejetia-category-option.is-active .kejetia-category-option-label > svg {
   color: #bd3c00 !important;
