@@ -30,7 +30,7 @@ test("cookie consent banner is mounted in the shared application layout", async 
 test("push notification settings retain an explicit opt-in and disable control", async () => {
   const push = await read("../src/components/PwaPushNotifications.tsx");
   assert.match(push, /Notification\.requestPermission\(\)/);
-  assert.match(push, /Enable order alerts/);
-  assert.match(push, /Turn off alerts/);
-  assert.match(push, /Order notifications/);
+  assert.match(push, /Enable notifications/);
+  assert.match(push, /Disable notifications/);
+  assert.match(push, /Stay informed with order notifications/);
 });
