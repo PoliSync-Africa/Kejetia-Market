@@ -1418,47 +1418,7 @@ main.storefront-rebuild-v1:not(#kejetia-legacy) .header .header-main.container >
 }
 
 
-/* Homepage title belongs inside the grey category rail on desktop. */
-@media (min-width: 768px) {
-  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-bar-title {
-    display: flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    flex: 0 0 auto !important;
-    min-width: 0 !important;
-    max-width: 38% !important;
-    padding: 0 14px 0 0 !important;
-    color: #fff !important;
-    white-space: nowrap !important;
-  }
-  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-bar-label,
-  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-bar-title .homepage-seo-heading {
-    color: #fff !important;
-  }
-  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-bar-label {
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    letter-spacing: .04em !important;
-    text-transform: uppercase !important;
-  }
-  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-bar-title .homepage-seo-heading {
-    display: block !important;
-    width: auto !important;
-    margin: 0 !important;
-    font-size: 12px !important;
-    font-weight: 600 !important;
-    line-height: 1.35 !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-  }
-}
-@media (max-width: 767px) {
-  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-bar-title {
-    display: none !important;
-  }
-}
-
+/* Obsolete category-bar-title rules removed: the live markup uses category-promo selectors below. */
 
 /* Desktop category strip: provide enough contrast for its heading and label. */
 @media (min-width: 761px) {
