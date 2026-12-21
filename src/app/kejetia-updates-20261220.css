@@ -173,7 +173,7 @@ html body .product-modal .vendor-contact-panel .conversation-starters-rail { max
 /* Category mega-menu final cascade repair.
    This file is imported after the legacy storefront stylesheets. Keep these
    selectors scoped to the homepage category menu so unrelated dialogs are untouched. */
-html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-mega-menu {
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-menu {
   position: fixed !important;
   inset: 112px auto auto clamp(8px, 2vw, 24px) !important;
   width: min(1120px, calc(100vw - 32px)) !important;
@@ -186,8 +186,8 @@ html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-stri
   z-index: 2147483003 !important;
   box-sizing: border-box !important;
 }
-html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-sidebar,
-html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-mega-content {
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-sidebar,
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-content {
   min-width: 0 !important;
   min-height: 0 !important;
   max-height: 100% !important;
@@ -195,24 +195,24 @@ html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-stri
   overflow-y: auto !important;
   overscroll-behavior: contain !important;
 }
-html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-option-label,
-html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-option-label *,
-html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-option > svg {
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-option-label,
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-option-label *,
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-option > svg {
   color: #303944 !important;
   opacity: 1 !important;
   visibility: visible !important;
 }
-html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-option.is-active .kejetia-category-option-label,
-html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-option.is-active .kejetia-category-option-label > svg {
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-option.is-active .kejetia-category-option-label,
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-option.is-active .kejetia-category-option-label > svg {
   color: #bd3c00 !important;
 }
-html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-tile {
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-tile {
   color: #303944 !important;
   font-size: 12px !important;
   opacity: 1 !important;
   visibility: visible !important;
 }
-html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-tile-label {
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-tile-label {
   display: block !important;
   max-width: 132px !important;
   color: #303944 !important;
@@ -225,32 +225,32 @@ html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-stri
   overflow: visible !important;
   -webkit-line-clamp: unset !important;
 }
-html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-view-all {
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-view-all {
   color: #c74300 !important;
   opacity: 1 !important;
   visibility: visible !important;
 }
-html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-tile-grid {
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-tile-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   align-items: start !important;
   gap: 16px 12px !important;
 }
-html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-tile-image {
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-tile-image {
   width: 64px !important;
   height: 64px !important;
 }
 @media (max-width: 1120px) and (min-width: 761px) {
-  html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-mega-menu {
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-menu {
     width: calc(100vw - 32px) !important;
     max-width: calc(100vw - 32px) !important;
     grid-template-columns: 220px minmax(0, 1fr) !important;
   }
-  html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-tile-grid {
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-tile-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 }
 @media (max-width: 760px) {
-  html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-mega-menu {
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-menu {
     top: 104px !important;
     left: 8px !important;
     right: 8px !important;
@@ -259,10 +259,10 @@ html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-stri
     max-height: calc(100dvh - 112px) !important;
     grid-template-columns: minmax(0, 1fr) !important;
   }
-  html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-sidebar {
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-sidebar {
     max-height: 38dvh !important;
   }
-  html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip .kejetia-category-tile-grid {
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-tile-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
