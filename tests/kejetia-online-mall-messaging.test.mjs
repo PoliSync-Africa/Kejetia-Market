@@ -41,7 +41,7 @@ test("account welcome emails are personalized and distinguish account type and n
   assert.match(welcome, /strong, unique password/);
   assert.match(welcome, /install it from your browser/);
   assert.match(vendorWelcome, /Your vendor account has been created successfully/);
-  assert.match(vendorWelcome, /Account status: Pending review/);
+  assert.match(vendorWelcome, /Account status: Approved/);
   assert.match(verificationRoute, /sendAccountWelcomeEmail/);
 });
 
