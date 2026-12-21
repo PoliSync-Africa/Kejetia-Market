@@ -21,6 +21,7 @@ test("final loaded stylesheet keeps category menu labels readable and bounds the
   assert.ok(repair.includes("grid-template-rows: minmax(0, 1fr) !important;"));
   assert.ok(repair.includes("overflow-y: auto !important;"));
   assert.ok(repair.includes("height: calc(100dvh - 112px) !important;"));
+  assert.ok(repair.includes("grid-template-rows: minmax(0, min(38dvh, 280px)) minmax(0, 1fr) !important;"), "mobile menu must allocate separate bounded rows to the sidebar and content");
   assert.ok(repair.includes("@media (min-width: 761px) and (max-width: 1120px)"), "only compact desktop widths should collapse the Support label");
   assert.ok(home.includes('typeof candidate === "string" && candidate.length > 0 && !usedMegaMenuImageSources.has(candidate)'));
   assert.ok(home.includes('<span className="kejetia-category-option-label"><CategoryIcon size={16} aria-hidden="true" /> {categoryName(category.name)}</span>'));
