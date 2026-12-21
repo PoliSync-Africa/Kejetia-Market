@@ -811,7 +811,7 @@ export default function SellerRegistrationPage() {
             </label>
             <section className="form-stack" aria-label="Customer contact options">
               <h3>Customer contact options</h3>
-              <p className="muted">Choose the number customers should use to call you and the number they should use to contact you on WhatsApp. Your verified account number remains the phone-call contact unless you choose a different WhatsApp number.</p>
+              <p className="muted">Choose the number customers should use to call you and the number they should use to contact you on WhatsApp. Your account phone number remains the phone-call contact unless you choose a different WhatsApp number.</p>
               <label className="field-label" style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
                 <input
                   type="checkbox"
