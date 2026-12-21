@@ -37,7 +37,7 @@ export async function GET() {
   if (process.env.MONGODB_URI?.trim()) {
     const startedAt = Date.now();
     try {
-      await (await getDatabase()).command({ ping: 1 }, { maxTimeMS: 3000 });
+      await (await getDatabase()).command({ ping: 1 }, { timeoutMS: 3000 });
       database = "reachable";
       databaseLatencyMs = Date.now() - startedAt;
     } catch {
