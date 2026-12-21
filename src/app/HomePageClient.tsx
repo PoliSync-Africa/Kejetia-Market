@@ -341,8 +341,8 @@ const HEADER_ANNOUNCEMENT_GROUPS: readonly (readonly HeaderAnnouncement[])[] = [
 
 type SeoProductLink = { slug: string; name: string };
 
-export default function HomePage({
-  const router = useRouter(); seoProductLinks = [], initialCatalogueStatus = "unavailable", mobileLayout: phoneDevice = false }: { seoProductLinks?: SeoProductLink[]; initialCatalogueStatus?: "available" | "empty" | "unavailable"; mobileLayout?: boolean }) {
+export default function HomePage({ seoProductLinks = [], initialCatalogueStatus = "unavailable", mobileLayout: phoneDevice = false }: { seoProductLinks?: SeoProductLink[]; initialCatalogueStatus?: "available" | "empty" | "unavailable"; mobileLayout?: boolean }) {
+  const router = useRouter();
   // Phones are recognised on the server; a narrow window on any other device
   // switches to the same single mobile storefront once the page has loaded.
   const [narrowViewport, setNarrowViewport] = useState(false);
