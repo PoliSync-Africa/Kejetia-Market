@@ -12,15 +12,18 @@ test("cookie consent banner provides accept, reject, and manage controls", async
   assert.match(banner, /href="\/cookies"/);
   assert.match(banner, /kejetia-cookie-preferences/);
   assert.doesNotMatch(banner, /Meta Pixel|metapixel/i);
+  assert.doesNotMatch(banner, /Choose whether to accept or reject optional cookies, or manage your preferences at any time/);
 });
 
-test("cookie banner saves explicit choices and notifies existing trackers", async () => {
+test("cookie banner remembers consent and only repeats a rejection reminder after 30 days", async () => {
   const banner = await read("../src/components/CookieConsentBanner.tsx");
   assert.match(banner, /save\(true, true\)/);
   assert.match(banner, /save\(false, false\)/);
+  assert.match(banner, /kejetia-cookie-consent-decision/);
+  assert.match(banner, /REJECTION_REMINDER_INTERVAL_MS = 30 \* 24 \* 60 \* 60 \* 1000/);
+  assert.match(banner, /decision\.choice === "rejected"/);
+  assert.match(banner, /Date\.now\(\) - decision\.decidedAt >= REJECTION_REMINDER_INTERVAL_MS/);
   assert.match(banner, /kejetia-cookie-preferences-updated/);
-  assert.match(banner, /setVisible\(false\)/);
-  assert.match(banner, /Optional cookies help us understand site usage/);
 });
 
 test("cookie consent banner is mounted in the shared application layout", async () => {
