@@ -4,7 +4,7 @@ export function getResponsiveHeroImageUrl(src, width) {
   const candidate = new URL(src);
   const originalWidth = Number(candidate.searchParams.get("w")) || 1200;
   const originalHeight = Number(candidate.searchParams.get("h")) || 760;
-  const responsiveWidth = Math.max(1, Math.round(Number(width) || originalWidth);
+  const responsiveWidth = Math.max(1, Math.round(Number(width) || originalWidth));
   candidate.searchParams.set("w", String(responsiveWidth));
   candidate.searchParams.set("h", String(Math.round(responsiveWidth * originalHeight / originalWidth)));
   candidate.searchParams.set("q", "75");
