@@ -756,7 +756,7 @@ export default function SellerRegistrationPage() {
               <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => update("phone", formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" aria-describedby="seller-phone-help" required />
               <small id="seller-phone-help" className="muted">Enter a valid contact number in the international format +233xxxxxxxxx. No SMS verification is needed during registration.</small>
             </label>
-          </section>
+          </section>}
 
           {step === 2 && <section className="form-stack" aria-label="Password">
             <h3>Set up your account password</h3>
