@@ -36,7 +36,7 @@ test("cookie preferences page keeps saved choices and reminder schedule synchron
   assert.match(preferences, /!nextAnalytics && !nextAdvertising/);
   assert.match(preferences, /"customized"/);
   const banner = await read("../src/components/CookieConsentBanner.tsx");
-  assert.match(banner, /"accepted" \\| "rejected" \\| "customized"/);
+  assert.ok(banner.includes('"accepted" | "rejected" | "customized"'));
   assert.match(preferences, /nextReminderAt: randomRejectionReminderAt\(now\)/);
   assert.match(preferences, /kejetia-cookie-preferences-updated/);
 });
