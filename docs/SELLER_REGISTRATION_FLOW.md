@@ -11,7 +11,7 @@ The `/seller/register` page separates sign-in from seller registration. Existing
 
 ## Five registration pages and a separate confirmation page
 
-The wizard shows one page at a time. The progress indicator reaches 80% on the fifth form page; a successful submission opens the separate confirmation page at 100%.
+The wizard shows one page at a time. The progress indicator reaches 80% on the fifth form page; a successful submission automatically approves the vendor account and opens the separate confirmation page at 100%. Product listings still require separate moderation and remain hidden until approved.
 
 1. **Page 1 — Personal Data:** legal first name, surname and date of birth. Seller applicants must be at least **21 years old**.
 2. **Page 2 — Email Address & Phone Number:** enter a unique email address and Ghana mobile number. Verify each with a one-time code on this page before proceeding. Email and phone fields lock after their respective verification. Landline numbers are not accepted.

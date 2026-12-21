@@ -63,6 +63,23 @@ test("seller onboarding consumes both OTP challenges atomically with the applica
   assert.match(onboard, /SELLER_EMAIL_VERIFICATION_CONFLICT/);
 });
 
+test("vendor registration auto-approves accounts while keeping new listings in moderation", () => {
+  const signupRoute = read("../src/app/api/auth/signup/route.ts");
+  const confirmationEmail = read("../src/lib/seller-confirmation-email.ts");
+  const completionPage = read("../src/app/seller/registration-complete/page.tsx");
+  assert.match(onboard, /sellerStatus: "approved"/);
+  assert.match(onboard, /status: "approved",\s*approvedAt: submittedAt,\s*approvalMethod: "automatic_registration"/);
+  assert.match(onboard, /status: "approved", message: "Your vendor account is approved/);
+  assert.match(signupRoute, /sellerStatus: wantsSeller \? "approved" : "not_seller"/);
+  assert.match(signupRoute, /status: "approved",\s*approvedAt: now,\s*approvalMethod: "automatic_registration"/);
+  assert.match(signupRoute, /status: "approved",\s*approvedAt: now,\s*approvalMethod: "automatic_registration"/);
+  assert.match(confirmationEmail, /Account status: Approved\./);
+  assert.match(completionPage, /data\.status !== "approved"/);
+  assert.match(completionPage, /listing moderation/);
+  assert.match(products, /status: "pending_review"/);
+  assert.match(products, /Your listing has been submitted for review/);
+});
+
 test("pending, unapproved, and non-seller accounts cannot access or publish seller inventory", () => {
   const getStart = products.indexOf("export async function GET()");
   const postStart = products.indexOf("export async function POST(request: Request)");
