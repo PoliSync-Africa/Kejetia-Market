@@ -11,8 +11,6 @@ const sellerOnboarding = read("../src/app/seller/onboarding/page.tsx");
 const signupApi = read("../src/app/api/auth/signup/route.ts");
 const storefrontCss = read("../src/app/pro-storefront.css");
 const settingsPage = read("../src/app/settings/page.tsx");
-const phoneRequestApi = read("../src/app/api/seller/phone-verification/request/route.ts");
-const phoneVerifyApi = read("../src/app/api/seller/phone-verification/verify/route.ts");
 
 test("buyer signup is a dedicated buyer-only page, separate from sign-in and seller onboarding", () => {
   assert.match(buyerSignup, /Create your Kejetia account/);
