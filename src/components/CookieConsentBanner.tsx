@@ -62,7 +62,11 @@ export default function CookieConsentBanner() {
   function save(analytics: boolean, advertising: boolean) {
     const consent: Consent = { necessary: true, analytics, advertising };
     const now = Date.now();
-    const choice = analytics && advertising ? "accepted" : "rejected";
+    const choice = analytics && advertising
+      ? "accepted"
+      : !analytics && !advertising
+        ? "rejected"
+        : "customized";
     const decision: ConsentDecision = {
       choice,
       decidedAt: now,
