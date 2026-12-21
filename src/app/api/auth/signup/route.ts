@@ -315,7 +315,7 @@ export async function POST(request: Request) {
   if (!email) return jsonError("An email address is required to create an account.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError("Enter a valid email address.");
   if (phone && !/^\+?[0-9]{7,15}$/.test(phone)) return jsonError("Enter a valid phone number, including the country code when needed.");
-  if (wantsSeller && (!email || !phone)) return jsonError("Seller accounts require an email address and a verified Ghana mobile number.");
+  if (wantsSeller && (!email || !phone)) return jsonError("Vendor accounts require an email address and a Ghana mobile contact number. Email verification is required; phone OTP is not part of registration.");
   if (password.length < 8 || password.length > 128) return jsonError("Password must be 8–128 characters.");
   if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
     return jsonError("Password must include an uppercase letter, a lowercase letter, a number and a special character.");
@@ -454,7 +454,7 @@ export async function POST(request: Request) {
     let age = todayUtc.getUTCFullYear() - birth.getUTCFullYear();
     if (todayUtc.getUTCMonth() < birth.getUTCMonth() || (todayUtc.getUTCMonth() === birth.getUTCMonth() && todayUtc.getUTCDate() < birth.getUTCDate())) age--;
     if (birth >= todayUtc || age < 21) return jsonError("Seller registration is available only to applicants aged 21 or older.");
-    if (!phone) return jsonError("A phone number is required for seller verification.");
+    if (!phone) return jsonError("A phone number is required for vendor contact.");
     if (!sellerDetails.shopLocation || !sellerDetails.storeName || !sellerDetails.country || !sellerDetails.townCity.trim() || !GHANA_SELLER_REGIONS.some((allowed) => normalizeSellerRegion(allowed) === normalizeSellerRegion(sellerDetails.region))) {
       return jsonError("Enter your shop details and select one of Ghana’s 16 regions. GhanaPostGPS and dispatch addresses are optional.");
     }
