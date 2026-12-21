@@ -1777,7 +1777,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
     const hintedImage = MEGA_MENU_IMAGE_HINTS.find((hint) => hint.keywords.some((keyword) => normalizedLabel.includes(keyword)));
     const productImage = bestProduct && bestProduct.score >= neededScore ? bestProduct.product.image : undefined;
     const image = [productImage, hintedImage?.src, ...MEGA_MENU_DEFAULT_IMAGES]
-      .find((candidate): candidate is string => Boolean(candidate) && !usedMegaMenuImageSources.has(candidate))
+      .find((candidate): candidate is string => typeof candidate === "string" && candidate.length > 0 && !usedMegaMenuImageSources.has(candidate))
       || "/assets/product-image-placeholder.svg";
     usedMegaMenuImageSources.add(image);
     return { label, image };
