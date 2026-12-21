@@ -1,0 +1,27 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+
+test("shared ActionControl exposes explicit async lifecycle and prevents duplicate invocation", async () => {
+  const component = await read("src/components/ActionControl.tsx");
+
+  assert.match(component, /export type ActionControlState\s*=\s*"idle"\s*\|\s*"running"\s*\|\s*"success"\s*\|\s*"error"/);
+  assert.match(component, /onAction\s*:\s*\(\)\s*=>\s*Promise<void>\s*\|\s*void/);
+  assert.match(component, /useRef/);
+  assert.match(component, /inFlightRef\.current/);
+  assert.match(component, /aria-live="polite"/);
+  assert.match(component, /aria-busy=/);
+  assert.match(component, /role="status"/);
+  assert.match(component, /role="alert"/);
+  assert.match(component, /onClick=\{handleClick\}/);
+});
+
+test("shared action-control motion respects reduced-motion preferences", async () => {
+  const styles = await read("src/app/platform-design-system.css");
+  assert.match(styles, /\.km-action-control/);
+  assert.match(styles, /\.km-action-control__spinner/);
+  assert.match(styles, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(styles, /animation:\s*none\s*!important/);
+});
