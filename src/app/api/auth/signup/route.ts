@@ -13,7 +13,7 @@ import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
 import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
 import { cleanEmail, createSession, hashPassword } from "@/lib/auth";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
-import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
+import { normalizeGhanaMobilePhone } from "@/lib/seller-phone-verification";
 import { encryptSellerPayoutDetails, getSellerPayoutEncryptionKey } from "@/lib/seller-payout-security";
 import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
 import { verifySignedGooglePayload } from "@/lib/google-oauth";
@@ -275,8 +275,6 @@ export async function POST(request: Request) {
   if (wantsSeller && referralSource && !REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number])) return jsonError("Choose a valid referral source or leave it blank.");
   if (wantsSeller && referralSource === "other" && !referralOther) return jsonError("Please specify where you heard about Kejetia Online Mall.");
   if (wantsSeller && referralSource !== "other" && referralOther) return jsonError("Only provide an explanation when you select Other.");
-  const phoneVerificationChallengeId = textValue(body.phoneVerificationChallengeId);
-  const phoneVerificationToken = textValue(body.phoneVerificationToken);
   const emailVerificationChallengeId = textValue(body.emailVerificationChallengeId);
   const emailVerificationToken = textValue(body.emailVerificationToken);
   const ageEligibilityConsent = body.ageEligibilityConsent === true || body.ageEligibilityConsent === "true";
@@ -399,7 +397,6 @@ export async function POST(request: Request) {
     googleSubject = pending.sub;
   }
 
-  let phoneVerificationRecord: SellerPhoneVerificationChallenge | null = null;
   let emailVerificationRecord: SellerEmailVerificationChallenge | null = null;
   let emailVerificationTokenHash = "";
   {
@@ -420,31 +417,6 @@ export async function POST(request: Request) {
       if (!emailVerificationRecord) return jsonError("Your email verification has expired or does not match this email address. Verify your email again.", 400);
     }
 
-    // Phone OTP is mandatory for sellers, but optional for buyer accounts.
-    // If a buyer elects to verify their phone, validate the proof before saving it
-    // as verified. An unverified optional number is never marked phoneVerifiedAt.
-    if (wantsSeller && (!phoneVerificationChallengeId || !phoneVerificationToken)) {
-      return jsonError("Verify your Ghana mobile number before submitting your seller registration.");
-    }
-    if (phoneVerificationChallengeId && phoneVerificationToken) {
-      if (!phone) return jsonError("Enter your Ghana mobile number before verifying it.");
-      let tokenHash: string;
-      try {
-        tokenHash = hashSellerPhoneToken(phoneVerificationToken);
-      } catch {
-        return jsonError("Mobile verification is not configured securely. Please contact support.", 503);
-      }
-      phoneVerificationRecord = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({
-        _id: phoneVerificationChallengeId,
-        phone,
-        email,
-        userId: { $exists: false },
-        verifiedAt: { $type: "date" },
-        verificationTokenHash: tokenHash,
-        expiresAt: { $gt: now }
-      });
-      if (!phoneVerificationRecord) return jsonError("Your mobile verification has expired or does not match this email and number. Verify your phone again.", 400);
-    }
   }
 
   let verifiedShopGps: SignupGpsVerification | null = null;
@@ -521,7 +493,6 @@ export async function POST(request: Request) {
     }
     if (!form) return jsonError("Seller registration form data is required.");
     if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before submitting your seller registration.");
-    if (!phoneVerificationChallengeId || !phoneVerificationToken) return jsonError("Verify your mobile number before submitting your seller registration.");
     if (ownershipType === "company" && businessDocumentFiles.length === 0) {
       return jsonError("Company accounts must upload a business registration document.");
     }
@@ -571,11 +542,10 @@ export async function POST(request: Request) {
       role: wantsSeller ? "seller" : "buyer",
       sellerStatus: wantsSeller ? "approved" : "not_seller",
       ...(dateOfBirth ? { dateOfBirth } : {}),
-      ...(wantsSeller ? { businessType, ownershipType, ...(companyName ? { companyName } : {}), phoneVerifiedAt: now } : {}),
+      ...(wantsSeller ? { businessType, ownershipType, ...(companyName ? { companyName } : {}) } : {}),
       verified: true,
       emailVerificationRequired: false,
       emailVerifiedAt: now,
-      ...(phoneVerificationRecord ? { phoneVerifiedAt: now } : {}),
       legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: wantsSeller ? "seller" : "buyer", ...(wantsSeller ? { ageEligibilityMinimum: 21, ageEligibilityConfirmed: true } : {}) },
       createdAt: now,
       updatedAt: now
@@ -604,7 +574,6 @@ export async function POST(request: Request) {
         dateOfBirth,
         ...(verifyIdentityNow ? { ghanaCardNumber, identityVerificationStatus: "pending_review" } : { identityVerificationStatus: "not_started" }),
         phone,
-        phoneVerifiedAt: now,
         ...sellerDetails,
         ...(verifiedShopGps ? { shopGps: { latitude: verifiedShopGps.latitude, longitude: verifiedShopGps.longitude, accuracy: verifiedShopGps.accuracy, placeName: verifiedShopGps.placeName, verifiedRegion: verifiedShopGps.region, verifiedAt: now } } : {}),
         ...(normalizedStoreName ? { storeNameNormalized: normalizedStoreName } : {}),
@@ -671,24 +640,6 @@ export async function POST(request: Request) {
     }
 
     {
-      if (phoneVerificationRecord) {
-        let tokenHash: string;
-        try {
-          tokenHash = hashSellerPhoneToken(phoneVerificationToken);
-        } catch {
-          throw new Error("Mobile verification could not be completed. Request a new code.");
-        }
-        const consumedPhoneChallenge = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").deleteOne({
-          _id: phoneVerificationChallengeId,
-          phone,
-          email,
-          userId: { $exists: false },
-          verifiedAt: { $type: "date" },
-          verificationTokenHash: tokenHash,
-          expiresAt: { $gt: new Date() }
-        });
-        if (consumedPhoneChallenge.deletedCount !== 1) throw new Error("Mobile verification expired. Request a new code and submit again.");
-      }
       if (!googleSubject) {
         const consumedEmailChallenge = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").deleteOne({
           _id: emailVerificationChallengeId,
