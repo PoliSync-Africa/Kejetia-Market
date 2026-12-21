@@ -20,9 +20,13 @@ test("cookie banner remembers consent and repeats rejection reminders at randomi
   assert.match(banner, /save\(true, true\)/);
   assert.match(banner, /save\(false, false\)/);
   assert.match(banner, /kejetia-cookie-consent-decision/);
-  assert.match(banner, /REJECTION_REMINDER_INTERVAL_MS = 30 \* 24 \* 60 \* 60 \* 1000/);
+  assert.match(banner, /MIN_REJECTION_REMINDER_MS = 7 \\* 24 \\* 60 \\* 60 \\* 1000/);
+  assert.match(banner, /MAX_REJECTION_REMINDER_MS = 21 \\* 24 \\* 60 \\* 60 \\* 1000/);
+  assert.match(banner, /Math\.random\(\)/);
   assert.match(banner, /decision\.choice === "rejected"/);
-  assert.match(banner, /Date\.now\(\) - decision\.decidedAt >= REJECTION_REMINDER_INTERVAL_MS/);
+  assert.match(banner, /MIN_REJECTION_REMINDER_MS = 7 \\* 24 \\* 60 \\* 60 \\* 1000/);
+  assert.match(banner, /MAX_REJECTION_REMINDER_MS = 21 \\* 24 \\* 60 \\* 60 \\* 1000/);
+  assert.match(banner, /Math\.random\(\)/);
   assert.match(banner, /kejetia-cookie-preferences-updated/);
 });
 
