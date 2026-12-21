@@ -14,6 +14,6 @@ test("buyer signup redirects to marketplace while seller onboarding remains inta
   assert.ok(buyerRedirect > sellerRedirect, "seller onboarding must be checked before the generic signup redirect");
   assert.ok(advertiserSigninRedirect > buyerRedirect);
   assert.ok(finalMessage > advertiserSigninRedirect);
-  assert.ok(accountPage.slice(buyerRedirect, advertiserSigninRedirect).includes('window.location.assign("/")'));
-  assert.ok(accountPage.slice(sellerRedirect, buyerRedirect).includes('window.location.assign("/seller")'));
+  assert.ok(accountPage.slice(buyerRedirect, advertiserSigninRedirect).includes('router.push("/")'));
+  assert.ok(accountPage.slice(sellerRedirect, buyerRedirect).includes('router.push("/seller")'));
 });
