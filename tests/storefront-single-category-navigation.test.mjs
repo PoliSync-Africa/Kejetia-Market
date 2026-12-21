@@ -62,3 +62,16 @@ test("two announcement lanes stay fully visible and vertically centered above th
   assert.match(css, /announcement-lanes-layout-fix[\s\S]*?header-main\.container[\s\S]*?margin: 0 !important/,
     "the compact header must start directly below the two announcement lanes");
 });
+
+test("category bar shows the Category wording only on the orange trigger with white text", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+
+  assert.equal(home.includes('className="kejetia-category-promo-label">Category</span>'), false,
+    "remove the duplicate Category label from the grey-bar promo row");
+  assert.equal(home.includes('className="kejetia-category-mega-trigger"') && home.includes("<span>Categories</span>"), true,
+    "keep the category wording on the orange trigger");
+  const contrastRules = css.slice(css.lastIndexOf("Final contrast authority"));
+  assert.ok(contrastRules.includes("color: #FFFFFF !important"), "category trigger text and icon must be white");
+  assert.ok(contrastRules.includes("background: #F36F21 !important"), "category trigger must retain the orange background");
+});
