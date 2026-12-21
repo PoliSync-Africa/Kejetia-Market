@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 import Image from "next/image";
 import { ArrowLeft, Bell, Eye, Globe2, LockKeyhole, ShieldCheck, SlidersHorizontal, UserRound, AlertTriangle, Trash2, PauseCircle, Copy, Share2, Link2 } from "lucide-react";
 
@@ -133,7 +134,7 @@ export default function SettingsPage() {
       {!loading && signedIn && <section className="settings-card"><h2><ShieldCheck size={18}/> Contact verification</h2>
         <p>Email verification is required for registration. Phone OTP is reserved for birthday wishes and password recovery.</p>
         <div className="setting-row"><span><strong>Email address</strong><small>{accountEmail || "No email address on file"}</small></span><span>{accountEmail ? "Required" : "Missing"}</span></div>
-        <label className="setting-row"><span><strong>Ghana mobile number</strong><small>Optional contact number · no registration OTP</small></span><input type="tel" value={accountPhone} readOnly placeholder="+233241234567" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} autoComplete="tel" /></label>
+        <label className="setting-row"><span><strong>Ghana mobile number</strong><small>Optional contact number · no registration OTP</small></span><input type="tel" value={normalizeGhanaMobilePhone(accountPhone) || ""} readOnly placeholder="+233241234567" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} autoComplete="tel" /></label>
       </section>}
       <section className="settings-card"><h2><UserRound size={18}/> Profile & account</h2><p>Keep your account details and profile photo up to date.</p><div className="setting-row"><span className="settings-avatar">{photo ? <Image src={photo} alt="Your profile photo" width={40} height={40} unoptimized /> : <UserRound size={24}/>}</span><span style={{flex:1}}><strong>Profile photo</strong><small>{photo ? "Your updated photo is active on your account." : "Add a photo to personalize your account."}</small></span><Link href="/account" className="button button-soft">Edit</Link></div><div className="settings-footer"><Link className="button button-soft" href="/account">Account details</Link><Link className="button button-soft" href="/orders">Order history</Link></div></section>
       <section className="settings-card"><h2><UserRound size={18}/> Delivery information</h2><p>Save a default delivery address for faster checkout. You can update or delete it at any time; existing orders keep their original delivery details.</p>
