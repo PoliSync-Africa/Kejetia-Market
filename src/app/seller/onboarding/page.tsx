@@ -754,7 +754,7 @@ export default function SellerRegistrationPage() {
             </div>
             <label className="field-label"><span>Ghana Phone number <strong>Required</strong></span>
               <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => update("phone", formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" aria-describedby="seller-phone-help" required />
-              <small id="seller-phone-help" className="muted">Enter exactly 13 characters: +233 followed by nine digits. This is a contact number only; no SMS verification is needed during registration.</small>
+              <small id="seller-phone-help" className="muted">Enter exactly 13 characters: +233 followed by nine digits. Use the exact format +233xxxxxxxxx. This is a contact number only; no SMS verification is needed during registration.</small>
             </label>
           </section>}
 
