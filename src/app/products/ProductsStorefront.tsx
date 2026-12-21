@@ -49,7 +49,7 @@ const cleanPhone = (phone?: string) => {
   return digits;
 };
 
-export default function ProductsStorefront({ seoProductLinks = [] }: { seoProductLinks?: SeoProductLink[] }) {
+export default function ProductsStorefront({ seoProductLinks = [], initialCatalogueStatus = "unavailable" }: { seoProductLinks?: SeoProductLink[]; initialCatalogueStatus?: "available" | "empty" | "unavailable" }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState("featured");
@@ -57,9 +57,9 @@ export default function ProductsStorefront({ seoProductLinks = [] }: { seoProduc
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(false);
-  const [loading, setLoading] = useState(seoProductLinks.length > 0);
+  const [loading, setLoading] = useState(initialCatalogueStatus === "available");
   const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialCatalogueStatus === "unavailable" ? "The catalogue could not be reached. Please try again." : "");
   const [selected, setSelected] = useState<Product | null>(null);
   const [detail, setDetail] = useState<ProductDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
