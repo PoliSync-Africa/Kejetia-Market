@@ -110,14 +110,14 @@ test("shared navigation, registration completion and authenticator labels use cu
   const serviceWorker = read("../public/sw.js");
 
   assert.match(sharedHeader, /className="kejetia-official-logo"/);
-  assert.match(sharedHeader, /src="\/kejetia-market-logo-380\.webp"/);
+  assert.match(sharedHeader, /src="\/kejetia-market-logo-1140\.webp"/);
   assert.match(sharedHeader, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
   assert.match(sharedHeader, /aria-label="Kejetia Market branding"/);
   assert.doesNotMatch(sharedHeader, /kejetia-original-brand-card/);
-  assert.ok(sharedHeader.includes('src="/kejetia-market-logo-380.webp"'));
+  assert.ok(sharedHeader.includes('src="/kejetia-market-logo-1140.webp"'));
   assert.ok(sharedHeader.includes('alt="KEJETIA MARKET ONLINE SHOPPING MALL"'));
   assert.ok(sharedHeader.includes('className="kejetia-official-logo"'));
-  assert.ok(sharedHeader.includes('src="/kejetia-market-logo-380.webp"'));
+  assert.ok(sharedHeader.includes('src="/kejetia-market-logo-1140.webp"'));
   assert.ok(sharedHeader.includes('alt="KEJETIA MARKET ONLINE SHOPPING MALL"'));
   // The approved horizontal logo already contains the tagline; avoid requiring the retired text-only lockup.
   assert.doesNotMatch(sharedHeader, /kejetia-global-tagline/);

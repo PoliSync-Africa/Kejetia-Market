@@ -1983,10 +1983,10 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Online Mall home">
             <Image
               className="kejetia-official-logo"
-              src="/kejetia-market-logo-380.webp"
+              src="/kejetia-market-logo-1140.webp"
               alt="KEJETIA MARKET ONLINE SHOPPING MALL"
-              width={380}
-              height={127}
+              width={1140}
+              height={380}
               sizes="(max-width: 380px) 120px, (max-width: 760px) 145px, 150px"
               unoptimized
               priority
