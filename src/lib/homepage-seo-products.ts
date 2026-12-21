@@ -11,8 +11,13 @@ export type SeoProductLink = { slug: string; name: string };
  * be queried. Demo records and sellers without an eligible subscription are
  * not included.
  */
-export async function getHomepageProductLinks(): Promise<SeoProductLink[]> {
-  if (!process.env.MONGODB_URI) return [];
+export type HomepageProductLinksResult = {
+  status: "available" | "empty" | "unavailable";
+  links: SeoProductLink[];
+};
+
+export async function getHomepageProductLinksResult(): Promise<HomepageProductLinksResult> {
+  if (!process.env.MONGODB_URI) return { status: "unavailable", links: [] };
 
   try {
     const db = await getDatabase();
@@ -31,14 +36,14 @@ export async function getHomepageProductLinks(): Promise<SeoProductLink[]> {
       profiles.map((profile) => String(profile.userId || ""))
         .filter((id) => /^[a-f0-9]{24}$/i.test(id)),
     )];
-    if (!sellerIds.length) return [];
+    if (!sellerIds.length) return { status: "empty", links: [] };
 
     const approvedUsers = await db.collection("users").find(
       { _id: { $in: sellerIds.map((id) => new ObjectId(id)) }, role: "seller", sellerStatus: "approved" },
       { projection: { _id: 1 } },
     ).toArray();
     const approvedSellerIds = approvedUsers.flatMap((user) => [String(user._id), user._id]);
-    if (!approvedSellerIds.length) return [];
+    if (!approvedSellerIds.length) return { status: "empty", links: [] };
 
     const products = await db.collection("products").find(
       {
@@ -51,7 +56,7 @@ export async function getHomepageProductLinks(): Promise<SeoProductLink[]> {
     ).sort({ createdAt: -1 }).limit(12).toArray();
 
     const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-    return products
+    const links = products
       .filter((product) =>
         typeof product.slug === "string" &&
         slugPattern.test(product.slug) &&
@@ -59,8 +64,16 @@ export async function getHomepageProductLinks(): Promise<SeoProductLink[]> {
         product.name.trim().length > 0,
       )
       .map((product) => ({ slug: product.slug as string, name: (product.name as string).trim() }));
+    return links.length > 0
+      ? { status: "available", links }
+      : { status: "empty", links: [] };
   } catch {
     // SEO navigation is supplementary; a database issue must not break the storefront.
-    return [];
+    // Preserve the distinction between a genuinely empty catalogue and an unavailable database.
+    return { status: "unavailable", links: [] };
   }
+}
+
+export async function getHomepageProductLinks(): Promise<SeoProductLink[]> {
+  return (await getHomepageProductLinksResult()).links;
 }
