@@ -469,7 +469,6 @@ export async function POST(request: Request) {
           role: "seller",
           sellerStatus: "approved",
           phone,
-          phoneVerifiedAt: submittedAt,
           businessType,
           ownershipType,
           ...(companyName ? { companyName } : {}),
