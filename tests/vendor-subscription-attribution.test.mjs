@@ -18,9 +18,10 @@ const attributionApi = read("../src/app/api/super-admin/attribution/route.ts");
 const attributionPage = read("../src/app/super-admin/attribution/page.tsx");
 const migration = read("../scripts/grant-existing-vendor-trials.mjs");
 
-test("vendor registration makes referral attribution optional but requires an explanation when Other is selected", () => {
-  assert.match(onboarding, /Where did you hear about Kejetia Online Mall\? <span className="muted">\(optional\)<\/span>/);
-  assert.doesNotMatch(onboarding, /if \(!form\.referralSource\)/);
+test("vendor registration requires referral attribution and an explanation when Other is selected", () => {
+  assert.match(onboarding, /Where did you hear about Kejetia Online Mall\? <strong>Required<\/strong>/);
+  assert.match(onboarding, /if \(!form\.referralSource\)/);
+  assert.match(onboarding, /<select value=\{form\.referralSource\} onChange=\{\(event\) => update\("referralSource", event\.target\.value as ReferralSource \| ""\)\} required>/);
   assert.match(signup, /if \(wantsSeller && referralSource && !REFERRAL_SOURCES\.includes/);
   assert.match(onboardApi, /if \(referralSource && !allowedReferralSources\.includes/);
   assert.match(onboarding, /onChange=\{\(event\) => update\("referralSource", event\.target\.value as ReferralSource \| ""\)\}/);
