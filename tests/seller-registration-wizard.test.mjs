@@ -222,7 +222,7 @@ test("seller approval is blocked until email and applicable company document che
   assert.doesNotMatch(reviewApi, /phone_not_verified/);
   assert.match(reviewApi, /company_document_missing/);
   assert.match(reviewUi, /details\.emailVerified/);
-  assert.match(reviewUi, /details\.phoneVerified/);
+  assert.doesNotMatch(reviewUi, /details\.phoneVerified|mobile verification/);
   assert.match(reviewUi, /details\.ownershipType === "company" && details\.businessDocumentCount === 0/);
 });
 
