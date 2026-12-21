@@ -2671,3 +2671,15 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
     color: #202124 !important;
   }
 }
+
+
+/* Desktop category labels must contrast clearly against the deep-grey bar.
+   The orange Categories button also uses white text for consistency. */
+@media (min-width: 761px) {
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip,
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip a,
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip button:not(.kejetia-category-mega-trigger),
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-trigger {
+    color: #ffffff !important;
+  }
+}
