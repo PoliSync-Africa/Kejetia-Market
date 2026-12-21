@@ -61,9 +61,10 @@ export default function ActionControl({
         setAnnouncement("");
         successTimerRef.current = null;
       }, 1800);
-    } catch (error) {
+    } catch {
+      // Keep internal exception details out of user-facing UI; handlers may log safely upstream.
       setState("error");
-      setAnnouncement(error instanceof Error && error.message.trim() ? error.message : errorMessage);
+      setAnnouncement(errorMessage);
     } finally {
       inFlightRef.current = false;
     }
