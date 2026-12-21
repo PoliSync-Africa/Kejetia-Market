@@ -185,10 +185,10 @@ export async function POST(request: Request) {
   const nextStatus = decision === "approve" ? "approved" : "rejected";
   const session = client.startSession();
 
-  let outcome: "saved" | "not_found" | "conflict" | "phone_not_verified" | "email_not_verified" | "company_document_missing" | "age_not_eligible" = "conflict";
+  let outcome: "saved" | "not_found" | "conflict" | "email_not_verified" | "company_document_missing" | "age_not_eligible" = "conflict";
   let notificationEmail = "";
   let notificationName = "";
-  const getOutcome = (): "saved" | "not_found" | "conflict" | "phone_not_verified" | "email_not_verified" | "company_document_missing" | "age_not_eligible" => outcome;
+  const getOutcome = (): "saved" | "not_found" | "conflict" | "email_not_verified" | "company_document_missing" | "age_not_eligible" => outcome;
   try {
     await session.withTransaction(async () => {
       outcome = "conflict";
@@ -203,10 +203,6 @@ export async function POST(request: Request) {
       if (!(profile.userId instanceof ObjectId)) return;
       if (decision === "approve" && !isEligibleSellerAge(profile.dateOfBirth, reviewedAt)) {
         outcome = "age_not_eligible";
-        return;
-      }
-      if (decision === "approve" && !profile.phoneVerifiedAt) {
-        outcome = "phone_not_verified";
         return;
       }
       if (decision === "approve" && profile.ownershipType === "company" && (!Array.isArray(profile.businessDocumentKeys) || profile.businessDocumentKeys.length === 0)) {
@@ -297,9 +293,6 @@ export async function POST(request: Request) {
     const committedOutcome = getOutcome();
     if (committedOutcome === "not_found") {
       return NextResponse.json({ error: "This vendor application is no longer pending or could not be found." }, { status: 404, headers: NO_STORE });
-    }
-    if (committedOutcome === "phone_not_verified") {
-      return NextResponse.json({ error: "Mobile verification is required before approving this vendor. Ask the applicant to verify the application phone number, then refresh the review list." }, { status: 409, headers: NO_STORE });
     }
     if (committedOutcome === "email_not_verified") {
       return NextResponse.json({ error: "Email verification is required before approving this vendor. Ask the applicant to verify the application email, then refresh the review list." }, { status: 409, headers: NO_STORE });
