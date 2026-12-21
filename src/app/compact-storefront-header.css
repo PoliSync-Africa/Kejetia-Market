@@ -2645,3 +2645,29 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
   background: #F36F21 !important;
   color: #202124 !important;
 }
+
+
+/* Desktop-only correction: keep the full category navigation bar in Shark grey.
+   Mobile styling is intentionally unchanged; the Categories control stays orange. */
+@media (min-width: 761px) {
+  html body main.storefront-rebuild-v1 > header.header > section.trust-strip.kejetia-benefits-strip,
+  html body main.storefront-rebuild-v1 > section.trust-strip.kejetia-benefits-strip,
+  html body .storefront-rebuild-v1 .header section.trust-strip.kejetia-benefits-strip,
+  html body .storefront-rebuild-v1 section.trust-strip.kejetia-benefits-strip {
+    background: #697079 !important;
+    background-color: #697079 !important;
+    background-image: none !important;
+    color: #ffffff !important;
+  }
+
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip > .container.trust-inner {
+    background: #697079 !important;
+    background-color: #697079 !important;
+    color: #ffffff !important;
+  }
+
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-trigger {
+    background: #F36F21 !important;
+    color: #202124 !important;
+  }
+}
