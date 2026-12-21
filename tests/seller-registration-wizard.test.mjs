@@ -179,24 +179,11 @@ test("seller confirmation page and email confirm immediate vendor approval", () 
   assert.match(wizard, /seller\/registration-complete/);
 });
 
-test("mobile OTP is rate-limited, expires, uses hashed codes and fails closed without provider credentials", () => {
-  assert.match(phoneRequest, /isSellerPhoneVerificationConfigured\(\)/);
-  assert.match(phoneRequest, /consumeAuthRateLimit/);
-  assert.match(phoneRequest, /expiresAt: new Date\(now\.getTime\(\) \+ 10 \* 60_000\)/);
-  assert.match(phoneRequest, /sendSellerPhoneVerificationSms\(phone, code,/);
-  assert.doesNotMatch(phoneRequest, /code:\s*code[\s,}]/);
-  assert.match(phoneVerify, /attempts: \{ \$lt: 5 \}/);
-  assert.match(phoneVerify, /verificationTokenHash: tokenHash/);
-  assert.match(phoneVerify, /verificationToken: token/);
-  assert.match(phoneHelper, /createHmac\("sha256"/);
-  assert.match(phoneHelper, /export \{ normalizeGhanaMobilePhone \} from "@\/lib\/ghana-mobile";/);
-  assert.match(phoneRequest, /normalizeGhanaMobilePhone\(body\.phone\)/);
-  assert.match(wizard, /function formatGhanaMobileInput/);
-  assert.match(wizard, /placeholder="\+233xxxxxxxxx"/);
-  assert.match(wizard, /pattern="\[\+\]233\[0-9\]\{9\}"/);
-  assert.match(wizard, /Enter exactly 13 characters: \+233 followed by nine digits/);
-  assert.match(phoneHelper, /ARKESEL_API_KEY/);
-  assert.match(phoneHelper, /ARKESEL_SENDER_ID/);
+test("legacy seller phone OTP endpoints are retired and cannot be used during registration", () => {
+  assert.match(phoneRequest, /status:\s*410/);
+  assert.match(phoneRequest, /Phone OTP is not available through registration/);
+  assert.match(phoneVerify, /status:\s*410/);
+  assert.match(phoneVerify, /Phone OTP is not available through registration/);
 });
 
 test("seller application writes and email challenge consumption are atomic", () => {
