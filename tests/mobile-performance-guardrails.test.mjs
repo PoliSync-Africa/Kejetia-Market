@@ -63,24 +63,19 @@ test("remote product images bypass the app server's Next.js image optimizer", ()
   assert.match(marketplaceImage, /sizes=\{sizes\}/);
 });
 
-test("homepage remote images are sized for their rendered dimensions", () => {
+test("homepage promotion images use responsive delivery and retain the expected slots", () => {
   assert.ok(homepage.includes("photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=675&q=80"));
   assert.ok(homepage.includes("photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1200&h=675&q=80"));
-  assert.match(homepage, /sizes="\(max-width: 760px\) 100vw, 50vw"[^>]*unoptimized/, "premium hero images should use responsive sizing");
-  const promotionImages = [...homepage.matchAll(/<Image\b[^>]*>/g)]
-    .map(([element]) => element)
-    .filter((element) =>
-      element.includes("photo-1483985988355") ||
-      element.includes("photo-1496181133206") ||
-      (/ad\.creativeUrl/.test(element) && /priority\s*=\s*\{\s*slot\s*===\s*0\s*\}/.test(element))
-    );
-  assert.equal(promotionImages.length, 2, "homepage should have two promotion Image elements checked for priority");
-  for (const image of promotionImages) {
-    assert.match(image, /sizes\s*=\s*"\(max-width: 760px\) 100vw, 50vw"/, "promotion images should declare responsive rendered sizes");
-    assert.match(image, /\bunoptimized\b/, "promotion images should bypass the app image optimizer");
-    assert.match(image, /priority\s*=\s*\{\s*slot\s*===\s*0\s*\}/, "promotion image priority should depend on the first slot");
-    assert.match(image, /fetchPriority\s*=\s*\{\s*slot\s*===\s*0\s*\?\s*"high"\s*:\s*"auto"\s*\}/, "fetch priority should be high only for the first slot");
-  }
+  const promotionBlockStart = homepage.indexOf("const promotionImage = womanSlide");
+  assert.notEqual(promotionBlockStart, -1, "fallback promotion slot images should exist");
+  const promotionBlockEnd = homepage.indexOf('<span className="campaign-image-shade" />', promotionBlockStart);
+  assert.notEqual(promotionBlockEnd, -1, "fallback promotion slots should retain their image overlay");
+  const promotionBlock = homepage.slice(promotionBlockStart, promotionBlockEnd);
+  assert.match(promotionBlock, /loader=\{\(\{ src, width \}\) => getResponsiveHeroImageUrl\(src, width\)\}/);
+  assert.match(promotionBlock, /sizes="\(max-width: 760px\) 100vw, 50vw"/);
+  assert.match(promotionBlock, /priority=\{slot === 0\}/);
+  assert.match(promotionBlock, /fetchPriority=\{slot === 0 \? "high" : "auto"\}/);
+  assert.doesNotMatch(promotionBlock, /\bunoptimized\b/, "fallback promotion images should use responsive CDN candidates");
   assert.ok(!homepage.includes("photo-1523275335684-37898b6baf30"), "removed demo watch artwork must not return to the homepage");
   assert.ok(homepage.includes("/assets/product-image-placeholder.svg"), "empty promotion slots should use the Kejetia placeholder");
   assert.ok(!homepage.includes("Minimal watch product"), "removed demo watch listing must not return to the homepage");
