@@ -16,6 +16,8 @@ test("shared ActionControl exposes explicit async lifecycle and prevents duplica
   assert.match(component, /role="status"/);
   assert.match(component, /role="alert"/);
   assert.match(component, /onClick=\{handleClick\}/);
+  assert.match(component, /catch\s*\(error\)\s*\{[\s\S]*?setState\("error"\);[\s\S]*?setAnnouncement\(errorMessage\);/);
+  assert.doesNotMatch(component, /setAnnouncement\(error instanceof Error/);
 });
 
 test("shared action-control motion respects reduced-motion preferences", async () => {
