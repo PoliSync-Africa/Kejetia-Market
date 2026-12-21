@@ -64,7 +64,7 @@ test("buyer signup requires email verification only and enforces buyer role serv
 });
 
 test("account settings do not offer phone OTP outside birthday wishes and password recovery", () => {
-  assert.match(settingsPage, /Phone OTP is reserved for birthday wishes and password recovery/);
+  assert.match(settingsPage, /Phone numbers are contact details only; phone OTP is not used during registration/);
   assert.doesNotMatch(settingsPage, /\/api\/seller\/phone-verification|Send phone verification code|Verify phone/);
   assert.doesNotMatch(buyerSignup, /\/api\/seller\/phone-verification/);
 });
