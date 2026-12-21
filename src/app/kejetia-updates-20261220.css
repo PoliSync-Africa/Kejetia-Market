@@ -144,7 +144,10 @@ html body .product-modal .vendor-contact-panel .conversation-starters-rail { max
     outline: 2px solid #fff;
     outline-offset: 2px;
   }
-  .campaign-deal-tiles {
+  .campaign-deal-flash,
+  .campaign-deal-top,
+  .campaign-deal-best,
+  .campaign-deal-verified {
     display: none !important;
   }
 }
