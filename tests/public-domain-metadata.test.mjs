@@ -45,7 +45,7 @@ test("sitemap and robots continue to use the shared canonical-origin helper", ()
 
 test("homepage SEO title, description, canonical and social preview are branded and complete", () => {
   const homepage = read("../src/app/page.tsx");
-  assert.match(homepage, /const homeTitle = "The Best Place to Buy and Sell in Ghana \| Kejetia Online Mall"/);
+  assert.match(homepage, /const homeTitle = "Kejetia Online Mall Ghana \| The Best Place to Buy and Sell in Ghana"/);
   assert.match(homepage, /const homeDescription = "Discover Kejetia Online Mall, the best place to buy and sell in Ghana/);
   assert.match(homepage, /alternates: \{ canonical: getPublicSiteUrl\(\) \}/);
   assert.match(homepage, /openGraph:[\s\S]*?title: homeTitle[\s\S]*?description: homeDescription[\s\S]*?images: \[\{ url: new URL\("\/og-image\.png"/);
