@@ -685,8 +685,6 @@ export default function SellerRegistrationPage() {
           {emailOtpMessage && <p className={emailVerificationToken ? "form-message is-success" : "form-message"} role="status" aria-live="polite">{emailOtpMessage}</p>}
           {emailVerificationToken && <p className="seller-verified-line"><Check size={16} /> Email address verified.</p>}
         </div>
-          
-        </div>}
       </div>
       <Link className="button button-primary" href="/seller">Continue to Vendor Centre</Link>
       <Link className="button button-soft" href="/account">Account</Link>
