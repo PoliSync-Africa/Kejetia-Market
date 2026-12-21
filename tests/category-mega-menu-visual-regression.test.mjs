@@ -7,7 +7,7 @@ test("category mega-menu keeps labels readable and the panel bounded on desktop"
   const repair = css.slice(css.lastIndexOf("/* Category mega-menu visual regression repair */"));
 
   assert.ok(repair.length > 0, "final category-menu repair must follow earlier conflicting overrides");
-  assert.match(repair, /\.kejetia-category-mega-menu\s*\{[^}]*width:\s*min\(1120px, calc\(100vw - 48px\)\) !important/);
+  assert.match(repair, /\.kejetia-category-mega-menu\s*\{[^}]*width:\s*min\(900px, calc\(100vw - 32px\)\) !important/);
   assert.match(repair, /\.kejetia-category-option-label\s*\{[^}]*color:\s*#303944 !important/);
   assert.match(repair, /\.kejetia-category-tile-label\s*\{[^}]*color:\s*#303944 !important/);
   assert.match(repair, /\.kejetia-category-view-all\s*\{[^}]*color:\s*#c74300 !important/);
@@ -17,6 +17,6 @@ test("category mega-menu keeps labels readable and the panel bounded on desktop"
 test("category tile imagery avoids repeating a product image within the same menu", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   assert.match(home, /const usedMegaMenuImageSources = new Set<string>\(\)/);
-  assert.match(home, /usedMegaMenuImageSources\.has\(bestProduct\.product\.image\)/);
+  assert.match(home, /!usedMegaMenuImageSources\.has\(candidate\)/);
   assert.match(home, /usedMegaMenuImageSources\.add\(image\)/);
 });
