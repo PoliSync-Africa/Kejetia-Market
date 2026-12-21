@@ -8269,3 +8269,26 @@ html body main.storefront-rebuild-v1 .kejetia-category-tile-image {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
+
+@media (min-width: 761px) and (max-width: 1120px) {
+  html body main.storefront-rebuild-v1 .header-main .header-support-menu-wrap {
+    flex: 0 0 36px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main .header-support-action {
+    display: inline-flex !important;
+    justify-content: center !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    padding-inline: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main .header-support-action > span {
+    display: none !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main .search-bar.kejetia-ai-search-bar {
+    flex: 1 1 0 !important;
+    min-width: 120px !important;
+  }
+}
