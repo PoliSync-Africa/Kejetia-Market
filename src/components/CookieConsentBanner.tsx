@@ -5,7 +5,10 @@ import Link from "next/link";
 import { Cookie } from "lucide-react";
 
 type Consent = { necessary: true; analytics: boolean; advertising: boolean };
+type ConsentDecision = { choice: "accepted" | "rejected"; decidedAt: number };
 const STORAGE_KEY = "kejetia-cookie-preferences";
+const DECISION_KEY = "kejetia-cookie-consent-decision";
+const REJECTION_REMINDER_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000;
 
 export default function CookieConsentBanner() {
   const [visible, setVisible] = useState(false);
@@ -20,10 +23,22 @@ export default function CookieConsentBanner() {
         const parsed = JSON.parse(raw) as Partial<Consent>;
         if (parsed.necessary !== true || typeof parsed.analytics !== "boolean" || typeof parsed.advertising !== "boolean") {
           setVisible(true);
+        } else {
+          const decisionRaw = window.localStorage.getItem(DECISION_KEY);
+          if (decisionRaw) {
+            const decision = JSON.parse(decisionRaw) as Partial<ConsentDecision>;
+            if (
+              decision.choice === "rejected" &&
+              typeof decision.decidedAt === "number" &&
+              Date.now() - decision.decidedAt >= REJECTION_REMINDER_INTERVAL_MS
+            ) {
+              setVisible(true);
+            }
+          }
         }
       }
     } catch {
-      // If storage is blocked, still offer the visitor clear consent controls.
+      // If storage is blocked or malformed, still offer clear consent controls.
       setVisible(true);
     }
     setReady(true);
@@ -31,8 +46,13 @@ export default function CookieConsentBanner() {
 
   function save(analytics: boolean, advertising: boolean) {
     const consent: Consent = { necessary: true, analytics, advertising };
+    const decision: ConsentDecision = {
+      choice: analytics && advertising ? "accepted" : "rejected",
+      decidedAt: Date.now()
+    };
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(consent));
+      window.localStorage.setItem(DECISION_KEY, JSON.stringify(decision));
       if (!analytics) {
         window.localStorage.removeItem("kejetia-analytics-visitor");
         window.sessionStorage.removeItem("kejetia-analytics-session");
@@ -74,7 +94,7 @@ export default function CookieConsentBanner() {
         <div style={{ flex: 1, minWidth: 0 }}>
           <h2 style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 800 }}>Your cookie preferences</h2>
           <p style={{ margin: "0 0 12px" }}>
-            Kejetia Online Mall uses essential cookies to keep the site working. With your permission, optional cookies help us understand site usage and improve your experience. Choose whether to accept or reject optional cookies, or manage your preferences at any time.
+            Kejetia Online Mall uses essential cookies to keep the site working. With your permission, optional cookies help us understand site usage and improve your experience.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
             <button type="button" onClick={() => save(true, true)} style={{ border: "1px solid #F36F21", borderRadius: 3, padding: "9px 16px", background: "#F36F21", color: "#fff", fontWeight: 700, cursor: "pointer" }}>Accept</button>
