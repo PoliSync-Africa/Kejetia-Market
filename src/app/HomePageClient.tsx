@@ -1777,9 +1777,8 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
     const hintedImage = MEGA_MENU_IMAGE_HINTS.find((hint) => hint.keywords.some((keyword) => normalizedLabel.includes(keyword)));
     const productImage = bestProduct && bestProduct.score >= neededScore ? bestProduct.product.image : undefined;
     const image = [productImage, hintedImage?.src, ...MEGA_MENU_DEFAULT_IMAGES]
-      .find((candidate): candidate is string => typeof candidate === "string" && candidate.length > 0 && !usedMegaMenuImageSources.has(candidate))
-      || "/assets/product-image-placeholder.svg";
-    usedMegaMenuImageSources.add(image);
+      .find((candidate): candidate is string => typeof candidate === "string" && candidate.length > 0 && !usedMegaMenuImageSources.has(candidate));
+    if (image) usedMegaMenuImageSources.add(image);
     return { label, image };
   });
 
@@ -2231,7 +2230,9 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
                       onClick={() => applyMegaMenuSelection(tile.label, megaMenuActiveCategory === "Featured" ? "All" : megaMenuActiveCategory)}
                     >
                       <span className="kejetia-category-tile-image">
-                        <MarketplaceImage src={tile.image} alt="" width={96} height={96} sizes="96px" loading={index > 4 ? "lazy" : "eager"} />
+                        {tile.image
+                          ? <MarketplaceImage src={tile.image} alt="" width={96} height={96} sizes="96px" loading={index > 4 ? "lazy" : "eager"} />
+                          : <span className="kejetia-category-tile-image-fallback" aria-hidden="true"><ShoppingBag size={22} /></span>}
                       </span>
                       <span className="kejetia-category-tile-label">{tile.label}</span>
                     </button>)}
