@@ -33,3 +33,15 @@ test("category bar remains in normal flow and is responsive", () => {
   assert.match(categoryFix, /\.kejetia-category-links[^}]*overflow:\s*hidden/,
     "category list should clip gracefully instead of breaking the header");
 });
+
+test("desktop category bar contains functional promotion shortcuts and hides the duplicate tile row", async () => {
+  const home = await read("../src/app/HomePageClient.tsx");
+  const css = await read("../src/app/kejetia-updates-20261220.css");
+  assert.match(home, /kejetia-category-promo-links[\s\S]*?Shop Products from Ghanaian Vendors on Kejetia Online Mall/);
+  assert.match(home, /setSpotlightCollection\("flash-sale"\)/);
+  assert.match(home, /setSpotlightCollection\("best-deals"\)/);
+  assert.match(home, /setSpotlightCollection\("top-rated"\)/);
+  assert.match(home, /href="#featured-stores"/);
+  assert.match(css, /@media\s*\(min-width:\s*761px\)[\s\S]*?\.campaign-deal-tiles\s*\{\s*display:\s*none\s*!important/);
+  assert.match(css, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.kejetia-category-promo-links\s*\{\s*display:\s*none/);
+});
