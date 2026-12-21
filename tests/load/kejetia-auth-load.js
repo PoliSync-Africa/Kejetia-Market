@@ -37,7 +37,7 @@ export const options = {
   },
 };
 
-export default function () {
+function authLoadScenario() {
   // One unique disposable account per VU avoids testing the production-like
   // account lockout policy by repeatedly signing in to the same identity.
   if (__ITER === 0) {
@@ -74,3 +74,5 @@ export default function () {
   // includes concurrent authenticated users as well as the initial login burst.
   sleep(1);
 }
+
+export default authLoadScenario;
