@@ -29,6 +29,14 @@ test("cookie banner remembers consent and repeats rejection reminders at randomi
   assert.match(banner, /kejetia-cookie-preferences-updated/);
 });
 
+test("cookie preferences page keeps saved choices and reminder schedule synchronized", async () => {
+  const preferences = await read("../src/app/cookies/CookiesClient.tsx");
+  assert.match(preferences, /kejetia-cookie-consent-decision/);
+  assert.match(preferences, /nextAnalytics && nextAdvertising \? "accepted" : "rejected"/);
+  assert.match(preferences, /nextReminderAt: randomRejectionReminderAt\(now\)/);
+  assert.match(preferences, /kejetia-cookie-preferences-updated/);
+});
+
 test("cookie consent banner is mounted in the shared application layout", async () => {
   const layout = await read("../src/app/layout.tsx");
   assert.match(layout, /import CookieConsentBanner from "@\/components\/CookieConsentBanner"/);
