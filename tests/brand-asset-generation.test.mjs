@@ -12,8 +12,8 @@ test("homepage brand loads the official horizontal logo directly without the Nex
   assert.match(image, /src="\/kejetia-market-logo-1140\.webp"/);
   assert.match(image, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
   assert.match(image, /unoptimized/);
-  assert.match(image, /width=\{380\}/);
-  assert.match(image, /height=\{127\}/);
+  assert.match(image, /width=\{1140\}/);
+  assert.match(image, /height=\{380\}/);
 
   // The legacy JPG was removed; verify the approved retained source used by the generator.
   await readFile(new URL("../public/kejetia-market-horizontal-source.JPG", import.meta.url));
