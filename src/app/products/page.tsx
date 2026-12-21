@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getPublicSiteUrl } from "@/lib/site-url";
 import ProductsStorefront from "./ProductsStorefront";
+import { getHomepageProductLinks } from "@/lib/homepage-seo-products";
 
 export const metadata: Metadata = {
   title: "Shop Products",
@@ -23,6 +24,9 @@ export const metadata: Metadata = {
 
 };
 
-export default function ProductsPage() {
-  return <ProductsStorefront />;
+export default async function ProductsPage() {
+  // Render genuine, eligible product links into the initial HTML so crawlers do not
+  // have to wait for the client-side catalogue request to discover product URLs.
+  const seoProductLinks = await getHomepageProductLinks();
+  return <ProductsStorefront seoProductLinks={seoProductLinks} />;
 }
