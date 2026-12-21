@@ -2265,11 +2265,11 @@ export default function HomePage({ seoProductLinks = [], mobileLayout: phoneDevi
                 className="fresh-home-card-image"
                 src={slide.image}
                 srcSet={getResponsiveHeroImageSrcSet(slide.image)}
-                sizes="50vw"
+                sizes="(max-width: 767px) 100vw, 50vw"
                 width={1200}
                 height={760}
                 alt=""
-                loading="eager"
+                loading={slideIndex === 0 ? "eager" : "lazy"}
                 fetchPriority={slideIndex === 0 ? "high" : "auto"}
               />
               <span className="fresh-home-card-shade" aria-hidden="true" />
