@@ -132,7 +132,7 @@ export default function SettingsPage() {
     {!loading && !signedIn && <div className="settings-card"><h2>Sign in to manage your settings</h2><p>Your preferences are saved securely to your account.</p><Link className="button button-primary" href="/account">Sign in or create account</Link></div>}
     <div className="settings-grid">
       {!loading && signedIn && <section className="settings-card"><h2><ShieldCheck size={18}/> Contact verification</h2>
-        <p>Email verification is required for registration. Phone OTP is reserved for birthday wishes and password recovery.</p>
+        <p>Email verification is required for registration. Phone numbers are contact details only; phone OTP is not used during registration.</p>
         <div className="setting-row"><span><strong>Email address</strong><small>{accountEmail || "No email address on file"}</small></span><span>{accountEmail ? "Required" : "Missing"}</span></div>
         <label className="setting-row"><span><strong>Ghana mobile number</strong><small>Optional contact number · no registration OTP</small></span><input type="tel" value={normalizeGhanaMobilePhone(accountPhone) || ""} readOnly placeholder="+233241234567" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} autoComplete="tel" /></label>
       </section>}
