@@ -13,8 +13,8 @@ import { getPublicSiteUrl } from "@/lib/site-url";
 // middleware-generated nonce to its bootstrap scripts in the HTML response.
 export const dynamic = "force-dynamic";
 
-const homeTitle = "Kejetia Online Mall Ghana | Shop Products & Vendors";
-const homeDescription = "Shop online in Ghana with Kejetia Online Mall. Discover products from local vendors, compare listings, and contact sellers directly across Accra, Kumasi and Ghana.";
+const homeTitle = "The Best Place to Buy and Sell in Ghana | Kejetia Online Mall";
+const homeDescription = "The best place to buy and sell in Ghana. Discover products from local vendors, compare listings, and contact sellers directly across Ghana.";
 
 export const metadata: Metadata = {
   title: homeTitle,
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     url: getPublicSiteUrl(),
     siteName: "Kejetia Online Mall",
     type: "website",
-    images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — online marketplace in Ghana" }],
+    images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — the best place to buy and sell in Ghana" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -52,7 +52,7 @@ export default async function HomePage() {
       name: "Kejetia Online Mall",
       url: siteUrl,
       logo: new URL("/kejetia-logo-square-512.png", siteUrl).toString(),
-      description: "A Ghana-focused online marketplace for discovering products from independent vendors, local stores, and businesses.",
+      description: "The best place to buy and sell in Ghana, connecting shoppers with products from independent vendors, local stores, and businesses.",
     },
     {
       "@context": "https://schema.org",

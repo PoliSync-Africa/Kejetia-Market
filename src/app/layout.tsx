@@ -48,10 +48,10 @@ const shareImage = "/og-image.png";
 
 export const metadata: Metadata = {
   title: {
-    default: "Kejetia Online Mall Ghana | Online Shopping & Marketplace",
+    default: "The Best Place to Buy and Sell in Ghana | Kejetia Online Mall",
     template: "%s | Kejetia Online Mall"
   },
-  description: "Explore online shopping in Ghana with Kejetia Online Mall. Discover current product listings from vendors and local businesses, browse categories, and contact vendors directly.",
+  description: "The best place to buy and sell in Ghana. Discover current product listings from vendors and local businesses on Kejetia Online Mall, and contact vendors directly.",
   applicationName: "Kejetia Online Mall",
   icons: {
     icon: [
@@ -68,8 +68,8 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   metadataBase: new URL(siteUrl),
   openGraph: {
-    title: "Kejetia Online Mall",
-    description: "Online shopping in Ghana with Kejetia Online Mall: discover products, browse marketplace categories, and connect directly with vendors and businesses.",
+    title: "The Best Place to Buy and Sell in Ghana | Kejetia Online Mall",
+    description: "The best place to buy and sell in Ghana. Discover products, browse marketplace categories, and connect directly with vendors and businesses.",
     type: "website",
     url: siteUrl,
     siteName: "Kejetia Online Mall",
@@ -78,20 +78,20 @@ export const metadata: Metadata = {
         url: shareImage,
         width: 1200,
         height: 630,
-        alt: "Kejetia Online Mall official logo"
+        alt: "Kejetia Online Mall — the best place to buy and sell in Ghana"
       }
     ]
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kejetia Online Mall",
-    description: "Discover products and local businesses on Kejetia Online Mall, a Ghana-focused online marketplace for browsing listings and contacting vendors directly.",
+    title: "The Best Place to Buy and Sell in Ghana | Kejetia Online Mall",
+    description: "Discover products and local businesses on Kejetia Online Mall, the best place to buy and sell in Ghana.",
     images: [
       {
         url: shareImage,
         width: 1200,
         height: 630,
-        alt: "Kejetia Online Mall official logo"
+        alt: "Kejetia Online Mall — the best place to buy and sell in Ghana"
       }
     ]
   }
