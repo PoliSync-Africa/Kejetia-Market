@@ -424,6 +424,10 @@ export default function SellerRegistrationPage() {
         setMessage("Enter a valid WhatsApp number in the format +233xxxxxxxxx, leave it blank to offer calls only, or use your phone number for both.");
         return false;
       }
+      if (!form.referralSource) {
+        setMessage("Please tell us where you heard about Kejetia Online Mall.");
+        return false;
+      }
       if (form.referralSource === "other" && !form.referralOther.trim()) {
         setMessage("Tell us briefly where you heard about Kejetia Online Mall.");
         return false;
@@ -889,8 +893,8 @@ export default function SellerRegistrationPage() {
               <input value={form.dispatchLocation} onChange={(event) => update("dispatchLocation", event.target.value)} maxLength={200} placeholder="Dispatch address anywhere in Ghana (optional)" />
               <small className="muted">Use an address within your selected shop city.</small>
             </label>
-            <label className="field-label">Where did you hear about Kejetia Online Mall? <span className="muted">(optional)</span>
-              <select value={form.referralSource} onChange={(event) => update("referralSource", event.target.value as ReferralSource | "")}>
+            <label className="field-label">Where did you hear about Kejetia Online Mall? <strong>Required</strong>
+              <select value={form.referralSource} onChange={(event) => update("referralSource", event.target.value as ReferralSource | "")} required>
                 <option value="">Choose a source</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option><option value="instagram">Instagram</option><option value="google">Google / another search engine</option><option value="friend">Friend or family referral</option><option value="whatsapp">WhatsApp</option><option value="advertisement">Online advertisement</option><option value="radio">Radio</option><option value="television">Television</option><option value="influencer">Influencer / content creator</option><option value="event">Event / community outreach</option><option value="other">Other</option>
               </select>
             </label>
