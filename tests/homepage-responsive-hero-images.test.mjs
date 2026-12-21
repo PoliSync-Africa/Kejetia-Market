@@ -17,7 +17,7 @@ test("homepage hero builds width-descriptor candidates for the public image CDN"
 
 test("homepage hero lets the browser choose a responsive source and eagerly loads the two visible cards only", () => {
   assert.match(homePage, /srcSet=\{getResponsiveHeroImageSrcSet\(slide\.image\)\}/);
-  assert.match(homePage, /sizes="50vw"/);
+  assert.match(homePage, /sizes="\(max-width: 767px\) 100vw, 50vw"/);
   assert.match(homePage, /loading="eager"/);
   assert.match(homePage, /fetchPriority=\{slideIndex === 0 \? "high" : "auto"\}/);
 });
