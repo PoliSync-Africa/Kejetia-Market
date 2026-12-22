@@ -29,8 +29,14 @@ export const MARKETPLACE_CATEGORY_NAMES = Object.freeze([
 ]);
 
 const aliases = new Map();
+const categoryLabels = new Map();
 const addAliases = (canonical, values) => {
-  for (const value of [canonical, ...values]) aliases.set(normalizeCategoryKey(value), canonical);
+  const labels = categoryLabels.get(canonical) || [];
+  for (const value of [canonical, ...values]) {
+    aliases.set(normalizeCategoryKey(value), canonical);
+    if (!labels.includes(value)) labels.push(value);
+  }
+  categoryLabels.set(canonical, labels);
 };
 function normalizeCategoryKey(value) {
   return typeof value === "string"
@@ -64,6 +70,11 @@ addAliases("Food & drinks", ["Food and drinks", "Food & beverages", "Food and be
 export function normalizeMarketplaceCategory(value) {
   const key = normalizeCategoryKey(value);
   return aliases.get(key) || "";
+}
+
+export function marketplaceCategoryAliases(value) {
+  const canonical = normalizeMarketplaceCategory(value);
+  return canonical ? [...(categoryLabels.get(canonical) || [canonical])] : [];
 }
 
 export function isMarketplaceCategory(value) {
