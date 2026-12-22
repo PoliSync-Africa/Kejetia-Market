@@ -48,7 +48,14 @@ export async function GET(request: Request) {
     vacancies.countDocuments(filter)
   ]);
   return NextResponse.json({
-    items: items.map(item => ({ ...item, id: item._id.toString(), _id: undefined })),
+    items: items.map(item => {
+      const publicItem = { ...item, id: item._id.toString(), _id: undefined };
+      if (!["disclosed", "range"].includes(String(publicItem.salaryDisclosure))) {
+        delete publicItem.salaryMin;
+        delete publicItem.salaryMax;
+      }
+      return publicItem;
+    }),
     pagination: { page, pageSize: PAGE_SIZE, total, totalPages: Math.ceil(total / PAGE_SIZE), hasNextPage: page * PAGE_SIZE < total }
   }, { headers: NO_STORE });
 }
