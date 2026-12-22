@@ -122,7 +122,7 @@ test("executive overview uses protected aggregate counts and ledger totals", () 
   assert.doesNotMatch(component, /Platform fees · \{data\.finance\.commissionRatePercent\}%/);
   assert.match(component, /Recorded platform fees \(historical ledger\)/);
   assert.ok(component.includes('fetch("/api/super-admin/overview"'));
-  assert.ok(component.includes("payout eligibility does not mean funds have been transferred"));
+  assert.ok(component.toLowerCase().includes("payout eligibility does not mean funds have been transferred"));
   assert.ok(dashboard.includes("<SuperAdminOverviewMetrics />"));
 });
 

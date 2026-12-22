@@ -74,7 +74,7 @@ export default function SuperAdminOverviewMetrics() {
           <div className="metric-card"><ShieldCheck /><span>Payouts held / blocked</span><strong>{data.finance.heldPayouts}</strong></div>
           <div className="metric-card"><Activity /><span>Eligible for settlement</span><strong>{data.finance.eligiblePayouts}</strong></div>
         </div>
-        <p className="admin-dashboard-footnote">Figures are aggregated from current database records. Gross sales and fees come from the internal financial ledger; payout eligibility does not mean funds have been transferred. Pending-payment and cancelled orders are shown separately from paid / processing orders.</p>
+        <p className="admin-dashboard-footnote">Figures are aggregated from current database records. Gross sales and historical platform fees come from the internal financial ledger; historical fees are not charged on new marketplace sales. Payout eligibility does not mean funds have been transferred. Pending-payment and cancelled orders are shown separately from paid / processing orders.</p>
       </>}
     </section>
   );

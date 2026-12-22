@@ -57,7 +57,7 @@ export async function GET() {
     queues: { pendingSellers, activeDisputes, pendingAdvertisers },
     finance: {
       gross: Number.isFinite(totals.gross) ? totals.gross : 0,
-      platformFee: Number.isFinite(totals.platformFee) ? totals.platformFee : 0,
+      historicalPlatformFees: Number.isFinite(totals.platformFee) ? totals.platformFee : 0,
       sellerNet: Number.isFinite(totals.sellerNet) ? totals.sellerNet : 0,
       heldPayouts,
       eligiblePayouts
