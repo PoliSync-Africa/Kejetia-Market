@@ -27,15 +27,15 @@ test("festive word colour changes use discrete steps instead of continuous colou
 });
 
 function relativeLuminance(hex) {
-  const channels = hex.slice(1).match(/.{2}/g).map(channel => parseInt(channel, 16) / 255);
+  const normalized = hex.length === 4 ? `#${[...hex.slice(1)].map(channel => channel + channel).join("")}` : hex;\n  const channels = normalized.slice(1).match(/.{2}/g).map(channel => parseInt(channel, 16) / 255);
   const linear = channels.map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
   return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
 }
 
 test("animated Christmas greeting colours meet WCAG AA contrast on the green banner", () => {
-  const keyframes = globalsStyles.match(/@keyframes\s+christmas-word-lights-premium\s*\{([^}]*)\}/s);
+  const keyframes = globalsStyles.match(/@keyframes\s+christmas-word-lights-premium\s*\{([\s\S]*?)\n\}/);
   assert.ok(keyframes, "the premium Christmas greeting animation must remain present");
-  const colours = [...keyframes[1].matchAll(/color:\s*(#[0-9a-f]{6})/gi)].map(match => match[1]);
+  const colours = [...keyframes[1].matchAll(/color:\s*(#[0-9a-f]{3}(?:[0-9a-f]{3})?)/gi)].map(match => match[1]);
   assert.ok(colours.length >= 7, "all greeting colour stops must remain defined");
   const backgroundLuminance = relativeLuminance("#176b3b");
   for (const colour of colours) {
