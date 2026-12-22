@@ -72,6 +72,8 @@ export async function DELETE(_request: Request, context: RouteContext) {
   const { id } = await context.params;
   if (!ObjectId.isValid(id)) return NextResponse.json({ error: "Draft not found." }, { status: 404, headers: NO_STORE });
   const db = await getDatabase();
+  const pendingPayment = await db.collection("job_careers_payments").findOne({ userId: user._id, draftIds: new ObjectId(id), status: { $in: ["initializing", "initialization_unknown", "pending"] } }, { projection: { reference: 1 } });
+  if (pendingPayment) return NextResponse.json({ error: "This draft is locked while its payment is unresolved. Verify or reconcile the existing payment before deleting it.", reference: pendingPayment.reference }, { status: 409, headers: NO_STORE });
   const result = await db.collection("job_drafts").deleteOne({
     _id: new ObjectId(id),
     ownerId: user._id,
