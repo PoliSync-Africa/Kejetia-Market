@@ -130,9 +130,10 @@ export const USER_ACTIVITY_SOURCES: UserActivitySource[] = [
   {
     id: "job_drafts",
     label: "Jobs & Careers private drafts",
-    coverageStatus: "unavailable",
-    earliestAvailability: "unknown",
-    notes: "Jobs & Careers must use the shared storefront MongoDB connection via getDatabase; the collection, schema and owner-ID mapping remain unverified. Do not create a separate database or interpret absence as no drafts.",
+    collection: "job_drafts",
+    coverageStatus: "partial",
+    earliestAvailability: "release_start",
+    notes: "Uses the shared storefront MongoDB connection via getDatabase and maps drafts to users._id through ownerId. Current private drafts and save timestamps are available from this release; deleted/older drafts and field-level edit history are not reconstructed.",
     perUser: true,
   },
   {
@@ -167,7 +168,7 @@ export const USER_ACTIVITY_COVERAGE = {
   historyUnavailable: true,
   limitations: [
     "The console reports recorded history only; it does not reconstruct events that were never stored.",
-    "Private drafts and files require module-specific storage records and privileged access auditing before they can be presented as complete history.",
+    "Private draft content is not returned by the activity timeline; full private-record inspection requires separate audited access. CV/portfolio files and application history remain unavailable until their storage and ownership mappings are implemented.",
     "Browser-session-only Shopping AI follow-up conversations are not available as server-side user history.",
     "Business analytics may start only from the relevant release and may exclude users who did not consent to measurement.",
   ],
