@@ -36,6 +36,25 @@ export function normalizeJobDraft(input, kind) {
     if (typeof result[key] === "string") result[key] = result[key].trim().slice(0, key === "description" || key === "duties" || key === "summary" ? 12000 : 500);
   }
   if (typeof result.cvFileId === "string") result.cvFileId = result.cvFileId.trim().slice(0, 24);
+  for (const key of ["salaryMin", "salaryMax"]) {
+    const value = result[key];
+    if (value === "" || value === null || value === undefined) { delete result[key]; continue; }
+    const numeric = typeof value === "number" ? value : Number(value);
+    if (Number.isFinite(numeric) && numeric >= 0 && numeric <= 100000000) result[key] = Math.round(numeric * 100) / 100;
+    else delete result[key];
+  }
+  if (kind === "vacancy") {
+    if (!["not_disclosed", "range", "exact"].includes(String(result.salaryDisclosure || "not_disclosed"))) result.salaryDisclosure = "not_disclosed";
+    if (result.salaryDisclosure === "not_disclosed") { delete result.salaryMin; delete result.salaryMax; }
+    if (result.salaryDisclosure === "exact") delete result.salaryMax;
+    if (typeof result.deadline === "string") {
+      const deadline = result.deadline.trim();
+      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(deadline) && Number.isFinite(Date.parse(deadline + "T23:59:59.999Z"))) result.deadline = deadline;
+      else delete result.deadline;
+    }
+    if (typeof result.applicationEmail === "string") result.applicationEmail = result.applicationEmail.trim().slice(0, 254);
+    if (typeof result.applicationPhone === "string") result.applicationPhone = result.applicationPhone.trim().slice(0, 40);
+  }
   if (typeof result.skills === "string") result.skills = result.skills.split(",").map(v => v.trim()).filter(Boolean).slice(0, 50);
   else if (Array.isArray(result.skills)) result.skills = result.skills.filter(v => typeof v === "string").map(v => v.trim().slice(0, 100)).filter(Boolean).slice(0, 50);
   if (typeof result.employmentTypes === "string") result.employmentTypes = result.employmentTypes.split(",").map(v => v.trim()).filter(Boolean).slice(0, 10);
