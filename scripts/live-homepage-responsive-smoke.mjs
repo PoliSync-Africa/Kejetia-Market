@@ -96,11 +96,11 @@ try {
     });
 
     const problems = [];
-    if (!response || !response.ok()) problems.push(\`HTTP response: \${response?.status() ?? "none"}\`);
+    if (!response || !response.ok()) problems.push(`HTTP response: ${response?.status() ?? "none"}`);
     if (!result.hasBrandText) problems.push("Kejetia Online Mall brand text not found");
-    if (result.horizontalOverflow) problems.push(\`horizontal overflow: document=\${result.documentWidth}px, body=\${result.bodyWidth}px\`);
-    if (result.clippedHeadings.length) problems.push(\`headings outside viewport: \${result.clippedHeadings.join(", ")}\`);
-    if (errors.length) problems.push(\`page errors: \${errors.join(" | ")}\`);
+    if (result.horizontalOverflow) problems.push(`horizontal overflow: document=${result.documentWidth}px, body=${result.bodyWidth}px`);
+    if (result.clippedHeadings.length) problems.push(`headings outside viewport: ${result.clippedHeadings.join(", ")}`);
+    if (errors.length) problems.push(`page errors: ${errors.join(" | ")}`);
 
     console.log(JSON.stringify({ width, ...result, pageErrors: errors, status: response?.status() ?? null, result: problems.length ? "FAIL" : "PASS", problems }));
     if (problems.length) failures++;
