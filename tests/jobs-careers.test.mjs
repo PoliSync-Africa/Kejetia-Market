@@ -90,7 +90,7 @@ test("Super Admin private draft inspection requires recent MFA and fails closed 
   assert.ok(route.includes("getCurrentSuperAdmin({ requireRecentMfa: true })"));
   assert.ok(route.includes("admin_private_record_access_log"));
   assert.ok(route.indexOf("insertOne({") < route.indexOf("return NextResponse.json({"));
-  assert.ok(route.includes("no draft content was returned"));
+  assert.ok(route.includes("no draft content was read or returned"));
   assert.ok(route.includes("coverage"));
 });
 
@@ -113,6 +113,30 @@ test("CV upload and download keep documents in a private bucket and audit access
   assert.ok(download.includes("admin_private_record_access_log"));
   assert.ok(download.includes("job_application_access_log"));
   assert.ok(download.includes("no file content was returned"));
+});
+
+test("Automatic renewal requires explicit consent, uses Paystack reusable authorisation and supports opt-out", () => {
+  const initialize = read("src/app/api/jobs/payments/initialize/route.ts");
+  const activation = read("src/lib/jobs-careers-activation.mjs");
+  const worker = read("src/app/api/cron/jobs-auto-renew/route.ts");
+  const preferences = read("src/app/api/jobs/auto-renew/route.ts");
+  const workflow = read(".github/workflows/jobs-careers-expiry.yml");
+  assert.ok(initialize.includes("autoRenewRequested = parsed.value.autoRenew === true"));
+  assert.ok(activation.includes("transaction.authorization?.reusable === true"));
+  assert.ok(activation.includes("autoRenewRequested"));
+  assert.ok(worker.includes("/transaction/charge_authorization"));
+  assert.ok(worker.includes("JOBS_RENEWAL_TARGET_CHANGED"));
+  assert.ok(preferences.includes("parsed.value.enabled !== false"));
+  assert.ok(preferences.includes("authorizationCode"));
+  assert.ok(workflow.includes("/api/cron/jobs-auto-renew"));
+});
+
+test("Official Kejetia vacancies are created by recent-MFA Super Admins and explicitly fee-exempt", () => {
+  const route = read("src/app/api/super-admin/jobs/route.ts");
+  assert.ok(route.includes("getCurrentSuperAdmin({ requireRecentMfa: true })"));
+  assert.ok(route.includes("officialFeeExempt: true"));
+  assert.ok(route.includes('employerName: "Kejetia Online Mall"'));
+  assert.ok(route.includes("admin_private_record_access_log"));
 });
 
 test("Jobs & Careers UI exposes draft autosave, pricing, applications and public vacancy discovery", () => {
