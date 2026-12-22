@@ -56,7 +56,7 @@ export async function POST(request: Request, context: Context) {
   const client = await getMongoClient();
   const session = client.startSession();
   try {
-    let applicationId: ObjectId | null = null;
+    let applicationId: string | null = null;
     await session.withTransaction(async () => {
       const existing = await applications.findOne({ vacancyId: vacancy._id, applicantId: applicant._id }, { session, projection: { _id: 1 } });
       if (existing) throw new Error("JOBS_APPLICATION_DUPLICATE");
@@ -82,7 +82,7 @@ export async function POST(request: Request, context: Context) {
         createdAt: now,
         updatedAt: now
       }, { session });
-      applicationId = inserted.insertedId;
+      applicationId = inserted.insertedId.toString();
       await db.collection("notifications").insertOne({
         recipientId: vacancy.ownerId,
         type: "job_application_received",
@@ -93,7 +93,7 @@ export async function POST(request: Request, context: Context) {
         metadata: { vacancyId: vacancy._id.toString(), applicationId: inserted.insertedId.toString() }
       }, { session });
     });
-    return NextResponse.json({ ok: true, applicationId: applicationId?.toString(), status: "submitted" }, { status: 201, headers: NO_STORE });
+    return NextResponse.json({ ok: true, applicationId, status: "submitted" }, { status: 201, headers: NO_STORE });
   } catch (error) {
     if (error instanceof Error && error.message === "JOBS_APPLICATION_DUPLICATE") {
       return NextResponse.json({ error: "You have already applied for this vacancy." }, { status: 409, headers: NO_STORE });
@@ -131,7 +131,7 @@ export async function GET(_request: Request, context: Context) {
     ...item, id: item._id.toString(), _id: undefined,
     applicantProfile: {
       ...(item.applicantProfile || {}),
-      cvFileId: item.applicantProfile?.cvFileId instanceof ObjectId ? item.applicantProfile.cvFileId.toString() : null
+      cvFileId: item.applicantProfile?.cvFileId ? String(item.applicantProfile.cvFileId) : null
     }
   })) }, { headers: NO_STORE });
 }
