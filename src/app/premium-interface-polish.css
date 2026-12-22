@@ -8640,3 +8640,64 @@ html body main.storefront-rebuild-v1 .kj-christmas-santa {
     object-fit: cover !important;
   }
 }
+
+
+/* Storefront category rail: remove tile/card chrome and show the category photo as the primary circle. */
+@media (min-width: 761px) {
+  html body main.storefront-rebuild-v1 .category-rail .category-rail-card {
+    flex: 0 0 86px !important;
+    width: 86px !important;
+    min-width: 86px !important;
+    max-width: 86px !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 0 2px !important;
+    gap: 7px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+    color: #202124 !important;
+  }
+  html body main.storefront-rebuild-v1 .category-rail .category-rail-photo,
+  html body main.storefront-rebuild-v1 .category-rail .category-rail-photo img {
+    width: 76px !important;
+    min-width: 76px !important;
+    max-width: 76px !important;
+    height: 76px !important;
+    min-height: 76px !important;
+    max-height: 76px !important;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+  }
+  html body main.storefront-rebuild-v1 .category-rail .category-rail-photo {
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  html body main.storefront-rebuild-v1 .category-rail .category-rail-card:hover,
+  html body main.storefront-rebuild-v1 .category-rail .category-rail-card.active {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+  html body main.storefront-rebuild-v1 .category-rail .category-rail-card.active .category-rail-photo {
+    outline: 2px solid #F36F21 !important;
+    outline-offset: 3px !important;
+  }
+  html body main.storefront-rebuild-v1 .category-rail .category-rail-card > span:last-child {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #202124 !important;
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+    text-align: center !important;
+    overflow-wrap: anywhere !important;
+  }
+}
