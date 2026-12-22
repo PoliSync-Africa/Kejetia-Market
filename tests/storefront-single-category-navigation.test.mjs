@@ -75,3 +75,20 @@ test("category bar shows the Category wording only on the orange trigger with wh
   assert.ok(contrastRules.includes("color: #FFFFFF !important"), "category trigger text and icon must be white");
   assert.ok(contrastRules.includes("background: #F36F21 !important"), "category trigger must retain the orange background");
 });
+
+
+test("category menu hides its orange trigger while open and keeps View all visible", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/kejetia-updates-20261220.css", import.meta.url), "utf8");
+
+  assert.match(home, /className="kejetia-category-mega-trigger"[\s\S]*?aria-expanded=\{megaMenuOpen\}/,
+    "the category trigger must expose the open state accessibly");
+  assert.match(home, /className="kejetia-category-view-all"[\s\S]*?View all/,
+    "the category content panel must retain its View all action");
+  assert.match(css, /kejetia-category-mega-trigger\[aria-expanded="true"\][\s\S]*?visibility: hidden !important/,
+    "hide the orange category trigger while its contents are open");
+  assert.match(css, /kejetia-category-mega-heading[\s\S]*?display: flex !important[\s\S]*?justify-content: space-between !important/,
+    "reserve a stable heading row for the View all action");
+  assert.match(css, /kejetia-category-view-all[\s\S]*?min-width: max-content !important[\s\S]*?visibility: visible !important/,
+    "keep View all visible and prevent its label from wrapping or collapsing");
+});
