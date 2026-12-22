@@ -37,6 +37,7 @@ test("category bar remains in normal flow and is responsive", () => {
 test("desktop category bar contains functional promotion shortcuts and the Christmas wishes banner sits below the category carousel", async () => {
   const home = await read("../src/app/HomePageClient.tsx");
   const css = await read("../src/app/globals.css");
+  const legacyCss = await read("../src/app/kejetia-updates-20261220.css");
   const category = home.indexOf('className="category-rail"');
   const wishes = home.indexOf('className="christmas-wishes-banner"');
   assert.ok(category >= 0 && wishes > category, "Christmas wishes should follow the category carousel");
@@ -55,6 +56,6 @@ test("desktop category bar contains functional promotion shortcuts and the Chris
   assert.match(home, /setSpotlightCollection\("top-rated"\)/);
   assert.match(home, /href="#featured-stores"/);
   assert.match(home, /href="\/jobs"[\s\S]*?Search Jobs/, "Search Jobs must be directly reachable from the grey category bar");
-  assert.match(css, /@media\s*\(min-width:\s*761px\)[\s\S]*?\.campaign-deal-flash,[\s\S]*?\.campaign-deal-verified\s*\{\s*display:\s*none\s*!important/);
-  assert.match(css, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.kejetia-category-promo-links\s*\{\s*display:\s*none/);
+  assert.match(legacyCss, /@media\s*\(min-width:\s*761px\)[\s\S]*?\.campaign-deal-flash,[\s\S]*?\.campaign-deal-verified\s*\{\s*display:\s*none\s*!important/);
+  assert.match(legacyCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.kejetia-category-promo-links\s*\{\s*display:\s*none/);
 });
