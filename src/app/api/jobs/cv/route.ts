@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
@@ -64,8 +64,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "CV files must be between 1 byte and 5 MB." }, { status: 413, headers: NO_STORE });
   }
   const bytes = Buffer.from(await file.arrayBuffer());
-  const pdf = file.type === "application/pdf" && bytes.subarray(0, 5).toString("ascii") === "%PDF-";
-  const docx = file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" &&
+  const pdf = file.type === "application/pdf" && file.name.toLowerCase().endsWith(".pdf") && bytes.subarray(0, 5).toString("ascii") === "%PDF-";
+  const docx = file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" && file.name.toLowerCase().endsWith(".docx") &&
     bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
   if (!pdf && !docx) return NextResponse.json({ error: "Only valid PDF or DOCX files are accepted." }, { status: 415, headers: NO_STORE });
 
@@ -78,12 +78,14 @@ export async function POST(request: Request) {
   const contentType = pdf ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
   const key = "job-cvs/" + user._id.toString() + "/" + randomUUID() + "." + extension;
   const client = new S3Client({ region: "auto", endpoint: config.endpoint, credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey } });
+  let objectStored = false;
   try {
     await client.send(new PutObjectCommand({
       Bucket: config.bucket, Key: key, Body: bytes, ContentType: contentType,
       ContentDisposition: "attachment", CacheControl: "private, no-store",
       Metadata: { uploadedBy: user._id.toString(), sourceFilename: file.name.replace(/[\r\n"]/g, "").slice(0, 120), privateDocument: "true" }
     }));
+    objectStored = true;
     const record = {
       ownerId: user._id, storageKey: key, originalFilename: file.name.replace(/[\r\n"]/g, "").slice(0, 120) || ("cv." + extension),
       contentType, size: file.size, createdAt: now, updatedAt: now
@@ -91,6 +93,7 @@ export async function POST(request: Request) {
     const inserted = await db.collection("job_cv_files").insertOne(record);
     return NextResponse.json({ ok: true, fileId: inserted.insertedId.toString(), filename: record.originalFilename, size: record.size }, { status: 201, headers: NO_STORE });
   } catch {
+    if (objectStored) { try { await client.send(new DeleteObjectCommand({ Bucket: config.bucket, Key: key })); } catch { /* Private orphan cleanup is best-effort. */ } }
     return NextResponse.json({ error: "The private CV could not be saved. No public file link was created." }, { status: 502, headers: NO_STORE });
   } finally { client.destroy(); }
 }
