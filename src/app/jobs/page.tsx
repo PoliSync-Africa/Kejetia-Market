@@ -1,0 +1,194 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { BriefcaseBusiness, Building2, Clock3, FileText, MapPin, Plus, Search, ShieldCheck, Trash2 } from "lucide-react";
+import "./jobs.css";
+
+type Draft = { id: string; type: "seeker_profile" | "vacancy"; content: Record<string, unknown>; version: number; lastSavedAt: string; createdAt: string };
+type Vacancy = { id: string; title: string; employerName?: string; location?: string; employmentType?: string; workplaceArrangement?: string; description?: string; skills?: string[]; publishedAt?: string; expiresAt?: string };
+type Mode = "seeker_profile" | "vacancy";
+
+const emptyContent = (mode: Mode) => mode === "seeker_profile"
+  ? { title: "", summary: "", skills: "", qualifications: "", experience: "", education: "", location: "", employmentTypes: "", availability: "", discoverable: false }
+  : { title: "", employerName: "", employerDescription: "", location: "", workplaceArrangement: "on-site", employmentType: "full-time", description: "", duties: "", skills: "", qualifications: "", experience: "", salaryDisclosure: "not_disclosed", applicationMethods: ["kejetia"], applicationEmail: "", applicationPhone: "", applicationUrl: "" };
+
+function displayDate(value?: string) {
+  if (!value) return "Not available";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Not available" : new Intl.DateTimeFormat("en-GH", { dateStyle: "medium" }).format(date);
+}
+
+export default function JobsPage() {
+  const [mode, setMode] = useState<Mode>("seeker_profile");
+  const [content, setContent] = useState<Record<string, unknown>>(emptyContent("seeker_profile"));
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [jobs, setJobs] = useState<Vacancy[]>([]);
+  const [query, setQuery] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState<Draft | null>(null);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+
+  const loadDrafts = useCallback(async () => {
+    const response = await fetch("/api/jobs/drafts", { cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) setDrafts(Array.isArray(data.items) ? data.items : []);
+    else if (response.status === 401) setSignedIn(false);
+    else throw new Error(data.error || "Your drafts could not be loaded.");
+  }, []);
+
+  const loadJobs = useCallback(async (q = "") => {
+    const response = await fetch("/api/jobs?q=" + encodeURIComponent(q), { cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Jobs could not be loaded.");
+    setJobs(Array.isArray(data.items) ? data.items : []);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([loadDrafts(), loadJobs()]).catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Jobs & Careers could not be loaded."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [loadDrafts, loadJobs]);
+
+  const seekerDrafts = useMemo(() => drafts.filter(item => item.type === "seeker_profile"), [drafts]);
+  const vacancyDrafts = useMemo(() => drafts.filter(item => item.type === "vacancy"), [drafts]);
+
+  function changeMode(next: Mode) {
+    setMode(next);
+    setContent(emptyContent(next));
+    setEditing(null);
+    setMessage("");
+    setError("");
+  }
+
+  function updateField(key: string, value: unknown) {
+    setContent(current => ({ ...current, [key]: value }));
+  }
+
+  function editDraft(draft: Draft) {
+    setMode(draft.type);
+    setContent({ ...emptyContent(draft.type), ...draft.content });
+    setEditing(draft);
+    setMessage("Editing private draft. Last server-confirmed save: " + displayDate(draft.lastSavedAt));
+    setError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function saveDraft() {
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const requestBody = { type: mode, content, ...(editing ? { expectedVersion: editing.version } : { clientRequestId: crypto.randomUUID() }) };
+      const response = await fetch(editing ? "/api/jobs/drafts/" + encodeURIComponent(editing.id) : "/api/jobs/drafts", {
+        method: editing ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(requestBody)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (data.conflict) setError("This draft changed on another device. Reload the saved version before continuing; your current text remains on screen.");
+        else setError(data.error || "Draft could not be saved.");
+        return;
+      }
+      const saved = data.item as Draft;
+      setEditing(saved);
+      await loadDrafts();
+      setMessage("Draft saved privately at " + new Intl.DateTimeFormat("en-GH", { dateStyle: "medium", timeStyle: "short" }).format(new Date(saved.lastSavedAt)) + ". No payment or publication timer has started.");
+    } catch {
+      setError("Could not confirm the save. Your text remains on this screen; retry when your connection is stable.");
+    } finally { setBusy(false); }
+  }
+
+  async function deleteDraft(draft: Draft) {
+    if (!window.confirm("Delete this private draft permanently?")) return;
+    setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/jobs/drafts/" + encodeURIComponent(draft.id), { method: "DELETE" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Draft could not be deleted.");
+      setDrafts(current => current.filter(item => item.id !== draft.id));
+      if (editing?.id === draft.id) { setEditing(null); setContent(emptyContent(mode)); }
+      setMessage("Draft deleted.");
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Draft could not be deleted."); }
+  }
+
+  async function searchJobs(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError("");
+    try { await loadJobs(query); } catch (reason) { setError(reason instanceof Error ? reason.message : "Search failed."); }
+  }
+
+  return <main className="jobs-page">
+    <div className="jobs-shell">
+      <nav className="jobs-breadcrumb"><Link href="/">Kejetia Online Mall</Link><span>/</span><span>Jobs & Careers</span></nav>
+      <header className="jobs-hero">
+        <div className="jobs-hero-copy">
+          <span className="jobs-eyebrow"><BriefcaseBusiness size={15}/> JOBS & CAREERS</span>
+          <h1>Find your next opportunity.</h1>
+          <p>Discover work across Ghana, create a professional profile, or hire people for your next role—all with your existing Kejetia account.</p>
+          <div className="jobs-hero-actions">
+            <button type="button" onClick={() => changeMode("seeker_profile")} className="jobs-button jobs-button-primary">Find Jobs</button>
+            <button type="button" onClick={() => changeMode("vacancy")} className="jobs-button jobs-button-secondary">Find Candidates</button>
+          </div>
+        </div>
+        <div className="jobs-hero-panel"><ShieldCheck size={22}/><strong>Your drafts stay private</strong><p>Unpaid drafts are saved to your account and are never shown in public job search.</p></div>
+      </header>
+
+      <section className="jobs-pricing" aria-label="Jobs and Careers pricing">
+        <article><span>Job seeker profile</span><strong>GH₵30</strong><p>60 days after verified payment</p></article>
+        <article><span>Hirer vacancy package</span><strong>GH₵50</strong><p>Up to two vacancies for 60 days</p></article>
+        <p className="jobs-pricing-note"><Clock3 size={15}/> Seven-day expiry reminder. No grace period after expiry. Auto-renewal is opt-in only.</p>
+      </section>
+
+      <div className="jobs-workspace-grid">
+        <section className="jobs-panel jobs-editor">
+          <div className="jobs-panel-heading"><div><span className="jobs-section-label">GET STARTED</span><h2>{mode === "seeker_profile" ? "Create your job-seeker profile" : "Create a vacancy"}</h2></div><FileText size={21}/></div>
+          <div className="jobs-mode-switch" role="group" aria-label="Choose Jobs and Careers workflow">
+            <button type="button" aria-pressed={mode === "seeker_profile"} className={mode === "seeker_profile" ? "active" : ""} onClick={() => changeMode("seeker_profile")}>Job seeker</button>
+            <button type="button" aria-pressed={mode === "vacancy"} className={mode === "vacancy" ? "active" : ""} onClick={() => changeMode("vacancy")}>Hirer</button>
+          </div>
+          <form onSubmit={event => { event.preventDefault(); void saveDraft(); }}>
+            <label>{mode === "seeker_profile" ? "Professional headline" : "Job title"}<input required maxLength={160} value={String(content.title || "")} onChange={event => updateField("title", event.target.value)} placeholder={mode === "seeker_profile" ? "e.g. Registered Nurse seeking clinical roles" : "e.g. Customer Service Officer"}/></label>
+            {mode === "vacancy" && <label>Employer or organisation<input required maxLength={160} value={String(content.employerName || "")} onChange={event => updateField("employerName", event.target.value)} placeholder="Company or organisation name"/></label>}
+            <label>Location in Ghana<input maxLength={100} value={String(content.location || "")} onChange={event => updateField("location", event.target.value)} placeholder="e.g. Kumasi, Ashanti Region"/></label>
+            {mode === "vacancy" && <div className="jobs-form-row">
+              <label>Employment type<select value={String(content.employmentType || "full-time")} onChange={event => updateField("employmentType", event.target.value)}><option value="full-time">Full-time</option><option value="part-time">Part-time</option><option value="contract">Contract</option><option value="temporary">Temporary</option><option value="internship">Internship</option><option value="volunteer">Volunteer</option></select></label>
+              <label>Work arrangement<select value={String(content.workplaceArrangement || "on-site")} onChange={event => updateField("workplaceArrangement", event.target.value)}><option value="on-site">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option></select></label>
+            </div>}
+            <label>{mode === "seeker_profile" ? "Professional summary" : "Job description"}<textarea required rows={5} maxLength={12000} value={String(content.summary || content.description || "")} onChange={event => updateField(mode === "seeker_profile" ? "summary" : "description", event.target.value)} placeholder={mode === "seeker_profile" ? "Summarise your experience, strengths and career goals." : "Describe the role, responsibilities and what success looks like."}/></label>
+            <label>Skills (separate with commas)<input value={Array.isArray(content.skills) ? content.skills.join(", ") : String(content.skills || "")} onChange={event => updateField("skills", event.target.value)} placeholder="e.g. communication, Excel, customer service"/></label>
+            <label>{mode === "seeker_profile" ? "Qualifications and education" : "Qualifications and experience"}<textarea rows={3} value={String(content.qualifications || content.experience || "")} onChange={event => updateField(mode === "seeker_profile" ? "qualifications" : "qualifications", event.target.value)} placeholder="Add relevant qualifications or experience"/></label>
+            {mode === "seeker_profile" && <label className="jobs-checkbox"><input type="checkbox" checked={content.discoverable === true} onChange={event => updateField("discoverable", event.target.checked)}/> Allow hirers to discover my profile after I activate it.</label>}
+            {mode === "vacancy" && <fieldset className="jobs-app-methods"><legend>How should candidates apply?</legend>
+              {(["kejetia", "direct", "external"] as const).map(method => <label key={method}><input type="checkbox" checked={Array.isArray(content.applicationMethods) && content.applicationMethods.includes(method)} onChange={event => updateField("applicationMethods", event.target.checked ? [...new Set([...(Array.isArray(content.applicationMethods) ? content.applicationMethods : []), method])] : (Array.isArray(content.applicationMethods) ? content.applicationMethods.filter(item => item !== method) : []))}/>{method === "kejetia" ? "Apply on Kejetia" : method === "direct" ? "Contact the employer directly" : "External application link"}</label>)}
+              {Array.isArray(content.applicationMethods) && content.applicationMethods.includes("external") && <label>External application URL<input type="url" value={String(content.applicationUrl || "")} onChange={event => updateField("applicationUrl", event.target.value)} placeholder="https://"/></label>}
+              {Array.isArray(content.applicationMethods) && content.applicationMethods.includes("direct") && <label>Application email<input type="email" value={String(content.applicationEmail || "")} onChange={event => updateField("applicationEmail", event.target.value)} placeholder="recruitment@example.com"/></label>}
+            </fieldset>}
+            <div className="jobs-editor-actions"><button className="jobs-button jobs-button-primary" type="submit" disabled={busy}>{busy ? "Saving…" : editing ? "Save changes" : "Save draft"}</button>{editing && <button className="jobs-button jobs-button-secondary" type="button" onClick={() => { setEditing(null); setContent(emptyContent(mode)); setMessage(""); setError(""); }}>New draft</button>}</div>
+            <p className="jobs-small-note">Drafts are free, private, editable, and resumable. Saving does not submit, publish, or start the 60-day period.</p>
+          </form>
+          {error && <p className="jobs-alert jobs-alert-error" role="alert">{error}</p>}
+          {message && <p className="jobs-alert jobs-alert-success" role="status">{message}</p>}
+        </section>
+
+        <aside className="jobs-side-column">
+          <section className="jobs-panel">
+            <div className="jobs-panel-heading"><div><span className="jobs-section-label">YOUR WORK</span><h2>Private drafts</h2></div><FileText size={20}/></div>
+            {loading ? <p className="jobs-empty">Loading your drafts…</p> : signedIn === false ? <p className="jobs-empty">Sign in to save and resume private drafts.</p> : drafts.length === 0 ? <p className="jobs-empty">Your saved drafts will appear here. They are not public.</p> : <div className="jobs-draft-list">
+              {[...seekerDrafts, ...vacancyDrafts].map(draft => <article className="jobs-draft" key={draft.id}><div><strong>{String(draft.content.title || (draft.type === "vacancy" ? "Untitled vacancy" : "Untitled profile"))}</strong><span>{draft.type === "vacancy" ? "Vacancy draft" : "Job-seeker profile"} · Saved {displayDate(draft.lastSavedAt)}</span></div><div className="jobs-draft-actions"><button type="button" onClick={() => editDraft(draft)}>Continue</button><button type="button" aria-label="Delete draft" onClick={() => void deleteDraft(draft)}><Trash2 size={15}/></button></div></article>)}
+            </div>}
+          </section>
+          <section className="jobs-panel jobs-candidate-note"><Building2 size={21}/><h3>Hiring for up to two roles?</h3><p>The GH₵50 package covers up to two vacancies. You can draft both before submitting and paying. A third vacancy requires a new package.</p></section>
+        </aside>
+      </div>
+
+      <section className="jobs-listings">
+        <div className="jobs-listings-heading"><div><span className="jobs-section-label">OPPORTUNITIES</span><h2>Explore published jobs</h2><p>Only verified, published and unexpired vacancies appear here.</p></div></div>
+        <form className="jobs-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search job titles, skills or locations" aria-label="Search published jobs"/><button type="submit">Search</button></form>
+        {jobs.length === 0 ? <div className="jobs-no-results"><BriefcaseBusiness size={25}/><strong>No published vacancies found</strong><p>Try another search, or save a vacancy draft if you are hiring.</p></div> : <div className="jobs-vacancy-grid">{jobs.map(job => <article className="jobs-vacancy-card" key={job.id}><span className="jobs-job-type">{String(job.employmentType || "Opportunity").replaceAll("-", " ")}</span><h3>{job.title}</h3><p className="jobs-employer">{job.employerName || "Employer"}</p><p className="jobs-location"><MapPin size={15}/>{job.location || "Ghana"}</p><p className="jobs-description">{job.description || "See the vacancy details for more information."}</p><div className="jobs-card-footer"><span>Published {displayDate(job.publishedAt)}</span><span>Expires {displayDate(job.expiresAt)}</span></div>{job.workplaceArrangement && <span className="jobs-workplace">{job.workplaceArrangement}</span>}</article>)}</div>}
+      </section>
+    </div>
+  </main>;
+}
