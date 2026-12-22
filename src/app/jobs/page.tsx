@@ -340,10 +340,10 @@ export default function JobsPage() {
         <div className="jobs-hero-copy">
           <span className="jobs-eyebrow"><BriefcaseBusiness size={15}/> JOBS & CAREERS</span>
           <h1>Find jobs. Build your future.</h1>
-          <p>Explore vacancies from employers across Ghana, discover your next role, or share an           <div className="jobs-hero-actions">
+          <p>Explore vacancies from employers across Ghana, discover your next role, or share your skills with the right team.</p>
+          <div className="jobs-hero-actions">
             <button type="button" onClick={() => document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="jobs-button jobs-button-primary">Browse jobs</button>
             <button type="button" onClick={() => setPostChooserOpen(true)} className="jobs-button jobs-button-secondary">Post <span aria-hidden="true">＋</span></button>
-          </div>y</span></button>
           </div>
         </div>
         <div className="jobs-hero-panel"><ShieldCheck size={22}/><strong>Find the right opportunity</strong><p>Search current vacancies, compare roles and apply using the method provided by each employer.</p></div>
