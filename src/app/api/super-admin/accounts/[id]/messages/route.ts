@@ -97,6 +97,13 @@ export async function POST(
   const totalItems = conversationIds.length
     ? await db.collection("seller_messages").countDocuments({ conversationId: { $in: conversationIds } })
     : 0;
+  const earliestMessage = conversationIds.length
+    ? await db.collection("seller_messages")
+      .find({ conversationId: { $in: conversationIds } }, { projection: { createdAt: 1 } })
+      .sort({ createdAt: 1, _id: 1 })
+      .limit(1)
+      .next()
+    : null;
 
   try {
     await db.collection("admin_private_record_access_log").insertOne({
@@ -124,7 +131,7 @@ export async function POST(
     source: "seller_messages",
     coverage: {
       status: "partial",
-      earliestAvailableAt: null,
+      earliestAvailableAt: earliestMessage?.createdAt instanceof Date ? earliestMessage.createdAt.toISOString() : null,
       note: "Shows retained buyer-vendor messages only. It does not include shopping AI conversation history, which is not stored by its API, or conversations removed before retention."
     },
     items: items.map((message) => ({
