@@ -10,7 +10,6 @@ export const runtime = "nodejs";
 const NO_STORE = { "Cache-Control": "no-store" };
 const DEFAULT_PAGE_SIZE = 25;
 const MAX_PAGE_SIZE = 100;
-const SOURCE_LIMIT = 40;
 
 type TimelineEvent = {
   at: string;
@@ -146,7 +145,7 @@ export async function GET(request: Request) {
     db.collection("sessions").find(
       withCursor({ userId: id }, "createdAt", cursor),
       { projection: { createdAt: 1 } }
-    ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("sessions").countDocuments({ userId: id, expiresAt: { $gt: now } }),
 
@@ -156,42 +155,42 @@ export async function GET(request: Request) {
     db.collection("products").find(
       withCursor({ sellerId: idText }, "updatedAt", cursor),
       { projection: { name: 1, status: 1, createdAt: 1, updatedAt: 1 } }
-    ).sort({ updatedAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
+    ).sort({ updatedAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("advertising_campaigns").find(
       withCursor({ advertiserUserId: id }, "updatedAt", cursor),
       { projection: { name: 1, placement: 1, status: 1, billingStatus: 1, budget: 1, "payment.reference": 1, createdAt: 1, updatedAt: 1 } }
-    ).sort({ updatedAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
+    ).sort({ updatedAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("account_sanctions").find(
       withCursor({ targetId: id }, "createdAt", cursor),
       { projection: { action: 1, reason: 1, status: 1, createdAt: 1 } }
-    ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("user_complaints").find(
       withCursor({ reporterId: id }, "createdAt", cursor),
       { projection: { category: 1, status: 1, subject: 1, createdAt: 1 } }
-    ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("user_complaints").find(
       withCursor({ targetAccountId: id }, "createdAt", cursor),
       { projection: { category: 1, status: 1, description: 1, createdAt: 1 } }
-    ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("seller_messages").find(
       withCursor({ $or: [{ senderId: { $in: ids } }, { recipientId: { $in: ids } }] }, "createdAt", cursor),
       { projection: { senderId: 1, recipientId: 1, conversationId: 1, text: 1, createdAt: 1, readAt: 1 } }
-    ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("notifications").find(
       withCursor({ recipientId: { $in: ids } }, "createdAt", cursor),
       { projection: { type: 1, title: 1, message: 1, read: 1, readAt: 1, createdAt: 1 } }
-    ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("admin_audit_log").find(
       withCursor({ $or: [{ actorId: { $in: ids } }, { targetId: { $in: ids } }] }, "createdAt", cursor),
       { projection: { actorId: 1, action: 1, targetType: 1, targetId: 1, reason: 1, createdAt: 1 } }
-    ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray()
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray()
   ]);
 
   const timeline: TimelineEvent[] = [];
@@ -290,7 +289,8 @@ export async function GET(request: Request) {
 
   const page = recorded.slice(0, requestedPageSize);
   const last = page[page.length - 1];
-  const nextCursor = page.length === requestedPageSize && last
+  const hasMore = recorded.length > requestedPageSize;
+  const nextCursor = hasMore && last
     ? encodeCursor({ at: last.at, id: last.eventId })
     : null;
 
@@ -338,7 +338,7 @@ export async function GET(request: Request) {
     pagination: {
       pageSize: requestedPageSize,
       nextCursor,
-      hasMore: Boolean(nextCursor)
+      hasMore
     },
     sourceCoverage: coverage,
     coverageStatus: USER_ACTIVITY_COVERAGE.status,
