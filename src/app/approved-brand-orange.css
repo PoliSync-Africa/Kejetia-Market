@@ -1,14 +1,14 @@
 /*
  * Kejetia Online Mall — approved brand-orange normalization.
- * The sole approved brand orange is #F36F21. This file is imported last so
- * legacy route styles cannot introduce competing orange shades for brand UI.
- * Semantic success/error/warning colors and product photography are preserved.
+ * #F36F21 is the single approved brand-orange accent across routes.
+ * Dark text/ink tokens remain distinct for readable contrast; semantic
+ * success/error/warning colors and product photography are not brand accents.
  */
 :root {
   --brand-orange: #F36F21;
   --brand-orange-rgb: 243, 111, 33;
-  --brand-orange-contrast: #F36F21;
-  --brand-orange-contrast-rgb: 243, 111, 33;
+  --brand-orange-contrast: #202124;
+  --brand-orange-contrast-rgb: 32, 33, 36;
   --brand-orange-hover: #F36F21;
   --brand-orange-soft: #FFF4ED;
   --brand-orange-tint: #FFF4ED;
@@ -26,7 +26,7 @@
   --km-premium-soft: #FFF4ED;
 }
 
-/* Standardize brand accents, links, focus states and primary actions site-wide. */
+/* Normalize common brand accents without recoloring semantic status indicators. */
 :where(
   .button-primary, .btn-primary, .primary-button, .primary-cta,
   .section-kicker, .eyebrow, .section-link, .text-link,
@@ -40,11 +40,13 @@
        .search-bar > button[type="submit"]) {
   background-color: #F36F21 !important;
   border-color: #F36F21 !important;
+  color: #202124 !important;
 }
 :where(.button-primary, .btn-primary, .primary-button, .primary-cta,
        .search-bar > button[type="submit"]):hover {
   background-color: #F36F21 !important;
   border-color: #F36F21 !important;
+  color: #202124 !important;
 }
 :where(.section-kicker, .eyebrow, .section-link, .text-link,
        .nav-catalog, .sell-nav, .category-nav a:hover, .header-action:hover,
@@ -60,7 +62,7 @@
 }
 ::selection {
   background: #F36F21 !important;
-  color: #fff !important;
+  color: #202124 !important;
 }
 :where(.category-tile:hover, .category-tile.selected,
        .product-card:hover, .category-rail-card:hover,
