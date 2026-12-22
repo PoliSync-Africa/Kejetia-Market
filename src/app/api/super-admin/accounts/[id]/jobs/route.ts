@@ -113,11 +113,14 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         cvFileId: item.applicantProfile.cvFileId instanceof ObjectId ? item.applicantProfile.cvFileId.toString() : null
       } : {},
       status: String(item.status || "submitted"),
-      statusHistory: Array.isArray(item.statusHistory) ? item.statusHistory.map((event: any) => ({
-        status: String(event.status || "unknown"),
-        actorId: event.actorId instanceof ObjectId ? event.actorId.toString() : null,
-        at: event.at instanceof Date ? event.at.toISOString() : null
-      })) : [],
+      statusHistory: Array.isArray(item.statusHistory) ? item.statusHistory.map((event: unknown) => {
+        const record = event && typeof event === "object" ? event as Record<string, unknown> : {};
+        return {
+          status: String(record.status || "unknown"),
+          actorId: record.actorId instanceof ObjectId ? record.actorId.toString() : null,
+          at: record.at instanceof Date ? record.at.toISOString() : null
+        };
+      }) : [],
       createdAt: item.createdAt instanceof Date ? item.createdAt.toISOString() : null,
       updatedAt: item.updatedAt instanceof Date ? item.updatedAt.toISOString() : null
     })),
@@ -129,7 +132,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     },
     items: items.map(item => {
       const source = item.content && typeof item.content === "object" ? item.content as Record<string, unknown> : {};
-      const { cvFileKey: _privateFileKey, ...safeContent } = source;
+      const safeContent = { ...source };
+      delete safeContent.cvFileKey;
       return {
         id: item._id.toString(),
         type: String(item.type || "unknown"),
