@@ -40,3 +40,7 @@
 @media(max-width:560px){.jobs-application-grid{grid-template-columns:1fr}.jobs-apply-modal{padding:22px 17px}.jobs-apply-modal .jobs-editor-actions .jobs-button{flex:1}}
 
 .jobs-direct-contact{display:grid;gap:6px;padding:11px;background:#f6f7f8;margin-top:10px;font-size:12px}.jobs-direct-contact strong{font-size:11px}.jobs-direct-contact a{color:#b94908;overflow-wrap:anywhere;text-decoration:underline}
+
+.jobs-candidate-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.jobs-candidate-card{background:#fff;border:1px solid #e0e3e6;padding:18px;min-width:0}.jobs-candidate-card h3{font-size:17px;line-height:1.35;margin:12px 0 5px;overflow-wrap:anywhere}.jobs-candidate-skills{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.jobs-candidate-skills span{background:#f0f1f2;padding:5px 7px;font-size:10px;color:#505861}.jobs-candidate-detail{display:grid;gap:4px;font-size:12px;line-height:1.6;color:#59616a;white-space:pre-wrap;overflow-wrap:anywhere}.jobs-candidate-detail strong{font-size:11px;color:#343a40}
+@media(max-width:850px){.jobs-candidate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.jobs-candidate-grid{grid-template-columns:1fr}}
