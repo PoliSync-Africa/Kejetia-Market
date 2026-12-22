@@ -4,6 +4,7 @@
  * only to read older listing/category values safely.
  */
 export const MARKETPLACE_CATEGORY_NAMES = Object.freeze([
+  "Electronics",
   "Phones & tablets",
   "Fashion",
   "Home & living",
@@ -13,6 +14,7 @@ export const MARKETPLACE_CATEGORY_NAMES = Object.freeze([
   "Appliances",
   "Sports & outdoors",
   "Baby & kids",
+  "Toys & games",
   "Automotive",
   "Books & stationery",
   "Health & wellness",
@@ -21,7 +23,9 @@ export const MARKETPLACE_CATEGORY_NAMES = Object.freeze([
   "Jewelry & watches",
   "Furniture",
   "Garden & outdoors",
-  "Food & drinks"
+  "Tools & hardware",
+  "Food & drinks",
+  "Other"
 ]);
 
 const aliases = new Map();
@@ -34,6 +38,7 @@ function normalizeCategoryKey(value) {
     : "";
 }
 
+addAliases("Electronics", ["Electronic products", "Electronics and gadgets", "Consumer electronics"]);
 addAliases("Phones & tablets", ["Phones and tablets", "Phones & Tablets", "Phones", "Mobile phones", "Mobile phones and accessories", "Phone accessories"]);
 addAliases("Fashion", ["Clothing", "Shoes", "Fashion and accessories", "Jewellery & Accessories", "Jewellery and accessories", "Jewelry & Accessories", "Jewellery", "Jewelry"]);
 addAliases("Home & living", ["Home and living", "Home", "Homeware", "Home & Living", "Home and garden", "Home décor", "Home decor"]);
@@ -42,7 +47,8 @@ addAliases("Beauty", ["Beauty & Personal Care", "Beauty and personal care", "Per
 addAliases("Groceries", ["Food", "Fresh produce", "Grocery"]);
 addAliases("Appliances", ["Home appliances", "Electronics appliances"]);
 addAliases("Sports & outdoors", ["Sports and outdoors", "Sports", "Outdoors", "Fitness"]);
-addAliases("Baby & kids", ["Baby and kids", "Baby", "Kids", "Toys & Games", "Toys and games", "Children"]);
+addAliases("Baby & kids", ["Baby and kids", "Baby", "Kids", "Children"]);
+addAliases("Toys & games", ["Toys and games", "Toys & Games", "Games", "Board games"]);
 addAliases("Automotive", ["Cars", "Auto parts", "Car accessories"]);
 addAliases("Books & stationery", ["Books and stationery", "Books", "Stationery"]);
 addAliases("Health & wellness", ["Health", "Health and wellness", "Health & Beauty", "Health and beauty", "Wellness"]);
@@ -51,6 +57,8 @@ addAliases("Office supplies", ["Office", "Office equipment"]);
 addAliases("Jewelry & watches", ["Jewellery & watches", "Jewellery and watches", "Jewelry", "Jewellery", "Watches", "Jewellery & Accessories", "Jewellery and accessories"]);
 addAliases("Furniture", ["Furniture and décor", "Furniture and decor"]);
 addAliases("Garden & outdoors", ["Garden and outdoors", "Garden", "Gardening", "Outdoor living"]);
+addAliases("Tools & hardware", ["Tools and hardware", "Hardware", "Tools"]);
+addAliases("Other", ["Miscellaneous", "Other products"]);
 addAliases("Food & drinks", ["Food and drinks", "Food & beverages", "Food and beverages", "Drinks", "Beverages"]);
 
 export function normalizeMarketplaceCategory(value) {
