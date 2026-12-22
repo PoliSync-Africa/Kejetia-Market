@@ -27,7 +27,7 @@ try {
       const clippedHeadings = headings.filter(el => {
         const rect = el.getBoundingClientRect();
         return rect.left < -1 || rect.right > window.innerWidth + 1;
-      }).map(el => (el.textContent || "").trim().replace(/\\s+/g, " ").slice(0, 100));
+      }).map(el => (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 100));
       const overflowElements = [...document.querySelectorAll("body *")]
         .filter(el => {
           const rect = el.getBoundingClientRect();
@@ -88,7 +88,7 @@ try {
         horizontalOverflow: Math.max(root.scrollWidth, body.scrollWidth) > window.innerWidth + 1,
         overflowElements,
         title: document.title,
-        hasBrandText: document.body.innerText.includes("Kejetia Market"),
+        hasBrandText: body.innerText.includes("Kejetia Online Mall"),
         hasMainContent: Boolean(document.querySelector("main") || document.querySelector('[role="main"]')),
         visibleHeadingCount: headings.length,
         clippedHeadings
@@ -97,7 +97,7 @@ try {
 
     const problems = [];
     if (!response || !response.ok()) problems.push(`HTTP response: ${response?.status() ?? "none"}`);
-    if (!result.hasBrandText) problems.push("Kejetia Market brand text not found");
+    if (!result.hasBrandText) problems.push("Kejetia Online Mall brand text not found");
     if (result.horizontalOverflow) problems.push(`horizontal overflow: document=${result.documentWidth}px, body=${result.bodyWidth}px`);
     if (result.clippedHeadings.length) problems.push(`headings outside viewport: ${result.clippedHeadings.join(", ")}`);
     if (errors.length) problems.push(`page errors: ${errors.join(" | ")}`);
