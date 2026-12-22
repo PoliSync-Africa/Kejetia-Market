@@ -96,3 +96,19 @@ html body main.storefront-rebuild-v1 .market-announcement-track :is(a, span, str
 html body main.storefront-rebuild-v1 .market-announcement-promo :is(a, span, strong, b) {
   color: #202124 !important;
 }
+
+
+/* Keep workflow progress and active registration steps on the approved accent. */
+:where(.seller-progress-track > span, .advertiser-step.is-current > span) {
+  background: #F36F21 !important;
+  border-color: #F36F21 !important;
+}
+:where(.advertiser-step.is-current) {
+  color: #202124 !important;
+}
+:where(.advertiser-consent-check input, input[type="checkbox"], input[type="radio"]) {
+  accent-color: #F36F21 !important;
+}
+[style*="border: 2px solid var(--brand-orange-contrast)"] {
+  border-color: #F36F21 !important;
+}
