@@ -204,3 +204,36 @@
 .jobs-salary{margin:0 0 10px;color:#168447;font-size:13px;font-weight:750;line-height:1.5}
 @media(max-width:850px){.jobs-advanced-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.jobs-advanced-filters{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Jobs & Careers uses the site-wide Kejetia header. Only the route body changes to a career-focused interface. */
+.jobs-page{padding-top:18px}
+.jobs-breadcrumb{font-size:12px;color:#697079}
+.jobs-hero{grid-template-columns:minmax(0,1fr) 245px;align-items:center;background:#F36F21;border:0;padding:26px 30px;color:#fff}
+.jobs-hero-copy{min-width:0}
+.jobs-hero .jobs-eyebrow{color:#fff;font-weight:800;letter-spacing:.09em}
+.jobs-hero h1{max-width:720px;color:#fff;font-size:clamp(30px,3.2vw,42px);letter-spacing:-.03em}
+.jobs-hero-copy>p{max-width:700px;color:#fff;font-size:15px}
+.jobs-hero-search{max-width:760px;margin-top:20px;border:1px solid #fff;background:#fff;min-height:48px}
+.jobs-hero-search input{min-width:0}
+.jobs-hero-search button{background:#202124;color:#fff;white-space:nowrap}
+.jobs-hero-search button:hover{background:#36393d}
+.jobs-hero-panel{background:#202124;border:0;border-left:3px solid #fff;color:#fff}
+.jobs-hero-panel strong{font-size:15px;line-height:1.35}
+.jobs-hero-panel p{color:#e6e7e9}
+.jobs-hero-panel .jobs-button-secondary{color:#fff;border-color:#6d7278;background:transparent}
+.jobs-hero-panel .jobs-button-secondary:hover{background:#36393d}
+.jobs-shortcuts{margin:12px 0 20px;padding:10px 0;border-bottom:1px solid #dfe2e5}
+.jobs-shortcuts button{background:#fff;color:#202124}
+.jobs-shortcuts .jobs-shortcut-primary{color:#fff}
+.jobs-listing-search{margin-bottom:16px}
+.jobs-wizard-progress{display:grid;grid-template-columns:auto minmax(80px,1fr);align-items:center;gap:10px;margin:20px 0 16px;padding:12px;background:#f7f7f8;border:1px solid #e0e3e6}
+.jobs-wizard-progress>span{font-size:12px;font-weight:800;white-space:nowrap;color:#202124}
+.jobs-wizard-progress>div{height:5px;background:#dfe2e5;overflow:hidden}
+.jobs-wizard-progress>div>span{display:block;height:100%;background:#F36F21;transition:width .18s ease}
+.jobs-wizard-progress>strong{grid-column:1/-1;color:#697079;font-size:12px;font-weight:600}
+.jobs-editor form [hidden]{display:none!important}
+.jobs-editor-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid #e0e3e6}
+.jobs-editor-actions .jobs-button{min-width:110px}
+@media(max-width:850px){.jobs-hero{grid-template-columns:1fr;padding:24px}.jobs-hero-panel{max-width:none}.jobs-hero-search{max-width:none}}
+@media(max-width:560px){.jobs-hero{padding:20px 16px}.jobs-hero h1{font-size:30px}.jobs-hero-search{display:grid;grid-template-columns:20px minmax(0,1fr)}.jobs-hero-search button{grid-column:1/-1;width:100%;min-height:42px}.jobs-wizard-progress{grid-template-columns:1fr}.jobs-wizard-progress>strong{grid-column:auto}.jobs-editor-actions{display:grid;grid-template-columns:1fr 1fr}.jobs-editor-actions .jobs-button{width:100%;min-width:0}}
