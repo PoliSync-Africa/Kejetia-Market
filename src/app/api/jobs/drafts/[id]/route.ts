@@ -35,6 +35,12 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
   const normalized = normalizeJobDraft(parsed.value.content, String(existing.type));
   if (!normalized.ok) return NextResponse.json({ error: normalized.error }, { status: 400, headers: NO_STORE });
+  if (existing.type === "seeker_profile" && normalized.value.cvFileId) {
+    const fileId = String(normalized.value.cvFileId);
+    if (!ObjectId.isValid(fileId) || !await (await getDatabase()).collection("job_cv_files").findOne({ _id: new ObjectId(fileId), ownerId: user._id, status: "active" }, { projection: { _id: 1 } })) {
+      return NextResponse.json({ error: "Choose a CV file uploaded to your own Kejetia account." }, { status: 400, headers: NO_STORE });
+    }
+  }
   const now = new Date();
   const result = await drafts.updateOne(
     { _id: existing._id, ownerId: user._id, status: "draft", version: expectedVersion },
