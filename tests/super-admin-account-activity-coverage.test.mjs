@@ -12,9 +12,12 @@ test("platform account activity exposes source coverage and cursor pagination", 
   assert.ok(route.includes("sourceCoverage"));
   assert.ok(route.includes("nextCursor"));
   assert.ok(route.includes("cursor"));
+  assert.ok(route.includes('collection("admin_private_record_access_log")'));
+  assert.ok(route.includes('source: "admin_private_record_access_log"'));
   assert.ok(route.includes("coverageStatus"));
   assert.ok(registry.includes("seller_messages"));
   assert.ok(registry.includes("notifications"));
+  assert.ok(registry.includes("admin_private_record_access_log"));
   assert.ok(registry.includes("marketplace_business_events"));
   assert.ok(registry.includes("browser_session_only"));
   assert.ok(registry.includes("release_start"));
