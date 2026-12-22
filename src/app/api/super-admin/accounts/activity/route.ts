@@ -13,8 +13,9 @@ const iso = (value: unknown) => (value instanceof Date && !Number.isNaN(value.ge
 
 /**
  * One account's recorded activity for tracing a reported or suspicious account:
- * sign-ins, listings, promotions and their payments, complaints by and about
- * the account, and sanctions. Every view is written to the audit log.
+ * sign-ins, listings, promotions and their payments, messaging activity,
+ * notifications, complaints by and about the account, and sanctions. Every
+ * view is written to the access log before private records are queried.
  */
 export async function GET(request: Request) {
   const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
@@ -48,7 +49,7 @@ export async function GET(request: Request) {
   );
   if (!account) return NextResponse.json({ error: "Marketplace account not found." }, { status: 404, headers: NO_STORE });
 
-  const [sessions, activeSessions, listingTotal, listingsLive, listings, campaigns, sanctions, filed, about] = await Promise.all([
+  const [sessions, activeSessions, listingTotal, listingsLive, listings, campaigns, sanctions, filed, about, messages, notifications] = await Promise.all([
     db.collection("sessions").find({ userId: id }, { projection: { createdAt: 1, expiresAt: 1 } }).sort({ createdAt: -1 }).limit(10).toArray(),
     db.collection("sessions").countDocuments({ userId: id, expiresAt: { $gt: now } }),
     db.collection("products").countDocuments({ sellerId: idText }),
@@ -57,12 +58,34 @@ export async function GET(request: Request) {
     db.collection("advertising_campaigns").find({ advertiserUserId: id }, { projection: { name: 1, placement: 1, status: 1, billingStatus: 1, budget: 1, "payment.reference": 1, createdAt: 1, updatedAt: 1 } }).sort({ updatedAt: -1 }).limit(10).toArray(),
     db.collection("account_sanctions").find({ targetId: id }, { projection: { action: 1, reason: 1, status: 1, createdAt: 1 } }).sort({ createdAt: -1 }).limit(20).toArray(),
     db.collection("user_complaints").find({ reporterId: id }, { projection: { category: 1, status: 1, subject: 1, createdAt: 1 } }).sort({ createdAt: -1 }).limit(10).toArray(),
-    db.collection("user_complaints").find({ targetAccountId: id }, { projection: { category: 1, status: 1, description: 1, createdAt: 1 } }).sort({ createdAt: -1 }).limit(10).toArray()
+    db.collection("user_complaints").find({ targetAccountId: id }, { projection: { category: 1, status: 1, description: 1, createdAt: 1 } }).sort({ createdAt: -1 }).limit(10).toArray(),
+    // Record messaging activity only. Never fetch or expose message bodies,
+    // previews, attachments, or conversation content in this timeline.
+    db.collection("seller_messages").find(
+      { $or: [{ senderId: id }, { recipientId: id }] },
+      { projection: { senderId: 1, recipientId: 1, createdAt: 1, readAt: 1 } }
+    ).sort({ createdAt: -1 }).limit(20).toArray(),
+    // Notification content can contain private information; timestamps and
+    // read state are sufficient to show activity without exposing its body.
+    db.collection("notifications").find(
+      { recipientId: id },
+      { projection: { createdAt: 1, read: 1, readAt: 1 } }
+    ).sort({ createdAt: -1 }).limit(20).toArray()
   ]);
   const label = (category: unknown) => COMPLAINT_CATEGORIES[String(category)] || COMPLAINT_CATEGORIES.other;
   const timeline: TimelineEvent[] = [
     ...(iso(account.createdAt) ? [{ at: iso(account.createdAt), kind: "account", text: "Account created" }] : []),
     ...sessions.map(item => ({ at: iso(item.createdAt), kind: "sign-in", text: "Signed in" })),
+    ...messages.map(item => ({
+      at: iso(item.createdAt),
+      kind: "message",
+      text: item.senderId?.equals(id) ? "Sent a marketplace message" : "Received a marketplace message"
+    })),
+    ...notifications.map(item => ({
+      at: iso(item.createdAt),
+      kind: "notification",
+      text: item.read === true || item.readAt ? "Notification marked as read" : "Notification received"
+    })),
     ...listings.map(item => ({ at: iso(item.updatedAt) || iso(item.createdAt), kind: "listing", text: `Listing “${String(item.name || "Untitled")}” — ${String(item.status || "unknown")}` })),
     ...campaigns.map(item => ({ at: iso(item.updatedAt) || iso(item.createdAt), kind: "promotion", text: `Promotion “${String(item.name || "Untitled")}” — ${String(item.status || "unknown")}, billing ${String(item.billingStatus || "unknown")}${typeof item.payment?.reference === "string" && item.payment.reference ? `, payment reference ${item.payment.reference}` : ""}` })),
     ...sanctions.map(item => ({ at: iso(item.createdAt), kind: "sanction", text: `${String(item.action || "action").replaceAll("_", " ")}: ${String(item.reason || "")}` })),
@@ -82,8 +105,8 @@ export async function GET(request: Request) {
       adsFrozen: Boolean(account.adsFrozen),
       createdAt: iso(account.createdAt) || null
     },
-    totals: { activeSessions, lastSignIn: iso(sessions[0]?.createdAt) || null, listings: listingTotal, liveListings: listingsLive, promotions: campaigns.length, sanctions: sanctions.length, complaintsFiled: filed.length, complaintsAbout: about.length },
+    totals: { activeSessions, lastSignIn: iso(sessions[0]?.createdAt) || null, listings: listingTotal, liveListings: listingsLive, promotions: campaigns.length, messages: messages.length, notifications: notifications.length, sanctions: sanctions.length, complaintsFiled: filed.length, complaintsAbout: about.length },
     timeline,
-    note: "Shows recorded sign-ins, listings, promotions, complaints and sanctions. Device, location and message contents are not recorded here."
+    note: "Shows recorded sign-ins, listings, promotions, message activity, notification activity, complaints and sanctions. Message bodies, notification content, device details and location are not exposed in this timeline."
   }, { headers: NO_STORE });
 }
