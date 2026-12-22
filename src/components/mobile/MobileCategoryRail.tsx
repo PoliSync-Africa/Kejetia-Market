@@ -22,7 +22,7 @@ export default function MobileCategoryRail({ categories, active, onSelect }: { c
   const release = () => { window.setTimeout(() => { held.current = false; }, 4000); };
   return <nav className="kj-mobile-category-rail" aria-label="Shop by category">
     <ul ref={rail} onTouchStart={hold} onTouchEnd={release} onTouchCancel={release} onPointerEnter={hold} onPointerLeave={release} onFocusCapture={hold} onBlurCapture={release}>
-      {categories.map(({ name, label, image, Icon }) => <li key={name}><button type="button" aria-pressed={active === name} onClick={() => onSelect(name)}><span className="kj-mobile-category-image"><MarketplaceImage src={image} alt="" width={64} height={64} sizes="64px" loading="lazy" /></span><b>{label}</b></button></li>)}
+      {categories.map(({ name, label, image, Icon }) => <li key={name}><button type="button" aria-pressed={active === name} onClick={() => onSelect(name)}><span className="kj-mobile-category-image"><MarketplaceImage src={image} alt={imageAlt} width={64} height={64} sizes="64px" loading="lazy" /></span><b>{label}</b></button></li>)}
     </ul>
   </nav>;
 }
