@@ -34,7 +34,7 @@ test("Draft APIs enforce authentication, owner scope, size limits, version check
   assert.ok(item.includes("export async function DELETE"));
 });
 
-test("Public vacancy search only returns paid, published and unexpired records without private internals", () => {
+test("Public vacancy search only returns verified, published and unexpired records without private internals", () => {
   const route = read("src/app/api/jobs/route.ts");
   assert.ok(route.includes('status: "published"'));
   assert.ok(route.includes('paymentStatus: "verified"'));
@@ -77,7 +77,7 @@ test("Payment callback always verifies server-side and does not trust the browse
   assert.ok(page.includes("Retry verification"));
 });
 
-test("Built-in applications require an active paid profile, a live vacancy, owner checks and duplicate protection", () => {
+test("Built-in applications require an active profile, a live vacancy, owner checks and duplicate protection", () => {
   const route = read("src/app/api/jobs/[id]/applications/route.ts");
   assert.ok(route.includes('applicationMethods: "kejetia"'));
   assert.ok(route.includes('status: "active"'));
