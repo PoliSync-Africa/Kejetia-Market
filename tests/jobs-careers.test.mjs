@@ -12,7 +12,7 @@ test("Jobs & Careers rules enforce PRD prices and a 60-day paid term", async () 
   assert.deepEqual(rules.JOBS_CAREERS_PRICING, { seekerProfileGhs: 30, hirerPackageGhs: 50, validityDays: 60, expiryNoticeDays: 7, vacanciesPerPackage: 2 });
   const now = new Date("2026-12-22T00:00:00.000Z");
   assert.equal(rules.getJobExpiryDate(now).toISOString(), "2027-02-20T00:00:00.000Z");
-  assert.equal(rules.shouldSendExpiryNotice(new Date("2027-02-13T00:00:00.000Z"), now), true);
+  assert.equal(rules.shouldSendExpiryNotice(new Date("2027-02-13T00:00:00.000Z"), new Date("2027-02-06T00:00:00.000Z")), true);
 });
 
 test("Jobs & Careers draft route uses the storefront database and authenticated owner-scoped optimistic writes", () => {
