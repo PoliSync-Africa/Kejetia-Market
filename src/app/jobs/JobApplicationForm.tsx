@@ -22,7 +22,7 @@ export default function JobApplicationForm({ vacancyId }: { vacancyId: string })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Your application could not be submitted.");
-      setMessage("Application submitted. The hirer has been notified.");
+      setMessage("Application submitted. The employer has been notified.");
       setCoverLetter("");
       setOpen(false);
     } catch (reason) {
