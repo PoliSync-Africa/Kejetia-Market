@@ -71,12 +71,3 @@ html body main.storefront-rebuild-v1 canvas {
   -webkit-filter: none !important;
   image-rendering: auto !important;
 }
-
-html body main.storefront-rebuild-v1 .brand-logo,
-html body main.storefront-rebuild-v1 .kejetia-official-logo,
-html body main.storefront-rebuild-v1 .product-image img,
-html body main.storefront-rebuild-v1 .product-card img,
-html body main.storefront-rebuild-v1 .category-tile img,
-html body main.storefront-rebuild-v1 .hero img {
-  transform: none;
-}
