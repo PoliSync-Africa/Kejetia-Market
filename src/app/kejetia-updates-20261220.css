@@ -50,7 +50,7 @@ html body .product-card .product-image .kj-sponsored-badge { position: absolute;
 .kj-stock-stepper button:disabled { opacity: .45; cursor: not-allowed; }
 .kj-stock-stepper output { min-width: 54px; padding: 0 8px; text-align: center; font-size: 13px; font-weight: 700; }
 .kj-boost-button { min-height: 40px; padding: 0 14px; border: 1px solid #F36F21; border-radius: 4px; background: #FFFFFF; color: #B4480F; font-size: 12px; font-weight: 700; cursor: pointer; }
-.kj-boost-panel { grid-column: 1 / -1; display: grid; gap: 8px; padding: 12px; border: 1px solid #FED7AA; border-radius: 6px; background: #FFF7ED; font-size: 12px; }
+.kj-boost-panel { grid-column: 1 / -1; display: grid; gap: 8px; padding: 12px; border: 1px solid #F36F21; border-radius: 6px; background: #FFF4ED; font-size: 12px; }
 .kj-boost-panel .kj-boost-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .kj-ai-assist-box { display: grid; gap: 8px; margin-top: 10px; }
 .kj-ai-assist-box textarea { width: 100%; min-height: 72px; }
