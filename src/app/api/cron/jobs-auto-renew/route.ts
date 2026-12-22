@@ -228,6 +228,7 @@ async function runAutoRenewal(request: Request) {
       stats.manualReview++;
       continue;
     }
+    if (!insertedPaymentId) continue;
 
     let response: Response;
     let payload: PaystackChargeResponse | null = null;
