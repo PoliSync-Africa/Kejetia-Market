@@ -225,7 +225,7 @@ export async function GET(request: Request) {
     ).sort({ updatedAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray()
   ]);
 
-  const [promotionTotal, sanctionTotal, complaintsFiledTotal, complaintsAboutTotal, latestSignIn, jobDraftTotal] = await Promise.all([
+  const [promotionTotal, sanctionTotal, complaintsFiledTotal, complaintsAboutTotal, latestSignIn, jobDraftTotal, jobApplicationTotal] = await Promise.all([
     db.collection("advertising_campaigns").countDocuments({ advertiserUserId: id }),
     db.collection("account_sanctions").countDocuments({ targetId: id }),
     db.collection("user_complaints").countDocuments({ reporterId: id }),
