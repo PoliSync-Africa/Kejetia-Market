@@ -32,6 +32,7 @@ export default function JobsPage() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Draft | null>(null);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [cvBusy, setCvBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
   const editGeneration = useRef(0);
   const autoSaveRequestId = useRef<string | null>(null);
@@ -122,6 +123,22 @@ export default function JobsPage() {
     editGeneration.current += 1;
     setDirty(true);
     setContent(current => ({ ...current, [key]: value }));
+  }
+
+  async function uploadCv(file: File | undefined) {
+    if (!file) return;
+    setCvBusy(true); setError(""); setMessage("");
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const response = await fetch("/api/jobs/cv", { method: "POST", credentials: "same-origin", cache: "no-store", body: form });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || typeof data.fileId !== "string") throw new Error(data.error || "CV upload failed.");
+      updateField("cvFileId", data.fileId);
+      setMessage("CV uploaded to private storage and attached to your profile. It is not publicly accessible.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "CV upload failed.");
+    } finally { setCvBusy(false); }
   }
 
   function editDraft(draft: Draft) {
@@ -249,6 +266,7 @@ export default function JobsPage() {
             <label>Skills (separate with commas)<input value={Array.isArray(content.skills) ? content.skills.join(", ") : String(content.skills || "")} onChange={event => updateField("skills", event.target.value)} placeholder="e.g. communication, Excel, customer service"/></label>
             <label>{mode === "seeker_profile" ? "Qualifications and education" : "Qualifications and experience"}<textarea rows={3} value={String(content.qualifications || content.experience || "")} onChange={event => updateField(mode === "seeker_profile" ? "qualifications" : "qualifications", event.target.value)} placeholder="Add relevant qualifications or experience"/></label>
             {mode === "seeker_profile" && <label className="jobs-checkbox"><input type="checkbox" checked={content.discoverable === true} onChange={event => updateField("discoverable", event.target.checked)}/> Allow hirers to discover my profile after I activate it.</label>}
+            {mode === "seeker_profile" && <label>CV or résumé (PDF or DOCX, max 5 MB)<input type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" disabled={cvBusy} onChange={event => { const file = event.currentTarget.files?.[0]; void uploadCv(file); event.currentTarget.value = ""; }}/><span className="jobs-small-note">{cvBusy ? "Uploading securely…" : content.cvFileId ? "A private CV is attached to this profile. It is shared with hirers only when you apply." : "Optional. Your CV is stored privately and never served from a public file URL."}</span></label>}
             {mode === "vacancy" && <fieldset className="jobs-app-methods"><legend>How should candidates apply?</legend>
               {(["kejetia", "direct", "external"] as const).map(method => <label key={method}><input type="checkbox" checked={Array.isArray(content.applicationMethods) && content.applicationMethods.includes(method)} onChange={event => updateField("applicationMethods", event.target.checked ? [...new Set([...(Array.isArray(content.applicationMethods) ? content.applicationMethods : []), method])] : (Array.isArray(content.applicationMethods) ? content.applicationMethods.filter(item => item !== method) : []))}/>{method === "kejetia" ? "Apply on Kejetia" : method === "direct" ? "Contact the employer directly" : "External application link"}</label>)}
               {Array.isArray(content.applicationMethods) && content.applicationMethods.includes("external") && <label>External application URL<input type="url" value={String(content.applicationUrl || "")} onChange={event => updateField("applicationUrl", event.target.value)} placeholder="https://"/></label>}
