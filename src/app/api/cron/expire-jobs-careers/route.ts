@@ -87,7 +87,7 @@ export async function POST(request: Request) {
   }).sort({ expiresAt: 1, _id: 1 }).limit(BATCH_SIZE).toArray();
   for (const profile of expiredProfiles) {
     const changed = await db.collection("job_seeker_profiles").updateOne(
-      { _id: profile._id, status: "active", expiresAt: profile.expiresAt, expiresAt: { $lte: now } },
+      { _id: profile._id, status: "active", expiresAt: profile.expiresAt },
       { $set: { status: "expired", expiredAt: now, updatedAt: now } }
     );
     if (changed.modifiedCount !== 1) continue;
@@ -104,7 +104,7 @@ export async function POST(request: Request) {
   }).sort({ expiresAt: 1, _id: 1 }).limit(BATCH_SIZE).toArray();
   for (const vacancy of expiredVacancies) {
     const changed = await db.collection("job_vacancies").updateOne(
-      { _id: vacancy._id, status: "published", expiresAt: vacancy.expiresAt, expiresAt: { $lte: now } },
+      { _id: vacancy._id, status: "published", expiresAt: vacancy.expiresAt },
       { $set: { status: "expired", expiredAt: now, updatedAt: now } }
     );
     if (changed.modifiedCount !== 1) continue;
