@@ -103,7 +103,13 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         cvFileId: item.applicantProfile.cvFileId instanceof ObjectId ? item.applicantProfile.cvFileId.toString() : null
       } : {},
       status: String(item.status || "submitted"),
-      createdAt: item.createdAt instanceof Date ? item.createdAt.toISOString() : null
+      statusHistory: Array.isArray(item.statusHistory) ? item.statusHistory.map((event: any) => ({
+        status: String(event.status || "unknown"),
+        actorId: event.actorId instanceof ObjectId ? event.actorId.toString() : null,
+        at: event.at instanceof Date ? event.at.toISOString() : null
+      })) : [],
+      createdAt: item.createdAt instanceof Date ? item.createdAt.toISOString() : null,
+      updatedAt: item.updatedAt instanceof Date ? item.updatedAt.toISOString() : null
     })),
     activitySummary: { submittedApplications, receivedApplications, retainedVacancies: vacancies.length },
     coverage: {
