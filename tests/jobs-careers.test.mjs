@@ -1,0 +1,178 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { dirname, resolve } from "node:path";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (path) => readFileSync(resolve(root, path), "utf8");
+
+test("Jobs & Careers rules enforce the approved prices, term, notice and package size", async () => {
+  const rules = await import(pathToFileURL(resolve(root, "src/lib/jobs-careers-rules.mjs")).href);
+  assert.deepEqual(rules.JOBS_CAREERS_PRICING, {
+    seekerProfileGhs: 30, hirerPackageGhs: 50, validityDays: 60,
+    expiryNoticeDays: 7, vacanciesPerPackage: 2
+  });
+  const paidAt = new Date("2026-12-22T00:00:00.000Z");
+  assert.equal(rules.getJobExpiryDate(paidAt).toISOString(), "2027-02-20T00:00:00.000Z");
+  assert.equal(rules.shouldSendExpiryNotice(new Date("2027-02-13T00:00:00.000Z"), new Date("2027-02-06T00:00:00.000Z")), true);
+  assert.equal(rules.shouldSendExpiryNotice(new Date("invalid"), paidAt), false);
+});
+
+test("Draft APIs enforce authentication, owner scope, size limits, version checks and private no-store responses", () => {
+  const collection = read("src/app/api/jobs/drafts/route.ts");
+  const item = read("src/app/api/jobs/drafts/[id]/route.ts");
+  assert.ok(collection.includes("getCurrentUser"));
+  assert.ok(collection.includes('db.collection("job_drafts")'));
+  assert.ok(collection.includes("ownerId: user._id"));
+  assert.ok(collection.includes("readJsonObjectLimited"));
+  assert.ok(collection.includes("MAX_DRAFTS_PER_USER"));
+  assert.ok(collection.includes('"Cache-Control": "no-store, private"'));
+  assert.ok(item.includes("expectedVersion"));
+  assert.ok(item.includes("modifiedCount !== 1"));
+  assert.ok(item.includes("ownerId: user._id"));
+  assert.ok(item.includes("export async function DELETE"));
+});
+
+test("Public vacancy search only returns paid, published and unexpired records without private internals", () => {
+  const route = read("src/app/api/jobs/route.ts");
+  assert.ok(route.includes('status: "published"'));
+  assert.ok(route.includes('paymentStatus: "verified"'));
+  assert.ok(route.includes("expiresAt: { $gt: now }"));
+  assert.ok(!route.includes("applicationEmail: 0"));
+  assert.ok(!route.includes("applicationUrl: 0"));
+  assert.ok(route.includes("privateNotes: 0"));
+  assert.ok(route.includes("applicantIds: 0"));
+  assert.ok(route.includes("ownerId: 0"));
+});
+
+test("Payment initialization derives prices server-side and validates application methods before checkout", () => {
+  const route = read("src/app/api/jobs/payments/initialize/route.ts");
+  assert.ok(route.includes("JOBS_CAREERS_PRICING.seekerProfileGhs"));
+  assert.ok(route.includes("JOBS_CAREERS_PRICING.hirerPackageGhs"));
+  assert.ok(route.includes("PAYSTACK_SECRET_KEY"));
+  assert.ok(route.includes("applicationMethods"));
+  assert.ok(route.includes("HTTPS application URL"));
+  assert.ok(route.includes("A Jobs & Careers payment is already unresolved"));
+});
+
+test("Payment verification binds reference, amount, currency, customer and owner before transactional activation", () => {
+  const route = read("src/app/api/jobs/payments/verify/route.ts");
+  const activation = read("src/lib/jobs-careers-activation.mjs");
+  for (const expected of [
+    "getCurrentUser", "payment.amountSubunit", 'toUpperCase() !== "GHS"',
+    "transaction.customer?.email", "withTransaction", 'status: "verified"',
+    'status: "published"', 'paymentStatus: "verified"', "job_seeker_profiles"
+  ]) assert.ok((route + activation).includes(expected), "missing payment safety assertion: " + expected);
+});
+
+test("Payment callback always verifies server-side and does not trust the browser return alone", () => {
+  const page = read("src/app/jobs/payment/callback/page.tsx");
+  assert.ok(page.includes('"/api/jobs/payments/verify"'));
+  assert.ok(page.includes("credentials: \"same-origin\""));
+  assert.ok(page.includes("Nothing has been activated"));
+  assert.ok(page.includes("Retry verification"));
+});
+
+test("Built-in applications require an active paid profile, a live vacancy, owner checks and duplicate protection", () => {
+  const route = read("src/app/api/jobs/[id]/applications/route.ts");
+  assert.ok(route.includes('applicationMethods: "kejetia"'));
+  assert.ok(route.includes('status: "active"'));
+  assert.ok(route.includes('paymentStatus: "verified"'));
+  assert.ok(route.includes("You cannot apply to your own vacancy"));
+  assert.ok(route.includes("job_applications_vacancy_applicant_unique"));
+  assert.ok(route.includes("job_application_access_log"));
+  assert.ok(route.includes("no private application details were returned"));
+});
+
+test("Super Admin private draft inspection requires recent MFA and fails closed if access logging fails", () => {
+  const route = read("src/app/api/super-admin/accounts/[id]/jobs/route.ts");
+  assert.ok(route.includes("getCurrentSuperAdmin({ requireRecentMfa: true })"));
+  assert.ok(route.includes("admin_private_record_access_log"));
+  assert.ok(route.indexOf("insertOne({") < route.indexOf("return NextResponse.json({\n    account:"));
+  assert.ok(route.includes("no draft content was read or returned"));
+  assert.ok(route.includes("coverage"));
+});
+
+test("Application status changes retain an auditable status history for Super Admin inspection", () => {
+  const route = read("src/app/api/jobs/[id]/applications/route.ts");
+  const admin = read("src/app/api/super-admin/accounts/[id]/jobs/route.ts");
+  assert.ok(route.includes('statusHistory: [{ status: "submitted", actorId: applicant._id, at: now }]'));
+  assert.ok(route.includes("$push: { statusHistory: { status, actorId: employer._id, at: new Date() } }"));
+  assert.ok(admin.includes("Array.isArray(item.statusHistory)"));
+  assert.ok(admin.includes("actorId: record.actorId instanceof ObjectId"));
+});
+test("Super Admin Jobs inspection lists private CV metadata without exposing storage keys", () => {
+  const route = read("src/app/api/super-admin/accounts/[id]/jobs/route.ts");
+  assert.ok(route.includes('db.collection("job_cv_files").find({ ownerId: accountId }'));
+  assert.ok(route.includes("projection: { storageKey: 0 }"));
+  assert.ok(route.includes("cvFiles: cvFiles.map"));
+  assert.ok(route.includes("admin_private_record_access_log"));
+});
+test("Expiry notices catch up after a missed daily cron run without sending notices for already-expired records", () => {
+  const route = read("src/app/api/cron/jobs-expiry/route.ts");
+  assert.ok(route.includes("expiresAt: { $gt: now, $lte: noticeEnd }"));
+  assert.ok(route.includes("expiryNoticeSentAt: { $exists: false }"));
+  assert.ok(route.includes("expires soon"));
+  assert.ok(!route.includes("noticeStart"));
+});
+
+test("Expiry processing requires CRON_SECRET, deduplicates notices and expires records", () => {
+  const route = read("src/app/api/cron/jobs-expiry/route.ts");
+  assert.ok(route.includes("process.env.CRON_SECRET"));
+  assert.ok(route.includes("timingSafeEqual"));
+  assert.ok(route.includes("expiryNoticeSentAt"));
+  assert.ok(route.includes('status: "expired"'));
+  assert.ok(route.includes("discoverable: false"));
+});
+
+test("CV upload and download keep documents in a private bucket and audit access", () => {
+  const upload = read("src/app/api/jobs/cv/route.ts");
+  const download = read("src/app/api/jobs/cv/[id]/route.ts");
+  assert.ok(upload.includes("R2_PRIVATE_BUCKET_NAME"));
+  assert.ok(upload.includes("application/pdf"));
+  assert.ok(upload.includes('privateDocument: "true"'));
+  assert.ok(download.includes("R2_PRIVATE_BUCKET_NAME"));
+  assert.ok(download.includes("admin_private_record_access_log"));
+  assert.ok(download.includes("job_application_access_log"));
+  assert.ok(download.includes("no file content was returned"));
+});
+
+test("Automatic renewal requires explicit consent, uses Paystack reusable authorisation and supports opt-out", () => {
+  const initialize = read("src/app/api/jobs/payments/initialize/route.ts");
+  const activation = read("src/lib/jobs-careers-activation.mjs");
+  const worker = read("src/app/api/cron/jobs-auto-renew/route.ts");
+  const preferences = read("src/app/api/jobs/auto-renew/route.ts");
+  const workflow = read(".github/workflows/jobs-careers-expiry.yml");
+  assert.ok(initialize.includes("autoRenewRequested = parsed.value.autoRenew === true"));
+  assert.ok(activation.includes("transaction.authorization?.reusable === true"));
+  assert.ok(activation.includes("autoRenewRequested"));
+  assert.ok(worker.includes("/transaction/charge_authorization"));
+  assert.ok(worker.includes("JOBS_RENEWAL_TARGET_CHANGED"));
+  assert.ok(worker.includes("expiresAt: { $gt: now, $lte: end }"), "auto-renewal should catch up after a missed daily run");
+  assert.ok(!worker.includes("$gt: start"), "auto-renewal must not rely on a single 7-to-8-day window");
+  assert.ok(preferences.includes("parsed.value.enabled !== false"));
+  assert.ok(preferences.includes("authorizationCode"));
+  assert.ok(workflow.includes("/api/cron/jobs-auto-renew"));
+});
+
+test("Official Kejetia vacancies are created by recent-MFA Super Admins and explicitly fee-exempt", () => {
+  const route = read("src/app/api/super-admin/jobs/route.ts");
+  assert.ok(route.includes("getCurrentSuperAdmin({ requireRecentMfa: true })"));
+  assert.ok(route.includes("officialFeeExempt: true"));
+  assert.ok(route.includes('employerName: "Kejetia Online Mall"'));
+  assert.ok(route.includes("admin_private_record_access_log"));
+});
+
+test("Jobs & Careers UI exposes draft autosave, pricing, applications and public vacancy discovery", () => {
+  const page = read("src/app/jobs/page.tsx");
+  assert.ok(page.includes("Find Jobs"));
+  assert.ok(page.includes("Find Candidates"));
+  assert.ok(page.includes("Save draft"));
+  assert.ok(page.includes("900"));
+  assert.ok(page.includes("Autosaved privately"));
+  assert.ok(page.includes("GH₵30"));
+  assert.ok(page.includes("GH₵50"));
+  assert.ok(page.includes("JobApplicationForm"));
+  assert.ok(page.includes("/api/jobs/drafts"));
+});
