@@ -27,6 +27,8 @@ function displayDate(value?: string | null) {
 export default function JobsPage() {
   const [mode, setMode] = useState<Mode>("seeker_profile");
   const [workflowStarted, setWorkflowStarted] = useState(false);
+  const [postChooserOpen, setPostChooserOpen] = useState(false);
+  const [listingTab, setListingTab] = useState<"recommended" | "latest" | "remote" | "full-time">("recommended");
   const [content, setContent] = useState<Record<string, unknown>>(emptyContent("seeker_profile"));
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [jobs, setJobs] = useState<Vacancy[]>([]);
@@ -337,17 +339,57 @@ export default function JobsPage() {
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <span className="jobs-eyebrow"><BriefcaseBusiness size={15}/> JOBS & CAREERS</span>
-          <h1>Find your next opportunity.</h1>
-          <p>Find opportunities across Ghana or connect with people ready for their next role.</p>
+          <h1>Find jobs. Build your future.</h1>
+          <p>Explore vacancies from employers across Ghana, discover your next role, or share your skills with the right team.</p>
           <div className="jobs-hero-actions">
-            <button type="button" onClick={() => { setWorkflowStarted(true); changeMode("seeker_profile"); document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="jobs-button jobs-button-primary jobs-hero-choice"><strong>Job seeker</strong><span>Publish your skills to employers</span></button>
-            <button type="button" onClick={() => { setWorkflowStarted(true); changeMode("vacancy"); document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="jobs-button jobs-button-secondary jobs-hero-choice"><strong>Employer</strong><span>Publish a vacancy</span></button>
+            <button type="button" onClick={() => document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="jobs-button jobs-button-primary">Browse jobs</button>
+            <button type="button" onClick={() => setPostChooserOpen(true)} className="jobs-button jobs-button-secondary">Post <span aria-hidden="true">＋</span></button>
           </div>
         </div>
-        <div className="jobs-hero-panel"><ShieldCheck size={22}/><strong>Your drafts stay private</strong><p>Unpaid drafts are saved to your account and are never shown in public job search.</p></div>
+        <div className="jobs-hero-panel"><ShieldCheck size={22}/><strong>Find the right opportunity</strong><p>Search current vacancies, compare roles and apply using the method provided by each employer.</p></div>
       </header>
 
       {renewalStatus && (renewalStatus.profile.enabled || renewalStatus.vacancies.enabledCount > 0) && <section className="jobs-renewal-settings"><div><strong>Automatic renewal is enabled</strong><p>{renewalStatus.profile.enabled ? "Job-seeker profile: " + displayDate(renewalStatus.profile.expiresAt) + ". " : ""}{renewalStatus.vacancies.enabledCount > 0 ? renewalStatus.vacancies.enabledCount + " vacancy listing(s) have automatic renewal enabled." : ""} Turn it off before the seven-day renewal attempt to prevent future automatic charges.</p></div><button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void disableAutoRenewal()}>Turn off auto-renewal</button></section>}
+
+      {postChooserOpen && <div className="jobs-post-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setPostChooserOpen(false); }}>
+        <section className="jobs-post-dialog" role="dialog" aria-modal="true" aria-labelledby="jobs-post-title">
+          <button className="jobs-post-close" type="button" aria-label="Close post options" onClick={() => setPostChooserOpen(false)}>×</button>
+          <span className="jobs-section-label">GET STARTED</span>
+          <h2 id="jobs-post-title">What would you like to post?</h2>
+          <p>Choose the option that matches what you need. You can save a private draft before publishing.</p>
+          <button type="button" className="jobs-post-choice" onClick={() => { setPostChooserOpen(false); setWorkflowStarted(true); changeMode("seeker_profile"); document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+            <span className="jobs-post-choice-icon" aria-hidden="true">↗</span><span><strong>I am looking for work</strong><small>Create a job-seeker profile and share your skills.</small></span><span aria-hidden="true">›</span>
+          </button>
+          <button type="button" className="jobs-post-choice" onClick={() => { setPostChooserOpen(false); setWorkflowStarted(true); changeMode("vacancy"); document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+            <span className="jobs-post-choice-icon" aria-hidden="true">＋</span><span><strong>I am hiring</strong><small>Create a vacancy and reach potential candidates.</small></span><span aria-hidden="true">›</span>
+          </button>
+        </section>
+      </div>}
+
+      <section className="jobs-listings" id="jobs-listings">
+        <div className="jobs-listings-heading"><div><span className="jobs-section-label">FIND YOUR NEXT ROLE</span><h2>Recommended jobs</h2><p>Browse current vacancies and filter by the kind of opportunity you want.</p></div><span className="jobs-results-count">{jobs.length} {jobs.length === 1 ? "job" : "jobs"}</span></div>
+        <div className="jobs-listing-tabs" role="group" aria-label="Filter job listings">
+          <button type="button" className={listingTab === "recommended" ? "active" : ""} aria-pressed={listingTab === "recommended"} onClick={() => setListingTab("recommended")}>Recommended</button>
+          <button type="button" className={listingTab === "latest" ? "active" : ""} aria-pressed={listingTab === "latest"} onClick={() => setListingTab("latest")}>Latest jobs</button>
+          <button type="button" className={listingTab === "remote" ? "active" : ""} aria-pressed={listingTab === "remote"} onClick={() => setListingTab("remote")}>Remote</button>
+          <button type="button" className={listingTab === "full-time" ? "active" : ""} aria-pressed={listingTab === "full-time"} onClick={() => setListingTab("full-time")}>Full-time</button>
+        </div>
+        <form className="jobs-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search job titles, skills or locations" aria-label="Search published jobs"/><button type="submit">Search</button></form>
+        {(listingTab === "remote" ? jobs.filter(job => String(job.workplaceArrangement || "").toLowerCase() === "remote") : listingTab === "full-time" ? jobs.filter(job => String(job.employmentType || "").toLowerCase() === "full-time") : listingTab === "recommended" ? jobs.slice(0, 6) : jobs).length === 0 ? <div className="jobs-no-results"><BriefcaseBusiness size={25}/><strong>No published vacancies found</strong><p>Try another search, or save a vacancy draft if you are hiring.</p></div> : <div className="jobs-vacancy-grid">{(listingTab === "remote" ? jobs.filter(job => String(job.workplaceArrangement || "").toLowerCase() === "remote") : listingTab === "full-time" ? jobs.filter(job => String(job.employmentType || "").toLowerCase() === "full-time") : listingTab === "recommended" ? jobs.slice(0, 6) : jobs).map(job => {
+          const methods = Array.isArray(job.applicationMethods) ? job.applicationMethods : [];
+          return <article className="jobs-vacancy-card" key={job.id}><span className="jobs-job-type">{String(job.employmentType || "Opportunity").replaceAll("-", " ")}</span><h3>{job.title}</h3><p className="jobs-employer">{job.employerName || "Employer"}</p><p className="jobs-location"><MapPin size={15}/>{job.location || "Ghana"}</p><p className="jobs-description">{job.description || "See the vacancy details for more information."}</p><div className="jobs-card-footer"><span>Published {displayDate(job.publishedAt)}</span><span>Expires {displayDate(job.expiresAt)}</span></div>{job.workplaceArrangement && <span className="jobs-workplace">{job.workplaceArrangement}</span>}
+            <div className="jobs-apply-actions">
+              {methods.includes("kejetia") && <JobApplicationForm vacancyId={job.id}/>}
+              {methods.includes("direct") && (job.applicationEmail || job.applicationPhone) && <div className="jobs-direct-contact">
+                {job.applicationEmail && <a href={"mailto:" + job.applicationEmail}>Email employer</a>}
+                {job.applicationPhone && <a href={"tel:" + job.applicationPhone}>Call employer</a>}
+              </div>}
+              {methods.includes("external") && job.applicationUrl && /^https:\/\//i.test(job.applicationUrl) && <a className="jobs-button jobs-button-secondary" href={job.applicationUrl} target="_blank" rel="noopener noreferrer">Apply externally</a>}
+            </div>
+          </article>;
+        })}</div>}
+      </section>
+      <JobCandidateSearch />
 
       <div className="jobs-workspace-grid">
         <section className="jobs-panel jobs-editor">
@@ -412,24 +454,7 @@ export default function JobsPage() {
         </article>)}</div>}
       </section>
 
-      <section className="jobs-listings">
-        <div className="jobs-listings-heading"><div><span className="jobs-section-label">OPPORTUNITIES</span><h2>Explore published jobs</h2><p>Only verified, published and unexpired vacancies appear here.</p></div></div>
-        <form className="jobs-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search job titles, skills or locations" aria-label="Search published jobs"/><button type="submit">Search</button></form>
-        {jobs.length === 0 ? <div className="jobs-no-results"><BriefcaseBusiness size={25}/><strong>No published vacancies found</strong><p>Try another search, or save a vacancy draft if you are hiring.</p></div> : <div className="jobs-vacancy-grid">{jobs.map(job => {
-          const methods = Array.isArray(job.applicationMethods) ? job.applicationMethods : [];
-          return <article className="jobs-vacancy-card" key={job.id}><span className="jobs-job-type">{String(job.employmentType || "Opportunity").replaceAll("-", " ")}</span><h3>{job.title}</h3><p className="jobs-employer">{job.employerName || "Employer"}</p><p className="jobs-location"><MapPin size={15}/>{job.location || "Ghana"}</p><p className="jobs-description">{job.description || "See the vacancy details for more information."}</p><div className="jobs-card-footer"><span>Published {displayDate(job.publishedAt)}</span><span>Expires {displayDate(job.expiresAt)}</span></div>{job.workplaceArrangement && <span className="jobs-workplace">{job.workplaceArrangement}</span>}
-            <div className="jobs-apply-actions">
-              {methods.includes("kejetia") && <JobApplicationForm vacancyId={job.id}/>}
-              {methods.includes("direct") && (job.applicationEmail || job.applicationPhone) && <div className="jobs-direct-contact">
-                {job.applicationEmail && <a href={"mailto:" + job.applicationEmail}>Email employer</a>}
-                {job.applicationPhone && <a href={"tel:" + job.applicationPhone}>Call employer</a>}
-              </div>}
-              {methods.includes("external") && job.applicationUrl && /^https:\/\//i.test(job.applicationUrl) && <a className="jobs-button jobs-button-secondary" href={job.applicationUrl} target="_blank" rel="noopener noreferrer">Apply externally</a>}
-            </div>
-          </article>;
-        })}</div>}
-      </section>
-      <JobCandidateSearch />
+
     </div>
   </main>;
 }
