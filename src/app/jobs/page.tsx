@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BriefcaseBusiness, Building2, Clock3, FileText, MapPin, Plus, Search, ShieldCheck, Trash2 } from "lucide-react";
+import { BriefcaseBusiness, Building2, Clock3, FileText, MapPin, Search, ShieldCheck, Trash2 } from "lucide-react";
 import "./jobs.css";
 
 type Draft = { id: string; type: "seeker_profile" | "vacancy"; content: Record<string, unknown>; version: number; lastSavedAt: string; createdAt: string };
@@ -35,7 +35,7 @@ export default function JobsPage() {
   const loadDrafts = useCallback(async () => {
     const response = await fetch("/api/jobs/drafts", { cache: "no-store" });
     const data = await response.json().catch(() => ({}));
-    if (response.ok) setDrafts(Array.isArray(data.items) ? data.items : []);
+    if (response.ok) { setDrafts(Array.isArray(data.items) ? data.items : []); setSignedIn(true); }
     else if (response.status === 401) setSignedIn(false);
     else throw new Error(data.error || "Your drafts could not be loaded.");
   }, []);
