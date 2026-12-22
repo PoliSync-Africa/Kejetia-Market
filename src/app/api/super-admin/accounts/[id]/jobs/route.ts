@@ -58,9 +58,50 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const totalItems = await db.collection("job_drafts").countDocuments({ ownerId: accountId, status: "draft" });
   const earliest = await db.collection("job_drafts").find({ ownerId: accountId }, { projection: { createdAt: 1 } }).sort({ createdAt: 1, _id: 1 }).limit(1).next();
 
+  // The same audited request also captures retained profile/listing/application
+  // state so administrators do not mistake the draft table for full account history.
+  const [activeProfile, vacancies, applications, submittedApplications, receivedApplications] = await Promise.all([
+    db.collection("job_seeker_profiles").findOne({ ownerId: accountId }, {
+      projection: { ownerId: 0, paymentReference: 0, authorizationCode: 0, customerEmail: 0 }
+    }),
+    db.collection("job_vacancies").find({ ownerId: accountId }, {
+      projection: { authorizationCode: 0, customerEmail: 0, paymentReference: 0 }
+    }).sort({ createdAt: -1, _id: -1 }).limit(25).toArray(),
+    db.collection("job_applications").find({
+      $or: [{ applicantId: accountId }, { vacancyOwnerId: accountId }]
+    }).sort({ createdAt: -1, _id: -1 }).limit(25).toArray(),
+    db.collection("job_applications").countDocuments({ applicantId: accountId }),
+    db.collection("job_applications").countDocuments({ vacancyOwnerId: accountId })
+  ]);
+
   return NextResponse.json({
     account: { id: idText, name: [account.firstName, account.surname].filter(Boolean).join(" ") || "Unnamed account", email: account.email || null, phone: account.phone || null },
     source: "job_drafts",
+    activeProfile: activeProfile ? {
+      id: activeProfile._id.toString(),
+      status: String(activeProfile.status || "unknown"),
+      paymentStatus: String(activeProfile.paymentStatus || "unknown"),
+      discoverable: activeProfile.discoverable === true,
+      autoRenewEnabled: activeProfile.autoRenewEnabled === true,
+      expiresAt: activeProfile.expiresAt instanceof Date ? activeProfile.expiresAt.toISOString() : null,
+      content: activeProfile.profile && typeof activeProfile.profile === "object" ? activeProfile.profile : {}
+    } : null,
+    vacancies: vacancies.map(item => ({
+      id: item._id.toString(), title: String(item.title || "Untitled vacancy"),
+      status: String(item.status || "unknown"), paymentStatus: String(item.paymentStatus || "unknown"),
+      official: item.official === true, expiresAt: item.expiresAt instanceof Date ? item.expiresAt.toISOString() : null
+    })),
+    applications: applications.map(item => ({
+      id: item._id.toString(),
+      vacancyId: item.vacancyId instanceof ObjectId ? item.vacancyId.toString() : null,
+      vacancyOwnerId: item.vacancyOwnerId instanceof ObjectId ? item.vacancyOwnerId.toString() : null,
+      applicantId: item.applicantId instanceof ObjectId ? item.applicantId.toString() : null,
+      coverLetter: String(item.coverLetter || ""),
+      applicantProfile: item.applicantProfile && typeof item.applicantProfile === "object" ? item.applicantProfile : {},
+      status: String(item.status || "submitted"),
+      createdAt: item.createdAt instanceof Date ? item.createdAt.toISOString() : null
+    })),
+    activitySummary: { submittedApplications, receivedApplications, retainedVacancies: vacancies.length },
     coverage: {
       status: "partial",
       earliestAvailableAt: earliest?.createdAt instanceof Date ? earliest.createdAt.toISOString() : null,
