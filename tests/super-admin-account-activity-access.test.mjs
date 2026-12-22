@@ -6,6 +6,10 @@ test("sensitive account activity reads require recent MFA and fail closed on acc
   const source = await readFile(new URL("../src/app/api/super-admin/accounts/activity/route.ts", import.meta.url), "utf8");
   assert.match(source, /getCurrentSuperAdmin\(\{\s*requireRecentMfa:\s*true\s*\}\)/);
   assert.match(source, /collection\("super_admin_access_log"\)\.insertOne/);
+  assert.ok(
+    source.indexOf('collection("super_admin_access_log").insertOne') < source.indexOf("const [sessions, activeSessions"),
+    "access must be recorded before private activity queries begin"
+  );
   assert.match(source, /super_admin_account_activity_viewed/);
   assert.match(source, /status:\s*503/);
   assert.match(source, /const NO_STORE = \{\s*"Cache-Control":\s*"no-store"\s*\}/);
