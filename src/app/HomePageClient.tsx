@@ -1986,6 +1986,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
             </div>}
           </div>
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Online Mall home">
+            <span className="kejetia-header-santa-hat" aria-hidden="true"><i className="kejetia-header-santa-hat-band" /><i className="kejetia-header-santa-hat-pom" /></span>
             <Image
               className="kejetia-official-logo"
               src="/kejetia-market-logo-1140.webp"
@@ -2331,6 +2332,12 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
         <span className="christmas-wishes-fish" role="img" aria-label="Festive diving fish">🐟</span>
         <span className="christmas-wishes-sparkle christmas-wishes-sparkle-one" aria-hidden="true">✦</span>
         <span className="christmas-wishes-sparkle christmas-wishes-sparkle-two" aria-hidden="true">✧</span>
+        <span className="christmas-balloon christmas-balloon-red" aria-hidden="true"><i>✦</i></span>
+        <span className="christmas-balloon christmas-balloon-gold" aria-hidden="true"><i>✧</i></span>
+        <span className="christmas-balloon christmas-balloon-green" aria-hidden="true"><i>✦</i></span>
+        <span className="christmas-balloon christmas-balloon-white" aria-hidden="true"><i>✧</i></span>
+        <span className="christmas-balloon christmas-balloon-ruby" aria-hidden="true"><i>✦</i></span>
+        <span className="christmas-balloon christmas-balloon-emerald" aria-hidden="true"><i>✧</i></span>
       </section>
 
       {(() => {
