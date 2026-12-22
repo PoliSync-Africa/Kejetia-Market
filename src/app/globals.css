@@ -14452,7 +14452,7 @@ textarea:focus-visible,
 @media(prefers-reduced-motion:reduce){.christmas-wishes-banner,.christmas-wishes-banner::before,.christmas-wishes-banner::after,.christmas-wishes-banner .homepage-seo-heading,.christmas-wishes-santa,.christmas-wishes-fish,.christmas-wishes-sparkle{animation:none!important}}
 
 /* Christmas-tree marquee lights: the complete greeting continuously cycles through festive colours. */
-.christmas-wishes-banner .homepage-seo-heading .christmas-word{display:inline-block;color:#fff;animation:christmas-word-lights 3.2s ease-in-out infinite;will-change:color,text-shadow}
+.christmas-wishes-banner .homepage-seo-heading .christmas-word{display:inline-block;color:#fff;animation:christmas-word-lights 3.2s ease-in-out infinite;will-change:color}
 .christmas-wishes-banner .homepage-seo-heading .christmas-word-merry{animation-delay:0s}
 .christmas-wishes-banner .homepage-seo-heading .christmas-word-christmas{animation-delay:.24s}
 .christmas-wishes-banner .homepage-seo-heading .christmas-word-from{animation-delay:.48s}
