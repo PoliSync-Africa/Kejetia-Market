@@ -8,7 +8,7 @@ import { BriefcaseBusiness, Building2, FileText, MapPin, Search, ShieldCheck, Tr
 import "./jobs.css";
 
 type Draft = { id: string; type: "seeker_profile" | "vacancy"; content: Record<string, unknown>; version: number; lastSavedAt: string; createdAt: string };
-type Vacancy = { id: string; title: string; employerName?: string; location?: string; employmentType?: string; workplaceArrangement?: string; description?: string; skills?: string[]; applicationMethods?: string[]; applicationEmail?: string; applicationPhone?: string; applicationUrl?: string; publishedAt?: string; expiresAt?: string };
+type Vacancy = { id: string; title: string; employerName?: string; location?: string; employmentType?: string; workplaceArrangement?: string; salaryMin?: number; salaryMax?: number; salaryDisclosure?: string; description?: string; skills?: string[]; applicationMethods?: string[]; applicationEmail?: string; applicationPhone?: string; applicationUrl?: string; publishedAt?: string; expiresAt?: string };
 type Mode = "seeker_profile" | "vacancy";
 type MyProfile = { id: string; content: Record<string, unknown>; status: string; paymentStatus: string; discoverable: boolean; expiresAt: string | null };
 type MyVacancy = { id: string; title: string; employerName: string; location: string; description: string; skills: string[]; qualifications: string; experience: string; applicationMethods: string[]; applicationEmail: string; applicationPhone: string; applicationUrl: string; employmentType: string; workplaceArrangement: string; status: string; paymentStatus: string; official: boolean; publishedAt: string | null; expiresAt: string | null; applicationsCount: number };
@@ -17,7 +17,7 @@ type MyAppliedJob = { id: string; vacancyId: string; title: string; employerName
 
 const emptyContent = (mode: Mode) => mode === "seeker_profile"
   ? { title: "", summary: "", skills: "", qualifications: "", experience: "", education: "", location: "", employmentTypes: "", availability: "", discoverable: false }
-  : { title: "", employerName: "", employerDescription: "", location: "", workplaceArrangement: "on-site", employmentType: "full-time", description: "", duties: "", skills: "", qualifications: "", experience: "", salaryDisclosure: "not_disclosed", applicationMethods: ["kejetia"], applicationEmail: "", applicationPhone: "", applicationUrl: "" };
+  : { title: "", employerName: "", employerDescription: "", location: "", workplaceArrangement: "on-site", employmentType: "full-time", description: "", duties: "", skills: "", qualifications: "", experience: "", salaryMin: "", salaryMax: "", salaryDisclosure: "not_disclosed", applicationMethods: ["kejetia"], applicationEmail: "", applicationPhone: "", applicationUrl: "" };
 
 function displayDate(value?: string | null) {
   if (!value) return "Not available";
@@ -41,6 +41,9 @@ export default function JobsPage() {
   const [selectedMyVacancy, setSelectedMyVacancy] = useState<MyVacancy | null>(null);
   const [query, setQuery] = useState("");
   const [locationFilter, setLocationFilter] = useState("");
+  const [regionFilter, setRegionFilter] = useState("all");
+  const [salaryMinFilter, setSalaryMinFilter] = useState("");
+  const [salaryMaxFilter, setSalaryMaxFilter] = useState("");
   const [employmentTypeFilter, setEmploymentTypeFilter] = useState("all");
   const [workplaceFilter, setWorkplaceFilter] = useState("all");
 
@@ -62,6 +65,13 @@ export default function JobsPage() {
     if (normalizedLocation) {
       results = results.filter(job => String(job.location || "").toLowerCase().includes(normalizedLocation));
     }
+    if (regionFilter !== "all") {
+      results = results.filter(job => String(job.location || "").toLowerCase().includes(regionFilter.toLowerCase()));
+    }
+    const minimumSalary = salaryMinFilter.trim() === "" ? null : Number(salaryMinFilter);
+    const maximumSalary = salaryMaxFilter.trim() === "" ? null : Number(salaryMaxFilter);
+    if (minimumSalary !== null) results = results.filter(job => Number.isFinite(Number(job.salaryMax ?? job.salaryMin)) && Number(job.salaryMax ?? job.salaryMin) >= minimumSalary);
+    if (maximumSalary !== null) results = results.filter(job => Number.isFinite(Number(job.salaryMin ?? job.salaryMax)) && Number(job.salaryMin ?? job.salaryMax) <= maximumSalary);
     if (employmentTypeFilter !== "all") {
       results = results.filter(job => {
         const type = normalizeFilterValue(job.employmentType);
@@ -87,7 +97,7 @@ export default function JobsPage() {
       });
     }
     return results;
-  }, [jobs, listingTab, locationFilter, employmentTypeFilter, workplaceFilter]);
+  }, [jobs, listingTab, locationFilter, regionFilter, salaryMinFilter, salaryMaxFilter, employmentTypeFilter, workplaceFilter]);
 
   useEffect(() => {
     if (!postChooserOpen) return;
@@ -485,17 +495,22 @@ export default function JobsPage() {
         <form className="jobs-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search job titles, skills or locations" aria-label="Search published jobs"/><button type="submit">Search</button></form>
         <div className="jobs-advanced-filters" role="group" aria-label="Advanced job filters">
           <label>Location<input value={locationFilter} onChange={event => setLocationFilter(event.target.value)} placeholder="e.g. Kumasi, Accra" aria-label="Filter by location"/></label>
+          <label>Ghana region<select value={regionFilter} onChange={event => setRegionFilter(event.target.value)} aria-label="Filter by Ghana region">
+            <option value="all">All regions</option><option>Ahafo</option><option>Ashanti</option><option>Bono</option><option>Bono East</option><option>Central</option><option>Eastern</option><option>Greater Accra</option><option>North East</option><option>Northern</option><option>Oti</option><option>Savannah</option><option>Upper East</option><option>Upper West</option><option>Volta</option><option>Western</option><option>Western North</option>
+          </select></label>
+          <label>Minimum salary (GH₵/month)<input type="number" min="0" max="1000000" inputMode="numeric" value={salaryMinFilter} onChange={event => setSalaryMinFilter(event.target.value)} placeholder="No minimum" aria-label="Filter by minimum monthly salary"/></label>
+          <label>Maximum salary (GH₵/month)<input type="number" min="0" max="1000000" inputMode="numeric" value={salaryMaxFilter} onChange={event => setSalaryMaxFilter(event.target.value)} placeholder="No maximum" aria-label="Filter by maximum monthly salary"/></label>
           <label>Employment type<select value={employmentTypeFilter} onChange={event => setEmploymentTypeFilter(event.target.value)} aria-label="Filter by employment type">
             <option value="all">All employment types</option><option value="full-time">Full-time</option><option value="part-time">Part-time</option><option value="contract">Contract</option><option value="temporary">Temporary</option><option value="internship">Internship</option><option value="volunteer">Volunteer</option>
           </select></label>
           <label>Work arrangement<select value={workplaceFilter} onChange={event => setWorkplaceFilter(event.target.value)} aria-label="Filter by work arrangement">
             <option value="all">All arrangements</option><option value="on-site">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option>
           </select></label>
-          <button type="button" className="jobs-clear-filters" onClick={() => { setLocationFilter(""); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setListingTab("all"); setQuery(""); void loadJobs("").catch(reason => setError(reason instanceof Error ? reason.message : "Filters could not be cleared.")); }}>Clear filters</button>
+          <button type="button" className="jobs-clear-filters" onClick={() => { setLocationFilter(""); setRegionFilter("all"); setSalaryMinFilter(""); setSalaryMaxFilter(""); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setListingTab("all"); setQuery(""); void loadJobs("").catch(reason => setError(reason instanceof Error ? reason.message : "Filters could not be cleared.")); }}>Clear filters</button>
         </div>
         {visibleJobs.length === 0 ? <div className="jobs-no-results"><BriefcaseBusiness size={25}/><strong>No published vacancies found</strong><p>Try another search, or save a vacancy draft if you are hiring.</p></div> : <div className="jobs-vacancy-grid">{visibleJobs.map(job => {
           const methods = Array.isArray(job.applicationMethods) ? job.applicationMethods : [];
-          return <article className="jobs-vacancy-card" key={job.id}><span className="jobs-job-type">{String(job.employmentType || "Opportunity").replaceAll("-", " ")}</span><h3>{job.title}</h3><p className="jobs-employer">{job.employerName || "Employer"}</p><p className="jobs-location"><MapPin size={15}/>{job.location || "Ghana"}</p><p className="jobs-description">{job.description || "See the vacancy details for more information."}</p><div className="jobs-card-footer"><span>Published {displayDate(job.publishedAt)}</span><span>Expires {displayDate(job.expiresAt)}</span></div>{job.workplaceArrangement && <span className="jobs-workplace">{job.workplaceArrangement}</span>}
+          return <article className="jobs-vacancy-card" key={job.id}><span className="jobs-job-type">{String(job.employmentType || "Opportunity").replaceAll("-", " ")}</span><h3>{job.title}</h3><p className="jobs-employer">{job.employerName || "Employer"}</p><p className="jobs-location"><MapPin size={15}/>{job.location || "Ghana"}</p>{(job.salaryMin != null || job.salaryMax != null) && job.salaryDisclosure !== "not_disclosed" && <p className="jobs-salary">{job.salaryMin != null && job.salaryMax != null ? `GH₵${Number(job.salaryMin).toLocaleString("en-GH")}–${Number(job.salaryMax).toLocaleString("en-GH")} / month` : job.salaryMin != null ? `From GH₵${Number(job.salaryMin).toLocaleString("en-GH")} / month` : `Up to GH₵${Number(job.salaryMax).toLocaleString("en-GH")} / month`}</p>}<p className="jobs-description">{job.description || "See the vacancy details for more information."}</p><div className="jobs-card-footer"><span>Published {displayDate(job.publishedAt)}</span><span>Expires {displayDate(job.expiresAt)}</span></div>{job.workplaceArrangement && <span className="jobs-workplace">{job.workplaceArrangement}</span>}
             <div className="jobs-apply-actions">
               {methods.includes("kejetia") && <JobApplicationForm vacancyId={job.id}/>}
               {methods.includes("direct") && (job.applicationEmail || job.applicationPhone) && <div className="jobs-direct-contact">
@@ -526,6 +541,10 @@ export default function JobsPage() {
             {mode === "vacancy" && <label>Employer or organisation<input required maxLength={160} value={String(content.employerName || "")} onChange={event => updateField("employerName", event.target.value)} placeholder="Company or organisation name"/></label>}
             <label>Location in Ghana<input maxLength={100} value={String(content.location || "")} onChange={event => updateField("location", event.target.value)} placeholder="e.g. Kumasi, Ashanti Region"/></label>
             {mode === "vacancy" && <div className="jobs-form-row">
+              <label>Minimum monthly salary (GH₵)<input type="number" min="0" max="1000000" value={String(content.salaryMin ?? "")} onChange={event => updateField("salaryMin", event.target.value)} placeholder="Optional"/></label>
+              <label>Maximum monthly salary (GH₵)<input type="number" min="0" max="1000000" value={String(content.salaryMax ?? "")} onChange={event => updateField("salaryMax", event.target.value)} placeholder="Optional"/></label>
+            </div>}
+            {mode === "vacancy" && <div className="jobs-form-row">
               <label>Employment type<select value={String(content.employmentType || "full-time")} onChange={event => updateField("employmentType", event.target.value)}><option value="full-time">Full-time</option><option value="part-time">Part-time</option><option value="contract">Contract</option><option value="temporary">Temporary</option><option value="internship">Internship</option><option value="volunteer">Volunteer</option></select></label>
               <label>Work arrangement<select value={String(content.workplaceArrangement || "on-site")} onChange={event => updateField("workplaceArrangement", event.target.value)}><option value="on-site">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option></select></label>
             </div>}
@@ -554,7 +573,7 @@ export default function JobsPage() {
         {signedIn === true && drafts.length > 0 && <section className="jobs-account-subsection"><h3>Private drafts</h3><p>Only you can see these unfinished profiles and vacancies.</p><div className="jobs-draft-list">{drafts.map(draft => <article className="jobs-draft" key={draft.id}><div className="jobs-draft-main"><strong>{String(draft.content.title || (draft.type === "vacancy" ? "Untitled vacancy" : "Untitled profile"))}</strong><span>{draft.type === "vacancy" ? "Vacancy draft" : "Job-seeker profile"} · Saved {displayDate(draft.lastSavedAt)}</span></div><div className="jobs-draft-actions"><button type="button" onClick={() => editDraft(draft)}>Continue</button><button type="button" aria-label={"Delete " + String(draft.content.title || "draft")} onClick={() => void deleteDraft(draft)}><Trash2 size={15}/></button></div></article>)}</div></section>}
         {signedIn === false ? <p className="jobs-empty">Sign in to manage your paid profile, vacancies and applications.</p> : !myProfile && myVacancies.length === 0 ? <p className="jobs-empty">You have no active job-seeker profile or posted vacancies yet.</p> : <>
           {myProfile && <article className="jobs-my-record-card"><div><strong>{String(myProfile.content.title || "Job-seeker profile")}</strong><span>{myProfile.status} · {myProfile.paymentStatus} · expires {displayDate(myProfile.expiresAt)} · discoverable: {myProfile.discoverable ? "yes" : "no"}</span></div><button className="jobs-button jobs-button-secondary" type="button" onClick={() => startRenewalDraft("seeker_profile", myProfile.content)}>Create renewal draft</button></article>}
-          {myVacancies.map(vacancy => <article className="jobs-my-record-card" key={vacancy.id}><div><strong>{vacancy.title}</strong><span>{vacancy.status} · {vacancy.paymentStatus} · expires {displayDate(vacancy.expiresAt)} · {vacancy.applicationsCount} application(s){vacancy.official ? " · official fee-exempt" : ""}</span></div><div className="jobs-my-record-actions"><button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void viewApplications(vacancy)}>View applications</button><button className="jobs-button jobs-button-secondary" type="button" onClick={() => startRenewalDraft("vacancy", { title: vacancy.title, employerName: vacancy.employerName, location: vacancy.location, description: vacancy.description, skills: vacancy.skills, qualifications: vacancy.qualifications, experience: vacancy.experience, applicationMethods: vacancy.applicationMethods, applicationEmail: vacancy.applicationEmail, applicationPhone: vacancy.applicationPhone, applicationUrl: vacancy.applicationUrl, employmentType: vacancy.employmentType, workplaceArrangement: vacancy.workplaceArrangement })}>Create renewal draft</button></div></article>)}
+          {myVacancies.map(vacancy => <article className="jobs-my-record-card" key={vacancy.id}><div><strong>{vacancy.title}</strong><span>{vacancy.status} · {vacancy.paymentStatus} · expires {displayDate(vacancy.expiresAt)} · {vacancy.applicationsCount} application(s){vacancy.official ? " · official fee-exempt" : ""}</span></div><div className="jobs-my-record-actions"><button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void viewApplications(vacancy)}>View applications</button><button className="jobs-button jobs-button-secondary" type="button" onClick={() => startRenewalDraft("vacancy", { title: vacancy.title, employerName: vacancy.employerName, location: vacancy.location, description: vacancy.description, skills: vacancy.skills, qualifications: vacancy.qualifications, experience: vacancy.experience, applicationMethods: vacancy.applicationMethods, applicationEmail: vacancy.applicationEmail, applicationPhone: vacancy.applicationPhone, applicationUrl: vacancy.applicationUrl, employmentType: vacancy.employmentType, workplaceArrangement: vacancy.workplaceArrangement, salaryMin: vacancy.salaryMin ?? "", salaryMax: vacancy.salaryMax ?? "", salaryDisclosure: vacancy.salaryDisclosure ?? "not_disclosed" })}>Create renewal draft</button></div></article>)}
         </>}
         <section className="jobs-account-subsection"><h3>Jobs applied for</h3>{signedIn === false ? <p className="jobs-empty">Sign in to view your applications.</p> : appliedJobs.length === 0 ? <p className="jobs-empty">Your submitted applications will appear here.</p> : <div className="jobs-applied-list">{appliedJobs.map(application => <article className="jobs-my-record-card" key={application.id}><div><strong>{application.title}</strong><span>{application.employerName ? application.employerName + " · " : ""}{application.location || "Ghana"} · Applied {displayDate(application.createdAt)} · Status: {application.status}</span></div><span className="jobs-workplace">{application.vacancyStatus === "published" ? "Listing published" : "Listing unavailable"}</span></article>)}</div>}</section>
         {selectedMyVacancy && <div className="jobs-my-applications"><h3>Applications for {selectedMyVacancy.title}</h3>{myApplications.length === 0 ? <p className="jobs-empty">No applications have been submitted for this vacancy.</p> : myApplications.map(application => <article className="jobs-my-application" key={application.id}>
