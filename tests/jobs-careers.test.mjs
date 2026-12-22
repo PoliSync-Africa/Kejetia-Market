@@ -1,55 +1,115 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
-import { resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { dirname, resolve } from "node:path";
 
-const root = resolve(new URL("..", import.meta.url).pathname);
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFileSync(resolve(root, path), "utf8");
 
-test("Jobs & Careers rules enforce PRD prices and a 60-day paid term", async () => {
+test("Jobs & Careers rules enforce the approved prices, term, notice and package size", async () => {
   const rules = await import(pathToFileURL(resolve(root, "src/lib/jobs-careers-rules.mjs")).href);
-  assert.deepEqual(rules.JOBS_CAREERS_PRICING, { seekerProfileGhs: 30, hirerPackageGhs: 50, validityDays: 60, expiryNoticeDays: 7, vacanciesPerPackage: 2 });
-  const now = new Date("2026-12-22T00:00:00.000Z");
-  assert.equal(rules.getJobExpiryDate(now).toISOString(), "2027-02-20T00:00:00.000Z");
+  assert.deepEqual(rules.JOBS_CAREERS_PRICING, {
+    seekerProfileGhs: 30, hirerPackageGhs: 50, validityDays: 60,
+    expiryNoticeDays: 7, vacanciesPerPackage: 2
+  });
+  const paidAt = new Date("2026-12-22T00:00:00.000Z");
+  assert.equal(rules.getJobExpiryDate(paidAt).toISOString(), "2027-02-20T00:00:00.000Z");
   assert.equal(rules.shouldSendExpiryNotice(new Date("2027-02-13T00:00:00.000Z"), new Date("2027-02-06T00:00:00.000Z")), true);
+  assert.equal(rules.shouldSendExpiryNotice(new Date("invalid"), paidAt), false);
 });
 
-test("Jobs & Careers draft route uses the storefront database and authenticated owner-scoped optimistic writes", () => {
-  const route = read("src/app/api/jobs/drafts/route.ts");
-  assert.ok(route.includes('import { getDatabase } from "@/lib/mongodb"'));
-  assert.ok(route.includes('db.collection("job_drafts")'));
-  assert.ok(route.includes("user._id"));
-  assert.ok(route.includes("expectedVersion"));
-  assert.ok(route.includes("modifiedCount"));
-  assert.ok(route.includes("Cache-Control"));
-  assert.ok(route.includes("readJsonObjectLimited"));
+test("Draft APIs enforce authentication, owner scope, size limits, version checks and private no-store responses", () => {
+  const collection = read("src/app/api/jobs/drafts/route.ts");
+  const item = read("src/app/api/jobs/drafts/[id]/route.ts");
+  assert.ok(collection.includes("getCurrentUser"));
+  assert.ok(collection.includes('db.collection("job_drafts")'));
+  assert.ok(collection.includes("ownerId: user._id"));
+  assert.ok(collection.includes("readJsonObjectLimited"));
+  assert.ok(collection.includes("MAX_DRAFTS_PER_USER"));
+  assert.ok(collection.includes('"Cache-Control": "no-store, private"'));
+  assert.ok(item.includes("expectedVersion"));
+  assert.ok(item.includes("modifiedCount !== 1"));
+  assert.ok(item.includes("ownerId: user._id"));
+  assert.ok(item.includes("export async function DELETE"));
 });
 
-test("Jobs & Careers keeps unpaid drafts private and never publishes them as public vacancies", () => {
-  const route = read("src/app/api/jobs/drafts/route.ts");
-  assert.ok(route.includes('status: "draft"'));
-  assert.ok(route.includes("paymentStatus: "unpaid""));
-  assert.ok(route.includes("publishedAt"));
-  assert.ok(route.includes("ownerId: user._id"));
-  assert.ok(route.includes("DELETE"));
-});
-
-test("Jobs & Careers public listing endpoint returns only paid, published, unexpired vacancies", () => {
+test("Public vacancy search only returns paid, published and unexpired records without private internals", () => {
   const route = read("src/app/api/jobs/route.ts");
-  assert.ok(route.includes('db.collection("job_vacancies")'));
   assert.ok(route.includes('status: "published"'));
   assert.ok(route.includes('paymentStatus: "verified"'));
-  assert.ok(route.includes("expiresAt"));
-  assert.ok(route.includes("projection"));
+  assert.ok(route.includes("expiresAt: { $gt: now }"));
+  assert.ok(route.includes("applicationMethods"));
+  assert.ok(route.includes("privateNotes: 0"));
+  assert.ok(route.includes("applicantIds: 0"));
+  assert.ok(route.includes("ownerId: 0"));
 });
 
-test("Jobs & Careers UI exposes seeker, hirer, and private draft workflows", () => {
+test("Payment initialization derives prices server-side and validates application methods before checkout", () => {
+  const route = read("src/app/api/jobs/payments/initialize/route.ts");
+  assert.ok(route.includes("JOBS_CAREERS_PRICING.seekerProfileGhs"));
+  assert.ok(route.includes("JOBS_CAREERS_PRICING.hirerPackageGhs"));
+  assert.ok(route.includes("PAYSTACK_SECRET_KEY"));
+  assert.ok(route.includes("applicationMethods"));
+  assert.ok(route.includes("HTTPS application URL"));
+  assert.ok(route.includes("A Jobs & Careers payment is already unresolved"));
+});
+
+test("Payment verification binds reference, amount, currency, customer and owner before transactional activation", () => {
+  const route = read("src/app/api/jobs/payments/verify/route.ts");
+  for (const expected of [
+    "getCurrentUser", "payment.amountSubunit", 'toUpperCase() !== "GHS"',
+    "transaction.customer?.email", "withTransaction", 'status: "verified"',
+    'status: "published"', 'paymentStatus: "verified"', "job_seeker_profiles"
+  ]) assert.ok(route.includes(expected), "missing payment safety assertion: " + expected);
+});
+
+test("Payment callback always verifies server-side and does not trust the browser return alone", () => {
+  const page = read("src/app/jobs/payment/callback/page.tsx");
+  assert.ok(page.includes('"/api/jobs/payments/verify"'));
+  assert.ok(page.includes("credentials: \"same-origin\""));
+  assert.ok(page.includes("Nothing has been activated"));
+  assert.ok(page.includes("Retry verification"));
+});
+
+test("Built-in applications require an active paid profile, a live vacancy, owner checks and duplicate protection", () => {
+  const route = read("src/app/api/jobs/[id]/applications/route.ts");
+  assert.ok(route.includes('applicationMethods: "kejetia"'));
+  assert.ok(route.includes('status: "active"'));
+  assert.ok(route.includes('paymentStatus: "verified"'));
+  assert.ok(route.includes("You cannot apply to your own vacancy"));
+  assert.ok(route.includes("job_applications_vacancy_applicant_unique"));
+  assert.ok(route.includes("job_application_access_log"));
+  assert.ok(route.includes("no private application details were returned"));
+});
+
+test("Super Admin private draft inspection requires recent MFA and fails closed if access logging fails", () => {
+  const route = read("src/app/api/super-admin/accounts/[id]/jobs/route.ts");
+  assert.ok(route.includes("getCurrentSuperAdmin({ requireRecentMfa: true })"));
+  assert.ok(route.includes("admin_private_record_access_log"));
+  assert.ok(route.indexOf("insertOne({") < route.indexOf("return NextResponse.json({"));
+  assert.ok(route.includes("no draft content was returned"));
+  assert.ok(route.includes("coverage"));
+});
+
+test("Expiry processing requires CRON_SECRET, sends one seven-day notice and expires records", () => {
+  const route = read("src/app/api/cron/jobs-expiry/route.ts");
+  assert.ok(route.includes("process.env.CRON_SECRET"));
+  assert.ok(route.includes("timingSafeEqual"));
+  assert.ok(route.includes("expiryNoticeSentAt"));
+  assert.ok(route.includes('status: "expired"'));
+  assert.ok(route.includes("discoverable: false"));
+});
+
+test("Jobs & Careers UI exposes draft autosave, pricing, applications and public vacancy discovery", () => {
   const page = read("src/app/jobs/page.tsx");
   assert.ok(page.includes("Find Jobs"));
   assert.ok(page.includes("Find Candidates"));
   assert.ok(page.includes("Save draft"));
-  assert.ok(page.includes("/api/jobs/drafts"));
+  assert.ok(page.includes("900"));
+  assert.ok(page.includes("Autosaved privately"));
   assert.ok(page.includes("GH₵30"));
   assert.ok(page.includes("GH₵50"));
+  assert.ok(page.includes("JobApplicationForm"));
+  assert.ok(page.includes("/api/jobs/drafts"));
 });
