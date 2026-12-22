@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JobApplicationForm from "./JobApplicationForm";
 import JobCandidateSearch from "./JobCandidateSearch";
 import Link from "next/link";
+import Image from "next/image";
 import { BriefcaseBusiness, Building2, FileText, MapPin, Search, ShieldCheck, Trash2 } from "lucide-react";
 import "./jobs.css";
 
@@ -465,13 +466,17 @@ export default function JobsPage() {
 
   return <main className="jobs-page">
     <div className="jobs-shell">
+      <header className="jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
+        <Link href="/" className="jobs-mall-brand"><Image src="/kejetia-logo-square-512.png" alt="" width={38} height={38} priority/><span>Kejetia Online Mall</span></Link>
+        <form className="jobs-mall-header-search" onSubmit={searchJobs}><Search size={18}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs, skills or locations" aria-label="Search jobs, skills or locations"/><button type="submit">Search jobs</button></form>
+        <nav className="jobs-mall-header-links" aria-label="Jobs navigation"><button type="button" onClick={() => { const next = activeWorkspace === "account" ? "none" : "account"; setActiveWorkspace(next); if (next === "account") window.setTimeout(() => document.getElementById("jobs-account")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}>My Jobs</button><Link href="/">Back to shopping</Link></nav>
+      </header>
       <nav className="jobs-breadcrumb"><Link href="/">Kejetia Online Mall</Link><span>/</span><span>Jobs & Careers</span></nav>
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <span className="jobs-eyebrow"><BriefcaseBusiness size={15}/> JOBS & CAREERS</span>
           <h1>Find the right opportunity</h1>
           <p>Search current vacancies, compare roles and apply using the method provided by each employer.</p>
-          <form className="jobs-search jobs-hero-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs, skills or locations" aria-label="Search jobs, skills or locations"/><button type="submit">Search jobs</button></form>
         </div>
         <div className="jobs-hero-panel"><ShieldCheck size={22}/><strong>Built for your next career move</strong><p>Explore opportunities across Ghana, prepare a professional profile, or create a vacancy when you are hiring.</p><button type="button" className="jobs-button jobs-button-secondary" onClick={() => setPostChooserOpen(true)}>Job seeker or employer? <span aria-hidden="true">＋</span></button></div>
       </header>
