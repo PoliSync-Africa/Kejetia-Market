@@ -307,7 +307,7 @@ export default function JobsPage() {
         return;
       }
       if (type === "hirer_package" && (selectedVacancyDraftIds.length < 1 || selectedVacancyDraftIds.length > 2)) {
-        setError("Select one or two saved vacancy drafts for the GH₵50 package.");
+        setError("Select one or two saved vacancy drafts for the employer package.");
         return;
       }
       const response = await fetch("/api/jobs/payments/initialize", {
@@ -336,21 +336,14 @@ export default function JobsPage() {
         <div className="jobs-hero-copy">
           <span className="jobs-eyebrow"><BriefcaseBusiness size={15}/> JOBS & CAREERS</span>
           <h1>Find your next opportunity.</h1>
-          <p>Discover work across Ghana, create a professional profile, or hire people for your next role—all with your existing Kejetia account.</p>
+          <p>Find opportunities across Ghana or connect with people ready for their next role.</p>
           <div className="jobs-hero-actions">
-            <button type="button" onClick={() => changeMode("seeker_profile")} className="jobs-button jobs-button-primary">Find Jobs</button>
-            <button type="button" onClick={() => { changeMode("vacancy"); document.getElementById("jobs-candidates")?.scrollIntoView({ behavior: "smooth" }); }} className="jobs-button jobs-button-secondary">Find Candidates</button>
+            <button type="button" onClick={() => { changeMode("seeker_profile"); document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="jobs-button jobs-button-primary jobs-hero-choice"><strong>Job seeker</strong><span>Publish your skills to employers</span></button>
+            <button type="button" onClick={() => { changeMode("vacancy"); document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="jobs-button jobs-button-secondary jobs-hero-choice"><strong>Employer</strong><span>Publish a vacancy</span></button>
           </div>
         </div>
         <div className="jobs-hero-panel"><ShieldCheck size={22}/><strong>Your drafts stay private</strong><p>Unpaid drafts are saved to your account and are never shown in public job search.</p></div>
       </header>
-
-      <section className="jobs-pricing" aria-label="Jobs and Careers pricing">
-        <article><span>Job seeker profile</span><strong>GH₵30</strong><p>60 days after verified payment</p></article>
-        <article><span>Hirer vacancy package</span><strong>GH₵50</strong><p>Up to two vacancies for 60 days</p></article>
-        <p className="jobs-pricing-note"><Clock3 size={15}/> Seven-day expiry reminder. Renew before expiry; there is no grace period. Renewal is manual in this release.</p>
-        <label className="jobs-auto-renew-option"><input type="checkbox" checked={autoRenewRequested} onChange={event => setAutoRenewRequested(event.target.checked)}/> Opt in to automatic renewal for this payment. Kejetia will charge the same published fee before expiry only if Paystack confirms a reusable authorisation. If your payment method does not support reusable authorisation, the listing stays on manual renewal.</label>
-      </section>
 
       {renewalStatus && (renewalStatus.profile.enabled || renewalStatus.vacancies.enabledCount > 0) && <section className="jobs-renewal-settings"><div><strong>Automatic renewal is enabled</strong><p>{renewalStatus.profile.enabled ? "Job-seeker profile: " + displayDate(renewalStatus.profile.expiresAt) + ". " : ""}{renewalStatus.vacancies.enabledCount > 0 ? renewalStatus.vacancies.enabledCount + " vacancy listing(s) have automatic renewal enabled." : ""} Turn it off before the seven-day renewal attempt to prevent future automatic charges.</p></div><button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void disableAutoRenewal()}>Turn off auto-renewal</button></section>}
 
@@ -359,7 +352,12 @@ export default function JobsPage() {
           <div className="jobs-panel-heading"><div><span className="jobs-section-label">GET STARTED</span><h2>{mode === "seeker_profile" ? "Create your job-seeker profile" : "Create a vacancy"}</h2></div><FileText size={21}/></div>
           <div className="jobs-mode-switch" role="group" aria-label="Choose Jobs and Careers workflow">
             <button type="button" aria-pressed={mode === "seeker_profile"} className={mode === "seeker_profile" ? "active" : ""} onClick={() => changeMode("seeker_profile")}>Job seeker</button>
-            <button type="button" aria-pressed={mode === "vacancy"} className={mode === "vacancy" ? "active" : ""} onClick={() => changeMode("vacancy")}>Hirer</button>
+            <button type="button" aria-pressed={mode === "vacancy"} className={mode === "vacancy" ? "active" : ""} onClick={() => changeMode("vacancy")}>Employer</button>
+          </div>
+          <p className="jobs-mode-intro">{mode === "seeker_profile" ? "Publish your skills and experience so employers can find you." : "Publish a vacancy and reach suitable candidates."}</p>
+          <div className="jobs-workflow-fee" aria-live="polite">
+            <strong>{mode === "seeker_profile" ? "Profile activation · GH₵30" : "Vacancy package · GH₵50"}</strong>
+            <span>{mode === "seeker_profile" ? "A verified payment publishes your profile for 60 days." : "Publish up to two vacancies for 60 days after verified payment."}</span>
           </div>
           <form onSubmit={event => { event.preventDefault(); void saveDraft(); }}>
             <label>{mode === "seeker_profile" ? "Professional headline" : "Job title"}<input required maxLength={160} value={String(content.title || "")} onChange={event => updateField("title", event.target.value)} placeholder={mode === "seeker_profile" ? "e.g. Registered Nurse seeking clinical roles" : "e.g. Customer Service Officer"}/></label>
@@ -380,7 +378,8 @@ export default function JobsPage() {
               {Array.isArray(content.applicationMethods) && content.applicationMethods.includes("direct") && <label>Application email<input type="email" value={String(content.applicationEmail || "")} onChange={event => updateField("applicationEmail", event.target.value)} placeholder="recruitment@example.com"/></label>}
             </fieldset>}
             <div className="jobs-editor-actions"><button className="jobs-button jobs-button-primary" type="submit" disabled={busy || cvBusy || autoSaving}>{autoSaving ? "Autosaving…" : busy ? "Saving…" : editing ? "Save changes" : "Save draft"}</button>{editing && mode === "seeker_profile" && <button className="jobs-button jobs-button-secondary" type="button" disabled={busy || dirty || autoSaving || cvBusy} onClick={() => void startPayment("seeker_profile")}>Activate · GH₵30</button>}{editing && <button className="jobs-button jobs-button-secondary" type="button" onClick={() => { setEditing(null); setContent(emptyContent(mode)); setMessage(""); setError(""); }}>New draft</button>}</div>
-            <p className="jobs-small-note">Drafts are free, private, editable, and resumable. Saving does not submit, publish, or start the 60-day period.</p>
+            {editing && <label className="jobs-auto-renew-option"><input type="checkbox" checked={autoRenewRequested} onChange={event => setAutoRenewRequested(event.target.checked)}/> Enable automatic renewal for this payment, if Paystack confirms a reusable payment authorisation.</label>}
+            <p className="jobs-small-note">Drafts are private and editable. Saving does not publish your listing or start its 60-day term.</p>
           </form>
           {error && <p className="jobs-alert jobs-alert-error" role="alert">{error}</p>}
           {message && <p className="jobs-alert jobs-alert-success" role="status">{message}</p>}
@@ -391,10 +390,10 @@ export default function JobsPage() {
             <div className="jobs-panel-heading"><div><span className="jobs-section-label">YOUR WORK</span><h2>Private drafts</h2></div><FileText size={20}/></div>
             {loading ? <p className="jobs-empty">Loading your drafts…</p> : signedIn === false ? <p className="jobs-empty">Sign in to save and resume private drafts.</p> : drafts.length === 0 ? <p className="jobs-empty">Your saved drafts will appear here. They are not public.</p> : <div className="jobs-draft-list">
               {[...seekerDrafts, ...vacancyDrafts].map(draft => <article className="jobs-draft" key={draft.id}><div className="jobs-draft-main">{draft.type === "vacancy" && <label className="jobs-draft-select"><input type="checkbox" checked={selectedVacancyDraftIds.includes(draft.id)} disabled={!selectedVacancyDraftIds.includes(draft.id) && selectedVacancyDraftIds.length >= 2} onChange={event => setSelectedVacancyDraftIds(current => event.target.checked ? [...current, draft.id].slice(-2) : current.filter(id => id !== draft.id))} aria-label={"Select " + String(draft.content.title || "vacancy") + " for package"}/><span>Select for package</span></label>}<strong>{String(draft.content.title || (draft.type === "vacancy" ? "Untitled vacancy" : "Untitled profile"))}</strong><span>{draft.type === "vacancy" ? "Vacancy draft" : "Job-seeker profile"} · Saved {displayDate(draft.lastSavedAt)}</span></div><div className="jobs-draft-actions"><button type="button" onClick={() => editDraft(draft)}>Continue</button><button type="button" aria-label="Delete draft" onClick={() => void deleteDraft(draft)}><Trash2 size={15}/></button></div></article>)}
-              {vacancyDrafts.length > 0 && <div className="jobs-package-action"><p>{selectedVacancyDraftIds.length} of 2 vacancies selected</p><button className="jobs-button jobs-button-primary" type="button" disabled={busy || dirty || autoSaving || cvBusy || selectedVacancyDraftIds.length < 1} onClick={() => void startPayment("hirer_package")}>Review & Pay · GH₵50</button><span>One package covers up to two selected vacancies.</span></div>}
+              {vacancyDrafts.length > 0 && <div className="jobs-package-action"><p>{selectedVacancyDraftIds.length} of 2 vacancies selected</p><button className="jobs-button jobs-button-primary" type="button" disabled={busy || dirty || autoSaving || cvBusy || selectedVacancyDraftIds.length < 1} onClick={() => void startPayment("hirer_package")}>Continue · GH₵50</button><span>One package covers up to two selected vacancies.</span></div>}
             </div>}
           </section>
-          <section className="jobs-panel jobs-candidate-note"><Building2 size={21}/><h3>Hiring for up to two roles?</h3><p>The GH₵50 package covers up to two vacancies. You can draft both before submitting and paying. A third vacancy requires a new package.</p></section>
+          <section className="jobs-panel jobs-candidate-note"><Building2 size={21}/><h3>Need to fill two roles?</h3><p>One package covers up to two vacancies. Draft both before payment. A third vacancy requires a separate package.</p></section>
         </aside>
       </div>
 
