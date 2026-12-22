@@ -27,6 +27,8 @@ test("older category labels resolve safely without inventing a wrong category", 
   assert.equal(normalizeMarketplaceCategory("Tools & Hardware"), "Tools & hardware");
   assert.equal(normalizeMarketplaceCategory("Other"), "Other");
   assert.equal(normalizeMarketplaceCategory("Jewellery & Accessories"), "Jewelry & watches");
+  assert.ok(!normalizeMarketplaceCategory("Jewellery & Accessories").includes("Fashion"));
+  assert.ok(!normalizeMarketplaceCategory("Electronics").includes("Phones"));
   assert.equal(normalizeMarketplaceCategory("Home and living"), "Home & living");
   assert.equal(normalizeMarketplaceCategory("not a real category"), "");
 });
