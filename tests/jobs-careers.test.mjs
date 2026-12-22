@@ -208,8 +208,8 @@ test("Jobs storefront leads with public listings and opens a clear post-type cho
   assert.ok(listings >= 0 && workflow > listings, "public job listings should appear before profile/vacancy forms");
   assert.ok(page.includes('onClick={() => setPostChooserOpen(true)}'), "Post should open the chooser");
   assert.ok(page.includes("What would you like to post?"));
-  assert.ok(page.includes("I'm looking for work"));
-  assert.ok(page.includes("I'm hiring"));
+  assert.ok(page.includes("I&apos;m looking for work"));
+  assert.ok(page.includes("I&apos;m hiring"));
   assert.ok(page.includes('aria-modal="true"'));
   assert.ok(page.includes('listingTab === "recommended"'));
   assert.ok(page.includes('listingTab === "remote"'));
