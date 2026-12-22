@@ -52,7 +52,7 @@ export async function GET(request: Request) {
   } else if (role === "business") {
     baseFilter.advertiserAccount = true;
   } else if (role === "staff") {
-    baseFilter.role = { $nin: ["buyer", "seller", "super_admin"] };
+    baseFilter.role = { $exists: true, $nin: ["buyer", "seller", "super_admin"] };
     baseFilter.advertiserAccount = { $ne: true };
   } else if (role === "super_admin") {
     baseFilter.role = "super_admin";
