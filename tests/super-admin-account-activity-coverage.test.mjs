@@ -41,6 +41,7 @@ test("Super Admin can discover all platform roles while non-marketplace accounts
   const client = read("../src/app/super-admin/accounts/AccountsGovernanceClient.tsx");
   assert.ok(route.includes('"staff"'));
   assert.ok(route.includes('"super_admin"'));
+  assert.ok(route.includes('const baseFilter: Record<string, unknown> = {};'));
   assert.ok(route.includes('baseFilter.role = { $nin: ["buyer", "seller", "super_admin"] }'));
   assert.ok(route.includes('canGovern: row.role === "buyer" || row.role === "seller"'));
   assert.ok(client.includes('value="staff">Staff accounts'));
