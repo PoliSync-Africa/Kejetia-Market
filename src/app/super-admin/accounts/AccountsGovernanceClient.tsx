@@ -18,7 +18,7 @@ type Account = {
   createdAt: string | null; sanctionReason: string | null;
 };
 type Sanction = { id: string; targetId: string; targetRole: string; action: string; reason: string; status: string; actorType: string; nextStatus: string | null; createdAt: string | null };
-type Activity = { account: { id: string; name: string; email: string | null; phone: string | null; role: string; sellerStatus: string | null; status: string; adsFrozen: boolean; createdAt: string | null }; totals: { activeSessions: number; lastSignIn: string | null; listings: number; liveListings: number; promotions: number; sanctions: number; complaintsFiled: number; complaintsAbout: number }; timeline: Array<{ at: string; kind: string; text: string }>; note: string };
+type Activity = { account: { id: string; name: string; email: string | null; phone: string | null; role: string; sellerStatus: string | null; status: string; adsFrozen: boolean; createdAt: string | null }; totals: { activeSessions: number; lastSignIn: string | null; listings: number; liveListings: number; promotions: number; sanctions: number; complaintsFiled: number; complaintsAbout: number }; timeline: Array<{ at: string; kind: string; text: string; source: string; eventId: string }>; pagination: { pageSize: number; nextCursor: string | null; hasMore: boolean }; sourceCoverage: Array<{ id: string; label: string; status: string; earliestAvailability: string; note: string }>; coverageStatus: string; earliestAvailableAt: string | null; historyUnavailable: boolean; recordedEvents: number; note: string; limitations: string[] };
 type Payload = { summary: Summary; accounts: Account[]; sanctions: Sanction[]; pagination: { page: number; pageSize: number; totalItems: number; totalPages: number } };
 
 export default function SuperAdminAccountsPage() {
@@ -49,10 +49,10 @@ export default function SuperAdminAccountsPage() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const trace = useCallback(async (id: string) => {
+  const trace = useCallback(async (id: string, cursor?: string | null) => {
     setBusy(true); setMessage("");
     try {
-      const response = await fetch("/api/super-admin/accounts/activity?id=" + encodeURIComponent(id), { cache: "no-store", headers: { Accept: "application/json" } });
+      const params = new URLSearchParams({ id });\n      if (cursor) params.set("cursor", cursor);\n      const response = await fetch("/api/super-admin/accounts/activity?" + params.toString(), { cache: "no-store", headers: { Accept: "application/json" } });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "Account activity could not be loaded.");
       setActivity(payload as Activity);
