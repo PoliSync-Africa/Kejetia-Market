@@ -503,3 +503,40 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
   padding: 6px 9px;
   background: #146B3A;
 }
+
+
+/* Luxury Christmas motion: a small fish dives through a soft trail of bubbles.
+   Seasonal red, evergreen and white stay contained to the Christmas storefront accent. */
+.kj-christmas-promo-title {
+  position: relative;
+  overflow: visible;
+}
+.kj-christmas-promo-title::after {
+  content: "🐠";
+  display: inline-block;
+  flex: 0 0 auto;
+  margin-left: 5px;
+  color: #FFFFFF;
+  font-size: 17px;
+  line-height: 1;
+  filter: drop-shadow(0 0 5px rgba(255,255,255,.42));
+  transform-origin: 65% 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kj-christmas-promo-title::after {
+    animation: kejetia-fish-dive 4.8s cubic-bezier(.45,.05,.35,.95) infinite;
+  }
+}
+@keyframes kejetia-fish-dive {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: .96; }
+  22% { transform: translate3d(2px, 2px, 0) rotate(8deg) scale(1.02); }
+  44% { transform: translate3d(5px, 9px, 0) rotate(24deg) scale(.94); opacity: .82; }
+  58% { transform: translate3d(7px, 5px, 0) rotate(8deg) scale(.98); }
+  76% { transform: translate3d(3px, -1px, 0) rotate(-5deg) scale(1.03); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kj-christmas-promo-title::after {
+    animation: none !important;
+    transform: none !important;
+  }
+}
