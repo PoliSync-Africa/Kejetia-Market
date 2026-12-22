@@ -62,7 +62,7 @@ async function runExpirySweep(request: Request) {
   const profileCandidates = await db.collection("job_seeker_profiles").find({
     status: "active",
     paymentStatus: "verified",
-    expiresAt: { $gt: now, $lte: noticeCutoff },
+    expiresAt: { $gt: noticeStart, $lte: noticeEnd },
     expiryNoticeSentAt: { $exists: false }
   }, { projection: { _id: 1, ownerId: 1, expiresAt: 1 } }).limit(500).toArray();
 
