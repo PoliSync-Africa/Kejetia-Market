@@ -216,6 +216,7 @@ export default function JobsPage() {
   }
 
   function startRenewalDraft(type: Mode, source: Record<string, unknown>) {
+    setFormStep(0);
     setActiveWorkspace("work");
     const nextContent: Record<string, unknown> = { ...emptyContent(type), ...source };
     if (Array.isArray(nextContent.skills)) nextContent.skills = nextContent.skills.join(", ");
@@ -375,6 +376,7 @@ export default function JobsPage() {
   }
 
   function editDraft(draft: Draft) {
+    setFormStep(0);
     setActiveWorkspace("work");
     setMode(draft.type);
     setContent({ ...emptyContent(draft.type), ...draft.content });
