@@ -13,6 +13,7 @@ import { isValidStoredCampaignCreative } from "@/lib/campaign-media";
 import { isBoostCampaign } from "@/lib/kejetia-assist-rules.mjs";
 import { recordBusinessEvent } from "@/lib/business-events";
 import { recordAdvertisingPaymentLedger } from "@/lib/advertising-payment-ledger";
+import { activateVerifiedJobsCareersPayment } from "@/lib/jobs-careers-payments";
 
 async function postWebhook(request: Request) {
   // Bound the webhook body before buffering it for signature verification.
@@ -420,6 +421,47 @@ async function postWebhook(request: Request) {
     );
     return NextResponse.json({ ok: true });
   }
+  if (reference.startsWith("jobs-seeker-") || reference.startsWith("jobs-hirer-")) {
+    const payments = db.collection("job_careers_payments");
+    const payment = await payments.findOne({ reference, provider: "paystack" });
+    if (!payment) {
+      await recordReconciliation(db, { reference, provider: "paystack" }, {
+        $setOnInsert: { reference, provider: "paystack", reason: "jobs_careers_webhook_without_local_payment", status: "manual_review", detectedAt: new Date() }
+      }, { upsert: true });
+      return NextResponse.json({ ok: true, manualReview: true });
+    }
+    if (Number(payment.amountSubunit) !== Number(data.amount) || String(payment.currency || "").toUpperCase() !== "GHS") {
+      await payments.updateOne({ _id: payment._id, status: { $ne: "verified" } }, {
+        $set: { status: "manual_review", mismatchDetectedAt: new Date(), verifiedAmountSubunit: data.amount ?? null, verifiedCurrency: data.currency ?? null, updatedAt: new Date() }
+      });
+      await recordReconciliation(db, { reference, provider: "paystack" }, {
+        $setOnInsert: { reference, provider: "paystack", reason: "jobs_careers_amount_currency_mismatch", status: "manual_review", detectedAt: new Date() }
+      }, { upsert: true });
+      return NextResponse.json({ ok: true, manualReview: true });
+    }
+    try {
+      await activateVerifiedJobsCareersPayment(db, payment as Record<string, any>, data);
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      if (["JOBS_DRAFTS_CHANGED", "JOBS_VACANCY_INCOMPLETE", "JOBS_APPLICATION_METHOD_MISSING", "JOBS_PAYMENT_VERIFICATION_MISMATCH", "JOBS_PAYMENT_TYPE_INVALID"].includes(code)) {
+        await payments.updateOne({ _id: payment._id, status: { $ne: "verified" } }, {
+          $set: { status: "manual_review", activationFailure: code, activationFailureAt: new Date(), updatedAt: new Date() }
+        });
+        await recordReconciliation(db, { reference, provider: "paystack" }, {
+          $setOnInsert: { reference, provider: "paystack", reason: "jobs_careers_activation_requires_manual_review", status: "manual_review", detectedAt: new Date(), details: code }
+        }, { upsert: true });
+        return NextResponse.json({ ok: true, manualReview: true });
+      }
+      return new NextResponse("Jobs & Careers payment activation temporarily unavailable", { status: 503 });
+    }
+    await db.collection("admin_audit_log").updateOne(
+      { action: "jobs_careers_payment_verified", reference },
+      { $setOnInsert: { actorType: "system_webhook", action: "jobs_careers_payment_verified", targetType: String(payment.type || "jobs_careers"), targetId: payment.userId, reference, amountGhs: Number(payment.amountGhs), createdAt: new Date() } },
+      { upsert: true }
+    );
+    return NextResponse.json({ ok: true });
+  }
+
   if (reference.startsWith("vendor-sub-")) {
     const payments = db.collection("vendor_subscription_payments");
     const payment = await payments.findOne({ reference, provider: "paystack" });
