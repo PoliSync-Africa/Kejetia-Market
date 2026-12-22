@@ -2245,12 +2245,11 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
             </>}
           </div>
           <nav className="kejetia-category-promo-links" aria-label="Featured shopping shortcuts">
-            <span className="kejetia-category-promo-title kj-christmas-promo-title"><span aria-hidden="true" className="kj-christmas-promo-tree">✦</span><span>Merry Christmas &amp; Happy New Year from Kejetia Online Mall</span><span aria-hidden="true" className="kj-christmas-promo-star">✧</span></span>
             <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("flash-sale"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">ϟ</span> Flash Sale</button>
             <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("best-deals"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">◆</span> Top Deals</button>
             <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("top-rated"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">★</span> Best Sellers</button>
             <a className="kejetia-category-promo-link" href="#featured-stores"><span aria-hidden="true">✓</span> Verified Stores</a>
-            <a className="kejetia-category-promo-link" href="/jobs"><span aria-hidden="true">↗</span> Jobs &amp; Careers</a>
+            <a className="kejetia-category-promo-link" href="/jobs"><span aria-hidden="true">↗</span> Search Jobs</a>
           </nav>
         </div>
       </section>
@@ -2322,7 +2321,17 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
         </div>
       </section>}
 
-      <h1 className="homepage-seo-heading">Shop Products from Ghanaian Vendors on Kejetia Online Mall</h1>
+      <section className="christmas-wishes-banner" aria-label="Christmas wishes from Kejetia Online Mall">
+        <span className="christmas-wishes-santa" role="img" aria-label="Santa Claus">🎅</span>
+        <div className="christmas-wishes-copy">
+          <p className="christmas-wishes-eyebrow">SEASON&apos;S GREETINGS</p>
+          <h1 className="homepage-seo-heading">Merry Christmas from Kejetia Online Mall</h1>
+          <p>Wishing you joy, peace, and wonderful finds. Thank you for shopping and growing with Ghanaian vendors.</p>
+        </div>
+        <span className="christmas-wishes-fish" role="img" aria-label="Festive diving fish">🐟</span>
+        <span className="christmas-wishes-sparkle christmas-wishes-sparkle-one" aria-hidden="true">✦</span>
+        <span className="christmas-wishes-sparkle christmas-wishes-sparkle-two" aria-hidden="true">✧</span>
+      </section>
 
       {(() => {
         const spotlightAds = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl);

@@ -10,7 +10,7 @@ const read = (path) => readFileSync(resolve(root, path), "utf8");
 test("Jobs & Careers rules enforce the approved prices, term, notice and package size", async () => {
   const rules = await import(pathToFileURL(resolve(root, "src/lib/jobs-careers-rules.mjs")).href);
   assert.deepEqual(rules.JOBS_CAREERS_PRICING, {
-    seekerProfileGhs: 30, hirerPackageGhs: 50, validityDays: 60,
+    feesEnabled: false, seekerProfileGhs: 30, hirerPackageGhs: 50, validityDays: 60,
     expiryNoticeDays: 7, vacanciesPerPackage: 2
   });
   const paidAt = new Date("2026-12-22T00:00:00.000Z");
@@ -34,7 +34,7 @@ test("Draft APIs enforce authentication, owner scope, size limits, version check
   assert.ok(item.includes("export async function DELETE"));
 });
 
-test("Public vacancy search only returns paid, published and unexpired records without private internals", () => {
+test("Public vacancy search only returns verified, published and unexpired records without private internals", () => {
   const route = read("src/app/api/jobs/route.ts");
   assert.ok(route.includes('status: "published"'));
   assert.ok(route.includes('paymentStatus: "verified"'));
@@ -46,10 +46,13 @@ test("Public vacancy search only returns paid, published and unexpired records w
   assert.ok(route.includes("ownerId: 0"));
 });
 
-test("Payment initialization derives prices server-side and validates application methods before checkout", () => {
+test("Jobs & Careers publishing is free until further notice and validates saved drafts before bypassing checkout", () => {
   const route = read("src/app/api/jobs/payments/initialize/route.ts");
   assert.ok(route.includes("JOBS_CAREERS_PRICING.seekerProfileGhs"));
   assert.ok(route.includes("JOBS_CAREERS_PRICING.hirerPackageGhs"));
+  assert.ok(route.includes("JOBS_CAREERS_PRICING.feesEnabled"));
+  assert.ok(route.includes("feeWaived: true"));
+  assert.ok(route.includes("free: true, published: true"));
   assert.ok(route.includes("PAYSTACK_SECRET_KEY"));
   assert.ok(route.includes("applicationMethods"));
   assert.ok(route.includes("HTTPS application URL"));
@@ -74,7 +77,7 @@ test("Payment callback always verifies server-side and does not trust the browse
   assert.ok(page.includes("Retry verification"));
 });
 
-test("Built-in applications require an active paid profile, a live vacancy, owner checks and duplicate protection", () => {
+test("Built-in applications require an active profile, a live vacancy, owner checks and duplicate protection", () => {
   const route = read("src/app/api/jobs/[id]/applications/route.ts");
   assert.ok(route.includes('applicationMethods: "kejetia"'));
   assert.ok(route.includes('status: "active"'));
@@ -186,17 +189,19 @@ test("Jobs & Careers UI uses job seeker and employer entry points and reveals fe
   assert.ok(!page.includes("Allow hirers"));
   assert.ok(!page.includes("shared with hirers"));
   assert.ok(page.includes("setWorkflowStarted(true)"));
-  assert.ok(page.includes("autoRenewProfileRequested"));
-  assert.ok(page.includes("autoRenewVacanciesRequested"));
-  assert.ok(page.includes("autoRenew: autoRenewProfileRequested"));
-  assert.ok(page.includes("autoRenew: autoRenewVacanciesRequested"));
+  assert.ok(!page.includes("autoRenewProfileRequested"), "free profiles must not request paid automatic renewal");
+  assert.ok(!page.includes("autoRenewVacanciesRequested"), "free vacancies must not request paid automatic renewal");
+  assert.ok(!page.includes("autoRenew: autoRenewProfileRequested"));
+  assert.ok(!page.includes("autoRenew: autoRenewVacanciesRequested"));
   assert.ok(page.includes("{workflowStarted && <div className=\"jobs-workflow-fee\""));
   assert.ok(!page.includes("jobs-pricing"));
   assert.ok(page.includes("Save draft"));
   assert.ok(page.includes("900"));
   assert.ok(page.includes("Autosaved privately"));
-  assert.ok(page.includes("GH₵30"));
-  assert.ok(page.includes("GH₵50"));
+  assert.ok(page.includes("Free until further notice"));
+  assert.ok(page.includes("Publish profile free"));
+  assert.ok(page.includes("Publish vacancy free"));
+  assert.doesNotMatch(page, /GH₵30|GH₵50|Profile activation|Vacancy package/);
   assert.ok(page.includes("JobApplicationForm"));
   assert.ok(page.includes("/api/jobs/drafts"));
 });

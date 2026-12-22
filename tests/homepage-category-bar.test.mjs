@@ -34,27 +34,28 @@ test("category bar remains in normal flow and is responsive", () => {
     "category list should clip gracefully instead of breaking the header");
 });
 
-test("desktop category bar contains functional promotion shortcuts and hides the duplicate tile row", async () => {
+test("desktop category bar contains functional promotion shortcuts and the Christmas wishes banner sits below the category carousel", async () => {
   const home = await read("../src/app/HomePageClient.tsx");
-  const css = await read("../src/app/kejetia-updates-20261220.css");
-  assert.match(home, /kejetia-category-promo-links[\s\S]*?Merry Christmas &amp; Happy New Year from Kejetia Online Mall/);
-  assert.match(home, /className="kejetia-category-promo-title kj-christmas-promo-title"/);
-  assert.match(css, /\.kj-christmas-promo-title[\s\S]*?animation:\s*k(?:ejetia)?-christmas-glint/);
-  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.kj-christmas-promo-title/);
-  assert.match(css, /background:\s*#146B3A/i, "Christmas promo should visibly use evergreen green");
-  assert.match(css, /background:\s*#C62828/i, "Christmas Santa accent should use festive red");
-  assert.match(css, /color:\s*#FFFFFF/i, "Christmas copy should remain white for contrast");
-  assert.match(css, /prefers-reduced-motion:\s*no-preference/, "decorative motion should only run when motion is allowed");
-  assert.match(css, /content:\s*"🐠"/, "Christmas promo should include the diving fish accent");
-  assert.match(css, /@keyframes\s+kejetia-fish-dive/, "fish should have a defined diving animation");
-  assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*?\.kj-christmas-promo-title::after[\s\S]*?animation:\s*none/i,
-    "fish animation must respect reduced-motion preferences");
+  const css = await read("../src/app/globals.css");
+  const legacyCss = await read("../src/app/kejetia-updates-20261220.css");
+  const category = home.indexOf('className="category-rail"');
+  const wishes = home.indexOf('className="christmas-wishes-banner"');
+  assert.ok(category >= 0 && wishes > category, "Christmas wishes should follow the category carousel");
+  assert.match(home, /christmas-wishes-banner[\s\S]*?Merry Christmas from Kejetia Online Mall/);
+  assert.doesNotMatch(home, /className="kejetia-category-promo-title kj-christmas-promo-title"/);
+  assert.match(css, /christmas-wishes-banner[^}]*background:#fff/i, "Christmas wishes banner uses a clean white background");
+  assert.match(css, /christmas-wishes-eyebrow[^}]*color:#b51f32/i, "Christmas wishes banner uses a festive red accent");
+  assert.match(css, /christmas-wishes-banner \.homepage-seo-heading\{[^}]*color:#17623c/i, "Christmas headline uses evergreen green on white");
+  assert.match(home, /christmas-wishes-fish[\s\S]*?🐟/, "Christmas wishes banner includes the diving fish accent");
+  assert.match(css, /@keyframes\s+christmas-fish-dive/, "fish should have a defined diving animation");
+  assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*?\.christmas-wishes-santa[\s\S]*?animation:none/i,
+    "decorative motion must respect reduced-motion preferences");
 
   assert.match(home, /setSpotlightCollection\("flash-sale"\)/);
   assert.match(home, /setSpotlightCollection\("best-deals"\)/);
   assert.match(home, /setSpotlightCollection\("top-rated"\)/);
   assert.match(home, /href="#featured-stores"/);
-  assert.match(home, /href="\/jobs"[\s\S]*?Jobs &amp; Careers/, "Jobs & Careers must be directly reachable from the grey category bar");
-  assert.match(css, /@media\s*\(min-width:\s*761px\)[\s\S]*?\.campaign-deal-flash,[\s\S]*?\.campaign-deal-verified\s*\{\s*display:\s*none\s*!important/);
-  assert.match(css, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.kejetia-category-promo-links\s*\{\s*display:\s*none/);
+  assert.match(home, /href="\/jobs"[\s\S]*?Search Jobs/, "Search Jobs must be directly reachable from the grey category bar");
+  assert.match(legacyCss, /@media\s*\(min-width:\s*761px\)[\s\S]*?\.campaign-deal-flash,[\s\S]*?\.campaign-deal-verified\s*\{\s*display:\s*none\s*!important/);
+  assert.match(legacyCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.kejetia-category-promo-links\s*\{\s*display:\s*none/);
 });

@@ -5,6 +5,7 @@ import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
 import { makeReference } from "@/lib/payments";
 import { activateVerifiedJobsPayment } from "@/lib/jobs-careers-activation.mjs";
+import { JOBS_CAREERS_PRICING } from "@/lib/jobs-careers-rules.mjs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -148,6 +149,10 @@ async function runAutoRenewal(request: Request) {
         }
       }
     }
+  }
+
+  if (!JOBS_CAREERS_PRICING.feesEnabled) {
+    return NextResponse.json({ ...stats, skipped: true, reason: "Jobs & Careers is free; no new automatic charges are permitted." }, { headers: NO_STORE });
   }
 
   const now = new Date();

@@ -145,8 +145,6 @@ export default function JobsPage() {
   const [editing, setEditing] = useState<Draft | null>(null);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [cvBusy, setCvBusy] = useState(false);
-  const [autoRenewProfileRequested, setAutoRenewProfileRequested] = useState(false);
-  const [autoRenewVacanciesRequested, setAutoRenewVacanciesRequested] = useState(false);
   const [renewalStatus, setRenewalStatus] = useState<{ profile: { exists: boolean; enabled: boolean; status: string; expiresAt: string | null }; vacancies: { count: number; enabledCount: number; expiresAt: string | null } } | null>(null);
   const [autoSaving, setAutoSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -415,25 +413,29 @@ export default function JobsPage() {
   async function startPayment(type: "seeker_profile" | "hirer_package") {
     setBusy(true); setError(""); setMessage("");
     try {
+      const vacancyDraftIds = selectedVacancyDraftIds.length ? selectedVacancyDraftIds : (editing?.type === "vacancy" ? [editing.id] : []);
       const payload = type === "seeker_profile"
-        ? { type, draftId: editing?.type === "seeker_profile" ? editing.id : "", autoRenew: autoRenewProfileRequested }
-        : { type, draftIds: selectedVacancyDraftIds, autoRenew: autoRenewVacanciesRequested };
+        ? { type, draftId: editing?.type === "seeker_profile" ? editing.id : "" }
+        : { type, draftIds: vacancyDraftIds };
       if (type === "seeker_profile" && !payload.draftId) {
-        setError("Save or open your job-seeker profile draft before continuing to payment.");
+        setError("Save or open your job-seeker profile draft before publishing.");
         return;
       }
-      if (type === "hirer_package" && (selectedVacancyDraftIds.length < 1 || selectedVacancyDraftIds.length > 2)) {
-        setError("Select one or two saved vacancy drafts for the employer package.");
-        return;
+      if (type === "hirer_package" && (vacancyDraftIds.length < 1 || vacancyDraftIds.length > 2)) {
+        setError("Save or select one or two vacancy drafts before publishing."); return;
       }
       const response = await fetch("/api/jobs/payments/initialize", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok || typeof data.authorizationUrl !== "string") {
-        setError(data.error || "Checkout could not be started.");
+      if (!response.ok) { setError(data.error || "Your listing could not be published."); return; }
+      if (data.free === true && data.published === true) {
+        setMessage(data.message || "Published for free. Jobs & Careers is free until further notice.");
+        setEditing(null); setContent(emptyContent(mode)); setSelectedVacancyDraftIds([]);
+        await Promise.all([loadMyRecords(), loadDrafts(), loadJobs(query)]);
         return;
       }
+      if (typeof data.authorizationUrl !== "string") { setError(data.error || "Your listing could not be published."); return; }
       window.location.assign(data.authorizationUrl);
     } catch {
       setError("Checkout could not be started. Your saved drafts remain private; retry when your connection is stable.");
@@ -533,8 +535,8 @@ export default function JobsPage() {
           </div>
           <p className="jobs-mode-intro">{mode === "seeker_profile" ? "Publish your skills and experience so employers can find you." : "Publish a vacancy and reach suitable candidates."}</p>
           {workflowStarted && <div className="jobs-workflow-fee" aria-live="polite">
-            <strong>{mode === "seeker_profile" ? "Profile activation · GH₵30" : "Vacancy package · GH₵50"}</strong>
-            <span>{mode === "seeker_profile" ? "A verified payment publishes your profile for 60 days." : "Publish up to two vacancies for 60 days after verified payment."}</span>
+            <strong>Free until further notice</strong>
+            <span>{mode === "seeker_profile" ? "Create and publish your job-seeker profile at no charge for 60 days." : "Publish up to two vacancies at no charge for 60 days."}</span>
           </div>}
           <form onSubmit={event => { event.preventDefault(); void saveDraft(); }}>
             <label>{mode === "seeker_profile" ? "Professional headline" : "Job title"}<input required maxLength={160} value={String(content.title || "")} onChange={event => updateField("title", event.target.value)} placeholder={mode === "seeker_profile" ? "e.g. Registered Nurse seeking clinical roles" : "e.g. Customer Service Officer"}/></label>
@@ -559,8 +561,7 @@ export default function JobsPage() {
               {Array.isArray(content.applicationMethods) && content.applicationMethods.includes("external") && <label>External application URL<input type="url" value={String(content.applicationUrl || "")} onChange={event => updateField("applicationUrl", event.target.value)} placeholder="https://"/></label>}
               {Array.isArray(content.applicationMethods) && content.applicationMethods.includes("direct") && <label>Application email<input type="email" value={String(content.applicationEmail || "")} onChange={event => updateField("applicationEmail", event.target.value)} placeholder="recruitment@example.com"/></label>}
             </fieldset>}
-            <div className="jobs-editor-actions"><button className="jobs-button jobs-button-primary" type="submit" disabled={busy || cvBusy || autoSaving}>{autoSaving ? "Autosaving…" : busy ? "Saving…" : editing ? "Save changes" : "Save draft"}</button>{editing && mode === "seeker_profile" && <button className="jobs-button jobs-button-secondary" type="button" disabled={busy || dirty || autoSaving || cvBusy} onClick={() => void startPayment("seeker_profile")}>Activate · GH₵30</button>}{editing && <button className="jobs-button jobs-button-secondary" type="button" onClick={() => { setEditing(null); setContent(emptyContent(mode)); setMessage(""); setError(""); }}>New draft</button>}</div>
-            {editing && mode === "seeker_profile" && <label className="jobs-auto-renew-option"><input type="checkbox" checked={autoRenewProfileRequested} onChange={event => setAutoRenewProfileRequested(event.target.checked)}/> Enable automatic renewal if Paystack confirms a reusable payment authorisation.</label>}
+            <div className="jobs-editor-actions"><button className="jobs-button jobs-button-primary" type="submit" disabled={busy || cvBusy || autoSaving}>{autoSaving ? "Autosaving…" : busy ? "Saving…" : editing ? "Save changes" : "Save draft"}</button>{editing && <button className="jobs-button jobs-button-secondary" type="button" disabled={busy || dirty || autoSaving || cvBusy} onClick={() => void startPayment(mode === "seeker_profile" ? "seeker_profile" : "hirer_package")}>{mode === "seeker_profile" ? "Publish profile free" : "Publish vacancy free"}</button>}{editing && <button className="jobs-button jobs-button-secondary" type="button" onClick={() => { setEditing(null); setContent(emptyContent(mode)); setMessage(""); setError(""); }}>New draft</button>}</div>
             <p className="jobs-small-note">Drafts are private and editable. Saving does not publish your listing or start its 60-day term.</p>
           </form>
           {error && <p className="jobs-alert jobs-alert-error" role="alert">{error}</p>}
@@ -570,11 +571,11 @@ export default function JobsPage() {
       </div>}
 
       {activeWorkspace === "account" && <section className="jobs-my-records" id="jobs-account">
-        <div className="jobs-listings-heading"><div><h2>My Jobs &amp; Careers</h2><p>Manage your paid profile and vacancies, renew manually, and review applications submitted to your listings.</p></div></div>
+        <div className="jobs-listings-heading"><div><h2>My Jobs &amp; Careers</h2><p>Manage your free profile and vacancies, republish at no charge, and review applications submitted to your listings.</p></div></div>
         {signedIn === true && drafts.length > 0 && <section className="jobs-account-subsection"><h3>Private drafts</h3><p>Only you can see these unfinished profiles and vacancies.</p><div className="jobs-draft-list">{drafts.map(draft => <article className="jobs-draft" key={draft.id}><div className="jobs-draft-main"><strong>{String(draft.content.title || (draft.type === "vacancy" ? "Untitled vacancy" : "Untitled profile"))}</strong><span>{draft.type === "vacancy" ? "Vacancy draft" : "Job-seeker profile"} · Saved {displayDate(draft.lastSavedAt)}</span></div><div className="jobs-draft-actions"><button type="button" onClick={() => editDraft(draft)}>Continue</button><button type="button" aria-label={"Delete " + String(draft.content.title || "draft")} onClick={() => void deleteDraft(draft)}><Trash2 size={15}/></button></div></article>)}</div></section>}
-        {signedIn === false ? <p className="jobs-empty">Sign in to manage your paid profile, vacancies and applications.</p> : !myProfile && myVacancies.length === 0 ? <p className="jobs-empty">You have no active job-seeker profile or posted vacancies yet.</p> : <>
-          {myProfile && <article className="jobs-my-record-card"><div><strong>{String(myProfile.content.title || "Job-seeker profile")}</strong><span>{myProfile.status} · {myProfile.paymentStatus} · expires {displayDate(myProfile.expiresAt)} · discoverable: {myProfile.discoverable ? "yes" : "no"}</span></div><button className="jobs-button jobs-button-secondary" type="button" onClick={() => startRenewalDraft("seeker_profile", myProfile.content)}>Create renewal draft</button></article>}
-          {myVacancies.map(vacancy => <article className="jobs-my-record-card" key={vacancy.id}><div><strong>{vacancy.title}</strong><span>{vacancy.status} · {vacancy.paymentStatus} · expires {displayDate(vacancy.expiresAt)} · {vacancy.applicationsCount} application(s){vacancy.official ? " · official fee-exempt" : ""}</span></div><div className="jobs-my-record-actions"><button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void viewApplications(vacancy)}>View applications</button><button className="jobs-button jobs-button-secondary" type="button" onClick={() => startRenewalDraft("vacancy", { title: vacancy.title, employerName: vacancy.employerName, location: vacancy.location, description: vacancy.description, skills: vacancy.skills, qualifications: vacancy.qualifications, experience: vacancy.experience, applicationMethods: vacancy.applicationMethods, applicationEmail: vacancy.applicationEmail, applicationPhone: vacancy.applicationPhone, applicationUrl: vacancy.applicationUrl, employmentType: vacancy.employmentType, workplaceArrangement: vacancy.workplaceArrangement, salaryMin: vacancy.salaryMin ?? "", salaryMax: vacancy.salaryMax ?? "", salaryDisclosure: vacancy.salaryDisclosure ?? "not_disclosed" })}>Create renewal draft</button></div></article>)}
+        {signedIn === false ? <p className="jobs-empty">Sign in to manage your profile, free vacancies and applications.</p> : !myProfile && myVacancies.length === 0 ? <p className="jobs-empty">You have no active job-seeker profile or posted vacancies yet.</p> : <>
+          {myProfile && <article className="jobs-my-record-card"><div><strong>{String(myProfile.content.title || "Job-seeker profile")}</strong><span>{myProfile.status} · {myProfile.paymentStatus} · expires {displayDate(myProfile.expiresAt)} · discoverable: {myProfile.discoverable ? "yes" : "no"}</span></div><button className="jobs-button jobs-button-secondary" type="button" onClick={() => startRenewalDraft("seeker_profile", myProfile.content)}>Create free renewal draft</button></article>}
+          {myVacancies.map(vacancy => <article className="jobs-my-record-card" key={vacancy.id}><div><strong>{vacancy.title}</strong><span>{vacancy.status} · {vacancy.paymentStatus} · expires {displayDate(vacancy.expiresAt)} · {vacancy.applicationsCount} application(s){vacancy.official ? " · official fee-exempt" : ""}</span></div><div className="jobs-my-record-actions"><button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void viewApplications(vacancy)}>View applications</button><button className="jobs-button jobs-button-secondary" type="button" onClick={() => startRenewalDraft("vacancy", { title: vacancy.title, employerName: vacancy.employerName, location: vacancy.location, description: vacancy.description, skills: vacancy.skills, qualifications: vacancy.qualifications, experience: vacancy.experience, applicationMethods: vacancy.applicationMethods, applicationEmail: vacancy.applicationEmail, applicationPhone: vacancy.applicationPhone, applicationUrl: vacancy.applicationUrl, employmentType: vacancy.employmentType, workplaceArrangement: vacancy.workplaceArrangement, salaryMin: vacancy.salaryMin ?? "", salaryMax: vacancy.salaryMax ?? "", salaryDisclosure: vacancy.salaryDisclosure ?? "not_disclosed" })}>Create free renewal draft</button></div></article>)}
         </>}
         <section className="jobs-account-subsection"><h3>Jobs applied for</h3>{signedIn === false ? <p className="jobs-empty">Sign in to view your applications.</p> : appliedJobs.length === 0 ? <p className="jobs-empty">Your submitted applications will appear here.</p> : <div className="jobs-applied-list">{appliedJobs.map(application => <article className="jobs-my-record-card" key={application.id}><div><strong>{application.title}</strong><span>{application.employerName ? application.employerName + " · " : ""}{application.location || "Ghana"} · Applied {displayDate(application.createdAt)} · Status: {application.status}</span></div><span className="jobs-workplace">{application.vacancyStatus === "published" ? "Listing published" : "Listing unavailable"}</span></article>)}</div>}</section>
         {selectedMyVacancy && <div className="jobs-my-applications"><h3>Applications for {selectedMyVacancy.title}</h3>{myApplications.length === 0 ? <p className="jobs-empty">No applications have been submitted for this vacancy.</p> : myApplications.map(application => <article className="jobs-my-application" key={application.id}>
