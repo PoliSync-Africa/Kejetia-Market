@@ -8,6 +8,7 @@ import "./jobs.css";
 type Draft = { id: string; type: "seeker_profile" | "vacancy"; content: Record<string, unknown>; version: number; lastSavedAt: string; createdAt: string };
 type Vacancy = { id: string; title: string; employerName?: string; location?: string; employmentType?: string; workplaceArrangement?: string; description?: string; skills?: string[]; applicationMethods?: string[]; applicationUrl?: string; applicationEmail?: string; applicationPhone?: string; publishedAt?: string; expiresAt?: string };
 type CvFile = { id: string; fileName: string; contentType: string; sizeBytes: number; createdAt: string | null };
+type Candidate = { id: string; displayName: string; title: string; summary: string; skills: string[]; qualifications: string; experience: string; education: string; location: string; employmentTypes: string[]; availability: string; expiresAt: string | null };
 type Application = { id: string; vacancyId: string; vacancyTitle: string; employerName: string; location: string; perspective: "applicant" | "employer"; applicantName?: string; coverLetter: string; cvFileId?: string | null; status: string; statusHistory: Array<{status:string;createdAt:string}>; createdAt: string | null; updatedAt: string | null };
 type Mode = "seeker_profile" | "vacancy";
 
@@ -26,6 +27,8 @@ export default function JobsPage() {
   const [content, setContent] = useState<Record<string, unknown>>(emptyContent("seeker_profile"));
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [jobs, setJobs] = useState<Vacancy[]>([]);
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [directoryMode, setDirectoryMode] = useState<"jobs" | "candidates">("jobs");
   const [query, setQuery] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -48,6 +51,13 @@ export default function JobsPage() {
     if (response.ok) { setDrafts(Array.isArray(data.items) ? data.items : []); setSignedIn(true); }
     else if (response.status === 401) setSignedIn(false);
     else throw new Error(data.error || "Your drafts could not be loaded.");
+  }, []);
+
+  const loadCandidates = useCallback(async (q = "") => {
+    const response = await fetch("/api/jobs/candidates?q=" + encodeURIComponent(q), { cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Candidate profiles could not be loaded.");
+    setCandidates(Array.isArray(data.items) ? data.items : []);
   }, []);
 
   const loadCvFiles = useCallback(async () => {
@@ -119,10 +129,10 @@ export default function JobsPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([loadDrafts(), loadJobs(), loadCvFiles(), loadApplications()]).catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Jobs & Careers could not be loaded."); })
+    Promise.all([loadDrafts(), loadJobs(), loadCandidates(), loadCvFiles(), loadApplications()]).catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Jobs & Careers could not be loaded."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [loadDrafts, loadJobs, loadCvFiles, loadApplications]);
+  }, [loadDrafts, loadJobs, loadCandidates, loadCvFiles, loadApplications]);
 
   const seekerDrafts = useMemo(() => drafts.filter(item => item.type === "seeker_profile"), [drafts]);
   const vacancyDrafts = useMemo(() => drafts.filter(item => item.type === "vacancy"), [drafts]);
@@ -215,7 +225,7 @@ export default function JobsPage() {
 
   async function searchJobs(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError("");
-    try { await loadJobs(query); } catch (reason) { setError(reason instanceof Error ? reason.message : "Search failed."); }
+    try { if (directoryMode === "candidates") await loadCandidates(query); else await loadJobs(query); } catch (reason) { setError(reason instanceof Error ? reason.message : "Search failed."); }
   }
 
   return <main className="jobs-page">
