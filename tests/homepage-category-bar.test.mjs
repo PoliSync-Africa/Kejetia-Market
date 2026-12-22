@@ -43,7 +43,13 @@ test("desktop category bar contains functional promotion shortcuts and the Chris
   assert.ok(category >= 0 && wishes > category, "Christmas wishes should follow the category carousel");
   assert.match(home, /christmas-wishes-banner[\s\S]*?christmas-word-merry[\s\S]*?christmas-word-christmas[\s\S]*?christmas-word-kejetia[\s\S]*?christmas-word-online[\s\S]*?christmas-word-mall/, "the full Christmas headline is split into animated light segments");
   assert.match(css, /@keyframes christmas-word-lights\s*\{/i, "headline light-cycle keyframes exist");
-  for (const colour of ["#ff525e", "#8ff0b0", "#ffe08a"]) assert.ok(css.includes(colour), `headline light cycle includes ${colour}`);
+  for (const colour of ["#c92735", "#f0bd35", "#168447", "#3d8de0", "#a66be0", "#ff8c42", "#fff"]) assert.ok(css.includes(colour), `seven-colour headline cycle includes ${colour}`);
+  assert.match(css, /christmas-word\{display:inline-block;color:#fff;animation:christmas-word-lights 14s linear infinite;will-change:color\}/, "headline lights transition slowly and sharply without glow blur");
+  assert.match(home, /className="christmas-balloon christmas-balloon-red"/, "floating festive balloons are present");
+  assert.match(css, /@keyframes christmas-balloon-sparkle/, "balloons have crisp sparkle animations");
+  assert.match(home, /kejetia-header-santa-hat/, "a Santa hat is layered over the left side of the header logo");
+  assert.match(css, /kejetia-header-santa-hat-band[^}]*background:#fff/, "the header logo Santa hat has a white brim");
+  assert.match(css, /christmas-balloon-float 17s ease-in-out/, "balloons float at a slow pace");
   assert.match(css, /christmas-word-mall\{animation-delay:1\.2s/i, "the light sequence is staggered across the complete greeting");
   assert.match(css, /prefers-reduced-motion:reduce[^}]*christmas-word[^}]*animation:none!important/i, "headline light animation respects reduced-motion settings");
   assert.doesNotMatch(home, /className="kejetia-category-promo-title kj-christmas-promo-title"/);
