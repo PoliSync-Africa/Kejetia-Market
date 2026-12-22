@@ -2,7 +2,7 @@ name: Expire Jobs and Careers listings
 
 on:
   schedule:
-    - cron: "15 1 * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:
