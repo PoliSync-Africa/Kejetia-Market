@@ -44,6 +44,7 @@ export default function JobsPage() {
   const [coverLetter, setCoverLetter] = useState("");
   const [selectedCvFileId, setSelectedCvFileId] = useState("");
   const [applyBusy, setApplyBusy] = useState(false);
+  const [pendingReference, setPendingReference] = useState("");
   const clientRequestIdRef = useRef("");
   const lastSavedSnapshotRef = useRef("");
   const saveInFlightRef = useRef(false);
@@ -241,12 +242,31 @@ export default function JobsPage() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || typeof data.authorizationUrl !== "string") {
+        if (typeof data.reference === "string") setPendingReference(data.reference);
         setError(data.error || "Checkout could not be started.");
         return;
       }
       window.location.assign(data.authorizationUrl);
     } catch {
       setError("Checkout could not be started. Your saved drafts remain private; retry when your connection is stable.");
+    } finally { setBusy(false); }
+  }
+
+  async function verifyPendingPayment() {
+    if (!pendingReference) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/jobs/payments/verify", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reference: pendingReference })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Payment is not confirmed yet.");
+      setPendingReference("");
+      setMessage("Payment verified. Your Jobs & Careers records have been activated.");
+      await Promise.all([loadDrafts(), loadJobs(), loadCandidates()]);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Payment could not be verified. Do not pay again.");
     } finally { setBusy(false); }
   }
 
@@ -305,7 +325,7 @@ export default function JobsPage() {
             <div className="jobs-editor-actions"><button className="jobs-button jobs-button-primary" type="submit" disabled={busy}>{busy ? "Saving…" : editing ? "Save changes" : "Save draft"}</button>{editing && mode === "seeker_profile" && <button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void startPayment("seeker_profile")}>Activate · GH₵30</button>}{editing && <button className="jobs-button jobs-button-secondary" type="button" onClick={() => { setEditing(null); setContent(emptyContent(mode)); setMessage(""); setError(""); }}>New draft</button>}</div>
             <p className="jobs-small-note">Drafts are free, private, editable, and resumable. Saving does not submit, publish, or start the 60-day period.</p>
           </form>
-          {error && <p className="jobs-alert jobs-alert-error" role="alert">{error}</p>}
+          {error && <p className="jobs-alert jobs-alert-error" role="alert">{error}</p>}{pendingReference && <button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void verifyPendingPayment()}>Verify existing payment</button>}
           {message && <p className="jobs-alert jobs-alert-success" role="status">{message}</p>}
         </section>
 
