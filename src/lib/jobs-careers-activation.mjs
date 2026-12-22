@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { getJobExpiryDate } from "@/lib/jobs-careers-rules.mjs";
+import { getJobExpiryDate } from "./jobs-careers-rules.mjs";
 
 const ALLOWED_PENDING_STATES = ["pending", "initializing", "initialization_unknown"];
 
