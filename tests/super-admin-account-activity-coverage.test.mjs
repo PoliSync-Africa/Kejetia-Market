@@ -26,3 +26,11 @@ test("account activity distinguishes unavailable history from recorded zero acti
   assert.ok(route.includes("earliestAvailableAt"));
   assert.ok(route.includes("recordedEvents"));
 });
+
+test("cursor filtering preserves compound account predicates for messages and audit events", () => {
+  const route = read("../src/app/api/super-admin/accounts/activity/route.ts");
+  assert.ok(route.includes("function withCursor"));
+  assert.ok(route.includes('withCursor({ $or: [{ senderId: { $in: ids } }, { recipientId: { $in: ids } }] }, "createdAt", cursor)'));
+  assert.ok(route.includes('withCursor({ $or: [{ actorId: { $in: ids } }, { targetId: { $in: ids } }] }, "createdAt", cursor)'));
+  assert.doesNotMatch(route, /\$or:\s*\[\{ senderId:[\\s\\S]*?afterCursor\("createdAt", cursor\)/);
+});
