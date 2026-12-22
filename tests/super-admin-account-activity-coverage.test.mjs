@@ -29,6 +29,19 @@ test("activity pagination can retrieve the requested page size from every source
   assert.ok(client.includes("activity.pagination.nextCursor"));
 });
 
+test("Super Admin can discover all platform roles while non-marketplace accounts remain read-only", () => {
+  const route = read("../src/app/api/super-admin/accounts/route.ts");
+  const client = read("../src/app/super-admin/accounts/AccountsGovernanceClient.tsx");
+  assert.ok(route.includes('"staff"'));
+  assert.ok(route.includes('"super_admin"'));
+  assert.ok(route.includes('baseFilter.role = { $nin: ["buyer", "seller", "super_admin"] }'));
+  assert.ok(route.includes('canGovern: row.role === "buyer" || row.role === "seller"'));
+  assert.ok(client.includes('value="staff">Staff accounts'));
+  assert.ok(client.includes('value="super_admin">Super Admin accounts'));
+  assert.ok(client.includes("account.canGovern ?"));
+  assert.ok(client.includes("activity.account.canGovern"));
+});
+
 test("account activity distinguishes unavailable history from recorded zero activity", () => {
   const route = read("../src/app/api/super-admin/accounts/activity/route.ts");
   assert.ok(route.includes("historyUnavailable"));
