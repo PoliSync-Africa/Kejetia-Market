@@ -5,6 +5,7 @@ import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
+const NO_STORE = { "Cache-Control": "no-store" };
 
 const MAX_STAFF_REQUEST_BODY_BYTES = 256 * 1024;
 
@@ -63,27 +64,28 @@ export async function GET() {
   const actor = await requireSuperAdmin(true);
   if (!actor) return NextResponse.json({ error: "Super-admin access required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const db = await getDatabase();
-  const staff = await db.collection("users").find({ role: { $in: ["staff", "admin"] } }, {
-    projection: { firstName: 1, surname: 1, email: 1, phone: 1, role: 1, staffPermissions: 1, disabledAt: 1, createdAt: 1, lastSeenAt: 1 }
-  }).sort({ createdAt: -1 }).limit(200).toArray();
+  // Audit privileged access before reading the staff directory. Do not disclose
+  // staff records if the audit write fails.
   try {
     await db.collection("admin_audit_log").insertOne({
       actorId: actor._id,
       actorType: "super_admin",
       action: "super_admin_staff_list_viewed",
       targetType: "staff_user_collection",
-      resultCount: staff.length,
       createdAt: new Date()
     });
   } catch {
-    return NextResponse.json({ error: "Staff records are unavailable because access could not be audited." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Staff records are unavailable because access could not be audited." }, { status: 503, headers: NO_STORE });
   }
+  const staff = await db.collection("users").find({ role: { $in: ["staff", "admin"] } }, {
+    projection: { firstName: 1, surname: 1, email: 1, phone: 1, role: 1, staffPermissions: 1, disabledAt: 1, createdAt: 1, lastSeenAt: 1 }
+  }).sort({ createdAt: -1 }).limit(200).toArray();
   return NextResponse.json({ staff: staff.map((person) => ({
     id: person._id.toString(), firstName: person.firstName, surname: person.surname,
     email: person.email || null, phone: person.phone || null,
     staffPermissions: Array.isArray(person.staffPermissions) ? person.staffPermissions.filter((p: unknown): p is StaffPermission => STAFF_PERMISSIONS.includes(p as StaffPermission)) : [],
     suspended: Boolean(person.disabledAt), legacyAdmin: person.role === "admin", createdAt: person.createdAt || null, lastSeenAt: person.lastSeenAt || null
-  })), permissions: STAFF_PERMISSIONS }, { headers: { "Cache-Control": "no-store" } });
+  })), permissions: STAFF_PERMISSIONS }, { headers: NO_STORE });
 }
 
 export async function POST(request: Request) {
