@@ -443,7 +443,7 @@ async function postWebhook(request: Request) {
       await activateVerifiedJobsCareersPayment(db, payment as Record<string, any>, data);
     } catch (error) {
       const code = error instanceof Error ? error.message : "";
-      if (["JOBS_DRAFTS_CHANGED", "JOBS_VACANCY_INCOMPLETE", "JOBS_APPLICATION_METHOD_MISSING", "JOBS_PAYMENT_VERIFICATION_MISMATCH", "JOBS_PAYMENT_TYPE_INVALID"].includes(code)) {
+      if (["JOBS_DRAFTS_CHANGED", "JOBS_VACANCY_INCOMPLETE", "JOBS_APPLICATION_METHOD_MISSING", "JOBS_PAYMENT_VERIFICATION_MISMATCH", "JOBS_PAYMENT_TYPE_INVALID", "JOBS_VACANCY_DEADLINE_PASSED", "JOBS_SALARY_RANGE_INVALID", "JOBS_SALARY_EXACT_INVALID"].includes(code)) {
         await payments.updateOne({ _id: payment._id, status: { $ne: "verified" } }, {
           $set: { status: "manual_review", activationFailure: code, activationFailureAt: new Date(), updatedAt: new Date() }
         });
