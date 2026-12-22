@@ -126,6 +126,17 @@ test("Expiry processing requires CRON_SECRET, deduplicates notices and expires r
   assert.ok(route.includes("discoverable: false"));
 });
 
+test("Expiry notice retries recover an already-inserted notification instead of duplicating it", () => {
+  const route = read("src/app/api/cron/jobs-expiry/route.ts");
+  assert.ok(route.includes('db.collection("notifications").findOne({'));
+  assert.ok(route.includes('"metadata.vacancyId": vacancy._id.toString()'));
+  assert.ok(route.includes('"metadata.profileId": profile._id.toString()'));
+  assert.ok(route.includes('"metadata.expiresAt": vacancy.expiresAt'));
+  assert.ok(route.includes('"metadata.expiresAt": profile.expiresAt'));
+  assert.equal((route.match(/type: "job_vacancy_expiry_notice"/g) || []).length, 2);
+  assert.equal((route.match(/type: "job_profile_expiry_notice"/g) || []).length, 2);
+});
+
 test("CV upload and download keep documents in a private bucket and audit access", () => {
   const upload = read("src/app/api/jobs/cv/route.ts");
   const download = read("src/app/api/jobs/cv/[id]/route.ts");
