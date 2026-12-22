@@ -73,6 +73,10 @@ test("scheduled deletion removes owned private objects before it deletes seller 
   assert.match(route, /private_document_key_unscoped/);
   assert.match(route, /private_document_storage_not_configured/);
   assert.match(route, /private_document_deletion_failed/);
+  assert.match(route, /collection\("job_cv_files"\)/);
+  assert.match(route, /jobs-cv\//);
+  assert.match(route, /private_cv_key_unscoped/);
+  assert.match(route, /collection\("job_applications"\)\.deleteMany/);
 });
 
 test("account deletion removes only the complaint photos the deleted person uploaded", () => {
