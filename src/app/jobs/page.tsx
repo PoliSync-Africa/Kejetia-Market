@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JobApplicationForm from "./JobApplicationForm";
 import Link from "next/link";
 import { BriefcaseBusiness, Building2, Clock3, FileText, MapPin, Search, ShieldCheck, Trash2 } from "lucide-react";
@@ -32,6 +32,9 @@ export default function JobsPage() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Draft | null>(null);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const editGeneration = useRef(0);
+  const autoSaveRequestId = useRef<string | null>(null);
   const [selectedVacancyDraftIds, setSelectedVacancyDraftIds] = useState<string[]>([]);
 
   const loadDrafts = useCallback(async () => {
@@ -59,15 +62,65 @@ export default function JobsPage() {
   const seekerDrafts = useMemo(() => drafts.filter(item => item.type === "seeker_profile"), [drafts]);
   const vacancyDrafts = useMemo(() => drafts.filter(item => item.type === "vacancy"), [drafts]);
 
+  // Persist the first draft and subsequent edits after a short idle period. All writes
+  // go to the authenticated server API; browser storage is never used for private records.
+  useEffect(() => {
+    if (!dirty || signedIn !== true || busy) return;
+    const generation = editGeneration.current;
+    const modeAtSave = mode;
+    const contentAtSave = { ...content };
+    const editingAtSave = editing;
+    if (!editingAtSave && !autoSaveRequestId.current) {
+      autoSaveRequestId.current = crypto.randomUUID();
+    }
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch(editingAtSave ? "/api/jobs/drafts/" + encodeURIComponent(editingAtSave.id) : "/api/jobs/drafts", {
+          method: editingAtSave ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          cache: "no-store",
+          body: JSON.stringify(editingAtSave
+            ? { content: contentAtSave, expectedVersion: editingAtSave.version }
+            : { type: modeAtSave, content: contentAtSave, clientRequestId: autoSaveRequestId.current })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          if (data.conflict) setError("This draft changed on another device. Reload the latest saved version before continuing; your current text remains on screen.");
+          else setError(data.error || "Autosave could not be confirmed. Your text remains on screen.");
+          return;
+        }
+        const saved = data.item as Draft;
+        setDrafts(current => [saved, ...current.filter(item => item.id !== saved.id)]);
+        if (mode === modeAtSave) {
+          setEditing(saved);
+          autoSaveRequestId.current = null;
+        }
+        if (editGeneration.current === generation) {
+          setDirty(false);
+          setMessage("Autosaved privately. No payment or publication timer has started.");
+        }
+      } catch {
+        setError("Autosave could not be confirmed. Your text remains on screen; reconnect and continue editing to retry.");
+      }
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [dirty, signedIn, busy, mode, content, editing]);
+
   function changeMode(next: Mode) {
     setMode(next);
     setContent(emptyContent(next));
     setEditing(null);
     setMessage("");
     setError("");
+    setDirty(false);
+    autoSaveRequestId.current = null;
+    editGeneration.current += 1;
   }
 
   function updateField(key: string, value: unknown) {
+    editGeneration.current += 1;
+    setDirty(true);
     setContent(current => ({ ...current, [key]: value }));
   }
 
@@ -75,6 +128,9 @@ export default function JobsPage() {
     setMode(draft.type);
     setContent({ ...emptyContent(draft.type), ...draft.content });
     setEditing(draft);
+    setDirty(false);
+    autoSaveRequestId.current = null;
+    editGeneration.current += 1;
     setMessage("Editing private draft. Last server-confirmed save: " + displayDate(draft.lastSavedAt));
     setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -97,6 +153,8 @@ export default function JobsPage() {
       }
       const saved = data.item as Draft;
       setEditing(saved);
+      setDirty(false);
+      autoSaveRequestId.current = null;
       await loadDrafts();
       setMessage("Draft saved privately at " + new Intl.DateTimeFormat("en-GH", { dateStyle: "medium", timeStyle: "short" }).format(new Date(saved.lastSavedAt)) + ". No payment or publication timer has started.");
     } catch {
