@@ -27,6 +27,13 @@ test("platform account activity exposes source coverage and cursor pagination", 
   assert.ok(registry.includes("release_start"));
 });
 
+test("activity coverage registry does not duplicate source IDs or the private-access collection", () => {
+  const registry = read("../src/lib/super-admin/user-activity-sources.ts");
+  const ids = [...registry.matchAll(/id: "([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length, "source IDs must be unique");
+  assert.equal((registry.match(/collection: "admin_private_record_access_log"/g) || []).length, 1);
+});
+
 test("activity pagination can retrieve the requested page size from every source and exposes a load-more control", () => {
   const route = read("../src/app/api/super-admin/accounts/activity/route.ts");
   const client = read("../src/app/super-admin/accounts/AccountsGovernanceClient.tsx");
