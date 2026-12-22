@@ -73,9 +73,9 @@ export async function POST(request: Request) {
   const vacancy = await db.collection("job_vacancies").findOne({
     _id: new ObjectId(vacancyIdText),
     status: "published",
-    paymentStatus: "verified",
     expiresAt: { $gt: now },
-    applicationMethods: "kejetia"
+    applicationMethods: "kejetia",
+    $or: [{ paymentStatus: "verified" }, { isOfficial: true, paymentStatus: "exempt" }]
   }, { projection: { ownerId: 1, title: 1, employerName: 1, expiresAt: 1 } });
   if (!vacancy || !(vacancy.ownerId instanceof ObjectId)) return NextResponse.json({ error: "This vacancy is unavailable or does not accept applications on Kejetia." }, { status: 404, headers: NO_STORE });
   let cvFileId: ObjectId | null = null;
