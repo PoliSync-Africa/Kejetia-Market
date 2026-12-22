@@ -8,6 +8,6 @@ test("sensitive account activity reads require recent MFA and fail closed on acc
   assert.match(source, /collection\("super_admin_access_log"\)\.insertOne/);
   assert.match(source, /super_admin_account_activity_viewed/);
   assert.match(source, /status:\s*503/);
-  assert.match(source, /Cache-Control:\s*no-store/);
+  assert.match(source, /const NO_STORE = \{\s*"Cache-Control":\s*"no-store"\s*\}/);
   assert.doesNotMatch(source, /collection\("admin_audit_log"\)\.insertOne\(\{[^}]*account_activity_viewed/s);
 });
