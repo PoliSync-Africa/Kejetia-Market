@@ -38,3 +38,13 @@ Create the database and indexes with a controlled migration/setup step. Index se
 
 ## Status
 The current repository supports catalogue browsing, seller onboarding across all 16 Ghana regions, saved items, direct seller contact, vendor subscriptions and paid advertising. Buyer cart, checkout and purchase-payment initialization routes are removed; new marketplace sales are arranged directly between buyers and vendors. Historical order reads and payment reconciliation remain for existing records.
+
+## Jobs & Careers configuration
+
+Jobs & Careers reuses the storefront MongoDB connection, the existing Paystack credentials, the existing private R2-compatible object-storage settings, and the authenticated cron secret. Do not provision a separate Jobs database.
+
+Set `KEJETIA_OFFICIAL_EMPLOYER_USER_ID` only after verifying the ObjectId of the dedicated official Kejetia employer account in the same storefront database. The official vacancy workflow fails closed if this setting is missing or the account does not exist. It is not a client setting and must never be supplied by a request payload.
+
+The Jobs expiry workflow is defined in `.github/workflows/expire-jobs-careers.yml` and calls the authenticated `/api/cron/expire-jobs-careers` route. Configure the environment and scheduled workflow only through the approved release process; no production setting is changed by this PR.
+
+Automatic recurring Jobs & Careers charges remain disabled until reusable Paystack authorization storage, consent, revocation, reconciliation and failure handling have been implemented and tested.
