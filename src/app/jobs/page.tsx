@@ -106,6 +106,7 @@ export default function JobsPage() {
     if (Array.isArray(nextContent.skills)) nextContent.skills = nextContent.skills.join(", ");
     if (Array.isArray(nextContent.employmentTypes)) nextContent.employmentTypes = nextContent.employmentTypes.join(", ");
     setMode(type);
+    setWorkflowOpened(true);
     setEditing(null);
     setContent(nextContent);
     setDirty(true);
@@ -246,6 +247,7 @@ export default function JobsPage() {
   }
 
   function editDraft(draft: Draft) {
+    setWorkflowOpened(true);
     setMode(draft.type);
     setContent({ ...emptyContent(draft.type), ...draft.content });
     setEditing(draft);
