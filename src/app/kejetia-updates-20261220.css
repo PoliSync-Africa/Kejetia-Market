@@ -498,3 +498,8 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
     height: 24px;
   }
 }
+/* Make all three requested festive colours visible in the desktop category rail. */
+.kejetia-category-promo-title.kj-christmas-promo-title {
+  padding: 6px 9px;
+  background: #146B3A;
+}
