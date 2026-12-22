@@ -19,13 +19,14 @@ async function runExpirySweep(request: Request) {
 
   const db = await getDatabase();
   const now = new Date();
-  const noticeCutoff = new Date(now.getTime() + 7 * DAY_MS);
+  const noticeStart = new Date(now.getTime() + 7 * DAY_MS);
+  const noticeEnd = new Date(now.getTime() + 8 * DAY_MS);
   const result = { vacancyNotices: 0, profileNotices: 0, vacanciesExpired: 0, profilesExpired: 0 };
 
   const vacancyCandidates = await db.collection("job_vacancies").find({
     paymentStatus: "verified",
     status: "published",
-    expiresAt: { $gt: now, $lte: noticeCutoff },
+    expiresAt: { $gt: noticeStart, $lte: noticeEnd },
     expiryNoticeSentAt: { $exists: false }
   }, { projection: { _id: 1, ownerId: 1, title: 1, expiresAt: 1 } }).limit(500).toArray();
 
