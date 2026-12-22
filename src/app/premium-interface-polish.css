@@ -3556,7 +3556,7 @@ html body main.storefront-rebuild-v1 .kejetia-benefit-item small {
 html body main.storefront-rebuild-v1 .market-announcement-carousel,
 html body main.storefront-rebuild-v1 .market-announcement-track {
   background-color: #F36F21 !important;
-  color: #ffffff !important;
+  color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-promo,
 html body main.storefront-rebuild-v1 .market-announcement-promo:hover,
@@ -3565,17 +3565,17 @@ html body main.storefront-rebuild-v1 .market-announcement-promo-icon,
 html body main.storefront-rebuild-v1 .market-announcement-promo-arrow,
 html body main.storefront-rebuild-v1 .market-announcement-promo-copy,
 html body main.storefront-rebuild-v1 .market-announcement-promo-copy small {
-  color: #ffffff !important;
+  color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .category-rail .category-rail-card:hover {
   background: #F36F21 !important;
   border-color: #F36F21 !important;
-  color: #ffffff !important;
+  color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .category-rail .category-rail-card.active {
   background: #F36F21 !important;
   border-color: #F36F21 !important;
-  color: #ffffff !important;
+  color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-name {
   color: #202124 !important;
@@ -4133,7 +4133,7 @@ html body main.storefront-rebuild-v1 .market-announcement-service-item > svg {
 
 /* Accessible mobile and announcement contrast recovery. */
 html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-promo-copy small {
-  color: rgba(255,255,255,.94) !important;
+  color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .header-support-action {
   background: #fff6f0 !important;
@@ -4209,7 +4209,7 @@ html body main.storefront-rebuild-v1 .market-announcement-carousel::after {
   display: none !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-promo-copy small {
-  color: rgba(255,255,255,.94) !important;
+  color: #202124 !important;
 }
 
 /* Kejetia visual category mega-menu — photo-led category browsing with a dimmed backdrop. */
@@ -8171,7 +8171,7 @@ html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .fresh-home-card--w
 html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .kejetia-approved-footer .kejetia-newsletter-email-link { color: #202124 !important; }
 html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .kejetia-approved-footer .kejetia-newsletter-email-link:hover { color: #FFFFFF !important; }
 html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .active-filters button { color: #F36F21 !important; }
-html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) #products .empty-state .button-primary { background: #F36F21 !important; color: #FFFFFF !important; }
+html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) #products .empty-state .button-primary { background: #F36F21 !important; color: #202124 !important; }
 
 
 
