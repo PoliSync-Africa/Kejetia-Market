@@ -5,7 +5,7 @@ import { getDatabase } from "@/lib/mongodb";
 import { makeReference } from "@/lib/payments";
 import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
 import { readJsonObjectLimited } from "@/lib/limited-json";
-import { JOBS_CAREERS_PRICING } from "@/lib/jobs-careers-rules.mjs";
+import { JOBS_CAREERS_PRICING, getJobExpiryDate } from "@/lib/jobs-careers-rules.mjs";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store, private" };
@@ -16,7 +16,6 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "Sign in before activating a Jobs & Careers listing." }, { status: 401, headers: NO_STORE });
   if (!user.email || user.verified !== true) return NextResponse.json({ error: "A verified account email is required for Jobs & Careers payment." }, { status: 400, headers: NO_STORE });
   const secret = SECRET();
-  if (!secret) return NextResponse.json({ error: "Jobs & Careers payment is not configured." }, { status: 503, headers: NO_STORE });
   const parsed = await readJsonObjectLimited(request, 8 * 1024);
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Provide a valid payment request." }, { status: parsed.kind === "too_large" ? 413 : 400, headers: NO_STORE });
 
@@ -64,6 +63,73 @@ export async function POST(request: Request) {
       }
     }
   }
+
+  // Jobs & Careers is free until further notice. Publish the authenticated
+  // owner's validated saved drafts directly; never create a zero-value checkout.
+  if (!JOBS_CAREERS_PRICING.feesEnabled) {
+    const now = new Date();
+    const expiresAt = getJobExpiryDate(now);
+    const reference = makeReference("jobs-free", user._id);
+    if (type === "seeker_profile") {
+      const draft = drafts[0];
+      await db.collection("job_seeker_profiles").updateOne(
+        { ownerId: user._id },
+        { $set: {
+          ownerId: user._id, profile: draft.content, status: "active", paymentStatus: "verified",
+          paymentReference: reference, feeWaived: true, activatedAt: now, expiresAt,
+          discoverable: draft.content?.discoverable === true, autoRenewEnabled: false,
+          autoRenewStatus: "manual", authorizationCode: null, customerEmail: null, updatedAt: now
+        }, $setOnInsert: { createdAt: now } }, { upsert: true }
+      );
+    } else {
+      for (const draft of drafts) {
+        const content = draft.content || {};
+        const methods = Array.isArray(content.applicationMethods) ? content.applicationMethods : [];
+        const title = String(content.title || "").trim().slice(0, 160);
+        const description = String(content.description || "").trim().slice(0, 12000);
+        const listingNow = new Date();
+        await db.collection("job_vacancies").updateOne(
+          { sourceDraftId: draft._id },
+          { $setOnInsert: {
+            ownerId: user._id, sourceDraftId: draft._id, title,
+            employerName: String(content.employerName || "").trim().slice(0, 160),
+            employerDescription: String(content.employerDescription || "").trim().slice(0, 2000),
+            location: String(content.location || "").trim().slice(0, 100),
+            workplaceArrangement: ["on-site", "hybrid", "remote"].includes(String(content.workplaceArrangement)) ? content.workplaceArrangement : "on-site",
+            employmentType: ["full-time", "part-time", "contract", "temporary", "internship", "volunteer"].includes(String(content.employmentType)) ? content.employmentType : "full-time",
+            description, duties: String(content.duties || "").trim().slice(0, 12000),
+            skills: Array.isArray(content.skills) ? content.skills.slice(0, 50) : [],
+            qualifications: String(content.qualifications || "").trim().slice(0, 5000),
+            experience: String(content.experience || "").trim().slice(0, 5000),
+            salaryDisclosure: ["disclosed", "range", "not_disclosed"].includes(String(content.salaryDisclosure)) ? content.salaryDisclosure : "not_disclosed",
+            ...(Number.isFinite(Number(content.salaryMin)) && content.salaryMin !== "" ? { salaryMin: Number(content.salaryMin) } : {}),
+            ...(Number.isFinite(Number(content.salaryMax)) && content.salaryMax !== "" ? { salaryMax: Number(content.salaryMax) } : {}),
+            applicationMethods: [...new Set(methods.filter((method: unknown) => ["kejetia", "direct", "external"].includes(String(method))))],
+            applicationEmail: methods.includes("direct") ? String(content.applicationEmail || "").trim().slice(0, 254) : "",
+            applicationPhone: methods.includes("direct") ? String(content.applicationPhone || "").trim().slice(0, 40) : "",
+            applicationUrl: methods.includes("external") ? String(content.applicationUrl || "").trim().slice(0, 1000) : "",
+            status: "published", paymentStatus: "verified", paymentReference: reference, feeWaived: true,
+            publishedAt: listingNow, activatedAt: now, expiresAt,
+            autoRenewEnabled: false, autoRenewStatus: "manual", authorizationCode: null, customerEmail: null,
+            createdAt: listingNow, updatedAt: listingNow
+          } }, { upsert: true }
+        );
+      }
+    }
+    await db.collection("job_drafts").updateMany(
+      { _id: { $in: drafts.map(draft => draft._id) }, ownerId: user._id, status: "draft", paymentStatus: "unpaid" },
+      { $set: { status: "submitted", paymentStatus: "verified", paymentReference: reference, feeWaived: true, submittedAt: now, updatedAt: now } }
+    );
+    await db.collection("notifications").insertOne({
+      recipientId: user._id, type: type === "seeker_profile" ? "jobs_careers_free_profile_published" : "jobs_careers_free_vacancy_published",
+      title: type === "seeker_profile" ? "Job-seeker profile published for free" : "Vacancy published for free",
+      message: type === "seeker_profile" ? "Your job-seeker profile is live for 60 days. Jobs & Careers posting is free until further notice." : `${drafts.length} vacancy ${drafts.length === 1 ? "has" : "have"} been published for 60 days at no charge. Jobs & Careers posting is free until further notice.`,
+      read: false, createdAt: now, metadata: { paymentReference: reference, type, count: drafts.length, feeWaived: true }
+    });
+    return NextResponse.json({ free: true, published: true, reference, expiresAt: expiresAt.toISOString(), message: type === "seeker_profile" ? "Your profile is published for free." : "Your vacancy is published for free." }, { headers: NO_STORE });
+  }
+
+  if (!secret) return NextResponse.json({ error: "Jobs & Careers payment is not configured." }, { status: 503, headers: NO_STORE });
 
   const payments = db.collection("job_careers_payments");
   await payments.createIndex({ reference: 1 }, { unique: true, name: "job_careers_payment_reference_unique" });
