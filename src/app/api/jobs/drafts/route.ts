@@ -53,6 +53,12 @@ export async function POST(request: Request) {
   const kind = parsed.value.type;
   const normalized = normalizeJobDraft(parsed.value.content, String(kind || ""));
   if (!normalized.ok) return NextResponse.json({ error: normalized.error }, { status: 400, headers: NO_STORE });
+  if (kind === "seeker_profile" && normalized.value.cvFileId) {
+    const fileId = String(normalized.value.cvFileId);
+    if (!ObjectId.isValid(fileId) || !await (await getDatabase()).collection("job_cv_files").findOne({ _id: new ObjectId(fileId), ownerId: user._id, status: "active" }, { projection: { _id: 1 } })) {
+      return NextResponse.json({ error: "Choose a CV file uploaded to your own Kejetia account." }, { status: 400, headers: NO_STORE });
+    }
+  }
   const clientRequestId = typeof parsed.value.clientRequestId === "string" && /^[a-f0-9-]{16,64}$/i.test(parsed.value.clientRequestId)
     ? parsed.value.clientRequestId : null;
   const db = await getDatabase();
