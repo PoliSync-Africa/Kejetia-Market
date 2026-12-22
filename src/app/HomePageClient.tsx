@@ -2324,7 +2324,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
       <section className="christmas-wishes-banner" aria-label="Christmas wishes from Kejetia Online Mall">
         <span className="christmas-wishes-santa" role="img" aria-label="Santa Claus">🎅</span>
         <div className="christmas-wishes-copy">
-          <p className="christmas-wishes-eyebrow">SEASON'S GREETINGS</p>
+          <p className="christmas-wishes-eyebrow">SEASON&apos;S GREETINGS</p>
           <h1 className="homepage-seo-heading">Merry Christmas from Kejetia Online Mall</h1>
           <p>Wishing you joy, peace, and wonderful finds. Thank you for shopping and growing with Ghanaian vendors.</p>
         </div>
