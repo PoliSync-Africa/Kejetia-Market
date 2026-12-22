@@ -21,6 +21,7 @@ export async function POST(request: Request) {
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Provide a valid payment request." }, { status: parsed.kind === "too_large" ? 413 : 400, headers: NO_STORE });
 
   const type = parsed.value.type === "seeker_profile" ? "seeker_profile" : parsed.value.type === "hirer_package" ? "hirer_package" : null;
+  const autoRenewRequested = parsed.value.autoRenew === true;
   if (!type) return NextResponse.json({ error: "Choose a job-seeker profile or hirer vacancy package." }, { status: 400, headers: NO_STORE });
   const draftIds = type === "seeker_profile"
     ? [String(parsed.value.draftId || "")]
@@ -72,7 +73,7 @@ export async function POST(request: Request) {
   const reference = makeReference(type === "seeker_profile" ? "jobs-seeker" : "jobs-hirer", user._id);
   const now = new Date();
   await payments.insertOne({
-    reference, userId: user._id, customerEmail: user.email.trim().toLowerCase(), type, draftIds: draftIds.map(id => new ObjectId(id)),
+    reference, userId: user._id, customerEmail: user.email.trim().toLowerCase(), type, autoRenewRequested, autoRenewEnabled: false, draftIds: draftIds.map(id => new ObjectId(id)),
     amountGhs, amountSubunit: amountGhs * 100, currency: "GHS",
     provider: "paystack", status: "initializing", createdAt: now, updatedAt: now
   });
