@@ -23,4 +23,15 @@ test("sensitive Super Admin list and configuration reads are audited before data
     assert.match(handler, /status:\s*503/, `${path} must fail closed if audit persistence fails`);
     assert.match(handler, /Cache-Control.*no-store/s, `${path} must not cache privileged responses`);
   }
+
+  const accounts = await read("../src/app/api/super-admin/accounts/route.ts");
+  const getStart = accounts.indexOf("export async function GET");
+  const patchStart = accounts.indexOf("export async function PATCH", getStart);
+  const getHandler = accounts.slice(getStart, patchStart);
+  assert.ok(
+    getHandler.indexOf('collection("admin_audit_log").insertOne') < getHandler.indexOf('users.countDocuments'),
+    "account directory access must be audited before personal account queries"
+  );
+  assert.match(getHandler, /hasSearchQuery:\s*Boolean\(q\)/);
+  assert.doesNotMatch(getHandler, /searchQuery:\s*q|query:\s*q/);
 });
