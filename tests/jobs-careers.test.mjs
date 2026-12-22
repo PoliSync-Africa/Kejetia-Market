@@ -39,7 +39,8 @@ test("Public vacancy search only returns paid, published and unexpired records w
   assert.ok(route.includes('status: "published"'));
   assert.ok(route.includes('paymentStatus: "verified"'));
   assert.ok(route.includes("expiresAt: { $gt: now }"));
-  assert.ok(route.includes("applicationMethods"));
+  assert.ok(!route.includes("applicationEmail: 0"));
+  assert.ok(!route.includes("applicationUrl: 0"));
   assert.ok(route.includes("privateNotes: 0"));
   assert.ok(route.includes("applicantIds: 0"));
   assert.ok(route.includes("ownerId: 0"));
@@ -57,11 +58,12 @@ test("Payment initialization derives prices server-side and validates applicatio
 
 test("Payment verification binds reference, amount, currency, customer and owner before transactional activation", () => {
   const route = read("src/app/api/jobs/payments/verify/route.ts");
+  const activation = read("src/lib/jobs-careers-activation.mjs");
   for (const expected of [
     "getCurrentUser", "payment.amountSubunit", 'toUpperCase() !== "GHS"',
     "transaction.customer?.email", "withTransaction", 'status: "verified"',
     'status: "published"', 'paymentStatus: "verified"', "job_seeker_profiles"
-  ]) assert.ok(route.includes(expected), "missing payment safety assertion: " + expected);
+  ]) assert.ok((route + activation).includes(expected), "missing payment safety assertion: " + expected);
 });
 
 test("Payment callback always verifies server-side and does not trust the browser return alone", () => {
@@ -99,6 +101,18 @@ test("Expiry processing requires CRON_SECRET, sends one seven-day notice and exp
   assert.ok(route.includes("expiryNoticeSentAt"));
   assert.ok(route.includes('status: "expired"'));
   assert.ok(route.includes("discoverable: false"));
+});
+
+test("CV upload and download keep documents in a private bucket and audit access", () => {
+  const upload = read("src/app/api/jobs/cv/route.ts");
+  const download = read("src/app/api/jobs/cv/[id]/route.ts");
+  assert.ok(upload.includes("R2_PRIVATE_BUCKET_NAME"));
+  assert.ok(upload.includes("application/pdf"));
+  assert.ok(upload.includes('privateDocument: "true"'));
+  assert.ok(download.includes("R2_PRIVATE_BUCKET_NAME"));
+  assert.ok(download.includes("admin_private_record_access_log"));
+  assert.ok(download.includes("job_application_access_log"));
+  assert.ok(download.includes("no file content was returned"));
 });
 
 test("Jobs & Careers UI exposes draft autosave, pricing, applications and public vacancy discovery", () => {
