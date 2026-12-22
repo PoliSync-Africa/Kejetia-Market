@@ -7,10 +7,10 @@
   color-scheme: light;
   --km-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   --km-brand: #F36F21;
-  --km-brand-hover: #7F3709;
-  --km-brand-pressed: #9A430C;
+  --km-brand-hover: #F36F21;
+  --km-brand-pressed: #F36F21;
   --km-brand-soft: #FFF4ED;
-  --km-brand-border: #F8C5A5;
+  --km-brand-border: #F36F21;
   --km-ink: #202124;
   --km-text: #3C4043;
   --km-muted: #5F6368;
