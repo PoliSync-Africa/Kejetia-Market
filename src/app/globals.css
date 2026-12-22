@@ -14499,3 +14499,10 @@ textarea:focus-visible,
   71.4% { color: #a66be0; }
   85.68% { color: #ff8c42; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-wishes-banner .homepage-seo-heading .christmas-word {
+    animation: none !important;
+    text-shadow: none !important;
+  }
+}
