@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ObjectId, type Document } from "mongodb";
+import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
@@ -8,7 +8,29 @@ export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store, private" };
 const MAX_COVER_LETTER = 5000;
 type Context = { params: Promise<{ id: string }> };
-type JobApplicationRecord = Document & { statusHistory?: Array<{ status: string; actorId: ObjectId; at: Date }> };
+type JobApplicationStatusEntry = { status: string; actorId: ObjectId; at: Date };
+type JobApplicationRecord = {
+  _id?: ObjectId;
+  vacancyId: ObjectId;
+  vacancyOwnerId: ObjectId;
+  applicantId: ObjectId;
+  applicantContact: { name: string; email: string | null; phone: string | null };
+  coverLetter: string;
+  applicantProfile: {
+    headline: string;
+    summary: string;
+    skills: string[];
+    qualifications: string;
+    experience: string;
+    cvFileId: ObjectId | null;
+  };
+  status: string;
+  statusHistory: JobApplicationStatusEntry[];
+  createdAt: Date;
+  updatedAt: Date;
+  reviewedBy?: ObjectId;
+  reviewedAt?: Date;
+};
 
 export async function POST(request: Request, context: Context) {
   const applicant = await getCurrentUser();
@@ -163,7 +185,8 @@ export async function PATCH(request: Request, context: Context) {
   } catch {
     return NextResponse.json({ error: "Application update could not be audited; no status was changed." }, { status: 503, headers: NO_STORE });
   }
-  const update = await db.collection("job_applications").updateOne(
+  const applications = db.collection<JobApplicationRecord>("job_applications");
+  const update = await applications.updateOne(
     { _id: applicationIdObject, vacancyId, vacancyOwnerId: employer._id },
     {
       $set: { status, updatedAt: new Date(), reviewedBy: employer._id, reviewedAt: new Date() },
@@ -171,7 +194,7 @@ export async function PATCH(request: Request, context: Context) {
     }
   );
   if (update.matchedCount !== 1) return NextResponse.json({ error: "Application not found for this vacancy." }, { status: 404, headers: NO_STORE });
-  const application = await db.collection("job_applications").findOne({ _id: applicationIdObject }, { projection: { applicantId: 1 } });
+  const application = await applications.findOne({ _id: applicationIdObject }, { projection: { applicantId: 1 } });
   if (application?.applicantId) {
     try {
       await db.collection("notifications").insertOne({
