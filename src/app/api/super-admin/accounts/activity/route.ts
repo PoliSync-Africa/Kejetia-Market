@@ -154,15 +154,23 @@ export async function GET(request: Request) {
     db.collection("products").countDocuments({ sellerId: idText }),
     db.collection("products").countDocuments({ sellerId: idText, status: "active" }),
 
-    db.collection("products").find(
-      withCursor({ sellerId: idText }, "updatedAt", cursor),
-      { projection: { name: 1, status: 1, createdAt: 1, updatedAt: 1 } }
-    ).sort({ updatedAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+    db.collection("products").aggregate([
+      { $match: { sellerId: idText } },
+      { $addFields: { __activityAt: { $ifNull: ["$updatedAt", "$createdAt"] } } },
+      ...(cursor ? [{ $match: { $or: [{ __activityAt: { $lt: new Date(cursor.at) } }, { __activityAt: new Date(cursor.at), _id: { $lt: new ObjectId(cursor.id) } }] } }] : []),
+      { $sort: { __activityAt: -1, _id: -1 } },
+      { $limit: requestedPageSize + 1 },
+      { $project: { name: 1, status: 1, createdAt: 1, updatedAt: 1 } }
+    ]).toArray(),
 
-    db.collection("advertising_campaigns").find(
-      withCursor({ advertiserUserId: id }, "updatedAt", cursor),
-      { projection: { name: 1, placement: 1, status: 1, billingStatus: 1, budget: 1, "payment.reference": 1, createdAt: 1, updatedAt: 1 } }
-    ).sort({ updatedAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+    db.collection("advertising_campaigns").aggregate([
+      { $match: { advertiserUserId: id } },
+      { $addFields: { __activityAt: { $ifNull: ["$updatedAt", "$createdAt"] } } },
+      ...(cursor ? [{ $match: { $or: [{ __activityAt: { $lt: new Date(cursor.at) } }, { __activityAt: new Date(cursor.at), _id: { $lt: new ObjectId(cursor.id) } }] } }] : []),
+      { $sort: { __activityAt: -1, _id: -1 } },
+      { $limit: requestedPageSize + 1 },
+      { $project: { name: 1, placement: 1, status: 1, billingStatus: 1, budget: 1, "payment.reference": 1, createdAt: 1, updatedAt: 1 } }
+    ]).toArray(),
 
     db.collection("account_sanctions").find(
       withCursor({ targetId: id }, "createdAt", cursor),
