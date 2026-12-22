@@ -43,6 +43,21 @@ export async function POST(request: Request) {
   if (type === "hirer_package" && drafts.some(draft => typeof draft.content?.title !== "string" || draft.content.title.trim().length < 3 || typeof draft.content?.description !== "string" || draft.content.description.trim().length < 20)) {
     return NextResponse.json({ error: "Complete each vacancy title and job description before review and payment." }, { status: 400, headers: NO_STORE });
   }
+  if (type === "hirer_package") {
+    for (const draft of drafts) {
+      const content = draft.content || {};
+      const methods = Array.isArray(content.applicationMethods) ? content.applicationMethods : [];
+      if (!methods.length || methods.some((method: unknown) => !["kejetia", "direct", "external"].includes(String(method)))) {
+        return NextResponse.json({ error: "Choose at least one valid application method for every vacancy." }, { status: 400, headers: NO_STORE });
+      }
+      if (methods.includes("direct") && !(typeof content.applicationEmail === "string" && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(content.applicationEmail.trim())) && !(typeof content.applicationPhone === "string" && content.applicationPhone.trim().length >= 7)) {
+        return NextResponse.json({ error: "Add a valid application email or phone number for direct applications." }, { status: 400, headers: NO_STORE });
+      }
+      if (methods.includes("external") && !(typeof content.applicationUrl === "string" && /^https:\\/\\//i.test(content.applicationUrl.trim()))) {
+        return NextResponse.json({ error: "Add a secure HTTPS application URL for external applications." }, { status: 400, headers: NO_STORE });
+      }
+    }
+  }
 
   const payments = db.collection("job_careers_payments");
   const activePending = await payments.findOne({ userId: user._id, status: { $in: ["initializing", "initialization_unknown", "pending"] } }, { sort: { createdAt: -1 } });
