@@ -43,6 +43,7 @@ export default function JobsPage() {
   const [editing, setEditing] = useState<Draft | null>(null);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [selectedVacancyDraftIds, setSelectedVacancyDraftIds] = useState<string[]>([]);
+  const [selectedRenewalVacancyIds, setSelectedRenewalVacancyIds] = useState<string[]>([]);
   const [cvFiles, setCvFiles] = useState<CvFile[]>([]);
   const [cvUploadBusy, setCvUploadBusy] = useState(false);
   const [applications, setApplications] = useState<Application[]>([]);
@@ -330,7 +331,7 @@ export default function JobsPage() {
         <div className="jobs-listings-heading"><div><span className="jobs-section-label">YOUR ACCOUNT</span><h2>Active profiles and vacancies</h2><p>Manage your paid 60-day listings. Expired records are not shown in public discovery.</p></div></div>
         <div className="jobs-my-records-grid">
           {myProfile && <article className="jobs-my-record"><div><span className="jobs-job-type">Job-seeker profile</span><h3>{myProfile.title}</h3><p>Status: <strong>{myProfile.status}</strong> · Discoverable: <strong>{myProfile.discoverable ? "Yes" : "No"}</strong></p><p>Expires {displayDate(myProfile.expiresAt || undefined)}</p></div><button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void startPayment("seeker_profile", { profileId: myProfile.id })}>Renew · GH₵30</button></article>}
-          {myVacancies.map(vacancy => <article className="jobs-my-record" key={vacancy.id}><div><span className="jobs-job-type">Vacancy</span><h3>{vacancy.title}</h3><p>Status: <strong>{vacancy.status}</strong></p><p>Expires {displayDate(vacancy.expiresAt || undefined)}</p></div><button className="jobs-button jobs-button-secondary" type="button" disabled={busy || !["published", "expired"].includes(vacancy.status)} onClick={() => void startPayment("hirer_package", { vacancyIds: [vacancy.id] })}>Renew · GH₵50</button></article>)}
+          {myVacancies.map(vacancy => <article className="jobs-my-record" key={vacancy.id}><div><span className="jobs-job-type">Vacancy</span><h3>{vacancy.title}</h3><p>Status: <strong>{vacancy.status}</strong></p><p>Expires {displayDate(vacancy.expiresAt || undefined)}</p><label className="jobs-draft-select"><input type="checkbox" checked={selectedRenewalVacancyIds.includes(vacancy.id)} disabled={!["published", "expired"].includes(vacancy.status) || (!selectedRenewalVacancyIds.includes(vacancy.id) && selectedRenewalVacancyIds.length >= 2)} onChange={event => setSelectedRenewalVacancyIds(current => event.target.checked ? [...current, vacancy.id].slice(-2) : current.filter(id => id !== vacancy.id))}/> Select to renew</label></div></article>)}{myVacancies.length > 0 && <div className="jobs-package-action jobs-renewal-action"><p>{selectedRenewalVacancyIds.length} of 2 vacancies selected to renew</p><button className="jobs-button jobs-button-primary" type="button" disabled={busy || selectedRenewalVacancyIds.length < 1} onClick={() => void startPayment("hirer_package", { vacancyIds: selectedRenewalVacancyIds })}>Renew selected · GH₵50</button><span>One renewal package covers up to two vacancies for another 60 days.</span></div>}
         </div>
       </section>}
 
