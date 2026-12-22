@@ -24,6 +24,13 @@ export default function JobsModerationClient() {
   const [skills, setSkills] = useState("");
   const [qualifications, setQualifications] = useState("");
   const [experience, setExperience] = useState("");
+  const [salaryDisclosure, setSalaryDisclosure] = useState("not_disclosed");
+  const [salaryMin, setSalaryMin] = useState("");
+  const [salaryMax, setSalaryMax] = useState("");
+  const [benefits, setBenefits] = useState("");
+  const [hours, setHours] = useState("");
+  const [contractType, setContractType] = useState("");
+  const [deadline, setDeadline] = useState("");
   const [applicationMethods, setApplicationMethods] = useState<string[]>(["kejetia"]);
   const [applicationUrl, setApplicationUrl] = useState("");
   const [applicationEmail, setApplicationEmail] = useState("");
@@ -58,15 +65,15 @@ export default function JobsModerationClient() {
           reason,
           content: {
             title, description, duties, location, employmentType, workplaceArrangement, skills,
-            qualifications, experience, applicationMethods, applicationUrl, applicationEmail, applicationPhone,
-            showApplicationContact
+            qualifications, experience, salaryDisclosure, ...(salaryMin !== "" ? { salaryMin: Number(salaryMin) } : {}), ...(salaryMax !== "" ? { salaryMax: Number(salaryMax) } : {}), benefits, hours, contractType, deadline,
+            applicationMethods, applicationUrl, applicationEmail, applicationPhone, showApplicationContact
           }
         })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Official vacancy could not be created.");
       setMessage("Official vacancy created for review. No fee was charged; it is not public until approved.");
-      setTitle(""); setDescription(""); setDuties(""); setSkills(""); setQualifications(""); setExperience(""); setReason("");
+      setTitle(""); setDescription(""); setDuties(""); setSkills(""); setQualifications(""); setExperience(""); setSalaryDisclosure("not_disclosed"); setSalaryMin(""); setSalaryMax(""); setBenefits(""); setHours(""); setContractType(""); setDeadline(""); setReason("");
       await load();
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Official vacancy could not be created."); }
     finally { setBusy(false); }
