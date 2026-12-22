@@ -431,7 +431,6 @@ export default function JobsPage() {
         <button type="button" onClick={() => document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Browse jobs</button>
         <button type="button" onClick={() => document.getElementById("jobs-candidates")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Find candidates</button>
         <button type="button" className="jobs-shortcut-primary" onClick={() => setPostChooserOpen(true)}>Create profile / post vacancy <span aria-hidden="true">＋</span></button>
-        <button type="button" 
         <button type="button" onClick={() => { const next = activeWorkspace === "account" ? "none" : "account"; setActiveWorkspace(next); if (next === "account") window.setTimeout(() => document.getElementById("jobs-account")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}>My Jobs &amp; Careers</button>
       </nav>
 
@@ -514,7 +513,6 @@ export default function JobsPage() {
           {message && <p className="jobs-alert jobs-alert-success" role="status">{message}</p>}
         </section>
 
-</aside>
       </div>}
 
       {activeWorkspace === "account" && <section className="jobs-my-records" id="jobs-account">
