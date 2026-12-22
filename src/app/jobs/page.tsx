@@ -289,6 +289,31 @@ export default function JobsPage() {
         <form className="jobs-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search job titles, skills or locations" aria-label="Search published jobs"/><button type="submit">Search</button></form>
         {jobs.length === 0 ? <div className="jobs-no-results"><BriefcaseBusiness size={25}/><strong>No published vacancies found</strong><p>Try another search, or save a vacancy draft if you are hiring.</p></div> : <div className="jobs-vacancy-grid">{jobs.map(job => <article className="jobs-vacancy-card" key={job.id}><span className="jobs-job-type">{String(job.employmentType || "Opportunity").replaceAll("-", " ")}</span><h3>{job.title}</h3><p className="jobs-employer">{job.employerName || "Employer"}</p><p className="jobs-location"><MapPin size={15}/>{job.location || "Ghana"}</p><p className="jobs-description">{job.description || "See the vacancy details for more information."}</p><div className="jobs-card-footer"><span>Published {displayDate(job.publishedAt)}</span><span>Expires {displayDate(job.expiresAt)}</span></div>{job.workplaceArrangement && <span className="jobs-workplace">{job.workplaceArrangement}</span>}{Array.isArray(job.applicationMethods) && job.applicationMethods.includes("kejetia") && <button type="button" className="jobs-button jobs-button-primary jobs-apply-button" onClick={() => { setApplyTo(job); setCoverLetter(""); setSelectedCvFileId(""); setError(""); }}>Apply on Kejetia</button>}{Array.isArray(job.applicationMethods) && job.applicationMethods.includes("external") && typeof (job as Vacancy & {applicationUrl?:string}).applicationUrl === "string" && <a className="jobs-external-apply" href={(job as Vacancy & {applicationUrl:string}).applicationUrl} target="_blank" rel="noreferrer">Apply externally (leaves Kejetia)</a>}</article>)}</div>}
       </section>
+
+      {applications.length > 0 && <section className="jobs-applications">
+        <div className="jobs-listings-heading"><div><span className="jobs-section-label">APPLICATION TRACKER</span><h2>Your applications & inbox</h2><p>Application details are private to you and the relevant employer.</p></div></div>
+        <div className="jobs-application-grid">{applications.map(application => <article className="jobs-application-card" key={application.id}>
+          <div><span className="jobs-job-type">{application.perspective === "applicant" ? "Your application" : "Employer inbox"}</span><h3>{application.vacancyTitle}</h3><p>{application.perspective === "applicant" ? application.employerName : application.applicantName}</p></div>
+          <span className={"jobs-application-status status-" + application.status}>{application.status.replaceAll("_", " ")}</span>
+          {application.coverLetter && <p className="jobs-application-letter">{application.coverLetter}</p>}
+          {application.perspective === "employer" && application.cvFileId && <a className="jobs-external-apply" href={"/api/jobs/cv/" + encodeURIComponent(application.cvFileId)}>Download candidate CV (private)</a>}
+          {application.perspective === "employer" && <label className="jobs-status-control">Update status<select value={application.status} onChange={event => void updateApplicationStatus(application, event.target.value)}><option value="submitted">Submitted</option><option value="viewed">Viewed</option><option value="shortlisted">Shortlisted</option><option value="interview">Interview</option><option value="offer">Offer</option><option value="unsuccessful">Unsuccessful</option></select></label>}
+          <p className="jobs-application-date">Updated {displayDate(application.updatedAt || application.createdAt)}</p>
+        </article>)}</div>
+      </section>}
+
+      {applyTo && <div className="jobs-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setApplyTo(null); }}>
+        <section className="jobs-apply-modal" role="dialog" aria-modal="true" aria-labelledby="jobs-apply-title">
+          <button type="button" className="jobs-modal-close" onClick={() => setApplyTo(null)} aria-label="Close application form">×</button>
+          <span className="jobs-section-label">BUILT-IN APPLICATION</span><h2 id="jobs-apply-title">Apply for {applyTo.title}</h2><p className="jobs-apply-employer">{applyTo.employerName || "Employer"} · {applyTo.location || "Ghana"}</p>
+          <form onSubmit={submitApplication}>
+            <label>Cover letter (optional)<textarea rows={5} maxLength={5000} value={coverLetter} onChange={event => setCoverLetter(event.target.value)} placeholder="Briefly explain why you are a good fit."/></label>
+            <label>Attach a private CV (optional)<select value={selectedCvFileId} onChange={event => setSelectedCvFileId(event.target.value)}><option value="">Apply without a CV</option>{cvFiles.map(file => <option value={file.id} key={file.id}>{file.fileName}</option>)}</select></label>
+            <p className="jobs-small-note">The employer can access an attached CV only for this application. Your CV is not publicly listed.</p>
+            <div className="jobs-editor-actions"><button className="jobs-button jobs-button-primary" type="submit" disabled={applyBusy}>{applyBusy ? "Submitting…" : "Submit application"}</button><button className="jobs-button jobs-button-secondary" type="button" onClick={() => setApplyTo(null)}>Cancel</button></div>
+          </form>
+        </section>
+      </div>}
     </div>
   </main>;
 }
