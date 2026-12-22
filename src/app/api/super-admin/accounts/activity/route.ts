@@ -52,7 +52,21 @@ export async function GET(request: Request) {
     ...about.map(item => ({ at: iso(item.createdAt), kind: "reported", text: `Reported: ${label(item.category)} — ${String(item.status || "submitted").replaceAll("_", " ")}` }))
   ].filter(event => event.at).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 60);
 
-  await db.collection("admin_audit_log").insertOne({ actorId: admin._id, actorType: "super_admin", action: "account_activity_viewed", targetType: "marketplace_account", targetId: id, createdAt: now });
+  try {
+    await db.collection("super_admin_access_log").insertOne({
+      actorId: admin._id,
+      actorType: "super_admin",
+      action: "super_admin_account_activity_viewed",
+      targetType: "marketplace_account",
+      targetId: id,
+      createdAt: now
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "Account activity is unavailable because access could not be recorded." },
+      { status: 503, headers: NO_STORE }
+    );
+  }
   return NextResponse.json({
     account: {
       id: idText,
