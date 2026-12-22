@@ -2,6 +2,8 @@ import { ObjectId, type Db } from "mongodb";
 import { getMongoClient } from "@/lib/mongodb";
 import { getJobExpiryDate, JOBS_CAREERS_PRICING } from "@/lib/jobs-careers-rules.mjs";
 
+function isValidHttpsUrl(value: string) { try { const parsed = new URL(value); return parsed.protocol === "https:" && Boolean(parsed.hostname) && !parsed.username && !parsed.password; } catch { return false; } }
+
 type VerifiedTransaction = {
   status?: string;
   reference?: string;
@@ -112,9 +114,16 @@ export async function activateVerifiedJobsCareersPayment(db: Db, payment: Record
           if (title.length < 3 || description.length < 20) throw new Error("JOBS_VACANCY_INCOMPLETE");
           const methods = Array.isArray(content.applicationMethods) ? content.applicationMethods : [];
           const hasKejetia = methods.includes("kejetia");
-          const hasExternal = methods.includes("external") && typeof content.applicationUrl === "string" && /^https:\/\//i.test(content.applicationUrl);
+          const hasExternal = methods.includes("external") && typeof content.applicationUrl === "string" && isValidHttpsUrl(content.applicationUrl);
           const hasDirect = methods.includes("direct") && content.showApplicationContact === true && (Boolean(String(content.applicationEmail || "").trim()) || Boolean(String(content.applicationPhone || "").trim()));
           if (!hasKejetia && !hasExternal && !hasDirect) throw new Error("JOBS_APPLICATION_METHOD_MISSING");
+          const deadline = typeof content.deadline === "string" && /^\d{4}-\d{2}-\d{2}$/.test(content.deadline) ? new Date(content.deadline + "T23:59:59.999Z") : null;
+          if (deadline && (!Number.isFinite(deadline.getTime()) || deadline <= verifiedAt)) throw new Error("JOBS_VACANCY_DEADLINE_PASSED");
+          const salaryDisclosure = ["not_disclosed", "range", "exact"].includes(String(content.salaryDisclosure)) ? String(content.salaryDisclosure) : "not_disclosed";
+          const salaryMin = typeof content.salaryMin === "number" && Number.isFinite(content.salaryMin) && content.salaryMin >= 0 ? content.salaryMin : null;
+          const salaryMax = typeof content.salaryMax === "number" && Number.isFinite(content.salaryMax) && content.salaryMax >= 0 ? content.salaryMax : null;
+          if (salaryDisclosure === "range" && (salaryMin === null || salaryMax === null || salaryMin > salaryMax)) throw new Error("JOBS_SALARY_RANGE_INVALID");
+          if (salaryDisclosure === "exact" && salaryMin === null) throw new Error("JOBS_SALARY_EXACT_INVALID");
           const now = new Date();
           await db.collection("job_vacancies").updateOne(
             { sourceDraftId: draft._id },
@@ -132,12 +141,18 @@ export async function activateVerifiedJobsCareersPayment(db: Db, payment: Record
               skills: Array.isArray(content.skills) ? content.skills.filter((value: unknown) => typeof value === "string").slice(0, 50) : typeof content.skills === "string" ? content.skills.split(",").map((value: string) => value.trim()).filter(Boolean).slice(0, 50) : [],
               qualifications: typeof content.qualifications === "string" ? content.qualifications.trim().slice(0, 5000) : "",
               experience: typeof content.experience === "string" ? content.experience.trim().slice(0, 5000) : "",
-              salaryDisclosure: typeof content.salaryDisclosure === "string" ? content.salaryDisclosure : "not_disclosed",
+              salaryDisclosure,
+              ...(salaryDisclosure !== "not_disclosed" && salaryMin !== null ? { salaryMin } : {}),
+              ...(salaryDisclosure === "range" && salaryMax !== null ? { salaryMax } : {}),
+              benefits: typeof content.benefits === "string" ? content.benefits.trim().slice(0, 3000) : "",
+              hours: typeof content.hours === "string" ? content.hours.trim().slice(0, 300) : "",
+              contractType: typeof content.contractType === "string" ? content.contractType.trim().slice(0, 300) : "",
+              ...(deadline ? { deadline } : {}),
               applicationMethods: methods.filter((value: unknown) => ["kejetia", "direct", "external"].includes(String(value))),
               contactExposure: content.showApplicationContact === true,
               applicationEmail: content.showApplicationContact === true && methods.includes("direct") && typeof content.applicationEmail === "string" ? content.applicationEmail.trim().slice(0, 254) : "",
               applicationPhone: content.showApplicationContact === true && methods.includes("direct") && typeof content.applicationPhone === "string" ? content.applicationPhone.trim().slice(0, 40) : "",
-              applicationUrl: methods.includes("external") && typeof content.applicationUrl === "string" && /^https:\/\//i.test(content.applicationUrl) ? content.applicationUrl.slice(0, 1000) : "",
+              applicationUrl: methods.includes("external") && typeof content.applicationUrl === "string" && isValidHttpsUrl(content.applicationUrl) ? content.applicationUrl.slice(0, 1000) : "",
               status: "published",
               paymentStatus: "verified",
               paymentReference: reference,
