@@ -70,8 +70,8 @@ export default function JobsPage() {
     }
     const minimumSalary = salaryMinFilter.trim() === "" ? null : Number(salaryMinFilter);
     const maximumSalary = salaryMaxFilter.trim() === "" ? null : Number(salaryMaxFilter);
-    if (minimumSalary !== null) results = results.filter(job => Number.isFinite(Number(job.salaryMax ?? job.salaryMin)) && Number(job.salaryMax ?? job.salaryMin) >= minimumSalary);
-    if (maximumSalary !== null) results = results.filter(job => Number.isFinite(Number(job.salaryMin ?? job.salaryMax)) && Number(job.salaryMin ?? job.salaryMax) <= maximumSalary);
+    if (minimumSalary !== null) results = results.filter(job => job.salaryDisclosure !== "not_disclosed" && Number.isFinite(Number(job.salaryMax ?? job.salaryMin)) && Number(job.salaryMax ?? job.salaryMin) >= minimumSalary);
+    if (maximumSalary !== null) results = results.filter(job => job.salaryDisclosure !== "not_disclosed" && Number.isFinite(Number(job.salaryMin ?? job.salaryMax)) && Number(job.salaryMin ?? job.salaryMax) <= maximumSalary);
     if (employmentTypeFilter !== "all") {
       results = results.filter(job => {
         const type = normalizeFilterValue(job.employmentType);
@@ -540,6 +540,7 @@ export default function JobsPage() {
             <label>{mode === "seeker_profile" ? "Professional headline" : "Job title"}<input required maxLength={160} value={String(content.title || "")} onChange={event => updateField("title", event.target.value)} placeholder={mode === "seeker_profile" ? "e.g. Registered Nurse seeking clinical roles" : "e.g. Customer Service Officer"}/></label>
             {mode === "vacancy" && <label>Employer or organisation<input required maxLength={160} value={String(content.employerName || "")} onChange={event => updateField("employerName", event.target.value)} placeholder="Company or organisation name"/></label>}
             <label>Location in Ghana<input maxLength={100} value={String(content.location || "")} onChange={event => updateField("location", event.target.value)} placeholder="e.g. Kumasi, Ashanti Region"/></label>
+            {mode === "vacancy" && <label>Salary visibility<select value={String(content.salaryDisclosure || "not_disclosed")} onChange={event => updateField("salaryDisclosure", event.target.value)}><option value="not_disclosed">Do not display salary</option><option value="disclosed">Display salary</option><option value="range">Display salary range</option></select></label>}
             {mode === "vacancy" && <div className="jobs-form-row">
               <label>Minimum monthly salary (GH₵)<input type="number" min="0" max="1000000" value={String(content.salaryMin ?? "")} onChange={event => updateField("salaryMin", event.target.value)} placeholder="Optional"/></label>
               <label>Maximum monthly salary (GH₵)<input type="number" min="0" max="1000000" value={String(content.salaryMax ?? "")} onChange={event => updateField("salaryMax", event.target.value)} placeholder="Optional"/></label>
