@@ -10,7 +10,7 @@ type Vacancy = { id: string; title: string; employerName?: string; location?: st
 type CvFile = { id: string; fileName: string; contentType: string; sizeBytes: number; createdAt: string | null };
 type Candidate = { id: string; displayName: string; title: string; summary: string; skills: string[]; qualifications: string; experience: string; education: string; location: string; employmentTypes: string[]; availability: string; expiresAt: string | null };
 type MyProfile = { id: string; title: string; summary: string; discoverable: boolean; status: string; paymentStatus: string; activatedAt: string | null; expiresAt: string | null };
-type MyVacancy = { id: string; title: string; status: string; paymentStatus: string; publishedAt: string | null; expiresAt: string | null; createdAt: string | null };
+type MyVacancy = { id: string; title: string; status: string; paymentStatus: string; publishedAt: string | null; expiresAt: string | null; deadline: string | null; createdAt: string | null };
 type Application = { id: string; vacancyId: string; vacancyTitle: string; employerName: string; location: string; perspective: "applicant" | "employer"; applicantName?: string; coverLetter: string; cvFileId?: string | null; status: string; statusHistory: Array<{status:string;createdAt:string}>; createdAt: string | null; updatedAt: string | null };
 type Mode = "seeker_profile" | "vacancy";
 
@@ -96,6 +96,25 @@ export default function JobsPage() {
     const data = await response.json().catch(() => ({}));
     if (response.ok) setApplications(Array.isArray(data.items) ? data.items : []);
   }, []);
+
+  async function manageVacancy(vacancy: MyVacancy, action: "pause" | "resume" | "close" | "fill") {
+    const reason = window.prompt("Reason for " + action + " this vacancy (at least five characters):");
+    if (reason === null) return;
+    if (reason.trim().length < 5) { setError("Enter a reason of at least five characters."); return; }
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/jobs/my", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ vacancyId: vacancy.id, action, reason: reason.trim() })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Vacancy could not be updated.");
+      setMessage("Vacancy updated: " + data.status + ".");
+      await Promise.all([loadMyJobs(), loadJobs(query, locationFilter, employmentFilter)]);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Vacancy could not be updated.");
+    } finally { setBusy(false); }
+  }
 
   async function uploadCv(file: File | undefined) {
     if (!file) return;
@@ -335,7 +354,10 @@ export default function JobsPage() {
         <div className="jobs-listings-heading"><div><span className="jobs-section-label">YOUR ACCOUNT</span><h2>Active profiles and vacancies</h2><p>Manage your paid 60-day listings. Expired records are not shown in public discovery.</p></div></div>
         <div className="jobs-my-records-grid">
           {myProfile && <article className="jobs-my-record"><div><span className="jobs-job-type">Job-seeker profile</span><h3>{myProfile.title}</h3><p>Status: <strong>{myProfile.status}</strong> · Discoverable: <strong>{myProfile.discoverable ? "Yes" : "No"}</strong></p><p>Expires {displayDate(myProfile.expiresAt || undefined)}</p></div><button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void startPayment("seeker_profile", { profileId: myProfile.id })}>Renew · GH₵30</button></article>}
-          {myVacancies.map(vacancy => <article className="jobs-my-record" key={vacancy.id}><div><span className="jobs-job-type">Vacancy</span><h3>{vacancy.title}</h3><p>Status: <strong>{vacancy.status}</strong></p><p>Expires {displayDate(vacancy.expiresAt || undefined)}</p><label className="jobs-draft-select"><input type="checkbox" checked={selectedRenewalVacancyIds.includes(vacancy.id)} disabled={!["published", "expired"].includes(vacancy.status) || (!selectedRenewalVacancyIds.includes(vacancy.id) && selectedRenewalVacancyIds.length >= 2)} onChange={event => setSelectedRenewalVacancyIds(current => event.target.checked ? [...current, vacancy.id].slice(-2) : current.filter(id => id !== vacancy.id))}/> Select to renew</label></div></article>)}{myVacancies.length > 0 && <div className="jobs-package-action jobs-renewal-action"><p>{selectedRenewalVacancyIds.length} of 2 vacancies selected to renew</p><button className="jobs-button jobs-button-primary" type="button" disabled={busy || selectedRenewalVacancyIds.length < 1} onClick={() => void startPayment("hirer_package", { vacancyIds: selectedRenewalVacancyIds })}>Renew selected · GH₵50</button><span>One renewal package covers up to two vacancies for another 60 days.</span></div>}
+          {myVacancies.map(vacancy => {
+          const deadlineLimitsRenewal = Boolean(vacancy.deadline && vacancy.expiresAt && new Date(vacancy.deadline) <= new Date(vacancy.expiresAt));
+          return <article className="jobs-my-record" key={vacancy.id}><div><span className="jobs-job-type">Vacancy</span><h3>{vacancy.title}</h3><p>Status: <strong>{vacancy.status}</strong></p><p>Expires {displayDate(vacancy.expiresAt || undefined)}</p>{vacancy.deadline && <p>Apply by {displayDate(vacancy.deadline)}</p>}<label className="jobs-draft-select"><input type="checkbox" checked={selectedRenewalVacancyIds.includes(vacancy.id)} disabled={vacancy.paymentStatus !== "verified" || !["published", "expired"].includes(vacancy.status) || deadlineLimitsRenewal || (!selectedRenewalVacancyIds.includes(vacancy.id) && selectedRenewalVacancyIds.length >= 2)} onChange={event => setSelectedRenewalVacancyIds(current => event.target.checked ? [...current, vacancy.id].slice(-2) : current.filter(id => id !== vacancy.id))}/> Select to renew</label></div><div className="jobs-vacancy-management">{vacancy.status === "published" && <><button type="button" disabled={busy} onClick={() => void manageVacancy(vacancy,"pause")}>Pause</button><button type="button" disabled={busy} onClick={() => void manageVacancy(vacancy,"close")}>Close</button><button type="button" disabled={busy} onClick={() => void manageVacancy(vacancy,"fill")}>Mark filled</button></>}{vacancy.status === "paused" && <><button type="button" disabled={busy} onClick={() => void manageVacancy(vacancy,"resume")}>Resume</button><button type="button" disabled={busy} onClick={() => void manageVacancy(vacancy,"close")}>Close</button><button type="button" disabled={busy} onClick={() => void manageVacancy(vacancy,"fill")}>Mark filled</button></>}</div></article>;
+        })}{myVacancies.length > 0 && <div className="jobs-package-action jobs-renewal-action"><p>{selectedRenewalVacancyIds.length} of 2 vacancies selected to renew</p><button className="jobs-button jobs-button-primary" type="button" disabled={busy || selectedRenewalVacancyIds.length < 1} onClick={() => void startPayment("hirer_package", { vacancyIds: selectedRenewalVacancyIds })}>Renew selected · GH₵50</button><span>One renewal package covers up to two vacancies for another 60 days.</span></div>}
         </div>
       </section>}
 
