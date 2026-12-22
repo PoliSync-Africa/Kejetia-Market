@@ -211,9 +211,14 @@ test("Jobs storefront leads with public listings and opens a clear post-type cho
   assert.ok(page.includes("I am looking for work"));
   assert.ok(page.includes("I am hiring"));
   assert.ok(page.includes('aria-modal="true"'));
-  assert.ok(page.includes('listingTab === "recommended"'));
+  assert.ok(page.includes('listingTab === "all"'));
   assert.ok(page.includes('listingTab === "remote"'));
+  assert.ok(page.includes('arrangement === "fully-remote"'), "remote filter accepts the canonical fully-remote value");
   assert.ok(page.includes('listingTab === "full-time"'));
+  assert.ok(page.includes("results.sort((a, b) =>"), "Latest jobs explicitly sorts by publication timestamp");
+  assert.ok(page.includes("return bTime - aTime"), "Latest jobs orders newest publications first");
+  assert.ok(page.includes("visibleJobs.length"), "result count and empty state use the filtered result set");
+  assert.ok(!page.includes('listingTab === "recommended"'), "do not label arbitrary first-six results as personalised recommendations");
   const styles = read("src/app/jobs/jobs.css");
   assert.ok(styles.includes(".jobs-post-overlay"));
   assert.ok(styles.includes(".jobs-listing-tabs"));
