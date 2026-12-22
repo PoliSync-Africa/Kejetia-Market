@@ -218,3 +218,10 @@ test("Account governance UI exposes the audited Jobs private-record inspection w
   assert.ok(client.includes("minimum 10 characters"));
   assert.ok(client.includes("Audited CV download"));
 });
+
+test("Jobs & Careers is reachable from the shared storefront workspace menu", () => {
+  const menu = read("src/components/WorkspaceMenuContent.tsx");
+  assert.ok(menu.includes('href: "/jobs"'));
+  assert.ok(menu.includes('label: "Jobs & Careers"'));
+  assert.ok(menu.includes("BriefcaseBusiness"));
+});
