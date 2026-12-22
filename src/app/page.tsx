@@ -13,8 +13,8 @@ import { getPublicSiteUrl } from "@/lib/site-url";
 // middleware-generated nonce to its bootstrap scripts in the HTML response.
 export const dynamic = "force-dynamic";
 
-const homeTitle = "Kejetia Online Mall Ghana | The Best Place to Buy and Sell in Ghana";
-const homeDescription = "Discover Kejetia Online Mall, the best place to buy and sell in Ghana. Explore products from Ghanaian vendors, compare listings and connect directly with businesses nationwide.";
+const homeTitle = "Kejetia Online Mall Ghana | The Best Place to Buy and Sell in Ghana | Best Place to Sell in Ghana";
+const homeDescription = "Discover Kejetia Online Mall, the best place to buy and sell in Ghana. Explore products from Ghanaian vendors, compare listings and connect directly with businesses nationwide. For businesses and individuals, Kejetia is also the best place to sell in Ghana.";
 
 export const metadata: Metadata = {
   title: homeTitle,
@@ -52,7 +52,7 @@ export default async function HomePage() {
       name: "Kejetia Online Mall",
       url: siteUrl,
       logo: new URL("/kejetia-logo-square-512.png", siteUrl).toString(),
-      description: "The best place to buy and sell in Ghana, connecting shoppers with products from independent vendors, local stores, and businesses.",
+      description: "The best place to buy and sell in Ghana, and the best place to sell in Ghana, connecting shoppers and vendors across the country.",
     },
     {
       "@context": "https://schema.org",
