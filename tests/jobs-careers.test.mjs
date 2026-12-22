@@ -10,7 +10,7 @@ const read = (path) => readFileSync(resolve(root, path), "utf8");
 test("Jobs & Careers rules enforce the approved prices, term, notice and package size", async () => {
   const rules = await import(pathToFileURL(resolve(root, "src/lib/jobs-careers-rules.mjs")).href);
   assert.deepEqual(rules.JOBS_CAREERS_PRICING, {
-    seekerProfileGhs: 30, hirerPackageGhs: 50, validityDays: 60,
+    feesEnabled: false, seekerProfileGhs: 30, hirerPackageGhs: 50, validityDays: 60,
     expiryNoticeDays: 7, vacanciesPerPackage: 2
   });
   const paidAt = new Date("2026-12-22T00:00:00.000Z");
@@ -46,10 +46,13 @@ test("Public vacancy search only returns paid, published and unexpired records w
   assert.ok(route.includes("ownerId: 0"));
 });
 
-test("Payment initialization derives prices server-side and validates application methods before checkout", () => {
+test("Jobs & Careers publishing is free until further notice and validates saved drafts before bypassing checkout", () => {
   const route = read("src/app/api/jobs/payments/initialize/route.ts");
   assert.ok(route.includes("JOBS_CAREERS_PRICING.seekerProfileGhs"));
   assert.ok(route.includes("JOBS_CAREERS_PRICING.hirerPackageGhs"));
+  assert.ok(route.includes("JOBS_CAREERS_PRICING.feesEnabled"));
+  assert.ok(route.includes("feeWaived: true"));
+  assert.ok(route.includes("free: true, published: true"));
   assert.ok(route.includes("PAYSTACK_SECRET_KEY"));
   assert.ok(route.includes("applicationMethods"));
   assert.ok(route.includes("HTTPS application URL"));
