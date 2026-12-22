@@ -39,10 +39,10 @@ export default function JobCandidateSearch() {
   }
 
   return <section className="jobs-listings" id="jobs-candidates">
-    <div className="jobs-listings-heading"><div><span className="jobs-section-label">TALENT DIRECTORY</span><h2>Find candidates</h2><p>Only job seekers who explicitly choose to be discoverable and have a current paid profile appear here.</p></div></div>
+    <div className="jobs-listings-heading"><div><span className="jobs-section-label">TALENT SEARCH</span><h2>Find talent</h2><p>Browse profiles shared by job seekers who have chosen to be discoverable.</p></div></div>
     <form className="jobs-search" onSubmit={submit}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search skills, qualifications or location" aria-label="Search candidate profiles"/><button type="submit">Search</button></form>
     {error && <p className="jobs-alert jobs-alert-error" role="alert">{error}</p>}
-    {busy ? <p className="jobs-empty">Loading candidate profiles…</p> : items.length === 0 ? <div className="jobs-no-results"><UserRound size={25}/><strong>No discoverable profiles found</strong><p>Try another search. Private or expired profiles are never listed.</p></div> : <div className="jobs-vacancy-grid">{items.map(candidate => <article className="jobs-vacancy-card" key={candidate.id}>
+    {busy ? <p className="jobs-empty">Loading candidate profiles…</p> : items.length === 0 ? <div className="jobs-no-results"><UserRound size={25}/><strong>No discoverable profiles found</strong><p>Try another search. Only active, discoverable profiles appear here.</p></div> : <div className="jobs-vacancy-grid">{items.map(candidate => <article className="jobs-vacancy-card" key={candidate.id}>
       <span className="jobs-job-type">Job-seeker profile</span><h3>{candidate.headline}</h3><p className="jobs-location"><MapPin size={15}/>{candidate.location}</p>
       {candidate.summary && <p className="jobs-description">{candidate.summary}</p>}
       {candidate.skills.length > 0 && <p className="jobs-candidate-skills">{candidate.skills.join(" · ")}</p>}
