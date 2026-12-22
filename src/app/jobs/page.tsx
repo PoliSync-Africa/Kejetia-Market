@@ -156,10 +156,10 @@ export default function JobsPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([loadDrafts(), loadJobs()]).catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Jobs & Careers could not be loaded."); })
+    Promise.all([loadDrafts(), loadJobs(), loadRenewalStatus(), loadMyRecords()]).catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Jobs & Careers could not be loaded."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [loadDrafts, loadJobs]);
+  }, [loadDrafts, loadJobs, loadRenewalStatus, loadMyRecords]);
 
   const seekerDrafts = useMemo(() => drafts.filter(item => item.type === "seeker_profile"), [drafts]);
   const vacancyDrafts = useMemo(() => drafts.filter(item => item.type === "vacancy"), [drafts]);
