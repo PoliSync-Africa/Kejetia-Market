@@ -60,7 +60,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   // The same audited request also captures retained profile/listing/application
   // state so administrators do not mistake the draft table for full account history.
-  const [activeProfile, vacancies, applications, submittedApplications, receivedApplications] = await Promise.all([
+  const [activeProfile, vacancies, applications, submittedApplications, receivedApplications, cvFiles] = await Promise.all([
     db.collection("job_seeker_profiles").findOne({ ownerId: accountId }, {
       projection: { ownerId: 0, paymentReference: 0, authorizationCode: 0, customerEmail: 0 }
     }),
@@ -71,7 +71,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       $or: [{ applicantId: accountId }, { vacancyOwnerId: accountId }]
     }).sort({ createdAt: -1, _id: -1 }).limit(25).toArray(),
     db.collection("job_applications").countDocuments({ applicantId: accountId }),
-    db.collection("job_applications").countDocuments({ vacancyOwnerId: accountId })
+    db.collection("job_applications").countDocuments({ vacancyOwnerId: accountId }),
+    db.collection("job_cv_files").find({ ownerId: accountId }, { projection: { storageKey: 0 } })
+      .sort({ createdAt: -1, _id: -1 }).limit(50).toArray()
   ]);
 
   return NextResponse.json({
@@ -86,6 +88,14 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       expiresAt: activeProfile.expiresAt instanceof Date ? activeProfile.expiresAt.toISOString() : null,
       content: activeProfile.profile && typeof activeProfile.profile === "object" ? activeProfile.profile : {}
     } : null,
+    cvFiles: cvFiles.map(item => ({
+      id: item._id.toString(),
+      filename: String(item.originalFilename || "CV file"),
+      contentType: String(item.contentType || "application/octet-stream"),
+      size: Number(item.size || 0),
+      createdAt: item.createdAt instanceof Date ? item.createdAt.toISOString() : null,
+      deleted: Boolean(item.deletedAt)
+    })),
     vacancies: vacancies.map(item => ({
       id: item._id.toString(), title: String(item.title || "Untitled vacancy"),
       status: String(item.status || "unknown"), paymentStatus: String(item.paymentStatus || "unknown"),
