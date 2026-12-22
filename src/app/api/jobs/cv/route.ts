@@ -54,7 +54,7 @@ export async function POST(request: Request) {
   } catch { file = null; }
   if (!(file instanceof File) || file.size <= 0 || file.size > MAX_FILE_BYTES) return NextResponse.json({ error: "Choose a PDF or DOCX CV no larger than 10 MB." }, { status: 400, headers: NO_STORE });
 
-  const fileName = file.name.replace(/[\\/\\r\\n\\0]/g, "_").replace(/[^a-zA-Z0-9._ -]/g, "").slice(0, 120);
+  const fileName = file.name.replace(/[\/\r\n\0\\]/g, "_").replace(/[^a-zA-Z0-9._ -]/g, "").slice(0, 120);
   const extension = fileName.toLowerCase().endsWith(".pdf") ? "pdf" : fileName.toLowerCase().endsWith(".docx") ? "docx" : "";
   if (!extension) return NextResponse.json({ error: "Only PDF and DOCX CV files are supported." }, { status: 415, headers: NO_STORE });
   const bytes = Buffer.from(await file.arrayBuffer());
