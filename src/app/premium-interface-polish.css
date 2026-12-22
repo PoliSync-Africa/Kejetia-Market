@@ -1630,7 +1630,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-icon {
 html body main.storefront-rebuild-v1 .campaign-seller-service-name {
   flex: 0 0 auto !important;
   /* Keep the base service label contrast-safe; the scoped row rule below agrees. */
-  color: #9A430C !important;
+  color: #202124 !important;
   font-size: 12px !important;
   font-weight: 500 !important;
   line-height: 1.35 !important;
@@ -2360,7 +2360,7 @@ html body main.storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card {
 
 /* Accessible storefront service-card contrast: orange headings, green supporting text. */
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-name {
-  color: #9A430C !important;
+  color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-detail {
   color: #216342 !important;
@@ -3578,7 +3578,7 @@ html body main.storefront-rebuild-v1 .category-rail .category-rail-card.active {
   color: #ffffff !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-name {
-  color: #9A430C !important;
+  color: #202124 !important;
 }
 @media (max-width: 760px) {
   html body main.storefront-rebuild-v1 .campaign-premium-reference-grid .campaign-premium-tile:nth-child(n+2) {
@@ -6384,7 +6384,7 @@ html body main.storefront-rebuild-v1 > #products.product-section .product-grid {
 }
 .storefront-rebuild-v1 #products .product-details-button:hover {
   border-color: #f36f21;
-  color: #9a430c;
+  color: #202124;
 }
 @media (max-width: 760px) {
   .storefront-rebuild-v1 #products .product-info { padding: 10px !important; gap: 7px; }
@@ -6403,7 +6403,7 @@ html body main.storefront-rebuild-v1 > #products.product-section .product-grid {
   text-align: left;
   cursor: pointer;
 }
-.storefront-rebuild-v1 #products button.seller-store-label:hover strong { color: #9a430c; text-decoration: underline; }
+.storefront-rebuild-v1 #products button.seller-store-label:hover strong { color: #202124; text-decoration: underline; }
 
 
 /* Product card contact actions: keep WhatsApp, Call and Details in one
@@ -7273,7 +7273,7 @@ html body .mobile-bottom-nav > a[aria-label="Wishlist"] {
 
 /* Keep the header workspace menu as a clean doorway, not a second workspace. */
 .workspace-menu-panel .workspace-menu-intro{margin:8px 12px 14px;color:#68717d;font-size:12px;line-height:1.55}
-.workspace-menu-panel a.workspace-menu-open{display:flex;align-items:center;gap:9px;margin:0 8px 8px;padding:12px 13px;border:1px solid #ffd3bd;border-radius:9px;background:#fff3ec;color:#9a430c;font-size:13px;font-weight:750;text-decoration:none}
+.workspace-menu-panel a.workspace-menu-open{display:flex;align-items:center;gap:9px;margin:0 8px 8px;padding:12px 13px;border:1px solid #ffd3bd;border-radius:9px;background:#fff3ec;color:#202124;font-size:13px;font-weight:750;text-decoration:none}
 .workspace-menu-panel a.workspace-menu-open svg:last-child{margin-left:auto}
 .workspace-menu-panel a.workspace-menu-open:hover{background:#ffe8db;border-color:#ffb38a}
 
@@ -8100,7 +8100,7 @@ html body main.storefront-rebuild-v1 .header-main > .header-actions svg {
   padding: 6px 0 !important;
   border: 0 !important;
   background: transparent !important;
-  color: #9A430C !important;
+  color: #202124 !important;
   font-size: 13px !important;
   font-weight: 650 !important;
   white-space: nowrap !important;
@@ -8254,7 +8254,7 @@ html body main.storefront-rebuild-v1 .category-rail-card.active {
   color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .category-rail-card:focus-visible {
-  outline: 2px solid #9A430C !important;
+  outline: 2px solid #F36F21 !important;
   outline-offset: 2px !important;
 }
 html body main.storefront-rebuild-v1 .fresh-home-card,
