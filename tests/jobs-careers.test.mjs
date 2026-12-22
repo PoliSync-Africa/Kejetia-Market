@@ -102,6 +102,13 @@ test("Application status changes retain an auditable status history for Super Ad
   assert.ok(admin.includes("Array.isArray(item.statusHistory)"));
   assert.ok(admin.includes("actorId: event.actorId instanceof ObjectId"));
 });
+test("Super Admin Jobs inspection lists private CV metadata without exposing storage keys", () => {
+  const route = read("src/app/api/super-admin/accounts/[id]/jobs/route.ts");
+  assert.ok(route.includes('db.collection("job_cv_files").find({ ownerId: accountId }'));
+  assert.ok(route.includes("projection: { storageKey: 0 }"));
+  assert.ok(route.includes("cvFiles: cvFiles.map"));
+  assert.ok(route.includes("admin_private_record_access_log"));
+});
 test("Expiry processing requires CRON_SECRET, sends one seven-day notice and expires records", () => {
   const route = read("src/app/api/cron/jobs-expiry/route.ts");
   assert.ok(route.includes("process.env.CRON_SECRET"));
