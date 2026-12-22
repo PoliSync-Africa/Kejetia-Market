@@ -18,7 +18,19 @@ type Account = {
   createdAt: string | null; sanctionReason: string | null;
 };
 type Sanction = { id: string; targetId: string; targetRole: string; action: string; reason: string; status: string; actorType: string; nextStatus: string | null; createdAt: string | null };
-type Activity = { account: { id: string; name: string; email: string | null; phone: string | null; role: string; sellerStatus: string | null; status: string; adsFrozen: boolean; createdAt: string | null }; totals: { activeSessions: number; lastSignIn: string | null; listings: number; liveListings: number; promotions: number; sanctions: number; complaintsFiled: number; complaintsAbout: number }; timeline: Array<{ at: string; kind: string; text: string; source: string; eventId: string }>; pagination: { pageSize: number; nextCursor: string | null; hasMore: boolean }; sourceCoverage: Array<{ id: string; label: string; status: string; earliestAvailability: string; note: string }>; coverageStatus: string; earliestAvailableAt: string | null; historyUnavailable: boolean; recordedEvents: number; note: string; limitations: string[] };
+type Activity = {
+  account: { id: string; name: string; email: string | null; phone: string | null; role: string; sellerStatus: string | null; status: string; adsFrozen: boolean; createdAt: string | null };
+  totals: { activeSessions: number; lastSignIn: string | null; listings: number; liveListings: number; promotions: number; sanctions: number; complaintsFiled: number; complaintsAbout: number };
+  timeline: Array<{ at: string; kind: string; text: string; source?: string; eventId?: string }>;
+  note: string;
+  sourceCoverage: Array<{ id: string; label: string; status: string; earliestAvailability: string; note: string }>;
+  coverageStatus: string;
+  earliestAvailableAt: string | null;
+  historyUnavailable: boolean;
+  recordedEvents: number;
+  limitations: string[];
+  pagination: { pageSize: number; nextCursor: string | null; hasMore: boolean };
+};
 type Payload = { summary: Summary; accounts: Account[]; sanctions: Sanction[]; pagination: { page: number; pageSize: number; totalItems: number; totalPages: number } };
 type PrivateMessages = {
   accountId: string;
@@ -170,9 +182,21 @@ export default function SuperAdminAccountsPage() {
         <button type="button" className="button button-secondary" disabled={busy} onClick={() => void act({ id: activity.account.id, firstName: activity.account.name, surname: "", protectedAccount: false }, activity.account.adsFrozen ? "unfreeze_ads" : "freeze_ads")}>{activity.account.adsFrozen ? "Restore ads" : "Freeze ads"}</button>
         {activity.account.status === "active" ? <button type="button" className="button button-dark" disabled={busy} onClick={() => void act({ id: activity.account.id, firstName: activity.account.name, surname: "", protectedAccount: false }, "suspend")}><Ban size={14} /> Suspend</button> : activity.account.status !== "deletion_requested" ? <button type="button" className="button button-primary" disabled={busy} onClick={() => void act({ id: activity.account.id, firstName: activity.account.name, surname: "", protectedAccount: false }, "reactivate")}><CheckCircle2 size={14} /> Reactivate</button> : null}
       </div>
-      {activity.timeline.length === 0 ? <div className="loading-card">No activity is recorded for this account.</div> : <div style={{ overflowX: "auto" }}><table className="admin-table" style={{ width: "100%" }}><thead><tr><th>When</th><th>Type</th><th>What happened</th></tr></thead><tbody>{activity.timeline.map((event, index) => <tr key={event.at + index}><td>{new Date(event.at).toLocaleString()}</td><td>{event.kind}</td><td style={{ overflowWrap: "anywhere" }}>{event.text}</td></tr>)}</tbody></table></div>}
+      {activity.timeline.length === 0 ? <div className="loading-card">No recorded activity was found in available sources. This does not prove that no activity occurred.</div> : <div style={{ overflowX: "auto" }}><table className="admin-table" style={{ width: "100%" }}><thead><tr><th>When</th><th>Type</th><th>What happened</th></tr></thead><tbody>{activity.timeline.map((event, index) => <tr key={event.at + index}><td>{new Date(event.at).toLocaleString()}</td><td>{event.kind}</td><td style={{ overflowWrap: "anywhere" }}>{event.text}</td></tr>)}</tbody></table></div>}
       {activity.pagination.hasMore && <div style={{ marginTop: 16 }}><button type="button" className="button button-secondary" disabled={busy} onClick={() => void trace(activity.account.id, activity.pagination.nextCursor)}>Load more activity</button></div>}
       <p className="admin-dashboard-footnote">{activity.note}</p>
+      <section aria-label="Activity source coverage" style={{ marginTop: 18 }}>
+        <h3>History coverage and limitations</h3>
+        <p className="admin-dashboard-footnote">Overall coverage: {activity.coverageStatus}. {activity.earliestAvailableAt ? "Earliest verified event: " + new Date(activity.earliestAvailableAt).toLocaleString() : "Exact earliest available date is not verified."} {activity.historyUnavailable ? "Some history may be unavailable; missing events are not reconstructed." : ""}</p>
+        <div style={{ overflowX: "auto" }}>
+          <table className="admin-table" style={{ width: "100%" }}>
+            <thead><tr><th>Source</th><th>Coverage</th><th>Earliest availability</th><th>Limitations</th></tr></thead>
+            <tbody>{activity.sourceCoverage.map(source => <tr key={source.id}><td>{source.label}</td><td>{source.status}</td><td>{source.earliestAvailability.replaceAll("_", " ")}</td><td style={{ overflowWrap: "anywhere" }}>{source.note}</td></tr>)}</tbody>
+          </table>
+        </div>
+        {activity.limitations.length > 0 && <ul>{activity.limitations.map((limitation, index) => <li key={index}>{limitation}</li>)}</ul>}
+        <p className="admin-dashboard-footnote">The event count shown here covers only the records loaded for this response, not a verified lifetime total.</p>
+      </section>
     </section>}
     {privateMessages && <section className="dashboard-card" style={{ marginTop: 18 }}>
       <div className="card-heading"><Eye /><div><h2>Private buyer-vendor messages</h2><p>Account ID: {privateMessages.accountId} · {privateMessages.pagination.totalItems} retained messages</p></div><button type="button" className="button button-secondary" onClick={() => setPrivateMessages(null)}>Close messages</button></div>
