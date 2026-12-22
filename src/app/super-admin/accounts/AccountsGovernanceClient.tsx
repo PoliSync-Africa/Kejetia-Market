@@ -55,7 +55,7 @@ export default function SuperAdminAccountsPage() {
       const params = new URLSearchParams({ id });\n      if (cursor) params.set("cursor", cursor);\n      const response = await fetch("/api/super-admin/accounts/activity?" + params.toString(), { cache: "no-store", headers: { Accept: "application/json" } });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "Account activity could not be loaded.");
-      setActivity(payload as Activity);
+      const nextActivity = payload as Activity;\n      setActivity((previous) => cursor && previous && previous.account.id === nextActivity.account.id\n        ? { ...nextActivity, timeline: [...previous.timeline, ...nextActivity.timeline] }\n        : nextActivity);
       window.requestAnimationFrame(() => document.getElementById("account-activity")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (error) { setMessage(error instanceof Error ? error.message : "Account activity could not be loaded."); }
     finally { setBusy(false); }
