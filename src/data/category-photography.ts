@@ -1,8 +1,9 @@
 /**
- * Curated, category-specific product photography for the shopping storefront.
- * Keep this map independent of live vendor listings so categories never fall
- * back to unrelated product photos when the catalogue is empty.
+ * Curated, category-specific product photography shared by desktop and mobile.
+ * Use getCategoryPhotography for legacy labels so older names resolve to the
+ * same canonical category image rather than an undefined/mismatched photo.
  */
+import { normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 export type CategoryPhotography = { src: string; alt: string };
 
 export const categoryPhotography: Record<string, CategoryPhotography> = {
@@ -20,8 +21,18 @@ export const categoryPhotography: Record<string, CategoryPhotography> = {
   "Health & wellness": { src: "https://images.unsplash.com/photo-1607613009820-a29f7bb81c04", alt: "Health and wellness product bottles photography" },
   "Pet supplies": { src: "https://images.unsplash.com/photo-1589924691995-400dc9ecc119", alt: "Pet food and supplies product photography" },
   "Office supplies": { src: "https://images.unsplash.com/photo-1455390582262-044cdead277a", alt: "Pens, notebooks and office stationery product photography" },
-  "Jewelry & watches": { src: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338", alt: "Jewelry product photography" },
+  "Jewelry & watches": { src: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338", alt: "Jewelry and watches product photography" },
   "Furniture": { src: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85", alt: "Bedroom furniture product photography" },
   "Garden & outdoors": { src: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b", alt: "Garden and outdoor supplies photography" },
   "Food & drinks": { src: "https://images.unsplash.com/photo-1547592180-85f173990554", alt: "Food and drinks product photography" }
 };
+
+const fallbackPhotography: CategoryPhotography = {
+  src: "https://images.unsplash.com/photo-1441986300917-64674bd600d8",
+  alt: "Products displayed in a retail shop"
+};
+
+export function getCategoryPhotography(categoryName: string): CategoryPhotography {
+  const canonical = normalizeMarketplaceCategory(categoryName);
+  return (canonical && categoryPhotography[canonical]) || fallbackPhotography;
+}
