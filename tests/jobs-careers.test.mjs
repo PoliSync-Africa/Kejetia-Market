@@ -178,7 +178,7 @@ test("Official Kejetia vacancies are created by recent-MFA Super Admins and expl
 test("Jobs & Careers UI uses job seeker and employer entry points and reveals fees only after workflow selection", () => {
   const page = read("src/app/jobs/page.tsx");
   assert.ok(page.includes("Job seeker"));
-  assert.ok(page.includes("Publish your skills to employers"));
+  assert.ok(page.includes("share your skills with the right team"), "hero copy explains the job-seeker value proposition");
   assert.ok(page.includes("Employer"));
   assert.ok(page.includes("Publish a vacancy"));
   assert.ok(page.includes("Allow employers to discover my profile"));
@@ -199,4 +199,30 @@ test("Jobs & Careers UI uses job seeker and employer entry points and reveals fe
   assert.ok(page.includes("GH₵50"));
   assert.ok(page.includes("JobApplicationForm"));
   assert.ok(page.includes("/api/jobs/drafts"));
+});
+
+test("Jobs storefront leads with public listings and opens a clear post-type chooser", () => {
+  const page = read("src/app/jobs/page.tsx");
+  const listings = page.indexOf('id="jobs-listings"');
+  const workflow = page.indexOf('className="jobs-workspace-grid"');
+  assert.ok(listings >= 0 && workflow > listings, "public job listings should appear before profile/vacancy forms");
+  assert.ok(page.includes('onClick={() => setPostChooserOpen(true)}'), "Post should open the chooser");
+  assert.ok(page.includes("What would you like to post?"));
+  assert.ok(page.includes("I am looking for work"));
+  assert.ok(page.includes("I am hiring"));
+  assert.ok(page.includes('aria-modal="true"'));
+  assert.ok(page.includes('event.key === "Escape"'), "posting dialog closes on Escape");
+  assert.ok(page.includes("previousFocus?.focus()"), "posting dialog restores focus on close");
+  assert.ok(page.includes("event.shiftKey && document.activeElement === first"), "posting dialog traps reverse keyboard focus");
+  assert.ok(page.includes('listingTab === "all"'));
+  assert.ok(page.includes('listingTab === "remote"'));
+  assert.ok(page.includes('arrangement === "fully-remote"'), "remote filter accepts the canonical fully-remote value");
+  assert.ok(page.includes('listingTab === "full-time"'));
+  assert.ok(page.includes("results.sort((a, b) =>"), "Latest jobs explicitly sorts by publication timestamp");
+  assert.ok(page.includes("return bTime - aTime"), "Latest jobs orders newest publications first");
+  assert.ok(page.includes("visibleJobs.length"), "result count and empty state use the filtered result set");
+  assert.ok(!page.includes('listingTab === "recommended"'), "do not label arbitrary first-six results as personalised recommendations");
+  const styles = read("src/app/jobs/jobs.css");
+  assert.ok(styles.includes(".jobs-post-overlay"));
+  assert.ok(styles.includes(".jobs-listing-tabs"));
 });
