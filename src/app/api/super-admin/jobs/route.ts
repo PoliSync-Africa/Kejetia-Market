@@ -52,6 +52,15 @@ export async function POST(request: Request) {
   if (typeof content.title !== "string" || content.title.length < 3 || typeof content.description !== "string" || content.description.length < 20 || !validApplicationMethods(content)) {
     return NextResponse.json({ error: "Official vacancies must have a title, substantive description and working application method." }, { status: 400, headers: NO_STORE });
   }
+  const salaryDisclosure = String(content.salaryDisclosure || "not_disclosed");
+  const salaryMin = typeof content.salaryMin === "number" ? content.salaryMin : null;
+  const salaryMax = typeof content.salaryMax === "number" ? content.salaryMax : null;
+  if (salaryDisclosure === "range" && (salaryMin === null || salaryMax === null || salaryMin < 0 || salaryMax < salaryMin)) return NextResponse.json({ error: "Provide a valid salary range." }, { status: 400, headers: NO_STORE });
+  if (salaryDisclosure === "exact" && (salaryMin === null || salaryMin < 0)) return NextResponse.json({ error: "Provide a valid exact salary." }, { status: 400, headers: NO_STORE });
+  if (typeof content.deadline === "string" && content.deadline) {
+    const deadline = new Date(content.deadline + "T23:59:59.999Z");
+    if (!Number.isFinite(deadline.getTime()) || deadline <= new Date()) return NextResponse.json({ error: "The application deadline must be in the future." }, { status: 400, headers: NO_STORE });
+  }
   const officialIdText = process.env.KEJETIA_OFFICIAL_EMPLOYER_USER_ID || "";
   if (!ObjectId.isValid(officialIdText)) return NextResponse.json({ error: "Configure KEJETIA_OFFICIAL_EMPLOYER_USER_ID before creating fee-exempt official vacancies." }, { status: 503, headers: NO_STORE });
   const officialOwnerId = new ObjectId(officialIdText);
