@@ -8535,3 +8535,85 @@ html body main.storefront-rebuild-v1 .kj-mobile-category-rail li button[aria-pre
 @media (prefers-reduced-motion: reduce) {
   html body main.storefront-rebuild-v1 .category-rail .category-rail-card { transition: none; }
 }
+
+
+/* Christmas 2026 storefront: compact desktop category carousel and festive announcement on every device. */
+@media (min-width: 761px) {
+  html body main.storefront-rebuild-v1 .category-rail-inner {
+    padding-block: 10px 12px !important;
+  }
+  html body main.storefront-rebuild-v1 .category-rail-heading {
+    margin-bottom: 8px !important;
+  }
+  html body main.storefront-rebuild-v1 .category-rail-heading h2 {
+    font-size: 17px !important;
+    line-height: 1.25 !important;
+    margin: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .category-rail-track {
+    gap: 8px !important;
+    padding: 1px 0 5px !important;
+  }
+  html body main.storefront-rebuild-v1 .category-rail-card {
+    box-sizing: border-box !important;
+    flex: 0 0 104px !important;
+    width: 104px !important;
+    min-width: 104px !important;
+    max-width: 104px !important;
+    min-height: 82px !important;
+    padding: 7px 6px !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    white-space: normal !important;
+    text-align: center !important;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+  }
+  html body main.storefront-rebuild-v1 .category-rail-photo,
+  html body main.storefront-rebuild-v1 .category-rail-photo img {
+    display: block !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    object-fit: cover !important;
+  }
+  html body main.storefront-rebuild-v1 .category-rail-card > span:last-child {
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+  }
+}
+html body main.storefront-rebuild-v1 .kj-christmas-wish {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 30px !important;
+  padding: 0 16px !important;
+  color: #fff !important;
+  background: #F36F21 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
+}
+html body main.storefront-rebuild-v1 .kj-christmas-santa {
+  display: inline-flex !important;
+  align-items: center !important;
+  font-size: 19px !important;
+  line-height: 1 !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .kj-christmas-wish {
+    gap: 6px !important;
+    min-height: 28px !important;
+    padding-inline: 10px !important;
+    font-size: 11px !important;
+  }
+  html body main.storefront-rebuild-v1 .kj-christmas-santa {
+    font-size: 17px !important;
+  }
+}
