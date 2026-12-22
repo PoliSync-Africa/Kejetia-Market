@@ -197,7 +197,8 @@ export const USER_ACTIVITY_COVERAGE = {
   historyUnavailable: true,
   limitations: [
     "The console reports recorded history only; it does not reconstruct events that were never stored.",
-    "Private drafts and files require module-specific storage records and privileged access auditing before they can be presented as complete history.",
+    "Jobs & Careers drafts, applications, profiles, vacancies, payment states and private CV metadata are included from their retained shared-database records; deleted records and pre-release history are not reconstructed.",
+    "Private CV file bytes are never included in the timeline and require the separately audited private-file endpoint.",
     "Browser-session-only Shopping AI follow-up conversations are not available as server-side user history.",
     "Business analytics may start only from the relevant release and may exclude users who did not consent to measurement.",
   ],
