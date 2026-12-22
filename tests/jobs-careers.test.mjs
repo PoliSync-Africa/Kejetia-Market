@@ -181,6 +181,9 @@ test("Jobs & Careers UI exposes draft autosave, pricing, applications and public
   assert.ok(page.includes("Hire Talent"));
   assert.ok(page.includes("workflowOpened && <div className=\"jobs-context-note\">"), "package pricing is contextual, not always visible");
   assert.ok(!page.includes("Find Candidates"));
+  assert.match(page, /function startRenewalDraft[\s\S]*?setWorkflowOpened\(true\);/);
+  assert.match(page, /function editDraft\(draft: Draft\) \{\s*setWorkflowOpened\(true\);/);
+  assert.ok(page.includes("Allow employers to discover my profile after I activate it."));
   assert.ok(page.includes("Save draft"));
   assert.ok(page.includes("900"));
   assert.ok(page.includes("Autosaved privately"));
