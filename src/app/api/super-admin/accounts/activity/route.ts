@@ -227,7 +227,7 @@ export async function GET(request: Request) {
 
     db.collection("job_careers_payments").find(
       withCursor({ userId: id }, "updatedAt", cursor),
-      { projection: { type: 1, amountGhs: 1, amountSubunit: 1, currency: 1, status: 1, reference: 1, createdAt: 1, updatedAt: 1, verifiedAt: 1 } }
+      { projection: { type: 1, amountGhs: 1, amountSubunit: 1, currency: 1, status: 1, reference: 1, renewal: 1, createdAt: 1, updatedAt: 1, verifiedAt: 1 } }
     ).sort({ updatedAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray()
   ]);
 
@@ -362,7 +362,7 @@ export async function GET(request: Request) {
     timeline.push({
       at: iso(item.updatedAt) || iso(item.createdAt),
       kind: "Jobs & Careers payment",
-      text: `${String(item.type || "Jobs & Careers").replaceAll("_", " ")} payment — GH₵${Number(item.amountGhs || 0).toFixed(2)}, ${String(item.status || "unknown").replaceAll("_", " ")}, reference ${String(item.reference || "unavailable")}`,
+      text: `${String(item.type || "Jobs & Careers").replaceAll("_", " ")} ${item.renewal === true ? "renewal" : "activation"} payment — GH₵${Number(item.amountGhs || 0).toFixed(2)}, ${String(item.status || "unknown").replaceAll("_", " ")}, reference ${String(item.reference || "unavailable")}`,
       source: "jobs_careers_payments",
       eventId: item._id.toString()
     });
