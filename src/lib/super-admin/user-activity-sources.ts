@@ -132,7 +132,7 @@ export const USER_ACTIVITY_SOURCES: UserActivitySource[] = [
     label: "Jobs & Careers private drafts",
     coverageStatus: "unavailable",
     earliestAvailability: "unknown",
-    notes: "The Jobs & Careers draft schema and persistence route have not yet been verified or integrated; do not interpret absence as no drafts.",
+    notes: "Jobs & Careers must use the shared storefront MongoDB connection via getDatabase; the collection, schema and owner-ID mapping remain unverified. Do not create a separate database or interpret absence as no drafts.",
     perUser: true,
   },
   {
@@ -140,7 +140,7 @@ export const USER_ACTIVITY_SOURCES: UserActivitySource[] = [
     label: "Jobs & Careers applications",
     coverageStatus: "unavailable",
     earliestAvailability: "unknown",
-    notes: "Application storage and status history have not yet been verified or integrated into this timeline.",
+    notes: "Applications must use the shared storefront MongoDB connection via getDatabase; collection, schema, status history and owner-ID mapping remain unverified. No separate database is permitted.",
     perUser: true,
   },
   {
@@ -148,7 +148,7 @@ export const USER_ACTIVITY_SOURCES: UserActivitySource[] = [
     label: "Private CVs and portfolios",
     coverageStatus: "unavailable",
     earliestAvailability: "unknown",
-    notes: "No CV or portfolio source is declared here until private storage, ownership mapping and audited access are verified.",
+    notes: "CV/portfolio metadata and ownership must be verified in the shared storefront MongoDB database; file bytes may use a private object store. Verify ownership and audited access before integration; do not invent a new database or expose public file URLs.",
     perUser: true,
   },
   {
@@ -156,7 +156,7 @@ export const USER_ACTIVITY_SOURCES: UserActivitySource[] = [
     label: "Platform-service payments and refunds",
     coverageStatus: "unavailable",
     earliestAvailability: "unknown",
-    notes: "Payment source collections and user relationships must be verified before inclusion; never infer success from redirects or campaign state.",
+    notes: "Payment source collections and user relationships must be verified in the shared storefront MongoDB database; never infer success from redirects or campaign state. Verified provider records/webhooks remain authoritative.",
     perUser: true,
   },
 ];
