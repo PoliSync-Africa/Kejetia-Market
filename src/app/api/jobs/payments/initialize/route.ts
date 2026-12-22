@@ -29,13 +29,13 @@ export async function POST(request: Request) {
   const profileRenewal = type === "seeker_profile" && Boolean(profileIdText);
   if (profileRenewal && !ObjectId.isValid(profileIdText)) return NextResponse.json({ error: "Choose a valid job-seeker profile to renew." }, { status: 400, headers: NO_STORE });
   const vacancyRenewalIds = type === "hirer_package" && Array.isArray(parsed.value.vacancyIds)
-    ? [...new Set(parsed.value.vacancyIds.filter((value): value is string => typeof value === "string"))]
+    ? [...new Set(parsed.value.vacancyIds.filter((value): value is string => typeof value === "string"))].sort()
     : [];
   const vacancyRenewal = vacancyRenewalIds.length > 0;
   const draftIds = profileRenewal ? [] : type === "seeker_profile"
     ? [String(parsed.value.draftId || "")]
     : vacancyRenewal ? [] : Array.isArray(parsed.value.draftIds)
-      ? [...new Set(parsed.value.draftIds.filter((value): value is string => typeof value === "string"))] : [];
+      ? [...new Set(parsed.value.draftIds.filter((value): value is string => typeof value === "string"))].sort() : [];
   if (type === "seeker_profile" && !profileRenewal && !ObjectId.isValid(draftIds[0])) return NextResponse.json({ error: "Save your job-seeker profile draft before continuing." }, { status: 400, headers: NO_STORE });
   if (type === "hirer_package" && !vacancyRenewal && (draftIds.length < 1 || draftIds.length > JOBS_CAREERS_PRICING.vacanciesPerPackage || draftIds.some(id => !ObjectId.isValid(id)))) {
     return NextResponse.json({ error: "Select one or two saved vacancy drafts for this package. A third vacancy requires another package." }, { status: 400, headers: NO_STORE });
