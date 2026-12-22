@@ -89,7 +89,7 @@ test("Super Admin private draft inspection requires recent MFA and fails closed 
   const route = read("src/app/api/super-admin/accounts/[id]/jobs/route.ts");
   assert.ok(route.includes("getCurrentSuperAdmin({ requireRecentMfa: true })"));
   assert.ok(route.includes("admin_private_record_access_log"));
-  assert.ok(route.indexOf("insertOne({") < route.indexOf("return NextResponse.json({"));
+  assert.ok(route.indexOf("insertOne({") < route.indexOf("return NextResponse.json({\n    account:"));
   assert.ok(route.includes("no draft content was read or returned"));
   assert.ok(route.includes("coverage"));
 });
