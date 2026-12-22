@@ -16,21 +16,18 @@ function contrastRatio(foreground, background) {
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
 
-test("homepage category chips and arrows use WCAG AA contrast-safe brand colors", async () => {
+test("homepage category controls use the approved orange with WCAG AA readable text", async () => {
   const globals = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  const styles = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   const approved = await readFile(new URL("../src/app/approved-brand-orange.css", import.meta.url), "utf8");
   const brandOrangeContrast = globals.match(/--brand-orange-contrast:\s*(#[0-9a-f]{6})/i)?.[1];
 
-  assert.ok(brandOrangeContrast, "shared accessible orange token is defined");
+  assert.ok(brandOrangeContrast, "shared contrast token is defined");
+  assert.match(approved, /--brand-orange:\s*#F36F21/);
   assert.match(approved, /\.category-rail \.category-rail-card:hover,[\s\S]*?background: #F36F21 !important;[\s\S]*?color: #202124 !important;/i);
   assert.match(approved, /\.category-rail \.category-rail-card\.active[\s\S]*?background: #F36F21 !important;[\s\S]*?color: #202124 !important;/i);
   assert.match(globals, /\.category-rail-arrow/);
   assert.match(globals, /\.category-rail-card:focus-visible/);
-
-  for (const background of [brandOrangeContrast, "#7f3709", "#963700"]) {
-    assert.ok(contrastRatio("#ffffff", background) >= 4.5, `white text must reach 4.5:1 on ${background}`);
-  }
+  assert.ok(contrastRatio("#202124", "#F36F21") >= 4.5, "dark text must reach 4.5:1 on approved orange");
   assert.ok(contrastRatio(brandOrangeContrast, "#ffffff") >= 4.5, "category arrows must reach 4.5:1 on white");
 });
 
@@ -43,16 +40,12 @@ test("homepage supporting copy has readable contrast on the paper and white surf
   assert.ok(contrastRatio("#555b52", "#ffffff") >= 4.5);
 });
 
-
-test("seller registration review-time notice meets WCAG AA contrast", async () => {
+test("seller registration review notice uses a neutral readable foreground on the brand tint", async () => {
   const page = await readFile(new URL("../src/app/seller/registration-complete/page.tsx", import.meta.url), "utf8");
-  const foreground = "#963700";
-  const background = "#fff1e8";
+  const foreground = "#202124";
+  const background = "#FFF4ED";
 
-  assert.match(page, /background:\s*"#fff1e8"/i);
-  assert.match(page, /fontWeight:\s*800,\s*color:\s*"#963700"/i);
-  assert.ok(
-    contrastRatio(foreground, background) >= 4.5,
-    "Estimated review time text must meet WCAG AA contrast against its card background",
-  );
+  assert.match(page, /background:\s*"#FFF4ED"/i);
+  assert.match(page, /fontWeight:\s*800,\s*color:\s*"#202124"/i);
+  assert.ok(contrastRatio(foreground, background) >= 4.5);
 });
