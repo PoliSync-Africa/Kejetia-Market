@@ -40,6 +40,9 @@ export default function JobsPage() {
   const [appliedJobs, setAppliedJobs] = useState<MyAppliedJob[]>([]);
   const [selectedMyVacancy, setSelectedMyVacancy] = useState<MyVacancy | null>(null);
   const [query, setQuery] = useState("");
+  const [locationFilter, setLocationFilter] = useState("");
+  const [employmentTypeFilter, setEmploymentTypeFilter] = useState("all");
+  const [workplaceFilter, setWorkplaceFilter] = useState("all");
 
   const visibleJobs = useMemo(() => {
     let results = [...jobs];
@@ -54,6 +57,26 @@ export default function JobsPage() {
         return type === "full-time" || type === "fulltime";
       });
     }
+    const normalizeFilterValue = (value: unknown) => String(value || "").trim().toLowerCase().replace(/[\\s_]+/g, "-");
+    const normalizedLocation = locationFilter.trim().toLowerCase();
+    if (normalizedLocation) {
+      results = results.filter(job => String(job.location || "").toLowerCase().includes(normalizedLocation));
+    }
+    if (employmentTypeFilter !== "all") {
+      results = results.filter(job => {
+        const type = normalizeFilterValue(job.employmentType);
+        if (employmentTypeFilter === "full-time") return type === "full-time" || type === "fulltime";
+        return type === employmentTypeFilter;
+      });
+    }
+    if (workplaceFilter !== "all") {
+      results = results.filter(job => {
+        const arrangement = normalizeFilterValue(job.workplaceArrangement);
+        if (workplaceFilter === "remote") return arrangement === "remote" || arrangement === "fully-remote";
+        if (workplaceFilter === "on-site") return arrangement === "on-site" || arrangement === "onsite" || arrangement === "office-based";
+        return arrangement === workplaceFilter;
+      });
+    }
     if (listingTab === "latest") {
       results.sort((a, b) => {
         const aTime = a.publishedAt ? Date.parse(a.publishedAt) : Number.NaN;
@@ -64,7 +87,7 @@ export default function JobsPage() {
       });
     }
     return results;
-  }, [jobs, listingTab]);
+  }, [jobs, listingTab, locationFilter, employmentTypeFilter, workplaceFilter]);
 
   useEffect(() => {
     if (!postChooserOpen) return;
@@ -460,6 +483,16 @@ export default function JobsPage() {
           <button type="button" className={listingTab === "full-time" ? "active" : ""} aria-pressed={listingTab === "full-time"} onClick={() => setListingTab("full-time")}>Full-time</button>
         </div>
         <form className="jobs-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search job titles, skills or locations" aria-label="Search published jobs"/><button type="submit">Search</button></form>
+        <div className="jobs-advanced-filters" role="group" aria-label="Advanced job filters">
+          <label>Location<input value={locationFilter} onChange={event => setLocationFilter(event.target.value)} placeholder="e.g. Kumasi, Accra" aria-label="Filter by location"/></label>
+          <label>Employment type<select value={employmentTypeFilter} onChange={event => setEmploymentTypeFilter(event.target.value)} aria-label="Filter by employment type">
+            <option value="all">All employment types</option><option value="full-time">Full-time</option><option value="part-time">Part-time</option><option value="contract">Contract</option><option value="temporary">Temporary</option><option value="internship">Internship</option><option value="volunteer">Volunteer</option>
+          </select></label>
+          <label>Work arrangement<select value={workplaceFilter} onChange={event => setWorkplaceFilter(event.target.value)} aria-label="Filter by work arrangement">
+            <option value="all">All arrangements</option><option value="on-site">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option>
+          </select></label>
+          <button type="button" className="jobs-clear-filters" onClick={() => { setLocationFilter(""); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setListingTab("all"); setQuery(""); void loadJobs(""); }}>Clear filters</button>
+        </div>
         {visibleJobs.length === 0 ? <div className="jobs-no-results"><BriefcaseBusiness size={25}/><strong>No published vacancies found</strong><p>Try another search, or save a vacancy draft if you are hiring.</p></div> : <div className="jobs-vacancy-grid">{visibleJobs.map(job => {
           const methods = Array.isArray(job.applicationMethods) ? job.applicationMethods : [];
           return <article className="jobs-vacancy-card" key={job.id}><span className="jobs-job-type">{String(job.employmentType || "Opportunity").replaceAll("-", " ")}</span><h3>{job.title}</h3><p className="jobs-employer">{job.employerName || "Employer"}</p><p className="jobs-location"><MapPin size={15}/>{job.location || "Ghana"}</p><p className="jobs-description">{job.description || "See the vacancy details for more information."}</p><div className="jobs-card-footer"><span>Published {displayDate(job.publishedAt)}</span><span>Expires {displayDate(job.expiresAt)}</span></div>{job.workplaceArrangement && <span className="jobs-workplace">{job.workplaceArrangement}</span>}
