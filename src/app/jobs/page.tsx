@@ -34,6 +34,8 @@ export default function JobsPage() {
   const [myVacancies, setMyVacancies] = useState<MyVacancy[]>([]);
   const [directoryMode, setDirectoryMode] = useState<"jobs" | "candidates">("jobs");
   const [query, setQuery] = useState("");
+  const [locationFilter, setLocationFilter] = useState("");
+  const [employmentFilter, setEmploymentFilter] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -61,8 +63,9 @@ export default function JobsPage() {
     else throw new Error(data.error || "Your drafts could not be loaded.");
   }, []);
 
-  const loadCandidates = useCallback(async (q = "") => {
-    const response = await fetch("/api/jobs/candidates?q=" + encodeURIComponent(q), { cache: "no-store" });
+  const loadCandidates = useCallback(async (q = "", location = "") => {
+    const params = new URLSearchParams(); if (q) params.set("q", q); if (location) params.set("location", location);
+    const response = await fetch("/api/jobs/candidates?" + params.toString(), { cache: "no-store" });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Candidate profiles could not be loaded.");
     setCandidates(Array.isArray(data.items) ? data.items : []);
@@ -137,8 +140,9 @@ export default function JobsPage() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Application status could not be updated."); }
   }
 
-  const loadJobs = useCallback(async (q = "") => {
-    const response = await fetch("/api/jobs?q=" + encodeURIComponent(q), { cache: "no-store" });
+  const loadJobs = useCallback(async (q = "", region = "", type = "") => {
+    const params = new URLSearchParams(); if (q) params.set("q", q); if (region) params.set("region", region); if (type) params.set("type", type);
+    const response = await fetch("/api/jobs?" + params.toString(), { cache: "no-store" });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Jobs could not be loaded.");
     setJobs(Array.isArray(data.items) ? data.items : []);
@@ -297,7 +301,7 @@ export default function JobsPage() {
 
   async function searchJobs(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError("");
-    try { if (directoryMode === "candidates") await loadCandidates(query); else await loadJobs(query); } catch (reason) { setError(reason instanceof Error ? reason.message : "Search failed."); }
+    try { if (directoryMode === "candidates") await loadCandidates(query, locationFilter); else await loadJobs(query, locationFilter, employmentFilter); } catch (reason) { setError(reason instanceof Error ? reason.message : "Search failed."); }
   }
 
   return <main className="jobs-page">
@@ -376,7 +380,7 @@ export default function JobsPage() {
 
       <section className="jobs-listings">
         <div className="jobs-listings-heading"><div><span className="jobs-section-label">OPPORTUNITIES</span><h2>{directoryMode === "jobs" ? "Explore published jobs" : "Find candidates"}</h2><p>{directoryMode === "jobs" ? "Only verified, published and unexpired vacancies appear here." : "Only job seekers who opted into discovery and have an active paid profile appear here."}</p></div></div>
-        <form className="jobs-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search job titles, skills or locations" aria-label="Search published jobs"/><button type="submit">Search</button></form>
+        <form className="jobs-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder={directoryMode === "jobs" ? "Search job titles or skills" : "Search candidate skills or qualifications"} aria-label="Search Jobs and Careers"/><input className="jobs-filter-input" value={locationFilter} onChange={event => setLocationFilter(event.target.value)} placeholder="Location / region" aria-label="Filter by location or region"/>{directoryMode === "jobs" && <select className="jobs-filter-select" value={employmentFilter} onChange={event => setEmploymentFilter(event.target.value)} aria-label="Filter by employment type"><option value="">All job types</option><option value="full-time">Full-time</option><option value="part-time">Part-time</option><option value="contract">Contract</option><option value="temporary">Temporary</option><option value="internship">Internship</option><option value="volunteer">Volunteer</option></select>}<button type="submit">Search</button></form>
         {directoryMode === "jobs" ? (jobs.length === 0 ? <div className="jobs-no-results"><BriefcaseBusiness size={25}/><strong>No published vacancies found</strong><p>Try another search, or save a vacancy draft if you are hiring.</p></div> : <div className="jobs-vacancy-grid">{jobs.map(job => <article className="jobs-vacancy-card" key={job.id}><span className="jobs-job-type">{String(job.employmentType || "Opportunity").replaceAll("-", " ")}</span><h3>{job.title}</h3><p className="jobs-employer">{job.employerName || "Employer"}</p><p className="jobs-location"><MapPin size={15}/>{job.location || "Ghana"}</p><p className="jobs-description">{job.description || "See the vacancy details for more information."}</p><div className="jobs-card-footer"><span>Published {displayDate(job.publishedAt)}</span><span>Expires {displayDate(job.expiresAt)}</span></div>{job.workplaceArrangement && <span className="jobs-workplace">{job.workplaceArrangement}</span>}{Array.isArray(job.applicationMethods) && job.applicationMethods.includes("kejetia") && <button type="button" className="jobs-button jobs-button-primary jobs-apply-button" onClick={() => { setApplyTo(job); setCoverLetter(""); setSelectedCvFileId(""); setError(""); }}>Apply on Kejetia</button>}{Array.isArray(job.applicationMethods) && job.applicationMethods.includes("external") && typeof job.applicationUrl === "string" && <a className="jobs-external-apply" href={job.applicationUrl} target="_blank" rel="noreferrer">Apply externally (leaves Kejetia)</a>}{Array.isArray(job.applicationMethods) && job.applicationMethods.includes("direct") && (job.applicationEmail || job.applicationPhone) && <div className="jobs-direct-contact"><strong>Contact employer directly</strong>{job.applicationEmail && <a href={"mailto:" + job.applicationEmail}>{job.applicationEmail}</a>}{job.applicationPhone && <a href={"tel:" + job.applicationPhone}>{job.applicationPhone}</a>}</div>}</article>)}</div>) : (candidates.length === 0 ? <div className="jobs-no-results"><ShieldCheck size={25}/><strong>No discoverable candidate profiles found</strong><p>Try another search. Candidates appear only while their paid profile is active and they have opted into discovery.</p></div> : <div className="jobs-candidate-grid">{candidates.map(candidate => <article className="jobs-candidate-card" key={candidate.id}><span className="jobs-job-type">Discoverable profile</span><h3>{candidate.title}</h3><p className="jobs-employer">{candidate.displayName}</p><p className="jobs-location"><MapPin size={15}/>{candidate.location || "Ghana"}</p><p className="jobs-description">{candidate.summary}</p>{candidate.skills.length > 0 && <div className="jobs-candidate-skills">{candidate.skills.map(skill => <span key={skill}>{skill}</span>)}</div>}{candidate.qualifications && <p className="jobs-candidate-detail"><strong>Qualifications</strong>{candidate.qualifications}</p>}{candidate.experience && <p className="jobs-candidate-detail"><strong>Experience</strong>{candidate.experience}</p>}{candidate.education && <p className="jobs-candidate-detail"><strong>Education</strong>{candidate.education}</p>}<div className="jobs-card-footer"><span>Profile active until {displayDate(candidate.expiresAt || undefined)}</span></div></article>)}</div>)}
       </section>
 
