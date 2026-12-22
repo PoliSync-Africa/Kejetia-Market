@@ -145,8 +145,6 @@ export default function JobsPage() {
   const [editing, setEditing] = useState<Draft | null>(null);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [cvBusy, setCvBusy] = useState(false);
-  const [autoRenewProfileRequested, setAutoRenewProfileRequested] = useState(false);
-  const [autoRenewVacanciesRequested, setAutoRenewVacanciesRequested] = useState(false);
   const [renewalStatus, setRenewalStatus] = useState<{ profile: { exists: boolean; enabled: boolean; status: string; expiresAt: string | null }; vacancies: { count: number; enabledCount: number; expiresAt: string | null } } | null>(null);
   const [autoSaving, setAutoSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -417,7 +415,7 @@ export default function JobsPage() {
     try {
       const vacancyDraftIds = selectedVacancyDraftIds.length ? selectedVacancyDraftIds : (editing?.type === "vacancy" ? [editing.id] : []);
       const payload = type === "seeker_profile"
-        ? { type, draftId: editing?.type === "seeker_profile" ? editing.id : "", autoRenew: autoRenewProfileRequested }
+        ? { type, draftId: editing?.type === "seeker_profile" ? editing.id : "" }
         : { type, draftIds: vacancyDraftIds };
       if (type === "seeker_profile" && !payload.draftId) {
         setError("Save or open your job-seeker profile draft before publishing.");
