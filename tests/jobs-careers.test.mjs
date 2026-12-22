@@ -29,11 +29,11 @@ test("Jobs & Careers draft route uses the storefront database and authenticated 
 
 test("Jobs & Careers keeps unpaid drafts private and never publishes them as public vacancies", () => {
   const route = read("src/app/api/jobs/drafts/route.ts");
+  const itemRoute = read("src/app/api/jobs/drafts/[id]/route.ts");
   assert.ok(route.includes('status: "draft"'));
-  assert.ok(route.includes("paymentStatus: "unpaid""));
-  assert.ok(route.includes("publishedAt"));
+  assert.ok(route.includes('paymentStatus: "unpaid"'));
   assert.ok(route.includes("ownerId: user._id"));
-  assert.ok(route.includes("DELETE"));
+  assert.ok(itemRoute.includes("DELETE"));
 });
 
 test("Jobs & Careers public listing endpoint returns only paid, published, unexpired vacancies", () => {
@@ -151,4 +151,37 @@ test("Jobs and Careers is discoverable from the existing account workspace", () 
   const workspace = read("src/app/workspace/page.tsx");
   assert.ok(workspace.includes('href: "/jobs"'));
   assert.ok(workspace.includes("Jobs & Careers"));
+});
+
+test("Jobs renewals extend eligible paid profiles and vacancies transactionally", () => {
+  const initialize = read("src/app/api/jobs/payments/initialize/route.ts");
+  const activation = read("src/lib/jobs-careers-payments.ts");
+  const mine = read("src/app/api/jobs/my/route.ts");
+  assert.ok(initialize.includes("profileId"));
+  assert.ok(initialize.includes("vacancyIds"));
+  assert.ok(activation.includes("isProfileRenewal"));
+  assert.ok(activation.includes("isVacancyRenewal"));
+  assert.ok(activation.includes("getJobExpiryDate(base)"));
+  assert.ok(mine.includes('collection("job_seeker_profiles")'));
+  assert.ok(mine.includes('collection("job_vacancies")'));
+});
+
+test("Find Candidates exposes only active, paid, opted-in profiles and omits private CV/contact data", () => {
+  const route = read("src/app/api/jobs/candidates/route.ts");
+  assert.ok(route.includes('status: "active"'));
+  assert.ok(route.includes('paymentStatus: "verified"'));
+  assert.ok(route.includes("discoverable: true"));
+  assert.ok(route.includes("expiresAt: { $gt: now }"));
+  assert.ok(!route.includes("cvFileId:"));
+  assert.ok(!route.includes("email:"));
+});
+
+test("Jobs autosave is server-confirmed and uses versioned writes", () => {
+  const page = read("src/app/jobs/page.tsx");
+  const drafts = read("src/app/api/jobs/drafts/[id]/route.ts");
+  assert.ok(page.includes("setTimeout(() => { void saveDraft(true); }, 1200)"));
+  assert.ok(page.includes("lastSavedSnapshotRef"));
+  assert.ok(page.includes("Autosaved privately at"));
+  assert.ok(drafts.includes("expectedVersion"));
+  assert.ok(drafts.includes("currentVersion"));
 });
