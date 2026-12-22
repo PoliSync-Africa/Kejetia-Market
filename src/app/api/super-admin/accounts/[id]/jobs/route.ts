@@ -29,9 +29,24 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const accountId = new ObjectId(idText);
   const db = await getDatabase();
+  try {
+    await db.collection("admin_private_record_access_log").insertOne({
+      actorId: admin._id,
+      actorType: "super_admin",
+      action: "private_record_access_attempt",
+      recordType: "jobs_careers_drafts",
+      targetUserId: accountId,
+      reason,
+      page,
+      pageSize,
+      outcome: "authorized",
+      createdAt: new Date()
+    });
+  } catch {
+    return NextResponse.json({ error: "Private-record access logging is unavailable; no draft content was read or returned." }, { status: 503, headers: NO_STORE });
+  }
   const account = await db.collection("users").findOne({ _id: accountId }, { projection: { _id: 1, firstName: 1, surname: 1, email: 1, phone: 1 } });
   if (!account) return NextResponse.json({ error: "Account not found." }, { status: 404, headers: NO_STORE });
-
   const drafts = await db.collection("job_drafts")
     .find({ ownerId: accountId, status: "draft" })
     .sort({ updatedAt: -1, _id: -1 })
@@ -42,24 +57,6 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const items = drafts.slice(0, pageSize);
   const totalItems = await db.collection("job_drafts").countDocuments({ ownerId: accountId, status: "draft" });
   const earliest = await db.collection("job_drafts").find({ ownerId: accountId }, { projection: { createdAt: 1 } }).sort({ createdAt: 1, _id: 1 }).limit(1).next();
-
-  try {
-    await db.collection("admin_private_record_access_log").insertOne({
-      actorId: admin._id,
-      actorType: "super_admin",
-      action: "private_record_viewed",
-      recordType: "jobs_careers_drafts",
-      targetUserId: accountId,
-      reason,
-      page,
-      pageSize,
-      resultCount: items.length,
-      outcome: "success",
-      createdAt: new Date()
-    });
-  } catch {
-    return NextResponse.json({ error: "Private-record access logging is unavailable; no draft content was returned." }, { status: 503, headers: NO_STORE });
-  }
 
   return NextResponse.json({
     account: { id: idText, name: [account.firstName, account.surname].filter(Boolean).join(" ") || "Unnamed account", email: account.email || null, phone: account.phone || null },
