@@ -4,11 +4,12 @@ import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import SuperAdminSignOutButton from "@/components/SuperAdminSignOutButton";
 import SuperAdminOverviewMetrics from "@/components/SuperAdminOverviewMetrics";
 import MetaPixelStatusCard from "@/components/MetaPixelStatusCard";
-import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Activity, Sparkles, BarChart3, ShieldAlert, Search, Bell, BrainCircuit, Truck } from "lucide-react";
+import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Activity, Sparkles, BarChart3, ShieldAlert, Search, Bell, BrainCircuit, Truck, BriefcaseBusiness } from "lucide-react";
 
 const panels = [
   { title: "Accounts & staff", description: "Manage staff access, approved permissions and account status.", href: "/admin/staff", icon: Users, status: "Existing panel" },
   { title: "User reports & account discipline", description: "Review buyer, vendor and business-account totals; search accounts and record audited warnings, suspensions and reactivations.", href: "/super-admin/accounts", icon: Users, status: "Existing panel" },
+  { title: "Jobs & Careers moderation", description: "Create official fee-exempt Kejetia vacancies, review submissions and manage official vacancy lifecycle with audited reasons.", href: "/super-admin/jobs", icon: BriefcaseBusiness, status: "Moderation control" },
   { title: "Complaints & payment assistance", description: "Review complaints users send from their accounts, check payment evidence and reply. Links to account tracing and the advertising control centre.", href: "/super-admin/complaints", icon: ShieldAlert, status: "Trust & safety" },
   { title: "Vendor applications & verification", description: "Review vendor applications, submitted business documents and optional identity verification before granting the appropriate badge.", href: "/admin/accounts", icon: Store, status: "Existing panel" },
   { title: "Vendor subscriptions & platform revenue", description: "Review verified vendor subscription payments alongside preserved historical financial records. New buyer-to-vendor sales are not paid through Kejetia.", href: "/admin/finance", icon: WalletCards, status: "Read-only" },
@@ -51,6 +52,7 @@ export default async function SuperAdminDashboardPage({ searchParams }: { search
         <Link href="/admin/finance" className="super-admin-nav-link"><WalletCards size={16} /> Subscriptions & revenue</Link>
         <Link href="/super-admin/advertising" className="super-admin-nav-link"><Megaphone size={16} /> Promotions</Link>
         <Link href="/super-admin/accounts" className="super-admin-nav-link"><Users size={16} /> Account safety</Link>
+        <Link href="/super-admin/jobs" className="super-admin-nav-link"><BriefcaseBusiness size={16} /> Jobs & Careers</Link>
         <div className="super-admin-side-label">GOVERNANCE</div>
         <Link href="/super-admin/analytics" className="super-admin-nav-link"><BarChart3 size={16} /> Reports & analytics</Link>
         <Link href="/admin/audit-logs" className="super-admin-nav-link"><ClipboardList size={16} /> Audit logs</Link>
