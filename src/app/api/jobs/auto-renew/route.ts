@@ -53,7 +53,7 @@ export async function PATCH(request: Request) {
   // Pending renewal records keep their token only until their already-started attempt is reconciled.
   await db.collection("job_careers_payments").updateMany(
     { userId: user._id, status: "verified", autoRenewEnabled: true },
-    { $set: { autoRenewEnabled: false, autoRenewStatus: "disabled", updatedAt: now }, $unset: { authorizationCode: "" } }
+    { $set: { autoRenewEnabled: false, autoRenewStatus: "disabled", updatedAt: now }, $unset: { authorizationCode: "", customerEmail: "" } }
   );
   await db.collection("job_careers_user_events").insertOne({
     userId: user._id, action: "automatic_renewal_disabled",
