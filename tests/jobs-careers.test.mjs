@@ -236,3 +236,14 @@ test("Jobs and Careers is available from desktop and mobile category rails in al
   assert.ok(mobile.includes("serviceLabel"));
   assert.ok(mobile.includes('router.push("/jobs")'));
 });
+
+test("Super Admin account timeline includes Jobs vacancies, applications and payment events", () => {
+  const activity = read("src/app/api/super-admin/accounts/activity/route.ts");
+  const registry = read("src/lib/super-admin/user-activity-sources.ts");
+  assert.ok(activity.includes('collection("job_vacancies")'));
+  assert.ok(activity.includes('collection("job_applications")'));
+  assert.ok(activity.includes('collection("job_careers_payments")'));
+  assert.ok(activity.includes("jobsCareersVacancies"));
+  assert.ok(registry.includes('id: "job_vacancies"'));
+  assert.ok(registry.includes('id: "jobs_careers_payments"'));
+});
