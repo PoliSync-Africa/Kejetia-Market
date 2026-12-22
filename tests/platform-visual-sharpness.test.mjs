@@ -27,6 +27,13 @@ test("authentication form surface does not apply backdrop blur to content", () =
 });
 
 test("sticky storefront header is opaque and never applies backdrop blur", () => {
-  assert.match(stylesheet, /\.header\s*\{[^}]*background:\s*#ffffff\s*!important;[^}]*-webkit-backdrop-filter:\s*none\s*!important;[^}]*backdrop-filter:\s*none\s*!important;/s);
-  assert.doesNotMatch(stylesheet, /\.header\s*\{[^}]*backdrop-filter:\s*blur\(/s);
+  const headerRule = stylesheet.match(
+    /html body main\.storefront-rebuild-v1 > header\.header,\s*html body main\.storefront-rebuild-v1 \.header\s*\{([^}]*)\}/s
+  );
+
+  assert.ok(headerRule, "storefront header override must target the rendered header");
+  assert.match(headerRule[1], /background-color:\s*#fff\s*!important/);
+  assert.match(headerRule[1], /-webkit-backdrop-filter:\s*none\s*!important/);
+  assert.match(headerRule[1], /backdrop-filter:\s*none\s*!important/);
+  assert.doesNotMatch(headerRule[1], /backdrop-filter:\s*blur\(/);
 });
