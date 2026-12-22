@@ -182,6 +182,10 @@ test("Jobs & Careers UI uses job seeker and employer entry points and reveals fe
   assert.ok(page.includes("Employer"));
   assert.ok(page.includes("Publish a vacancy"));
   assert.ok(page.includes("setWorkflowStarted(true)"));
+  assert.ok(page.includes("autoRenewProfileRequested"));
+  assert.ok(page.includes("autoRenewVacanciesRequested"));
+  assert.ok(page.includes("autoRenew: autoRenewProfileRequested"));
+  assert.ok(page.includes("autoRenew: autoRenewVacanciesRequested"));
   assert.ok(page.includes("{workflowStarted && <div className=\"jobs-workflow-fee\""));
   assert.ok(!page.includes("jobs-pricing"));
   assert.ok(page.includes("Save draft"));
