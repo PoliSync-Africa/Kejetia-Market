@@ -108,9 +108,20 @@ export async function POST(request: Request) {
       } }
     );
     const documentKeys = collectPrivateSellerDocumentKeys(sellerProfile, sellerId);
+    const cvFiles = await db.collection("job_cv_files").find(
+      { ownerId: user._id },
+      { projection: { objectKey: 1, ownerId: 1 } }
+    ).toArray();
+    const cvKeys: string[] = [];
+    const expectedCvPrefix = "jobs-cv/" + sellerId + "/";
+    const unsafeCvKey = cvFiles.some(file => {
+      if (typeof file.objectKey !== "string" || !file.objectKey.startsWith(expectedCvPrefix)) return true;
+      cvKeys.push(file.objectKey);
+      return false;
+    });
 
-    if (documentKeys.unsafeKeys.length > 0) {
-      await deferScheduledDeletion(db, user._id, now, "private_document_key_unscoped");
+    if (documentKeys.unsafeKeys.length > 0 || unsafeCvKey) {
+      await deferScheduledDeletion(db, user._id, now, unsafeCvKey ? "private_cv_key_unscoped" : "private_document_key_unscoped");
       deferred += 1;
       continue;
     }
@@ -122,7 +133,7 @@ export async function POST(request: Request) {
       { projection: { evidenceKeys: 1 } }
     ).toArray();
     const evidenceKeys = collectComplaintEvidenceKeys(filedComplaints, sellerId);
-    const privateKeys = [...documentKeys.keys, ...evidenceKeys];
+    const privateKeys = [...new Set([...documentKeys.keys, ...evidenceKeys, ...cvKeys])];
 
     if (privateKeys.length > 0) {
       const bucket = process.env.R2_PRIVATE_BUCKET_NAME;
@@ -166,6 +177,9 @@ export async function POST(request: Request) {
           { $set: { evidenceKeys: [], evidenceRemovedAt: now } }
         );
       }
+      if (cvFiles.length > 0) {
+        await db.collection("job_cv_files").deleteMany({ ownerId: user._id });
+      }
     }
 
     const anonymizedEmail = `deleted+${sellerId}@account.invalid`;
@@ -208,6 +222,11 @@ export async function POST(request: Request) {
       db.collection("carts").deleteMany({ userId: user._id }),
       db.collection("account_settings").deleteMany({ userId: user._id }),
       db.collection("seller_profiles").deleteMany({ userId: user._id }),
+      db.collection("job_drafts").deleteMany({ ownerId: user._id }),
+      db.collection("job_seeker_profiles").deleteMany({ ownerId: user._id }),
+      db.collection("job_vacancies").deleteMany({ ownerId: user._id }),
+      db.collection("job_applications").deleteMany({ $or: [{ applicantId: user._id }, { employerId: user._id }] }),
+      db.collection("job_careers_checkout_locks").deleteMany({ _id: user._id }),
       db.collection("notifications").deleteMany({ $or: [{ recipientId: user._id }, { type: "seller_message", link: { $in: conversationLinks } }] }),
       db.collection("email_verification_codes").deleteMany({ $or: [{ userId: user._id }, { email: user.email }] }),
       db.collection("password_reset_codes").deleteMany({ email: user.email }),
