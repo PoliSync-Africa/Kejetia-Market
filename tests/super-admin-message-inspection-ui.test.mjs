@@ -16,3 +16,12 @@ test("private message inspection displays explicit coverage limits and retained 
   assert.match(client, /item\.text/);
   assert.match(client, /privateMessages/);
 });
+
+test("account activity exposes reason-gated Jobs record inspection and private CV download", () => {
+  assert.match(client, /Inspect Jobs records/);
+  assert.match(client, /api\/super-admin\/accounts\/"\s*\+\s*encodeURIComponent\(id\)\s*\+\s*"\/jobs/);
+  assert.match(client, /Applications and status history/);
+  assert.match(client, /Access CV \(audited\)/);
+  assert.match(client, /api\/jobs\/cv\/"\s*\+\s*encodeURIComponent\(fileId\)/);
+  assert.match(client, /private Jobs & Careers drafts, applications and profile data/);
+});
