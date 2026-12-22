@@ -14483,3 +14483,19 @@ textarea:focus-visible,
 .kejetia-christmas-hat span{position:absolute;right:1px;top:-2px;width:7px;height:7px;background:#fff;border-radius:50%;box-shadow:0 0 2px rgba(255,255,255,.8)}
 @media(max-width:560px){.kejetia-christmas-hat{top:-3px;left:clamp(66px,19vw,92px);transform:scale(.78) rotate(19deg);transform-origin:top left}.christmas-balloon{width:22px;height:31px;opacity:.76}.christmas-wishes-balloons{opacity:.9}}
 @media(prefers-reduced-motion:reduce){.christmas-balloon{animation:none!important;bottom:8px;opacity:.5;will-change:auto}.christmas-balloon:nth-child(even){display:none}.kejetia-christmas-hat{transform:none}}
+
+
+/* Slower, crisp Christmas-tree colour cycling across the complete greeting. */
+.christmas-wishes-banner .homepage-seo-heading .christmas-word {
+  animation: christmas-word-lights-premium 14s linear infinite !important;
+  text-shadow: 0 2px 0 rgba(0,0,0,.18);
+}
+@keyframes christmas-word-lights-premium {
+  0%, 100% { color: #fff; }
+  14.28% { color: #c92735; }
+  28.56% { color: #f0bd35; }
+  42.84% { color: #168447; }
+  57.12% { color: #3d8de0; }
+  71.4% { color: #a66be0; }
+  85.68% { color: #ff8c42; }
+}
