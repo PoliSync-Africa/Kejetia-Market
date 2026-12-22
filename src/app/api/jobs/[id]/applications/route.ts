@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ObjectId } from "mongodb";
+import { ObjectId, type Document } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store, private" };
 const MAX_COVER_LETTER = 5000;
 type Context = { params: Promise<{ id: string }> };
+type JobApplicationRecord = Document & { statusHistory?: Array<{ status: string; actorId: ObjectId; at: Date }> };
 
 export async function POST(request: Request, context: Context) {
   const applicant = await getCurrentUser();
@@ -50,7 +51,7 @@ export async function POST(request: Request, context: Context) {
     cvFileId = cv._id;
   }
 
-  const applications = db.collection("job_applications");
+  const applications = db.collection<JobApplicationRecord>("job_applications");
   await applications.createIndex({ vacancyId: 1, applicantId: 1 }, { unique: true, name: "job_applications_vacancy_applicant_unique" });
   await applications.createIndex({ vacancyOwnerId: 1, createdAt: -1 }, { name: "job_applications_hirer_created" });
   const client = await getMongoClient();
