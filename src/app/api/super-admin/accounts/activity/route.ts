@@ -213,6 +213,14 @@ export async function GET(request: Request) {
     ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray()
   ]);
 
+  const [promotionTotal, sanctionTotal, complaintsFiledTotal, complaintsAboutTotal, latestSignIn] = await Promise.all([
+    db.collection("advertising_campaigns").countDocuments({ advertiserUserId: id }),
+    db.collection("account_sanctions").countDocuments({ targetId: id }),
+    db.collection("user_complaints").countDocuments({ reporterId: id }),
+    db.collection("user_complaints").countDocuments({ targetAccountId: id }),
+    db.collection("sessions").findOne({ userId: id }, { projection: { createdAt: 1 }, sort: { createdAt: -1, _id: -1 } })
+  ]);
+
   const timeline: TimelineEvent[] = [];
 
   if (!cursor && iso(account.createdAt)) {
@@ -373,13 +381,13 @@ export async function GET(request: Request) {
     },
     totals: {
       activeSessions,
-      lastSignIn: iso(sessions[0]?.createdAt) || null,
+      lastSignIn: iso(latestSignIn?.createdAt) || null,
       listings: listingTotal,
       liveListings: listingsLive,
-      promotions: campaigns.length,
-      sanctions: sanctions.length,
-      complaintsFiled: filed.length,
-      complaintsAbout: about.length
+      promotions: promotionTotal,
+      sanctions: sanctionTotal,
+      complaintsFiled: complaintsFiledTotal,
+      complaintsAbout: complaintsAboutTotal
     },
     timeline: page,
     pagination: {
