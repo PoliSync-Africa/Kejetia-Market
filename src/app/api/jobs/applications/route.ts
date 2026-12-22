@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
-import { getDatabase } from "@/lib/mongodb";
+import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 
@@ -46,6 +46,7 @@ export async function GET() {
       perspective: isApplicant ? "applicant" : "employer",
       applicantName: isApplicant ? undefined : [applicant?.firstName, applicant?.surname].filter(Boolean).join(" ") || "Applicant",
       coverLetter: String(row.coverLetter || ""),
+      cvFileId: !isApplicant && row.cvFileId instanceof ObjectId ? row.cvFileId.toString() : null,
       status: String(row.status || "submitted"),
       statusHistory: Array.isArray(row.statusHistory) ? row.statusHistory.slice(-20) : [],
       createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : null,
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Provide valid application details." }, { status: parsed.kind === "too_large" ? 413 : 400, headers: NO_STORE });
   const vacancyIdText = typeof parsed.value.vacancyId === "string" ? parsed.value.vacancyId : "";
   const coverLetter = typeof parsed.value.coverLetter === "string" ? parsed.value.coverLetter.trim().slice(0, MAX_COVER_LETTER) : "";
+  const cvFileIdText = typeof parsed.value.cvFileId === "string" ? parsed.value.cvFileId : "";
   if (!ObjectId.isValid(vacancyIdText)) return NextResponse.json({ error: "Choose a valid published vacancy." }, { status: 400, headers: NO_STORE });
   const db = await getDatabase();
   const allowed = await consumeAuthRateLimit(db, "jobs-apply:" + user._id.toString(), 20, 60 * 60 * 1000);
@@ -76,6 +78,13 @@ export async function POST(request: Request) {
     applicationMethods: "kejetia"
   }, { projection: { ownerId: 1, title: 1, employerName: 1, expiresAt: 1 } });
   if (!vacancy || !(vacancy.ownerId instanceof ObjectId)) return NextResponse.json({ error: "This vacancy is unavailable or does not accept applications on Kejetia." }, { status: 404, headers: NO_STORE });
+  let cvFileId: ObjectId | null = null;
+  if (cvFileIdText) {
+    if (!ObjectId.isValid(cvFileIdText)) return NextResponse.json({ error: "Choose a valid private CV file." }, { status: 400, headers: NO_STORE });
+    const file = await db.collection("job_cv_files").findOne({ _id: new ObjectId(cvFileIdText), ownerId: user._id, status: "active" }, { projection: { _id: 1 } });
+    if (!file) return NextResponse.json({ error: "You can attach only a CV uploaded to your own Kejetia account." }, { status: 400, headers: NO_STORE });
+    cvFileId = file._id;
+  }
   if (vacancy.ownerId.equals(user._id)) return NextResponse.json({ error: "You cannot apply to your own vacancy." }, { status: 403, headers: NO_STORE });
   const existing = await db.collection("job_applications").findOne({ vacancyId: vacancy._id, applicantId: user._id });
   if (existing) return NextResponse.json({ error: "You have already applied for this vacancy.", applicationId: existing._id.toString(), status: existing.status }, { status: 409, headers: NO_STORE });
@@ -84,37 +93,46 @@ export async function POST(request: Request) {
     applicantId: user._id,
     employerId: vacancy.ownerId,
     coverLetter,
+    ...(cvFileId ? { cvFileId } : {}),
     status: "submitted",
     statusHistory: [{ status: "submitted", actorId: user._id, createdAt: now }],
     createdAt: now,
     updatedAt: now
   };
+  const client = await getMongoClient();
+  const session = client.startSession();
+  let insertedId: ObjectId | null = null;
   try {
-    const result = await db.collection("job_applications").insertOne(document);
-    await db.collection("notifications").insertOne({
-      recipientId: vacancy.ownerId,
-      type: "job_application_received",
-      title: "New job application",
-      message: "A candidate has applied for " + String(vacancy.title || "your vacancy").slice(0, 160) + ".",
-      read: false,
-      createdAt: new Date(),
-      metadata: { vacancyId: vacancy._id.toString(), applicationId: result.insertedId.toString() }
+    await session.withTransaction(async () => {
+      const result = await db.collection("job_applications").insertOne(document, { session });
+      insertedId = result.insertedId;
+      await db.collection("notifications").insertOne({
+        recipientId: vacancy.ownerId,
+        type: "job_application_received",
+        title: "New job application",
+        message: "A candidate has applied for " + String(vacancy.title || "your vacancy").slice(0, 160) + ".",
+        read: false,
+        createdAt: new Date(),
+        metadata: { vacancyId: vacancy._id.toString(), applicationId: result.insertedId.toString() }
+      }, { session });
+      await db.collection("notifications").insertOne({
+        recipientId: user._id,
+        type: "job_application_submitted",
+        title: "Application submitted",
+        message: "Your application for " + String(vacancy.title || "the vacancy").slice(0, 160) + " was submitted.",
+        read: false,
+        createdAt: new Date(),
+        metadata: { vacancyId: vacancy._id.toString(), applicationId: result.insertedId.toString() }
+      }, { session });
     });
-    await db.collection("notifications").insertOne({
-      recipientId: user._id,
-      type: "job_application_submitted",
-      title: "Application submitted",
-      message: "Your application for " + String(vacancy.title || "the vacancy").slice(0, 160) + " was submitted.",
-      read: false,
-      createdAt: new Date(),
-      metadata: { vacancyId: vacancy._id.toString(), applicationId: result.insertedId.toString() }
-    });
-    return NextResponse.json({ ok: true, id: result.insertedId.toString(), status: "submitted" }, { status: 201, headers: NO_STORE });
+    return NextResponse.json({ ok: true, id: insertedId?.toString(), status: "submitted" }, { status: 201, headers: NO_STORE });
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === 11000) {
       return NextResponse.json({ error: "You have already applied for this vacancy." }, { status: 409, headers: NO_STORE });
     }
     throw error;
+  } finally {
+    await session.endSession();
   }
 }
 
