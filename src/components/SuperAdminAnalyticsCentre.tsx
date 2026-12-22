@@ -145,7 +145,7 @@ export default function SuperAdminAnalyticsCentre() {
     <section aria-labelledby="meta-pixel-status-heading" style={{ ...cardStyle, marginBottom: 18, borderColor: pixelStatus === "loaded" ? "#b8e4c6" : pixelStatus === "failed" ? "#f1c1b8" : "#ffe0c9", background: pixelStatus === "loaded" ? "#f2fbf5" : pixelStatus === "failed" ? "#fff5f3" : "#fff8f2" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
         <div style={{ minWidth: 0, flex: "1 1 280px" }}>
-          <h2 id="meta-pixel-status-heading" style={{ ...headingStyle, fontSize: 17, display: "flex", alignItems: "center", gap: 8 }}><Activity size={19} color="#9A430C"/> Meta Pixel tracking</h2>
+          <h2 id="meta-pixel-status-heading" style={{ ...headingStyle, fontSize: 17, display: "flex", alignItems: "center", gap: 8 }}><Activity size={19} color="#F36F21"/> Meta Pixel tracking</h2>
           <p style={{ ...subStyle, marginBottom: 6 }}>Pixel ID: 1126045026692581 · Status applies to this browser session, not every visitor.</p>
           <p role="status" aria-live="polite" style={{ margin: 0, color: pixelStatus === "failed" ? "#9d2e1b" : pixelStatus === "loaded" ? "#146c38" : "#5c514a", fontSize: 13, lineHeight: 1.6, fontWeight: 650 }}>
             {pixelStatus === "loaded" && "Loaded — advertising consent is enabled and the Meta Pixel script loaded successfully in this browser."}
