@@ -16,3 +16,8 @@ test("homepage advertising link has descriptive text and hides its decorative ic
     "avoid ambiguous 'View all' link text",
   );
 });
+
+test("homepage social links expose descriptive text to crawlers as well as assistive technology", () => {
+  assert.match(home, /aria-label="WhatsApp support"[^>]*><SocialBrandIcon brand="whatsapp" size=\{20\} \/><span className="kejetia-visually-hidden">WhatsApp support<\/span>/);
+  assert.match(home, /aria-label="TikTok"[^>]*><SocialBrandIcon brand="tiktok" size=\{20\} \/><span className="kejetia-visually-hidden">Kejetia Online Mall on TikTok<\/span>/);
+});
