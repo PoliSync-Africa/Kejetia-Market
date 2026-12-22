@@ -64,6 +64,11 @@ export async function POST(request: Request, context: Context) {
         vacancyId: vacancy._id,
         vacancyOwnerId: vacancy.ownerId,
         applicantId: applicant._id,
+        applicantContact: {
+          name: [applicant.firstName, applicant.surname].filter(value => typeof value === "string" && value.trim()).join(" ").slice(0, 160),
+          email: typeof applicant.email === "string" ? applicant.email.slice(0, 254) : null,
+          phone: typeof applicant.phone === "string" ? applicant.phone.slice(0, 40) : null
+        },
         coverLetter,
         applicantProfile: {
           headline: String(profile.profile?.title || "").slice(0, 160),
@@ -122,5 +127,55 @@ export async function GET(_request: Request, context: Context) {
     { vacancyId: vacancy._id, vacancyOwnerId: employer._id },
     { projection: { vacancyId: 0, vacancyOwnerId: 0, applicantId: 0 } }
   ).sort({ createdAt: -1 }).limit(100).toArray();
-  return NextResponse.json({ items: applications.map(item => ({ ...item, id: item._id.toString(), _id: undefined })) }, { headers: NO_STORE });
+  return NextResponse.json({ items: applications.map(item => ({
+    ...item, id: item._id.toString(), _id: undefined,
+    applicantProfile: {
+      ...(item.applicantProfile || {}),
+      cvFileId: item.applicantProfile?.cvFileId instanceof ObjectId ? item.applicantProfile.cvFileId.toString() : null
+    }
+  })) }, { headers: NO_STORE });
+}
+
+export async function PATCH(request: Request, context: Context) {
+  const employer = await getCurrentUser();
+  if (!employer) return NextResponse.json({ error: "Sign in to manage applications." }, { status: 401, headers: NO_STORE });
+  const { id } = await context.params;
+  if (!ObjectId.isValid(id)) return NextResponse.json({ error: "Vacancy not found." }, { status: 404, headers: NO_STORE });
+  const parsed = await readJsonObjectLimited(request, 4 * 1024);
+  if (parsed.kind !== "ok") return NextResponse.json({ error: "Provide an application ID and valid status." }, { status: parsed.kind === "too_large" ? 413 : 400, headers: NO_STORE });
+  const applicationId = typeof parsed.value.applicationId === "string" ? parsed.value.applicationId : "";
+  const status = typeof parsed.value.status === "string" ? parsed.value.status : "";
+  if (!ObjectId.isValid(applicationId) || !["reviewing", "shortlisted", "interview", "rejected", "hired"].includes(status)) {
+    return NextResponse.json({ error: "Choose a valid application and review status." }, { status: 400, headers: NO_STORE });
+  }
+  const db = await getDatabase();
+  const vacancyId = new ObjectId(id);
+  const vacancy = await db.collection("job_vacancies").findOne({ _id: vacancyId, ownerId: employer._id }, { projection: { _id: 1, title: 1 } });
+  if (!vacancy) return NextResponse.json({ error: "Vacancy not found." }, { status: 404, headers: NO_STORE });
+  const applicationIdObject = new ObjectId(applicationId);
+  try {
+    await db.collection("job_application_access_log").insertOne({
+      actorId: employer._id, actorType: "hirer", action: "application_status_updated",
+      vacancyId, applicationId: applicationIdObject, resultingStatus: status, createdAt: new Date()
+    });
+  } catch {
+    return NextResponse.json({ error: "Application update could not be audited; no status was changed." }, { status: 503, headers: NO_STORE });
+  }
+  const update = await db.collection("job_applications").updateOne(
+    { _id: applicationIdObject, vacancyId, vacancyOwnerId: employer._id },
+    { $set: { status, updatedAt: new Date(), reviewedBy: employer._id, reviewedAt: new Date() } }
+  );
+  if (update.matchedCount !== 1) return NextResponse.json({ error: "Application not found for this vacancy." }, { status: 404, headers: NO_STORE });
+  const application = await db.collection("job_applications").findOne({ _id: applicationIdObject }, { projection: { applicantId: 1 } });
+  if (application?.applicantId) {
+    try {
+      await db.collection("notifications").insertOne({
+        recipientId: application.applicantId, type: "job_application_status",
+        title: "Application status updated",
+        message: "Your application for " + String(vacancy.title || "a vacancy").slice(0, 120) + " is now marked " + status + ".",
+        read: false, createdAt: new Date(), metadata: { vacancyId: vacancyId.toString(), applicationId, status }
+      });
+    } catch { /* Status remains saved; notification delivery can be retried separately. */ }
+  }
+  return NextResponse.json({ ok: true, applicationId, status }, { headers: NO_STORE });
 }
