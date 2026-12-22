@@ -415,14 +415,14 @@ export default function JobsPage() {
   async function startPayment(type: "seeker_profile" | "hirer_package") {
     setBusy(true); setError(""); setMessage("");
     try {
+      const vacancyDraftIds = selectedVacancyDraftIds.length ? selectedVacancyDraftIds : (editing?.type === "vacancy" ? [editing.id] : []);
       const payload = type === "seeker_profile"
         ? { type, draftId: editing?.type === "seeker_profile" ? editing.id : "", autoRenew: autoRenewProfileRequested }
         : { type, draftIds: vacancyDraftIds };
       if (type === "seeker_profile" && !payload.draftId) {
-        setError("Save or open your job-seeker profile draft before continuing to payment.");
+        setError("Save or open your job-seeker profile draft before publishing.");
         return;
       }
-      const vacancyDraftIds = selectedVacancyDraftIds.length ? selectedVacancyDraftIds : (editing?.type === "vacancy" ? [editing.id] : []);
       if (type === "hirer_package" && (vacancyDraftIds.length < 1 || vacancyDraftIds.length > 2)) {
         setError("Save or select one or two vacancy drafts before publishing."); return;
       }
