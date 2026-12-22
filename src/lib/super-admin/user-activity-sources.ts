@@ -137,6 +137,15 @@ export const USER_ACTIVITY_SOURCES: UserActivitySource[] = [
     perUser: true,
   },
   {
+    id: "job_vacancies",
+    label: "Jobs & Careers vacancy lifecycle",
+    collection: "job_vacancies",
+    coverageStatus: "partial",
+    earliestAvailability: "release_start",
+    notes: "Shows retained vacancy creation/update, payment and publication status from this release. Official fee-exempt vacancies are server-marked and moderated. Previous field versions and deleted records are not reconstructed.",
+    perUser: true,
+  },
+  {
     id: "job_applications",
     label: "Jobs & Careers applications",
     collection: "job_applications",
