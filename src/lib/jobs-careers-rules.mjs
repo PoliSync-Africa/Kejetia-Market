@@ -26,7 +26,7 @@ export function normalizeJobDraft(input, kind) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return { ok: false, error: "Draft content must be an object." };
   if (kind !== "seeker_profile" && kind !== "vacancy") return { ok: false, error: "Choose a valid draft type." };
   const allowed = kind === "seeker_profile"
-    ? ["title", "summary", "skills", "qualifications", "experience", "education", "location", "employmentTypes", "availability", "salaryExpectation", "cvFileKey", "portfolioUrl", "discoverable", "contactPreferences"]
+    ? ["title", "summary", "skills", "qualifications", "experience", "education", "location", "employmentTypes", "availability", "salaryExpectation", "portfolioUrl", "discoverable", "contactPreferences"]
     : ["title", "employerName", "employerDescription", "location", "workplaceArrangement", "employmentType", "description", "duties", "skills", "qualifications", "experience", "salaryMin", "salaryMax", "salaryDisclosure", "benefits", "hours", "contractType", "deadline", "applicationMethods", "applicationEmail", "applicationPhone", "applicationUrl", "contactPreferences"];
   const result = {};
   for (const key of allowed) {
@@ -36,6 +36,9 @@ export function normalizeJobDraft(input, kind) {
     if (typeof result[key] === "string") result[key] = result[key].trim().slice(0, key === "description" || key === "duties" || key === "summary" ? 12000 : 500);
   }
   if (typeof result.skills === "string") result.skills = result.skills.split(",").map(v => v.trim()).filter(Boolean).slice(0, 50);
+  else if (Array.isArray(result.skills)) result.skills = result.skills.filter(v => typeof v === "string").map(v => v.trim().slice(0, 100)).filter(Boolean).slice(0, 50);
+  if (typeof result.employmentTypes === "string") result.employmentTypes = result.employmentTypes.split(",").map(v => v.trim()).filter(Boolean).slice(0, 10);
+  else if (Array.isArray(result.employmentTypes)) result.employmentTypes = result.employmentTypes.filter(v => typeof v === "string").map(v => v.trim().slice(0, 40)).filter(Boolean).slice(0, 10);
   if (typeof result.qualifications === "string") result.qualifications = result.qualifications.trim().slice(0, 5000);
   if (typeof result.experience === "string") result.experience = result.experience.trim().slice(0, 5000);
   if (kind === "seeker_profile" && result.discoverable !== true) result.discoverable = false;
