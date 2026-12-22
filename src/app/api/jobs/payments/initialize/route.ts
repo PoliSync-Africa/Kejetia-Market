@@ -51,7 +51,7 @@ export async function POST(request: Request) {
       if (!methods.length || methods.some((method: unknown) => !["kejetia", "direct", "external"].includes(String(method)))) {
         return NextResponse.json({ error: "Choose at least one valid application method for every vacancy." }, { status: 400, headers: NO_STORE });
       }
-      if (methods.includes("direct") && !(typeof content.applicationEmail === "string" && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(content.applicationEmail.trim())) && !(typeof content.applicationPhone === "string" && content.applicationPhone.trim().length >= 7)) {
+      if (methods.includes("direct") && !(typeof content.applicationEmail === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(content.applicationEmail.trim())) && !(typeof content.applicationPhone === "string" && content.applicationPhone.trim().length >= 7)) {
         return NextResponse.json({ error: "Add a valid application email or phone number for direct applications." }, { status: 400, headers: NO_STORE });
       }
       if (methods.includes("external")) {
