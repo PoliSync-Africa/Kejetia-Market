@@ -35,9 +35,12 @@ function JobsPaymentCallbackContent() {
         if (!active) return;
         if (response.ok && data.verified === true) {
           setState("success");
-          setMessage(data.type === "seeker_profile"
+          const baseMessage = data.type === "seeker_profile"
             ? "Your job-seeker profile is now active for 60 days."
-            : "Your paid vacancy listing has been published for 60 days.");
+            : "Your paid vacancy listing has been published for 60 days.";
+          setMessage(data.autoRenewRequested === true && data.autoRenewEnabled !== true
+            ? baseMessage + " Paystack did not provide a reusable authorisation, so automatic renewal is unavailable for this payment; renew manually before expiry."
+            : data.autoRenewEnabled === true ? baseMessage + " Automatic renewal is enabled." : baseMessage);
         } else {
           setState("failed");
           setMessage(data.error || "Payment is not confirmed yet. Your drafts remain saved and private. You can safely retry verification.");
