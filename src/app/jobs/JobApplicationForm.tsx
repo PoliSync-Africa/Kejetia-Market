@@ -34,7 +34,7 @@ export default function JobApplicationForm({ vacancyId }: { vacancyId: string })
     <button className="jobs-button jobs-button-primary" type="button" onClick={() => { setOpen(value => !value); setError(""); }}>{open ? "Close application" : "Apply on Kejetia"}</button>
     {open && <form className="jobs-application-form" onSubmit={submit}>
       <label>Cover letter <textarea required minLength={20} maxLength={5000} rows={5} value={coverLetter} onChange={event => setCoverLetter(event.target.value)} placeholder="Explain why your experience fits this role (20–5,000 characters)." /></label>
-      <p className="jobs-small-note">Your active job-seeker profile is shared with this hirer when you apply. Your application is private to you and the vacancy owner.</p>
+      <p className="jobs-small-note">Your active profile, cover letter and contact details are shared with this hirer when you apply. Your application is private to you and the vacancy owner.</p>
       <button className="jobs-button jobs-button-primary" type="submit" disabled={busy || coverLetter.trim().length < 20}>{busy ? "Submitting…" : "Submit application"}</button>
     </form>}
     {error && <p className="jobs-alert jobs-alert-error" role="alert">{error}</p>}
