@@ -26,6 +26,7 @@ function displayDate(value?: string | null) {
 
 export default function JobsPage() {
   const [mode, setMode] = useState<Mode>("seeker_profile");
+  const [workflowStarted, setWorkflowStarted] = useState(false);
   const [content, setContent] = useState<Record<string, unknown>>(emptyContent("seeker_profile"));
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [jobs, setJobs] = useState<Vacancy[]>([]);
@@ -338,8 +339,8 @@ export default function JobsPage() {
           <h1>Find your next opportunity.</h1>
           <p>Find opportunities across Ghana or connect with people ready for their next role.</p>
           <div className="jobs-hero-actions">
-            <button type="button" onClick={() => { changeMode("seeker_profile"); document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="jobs-button jobs-button-primary jobs-hero-choice"><strong>Job seeker</strong><span>Publish your skills to employers</span></button>
-            <button type="button" onClick={() => { changeMode("vacancy"); document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="jobs-button jobs-button-secondary jobs-hero-choice"><strong>Employer</strong><span>Publish a vacancy</span></button>
+            <button type="button" onClick={() => { setWorkflowStarted(true); changeMode("seeker_profile"); document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="jobs-button jobs-button-primary jobs-hero-choice"><strong>Job seeker</strong><span>Publish your skills to employers</span></button>
+            <button type="button" onClick={() => { setWorkflowStarted(true); changeMode("vacancy"); document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="jobs-button jobs-button-secondary jobs-hero-choice"><strong>Employer</strong><span>Publish a vacancy</span></button>
           </div>
         </div>
         <div className="jobs-hero-panel"><ShieldCheck size={22}/><strong>Your drafts stay private</strong><p>Unpaid drafts are saved to your account and are never shown in public job search.</p></div>
@@ -351,14 +352,14 @@ export default function JobsPage() {
         <section className="jobs-panel jobs-editor">
           <div className="jobs-panel-heading"><div><span className="jobs-section-label">GET STARTED</span><h2>{mode === "seeker_profile" ? "Create your job-seeker profile" : "Create a vacancy"}</h2></div><FileText size={21}/></div>
           <div className="jobs-mode-switch" role="group" aria-label="Choose Jobs and Careers workflow">
-            <button type="button" aria-pressed={mode === "seeker_profile"} className={mode === "seeker_profile" ? "active" : ""} onClick={() => changeMode("seeker_profile")}>Job seeker</button>
-            <button type="button" aria-pressed={mode === "vacancy"} className={mode === "vacancy" ? "active" : ""} onClick={() => changeMode("vacancy")}>Employer</button>
+            <button type="button" aria-pressed={mode === "seeker_profile"} className={mode === "seeker_profile" ? "active" : ""} onClick={() => { setWorkflowStarted(true); changeMode("seeker_profile"); }}>Job seeker</button>
+            <button type="button" aria-pressed={mode === "vacancy"} className={mode === "vacancy" ? "active" : ""} onClick={() => { setWorkflowStarted(true); changeMode("vacancy"); }}>Employer</button>
           </div>
           <p className="jobs-mode-intro">{mode === "seeker_profile" ? "Publish your skills and experience so employers can find you." : "Publish a vacancy and reach suitable candidates."}</p>
-          <div className="jobs-workflow-fee" aria-live="polite">
+          {workflowStarted && <div className="jobs-workflow-fee" aria-live="polite">
             <strong>{mode === "seeker_profile" ? "Profile activation · GH₵30" : "Vacancy package · GH₵50"}</strong>
             <span>{mode === "seeker_profile" ? "A verified payment publishes your profile for 60 days." : "Publish up to two vacancies for 60 days after verified payment."}</span>
-          </div>
+          </div>}
           <form onSubmit={event => { event.preventDefault(); void saveDraft(); }}>
             <label>{mode === "seeker_profile" ? "Professional headline" : "Job title"}<input required maxLength={160} value={String(content.title || "")} onChange={event => updateField("title", event.target.value)} placeholder={mode === "seeker_profile" ? "e.g. Registered Nurse seeking clinical roles" : "e.g. Customer Service Officer"}/></label>
             {mode === "vacancy" && <label>Employer or organisation<input required maxLength={160} value={String(content.employerName || "")} onChange={event => updateField("employerName", event.target.value)} placeholder="Company or organisation name"/></label>}
