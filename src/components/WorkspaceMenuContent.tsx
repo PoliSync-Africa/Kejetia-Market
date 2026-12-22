@@ -4,7 +4,7 @@ import Link from "next/link";
 import {
   Home, UserRound, Heart, PackageCheck, LogIn, Building2, Store, Megaphone,
   ShieldCheck, FileText, Cookie, Settings, Globe, LockKeyhole,
-  Accessibility, CircleHelp, Sparkles, MessageCircle
+  Accessibility, CircleHelp, Sparkles, MessageCircle, BriefcaseBusiness
 } from "lucide-react";
 
 type WorkspaceMenuContentProps = { onNavigate?: () => void };
@@ -12,6 +12,7 @@ type WorkspaceMenuContentProps = { onNavigate?: () => void };
 const groups = [
   { title: "Marketplace", items: [
     { label: "Home", href: "/", icon: Home },
+    { label: "Jobs & Careers", href: "/jobs", icon: BriefcaseBusiness },
   ]},
   { title: "My Account", items: [
     { label: "Account details", href: "/account", icon: UserRound },
