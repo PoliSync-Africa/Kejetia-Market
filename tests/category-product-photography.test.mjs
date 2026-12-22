@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { MARKETPLACE_CATEGORY_NAMES, normalizeMarketplaceCategory } from "../src/lib/category-taxonomy.mjs";
+import { MARKETPLACE_CATEGORY_NAMES, marketplaceCategoryAliases, normalizeMarketplaceCategory } from "../src/lib/category-taxonomy.mjs";
 import { LISTING_CATEGORIES } from "../src/lib/kejetia-assist-rules.mjs";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
@@ -27,7 +27,8 @@ test("older category labels resolve safely without inventing a wrong category", 
   assert.equal(normalizeMarketplaceCategory("Tools & Hardware"), "Tools & hardware");
   assert.equal(normalizeMarketplaceCategory("Other"), "Other");
   assert.equal(normalizeMarketplaceCategory("Jewellery & Accessories"), "Jewelry & watches");
-  assert.ok(!normalizeMarketplaceCategory("Jewellery & Accessories").includes("Fashion"));
+  assert.ok(marketplaceCategoryAliases("Jewelry & watches").includes("Jewellery & Accessories"));
+  assert.ok(!marketplaceCategoryAliases("Fashion").includes("Jewellery & Accessories"));
   assert.ok(!normalizeMarketplaceCategory("Electronics").includes("Phones"));
   assert.equal(normalizeMarketplaceCategory("Home and living"), "Home & living");
   assert.equal(normalizeMarketplaceCategory("not a real category"), "");
