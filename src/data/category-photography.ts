@@ -17,7 +17,7 @@ export const categoryPhotography: Record<string, CategoryPhotography> = {
   "Appliances": { src: "https://images.unsplash.com/photo-1574269909862-7e1d70bb8078", alt: "Home appliance product photography" },
   "Sports & outdoors": { src: "https://images.unsplash.com/photo-1517963879433-6ad2b056d712", alt: "Fitness and sports equipment product photography" },
   "Toys & games": { src: "https://images.unsplash.com/photo-1599623560574-39d485900c95", alt: "Children’s toys and games product photography" },
-  "Baby & kids": { src: "https://images.unsplash.com/photo-1519689680058-324335c77eba", alt: "Baby and children's products photography" },
+  "Baby & kids": { src: "https://images.unsplash.com/photo-1769010759023-430f18b0cb86", alt: "Baby shoes and toy product photography" },
   "Automotive": { src: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7", alt: "Automotive product photography" },
   "Books & stationery": { src: "https://images.unsplash.com/photo-1544947950-fa07a98d237f", alt: "Books and stationery product photography" },
   "Health & wellness": { src: "https://images.unsplash.com/photo-1607613009820-a29f7bb81c04", alt: "Health and wellness product bottles photography" },

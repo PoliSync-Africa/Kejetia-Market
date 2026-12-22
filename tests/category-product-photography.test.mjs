@@ -34,6 +34,11 @@ test("older category labels resolve safely without inventing a wrong category", 
   assert.equal(normalizeMarketplaceCategory("not a real category"), "");
 });
 
+test("baby and kids uses baby product photography rather than a child lifestyle photo", async () => {
+  const photography = await read("../src/data/category-photography.ts");
+  assert.match(photography, /"Baby & kids": \\{ src: "https:\\/\\/images\\.unsplash\\.com\\/photo-1769010759023-430f18b0cb86", alt: "Baby shoes and toy product photography" \\}/);
+});
+
 test("desktop and mobile category rails share the photo resolver and selection handlers", async () => {
   const homepage = await read("../src/app/HomePageClient.tsx");
   const mobileRail = await read("../src/components/mobile/MobileCategoryRail.tsx");
