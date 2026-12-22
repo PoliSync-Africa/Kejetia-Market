@@ -26,7 +26,7 @@ export function normalizeJobDraft(input, kind) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return { ok: false, error: "Draft content must be an object." };
   if (kind !== "seeker_profile" && kind !== "vacancy") return { ok: false, error: "Choose a valid draft type." };
   const allowed = kind === "seeker_profile"
-    ? ["title", "summary", "skills", "qualifications", "experience", "education", "location", "employmentTypes", "availability", "salaryExpectation", "portfolioUrl", "discoverable", "contactPreferences"]
+    ? ["title", "summary", "skills", "qualifications", "experience", "education", "location", "employmentTypes", "availability", "salaryExpectation", "portfolioUrl", "cvFileId", "discoverable", "contactPreferences"]
     : ["title", "employerName", "employerDescription", "location", "workplaceArrangement", "employmentType", "description", "duties", "skills", "qualifications", "experience", "salaryMin", "salaryMax", "salaryDisclosure", "benefits", "hours", "contractType", "deadline", "applicationMethods", "applicationEmail", "applicationPhone", "applicationUrl", "contactPreferences"];
   const result = {};
   for (const key of allowed) {
@@ -35,6 +35,7 @@ export function normalizeJobDraft(input, kind) {
   for (const key of ["title", "summary", "employerName", "employerDescription", "location", "description", "duties", "qualifications", "experience", "availability", "salaryDisclosure", "hours", "contractType", "applicationEmail", "applicationPhone", "applicationUrl", "portfolioUrl"]) {
     if (typeof result[key] === "string") result[key] = result[key].trim().slice(0, key === "description" || key === "duties" || key === "summary" ? 12000 : 500);
   }
+  if (typeof result.cvFileId === "string") result.cvFileId = result.cvFileId.trim().slice(0, 24);
   if (typeof result.skills === "string") result.skills = result.skills.split(",").map(v => v.trim()).filter(Boolean).slice(0, 50);
   else if (Array.isArray(result.skills)) result.skills = result.skills.filter(v => typeof v === "string").map(v => v.trim().slice(0, 100)).filter(Boolean).slice(0, 50);
   if (typeof result.employmentTypes === "string") result.employmentTypes = result.employmentTypes.split(",").map(v => v.trim()).filter(Boolean).slice(0, 10);
