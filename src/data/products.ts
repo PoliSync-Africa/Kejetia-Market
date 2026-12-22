@@ -15,6 +15,7 @@ export type Product = {
 };
 
 const categoryPresentation: Record<string, { icon: string; color: string }> = {
+  "Electronics": { icon: "laptop", color: "sky" },
   "Phones & tablets": { icon: "smartphone", color: "lavender" },
   "Fashion": { icon: "shirt", color: "rose" },
   "Home & living": { icon: "lamp", color: "sand" },
@@ -24,6 +25,7 @@ const categoryPresentation: Record<string, { icon: string; color: string }> = {
   "Appliances": { icon: "refrigerator", color: "sky" },
   "Sports & outdoors": { icon: "bike", color: "sand" },
   "Baby & kids": { icon: "baby", color: "rose" },
+  "Toys & games": { icon: "baby", color: "peach" },
   "Automotive": { icon: "car", color: "sky" },
   "Books & stationery": { icon: "book", color: "sand" },
   "Health & wellness": { icon: "health-beauty", color: "mint" },
@@ -32,7 +34,9 @@ const categoryPresentation: Record<string, { icon: string; color: string }> = {
   "Jewelry & watches": { icon: "jewelry-watches", color: "rose" },
   "Furniture": { icon: "furniture", color: "sand" },
   "Garden & outdoors": { icon: "garden-outdoors", color: "mint" },
-  "Food & drinks": { icon: "food-drinks", color: "peach" }
+  "Tools & hardware": { icon: "building", color: "sand" },
+  "Food & drinks": { icon: "food-drinks", color: "peach" },
+  "Other": { icon: "shopping-basket", color: "sand" }
 };
 
 export const categories = MARKETPLACE_CATEGORY_NAMES.map((name) => ({
