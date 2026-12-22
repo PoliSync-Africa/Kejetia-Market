@@ -12,7 +12,7 @@ import {
   ChevronRight, CreditCard, FileText, Cookie, Mail, LockKeyhole
 } from "lucide-react";
 import { categories } from "@/data/products";
-import { categoryPhotography } from "@/data/category-photography";
+import { getCategoryPhotography } from "@/data/category-photography";
 import type { Product } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
@@ -2308,7 +2308,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
       }
       {/* One category row per device, directly under the main carousel: the compact
           swipe row on phones, the "Shop by Category" carousel on tablets and computers. */}
-      {mobileLayout ? <MobileCategoryRail active={activeCategory} categories={categories.map(category => ({ name: category.name, label: categoryName(category.name), image: categoryPhotography[category.name].src, imageAlt: categoryPhotography[category.name].alt }))} onSelect={name => applyMegaMenuSelection("", name)} /> :
+      {mobileLayout ? <MobileCategoryRail active={activeCategory} categories={categories.map(category => ({ name: category.name, label: categoryName(category.name), image: getCategoryPhotography(category.name).src, imageAlt: getCategoryPhotography(category.name).alt }))} onSelect={name => applyMegaMenuSelection("", name)} /> :
       <section className="category-rail" aria-label="Shop by category">
         <div className="category-rail-inner">
           <div className="category-rail-heading"><h2>Shop by Category</h2><button type="button" onClick={openMegaCategoryMenu}>View all categories <ArrowUpRight size={17} aria-hidden="true" /></button></div>
