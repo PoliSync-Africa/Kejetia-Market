@@ -92,14 +92,12 @@ export async function activateVerifiedJobsPayment({ db, client, payment, transac
         if (current.type === "seeker_profile") {
           const profile = await db.collection("job_seeker_profiles").findOne({
             _id: renewalTargetIds[0], ownerId: current.userId, status: "active",
-            paymentStatus: "verified", expiresAt: oldExpiry,
-            autoRenewEnabled: true, authorizationCode
+            paymentStatus: "verified", expiresAt: oldExpiry
           }, { session, projection: { _id: 1 } });
           if (!profile) throw new Error("JOBS_RENEWAL_TARGET_CHANGED");
           const updated = await db.collection("job_seeker_profiles").updateOne({
             _id: profile._id, ownerId: current.userId, status: "active",
-            paymentStatus: "verified", expiresAt: oldExpiry,
-            autoRenewEnabled: true, authorizationCode
+            paymentStatus: "verified", expiresAt: oldExpiry
           }, {
             $set: { expiresAt, paymentReference: reference, lastAutoRenewalAt: verifiedAt, updatedAt: new Date() },
             $unset: { expiryNoticeSentAt: "", expiryNoticeClaimedAt: "" }
@@ -108,14 +106,12 @@ export async function activateVerifiedJobsPayment({ db, client, payment, transac
         } else {
           const targets = await db.collection("job_vacancies").find({
             _id: { $in: renewalTargetIds }, ownerId: current.userId,
-            status: "published", paymentStatus: "verified", expiresAt: oldExpiry,
-            autoRenewEnabled: true, authorizationCode
+            status: "published", paymentStatus: "verified", expiresAt: oldExpiry
           }, { session, projection: { _id: 1 } }).toArray();
           if (targets.length !== renewalTargetIds.length) throw new Error("JOBS_RENEWAL_TARGET_CHANGED");
           const updated = await db.collection("job_vacancies").updateMany({
             _id: { $in: renewalTargetIds }, ownerId: current.userId,
-            status: "published", paymentStatus: "verified", expiresAt: oldExpiry,
-            autoRenewEnabled: true, authorizationCode
+            status: "published", paymentStatus: "verified", expiresAt: oldExpiry
           }, {
             $set: { expiresAt, paymentReference: reference, lastAutoRenewalAt: verifiedAt, updatedAt: new Date() },
             $unset: { expiryNoticeSentAt: "", expiryNoticeClaimedAt: "" }
