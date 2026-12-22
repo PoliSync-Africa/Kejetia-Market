@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+
+test("platform account activity exposes source coverage and cursor pagination", () => {
+  const route = read("../src/app/api/super-admin/accounts/activity/route.ts");
+  const registry = read("../src/lib/super-admin/user-activity-sources.ts");
+
+  assert.ok(route.includes('getCurrentSuperAdmin({ requireRecentMfa: true })'));
+  assert.ok(route.includes("sourceCoverage"));
+  assert.ok(route.includes("nextCursor"));
+  assert.ok(route.includes("cursor"));
+  assert.ok(route.includes("coverageStatus"));
+  assert.ok(registry.includes("seller_messages"));
+  assert.ok(registry.includes("notifications"));
+  assert.ok(registry.includes("marketplace_business_events"));
+  assert.ok(registry.includes("browser_session_only"));
+  assert.ok(registry.includes("release_start"));
+});
+
+test("account activity distinguishes unavailable history from recorded zero activity", () => {
+  const route = read("../src/app/api/super-admin/accounts/activity/route.ts");
+  assert.ok(route.includes("historyUnavailable"));
+  assert.ok(route.includes("earliestAvailableAt"));
+  assert.ok(route.includes("recordedEvents"));
+});
