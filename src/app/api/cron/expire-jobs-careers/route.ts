@@ -19,19 +19,24 @@ function authorized(request: Request) {
 }
 
 async function sendOnce(db: Awaited<ReturnType<typeof getDatabase>>, userId: ObjectId, key: string, title: string, message: string, now: Date) {
-  await db.collection("notifications").updateOne(
-    { "metadata.idempotencyKey": key },
-    { $setOnInsert: {
-      recipientId: userId,
-      type: "jobs_careers_expiry_notice",
-      title,
-      message,
-      read: false,
-      createdAt: now,
-      metadata: { idempotencyKey: key }
-    } },
-    { upsert: true }
-  );
+  try {
+    await db.collection("notifications").updateOne(
+      { "metadata.idempotencyKey": key },
+      { $setOnInsert: {
+        recipientId: userId,
+        type: "jobs_careers_expiry_notice",
+        title,
+        message,
+        read: false,
+        createdAt: now,
+        metadata: { idempotencyKey: key }
+      } },
+      { upsert: true }
+    );
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === 11000) return;
+    throw error;
+  }
 }
 
 export async function POST(request: Request) {
