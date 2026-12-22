@@ -28,6 +28,7 @@ function displayDate(value?: string | null) {
 export default function JobsPage() {
   const [mode, setMode] = useState<Mode>("seeker_profile");
   const [workflowStarted, setWorkflowStarted] = useState(false);
+  const [formStep, setFormStep] = useState(0);
   const [postChooserOpen, setPostChooserOpen] = useState(false);
   const [activeWorkspace, setActiveWorkspace] = useState<"none" | "work" | "account">("none");
   const [listingTab, setListingTab] = useState<"all" | "latest" | "remote" | "full-time">("all");
@@ -274,6 +275,20 @@ export default function JobsPage() {
     return () => { active = false; };
   }, [loadDrafts, loadJobs, loadRenewalStatus, loadMyRecords, loadAppliedJobs]);
 
+  useEffect(() => {
+    const form = document.querySelector<HTMLFormElement>(".jobs-editor form");
+    if (!form) return;
+    form.querySelectorAll<HTMLElement>("[data-wizard-step]").forEach((group) => {
+      const step = Number(group.dataset.wizardStep);
+      const visible = step === formStep;
+      group.hidden = !visible;
+      group.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("input, textarea, select").forEach((field) => {
+        field.disabled = !visible;
+      });
+    });
+  }, [formStep, mode, activeWorkspace]);
+
+  const maxFormStep = mode === "vacancy" ? 6 : 4;
   const seekerDrafts = useMemo(() => drafts.filter(item => item.type === "seeker_profile"), [drafts]);
   const vacancyDrafts = useMemo(() => drafts.filter(item => item.type === "vacancy"), [drafts]);
 
@@ -324,6 +339,7 @@ export default function JobsPage() {
   }, [dirty, signedIn, busy, mode, content, editing]);
 
   function changeMode(next: Mode) {
+    setFormStep(0);
     setMode(next);
     setContent(emptyContent(next));
     setEditing(null);
@@ -453,20 +469,17 @@ export default function JobsPage() {
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <span className="jobs-eyebrow"><BriefcaseBusiness size={15}/> JOBS & CAREERS</span>
-          <h1>Find jobs. Build your future.</h1>
-          <p>Explore vacancies from employers across Ghana, discover your next role, or share your skills with the right team.</p>
-          <div className="jobs-hero-actions">
-            <button type="button" onClick={() => document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="jobs-button jobs-button-primary">Browse jobs</button>
-            <button type="button" onClick={() => setPostChooserOpen(true)} className="jobs-button jobs-button-secondary">Post <span aria-hidden="true">＋</span></button>
-          </div>
+          <h1>Find the right opportunity</h1>
+          <p>Search current vacancies, compare roles and apply using the method provided by each employer.</p>
+          <form className="jobs-search jobs-hero-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs, skills or locations" aria-label="Search jobs, skills or locations"/><button type="submit">Search jobs</button></form>
         </div>
-        <div className="jobs-hero-panel"><ShieldCheck size={22}/><strong>Find the right opportunity</strong><p>Search current vacancies, compare roles and apply using the method provided by each employer.</p></div>
+        <div className="jobs-hero-panel"><ShieldCheck size={22}/><strong>Built for your next career move</strong><p>Explore opportunities across Ghana, prepare a professional profile, or create a vacancy when you are hiring.</p><button type="button" className="jobs-button jobs-button-secondary" onClick={() => setPostChooserOpen(true)}>Job seeker or employer? <span aria-hidden="true">＋</span></button></div>
       </header>
 
-      <nav className="jobs-shortcuts" aria-label="Jobs and Careers shortcuts">
-        <button type="button" onClick={() => document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Browse jobs</button>
-        <button type="button" onClick={() => document.getElementById("jobs-candidates")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Find candidates</button>
-        <button type="button" className="jobs-shortcut-primary" onClick={() => setPostChooserOpen(true)}>Create profile / post vacancy <span aria-hidden="true">＋</span></button>
+      <nav className="jobs-shortcuts" aria-label="Jobs and Careers tools">
+        <button type="button" onClick={() => document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Explore vacancies</button>
+        <button type="button" onClick={() => document.getElementById("jobs-candidates")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Talent directory</button>
+        <button type="button" className="jobs-shortcut-primary" onClick={() => setPostChooserOpen(true)}>Create profile or vacancy <span aria-hidden="true">＋</span></button>
         <button type="button" onClick={() => { const next = activeWorkspace === "account" ? "none" : "account"; setActiveWorkspace(next); if (next === "account") window.setTimeout(() => document.getElementById("jobs-account")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}>My Jobs &amp; Careers</button>
       </nav>
 
@@ -494,7 +507,7 @@ export default function JobsPage() {
           <button type="button" className={listingTab === "remote" ? "active" : ""} aria-pressed={listingTab === "remote"} onClick={() => setListingTab("remote")}>Remote</button>
           <button type="button" className={listingTab === "full-time" ? "active" : ""} aria-pressed={listingTab === "full-time"} onClick={() => setListingTab("full-time")}>Full-time</button>
         </div>
-        <form className="jobs-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search job titles, skills or locations" aria-label="Search published jobs"/><button type="submit">Search</button></form>
+        <form className="jobs-search jobs-listing-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search job titles, skills or locations" aria-label="Search published jobs"/><button type="submit">Search jobs</button></form>
         <div className="jobs-advanced-filters" role="group" aria-label="Advanced job filters">
           <label>Location<input value={locationFilter} onChange={event => setLocationFilter(event.target.value)} placeholder="e.g. Kumasi, Accra" aria-label="Filter by location"/></label>
           <label>Ghana region<select value={regionFilter} onChange={event => setRegionFilter(event.target.value)} aria-label="Filter by Ghana region">
@@ -539,30 +552,31 @@ export default function JobsPage() {
             <span>{mode === "seeker_profile" ? "Create and publish your job-seeker profile at no charge for 60 days." : "Publish up to two vacancies at no charge for 60 days."}</span>
           </div>}
           <form onSubmit={event => { event.preventDefault(); void saveDraft(); }}>
-            <label>{mode === "seeker_profile" ? "Professional headline" : "Job title"}<input required maxLength={160} value={String(content.title || "")} onChange={event => updateField("title", event.target.value)} placeholder={mode === "seeker_profile" ? "e.g. Registered Nurse seeking clinical roles" : "e.g. Customer Service Officer"}/></label>
-            {mode === "vacancy" && <label>Employer or organisation<input required maxLength={160} value={String(content.employerName || "")} onChange={event => updateField("employerName", event.target.value)} placeholder="Company or organisation name"/></label>}
-            <label>Location in Ghana<input maxLength={100} value={String(content.location || "")} onChange={event => updateField("location", event.target.value)} placeholder="e.g. Kumasi, Ashanti Region"/></label>
-            {mode === "vacancy" && <label>Salary visibility<select value={String(content.salaryDisclosure || "not_disclosed")} onChange={event => updateField("salaryDisclosure", event.target.value)}><option value="not_disclosed">Do not display salary</option><option value="disclosed">Display salary</option><option value="range">Display salary range</option></select></label>}
-            {mode === "vacancy" && <div className="jobs-form-row">
+            <label data-wizard-step={0}>{mode === "seeker_profile" ? "Professional headline" : "Job title"}<input required maxLength={160} value={String(content.title || "")} onChange={event => updateField("title", event.target.value)} placeholder={mode === "seeker_profile" ? "e.g. Registered Nurse seeking clinical roles" : "e.g. Customer Service Officer"}/></label>
+            {mode === "vacancy" && <label data-wizard-step={0}>Employer or organisation<input required maxLength={160} value={String(content.employerName || "")} onChange={event => updateField("employerName", event.target.value)} placeholder="Company or organisation name"/></label>}
+            <label data-wizard-step={mode === "seeker_profile" ? 0 : 1}>Location in Ghana<input maxLength={100} value={String(content.location || "")} onChange={event => updateField("location", event.target.value)} placeholder="e.g. Kumasi, Ashanti Region"/></label>
+            {mode === "vacancy" && <label data-wizard-step={1}>Salary visibility<select value={String(content.salaryDisclosure || "not_disclosed")} onChange={event => updateField("salaryDisclosure", event.target.value)}><option value="not_disclosed">Do not display salary</option><option value="disclosed">Display salary</option><option value="range">Display salary range</option></select></label>}
+            {mode === "vacancy" && <div className="jobs-form-row" data-wizard-step={2}>
               <label>Minimum monthly salary (GH₵)<input type="number" min="0" max="1000000" value={String(content.salaryMin ?? "")} onChange={event => updateField("salaryMin", event.target.value)} placeholder="Optional"/></label>
               <label>Maximum monthly salary (GH₵)<input type="number" min="0" max="1000000" value={String(content.salaryMax ?? "")} onChange={event => updateField("salaryMax", event.target.value)} placeholder="Optional"/></label>
             </div>}
-            {mode === "vacancy" && <div className="jobs-form-row">
+            {mode === "vacancy" && <div className="jobs-form-row" data-wizard-step={3}>
               <label>Employment type<select value={String(content.employmentType || "full-time")} onChange={event => updateField("employmentType", event.target.value)}><option value="full-time">Full-time</option><option value="part-time">Part-time</option><option value="contract">Contract</option><option value="temporary">Temporary</option><option value="internship">Internship</option><option value="volunteer">Volunteer</option></select></label>
               <label>Work arrangement<select value={String(content.workplaceArrangement || "on-site")} onChange={event => updateField("workplaceArrangement", event.target.value)}><option value="on-site">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option></select></label>
             </div>}
-            <label>{mode === "seeker_profile" ? "Professional summary" : "Job description"}<textarea required rows={5} maxLength={12000} value={String(content.summary || content.description || "")} onChange={event => updateField(mode === "seeker_profile" ? "summary" : "description", event.target.value)} placeholder={mode === "seeker_profile" ? "Summarise your experience, strengths and career goals." : "Describe the role, responsibilities and what success looks like."}/></label>
-            <label>Skills (separate with commas)<input value={Array.isArray(content.skills) ? content.skills.join(", ") : String(content.skills || "")} onChange={event => updateField("skills", event.target.value)} placeholder="e.g. communication, Excel, customer service"/></label>
-            <label>{mode === "seeker_profile" ? "Qualifications and education" : "Qualifications and experience"}<textarea rows={3} value={String(content.qualifications || content.experience || "")} onChange={event => updateField(mode === "seeker_profile" ? "qualifications" : "qualifications", event.target.value)} placeholder="Add relevant qualifications or experience"/></label>
-            {mode === "seeker_profile" && <label className="jobs-checkbox"><input type="checkbox" checked={content.discoverable === true} onChange={event => updateField("discoverable", event.target.checked)}/> Allow employers to discover my profile after I activate it.</label>}
-            {mode === "seeker_profile" && <label>CV or résumé (PDF or DOCX, max 5 MB)<input type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" disabled={cvBusy} onChange={event => { const file = event.currentTarget.files?.[0]; void uploadCv(file); event.currentTarget.value = ""; }}/><span className="jobs-small-note">{cvBusy ? "Uploading securely…" : content.cvFileId ? "A private CV is attached to this profile. It is shared with employers only when you apply." : "Optional. Your CV is stored privately and never served from a public file URL."}</span></label>}
-            {mode === "vacancy" && <fieldset className="jobs-app-methods"><legend>How should candidates apply?</legend>
+            <label data-wizard-step={mode === "seeker_profile" ? 1 : 4}>{mode === "seeker_profile" ? "Professional summary" : "Job description"}<textarea required rows={5} maxLength={12000} value={String(content.summary || content.description || "")} onChange={event => updateField(mode === "seeker_profile" ? "summary" : "description", event.target.value)} placeholder={mode === "seeker_profile" ? "Summarise your experience, strengths and career goals." : "Describe the role, responsibilities and what success looks like."}/></label>
+            <label data-wizard-step={mode === "seeker_profile" ? 1 : 4}>Skills (separate with commas)<input value={Array.isArray(content.skills) ? content.skills.join(", ") : String(content.skills || "")} onChange={event => updateField("skills", event.target.value)} placeholder="e.g. communication, Excel, customer service"/></label>
+            <label data-wizard-step={mode === "seeker_profile" ? 2 : 5}>{mode === "seeker_profile" ? "Qualifications and education" : "Qualifications and experience"}<textarea rows={3} value={String(content.qualifications || content.experience || "")} onChange={event => updateField(mode === "seeker_profile" ? "qualifications" : "qualifications", event.target.value)} placeholder="Add relevant qualifications or experience"/></label>
+            {mode === "seeker_profile" && <label data-wizard-step={3} className="jobs-checkbox"><input type="checkbox" checked={content.discoverable === true} onChange={event => updateField("discoverable", event.target.checked)}/> Allow employers to discover my profile after I activate it.</label>}
+            {mode === "seeker_profile" && <label data-wizard-step={3}>CV or résumé (PDF or DOCX, max 5 MB)<input type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" disabled={cvBusy} onChange={event => { const file = event.currentTarget.files?.[0]; void uploadCv(file); event.currentTarget.value = ""; }}/><span className="jobs-small-note">{cvBusy ? "Uploading securely…" : content.cvFileId ? "A private CV is attached to this profile. It is shared with employers only when you apply." : "Optional. Your CV is stored privately and never served from a public file URL."}</span></label>}
+            {mode === "vacancy" && <fieldset data-wizard-step={6} className="jobs-app-methods"><legend>How should candidates apply?</legend>
               {(["kejetia", "direct", "external"] as const).map(method => <label key={method}><input type="checkbox" checked={Array.isArray(content.applicationMethods) && content.applicationMethods.includes(method)} onChange={event => updateField("applicationMethods", event.target.checked ? [...new Set([...(Array.isArray(content.applicationMethods) ? content.applicationMethods : []), method])] : (Array.isArray(content.applicationMethods) ? content.applicationMethods.filter(item => item !== method) : []))}/>{method === "kejetia" ? "Apply on Kejetia" : method === "direct" ? "Contact the employer directly" : "External application link"}</label>)}
               {Array.isArray(content.applicationMethods) && content.applicationMethods.includes("external") && <label>External application URL<input type="url" value={String(content.applicationUrl || "")} onChange={event => updateField("applicationUrl", event.target.value)} placeholder="https://"/></label>}
               {Array.isArray(content.applicationMethods) && content.applicationMethods.includes("direct") && <label>Application email<input type="email" value={String(content.applicationEmail || "")} onChange={event => updateField("applicationEmail", event.target.value)} placeholder="recruitment@example.com"/></label>}
             </fieldset>}
-            <div className="jobs-editor-actions"><button className="jobs-button jobs-button-primary" type="submit" disabled={busy || cvBusy || autoSaving}>{autoSaving ? "Autosaving…" : busy ? "Saving…" : editing ? "Save changes" : "Save draft"}</button>{editing && <button className="jobs-button jobs-button-secondary" type="button" disabled={busy || dirty || autoSaving || cvBusy} onClick={() => void startPayment(mode === "seeker_profile" ? "seeker_profile" : "hirer_package")}>{mode === "seeker_profile" ? "Publish profile free" : "Publish vacancy free"}</button>}{editing && <button className="jobs-button jobs-button-secondary" type="button" onClick={() => { setEditing(null); setContent(emptyContent(mode)); setMessage(""); setError(""); }}>New draft</button>}</div>
-            <p className="jobs-small-note">Drafts are private and editable. Saving does not publish your listing or start its 60-day term.</p>
+            <div className="jobs-wizard-progress" aria-live="polite"><span>Step {formStep + 1} of {maxFormStep + 1}</span><div><span style={{ width: `${((formStep + 1) / (maxFormStep + 1)) * 100}%` }}/></div><strong>{formStep === maxFormStep ? "Review and save" : "Your progress is saved privately as you go"}</strong></div>
+            <div className="jobs-editor-actions"><button className="jobs-button jobs-button-secondary" type="button" disabled={formStep === 0} onClick={() => setFormStep(step => Math.max(0, step - 1))}>Back</button>{formStep < maxFormStep ? <button className="jobs-button jobs-button-primary" type="button" onClick={() => { const form = document.querySelector<HTMLFormElement>(".jobs-editor form"); if (form?.reportValidity()) setFormStep(step => Math.min(maxFormStep, step + 1)); }}>Continue <span aria-hidden="true">→</span></button> : <><button className="jobs-button jobs-button-primary" type="submit" disabled={busy || cvBusy || autoSaving}>{autoSaving ? "Autosaving…" : busy ? "Saving…" : editing ? "Save changes" : "Save draft"}</button>{editing && <button className="jobs-button jobs-button-secondary" type="button" disabled={busy || dirty || autoSaving || cvBusy} onClick={() => void startPayment(mode === "seeker_profile" ? "seeker_profile" : "hirer_package")}>{mode === "seeker_profile" ? "Publish profile free" : "Publish vacancy free"}</button>}{editing && <button className="jobs-button jobs-button-secondary" type="button" onClick={() => { setEditing(null); setContent(emptyContent(mode)); setFormStep(0); setMessage(""); setError(""); }}>New draft</button>}</>}</div>
+            {formStep === maxFormStep && <p className="jobs-small-note">Drafts are private and editable. Saving does not publish your listing or start its 60-day term.</p>}
           </form>
           {error && <p className="jobs-alert jobs-alert-error" role="alert">{error}</p>}
           {message && <p className="jobs-alert jobs-alert-success" role="status">{message}</p>}
