@@ -17,3 +17,8 @@ test("homepage keeps one Shop by Category carousel instead of duplicate category
   assert.match(home, /onTouchStart=\{\(\) => setCategoryRailPaused\(true\)\}/);
   assert.match(styles, /\.storefront-rebuild-v1 > \.category-rail \{[\s\S]*?display: block !important/);
 });
+
+test("desktop category carousel uses circular photo frames like the mobile category rail", () => {
+  assert.match(styles, /@media \(min-width: 761px\)[\s\S]*?\.category-rail \.category-rail-photo \{[\s\S]*?border-radius: 50% !important;[\s\S]*?overflow: hidden !important;/);
+  assert.match(styles, /@media \(min-width: 761px\)[\s\S]*?\.category-rail \.category-rail-photo img \{[\s\S]*?border-radius: 50% !important;[\s\S]*?object-fit: cover !important;/);
+});
