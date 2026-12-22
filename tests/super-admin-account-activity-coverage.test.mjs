@@ -20,6 +20,15 @@ test("platform account activity exposes source coverage and cursor pagination", 
   assert.ok(registry.includes("release_start"));
 });
 
+test("activity pagination can retrieve the requested page size from every source and exposes a load-more control", () => {
+  const route = read("../src/app/api/super-admin/accounts/activity/route.ts");
+  const client = read("../src/app/super-admin/accounts/AccountsGovernanceClient.tsx");
+  assert.ok(route.includes(".limit(requestedPageSize + 1)"));
+  assert.ok(route.includes("const hasMore = recorded.length > requestedPageSize"));
+  assert.ok(client.includes("Load more activity"));
+  assert.ok(client.includes("activity.pagination.nextCursor"));
+});
+
 test("account activity distinguishes unavailable history from recorded zero activity", () => {
   const route = read("../src/app/api/super-admin/accounts/activity/route.ts");
   assert.ok(route.includes("historyUnavailable"));
