@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
@@ -88,6 +88,7 @@ export async function POST(request: Request) {
     });
   } catch {
     try { await db.collection("job_cv_files").deleteOne({ _id: id, ownerId: user._id }); } catch {}
+    try { await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key })); } catch {}
     return NextResponse.json({ error: "The CV could not be saved securely. Try again." }, { status: 502, headers: NO_STORE });
   } finally { client.destroy(); }
   return NextResponse.json({ ok: true, file: { id: id.toString(), fileName, sizeBytes: bytes.length, createdAt: new Date().toISOString() } }, { status: 201, headers: NO_STORE });
