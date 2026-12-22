@@ -149,6 +149,8 @@ test("Automatic renewal requires explicit consent, uses Paystack reusable author
   assert.ok(activation.includes("autoRenewRequested"));
   assert.ok(worker.includes("/transaction/charge_authorization"));
   assert.ok(worker.includes("JOBS_RENEWAL_TARGET_CHANGED"));
+  assert.ok(worker.includes("expiresAt: { $gt: now, $lte: end }"), "auto-renewal should catch up after a missed daily run");
+  assert.ok(!worker.includes("$gt: start"), "auto-renewal must not rely on a single 7-to-8-day window");
   assert.ok(preferences.includes("parsed.value.enabled !== false"));
   assert.ok(preferences.includes("authorizationCode"));
   assert.ok(workflow.includes("/api/cron/jobs-auto-renew"));
