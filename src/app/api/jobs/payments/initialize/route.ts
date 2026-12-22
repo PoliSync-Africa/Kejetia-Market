@@ -54,8 +54,13 @@ export async function POST(request: Request) {
       if (methods.includes("direct") && !(typeof content.applicationEmail === "string" && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(content.applicationEmail.trim())) && !(typeof content.applicationPhone === "string" && content.applicationPhone.trim().length >= 7)) {
         return NextResponse.json({ error: "Add a valid application email or phone number for direct applications." }, { status: 400, headers: NO_STORE });
       }
-      if (methods.includes("external") && !(typeof content.applicationUrl === "string" && /^https:\\/\\//i.test(content.applicationUrl.trim()))) {
-        return NextResponse.json({ error: "Add a secure HTTPS application URL for external applications." }, { status: 400, headers: NO_STORE });
+      if (methods.includes("external")) {
+        let validHttpsUrl = false;
+        try { validHttpsUrl = typeof content.applicationUrl === "string" && new URL(content.applicationUrl.trim()).protocol === "https:"; }
+        catch { validHttpsUrl = false; }
+        if (!validHttpsUrl) {
+          return NextResponse.json({ error: "Add a secure HTTPS application URL for external applications." }, { status: 400, headers: NO_STORE });
+        }
       }
     }
   }
