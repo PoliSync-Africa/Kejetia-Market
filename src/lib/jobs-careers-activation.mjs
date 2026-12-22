@@ -177,7 +177,7 @@ export async function activateVerifiedJobsPayment({ db, client, payment, transac
                 status: "published", paymentStatus: "verified", paymentReference: reference,
                 publishedAt: now, activatedAt: verifiedAt, expiresAt,
                 autoRenewEnabled, autoRenewStatus: autoRenewEnabled ? "enabled" : "manual",
-                authorizationCode, customerEmail: current.customerEmail,
+                authorizationCode, customerEmail: autoRenewEnabled ? current.customerEmail : null,
                 createdAt: now, updatedAt: now
               } },
               { upsert: true, session }
