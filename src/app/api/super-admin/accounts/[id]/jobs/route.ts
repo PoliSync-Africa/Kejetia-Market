@@ -97,6 +97,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       vacancyOwnerId: item.vacancyOwnerId instanceof ObjectId ? item.vacancyOwnerId.toString() : null,
       applicantId: item.applicantId instanceof ObjectId ? item.applicantId.toString() : null,
       coverLetter: String(item.coverLetter || ""),
+      applicantContact: item.applicantContact && typeof item.applicantContact === "object" ? item.applicantContact : {},
       applicantProfile: item.applicantProfile && typeof item.applicantProfile === "object" ? item.applicantProfile : {},
       status: String(item.status || "submitted"),
       createdAt: item.createdAt instanceof Date ? item.createdAt.toISOString() : null
