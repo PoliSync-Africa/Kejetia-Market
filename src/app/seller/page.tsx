@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Compass, PackagePlus, ShoppingCart, Sparkles, Store, Tag } from "lucide-react";
 import { prepareImageFileForUpload } from "@/lib/image-client";
 import { formatGhanaMobileInput } from "@/lib/ghana-mobile";
+import { MARKETPLACE_CATEGORY_NAMES, normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 import VendorSubscriptionPanel from "@/components/VendorSubscriptionPanel";
 
 type Product = {
@@ -1583,14 +1584,19 @@ export default function SellerPage() {
               <small className="checkout-note">Write a clear, accurate description including key features, intended use, materials or specifications, what is included, and any important limitations. Maximum 4,000 characters.</small>
 
               <div className="form-grid">
-                <input
-                  placeholder="Category"
-                  value={product.category}
+                <select
+                  aria-label="Product category"
+                  value={normalizeMarketplaceCategory(product.category)}
                   onChange={(event) =>
                     setProduct({ ...product, category: event.target.value })
                   }
                   required
-                />
+                >
+                  <option value="">Select category</option>
+                  {MARKETPLACE_CATEGORY_NAMES.map((category) => (
+                    <option key={category} value={category}>{category}</option>
+                  ))}
+                </select>
                 <input
                   placeholder="Price (GHS)"
                   type="number"
