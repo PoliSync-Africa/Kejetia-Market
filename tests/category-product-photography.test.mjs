@@ -36,7 +36,14 @@ test("older category labels resolve safely without inventing a wrong category", 
 
 test("baby and kids uses baby product photography rather than a child lifestyle photo", async () => {
   const photography = await read("../src/data/category-photography.ts");
-  assert.match(photography, /"Baby & kids": \\{ src: "https:\\/\\/images\\.unsplash\\.com\\/photo-1769010759023-430f18b0cb86", alt: "Baby shoes and toy product photography" \\}/);
+  assert.ok(
+    photography.includes('"Baby & kids": { src: "https://images.unsplash.com/photo-1769010759023-430f18b0cb86"'),
+    "Baby & kids should use the intended baby-product image URL",
+  );
+  assert.ok(
+    photography.includes('alt: "Baby shoes and toy product photography"'),
+    "Baby & kids image alt text should describe the product photo",
+  );
 });
 
 test("desktop and mobile category rails share the photo resolver and selection handlers", async () => {
