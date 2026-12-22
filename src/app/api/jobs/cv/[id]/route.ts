@@ -34,9 +34,7 @@ async function streamPrivateCv(id: string, reason?: string) {
   const file = await db.collection("job_cv_files").findOne({ _id: fileId, deletedAt: { $exists: false } });
   if (!file) return NextResponse.json({ error: "CV not found." }, { status: 404, headers: NO_STORE });
 
-  let accessType = "";
   if (admin) {
-    accessType = "super_admin";
     try {
       await db.collection("admin_private_record_access_log").insertOne({
         actorId: admin._id, actorType: "super_admin", action: "private_record_viewed",
@@ -47,7 +45,6 @@ async function streamPrivateCv(id: string, reason?: string) {
       return NextResponse.json({ error: "CV access could not be audited; no file content was returned." }, { status: 503, headers: NO_STORE });
     }
   } else if (String(file.ownerId) === String(user!._id)) {
-    accessType = "owner";
     try {
       await db.collection("job_application_access_log").insertOne({
         actorId: user!._id, actorType: "job_seeker", action: "own_cv_downloaded",
