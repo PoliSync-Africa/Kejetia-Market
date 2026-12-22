@@ -256,3 +256,19 @@ test("Jobs landing page has server-rendered SEO metadata and sitemap inclusion",
   assert.ok(page.includes("JobsCareersClient"));
   assert.ok(sitemap.includes('{ path: "/jobs", changeFrequency: "daily", priority: 0.8 }'));
 });
+
+test("Vacancy salary disclosure, deadline and public contact are validated at checkout and output", () => {
+  const initialize = read("src/app/api/jobs/payments/initialize/route.ts");
+  const activation = read("src/lib/jobs-careers-payments.ts");
+  const publicRoute = read("src/app/api/jobs/route.ts");
+  const applications = read("src/app/api/jobs/applications/route.ts");
+  assert.ok(initialize.includes("salaryDisclosure"));
+  assert.ok(initialize.includes("JOBS_SALARY_RANGE_INVALID") || initialize.includes("Check salary values"));
+  assert.ok(activation.includes("JOBS_VACANCY_DEADLINE_PASSED"));
+  assert.ok(activation.includes("benefits:"));
+  assert.ok(activation.includes("contractType:"));
+  assert.ok(publicRoute.includes("validHttpsUrl"));
+  assert.ok(publicRoute.includes("validEmail"));
+  assert.ok(publicRoute.includes("applicationsClosed"));
+  assert.ok(applications.includes("deadline: { $gt: now }"));
+});
