@@ -7,7 +7,7 @@ test("sensitive account activity reads require recent MFA and fail closed on acc
   assert.match(source, /getCurrentSuperAdmin\(\{\s*requireRecentMfa:\s*true\s*\}\)/);
   assert.match(source, /collection\("admin_audit_access_log"\)\.insertOne/);
   assert.ok(
-    source.indexOf('collection("admin_audit_access_log").insertOne') < source.indexOf("const [sessions, activeSessions"),
+    source.indexOf('collection("admin_audit_access_log").insertOne') < source.indexOf("const [\n    sessions,"),
     "access must be recorded before private activity queries begin"
   );
   assert.ok(
