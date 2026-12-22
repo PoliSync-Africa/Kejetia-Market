@@ -52,3 +52,31 @@ body {
   image-rendering: auto !important;
   filter: none !important;
 }
+
+/* Crisp storefront surfaces: translucent blur makes text, icons and the page
+   beneath the sticky header look soft. Use an opaque surface instead. Keep
+   image resampling natural and do not apply blur filters to storefront media. */
+html body main.storefront-rebuild-v1 > header.header,
+html body main.storefront-rebuild-v1 .header {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background-color: #fff !important;
+}
+
+html body main.storefront-rebuild-v1 img,
+html body main.storefront-rebuild-v1 picture,
+html body main.storefront-rebuild-v1 video,
+html body main.storefront-rebuild-v1 canvas {
+  filter: none !important;
+  -webkit-filter: none !important;
+  image-rendering: auto !important;
+}
+
+html body main.storefront-rebuild-v1 .brand-logo,
+html body main.storefront-rebuild-v1 .kejetia-official-logo,
+html body main.storefront-rebuild-v1 .product-image img,
+html body main.storefront-rebuild-v1 .product-card img,
+html body main.storefront-rebuild-v1 .category-tile img,
+html body main.storefront-rebuild-v1 .hero img {
+  transform: none;
+}
