@@ -15,6 +15,8 @@ test("final loaded stylesheet keeps category menu labels readable and bounds the
   assert.ok(repair.includes("width: min(1120px, calc(100vw - 32px)) !important;"));
   assert.ok(repair.includes("color: #303944 !important;"));
   assert.ok(repair.includes("color: #c74300 !important;"));
+  assert.ok(css.includes("font-size: 14px !important;"), "View all must use readable 14px text rather than the live 10px rule");
+  assert.ok(css.includes("font-weight: 600 !important;"));
   assert.ok(repair.includes("gap: 16px 12px !important;"));
   assert.ok(repair.includes("height: min(620px, calc(100dvh - 132px)) !important;"));
   assert.ok(repair.includes("max-height: min(620px, calc(100dvh - 132px)) !important;"));
