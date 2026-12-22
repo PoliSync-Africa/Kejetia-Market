@@ -43,7 +43,7 @@ export async function GET(request: Request) {
 
   const db = await getDatabase();
   const users = db.collection("users");
-  const baseFilter: Record<string, unknown> = role === "all" ? {} : { role: { $in: ["buyer", "seller"] } };
+  const baseFilter: Record<string, unknown> = {};
   if (role === "buyer") {
     baseFilter.role = "buyer";
     baseFilter.advertiserAccount = { $ne: true };
