@@ -92,3 +92,14 @@ test("activity summary totals and last sign-in do not change with the timeline c
   assert.ok(route.includes('complaintsFiled: complaintsFiledTotal'));
   assert.ok(route.includes('complaintsAbout: complaintsAboutTotal'));
 });
+
+test("Jobs & Careers activity is contractually tied to the storefront database, not a separate database", () => {
+  const registry = read("../src/lib/super-admin/user-activity-sources.ts");
+  const route = read("../src/app/api/super-admin/accounts/activity/route.ts");
+  assert.ok(route.includes('import { getDatabase } from "@/lib/mongodb"'));
+  assert.ok(registry.includes("shared storefront MongoDB connection via getDatabase"));
+  assert.ok(registry.includes("No separate database is permitted."));
+  assert.ok(registry.includes('id: "job_drafts"'));
+  assert.ok(registry.includes('id: "job_applications"'));
+  assert.ok(registry.includes('id: "private_cv_portfolio_files"'));
+});
