@@ -52,3 +52,12 @@ body {
   image-rendering: auto !important;
   filter: none !important;
 }
+
+/* Storefront clarity: the sticky header must not frost or blur content scrolling
+   beneath it. An opaque surface keeps text/icons crisp without disabling the
+   header's sticky positioning or normal interaction transitions. */
+.header {
+  background: #ffffff !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
