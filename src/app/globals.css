@@ -14452,12 +14452,12 @@ textarea:focus-visible,
 @media(prefers-reduced-motion:reduce){.christmas-wishes-banner,.christmas-wishes-banner::before,.christmas-wishes-banner::after,.christmas-wishes-banner .homepage-seo-heading,.christmas-wishes-santa,.christmas-wishes-fish,.christmas-wishes-sparkle{animation:none!important}}
 
 /* Christmas-tree marquee lights: the complete greeting continuously cycles through festive colours. */
-.christmas-wishes-banner .homepage-seo-heading .christmas-word{display:inline-block;color:#fff!important;animation:christmas-word-lights 3.2s ease-in-out infinite;will-change:color,text-shadow}
+.christmas-wishes-banner .homepage-seo-heading .christmas-word{display:inline-block;color:#fff;animation:christmas-word-lights 3.2s ease-in-out infinite;will-change:color,text-shadow}
 .christmas-wishes-banner .homepage-seo-heading .christmas-word-merry{animation-delay:0s}
 .christmas-wishes-banner .homepage-seo-heading .christmas-word-christmas{animation-delay:.24s}
 .christmas-wishes-banner .homepage-seo-heading .christmas-word-from{animation-delay:.48s}
 .christmas-wishes-banner .homepage-seo-heading .christmas-word-kejetia{animation-delay:.72s}
 .christmas-wishes-banner .homepage-seo-heading .christmas-word-online{animation-delay:.96s}
 .christmas-wishes-banner .homepage-seo-heading .christmas-word-mall{animation-delay:1.2s}
-@keyframes christmas-word-lights{0%,100%{color:#fff!important;text-shadow:0 0 3px rgba(255,255,255,.55),0 2px 0 rgba(0,0,0,.18)}25%{color:#ff525e!important;text-shadow:0 0 8px rgba(255,82,94,.95),0 0 17px rgba(255,82,94,.45)}50%{color:#8ff0b0!important;text-shadow:0 0 8px rgba(143,240,176,.95),0 0 17px rgba(143,240,176,.45)}75%{color:#ffe08a!important;text-shadow:0 0 8px rgba(255,224,138,.95),0 0 17px rgba(255,224,138,.45)}}
+@keyframes christmas-word-lights{0%,100%{color:#fff;text-shadow:0 0 3px rgba(255,255,255,.55),0 2px 0 rgba(0,0,0,.18)}25%{color:#ff525e;text-shadow:0 0 8px rgba(255,82,94,.95),0 0 17px rgba(255,82,94,.45)}50%{color:#8ff0b0;text-shadow:0 0 8px rgba(143,240,176,.95),0 0 17px rgba(143,240,176,.45)}75%{color:#ffe08a;text-shadow:0 0 8px rgba(255,224,138,.95),0 0 17px rgba(255,224,138,.45)}}
 @media(prefers-reduced-motion:reduce){.christmas-wishes-banner .homepage-seo-heading .christmas-word{animation:none!important;will-change:auto;color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.18)!important}}
