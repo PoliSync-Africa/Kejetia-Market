@@ -38,6 +38,7 @@ test("category bar remains in normal flow and is responsive", () => {
 test("desktop category bar contains functional promotion shortcuts and the Christmas wishes banner sits below the category carousel", async () => {
   const home = await read("../src/app/HomePageClient.tsx");
   const css = await read("../src/app/globals.css");
+  const christmasCss = css;
   const legacyCss = await read("../src/app/kejetia-updates-20261220.css");
   const category = home.indexOf('className="category-rail"');
   const wishes = home.indexOf('className="christmas-wishes-banner"');
