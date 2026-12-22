@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JobApplicationForm from "./JobApplicationForm";
+import JobSearchAssistant from "./JobSearchAssistant";
 import JobCandidateSearch from "./JobCandidateSearch";
 import Link from "next/link";
 import Image from "next/image";
@@ -480,6 +481,8 @@ export default function JobsPage() {
         </div>
         <div className="jobs-hero-panel"><ShieldCheck size={22}/><strong>Built for your next career move</strong><p>Explore opportunities across Ghana, prepare a professional profile, or create a vacancy when you are hiring.</p><button type="button" className="jobs-button jobs-button-secondary" onClick={() => setPostChooserOpen(true)}>Job seeker or employer? <span aria-hidden="true">＋</span></button></div>
       </header>
+
+      <JobSearchAssistant onSearch={value => { setQuery(value); void loadJobs(value).catch(reason => setError(reason instanceof Error ? reason.message : "Search failed.")); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
 
       <nav className="jobs-shortcuts" aria-label="Jobs and Careers tools">
         <button type="button" onClick={() => document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Explore vacancies</button>
