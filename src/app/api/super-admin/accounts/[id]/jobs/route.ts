@@ -33,14 +33,14 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (!account) return NextResponse.json({ error: "Account not found." }, { status: 404, headers: NO_STORE });
 
   const drafts = await db.collection("job_drafts")
-    .find({ ownerId: accountId, status: "draft" })
+    .find({ ownerId: accountId })
     .sort({ updatedAt: -1, _id: -1 })
     .skip((page - 1) * pageSize)
     .limit(pageSize + 1)
     .toArray();
   const hasMore = drafts.length > pageSize;
   const items = drafts.slice(0, pageSize);
-  const totalItems = await db.collection("job_drafts").countDocuments({ ownerId: accountId, status: "draft" });
+  const totalItems = await db.collection("job_drafts").countDocuments({ ownerId: accountId });
   const earliest = await db.collection("job_drafts").find({ ownerId: accountId }, { projection: { createdAt: 1 } }).sort({ createdAt: 1, _id: 1 }).limit(1).next();
 
   try {
