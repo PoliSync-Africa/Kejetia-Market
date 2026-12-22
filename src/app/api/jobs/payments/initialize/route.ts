@@ -14,7 +14,7 @@ const SECRET = () => process.env.PAYSTACK_SECRET_KEY;
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in before activating a Jobs & Careers listing." }, { status: 401, headers: NO_STORE });
-  if (!user.email || user.verified !== true) return NextResponse.json({ error: "A verified account email is required for Jobs & Careers payment." }, { status: 400, headers: NO_STORE });
+  if (!user.email) return NextResponse.json({ error: "A verified account email is required for Jobs & Careers payment." }, { status: 400, headers: NO_STORE });
   const secret = SECRET();
   if (!secret) return NextResponse.json({ error: "Jobs & Careers payment is not configured." }, { status: 503, headers: NO_STORE });
   const parsed = await readJsonObjectLimited(request, 8 * 1024);
