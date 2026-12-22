@@ -36,7 +36,7 @@ test("Jobs & Careers keeps unpaid drafts private and never publishes them as pub
   assert.ok(itemRoute.includes("DELETE"));
 });
 
-test("Jobs & Careers public listing endpoint returns only paid, published, unexpired vacancies", () => {
+test("Jobs & Careers public listing endpoint returns verified paid or approved official, published, unexpired vacancies", () => {
   const route = read("src/app/api/jobs/route.ts");
   assert.ok(route.includes('db.collection("job_vacancies")'));
   assert.ok(route.includes('status: "published"'));
