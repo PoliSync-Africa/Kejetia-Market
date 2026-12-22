@@ -101,7 +101,8 @@ test("desktop and mobile filter panels submit filter values to the server", () =
 
 test("header seller CTA reaches the dedicated onboarding workflow through its registration route", () => {
   const sellerRegisterRoute = read("../src/app/seller/register/page.tsx");
-  assert.match(storefront, /trackClassName="market-announcement-service-track"[\s\S]*?href="\/seller\/register" className="market-announcement-service-action">Start/);
+  assert.match(storefront, /trackClassName="market-announcement-service-track"[\s\S]*?href="\/seller\/register" className="market-announcement-service-action">Register as a vendor/);
+  assert.doesNotMatch(storefront, /href="\/seller\/register" className="market-announcement-service-action">Start\s*<ArrowRight/, "homepage vendor registration link must use descriptive link text for search engines");
   assert.match(sellerRegisterRoute, /redirect\("\/seller\/onboarding"\)/);
 });
 

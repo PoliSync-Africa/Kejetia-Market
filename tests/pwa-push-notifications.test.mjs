@@ -26,12 +26,16 @@ test("web push delivery uses server-only VAPID credentials and authenticated enc
   assert.match(push, /response\.status === 404 \|\| response\.status === 410/);
 });
 
-test("service worker displays push notifications and safely handles notification clicks", () => {
+test("service worker uses generic push copy and safely handles notification clicks", () => {
   const worker = read("../public/sw.js");
   assert.match(worker, /addEventListener\("push"/);
   assert.match(worker, /showNotification/);
   assert.match(worker, /addEventListener\("notificationclick"/);
   assert.match(worker, /startsWith\("\/\/"\)/);
+  assert.match(worker, /"Kejetia Online Mall"/);
+  assert.match(worker, /"You have an update\. Open the app to view it\."/);
+  assert.doesNotMatch(worker, /data\.body/);
+  assert.doesNotMatch(worker, /data\.title/);
 });
 
 test("order events trigger best-effort push without changing order authority", () => {
@@ -47,12 +51,13 @@ test("order events trigger best-effort push without changing order authority", (
 test("push opt-in is explicit and disabled when VAPID is not configured", () => {
   const component = read("../src/components/PwaPushNotifications.tsx");
   assert.match(component, /Notification\.requestPermission\(\)/);
-  assert.match(component, /Enable order alerts/);
-  assert.match(component, /Push alerts are not available yet/);
+  assert.match(component, /Enable notifications/);
+  assert.match(component, /Push notifications are not currently available/);
   assert.match(component, /pathname !== "\/"/);
-  assert.match(component, /Sign in to manage order alerts/);
+  assert.match(component, /Sign in to manage your order notification preferences/);
   assert.match(component, /installfirst/);
-  assert.match(component, /Dismiss order-alert installation tip/);
+  assert.ok(component.includes("device&apos;s home screen"));
+  assert.match(component, /Dismiss notification setup guidance/);
   assert.match(component, /INSTALL_FIRST_DISMISSAL_KEY/);
   assert.match(component, /localStorage\.setItem\(INSTALL_FIRST_DISMISSAL_KEY, "true"\)/);
 });

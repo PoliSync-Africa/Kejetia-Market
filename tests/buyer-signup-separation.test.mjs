@@ -51,29 +51,20 @@ test("public account menus send ordinary signups to the dedicated buyer route", 
   assert.ok(account.includes('href={signupContinuation || "/signup"}'));
 });
 
-test("buyer signup requires verified email, allows phone verification to be skipped, and enforces buyer role server-side", () => {
+test("buyer signup requires email verification only and enforces buyer role server-side", () => {
   assert.match(buyerSignup, /emailVerificationChallengeId: emailChallengeId/);
   assert.match(buyerSignup, /emailVerificationToken: emailToken/);
   assert.match(buyerSignup, /Verify your email \(required\)/);
-  assert.match(buyerSignup, /Phone verification is optional/);
-  assert.match(buyerSignup, /verify later in account settings/i);
-  assert.doesNotMatch(buyerSignup, /if \(!phoneVerified \|\| !phoneChallengeId \|\| !phoneToken\)/);
+  assert.doesNotMatch(buyerSignup, /phoneVerification|phoneChallenge|phoneCode|Send mobile code|Verify mobile/);
   assert.match(buyerSignup, /legalVersion: LEGAL_VERSION/);
   assert.match(signupApi, /Verify your email address before creating your account/);
-  assert.match(signupApi, /if \(wantsSeller && \(!phoneVerificationChallengeId \|\| !phoneVerificationToken\)\)/);
-  assert.match(signupApi, /Phone OTP is mandatory for sellers, but optional for buyer accounts/);
+  assert.doesNotMatch(signupApi, /phoneVerificationChallengeId|phoneVerificationToken|Phone OTP is mandatory/);
   assert.match(signupApi, /role: wantsSeller \? "seller" : "buyer"/);
-  assert.match(signupApi, /sellerStatus: wantsSeller \? "pending" : "not_seller"/);
+  assert.match(signupApi, /sellerStatus: wantsSeller \? "approved" : "not_seller"/);
 });
 
-
-test("buyers can skip phone OTP at signup and verify their number later in account settings", () => {
-  assert.match(settingsPage, /Contact verification/);
-  assert.match(settingsPage, /Phone verification is optional/);
-  assert.match(settingsPage, /Send phone verification code/);
-  assert.match(settingsPage, /Verify phone/);
-  assert.match(phoneRequestApi, /signedInEmailVerified/);
-  assert.match(phoneRequestApi, /signedInAccount\.emailVerifiedAt instanceof Date/);
-  assert.match(phoneVerifyApi, /db\.collection\("users"\)\.updateOne/);
-  assert.match(phoneVerifyApi, /phoneVerifiedAt: now/);
+test("account settings do not offer phone OTP outside birthday wishes and password recovery", () => {
+  assert.match(settingsPage, /Phone numbers are contact details only; phone OTP is not used during registration/);
+  assert.doesNotMatch(settingsPage, /\/api\/seller\/phone-verification|Send phone verification code|Verify phone/);
+  assert.doesNotMatch(buyerSignup, /\/api\/seller\/phone-verification/);
 });

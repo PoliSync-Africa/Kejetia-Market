@@ -42,7 +42,8 @@ test("category selection applies the selected category and catalogue matching ig
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const api = await readFile(new URL("../src/app/api/products/route.ts", import.meta.url), "utf8");
   assert.ok(home.includes('onClick={() => applyMegaMenuSelection("", category.name)}'), "clicking a category must apply the filter");
-  assert.ok(api.includes('if (category) baseFilter.category = { $regex: new RegExp("^" + escapeRegex(category) + "$", "i") };'), "category matching must be exact but case-insensitive");
+  assert.ok(api.includes("const categoryValues = marketplaceCategoryAliases(category);"), "canonical categories must expand to supported legacy labels");
+  assert.ok(api.includes('baseFilter.category = { $in: categoryValues.map((value) => new RegExp("^" + escapeRegex(value) + "$", "i")) };'), "category matching must be exact, case-insensitive, and preserve legacy listings");
 });
 
 test("category mega-menu is viewport-positioned and search header remains compact", async () => {
@@ -61,4 +62,34 @@ test("two announcement lanes stay fully visible and vertically centered above th
     "the black service announcement line must vertically center its content instead of clipping it at the bottom");
   assert.match(css, /announcement-lanes-layout-fix[\s\S]*?header-main\.container[\s\S]*?margin: 0 !important/,
     "the compact header must start directly below the two announcement lanes");
+});
+
+test("category bar keeps the Category wording on the orange trigger with accessible contrast", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
+
+  assert.equal(home.includes('className="kejetia-category-promo-label">Category</span>'), false,
+    "remove the duplicate Category label from the grey-bar promo row");
+  assert.equal(home.includes('className="kejetia-category-mega-trigger"') && home.includes("<span>Categories</span>"), true,
+    "keep the category wording on the orange trigger");
+  const contrastRules = css.slice(css.lastIndexOf("Final contrast authority"));
+  assert.ok(contrastRules.includes("color: #202124 !important"), "category trigger text and icon must use contrast-safe charcoal");
+  assert.ok(contrastRules.includes("background: #F36F21 !important"), "category trigger must retain the orange background");
+});
+
+
+test("category menu hides its orange trigger while open and keeps View all visible", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/kejetia-updates-20261220.css", import.meta.url), "utf8");
+
+  assert.match(home, /className="kejetia-category-mega-trigger"[\s\S]*?aria-expanded=\{megaMenuOpen\}/,
+    "the category trigger must expose the open state accessibly");
+  assert.match(home, /className="kejetia-category-view-all"[\s\S]*?View all/,
+    "the category content panel must retain its View all action");
+  assert.match(css, /kejetia-category-mega-trigger\[aria-expanded="true"\][\s\S]*?visibility: hidden !important/,
+    "hide the orange category trigger while its contents are open");
+  assert.match(css, /kejetia-category-mega-heading[\s\S]*?display: flex !important[\s\S]*?justify-content: space-between !important/,
+    "reserve a stable heading row for the View all action");
+  assert.match(css, /kejetia-category-view-all[\s\S]*?min-width: max-content !important[\s\S]*?visibility: visible !important/,
+    "keep View all visible and prevent its label from wrapping or collapsing");
 });

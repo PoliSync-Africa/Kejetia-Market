@@ -35,7 +35,7 @@ test("only the listed text animations are accepted", () => {
 
 test("a listing draft keeps a listed category and drops an unknown one", () => {
   const good = sanitizeListingDraft({ name: " Samsung A54  128GB ", description: "Clean phone with box and charger. Battery lasts all day.", category: "phones & tablets" });
-  assert.deepEqual(good, { ok: true, value: { name: "Samsung A54 128GB", description: "Clean phone with box and charger. Battery lasts all day.", category: "Phones & Tablets" } });
+  assert.deepEqual(good, { ok: true, value: { name: "Samsung A54 128GB", description: "Clean phone with box and charger. Battery lasts all day.", category: "Phones & tablets" } });
   const unknown = sanitizeListingDraft({ name: "Kente", description: "Six yards of hand woven kente cloth.", category: "Textiles" });
   assert.equal(unknown.ok && unknown.value.category, "");
   assert.equal(sanitizeListingDraft({ name: "", description: "short" }).ok, false);

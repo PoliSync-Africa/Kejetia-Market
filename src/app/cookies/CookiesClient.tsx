@@ -6,6 +6,14 @@ import { ArrowLeft, Cookie } from "lucide-react";
 
 type Consent = { necessary: true; analytics: boolean; advertising: boolean };
 const STORAGE_KEY = "kejetia-cookie-preferences";
+const DECISION_KEY = "kejetia-cookie-consent-decision";
+const MIN_REJECTION_REMINDER_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_REJECTION_REMINDER_MS = 21 * 24 * 60 * 60 * 1000;
+
+function randomRejectionReminderAt(now: number) {
+  const range = MAX_REJECTION_REMINDER_MS - MIN_REJECTION_REMINDER_MS;
+  return now + MIN_REJECTION_REMINDER_MS + Math.floor(Math.random() * (range + 1));
+}
 
 export default function CookiePreferencesPage() {
   const [analytics, setAnalytics] = useState(false);
@@ -23,8 +31,20 @@ export default function CookiePreferencesPage() {
   }, []);
   function save(nextAnalytics = analytics, nextAdvertising = advertising) {
     const consent: Consent = { necessary: true, analytics: nextAnalytics, advertising: nextAdvertising };
+    const now = Date.now();
+    const choice = nextAnalytics && nextAdvertising
+      ? "accepted"
+      : !nextAnalytics && !nextAdvertising
+        ? "rejected"
+        : "customized";
+    const decision = {
+      choice,
+      decidedAt: now,
+      ...(choice === "rejected" ? { nextReminderAt: randomRejectionReminderAt(now) } : {})
+    };
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(consent));
+      window.localStorage.setItem(DECISION_KEY, JSON.stringify(decision));
       if (!nextAnalytics) {
         window.localStorage.removeItem("kejetia-analytics-visitor");
         window.sessionStorage.removeItem("kejetia-analytics-session");

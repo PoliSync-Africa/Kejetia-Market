@@ -9,11 +9,11 @@ test("homepage brand loads the official horizontal logo directly without the Nex
   assert.notEqual(imageStart, -1);
   assert.notEqual(imageEnd, -1);
   const image = homePage.slice(imageStart, imageEnd);
-  assert.match(image, /src="\/kejetia-market-logo-380\.webp"/);
+  assert.match(image, /src="\/kejetia-market-logo-1140\.webp"/);
   assert.match(image, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
   assert.match(image, /unoptimized/);
-  assert.match(image, /width=\{380\}/);
-  assert.match(image, /height=\{127\}/);
+  assert.match(image, /width=\{1140\}/);
+  assert.match(image, /height=\{380\}/);
 
   // The legacy JPG was removed; verify the approved retained source used by the generator.
   await readFile(new URL("../public/kejetia-market-horizontal-source.JPG", import.meta.url));
@@ -25,7 +25,7 @@ test("homepage brand loads the official horizontal logo directly without the Nex
   const sharedHeader = await readFile(new URL("../src/components/KejetiaBrandHeader.tsx", import.meta.url), "utf8");
   const profileLayout = await readFile(new URL("../src/app/profile/[id]/layout.tsx", import.meta.url), "utf8");
   const footerLogo = await readFile(new URL("../public/kejetia-footer-logo.svg", import.meta.url), "utf8");
-  assert.ok(sharedHeader.includes('src="/kejetia-market-logo-380.webp"'));
+  assert.ok(sharedHeader.includes('src="/kejetia-market-logo-1140.webp"'));
   assert.ok(profileLayout.includes('`${siteUrl}/og-image.png`'));
   assert.ok(footerLogo.includes('href="/kejetia-market-logo-760.webp"'));
 });
@@ -61,7 +61,7 @@ test("responsive horizontal logo variants are generated and size-checked", async
   const logoLockup = homePage.slice(logoStart, logoEnd);
   assert.ok(!logoLockup.includes("<picture>"));
   assert.ok(!logoLockup.includes('type="image/webp"'));
-  assert.ok(logoLockup.includes('src="/kejetia-market-logo-380.webp"'));
+  assert.ok(logoLockup.includes('src="/kejetia-market-logo-1140.webp"'));
   assert.ok(assertion.includes("kejetia-market-logo-${width}.webp"));
 });
 

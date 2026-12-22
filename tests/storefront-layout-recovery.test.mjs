@@ -111,7 +111,7 @@ test("header has iPhone-inspired rounded top corners and orange Wishlist label",
   assert.match(css, /iPhone-inspired rounded upper silhouette and orange Wishlist action/);
   assert.match(css, /border-top-left-radius: 25px !important/);
   assert.match(css, /border-top-right-radius: 25px !important/);
-  assert.match(css, /wishlist-head \.wishlist-action-label[\s\S]*?color: #9A430C !important;[\s\S]*?font-size: 8px !important/);
+  assert.match(css, /wishlist-head > \.wishlist-action-label[\s\S]*?color: #F36F21 !important;[\s\S]*?font-size: 8px !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?border-top-left-radius: 21px !important/);
 });
 
@@ -161,7 +161,7 @@ test("global and premium styles use the exact sampled Kejetia orange for strong 
   const premiumCss = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(globalCss, /--brand-orange:#F36F21/);
   assert.match(globalCss, /--brand-orange-rgb:243,111,33/);
-  assert.match(globalCss, /--brand-orange-contrast:#9A430C/);
+  assert.match(globalCss, /--brand-orange-contrast:#202124/);
   assert.match(premiumCss, /--km-premium-orange: #F36F21/);
   assert.match(premiumCss, /Two-line compact announcement marquee/);
   assert.match(premiumCss, /market-announcement-service-item strong[\s\S]*?color: #171b24 !important/);

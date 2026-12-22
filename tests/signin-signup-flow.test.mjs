@@ -34,19 +34,16 @@ test("customer signup is natural and vendor registration uses the six-step selle
   assert.match(sellerOnboardingPage, /title: "Review & Submit"/);
   assert.match(sellerOnboardingPage, /step === 5 && <section className="form-stack seller-registration-review"/);
 });
-test("vendor registration requires email and mobile OTP verification before submit", () => {
+test("registration requires email OTP only and never requests phone OTP", () => {
   assert.match(accountPage, /\/api\/seller\/email-verification\/request/);
   assert.match(accountPage, /\/api\/seller\/email-verification\/verify/);
-  assert.match(accountPage, /\/api\/seller\/phone-verification\/request/);
-  assert.match(accountPage, /\/api\/seller\/phone-verification\/verify/);
+  assert.doesNotMatch(accountPage, /\/api\/seller\/phone-verification/);
   assert.match(accountPage, /emailVerificationChallengeId/);
-  assert.match(accountPage, /phoneVerificationChallengeId/);
+  assert.doesNotMatch(accountPage, /phoneVerificationChallengeId|phoneVerificationToken/);
   assert.match(sellerOnboardingPage, /\/api\/seller\/email-verification\/request/);
-  assert.match(sellerOnboardingPage, /\/api\/seller\/phone-verification\/request/);
-  assert.match(sellerOnboardingPage, /Verify your mobile number before continuing/);
-  assert.match(sellerOnboardingPage, /disabled=\{busy \|\| !emailVerificationToken \|\| !phoneVerificationToken\}/);
+  assert.doesNotMatch(sellerOnboardingPage, /\/api\/seller\/phone-verification|SMS verification code|phoneVerificationToken/);
   assert.match(signupRoute, /Verify your email address before submitting your seller registration/);
-  assert.match(signupRoute, /Verify your mobile number before submitting your seller registration/);
+  assert.doesNotMatch(signupRoute, /Verify your mobile number before submitting your seller registration|phoneVerificationChallengeId|phoneVerificationToken/);
 });
 
 test("signup links use Kejetia brand orange and OTP buttons activate only for valid contact details", () => {
@@ -54,33 +51,24 @@ test("signup links use Kejetia brand orange and OTP buttons activate only for va
   assert.ok(accountPage.includes('style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }} onClick={() => { setMode("signin")'));
   assert.match(accountPage, /isValidSignupEmail =/);
   assert.match(accountPage, /test\(form\.email\.trim\(\)\)/);
-  assert.match(accountPage, /const hasSignupPhone = form\.phone\.trim\(\)\.length > 0/);
-  assert.match(accountPage, /const isValidSignupPhone = !hasSignupPhone/);
+
   assert.match(accountPage, /isValidSignupEmail \? "button-primary" : "button-soft"/);
-  assert.match(accountPage, /hasSignupPhone && isValidSignupPhone \? "button-primary" : "button-soft"/);
+
   assert.match(accountPage, /disabled=\{contactVerificationBusy \|\| !isValidSignupEmail\}/);
-  assert.match(accountPage, /!emailVerified \|\| !hasSignupPhone \|\| !isValidSignupPhone/);
+
 });
 
-test("buyer signup requires email OTP but allows phone verification to be skipped", () => {
+test("buyer signup requires email OTP and keeps phone OTP out of registration", () => {
   assert.match(accountPage, /An email address is required to create your account/);
-  assert.match(accountPage, /Verify Ghana mobile number \(optional\)/);
-  assert.match(accountPage, /Phone verification is optional/);
-  assert.doesNotMatch(accountPage, /Both an email address and a Ghana mobile number are required/);
-  assert.doesNotMatch(accountPage, /if \(!phoneVerified \|\| !phoneVerificationChallengeId \|\| !phoneVerificationToken\)/);
+  assert.doesNotMatch(accountPage, /\/api\/seller\/phone-verification|phoneVerificationChallengeId|phoneVerificationToken/);
   assert.match(accountPage, /emailVerificationChallengeId,\s*emailVerificationToken/);
-  assert.doesNotMatch(accountPage, /required\s+readOnly=\{phoneVerified\}/);
   assert.match(buyerSignupPage, /Verify your email \(required\)/);
-  assert.match(buyerSignupPage, /Phone verification is optional/);
-  assert.doesNotMatch(buyerSignupPage, /if \(!phoneVerified \|\| !phoneChallengeId \|\| !phoneToken\)/);
-  assert.match(signupRoute, /An email address is required to create an account/);
+  assert.doesNotMatch(buyerSignupPage, /phoneVerification|phoneChallenge|phoneCode|Send mobile code|Verify mobile/);
   assert.match(signupRoute, /Verify your email address before creating your account/);
-  assert.match(signupRoute, /Phone OTP is mandatory for sellers, but optional for buyer accounts/);
-  assert.match(signupRoute, /if \(wantsSeller && \(!phoneVerificationChallengeId \|\| !phoneVerificationToken\)\)/);
+  assert.doesNotMatch(signupRoute, /Phone OTP is mandatory for sellers|phoneVerificationChallengeId|phoneVerificationToken/);
   assert.match(signupRoute, /verified: true,/);
   assert.match(signupRoute, /emailVerificationRequired: false/);
   assert.match(signupRoute, /verificationTokenHash: emailVerificationTokenHash/);
-  assert.match(signupRoute, /verificationTokenHash: tokenHash/);
   assert.match(accountPage, /Choose a password with an uppercase letter, a lowercase letter, a number and a special character/);
   assert.match(accountPage, /form\.password !== form\.confirmPassword/);
 });

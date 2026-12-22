@@ -32,8 +32,7 @@ async function postWebhook(payload, signatureOverride) {
   });
 }
 
-test("synthetic Paystack payment and refund webhooks are signed, idempotent, and financially consistent", {
-  skip: !enabled ? "Run from CI with isolated MongoDB and the loopback synthetic Paystack server." : false,
+if (enabled) test("synthetic Paystack payment and refund webhooks are signed, idempotent, and financially consistent", {
   timeout: 120_000
 }, async () => {
   assert.ok(uri, "isolated MONGODB_URI is required");

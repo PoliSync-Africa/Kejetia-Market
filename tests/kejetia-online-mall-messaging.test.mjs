@@ -41,7 +41,7 @@ test("account welcome emails are personalized and distinguish account type and n
   assert.match(welcome, /strong, unique password/);
   assert.match(welcome, /install it from your browser/);
   assert.match(vendorWelcome, /Your vendor account has been created successfully/);
-  assert.match(vendorWelcome, /Account status: Pending review/);
+  assert.match(vendorWelcome, /Account status: Approved/);
   assert.match(verificationRoute, /sendAccountWelcomeEmail/);
 });
 
@@ -110,14 +110,14 @@ test("shared navigation, registration completion and authenticator labels use cu
   const serviceWorker = read("../public/sw.js");
 
   assert.match(sharedHeader, /className="kejetia-official-logo"/);
-  assert.match(sharedHeader, /src="\/kejetia-market-logo-380\.webp"/);
+  assert.match(sharedHeader, /src="\/kejetia-market-logo-1140\.webp"/);
   assert.match(sharedHeader, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
   assert.match(sharedHeader, /aria-label="Kejetia Market branding"/);
   assert.doesNotMatch(sharedHeader, /kejetia-original-brand-card/);
-  assert.ok(sharedHeader.includes('src="/kejetia-market-logo-380.webp"'));
+  assert.ok(sharedHeader.includes('src="/kejetia-market-logo-1140.webp"'));
   assert.ok(sharedHeader.includes('alt="KEJETIA MARKET ONLINE SHOPPING MALL"'));
   assert.ok(sharedHeader.includes('className="kejetia-official-logo"'));
-  assert.ok(sharedHeader.includes('src="/kejetia-market-logo-380.webp"'));
+  assert.ok(sharedHeader.includes('src="/kejetia-market-logo-1140.webp"'));
   assert.ok(sharedHeader.includes('alt="KEJETIA MARKET ONLINE SHOPPING MALL"'));
   // The approved horizontal logo already contains the tagline; avoid requiring the retired text-only lockup.
   assert.doesNotMatch(sharedHeader, /kejetia-global-tagline/);
@@ -133,7 +133,9 @@ test("shared navigation, registration completion and authenticator labels use cu
   assert.match(accessibility, /supported Kejetia Online Mall screens/);
   assert.match(payoutRoute, /Contact Kejetia Online Mall support/);
   assert.match(superAdminMfaSetup, /Add Kejetia Online Mall to an authenticator app/);
-  assert.match(serviceWorker, /: "Kejetia Online Mall"/);
+  assert.match(serviceWorker, /showNotification\("Kejetia Online Mall"/);
+  assert.match(serviceWorker, /body: "You have an update\. Open the app to view it\."/);
+  assert.doesNotMatch(serviceWorker, /data\.(?:title|body)/);
 });
 
 

@@ -18,10 +18,6 @@ export default function BuyerSignupPage() {
   const [emailToken, setEmailToken] = useState("");
   const [emailCode, setEmailCode] = useState("");
   const [emailVerified, setEmailVerified] = useState(false);
-  const [phoneChallengeId, setPhoneChallengeId] = useState("");
-  const [phoneToken, setPhoneToken] = useState("");
-  const [phoneCode, setPhoneCode] = useState("");
-  const [phoneVerified, setPhoneVerified] = useState(false);
   const [busy, setBusy] = useState(false);
   const [otpBusy, setOtpBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -58,61 +54,33 @@ export default function BuyerSignupPage() {
   function updateEmail(value: string) {
     setForm(current => ({ ...current, email: value }));
     setEmailChallengeId(""); setEmailToken(""); setEmailCode(""); setEmailVerified(false);
-    setPhoneChallengeId(""); setPhoneToken(""); setPhoneCode(""); setPhoneVerified(false);
     setMessage("");
   }
+
   function updatePhone(value: string) {
     setForm(current => ({ ...current, phone: formatGhanaMobileInput(value) }));
-    setPhoneChallengeId(""); setPhoneToken(""); setPhoneCode(""); setPhoneVerified(false);
     setMessage("");
   }
-
-  async function requestCode(kind: "email" | "phone") {
+  async function requestEmailCode() {
     setOtpBusy(true); setMessage(""); setError(false);
     try {
-      const emailEndpoint = "/api/seller/email-verification/request";
-      const phoneEndpoint = "/api/seller/phone-verification/request";
-      const response = await fetch(kind === "email" ? emailEndpoint : phoneEndpoint, {
-        method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store",
-        body: JSON.stringify(kind === "email" ? { email: form.email.trim(), firstName: form.firstName.trim() } : {
-          email: form.email.trim(), firstName: form.firstName.trim(), phone: form.phone.trim(), emailVerificationChallengeId: emailChallengeId, emailVerificationToken: emailToken,
-        }),
-      });
+      const response = await fetch("/api/seller/email-verification/request", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store", body: JSON.stringify({ email: form.email.trim(), firstName: form.firstName.trim() }) });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok || typeof data.challengeId !== "string") throw new Error(data.error || "We couldn't send the verification code. Please try again.");
-      if (kind === "email") {
-        setEmailChallengeId(data.challengeId); setEmailToken(""); setEmailCode(""); setEmailVerified(false);
-        setPhoneChallengeId(""); setPhoneToken(""); setPhoneCode(""); setPhoneVerified(false);
-      } else {
-        setPhoneChallengeId(data.challengeId); setPhoneToken(""); setPhoneCode(""); setPhoneVerified(false);
-      }
-      setMessage(data.message || (kind === "email" ? "Email verification code sent." : "Mobile verification code sent."));
-    } catch (e) {
-      setError(true); setMessage(e instanceof Error ? e.message : "We couldn't send the verification code.");
-    } finally { setOtpBusy(false); }
+      if (!response.ok || typeof data.challengeId !== "string") throw new Error(data.error || "We couldn’t send the verification code. Please try again.");
+      setEmailChallengeId(data.challengeId); setEmailToken(""); setEmailCode(""); setEmailVerified(false); setMessage(data.message || "Email verification code sent.");
+    } catch (e) { setError(true); setMessage(e instanceof Error ? e.message : "We couldn’t send the verification code."); }
+    finally { setOtpBusy(false); }
   }
 
-  async function verifyCode(kind: "email" | "phone") {
+  async function verifyEmailCode() {
     setOtpBusy(true); setMessage(""); setError(false);
     try {
-      const response = await fetch(kind === "email" ? "/api/seller/email-verification/verify" : "/api/seller/phone-verification/verify", {
-        method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store",
-        body: JSON.stringify(kind === "email"
-          ? { email: form.email.trim(), challengeId: emailChallengeId, code: emailCode }
-          : { challengeId: phoneChallengeId, code: phoneCode }),
-      });
+      const response = await fetch("/api/seller/email-verification/verify", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store", body: JSON.stringify({ email: form.email.trim(), challengeId: emailChallengeId, code: emailCode }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data.verified !== true || typeof data.verificationToken !== "string") throw new Error(data.error || "That code could not be verified. Check it and try again.");
-      if (kind === "email") {
-        setEmailToken(data.verificationToken); setEmailVerified(true);
-        setPhoneChallengeId(""); setPhoneToken(""); setPhoneCode(""); setPhoneVerified(false);
-        setMessage("Email address verified.");
-      } else {
-        setPhoneToken(data.verificationToken); setPhoneVerified(true); setMessage("Ghana mobile number verified.");
-      }
-    } catch (e) {
-      setError(true); setMessage(e instanceof Error ? e.message : "Verification failed.");
-    } finally { setOtpBusy(false); }
+      setEmailToken(data.verificationToken); setEmailVerified(true); setMessage("Email address verified.");
+    } catch (e) { setError(true); setMessage(e instanceof Error ? e.message : "Verification failed."); }
+    finally { setOtpBusy(false); }
   }
 
   function continueStep(event: FormEvent<HTMLFormElement>) {
@@ -121,9 +89,7 @@ export default function BuyerSignupPage() {
       if (!emailVerified || !emailChallengeId || !emailToken) {
         setError(true); setMessage("Verify your email address before continuing."); return;
       }
-      if (hasPhone && !validPhone) {
-        setError(true); setMessage("Enter a phone number in +233241234567 format, or leave it blank and verify it later."); return;
-      }
+      if (hasPhone && !validPhone) { setError(true); setMessage("Enter a valid Ghana phone number in +233xxxxxxxxx format, or leave it blank."); return; }
       setStep(1); return;
     }
     if (step === 1) {
@@ -142,9 +108,7 @@ export default function BuyerSignupPage() {
     if (!emailVerified || !emailChallengeId || !emailToken) {
       setError(true); setMessage("Verify your email address before creating your account."); return;
     }
-    if (hasPhone && !validPhone) {
-      setError(true); setMessage("Enter a phone number in +233241234567 format, or leave it blank and verify it later."); return;
-    }
+    if (hasPhone && !validPhone) { setError(true); setMessage("Enter a valid Ghana phone number in +233xxxxxxxxx format, or leave it blank."); return; }
     if (form.password !== form.confirmPassword) {
       setError(true); setMessage("Your passwords do not match."); return;
     }
@@ -158,7 +122,6 @@ export default function BuyerSignupPage() {
         body: JSON.stringify({
           firstName: form.firstName.trim(), surname: form.surname.trim(), email: form.email.trim(), phone: form.phone.trim(),
           emailVerificationChallengeId: emailChallengeId, emailVerificationToken: emailToken,
-          phoneVerificationChallengeId: phoneChallengeId, phoneVerificationToken: phoneToken,
           password: form.password, dateOfBirth: form.dateOfBirth, accountType: "buyer",
           legalConsent: form.legalConsent, legalVersion: LEGAL_VERSION,
         }),
@@ -203,18 +166,11 @@ export default function BuyerSignupPage() {
           <section className="contact-verification-panel" aria-label="Email verification">
             <div className="contact-verification-item">
               <strong>{emailVerified ? "Email verified" : "Verify your email (required)"}</strong>
-              {!emailVerified && <button type="button" className={`button ${validEmail ? "button-primary" : "button-soft"}`} disabled={otpBusy || !validEmail} onClick={() => void requestCode("email")}>{otpBusy ? "Please wait…" : emailChallengeId ? "Resend email code" : "Send email code"}</button>}
-              {emailChallengeId && !emailVerified && <div className="verification-code-row"><input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={emailCode} onChange={e => setEmailCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || emailCode.length !== 6} onClick={() => void verifyCode("email")}>Verify email</button></div>}
+              {!emailVerified && <button type="button" className={`button ${validEmail ? "button-primary" : "button-soft"}`} disabled={otpBusy || !validEmail} onClick={() => void requestEmailCode()}>{otpBusy ? "Please wait…" : emailChallengeId ? "Resend email code" : "Send email code"}</button>}
+              {emailChallengeId && !emailVerified && <div className="verification-code-row"><input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={emailCode} onChange={e => setEmailCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || emailCode.length !== 6} onClick={() => void verifyEmailCode()}>Verify email</button></div>}
             </div>
           </section>
-          <label>Ghana mobile number (optional)<input type="tel" value={form.phone} onChange={e => updatePhone(e.target.value)} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233241234567 (optional)" readOnly={phoneVerified} /><small className="muted">Phone verification is optional; you can skip it now and verify later in account settings.</small></label>
-          {form.phone && <section className="contact-verification-panel" aria-label="Optional mobile verification">
-            <div className="contact-verification-item">
-              <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile (optional)"}</strong><small className="muted">You can verify this number now or skip and do it later in account settings.</small>
-              {!phoneVerified && <button type="button" className={`button ${validPhone && emailVerified ? "button-primary" : "button-soft"}`} disabled={otpBusy || !validPhone || !emailVerified} onClick={() => void requestCode("phone")}>{otpBusy ? "Please wait…" : phoneChallengeId ? "Resend mobile code" : "Send mobile code"}</button>}
-              {phoneChallengeId && !phoneVerified && <div className="verification-code-row"><input aria-label="Mobile verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={phoneCode} onChange={e => setPhoneCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" /><button type="button" className="button button-primary" disabled={otpBusy || phoneCode.length !== 6} onClick={() => void verifyCode("phone")}>Verify mobile</button></div>}
-            </div>
-          </section>}
+          <label>Ghana mobile number (optional)<input type="tel" value={form.phone} onChange={e => updatePhone(e.target.value)} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233241234567 (optional)" /><small className="muted">Contact number only. No phone OTP is required during registration.</small></label>
           <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm(current => ({ ...current, dateOfBirth: e.target.value }))} min="1900-01-01" max={maxBirthDate} required /><small className="muted">You must be at least 18. Your date of birth is private and is not shown on your public profile.</small></label>
           </>}
           {step === 1 && <>

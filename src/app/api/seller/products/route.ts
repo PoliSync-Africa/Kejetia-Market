@@ -4,6 +4,7 @@ import { readJsonObjectLimited } from "@/lib/limited-json";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { resolveActiveFeaturedPromotionKey, isProductPromotionAllowedByCalendar } from "@/lib/featured-promotion-calendar";
+import { MARKETPLACE_CATEGORY_NAMES, normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -46,8 +47,8 @@ export async function POST(request: Request) {
   const body = parsedBody.value;
   const name = typeof body?.name === "string" ? body.name.trim().slice(0, 160) : "";
   const description = typeof body?.description === "string" ? body.description.trim().slice(0, 4000) : "";
-  const allowedCategories = ["Electronics","Phones & Tablets","Computing","Fashion","Home & Living","Beauty & Personal Care","Health","Groceries","Baby & Kids","Sports & Outdoors","Automotive","Books & Stationery","Toys & Games","Jewellery & Accessories","Tools & Hardware","Other"];
-  const category = typeof body?.category === "string" ? body.category.trim() : "";
+  const allowedCategories = MARKETPLACE_CATEGORY_NAMES;
+  const category = normalizeMarketplaceCategory(body?.category);
   const price = Number(body?.price);
   const discountPercent = Number(body?.discountPercent ?? 0);
   const rawPromotion = body.promotion && typeof body.promotion === "object" && !Array.isArray(body.promotion) ? body.promotion as Record<string, unknown> : null;

@@ -22,7 +22,7 @@ export default function SellerRegistrationCompletePage() {
         const data = await response.json().catch(() => ({}));
         if (!active) return;
 
-        if (!response.ok || data.status !== "pending" || typeof data.storeName !== "string" || !data.storeName.trim()) {
+        if (!response.ok || data.status !== "approved" || typeof data.storeName !== "string" || !data.storeName.trim()) {
           setConfirmationState("error");
           return;
         }
@@ -43,7 +43,7 @@ export default function SellerRegistrationCompletePage() {
       <main className="app-page">
         <div className="app-shell">
           <section className="account-card seller-registration-success" style={{ maxWidth: 660, margin: "40px auto" }} aria-live="polite">
-            <p className="muted">Confirming that your vendor application was saved securely…</p>
+            <p className="muted">Confirming your approved vendor account…</p>
           </section>
         </div>
       </main>
@@ -57,7 +57,7 @@ export default function SellerRegistrationCompletePage() {
           <section className="account-card seller-registration-success" style={{ maxWidth: 660, margin: "40px auto" }}>
             <div className="seller-success-icon"><ShieldCheck size={30} /></div>
             <h1>We could not confirm your application yet</h1>
-            <p className="muted">We will only show registration success after the saved application is confirmed. Open Vendor Centre to check your application status, or try again shortly.</p>
+            <p className="muted">We could not confirm your vendor account yet. Open Vendor Centre to check your account status, or try again shortly.</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center", marginTop: 24 }}>
               <Link className="button button-primary" href="/seller">Vendor Centre</Link>
               <Link className="button button-soft" href="/seller/onboarding">Return to registration</Link>
@@ -77,17 +77,17 @@ export default function SellerRegistrationCompletePage() {
           <div className="seller-success-icon"><Check size={30} /></div>
           <span className="section-kicker">WELCOME TO KEJETIA ONLINE MALL</span>
           <h1>Your shop has been successfully created</h1>
-          <p className="muted">Your shop <strong>{shopName}</strong> has been saved, and your vendor registration has been received.</p>
+          <p className="muted">Your shop <strong>{shopName}</strong> has been created and your vendor account is approved.</p>
           <div className="seller-review-steps">
             <span className="seller-review-step is-complete"><Check size={15} /> Registration completed</span>
-            <span className="seller-review-step is-current"><Clock3 size={15} /> Verification in progress</span>
-            <span className="seller-review-step"><ShieldCheck size={15} /> Vendor access after approval</span>
+            <span className="seller-review-step is-complete"><ShieldCheck size={15} /> Vendor access approved</span>
+            <span className="seller-review-step is-current"><Clock3 size={15} /> Listing review before publication</span>
           </div>
-          <div style={{ padding: "18px 20px", margin: "22px 0", background: "#fff1e8", border: "1px solid rgba(243,111,33, 0.24)", borderRadius: 12, textAlign: "left" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 9, fontWeight: 800, color: "#963700" }}><Clock3 size={18} /> Estimated review time: 5 business days</div>
-            <p style={{ margin: "10px 0 0", color: "#202a24", lineHeight: 1.6 }}>Our team will review your vendor details and identity documents. Your application remains pending until a reviewer makes a decision. You can publish products only after your vendor account is approved.</p>
+          <div style={{ padding: "18px 20px", margin: "22px 0", background: "#FFF4ED", border: "1px solid rgba(243,111,33, 0.24)", borderRadius: 12, textAlign: "left" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 9, fontWeight: 800, color: "#202124" }}><ShieldCheck size={18} /> Your Vendor Centre is ready</div>
+            <p style={{ margin: "10px 0 0", color: "#202a24", lineHeight: 1.6 }}>Your vendor account is approved immediately. Submit your products from Vendor Centre; each listing remains hidden until it passes listing moderation. Identity or business-document verification, where applicable, may still be reviewed separately.</p>
           </div>
-          <p className="muted">A confirmation email will be sent to your verified email address. Check your inbox and spam folder for updates.</p>
+          <p className="muted">A confirmation email will be sent to your verified email address. Check your inbox and spam folder.</p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center", marginTop: 24 }}>
             <Link className="button button-primary" href="/seller">Vendor Centre</Link>
             <Link className="button button-soft" href="/">Return to marketplace</Link>

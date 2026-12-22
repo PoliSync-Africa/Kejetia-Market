@@ -2,7 +2,8 @@
 
 import AdminWorkspaceBrand from "@/components/AdminWorkspaceBrand";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import ActionControl from "@/components/ActionControl";
 import { ArrowLeft, RefreshCw, ShieldCheck, Search } from "lucide-react";
 
 type OrderRow = { id: string; status: string; createdAt: string | null; currency: string; subtotal: number | null; total: number | null; platformFee: number | null; itemCount: number; paymentStatus: string; hasDispute: boolean; deliveryStatus: string | null; inventoryRestored: boolean };
@@ -13,18 +14,28 @@ export default function AdminOrdersPage() {
   const [message, setMessage] = useState("Loading orders…");
   const [status, setStatus] = useState("all");
   const [query, setQuery] = useState("");
-  const [refreshKey, setRefreshKey] = useState(0);
-  useEffect(() => {
-    let cancelled = false;
+  const requestIdRef = useRef(0);
+  const loadOrders = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
     const params = new URLSearchParams({ page: "1", pageSize: "50", status });
     if (query.trim()) params.set("q", query.trim());
-    fetch("/api/admin/orders?" + params.toString(), { cache: "no-store" }).then(async response => {
+    try {
+      const response = await fetch("/api/admin/orders?" + params.toString(), { cache: "no-store" });
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Unable to load orders.");
-      if (!cancelled) { setData(payload); setMessage(""); }
-    }).catch(error => { if (!cancelled) { setData(null); setMessage(error instanceof Error ? error.message : "Unable to load orders."); } });
-    return () => { cancelled = true; };
-  }, [status, query, refreshKey]);
+      if (!response.ok) throw new Error("Unable to load historical orders.");
+      if (requestId === requestIdRef.current) { setData(payload); setMessage(""); }
+    } catch (error) {
+      if (requestId === requestIdRef.current) {
+        setData(null);
+        setMessage("Unable to load historical orders. Please try again.");
+      }
+      throw error;
+    }
+  }, [status, query]);
+  useEffect(() => {
+    void loadOrders().catch(() => {});
+    return () => { requestIdRef.current += 1; };
+  }, [loadOrders]);
   const money = (value: number | null, currency: string) => value === null ? "—" : new Intl.NumberFormat("en-GH", { style: "currency", currency: currency === "GHS" ? "GHS" : "GHS" }).format(value);
   return <main className="app-page"><div className="app-shell">
     <AdminWorkspaceBrand />
@@ -33,7 +44,7 @@ export default function AdminOrdersPage() {
     <div className="dashboard-card" style={{ marginBottom: 18 }}><div style={{ display:"flex", gap:10, flexWrap:"wrap", alignItems:"center" }}>
       <label style={{display:"flex",gap:8,alignItems:"center",flex:1,minWidth:220}}><Search size={16}/><input aria-label="Search orders" name="order-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search order ID, item or payment reference" /></label>
       <select aria-label="Filter by order status" name="order-status" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">All statuses</option>{["pending_payment","processing","paid","packed","shipped","out_for_delivery","partially_fulfilled","delivered","cancelled","refunded"].map(value=><option key={value} value={value}>{value.replaceAll("_"," ")}</option>)}</select>
-      <button type="button" onClick={()=>setRefreshKey(value=>value+1)}><RefreshCw size={15}/> Refresh</button>
+      <ActionControl onAction={loadOrders} runningLabel="Refreshing…" successMessage="Orders refreshed." errorMessage="Unable to refresh orders. Please try again."><RefreshCw size={15}/> Refresh</ActionControl>
     </div></div>
     {data && <div className="metric-grid" style={{marginBottom:18}}><div className="metric-card"><span>Matching orders</span><strong>{data.pagination.totalItems}</strong></div><div className="metric-card"><span>Disputes in view</span><strong>{data.items.filter(item=>item.hasDispute).length}</strong></div><div className="metric-card"><span>Payment not verified</span><strong>{data.items.filter(item=>item.paymentStatus!=="paid").length}</strong></div><div className="metric-card"><span>Inventory restore flag</span><strong>{data.items.filter(item=>item.inventoryRestored).length}</strong></div></div>}
     {message && <div className="form-message" role="status">{message}</div>}

@@ -31,7 +31,7 @@ test("official homepage header logo bypasses the failing Next.js image optimizer
   const imageEnd = homePage.indexOf("/>", imageStart);
   assert.notEqual(imageEnd, -1);
   const image = homePage.slice(imageStart, imageEnd);
-  assert.match(image, /src="\/kejetia-market-logo-380\.webp"/);
+  assert.match(image, /src="\/kejetia-market-logo-1140\.webp"/);
   assert.match(image, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
   assert.ok(image.includes("unoptimized"));
 });
@@ -51,6 +51,7 @@ test("homepage server catalogue state distinguishes a confirmed empty catalogue 
   assert.match(homeRoute, /initialCatalogueStatus=\{initialCatalogueStatus\}/);
   assert.match(seoProducts, /status: "available" \| "empty" \| "unavailable"/);
   assert.match(seoProducts, /status: "unavailable", links: \[\]/);
+  assert.match(seoProducts, /"vendorSubscription\.currentPeriodEndAt": \{ \$gt: now \}/, "filter expired subscriptions in the database before materializing seller profiles");
   assert.match(seoProducts, /status: "empty", links: \[\]/);
   assert.match(homePage, /initialCatalogueStatus === "empty" \? "loaded" : initialCatalogueStatus === "unavailable" \? "error" : "loading"/);
 });

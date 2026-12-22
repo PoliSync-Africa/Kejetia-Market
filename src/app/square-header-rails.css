@@ -1399,3 +1399,60 @@ main.storefront-rebuild-v1:not(#kejetia-legacy) .header .header-main.container >
     color: inherit !important; font-size: 10px !important; line-height: 12px !important;
   }
 }
+
+
+/* Final desktop-only color correction. This stylesheet loads after the older
+   compact-header rules, so it must own the effective desktop strip background.
+   Preserve the mobile color/layout and keep the Categories control orange. */
+@media (min-width: 761px) {
+  main.storefront-rebuild-v1:not(#kejetia-legacy) > header.header > section.trust-strip.kejetia-benefits-strip,
+  main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip > .container.trust-inner {
+    background: #697079 !important;
+    background-color: #697079 !important;
+    background-image: none !important;
+  }
+
+  main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip .kejetia-category-mega-trigger {
+    background: #F36F21 !important;
+  }
+}
+
+
+/* Obsolete category-bar-title rules removed: the live markup uses category-promo selectors below. */
+
+/* Desktop category strip: keep the white title treatment scoped to the active storefront
+   and start it at the same 768px breakpoint as the desktop-only heading layout. */
+@media (min-width: 768px) {
+  html body main.storefront-rebuild-v1:not(#kejetia-legacy) > header.header > section.trust-strip.kejetia-benefits-strip,
+  html body main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip > .container.trust-inner {
+    background: #697079 !important;
+    background-color: #697079 !important;
+  }
+  html body main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip .kejetia-category-promo-links {
+    display: flex !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    color: #fff !important;
+  }
+  html body main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip .kejetia-category-promo-label,
+  html body main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip .kejetia-category-promo-title {
+    color: #fff !important;
+    text-shadow: none !important;
+  }
+  html body main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip .kejetia-category-promo-label {
+    flex: 0 0 auto !important;
+    margin-right: 8px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: .04em !important;
+    text-transform: uppercase !important;
+  }
+  html body main.storefront-rebuild-v1:not(#kejetia-legacy) .kejetia-benefits-strip .kejetia-category-promo-title {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+  }
+}

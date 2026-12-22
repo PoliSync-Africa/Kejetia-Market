@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 import Image from "next/image";
-import { formatGhanaMobileInput, normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 import { ArrowLeft, Bell, Eye, Globe2, LockKeyhole, ShieldCheck, SlidersHorizontal, UserRound, AlertTriangle, Trash2, PauseCircle, Copy, Share2, Link2 } from "lucide-react";
 
 type DeliveryAddress={fullName:string;phone:string;addressLine1:string;addressLine2:string;city:string;region:string;country:string;};
@@ -13,10 +13,6 @@ type Preferences = {
   currency: "GHS"; reducedMotion: boolean;
 };
 const defaults: Preferences = { orderUpdates: true, promotions: false, sellerUpdates: true, wishlistAlerts: true, profileVisibility: true, personalizedRecommendations: true, language: "en", currency: "GHS", reducedMotion: false };
-
-function localGhanaPhone(value: unknown) {
-  return typeof value === "string" && /^\+233\d{9}$/.test(value) ? value : "";
-}
 
 export default function SettingsPage() {
   const [prefs, setPrefs] = useState<Preferences>(defaults);
@@ -37,67 +33,16 @@ export default function SettingsPage() {
   const [deliveryMessage,setDeliveryMessage]=useState("");
   const [accountEmail,setAccountEmail]=useState("");
   const [accountPhone,setAccountPhone]=useState("");
-  const [phoneVerifiedAt,setPhoneVerifiedAt]=useState<string|null>(null);
-  const [phoneChallengeId,setPhoneChallengeId]=useState("");
-  const [phoneCode,setPhoneCode]=useState("");
-  const [phoneBusy,setPhoneBusy]=useState(false);
-  const [phoneMessage,setPhoneMessage]=useState("");
   useEffect(() => {
     fetch("/api/auth/me", { cache: "no-store" }).then(async r => {
       if (!r.ok) return null;
       const data = await r.json();
       if (data?.authenticated !== true || !data.user) return null;
-      setSignedIn(true); setPhoto(data.user?.profilePhotoUrl || null); setProfileId(String(data.user?._id || data.user?.id || "")); setAccountEmail(typeof data.user?.email === "string" ? data.user.email : ""); setAccountPhone(localGhanaPhone(data.user?.phone)); setPhoneVerifiedAt(data.user?.phoneVerifiedAt ? String(data.user.phoneVerifiedAt) : null); const profileName = [data.user?.firstName || data.user?.legalFirstName, data.user?.surname || data.user?.legalSurname || data.user?.lastName].filter(Boolean).join(" "); const username = typeof data.user?.username === "string" ? data.user.username.replace(/^@/, "") : ""; const slugSource = profileName || username; setProfileSlug(slugSource.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
+      setSignedIn(true); setPhoto(data.user?.profilePhotoUrl || null); setProfileId(String(data.user?._id || data.user?.id || "")); setAccountEmail(typeof data.user?.email === "string" ? data.user.email : ""); setAccountPhone(typeof data.user?.phone === "string" && /^\+233\d{9}$/.test(data.user.phone) ? data.user.phone : ""); const profileName = [data.user?.firstName || data.user?.legalFirstName, data.user?.surname || data.user?.legalSurname || data.user?.lastName].filter(Boolean).join(" "); const username = typeof data.user?.username === "string" ? data.user.username.replace(/^@/, "") : ""; const slugSource = profileName || username; setProfileSlug(slugSource.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
       if (data.user?.settings) setPrefs(p => ({ ...p, ...Object.fromEntries(Object.entries(data.user.settings).filter(([k]) => k in defaults && k !== "currency")), currency: "GHS" }));
       return data;
     }).catch(() => {}).finally(() => setLoading(false));
   }, []);
-  async function requestPhoneVerification() {
-    if (!normalizeGhanaMobilePhone(accountPhone)) {
-      setPhoneMessage("Enter a phone number in the exact format +233xxxxxxxxx.");
-      return;
-    }
-    setPhoneBusy(true); setPhoneMessage("");
-    try {
-      const response = await fetch("/api/seller/phone-verification/request", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        cache: "no-store",
-        body: JSON.stringify({ email: accountEmail, phone: accountPhone }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || typeof data.challengeId !== "string") throw new Error(data.error || "Could not send a phone verification code.");
-      setPhoneChallengeId(data.challengeId); setPhoneCode("");
-      setPhoneMessage(data.message || "Verification code sent.");
-    } catch (error) {
-      setPhoneMessage(error instanceof Error ? error.message : "Could not send a phone verification code.");
-    } finally { setPhoneBusy(false); }
-  }
-  async function verifyPhoneVerification() {
-    if (!phoneChallengeId || !/^\d{6}$/.test(phoneCode)) {
-      setPhoneMessage("Enter the six-digit verification code.");
-      return;
-    }
-    setPhoneBusy(true); setPhoneMessage("");
-    try {
-      const response = await fetch("/api/seller/phone-verification/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        cache: "no-store",
-        body: JSON.stringify({ challengeId: phoneChallengeId, code: phoneCode }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || data.verified !== true) throw new Error(data.error || "Phone verification failed.");
-      setPhoneVerifiedAt(new Date().toISOString());
-      setAccountPhone(localGhanaPhone(accountPhone));
-      setPhoneChallengeId(""); setPhoneCode("");
-      setPhoneMessage("Your phone number has been verified and saved.");
-    } catch (error) {
-      setPhoneMessage(error instanceof Error ? error.message : "Phone verification failed.");
-    } finally { setPhoneBusy(false); }
-  }
   async function save(changes: Partial<Preferences>) {
     const next = { ...prefs, ...changes }; setPrefs(next); setSaving(true); setMessage("");
     try {
@@ -187,11 +132,9 @@ export default function SettingsPage() {
     {!loading && !signedIn && <div className="settings-card"><h2>Sign in to manage your settings</h2><p>Your preferences are saved securely to your account.</p><Link className="button button-primary" href="/account">Sign in or create account</Link></div>}
     <div className="settings-grid">
       {!loading && signedIn && <section className="settings-card"><h2><ShieldCheck size={18}/> Contact verification</h2>
-        <p>Email verification is required for your account. Phone verification is optional and can be completed now or later.</p>
+        <p>Email verification is required for registration. Phone numbers are contact details only; phone OTP is not used during registration.</p>
         <div className="setting-row"><span><strong>Email address</strong><small>{accountEmail || "No email address on file"}</small></span><span>{accountEmail ? "Required" : "Missing"}</span></div>
-        <label className="setting-row"><span><strong>Ghana mobile number</strong><small>{phoneVerifiedAt ? "Verified" : "Not verified"} · Optional</small></span><input type="tel" value={accountPhone} onChange={event => { setAccountPhone(formatGhanaMobileInput(event.target.value)); setPhoneVerifiedAt(null); setPhoneChallengeId(""); setPhoneCode(""); setPhoneMessage(""); }} placeholder="+233241234567" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} autoComplete="tel" disabled={phoneBusy} /></label>
-        {!phoneChallengeId ? <button type="button" className="button button-primary" onClick={() => void requestPhoneVerification()} disabled={phoneBusy || !accountEmail}>{phoneBusy ? "Please wait…" : "Send phone verification code"}</button> : <div className="form-stack"><label>Six-digit verification code<input value={phoneCode} onChange={event => setPhoneCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} /></label><div style={{display:"flex",gap:10,flexWrap:"wrap"}}><button type="button" className="button button-primary" onClick={() => void verifyPhoneVerification()} disabled={phoneBusy || phoneCode.length !== 6}>{phoneBusy ? "Verifying…" : "Verify phone"}</button><button type="button" className="button button-soft" onClick={() => { setPhoneChallengeId(""); setPhoneCode(""); setPhoneMessage("You can verify your phone later from this page."); }} disabled={phoneBusy}>Skip for now</button></div></div>}
-        {phoneMessage && <p role="status" className="muted">{phoneMessage}</p>}
+        <label className="setting-row"><span><strong>Ghana mobile number</strong><small>Optional contact number · no registration OTP</small></span><input type="tel" value={normalizeGhanaMobilePhone(accountPhone) || ""} readOnly placeholder="+233241234567" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} autoComplete="tel" /></label>
       </section>}
       <section className="settings-card"><h2><UserRound size={18}/> Profile & account</h2><p>Keep your account details and profile photo up to date.</p><div className="setting-row"><span className="settings-avatar">{photo ? <Image src={photo} alt="Your profile photo" width={40} height={40} unoptimized /> : <UserRound size={24}/>}</span><span style={{flex:1}}><strong>Profile photo</strong><small>{photo ? "Your updated photo is active on your account." : "Add a photo to personalize your account."}</small></span><Link href="/account" className="button button-soft">Edit</Link></div><div className="settings-footer"><Link className="button button-soft" href="/account">Account details</Link><Link className="button button-soft" href="/orders">Order history</Link></div></section>
       <section className="settings-card"><h2><UserRound size={18}/> Delivery information</h2><p>Save a default delivery address for faster checkout. You can update or delete it at any time; existing orders keep their original delivery details.</p>

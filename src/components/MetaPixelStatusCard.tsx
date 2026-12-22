@@ -108,7 +108,7 @@ export default function MetaPixelStatusCard() {
       style={{ margin: "18px 0", padding: 20, border: "1px solid var(--border, #e5e5e5)", borderRadius: 16 }}
     >
       <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-        <span aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 42, height: 42, flexShrink: 0, borderRadius: 12, background: "#fff2e8", color: "#d95700" }}>
+        <span aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 42, height: 42, flexShrink: 0, borderRadius: 12, background: "#FFF4ED", color: "#F36F21" }}>
           <Activity size={21} />
         </span>
         <div style={{ minWidth: 0, flex: 1 }}>
@@ -122,8 +122,8 @@ export default function MetaPixelStatusCard() {
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             <button type="button" className="button button-soft" onClick={() => setStatus(readPixelStatus())}><RefreshCw size={15} /> Recheck status</button>
-            <Link href="/cookies" className="button button-soft"><ShieldCheck size={15} /> Cookie preferences</Link>
-            <Link href="/" className="button button-primary"><ExternalLink size={15} /> Open public storefront</Link>
+            <Link href="/cookies" className="button button-soft"><ShieldCheck size={15} /> Enable advertising consent</Link>
+            <Link href="https://kejetiaonlinemall.com/" target="_blank" rel="noopener noreferrer" className="button button-primary"><ExternalLink size={15} /> Open public storefront</Link>
           </div>
           {status === "failed" && <p style={{ display: "flex", alignItems: "center", gap: 6, color: "#a32121", fontSize: 12, margin: "12px 0 0" }}><AlertTriangle size={14} /> This check does not expose private dashboard URLs to Meta.</p>}
           {status === "loaded" && <p style={{ display: "flex", alignItems: "center", gap: 6, color: "#146c38", fontSize: 12, margin: "12px 0 0" }}><CheckCircle2 size={14} /> Loaded state is reported by the script&apos;s onload event.</p>}

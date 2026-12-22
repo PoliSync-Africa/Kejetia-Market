@@ -13,6 +13,7 @@ import { isValidStoredCampaignCreative } from "@/lib/campaign-media";
 import { isBoostCampaign } from "@/lib/kejetia-assist-rules.mjs";
 import { recordBusinessEvent } from "@/lib/business-events";
 import { recordAdvertisingPaymentLedger } from "@/lib/advertising-payment-ledger";
+import { activateVerifiedJobsPayment } from "@/lib/jobs-careers-activation.mjs";
 
 async function postWebhook(request: Request) {
   // Bound the webhook body before buffering it for signature verification.
@@ -210,6 +211,9 @@ async function postWebhook(request: Request) {
     amount?: number | string;
     currency?: string;
     id?: number | string;
+    customer?: { email?: string };
+    paid_at?: string;
+    channel?: string;
     authorization?: { authorization_code?: string; reusable?: boolean; channel?: string; last4?: string; exp_month?: string | number; exp_year?: string | number };
   } } | null;
   try {
@@ -239,6 +243,107 @@ async function postWebhook(request: Request) {
   const client = await getMongoClient();
   const db = await getDatabase();
 
+  if (/^jobs-(seeker|hirer)-[a-f0-9]{24}-[a-f0-9]{10}$/i.test(String(reference))) {
+    const jobPayments = db.collection("job_careers_payments");
+    const jobPayment = await jobPayments.findOne({ reference });
+    if (!jobPayment) return new NextResponse("Jobs & Careers payment record not found yet", { status: 503 });
+    if (data.reference !== reference) return new NextResponse("Verified transaction reference does not match", { status: 409 });
+    const verifiedStatus = String(data.status).toLowerCase();
+
+    if (verifiedStatus === "success") {
+      try {
+        await activateVerifiedJobsPayment({ db, client, payment: jobPayment, transaction: data });
+      } catch (error) {
+        const code = error instanceof Error ? error.message : "";
+        if (["JOBS_PAYMENT_VERIFICATION_MISMATCH", "JOBS_PAYMENT_RECORD_INVALID", "JOBS_DRAFTS_CHANGED", "JOBS_PROFILE_INCOMPLETE", "JOBS_VACANCY_INCOMPLETE", "JOBS_PAYMENT_TYPE_INVALID", "JOBS_RENEWAL_AUTHORIZATION_MISSING", "JOBS_RENEWAL_TARGET_INVALID", "JOBS_RENEWAL_TARGET_CHANGED"].includes(code)) {
+          await jobPayments.updateOne({ _id: jobPayment._id, status: { $in: ["pending", "initializing", "initialization_unknown"] } }, {
+            $set: { status: "manual_review", providerStatus: "success_activation_blocked", lastVerifiedAt: new Date(), updatedAt: new Date() }
+          });
+          await db.collection("payment_reconciliation").updateOne(
+            { reference, provider: "paystack" },
+            { $setOnInsert: { reference, provider: "paystack", reason: "jobs_careers_webhook_activation_blocked", status: "manual_review", detectedAt: new Date(), userId: jobPayment.userId } },
+            { upsert: true }
+          );
+          try {
+            await db.collection("admin_audit_log").insertOne({
+              action: "jobs_careers_payment_manual_review",
+              actorRole: "system_webhook",
+              targetType: "jobs_careers_payment",
+              targetId: jobPayment._id,
+              reason: code,
+              createdAt: new Date()
+            });
+          } catch { /* Reconciliation record is the durable fallback. */ }
+          return NextResponse.json({ ok: true, jobsCareers: true, manualReview: true });
+        }
+        console.error("Jobs & Careers payment activation failed:", error);
+        return new NextResponse("Jobs & Careers activation temporarily unavailable", { status: 503 });
+      }
+      try {
+        await db.collection("payment_events").updateOne(
+          { key: `paystack:${reference}:${payload.event}` },
+          { $setOnInsert: { key: `paystack:${reference}:${payload.event}`, provider: "paystack", reference, receivedAt: new Date() } },
+          { upsert: true }
+        );
+      } catch { /* Payment activation is already committed; event logging is best-effort. */ }
+      return NextResponse.json({ ok: true, jobsCareers: true });
+    }
+
+    if (["failed", "abandoned"].includes(verifiedStatus)) {
+      await jobPayments.updateOne(
+        { _id: jobPayment._id, status: { $in: ["pending", "initializing", "initialization_unknown"] } },
+        { $set: { status: "failed", providerStatus: verifiedStatus, lastVerifiedAt: new Date(), updatedAt: new Date() } }
+      );
+      return NextResponse.json({ ok: true, jobsCareers: true, status: verifiedStatus });
+    }
+
+    if (verifiedStatus === "reversed") {
+      if (Number(data.amount) !== Number(jobPayment.amountSubunit) || String(data.currency || "").toUpperCase() !== "GHS") {
+        await jobPayments.updateOne({ _id: jobPayment._id }, { $set: { status: "manual_review", providerStatus: "reversal_details_mismatch", updatedAt: new Date() } });
+        await db.collection("payment_reconciliation").updateOne(
+          { reference, provider: "paystack" },
+          { $setOnInsert: { reference, provider: "paystack", reason: "jobs_careers_reversal_details_mismatch", status: "manual_review", detectedAt: new Date(), userId: jobPayment.userId } },
+          { upsert: true }
+        );
+        return NextResponse.json({ ok: true, jobsCareers: true, manualReview: true });
+      }
+      const session = client.startSession();
+      try {
+        await session.withTransaction(async () => {
+          await jobPayments.updateOne({ _id: jobPayment._id }, { $set: { status: "reversed", providerStatus: "reversed", reversedAt: new Date(), updatedAt: new Date() } }, { session });
+          await db.collection("job_vacancies").updateMany(
+            { paymentReference: reference, status: "published" },
+            { $set: { status: "payment_reversed", updatedAt: new Date() } },
+            { session }
+          );
+          await db.collection("job_seeker_profiles").updateMany(
+            { paymentReference: reference, status: "active" },
+            { $set: { status: "payment_reversed", discoverable: false, updatedAt: new Date() } },
+            { session }
+          );
+          await db.collection("payment_reconciliation").updateOne(
+            { reference, provider: "paystack" },
+            { $setOnInsert: { reference, provider: "paystack", reason: "jobs_careers_payment_reversed", status: "manual_review", detectedAt: new Date(), userId: jobPayment.userId } },
+            { upsert: true, session }
+          );
+          await db.collection("admin_audit_log").insertOne({
+            action: "jobs_careers_payment_reversed",
+            actorRole: "system_webhook",
+            targetType: "jobs_careers_payment",
+            targetId: jobPayment._id,
+            reason: "Verified Paystack reversal",
+            createdAt: new Date()
+          }, { session });
+        });
+      } catch (error) {
+        console.error("Jobs & Careers reversal could not be applied:", error);
+        return new NextResponse("Jobs & Careers reversal temporarily unavailable", { status: 503 });
+      } finally { await session.endSession(); }
+      return NextResponse.json({ ok: true, jobsCareers: true, status: "reversed" });
+    }
+
+    return new NextResponse("Jobs & Careers transaction status is inconclusive", { status: 503 });
+  }
 
   // Terminal statuses must be reconciled against any existing order or campaign.
   // In particular, a reversal after payment must be visible to manual reviewers.

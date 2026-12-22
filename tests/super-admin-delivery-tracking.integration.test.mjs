@@ -22,10 +22,7 @@ async function responsePayload(response) {
   }
 }
 
-test("Super Admin delivery tracking API enforces recent MFA and returns correctly filtered synthetic records", {
-  skip: !enabled
-    ? "Set RUN_DELIVERY_TRACKING_INTEGRATION=true to run against the isolated delivery API database."
-    : false,
+if (enabled) test("Super Admin delivery tracking API enforces recent MFA and returns correctly filtered synthetic records", {
   timeout: 90_000,
 }, async () => {
   assert.ok(uri, "isolated MONGODB_URI is required");

@@ -60,7 +60,7 @@ export async function GET() {
       historicalPlatformFees: Number.isFinite(totals.platformFee) ? totals.platformFee : 0,
       sellerNet: Number.isFinite(totals.sellerNet) ? totals.sellerNet : 0,
       heldPayouts,
-      eligiblePayouts,
+      eligiblePayouts
     }
   }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -229,7 +229,22 @@ test("approved homepage paid-promotion layout keeps content ordered and seller C
   assert.ok(categoryEnd > categoryStart, "category rail section must have a closing boundary");
   const categoryMarkup = home.slice(categoryStart, categoryEnd);
   assert.doesNotMatch(categoryMarkup, /category-rail-title|All products/, "the category row should not repeat the heading or All Products chip");
-  for (const tile of ["campaign-deal-flash", "campaign-deal-black-friday", "campaign-deal-christmas", "campaign-deal-top", "campaign-deal-best", "campaign-deal-verified"]) assert.ok(home.includes(tile), `missing promotion tile: ${tile}`);
+  const dealSectionStart = home.indexOf('<section id="deals" className="campaign-deal-tiles container"');
+  const dealSectionEnd = home.indexOf("</section>", dealSectionStart);
+  const dealMarkup = home.slice(dealSectionStart, dealSectionEnd);
+  assert.doesNotMatch(dealMarkup, /campaign-deal-(?:flash|top|best|verified)/, "Flash Sale, Top Deals, Best Sellers, and Verified Stores must not be duplicated in the storefront promotion tiles");
+  const promoLinksStart = home.indexOf('<nav className="kejetia-category-promo-links"');
+  const promoLinksEnd = home.indexOf("</nav>", promoLinksStart);
+  assert.ok(promoLinksStart >= 0 && promoLinksEnd > promoLinksStart, "the grey category bar must contain its dedicated shopping-shortcuts navigation");
+  const promoLinksMarkup = home.slice(promoLinksStart, promoLinksEnd);
+  assert.doesNotMatch(promoLinksMarkup, /kejetia-category-promo-title/, "Christmas wishes must sit below the category carousel, not inside the grey bar");
+  for (const label of ["Flash Sale", "Top Deals", "Best Sellers", "Verified Stores"]) {
+    assert.ok(promoLinksMarkup.includes(label), `missing category-bar shortcut: ${label}`);
+  }
+  assert.equal((promoLinksMarkup.match(/className="kejetia-category-promo-link"/g) || []).length, 5, "the grey bar must expose four shopping shortcuts plus Search Jobs");
+  assert.match(promoLinksMarkup, /href="\/jobs"[\s\S]*?Search Jobs/, "Search Jobs must be directly reachable from the grey category bar");
+  assert.match(home, /activeFeaturedSeasonalKey === "black-friday"/, "seasonal Black Friday promotions should remain available");
+  assert.match(home, /activeFeaturedSeasonalKey === "christmas"/, "seasonal Christmas promotions should remain available");
   assert.match(home, /AKWAABA · \{t\("premiumPromotion"\)\}/, "premium promotion eyebrow should retain the Akwaaba branding while using the localized label");
   for (const [language, label] of [["en", "PREMIUM PROMOTION"], ["tw", "DAWURUBƆ TITIRIW"], ["fr", "PROMOTION PREMIUM"]]) assert.ok(home.includes(`"premiumPromotion":"${label}"`), `premium promotion label should be translated for ${language}`);
   assert.match(home, /campaign-brand-spotlight/);

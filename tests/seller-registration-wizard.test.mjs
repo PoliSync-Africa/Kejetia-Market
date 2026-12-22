@@ -125,25 +125,24 @@ test("seller entry uses the shared Kejetia account page and keeps seller onboard
   assert.match(wizard, /fetch\("\/api\/auth\/me"/);
   assert.match(wizard, /fetch\("\/api\/seller\/onboard"/);
 });
-test("seller signup enforces Ghana phone OTP and the documented password policy server-side", () => {
+test("vendor registration uses email OTP only and preserves the documented password policy", () => {
   assert.match(signup, /normalizeGhanaMobilePhone\(submittedPhone\)/);
   assert.match(signup, /exact format \+233xxxxxxxxx/);
   assert.match(wizard, /maxLength=\{13\}/);
   assert.match(wizard, /placeholder="\+233xxxxxxxxx"/);
-  assert.match(signup, /phoneVerificationChallengeId/);
-  assert.match(signup, /phoneVerificationToken/);
+  assert.doesNotMatch(wizard, /phoneVerificationChallengeId|phoneVerificationToken|SMS verification code|Send SMS verification code/);
+  assert.doesNotMatch(signup, /phoneVerificationChallengeId|phoneVerificationToken|seller_phone_verification_challenges|hashSellerPhoneToken/);
   assert.match(signup, /emailVerificationChallengeId/);
   assert.match(signup, /emailVerificationToken/);
   assert.match(signup, /(?:Seller )?passwords? must include an uppercase letter, a lowercase letter, a number and a special character/i);
-  assert.match(signup, /seller_phone_verification_challenges/);
   assert.match(signup, /seller_email_verification_challenges/);
-  assert.match(signup, /verificationTokenHash: tokenHash/);
+  assert.match(signup, /verificationTokenHash: emailVerificationTokenHash/);
   assert.match(signup, /age < 21/);
   assert.match(signup, /verifySignupShopGpsLocation/);
   assert.match(signup, /ageEligibilityConsent/);
   assert.match(onboard, /age < 21/);
   assert.match(onboard, /verifyShopGpsLocation/);
-  assert.match(onboard, /SELLER_EMAIL_VERIFICATION_CONFLICT/);
+  assert.doesNotMatch(onboard, /phoneVerificationChallengeId|phoneVerificationToken|seller_phone_verification_challenges/);
 });
 
 test("individual and company applications are validated and persist dispatch/referral details", () => {
@@ -169,57 +168,48 @@ test("email OTP is rate-limited, expires, uses hashed single-use tokens and chec
   assert.match(emailHelper, /kejetia:seller-email-token:v1:/);
 });
 
-test("seller confirmation page and email confirm creation and five-business-day review", () => {
+test("seller confirmation page and email confirm immediate vendor approval", () => {
   assert.match(confirmationPage, /Your shop has been successfully created/);
-  assert.match(confirmationPage, /5 business days/);
+  assert.match(confirmationPage, /Your Vendor Centre is ready/);
+  assert.match(confirmationPage, /listing moderation/);
   assert.match(confirmationEmail, /Your vendor account has been created successfully/);
-  assert.match(confirmationEmail, /Account status: Pending review/);
+  assert.match(confirmationEmail, /Account status: Approved/);
+  assert.match(confirmationEmail, /Each new listing is reviewed separately/);
   assert.match(confirmationEmail, /never share your password or OTP with anyone/);
   assert.match(wizard, /seller\/registration-complete/);
 });
 
-test("mobile OTP is rate-limited, expires, uses hashed codes and fails closed without provider credentials", () => {
-  assert.match(phoneRequest, /isSellerPhoneVerificationConfigured\(\)/);
-  assert.match(phoneRequest, /consumeAuthRateLimit/);
-  assert.match(phoneRequest, /expiresAt: new Date\(now\.getTime\(\) \+ 10 \* 60_000\)/);
-  assert.match(phoneRequest, /sendSellerPhoneVerificationSms\(phone, code,/);
-  assert.doesNotMatch(phoneRequest, /code:\s*code[\s,}]/);
-  assert.match(phoneVerify, /attempts: \{ \$lt: 5 \}/);
-  assert.match(phoneVerify, /verificationTokenHash: tokenHash/);
-  assert.match(phoneVerify, /verificationToken: token/);
-  assert.match(phoneHelper, /createHmac\("sha256"/);
-  assert.match(phoneHelper, /export \{ normalizeGhanaMobilePhone \} from "@\/lib\/ghana-mobile";/);
-  assert.match(phoneRequest, /normalizeGhanaMobilePhone\(body\.phone\)/);
-  assert.match(wizard, /function formatGhanaMobileInput/);
-  assert.match(wizard, /placeholder="\+233xxxxxxxxx"/);
-  assert.match(wizard, /pattern="\[\+\]233\[0-9\]\{9\}"/);
-  assert.match(wizard, /Enter exactly 13 characters: \+233 followed by nine digits/);
-  assert.match(phoneHelper, /ARKESEL_API_KEY/);
-  assert.match(phoneHelper, /ARKESEL_SENDER_ID/);
+test("legacy seller phone OTP endpoints are retired and cannot be used during registration", () => {
+  assert.match(phoneRequest, /status:\s*410/);
+  assert.match(phoneRequest, /Phone OTP is not available through registration/);
+  assert.match(phoneVerify, /status:\s*410/);
+  assert.match(phoneVerify, /Phone OTP is not available through registration/);
 });
 
-test("seller application writes are inside one transaction and phone challenge is consumed atomically", () => {
+test("seller application writes and email challenge consumption are atomic", () => {
   const transactionStart = onboard.indexOf("await session.withTransaction(async () => {");
   const profileWrite = onboard.indexOf("const profileUpdate = await db.collection(\"seller_profiles\").updateOne(");
   const userWrite = onboard.indexOf("const userUpdate = await db.collection(\"users\").updateOne(");
   const clientStart = onboard.indexOf("const client = await getMongoClient();");
+  const emailConsume = onboard.indexOf("emailChallenge = await db.collection<SellerEmailVerificationChallenge>(\"seller_email_verification_challenges\").deleteOne(");
   assert.ok(clientStart >= 0 && transactionStart > clientStart);
   assert.ok(profileWrite > transactionStart, "profile mutation must be inside the transaction");
   assert.ok(userWrite > transactionStart, "user status transition must be inside the transaction");
-  assert.match(onboard, /phoneChallenge = await db\.collection(?:<SellerPhoneVerificationChallenge>)?\("seller_phone_verification_challenges"\)\.deleteOne/);
+  assert.ok(emailConsume > transactionStart, "email OTP must be consumed inside the transaction");
+  assert.doesNotMatch(onboard, /seller_phone_verification_challenges|SELLER_PHONE_VERIFICATION_CONFLICT/);
   assert.match(onboard, /SELLER_APPLICATION_ACCOUNT_CONFLICT/);
   assert.match(onboard, /SELLER_APPLICATION_PROFILE_CONFLICT/);
 });
 
-test("seller approval is blocked until email, mobile and applicable company document are verified", () => {
+test("seller approval is blocked until email and applicable company document checks pass", () => {
   assert.match(reviewApi, /email_not_verified/);
   assert.match(reviewApi, /isEligibleSellerAge/);
   assert.match(reviewApi, /age_not_eligible/);
   assert.match(reviewApi, /pendingSeller\.emailVerifiedAt \|\| pendingSeller\.verified === true/);
-  assert.match(reviewApi, /phone_not_verified/);
+  assert.doesNotMatch(reviewApi, /phone_not_verified/);
   assert.match(reviewApi, /company_document_missing/);
   assert.match(reviewUi, /details\.emailVerified/);
-  assert.match(reviewUi, /details\.phoneVerified/);
+  assert.doesNotMatch(reviewUi, /details\.phoneVerified|mobile verification/);
   assert.match(reviewUi, /details\.ownershipType === "company" && details\.businessDocumentCount === 0/);
 });
 
@@ -256,6 +246,6 @@ test("all registration and recovery flows share one accessible vivid orange acce
   assert.match(registrationStyles, /accent-color: var\(--brand-orange-contrast\) !important/);
   assert.match(registrationStyles, /\.seller-progress-track > span[\s\S]*?background: var\(--brand-orange-contrast\) !important/);
   assert.match(advertiserSignupPage, /accent-color:var\(--brand-orange-contrast\)/);
-  assert.match(confirmationPage, /fontWeight:\s*800,\s*color:\s*"#963700"/);
-  assert.match(confirmationPage, /background: "#fff1e8"/);
+  assert.match(confirmationPage, /fontWeight:\s*800,\s*color:\s*"#202124"/);
+  assert.match(confirmationPage, /background: "#FFF4ED"/);
 });

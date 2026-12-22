@@ -1,0 +1,64 @@
+/*
+ * Platform-wide visual sharpness.
+ * Keep this stylesheet last in the global CSS import order so older page-level
+ * polish cannot reintroduce image blur or reduce text rendering clarity.
+ * Visual-only: no layout, navigation, data, or interaction changes.
+ */
+
+:root {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+
+/* Keep raster assets at the browser's native resampling quality. Never blur
+   source images with CSS; decorative shadows belong on their surrounding UI. */
+img,
+picture,
+video,
+canvas {
+  image-rendering: auto;
+}
+
+
+/* Render vector icons and illustrations with precise geometry. */
+svg {
+  shape-rendering: geometricPrecision;
+  text-rendering: geometricPrecision;
+}
+
+/* Typography should remain legible and consistent across every workspace. */
+body {
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+/* Remove the frosted-glass blur from the authentication form surface: the
+   artwork remains behind it, but the form and its text render crisply. */
+.app-page.account-auth-wallpaper .seller-wizard-card {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Avoid scaling product thumbnails with a forced pixelated rendering mode. */
+.product-image img,
+.product-card img,
+.category-tile img,
+.hero img,
+.brand-logo,
+.kejetia-official-logo {
+  image-rendering: auto !important;
+  filter: none !important;
+}
+
+/* Crisp storefront surfaces: translucent blur makes text, icons and the page
+   beneath the sticky header look soft. Use an opaque surface instead. Keep
+   image resampling natural and do not apply blur filters to storefront media. */
+html body main.storefront-rebuild-v1 > header.header,
+html body main.storefront-rebuild-v1 .header {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background-color: #fff !important;
+}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import "../../seller-registration-responsive.css";
 import {
   ArrowLeft, ArrowRight, Building2, Check, CircleAlert, Clock3, Eye, EyeOff,
-  LockKeyhole, Mail, Phone, ShieldCheck, UploadCloud, UserRound,
+  LockKeyhole, Mail, ShieldCheck, UploadCloud, UserRound,
 } from "lucide-react";
 
 type OwnershipType = "individual" | "company";
@@ -54,7 +54,7 @@ const LEGAL_VERSION = "2026-11-07";
 const DRAFT_KEY = "kejetia-seller-registration-draft-v1";
 const STEPS = [
   { title: "Personal Details", description: "Tell us about yourself. These details will be used to verify your identity." },
-  { title: "Verify Contact", description: "Confirm your email address and Ghana phone number with one-time passwords (OTP)." },
+  { title: "Verify Contact", description: "Confirm your email address with a one-time code. Your Ghana phone number is collected for contact only; phone OTP is not required during registration." },
   { title: "Business Details", description: "Create your secure account and add your shop information." },
   { title: "Optional Identity Verification", description: "Verify your identity now or complete this step later after registration." },
   { title: "Eligibility Consent", description: "Confirm your eligibility and review the vendor policies." },
@@ -159,12 +159,7 @@ export default function SellerRegistrationPage() {
   const [emailCode, setEmailCode] = useState("");
   const [emailVerificationToken, setEmailVerificationToken] = useState("");
   const [emailOtpMessage, setEmailOtpMessage] = useState("");
-  const [phoneChallengeId, setPhoneChallengeId] = useState("");
-  const [phoneCode, setPhoneCode] = useState("");
-  const [phoneVerificationToken, setPhoneVerificationToken] = useState("");
-  const [profilePhoneVerified, setProfilePhoneVerified] = useState(false);
   const [otpBusy, setOtpBusy] = useState(false);
-  const [otpMessage, setOtpMessage] = useState("");
   const [saveDraft, setSaveDraft] = useState(false);
   const [draftRestored, setDraftRestored] = useState(false);
   const [sellerConsent, setSellerConsent] = useState(false);
@@ -218,7 +213,6 @@ export default function SellerRegistrationPage() {
         const profileResponse = await fetch("/api/seller/onboard", { cache: "no-store", credentials: "same-origin" });
         const profileData = await profileResponse.json().catch(() => ({}));
         if (!active || !profileResponse.ok) return;
-        setProfilePhoneVerified(profileData.phoneVerified === true);
         setExistingIdentityDocuments({
           cardFront: profileData.identityDocuments?.ghanaCardFront === true,
           cardBack: profileData.identityDocuments?.ghanaCardBack === true,
@@ -314,16 +308,6 @@ export default function SellerRegistrationPage() {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
-  function changePhone(value: string) {
-    if (phoneVerificationToken) return;
-    setForm((current) => ({ ...current, phone: value }));
-    setProfilePhoneVerified(false);
-    setPhoneVerificationToken("");
-    setPhoneChallengeId("");
-    setPhoneCode("");
-    setOtpMessage(value ? "Verify this mobile number before continuing." : "");
-  }
-
   function changeEmail(value: string) {
     if (emailVerificationToken) return;
     setForm((current) => ({ ...current, email: value }));
@@ -331,11 +315,6 @@ export default function SellerRegistrationPage() {
     setEmailChallengeId("");
     setEmailCode("");
     setEmailOtpMessage(value ? "Verify this email address before continuing." : "");
-    setProfilePhoneVerified(false);
-    setPhoneVerificationToken("");
-    setPhoneChallengeId("");
-    setPhoneCode("");
-    setOtpMessage(value ? "Verify this mobile number after your email is verified." : "");
   }
 
   function chooseFile(key: keyof Files, file: File | null) {
@@ -414,88 +393,6 @@ export default function SellerRegistrationPage() {
     }
   }
 
-  async function requestPhoneCode() {
-    setMessage("");
-    setOtpMessage("");
-    if (!emailVerificationToken || !emailChallengeId) {
-      setOtpMessage("Verify your email address before requesting a mobile verification code.");
-      return;
-    }
-    const phone = normalizeGhanaMobile(form.phone);
-    if (!phone) {
-      setOtpMessage("Enter a phone number in the exact format +233xxxxxxxxx.");
-      return;
-    }
-    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      setOtpMessage("Enter a valid email address before verifying your mobile number.");
-      return;
-    }
-    if (form.phone !== phone) setForm((current) => ({ ...current, phone: formatGhanaMobileInput(current.phone) }));
-    setOtpBusy(true);
-    try {
-      const response = await fetch("/api/seller/phone-verification/request", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        cache: "no-store",
-        body: JSON.stringify({
-          email: form.email.trim().toLowerCase(),
-          phone,
-          emailVerificationChallengeId: emailChallengeId,
-          emailVerificationToken,
-        }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setOtpMessage(data.error || "Could not send the verification code.");
-        return;
-      }
-      setPhoneChallengeId(String(data.challengeId || ""));
-      setPhoneVerificationToken("");
-      setOtpMessage(data.message || "Verification code sent. It expires in 10 minutes.");
-    } catch {
-      setOtpMessage("We could not reach the mobile verification service. Try again.");
-    } finally {
-      setOtpBusy(false);
-    }
-  }
-
-  async function verifyPhoneCode() {
-    if (!phoneChallengeId) {
-      setOtpMessage("Request a verification code first.");
-      return;
-    }
-    if (!/^\d{6}$/.test(phoneCode.trim())) {
-      setOtpMessage("Enter the six-digit code sent to your mobile number.");
-      return;
-    }
-    setOtpBusy(true);
-    setOtpMessage("");
-    try {
-      const response = await fetch("/api/seller/phone-verification/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        cache: "no-store",
-        body: JSON.stringify({ challengeId: phoneChallengeId, code: phoneCode.trim() }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || data.verified !== true || typeof data.verificationToken !== "string") {
-        setOtpMessage(data.error || "The code could not be verified.");
-        return;
-      }
-      setPhoneVerificationToken(data.verificationToken);
-      if (isExistingAccount && accountUser?.role === "seller" && sellerStatus === "pending") {
-        setProfilePhoneVerified(true);
-      }
-      setOtpMessage("Mobile number verified. You can continue registration.");
-    } catch {
-      setOtpMessage("We could not verify the code. Check your connection and try again.");
-    } finally {
-      setOtpBusy(false);
-    }
-  }
-
   function validateStep() {
     setMessage("");
     if (!formRef.current?.reportValidity()) return false;
@@ -517,19 +414,18 @@ export default function SellerRegistrationPage() {
         return false;
       }
       if (!normalizeGhanaMobile(form.phone)) {
-        setOtpMessage("Enter a valid Ghana mobile number.");
+        setMessage("Enter a valid Ghana mobile number.");
         setMessage("Check the mobile number before continuing.");
-        return false;
-      }
-      if (!phoneVerificationToken) {
-        setOtpMessage("Verify your mobile number before continuing.");
-        setMessage("Mobile verification is required for vendor registration.");
         return false;
       }
     }
     if (step === 2) {
       if (!form.whatsappSameAsPhone && form.whatsappPhone.trim() && !normalizeGhanaMobile(form.whatsappPhone)) {
         setMessage("Enter a valid WhatsApp number in the format +233xxxxxxxxx, leave it blank to offer calls only, or use your phone number for both.");
+        return false;
+      }
+      if (!form.referralSource) {
+        setMessage("Please tell us where you heard about Kejetia Online Mall.");
         return false;
       }
       if (form.referralSource === "other" && !form.referralOther.trim()) {
@@ -629,8 +525,6 @@ export default function SellerRegistrationPage() {
             verifyIdentityNow,
             ...(verifyIdentityNow ? { ghanaCardNumber: form.ghanaCardNumber.trim().toUpperCase() } : {}),
             phone: formatGhanaMobileInput(form.phone),
-            phoneVerificationChallengeId: phoneChallengeId,
-            phoneVerificationToken,
             emailVerificationChallengeId: emailChallengeId,
             emailVerificationToken,
             ageEligibilityConsent,
@@ -681,8 +575,6 @@ export default function SellerRegistrationPage() {
         dateOfBirth: form.dateOfBirth,
         verifyIdentityNow: String(verifyIdentityNow),
         ghanaCardNumber: verifyIdentityNow ? form.ghanaCardNumber.trim().toUpperCase() : "",
-        phoneVerificationChallengeId: phoneChallengeId,
-        phoneVerificationToken,
         emailVerificationChallengeId: emailChallengeId,
         emailVerificationToken,
         ageEligibilityConsent: String(ageEligibilityConsent),
@@ -779,7 +671,7 @@ export default function SellerRegistrationPage() {
     return <main className="app-page kj-auth-screen"><div className="app-shell"><Link className="back-link" href="/"><ArrowLeft size={16} /> Kejetia Online Mall</Link><section className="account-card">
       <div className="signed-in-badge">Application under review</div>
       <h1>Your vendor application is being reviewed</h1>
-      <p className="muted">You do not need to register again. You can track your status in Vendor Centre. If your application was submitted before mobile verification was introduced, verify the number on your application below.</p>
+      <p className="muted">You do not need to register again. You can track your status in Vendor Centre. </p>
       <div className="form-stack">
         <label className="field-label">Account email address
           <input type="email" value={form.email} autoComplete="email" readOnly required />
@@ -797,21 +689,6 @@ export default function SellerRegistrationPage() {
           {emailOtpMessage && <p className={emailVerificationToken ? "form-message is-success" : "form-message"} role="status" aria-live="polite">{emailOtpMessage}</p>}
           {emailVerificationToken && <p className="seller-verified-line"><Check size={16} /> Email address verified.</p>}
         </div>
-        {profilePhoneVerified ? <p className="seller-verified-line"><Check size={16} /> A verified mobile number is already recorded for your application.</p> : <div className="seller-phone-verification">
-          <h3>Verify your Ghana mobile number</h3>
-          <label className="field-label">Vendor mobile number
-            <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" required readOnly={Boolean(phoneVerificationToken)} />
-          </label>
-          <small className="muted">Enter exactly 13 characters: +233 followed by nine digits. No carrier-prefix restriction is applied.</small>
-          <button type="button" className="button button-soft" onClick={() => void requestPhoneCode()} disabled={otpBusy || !form.phone || !emailVerificationToken || Boolean(phoneVerificationToken)}>{otpBusy ? "Sending…" : phoneVerificationToken ? "Phone verified" : phoneChallengeId ? "Resend SMS code" : "Send SMS verification code"}</button>
-          {phoneChallengeId && !phoneVerificationToken && <div className="form-grid">
-            <label className="field-label">SMS verification code
-              <input value={phoneCode} onChange={(event) => setPhoneCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" required />
-            </label>
-            <div className="seller-code-actions"><button type="button" className="button button-primary" onClick={() => void verifyPhoneCode()} disabled={otpBusy}>{otpBusy ? "Checking…" : "Verify phone"}</button></div>
-          </div>}
-          {otpMessage && <p className={phoneVerificationToken ? "form-message is-success" : "form-message"} role="status" aria-live="polite">{otpMessage}</p>}
-        </div>}
       </div>
       <Link className="button button-primary" href="/seller">Continue to Vendor Centre</Link>
       <Link className="button button-soft" href="/account">Account</Link>
@@ -877,22 +754,10 @@ export default function SellerRegistrationPage() {
               {emailOtpMessage && <p className={emailVerificationToken ? "form-message is-success" : "form-message"} role="status" aria-live="polite">{emailOtpMessage}</p>}
               {emailVerificationToken && <p className="seller-verified-line"><Check size={16} /> Email address verified and locked.</p>}
             </div>
-            <label className="field-label"><span><Phone size={15} /> Ghana Phone number <strong>Required</strong></span>
-              <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => changePhone(formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" aria-describedby="seller-phone-help" required readOnly={Boolean(phoneVerificationToken)} />
-              <small id="seller-phone-help" className="muted">Enter only the international format +233xxxxxxxxx. You cannot change it after verification.</small>
+            <label className="field-label"><span>Ghana Phone number <strong>Required</strong></span>
+              <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => update("phone", formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" aria-describedby="seller-phone-help" required />
+              <small id="seller-phone-help" className="muted">Enter exactly 13 characters: +233 followed by nine digits. Use the exact format +233xxxxxxxxx. This is a contact number only; no SMS verification is needed during registration.</small>
             </label>
-            <div className="seller-phone-verification">
-              <div><h3>Verify your phone number</h3><p className="muted">Enter the six-digit SMS code sent to {normalizeGhanaMobile(form.phone) || "your mobile number"}. It expires in 10 minutes.</p></div>
-              <button type="button" className="button button-soft" onClick={() => void requestPhoneCode()} disabled={otpBusy || !form.phone || !emailVerificationToken || Boolean(phoneVerificationToken)}>{otpBusy ? "Sending…" : phoneVerificationToken ? "Phone verified" : phoneChallengeId ? "Resend SMS code" : "Send SMS verification code"}</button>
-              {phoneChallengeId && !phoneVerificationToken && <div className="form-grid">
-                <label className="field-label">SMS verification code
-                  <input value={phoneCode} onChange={(event) => setPhoneCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" required />
-                </label>
-                <div className="seller-code-actions"><button type="button" className="button button-primary" onClick={() => void verifyPhoneCode()} disabled={otpBusy}>{otpBusy ? "Checking…" : "Verify phone"}</button></div>
-              </div>}
-              {otpMessage && <p className={phoneVerificationToken ? "form-message is-success" : "form-message"} role="status" aria-live="polite">{otpMessage}</p>}
-              {phoneVerificationToken && <p className="seller-verified-line"><Check size={16} /> Phone number verified and locked.</p>}
-            </div>
           </section>}
 
           {step === 2 && <section className="form-stack" aria-label="Password">
@@ -948,7 +813,7 @@ export default function SellerRegistrationPage() {
             </label>
             <section className="form-stack" aria-label="Customer contact options">
               <h3>Customer contact options</h3>
-              <p className="muted">Choose the number customers should use to call you and the number they should use to contact you on WhatsApp. Your verified account number remains the phone-call contact unless you choose a different WhatsApp number.</p>
+              <p className="muted">Choose the number customers should use to call you and the number they should use to contact you on WhatsApp. Your account phone number remains the phone-call contact unless you choose a different WhatsApp number.</p>
               <label className="field-label" style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
                 <input
                   type="checkbox"
@@ -1028,8 +893,8 @@ export default function SellerRegistrationPage() {
               <input value={form.dispatchLocation} onChange={(event) => update("dispatchLocation", event.target.value)} maxLength={200} placeholder="Dispatch address anywhere in Ghana (optional)" />
               <small className="muted">Use an address within your selected shop city.</small>
             </label>
-            <label className="field-label">Where did you hear about Kejetia Online Mall? <span className="muted">(optional)</span>
-              <select value={form.referralSource} onChange={(event) => update("referralSource", event.target.value as ReferralSource | "")}>
+            <label className="field-label">Where did you hear about Kejetia Online Mall? <strong>Required</strong>
+              <select value={form.referralSource} onChange={(event) => update("referralSource", event.target.value as ReferralSource | "")} required>
                 <option value="">Choose a source</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option><option value="instagram">Instagram</option><option value="google">Google / another search engine</option><option value="friend">Friend or family referral</option><option value="whatsapp">WhatsApp</option><option value="advertisement">Online advertisement</option><option value="radio">Radio</option><option value="television">Television</option><option value="influencer">Influencer / content creator</option><option value="event">Event / community outreach</option><option value="other">Other</option>
               </select>
             </label>
@@ -1093,7 +958,7 @@ export default function SellerRegistrationPage() {
               <h3>Verified Contact</h3>
               <dl>
                 <div><dt>Email address</dt><dd>{form.email || "Not provided"} {emailVerificationToken && <span className="seller-verified-line"><Check size={14} /> Verified</span>}</dd></div>
-                <div><dt>Ghana phone number</dt><dd>{normalizeGhanaMobile(form.phone) || form.phone || "Not provided"} {phoneVerificationToken && <span className="seller-verified-line"><Check size={14} /> Verified</span>}</dd></div>
+                <div><dt>Ghana phone number</dt><dd>{normalizeGhanaMobile(form.phone) || form.phone || "Not provided"}</dd></div>
               </dl>
             </section>
             <section className="seller-review-panel">
@@ -1126,13 +991,13 @@ export default function SellerRegistrationPage() {
               }} /> Save shop details in this tab</label>}
               {step < STEPS.length - 1
                 ? <button type="submit" className="button button-primary" disabled={busy}>{"Continue"} <ArrowRight size={16} /></button>
-                : <button type="submit" className="button button-primary" disabled={busy || !emailVerificationToken || !phoneVerificationToken}>{busy ? "Submitting…" : "Submit vendor application"} <ArrowRight size={16} /></button>}
+                : <button type="submit" className="button button-primary" disabled={busy || !emailVerificationToken}>{busy ? "Submitting…" : "Submit vendor application"} <ArrowRight size={16} /></button>}
             </div>
           </div>
           {draftRestored && <p className="seller-draft-note" role="status">Saved shop details were restored for this browser tab. Passwords, contact details, registration numbers, identity numbers, OTPs and uploaded files are never saved in the draft.</p>}
         </form>
       </section>
-      <p className="seller-registration-footnote"><ShieldCheck size={16} /><span className="seller-registration-footnote-copy">Email and Ghana mobile OTPs are both required. Sellers must be at least 21 and have a physical shop anywhere in Ghana. Choose the correct region and enter your town or city. GPS verification is optional; when provided, it must verify a location in Ghana. Product publishing is available after seller approval.</span></p>
+      <p className="seller-registration-footnote"><ShieldCheck size={16} /><span className="seller-registration-footnote-copy">Email verification is required; phone numbers are collected for contact only. Sellers must be at least 21 and have a physical shop anywhere in Ghana. Choose the correct region and enter your town or city. GPS verification is optional; when provided, it must verify a location in Ghana. Product publishing is available after seller approval.</span></p>
       <div className="seller-registration-links"><Link href="/account">Already have an account? Sign in</Link><Link href="/seller-guide">Vendor guide</Link><Link href="/seller-policies">Vendor policies</Link></div>
     </div>
   </main>;

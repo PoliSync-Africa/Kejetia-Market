@@ -21,10 +21,11 @@ test("seller onboarding has six guarded stages and a separate persisted-success 
   assert.match(onboardingPage, /if \(step < STEPS\.length - 1\)/);
 });
 
-test("seller registration success is shown only after persisted pending status and shop name are fetched", () => {
+test("seller registration success is shown only after persisted approved status and shop name are fetched", () => {
   assert.match(completionPage, /fetch\("\/api\/seller\/onboard"/);
-  assert.match(completionPage, /data\.status !== "pending"/);
+  assert.match(completionPage, /data\.status !== "approved"/);
   assert.match(completionPage, /typeof data\.storeName !== "string"/);
   assert.match(completionPage, /setShopName\(data\.storeName\.trim\(\)\.slice\(0, 100\)\)/);
-  assert.match(completionPage, /Estimated review time: 5 business days/);
+  assert.match(completionPage, /Your Vendor Centre is ready/);
+  assert.match(completionPage, /listing moderation/);
 });

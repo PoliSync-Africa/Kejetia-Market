@@ -4,6 +4,7 @@ import { calculateProductPricing } from "@/lib/product-pricing";
 import { getDatabase } from "@/lib/mongodb";
 import { toPublicProduct } from "@/lib/public-product";
 import { FEATURED_SEASONAL_PROMOTIONS, resolveActiveFeaturedPromotionKey, isProductPromotionAllowedByCalendar } from "@/lib/featured-promotion-calendar";
+import { marketplaceCategoryAliases, normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,11 @@ const MAX_CATALOGUE_PRICE = 1_000_000_000;
 
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get("q")?.trim().slice(0, 100) || "";
-  const category = request.nextUrl.searchParams.get("category")?.trim().slice(0, 80) || "";
+  const requestedCategory = request.nextUrl.searchParams.get("category")?.trim().slice(0, 80) || "";
+  const category = requestedCategory ? normalizeMarketplaceCategory(requestedCategory) : "";
+  if (requestedCategory && !category) {
+    return NextResponse.json({ error: "Product category is invalid." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
   const requestedBusinessType = request.nextUrl.searchParams.get("businessType")?.trim().toLowerCase() || "";
   const allowedBusinessTypes = ["retail", "wholesale", "suppliers", "manufacturers"];
   const businessType = allowedBusinessTypes.includes(requestedBusinessType) ? requestedBusinessType : "";
@@ -80,7 +85,10 @@ export async function GET(request: NextRequest) {
     const calendarSettings = await db.collection<{ _id: string; schedule?: unknown; updatedAt?: Date; updatedBy?: unknown; defaultLowStockThreshold?: number }>("platform_settings").findOne({ _id: "featured_promotion_calendar" }, { projection: { schedule: 1 } });
     const activeSeasonalKey = resolveActiveFeaturedPromotionKey(calendarSettings?.schedule, new Date());
     const baseFilter: Record<string, unknown> = { status: "active" };
-    if (category) baseFilter.category = { $regex: new RegExp("^" + escapeRegex(category) + "$", "i") };
+    if (category) {
+      const categoryValues = marketplaceCategoryAliases(category);
+      baseFilter.category = { $in: categoryValues.map((value) => new RegExp("^" + escapeRegex(value) + "$", "i")) };
+    }
     if (query) {
       const safeQuery = escapeRegex(query);
       baseFilter.$or = ["name", "description", "category", "brand"].map((field) => ({

@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
+import { VENDOR_SUBSCRIPTION_PRICING } from "@/lib/vendor-subscription-pricing.mjs";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { canAccessSellerOnboarding, canStartSellerOnboarding } from "@/lib/role-permissions.mjs";
-import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
+import { normalizeGhanaMobilePhone } from "@/lib/seller-phone-verification";
 import { hashSellerEmailToken, type SellerEmailVerificationChallenge } from "@/lib/seller-email-verification";
 import { sendVendorRegistrationConfirmationEmail } from "@/lib/seller-confirmation-email";
 import { encryptSellerPayoutDetails, getSellerPayoutEncryptionKey } from "@/lib/seller-payout-security";
@@ -74,7 +75,7 @@ export async function GET() {
  if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
  if(!canAccessSellerOnboarding(user.role)) return NextResponse.json({error:"Vendor onboarding is available to buyer and vendor accounts only."},{status:403,headers:{"Cache-Control":"no-store"}});
  const db=await getDatabase();
- const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,identityVerificationStatus:1,phone:1,phoneVerifiedAt:1,ghanaPostGpsAddress:1,shopLocation:1,dispatchLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,ownershipType:1,companyName:1,referralSource:1,referralOther:1,whatsappPhone:1,whatsappSameAsPhone:1,businessDocumentKeys:1,ghanaCardFrontKey:1,ghanaCardBackKey:1,passportPhotoKey:1,updatedAt:1}});
+ const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,identityVerificationStatus:1,phone:1,ghanaPostGpsAddress:1,shopLocation:1,dispatchLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,ownershipType:1,companyName:1,referralSource:1,referralOther:1,whatsappPhone:1,whatsappSameAsPhone:1,businessDocumentKeys:1,ghanaCardFrontKey:1,ghanaCardBackKey:1,passportPhotoKey:1,updatedAt:1}});
  return NextResponse.json({
   status:user.sellerStatus||profile?.status||"not_applied",
   storeName:profile?.storeName||"",
@@ -86,7 +87,6 @@ export async function GET() {
   whatsappPhone:profile?.whatsappPhone||profile?.phone||user.phone||"",
   // Unticked until the vendor chooses it; a saved profile keeps what it stored.
   whatsappSameAsPhone:profile ? profile.whatsappSameAsPhone !== false : false,
-  phoneVerified:Boolean(profile?.phoneVerifiedAt),
   businessCertificateNumber:profile?.businessCertificateNumber||"",
   businessType:profile?.businessType||user.businessType||"",
   legalFirstName:profile?.legalFirstName||user.firstName||"",
@@ -160,8 +160,6 @@ export async function POST(request: Request) {
   if (!phone) {
     return NextResponse.json({ error: "Enter a valid Ghana mobile number in the exact format +233xxxxxxxxx." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
-  const phoneVerificationChallengeId = typeof body?.phoneVerificationChallengeId === "string" ? body.phoneVerificationChallengeId.trim() : "";
-  const phoneVerificationToken = typeof body?.phoneVerificationToken === "string" ? body.phoneVerificationToken.trim() : "";
   const emailVerificationChallengeId = typeof body?.emailVerificationChallengeId === "string" ? body.emailVerificationChallengeId.trim() : "";
   const emailVerificationToken = typeof body?.emailVerificationToken === "string" ? body.emailVerificationToken.trim() : "";
   const ageEligibilityConsent = body?.ageEligibilityConsent === true;
@@ -246,7 +244,10 @@ export async function POST(request: Request) {
   if (!legalFirstName || !legalSurname || !dateOfBirth || !phone || !shopLocation || !storeName || !country || !townCity || !isAllowedSellerRegion || !allowedGhanaRegions.some((allowed) => allowed.toLocaleLowerCase("en") === normalizedRegion) || !allowedBusinessTypes.includes(businessType) || !allowedOwnershipTypes.includes(ownershipType)) {
     return NextResponse.json({ error: "Complete all required identity, contact and store fields, including a valid Ghana region and town or city." }, { status: 400 });
   }
-  if (referralSource && !allowedReferralSources.includes(referralSource)) {
+  if (!referralSource) {
+    return NextResponse.json({ error: "Please tell us where you heard about Kejetia Online Mall." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  if (!allowedReferralSources.includes(referralSource)) {
     return NextResponse.json({ error: "Choose where you heard about Kejetia Online Mall." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   if (referralSource === "other" && !referralOther) {
@@ -282,13 +283,11 @@ export async function POST(request: Request) {
   if (!user.email || (account.email && String(account.email).toLowerCase() !== user.email.toLowerCase())) {
     return NextResponse.json({ error: "Vendor applications require a valid email address on your account." }, { status: 400 });
   }
-  let phoneTokenHash: string;
   let emailTokenHash: string;
   try {
-    phoneTokenHash = hashSellerPhoneToken(phoneVerificationToken);
     emailTokenHash = hashSellerEmailToken(emailVerificationToken);
   } catch {
-    return NextResponse.json({ error: "Email or mobile verification is not configured securely. Please contact support." }, { status: 503 });
+    return NextResponse.json({ error: "Email verification is not configured securely. Please contact support." }, { status: 503 });
   }
   const verifiedEmailChallenge = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({
     _id: emailVerificationChallengeId,
@@ -300,18 +299,6 @@ export async function POST(request: Request) {
   });
   if (!verifiedEmailChallenge) {
     return NextResponse.json({ error: "Your email verification has expired or does not match this account. Verify your email again." }, { status: 400, headers: { "Cache-Control": "no-store" } });
-  }
-  const verifiedPhoneChallenge = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({
-    _id: phoneVerificationChallengeId,
-    userId: user._id,
-    phone,
-    email: user.email.toLowerCase(),
-    verifiedAt: { $type: "date" },
-    verificationTokenHash: phoneTokenHash,
-    expiresAt: { $gt: new Date() }
-  });
-  if (!verifiedPhoneChallenge) {
-    return NextResponse.json({ error: "Your mobile verification has expired or does not match this account. Verify your phone again." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
   const nowUtc = new Date();
   const todayUtc = new Date(Date.UTC(nowUtc.getUTCFullYear(), nowUtc.getUTCMonth(), nowUtc.getUTCDate()));
@@ -363,17 +350,6 @@ export async function POST(request: Request) {
     await session.withTransaction(async () => {
       // Reset on every attempt: the driver may run this callback more than once.
       let manualReviewReason: string | null = null;
-      const phoneChallenge = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").deleteOne({
-        _id: phoneVerificationChallengeId,
-        userId: user._id,
-        phone,
-        email: user.email!.toLowerCase(),
-        verifiedAt: { $type: "date" },
-        verificationTokenHash: phoneTokenHash,
-        expiresAt: { $gt: submittedAt }
-      }, { session });
-      if (phoneChallenge.deletedCount !== 1) throw new Error("SELLER_PHONE_VERIFICATION_CONFLICT");
-
       const emailChallenge = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").deleteOne({
         _id: emailVerificationChallengeId,
         userId: user._id,
@@ -392,7 +368,7 @@ export async function POST(request: Request) {
 
       const currentProfile = await db.collection("seller_profiles").findOne(
         { userId: user._id },
-        { session, projection: { status: 1, ghanaCardNumber: 1, identityVerificationStatus: 1, ghanaCardFrontKey: 1, ghanaCardAiVerification: 1, ghanaCardManualReview: 1 } }
+        { session, projection: { status: 1, vendorSubscription: 1, ghanaCardNumber: 1, identityVerificationStatus: 1, ghanaCardFrontKey: 1, ghanaCardAiVerification: 1, ghanaCardManualReview: 1 } }
       );
       if (["pending", "approved", "suspended"].includes(String(currentProfile?.status || ""))) {
         throw new Error("SELLER_APPLICATION_PROFILE_CONFLICT");
@@ -450,11 +426,20 @@ export async function POST(request: Request) {
             referralOther: referralSource === "other" ? referralOther : "",
             whatsappPhone,
             whatsappSameAsPhone,
-            phoneVerifiedAt: submittedAt,
             consentGivenAt: submittedAt,
             ageEligibilityConfirmedAt: submittedAt,
             submittedAt,
-            status: "pending",
+            status: "approved",
+            approvedAt: submittedAt,
+            approvalMethod: "automatic_registration",
+            ...(!currentProfile?.vendorSubscription?.trialStartedAt && !currentProfile?.vendorSubscription?.currentPeriodEndAt ? {
+              "vendorSubscription.status": "pending_first_listing",
+              "vendorSubscription.currency": VENDOR_SUBSCRIPTION_PRICING.currency,
+              "vendorSubscription.monthlyPriceGhs": VENDOR_SUBSCRIPTION_PRICING.standardMonthlyPriceGhs,
+              "vendorSubscription.introductoryMonthlyPriceGhs": VENDOR_SUBSCRIPTION_PRICING.introductoryMonthlyPriceGhs,
+              "vendorSubscription.yearlyPriceGhs": VENDOR_SUBSCRIPTION_PRICING.annualPriceGhs,
+              "vendorSubscription.updatedAt": submittedAt,
+            } : {}),
             updatedAt: submittedAt
           },
           $setOnInsert: { createdAt: submittedAt },
@@ -484,9 +469,8 @@ export async function POST(request: Request) {
         { _id: user._id, role: { $in: ["buyer", "seller"] }, sellerStatus: { $nin: ["pending", "approved", "suspended"] } },
         { $set: {
           role: "seller",
-          sellerStatus: "pending",
+          sellerStatus: "approved",
           phone,
-          phoneVerifiedAt: submittedAt,
           businessType,
           ownershipType,
           ...(companyName ? { companyName } : {}),
@@ -508,7 +492,7 @@ export async function POST(request: Request) {
       // Keep the submitted application if the notification provider is temporarily unavailable.
       console.error("Seller confirmation email delivery failed.");
     }
-    return NextResponse.json({ ok: true, status: "pending", message: "Your shop profile has been created and submitted for seller review." }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ ok: true, status: "approved", message: "Your vendor account is approved. You can access Vendor Centre now. New listings remain pending review until approved." }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (isSellerStoreNameDuplicateError(error)) {
       return NextResponse.json({ error: "This shop name is already taken. Please choose another name." }, { status: 409, headers: { "Cache-Control": "no-store" } });
@@ -524,9 +508,6 @@ export async function POST(request: Request) {
     }
     if (error instanceof Error && error.message === "SELLER_APPLICATION_IDENTITY_CONFLICT") {
       return NextResponse.json({ error: "Your Ghana Card front is no longer on file. Upload it again and submit, or choose to verify later." }, { status: 409, headers: { "Cache-Control": "no-store" } });
-    }
-    if (error instanceof Error && error.message === "SELLER_PHONE_VERIFICATION_CONFLICT") {
-      return NextResponse.json({ error: "Your mobile verification was already used or expired. Verify your mobile number again." }, { status: 409, headers: { "Cache-Control": "no-store" } });
     }
     if (error instanceof Error && error.message === "SELLER_EMAIL_VERIFICATION_CONFLICT") {
       return NextResponse.json({ error: "Your email verification was already used or expired. Verify your email address again." }, { status: 409, headers: { "Cache-Control": "no-store" } });

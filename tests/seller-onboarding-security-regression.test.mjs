@@ -8,24 +8,17 @@ const signup = read("../src/app/api/auth/signup/route.ts");
 const products = read("../src/app/api/seller/products/route.ts");
 const onboardingPage = read("../src/app/seller/onboarding/page.tsx");
 
-test("seller onboarding requires both verified, unexpired, account-bound OTP challenges", () => {
+test("seller onboarding requires a verified, unexpired, account-bound email OTP only", () => {
   const emailLookup = onboard.indexOf('collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({');
-  const phoneLookup = onboard.indexOf('collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({');
   assert.ok(emailLookup >= 0, "email verification challenge lookup must exist");
-  assert.ok(phoneLookup > emailLookup, "mobile challenge must also be checked");
   const emailGuard = onboard.slice(emailLookup, onboard.indexOf("if (!verifiedEmailChallenge)", emailLookup));
-  const phoneGuard = onboard.slice(phoneLookup, onboard.indexOf("if (!verifiedPhoneChallenge)", phoneLookup));
-  for (const [label, guard] of [["email", emailGuard], ["mobile", phoneGuard]]) {
-    assert.match(guard, /userId: user\._id/, `${label} challenge must belong to the signed-in account`);
-    assert.match(guard, /verifiedAt: \{ \$type: "date" \}/, `${label} challenge must be verified`);
-    assert.match(guard, /verificationTokenHash:/, `${label} challenge must match the hashed token`);
-    assert.match(guard, /expiresAt: \{ \$gt: new Date\(\) \}/, `${label} challenge must be unexpired`);
-  }
+  assert.match(emailGuard, /userId: user\._id/);
   assert.match(emailGuard, /email: user\.email\.toLowerCase\(\)/);
-  assert.match(phoneGuard, /phone,/);
-  assert.match(phoneGuard, /email: user\.email\.toLowerCase\(\)/);
-  assert.match(onboard, /hashSellerPhoneToken\(phoneVerificationToken\)/);
+  assert.match(emailGuard, /verifiedAt: \{ \$type: "date" \}/);
+  assert.match(emailGuard, /verificationTokenHash:/);
+  assert.match(emailGuard, /expiresAt: \{ \$gt: new Date\(\) \}/);
   assert.match(onboard, /hashSellerEmailToken\(emailVerificationToken\)/);
+  assert.doesNotMatch(onboard, /seller_phone_verification_challenges|hashSellerPhoneToken|phoneVerificationToken/);
 });
 
 test("seller onboarding accepts vendors from all 16 Ghana regions and keeps GPS optional", () => {
@@ -50,17 +43,31 @@ test("seller onboarding accepts vendors from all 16 Ghana regions and keeps GPS 
   assert.doesNotMatch(onboardingPage, /Vendor shops must be in Accra or Kumasi/);
 });
 
-test("seller onboarding consumes both OTP challenges atomically with the application transaction", () => {
+test("seller onboarding consumes the email OTP atomically with the application transaction", () => {
   const transaction = onboard.indexOf("await session.withTransaction(async () => {");
-  const phoneConsume = onboard.indexOf('collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").deleteOne({');
   const emailConsume = onboard.indexOf('collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").deleteOne({');
   assert.ok(transaction >= 0, "application persistence must use a transaction");
-  assert.ok(phoneConsume > transaction, "mobile OTP must be consumed inside the transaction");
-  assert.ok(emailConsume > phoneConsume, "email OTP must be consumed inside the transaction too");
-  assert.match(onboard.slice(phoneConsume, emailConsume), /expiresAt: \{ \$gt: submittedAt \}/);
+  assert.ok(emailConsume > transaction, "email OTP must be consumed inside the transaction");
   assert.match(onboard.slice(emailConsume, onboard.indexOf("const currentUser", emailConsume)), /expiresAt: \{ \$gt: submittedAt \}/);
-  assert.match(onboard, /SELLER_PHONE_VERIFICATION_CONFLICT/);
+  assert.doesNotMatch(onboard, /seller_phone_verification_challenges|SELLER_PHONE_VERIFICATION_CONFLICT/);
   assert.match(onboard, /SELLER_EMAIL_VERIFICATION_CONFLICT/);
+});
+
+test("vendor registration auto-approves accounts while keeping new listings in moderation", () => {
+  const signupRoute = read("../src/app/api/auth/signup/route.ts");
+  const confirmationEmail = read("../src/lib/seller-confirmation-email.ts");
+  const completionPage = read("../src/app/seller/registration-complete/page.tsx");
+  assert.match(onboard, /sellerStatus: "approved"/);
+  assert.match(onboard, /status: "approved",\s*approvedAt: submittedAt,\s*approvalMethod: "automatic_registration"/);
+  assert.match(onboard, /status: "approved", message: "Your vendor account is approved/);
+  assert.match(signupRoute, /sellerStatus: wantsSeller \? "approved" : "not_seller"/);
+  assert.match(signupRoute, /status: "approved",\s*approvedAt: now,\s*approvalMethod: "automatic_registration"/);
+  assert.match(signupRoute, /status: "approved",\s*approvedAt: now,\s*approvalMethod: "automatic_registration"/);
+  assert.match(confirmationEmail, /Account status: Approved\./);
+  assert.match(completionPage, /data\.status !== "approved"/);
+  assert.match(completionPage, /listing moderation/);
+  assert.match(products, /status: "pending_review"/);
+  assert.match(products, /Your listing has been submitted for review/);
 });
 
 test("pending, unapproved, and non-seller accounts cannot access or publish seller inventory", () => {
@@ -154,24 +161,19 @@ test("seller location access does not enable camera or microphone permissions", 
 });
 
 
-test("seller signup rate-limits requests and validates OTP proofs before external verification calls", () => {
+test("seller signup rate-limits requests and validates email OTP before external verification calls", () => {
   const rateLimit = signup.indexOf('const identifierAllowed = await consumeSignupAttempt(db, identifierKey, 3, now);');
   const ipLimit = signup.indexOf('consumeSignupAttempt(db, ipKey, 15, new Date())');
-  const bodyRead = signup.indexOf('readRequestWithLimit(request, maxSignupBytes)');
+  const bodyRead = signup.indexOf("readRequestWithLimit(request, maxSignupBytes)");
   const emailProof = signup.indexOf('emailVerificationRecord = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").findOne({');
-  const phoneProof = signup.indexOf('phoneVerificationRecord = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({');
-  const locationLookup = signup.indexOf('verifySignupShopGpsLocation(body.shopGps)');
-  const cardAiLookup = signup.indexOf('verifyGhanaCardNameAndDob(identityFiles.ghanaCardFront');
-  assert.ok(ipLimit >= 0 && bodyRead >= 0 && ipLimit < bodyRead,
-    "trusted-IP limiting must happen before reading/parsing a potentially large request body");
-  assert.ok(rateLimit >= 0 && rateLimit < locationLookup,
-    "identifier limiting must run before seller location calls");
-  assert.ok(rateLimit < cardAiLookup && ipLimit < cardAiLookup,
-    "identifier and trusted-IP limits must run before Ghana Card AI calls");
-  assert.ok(emailProof >= 0 && phoneProof >= 0 && emailProof < cardAiLookup && phoneProof < cardAiLookup,
-    "email and mobile OTP proofs must be validated before Ghana Card AI is called");
-  assert.ok(emailProof < locationLookup && phoneProof < locationLookup,
-    "email and mobile OTP proofs must be validated before reverse geocoding");
+  const locationLookup = signup.indexOf("verifySignupShopGpsLocation(body.shopGps)");
+  const cardAiLookup = signup.indexOf("verifyGhanaCardNameAndDob(identityFiles.ghanaCardFront");
+  assert.ok(ipLimit >= 0 && bodyRead >= 0 && ipLimit < bodyRead, "trusted-IP limiting must happen before reading/parsing a potentially large request body");
+  assert.ok(rateLimit >= 0 && rateLimit < locationLookup, "identifier limiting must run before seller location calls");
+  assert.ok(rateLimit < cardAiLookup && ipLimit < cardAiLookup, "identifier and trusted-IP limits must run before Ghana Card AI calls");
+  assert.ok(emailProof >= 0 && emailProof < cardAiLookup, "email OTP proof must be validated before Ghana Card AI is called");
+  assert.ok(emailProof < locationLookup, "email OTP proof must be validated before reverse geocoding");
+  assert.doesNotMatch(signup, /phoneVerificationChallengeId|phoneVerificationToken|seller_phone_verification_challenges/);
 });
 
 test("shop-name migration rejects extra partial-filter and index options", () => {
@@ -180,4 +182,18 @@ test("shop-name migration rejects extra partial-filter and index options", () =>
   assert.match(migration, /Object\.keys\(nameFilter\)\.length === 1/);
   assert.match(migration, /index\.collation === undefined/);
   assert.match(migration, /index\.sparse !== true/);
+});
+
+
+test("vendor registration copy matches automatic approval and email-only OTP", () => {
+  const faq = read("../src/app/faq/page.tsx");
+  const registrationDocs = read("../docs/SELLER_REGISTRATION_FLOW.md");
+  assert.match(onboardingPage, /Confirm your email address with a one-time code/);
+  assert.match(onboardingPage, /phone OTP is not required during registration/);
+  assert.match(onboardingPage, /Where did you hear about Kejetia Online Mall\? <strong>Required<\/strong>/);
+  assert.match(onboardingPage, /if \(!form\.referralSource\)/);
+  assert.doesNotMatch(onboardingPage, /Confirm your email address and Ghana phone number with one-time passwords/);
+  assert.match(faq, /vendor account is approved automatically when the required registration and eligibility checks succeed/);
+  assert.match(registrationDocs, /the vendor account is automatically approved/);
+  assert.doesNotMatch(registrationDocs, /average review time of five business days|pending-review status|Super Admin approval remains required before product publishing/);
 });

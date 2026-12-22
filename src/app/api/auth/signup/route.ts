@@ -5,6 +5,7 @@ import { sendVendorRegistrationConfirmationEmail } from "@/lib/seller-confirmati
 import { sendAccountWelcomeEmail } from "@/lib/account-welcome-email";
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
+import { VENDOR_SUBSCRIPTION_PRICING } from "@/lib/vendor-subscription-pricing.mjs";
 import { cookies } from "next/headers";
 import { ObjectId } from "mongodb";
 import { getDatabase } from "@/lib/mongodb";
@@ -12,7 +13,7 @@ import { ensureEphemeralCodeIndexes } from "@/lib/ephemeral-code-indexes";
 import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
 import { cleanEmail, createSession, hashPassword } from "@/lib/auth";
 import { getTrustedClientIp } from "@/lib/trusted-client-ip";
-import { hashSellerPhoneToken, normalizeGhanaMobilePhone, type SellerPhoneVerificationChallenge } from "@/lib/seller-phone-verification";
+import { normalizeGhanaMobilePhone } from "@/lib/seller-phone-verification";
 import { encryptSellerPayoutDetails, getSellerPayoutEncryptionKey } from "@/lib/seller-payout-security";
 import { isSupportedPaystackGhanaBank } from "@/lib/paystack-banks";
 import { verifySignedGooglePayload } from "@/lib/google-oauth";
@@ -271,11 +272,10 @@ export async function POST(request: Request) {
   const submittedWhatsappPhone = textValue(body.whatsappPhone);
   const whatsappPhone = whatsappSameAsPhone ? phone : (submittedWhatsappPhone ? (normalizeGhanaMobilePhone(submittedWhatsappPhone) || "") : "");
   if (wantsSeller && !whatsappSameAsPhone && submittedWhatsappPhone && !whatsappPhone) return jsonError("Enter a valid WhatsApp number or leave it blank to offer phone contact only.");
-  if (wantsSeller && referralSource && !REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number])) return jsonError("Choose a valid referral source or leave it blank.");
+  if (wantsSeller && !referralSource) return jsonError("Please tell us where you heard about Kejetia Online Mall.");
+  if (wantsSeller && !REFERRAL_SOURCES.includes(referralSource as (typeof REFERRAL_SOURCES)[number])) return jsonError("Choose a valid referral source.");
   if (wantsSeller && referralSource === "other" && !referralOther) return jsonError("Please specify where you heard about Kejetia Online Mall.");
   if (wantsSeller && referralSource !== "other" && referralOther) return jsonError("Only provide an explanation when you select Other.");
-  const phoneVerificationChallengeId = textValue(body.phoneVerificationChallengeId);
-  const phoneVerificationToken = textValue(body.phoneVerificationToken);
   const emailVerificationChallengeId = textValue(body.emailVerificationChallengeId);
   const emailVerificationToken = textValue(body.emailVerificationToken);
   const ageEligibilityConsent = body.ageEligibilityConsent === true || body.ageEligibilityConsent === "true";
@@ -316,7 +316,7 @@ export async function POST(request: Request) {
   if (!email) return jsonError("An email address is required to create an account.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError("Enter a valid email address.");
   if (phone && !/^\+?[0-9]{7,15}$/.test(phone)) return jsonError("Enter a valid phone number, including the country code when needed.");
-  if (wantsSeller && (!email || !phone)) return jsonError("Seller accounts require an email address and a verified Ghana mobile number.");
+  if (wantsSeller && (!email || !phone)) return jsonError("Vendor accounts require an email address and a Ghana mobile contact number. Email verification is required; phone OTP is not part of registration.");
   if (password.length < 8 || password.length > 128) return jsonError("Password must be 8–128 characters.");
   if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
     return jsonError("Password must include an uppercase letter, a lowercase letter, a number and a special character.");
@@ -398,7 +398,6 @@ export async function POST(request: Request) {
     googleSubject = pending.sub;
   }
 
-  let phoneVerificationRecord: SellerPhoneVerificationChallenge | null = null;
   let emailVerificationRecord: SellerEmailVerificationChallenge | null = null;
   let emailVerificationTokenHash = "";
   {
@@ -419,31 +418,6 @@ export async function POST(request: Request) {
       if (!emailVerificationRecord) return jsonError("Your email verification has expired or does not match this email address. Verify your email again.", 400);
     }
 
-    // Phone OTP is mandatory for sellers, but optional for buyer accounts.
-    // If a buyer elects to verify their phone, validate the proof before saving it
-    // as verified. An unverified optional number is never marked phoneVerifiedAt.
-    if (wantsSeller && (!phoneVerificationChallengeId || !phoneVerificationToken)) {
-      return jsonError("Verify your Ghana mobile number before submitting your seller registration.");
-    }
-    if (phoneVerificationChallengeId && phoneVerificationToken) {
-      if (!phone) return jsonError("Enter your Ghana mobile number before verifying it.");
-      let tokenHash: string;
-      try {
-        tokenHash = hashSellerPhoneToken(phoneVerificationToken);
-      } catch {
-        return jsonError("Mobile verification is not configured securely. Please contact support.", 503);
-      }
-      phoneVerificationRecord = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").findOne({
-        _id: phoneVerificationChallengeId,
-        phone,
-        email,
-        userId: { $exists: false },
-        verifiedAt: { $type: "date" },
-        verificationTokenHash: tokenHash,
-        expiresAt: { $gt: now }
-      });
-      if (!phoneVerificationRecord) return jsonError("Your mobile verification has expired or does not match this email and number. Verify your phone again.", 400);
-    }
   }
 
   let verifiedShopGps: SignupGpsVerification | null = null;
@@ -481,7 +455,7 @@ export async function POST(request: Request) {
     let age = todayUtc.getUTCFullYear() - birth.getUTCFullYear();
     if (todayUtc.getUTCMonth() < birth.getUTCMonth() || (todayUtc.getUTCMonth() === birth.getUTCMonth() && todayUtc.getUTCDate() < birth.getUTCDate())) age--;
     if (birth >= todayUtc || age < 21) return jsonError("Seller registration is available only to applicants aged 21 or older.");
-    if (!phone) return jsonError("A phone number is required for seller verification.");
+    if (!phone) return jsonError("A phone number is required for vendor contact.");
     if (!sellerDetails.shopLocation || !sellerDetails.storeName || !sellerDetails.country || !sellerDetails.townCity.trim() || !GHANA_SELLER_REGIONS.some((allowed) => normalizeSellerRegion(allowed) === normalizeSellerRegion(sellerDetails.region))) {
       return jsonError("Enter your shop details and select one of Ghana’s 16 regions. GhanaPostGPS and dispatch addresses are optional.");
     }
@@ -520,7 +494,6 @@ export async function POST(request: Request) {
     }
     if (!form) return jsonError("Seller registration form data is required.");
     if (!emailVerificationChallengeId || !emailVerificationToken) return jsonError("Verify your email address before submitting your seller registration.");
-    if (!phoneVerificationChallengeId || !phoneVerificationToken) return jsonError("Verify your mobile number before submitting your seller registration.");
     if (ownershipType === "company" && businessDocumentFiles.length === 0) {
       return jsonError("Company accounts must upload a business registration document.");
     }
@@ -568,13 +541,12 @@ export async function POST(request: Request) {
       ...(googleSubject ? { googleSubject } : {}),
       passwordHash,
       role: wantsSeller ? "seller" : "buyer",
-      sellerStatus: wantsSeller ? "pending" : "not_seller",
+      sellerStatus: wantsSeller ? "approved" : "not_seller",
       ...(dateOfBirth ? { dateOfBirth } : {}),
-      ...(wantsSeller ? { businessType, ownershipType, ...(companyName ? { companyName } : {}), phoneVerifiedAt: now } : {}),
+      ...(wantsSeller ? { businessType, ownershipType, ...(companyName ? { companyName } : {}) } : {}),
       verified: true,
       emailVerificationRequired: false,
       emailVerifiedAt: now,
-      ...(phoneVerificationRecord ? { phoneVerifiedAt: now } : {}),
       legalAcceptance: { accepted: true, policyVersion: legalVersion, acceptedAt: now, accountType: wantsSeller ? "seller" : "buyer", ...(wantsSeller ? { ageEligibilityMinimum: 21, ageEligibilityConfirmed: true } : {}) },
       createdAt: now,
       updatedAt: now
@@ -603,7 +575,6 @@ export async function POST(request: Request) {
         dateOfBirth,
         ...(verifyIdentityNow ? { ghanaCardNumber, identityVerificationStatus: "pending_review" } : { identityVerificationStatus: "not_started" }),
         phone,
-        phoneVerifiedAt: now,
         ...sellerDetails,
         ...(verifiedShopGps ? { shopGps: { latitude: verifiedShopGps.latitude, longitude: verifiedShopGps.longitude, accuracy: verifiedShopGps.accuracy, placeName: verifiedShopGps.placeName, verifiedRegion: verifiedShopGps.region, verifiedAt: now } } : {}),
         ...(normalizedStoreName ? { storeNameNormalized: normalizedStoreName } : {}),
@@ -620,7 +591,17 @@ export async function POST(request: Request) {
         businessDocumentKeys,
         consentGivenAt: now,
         ageEligibilityConfirmedAt: now,
-        status: "pending",
+        status: "approved",
+        approvedAt: now,
+        approvalMethod: "automatic_registration",
+        vendorSubscription: {
+          status: "pending_first_listing",
+          currency: VENDOR_SUBSCRIPTION_PRICING.currency,
+          monthlyPriceGhs: VENDOR_SUBSCRIPTION_PRICING.standardMonthlyPriceGhs,
+          introductoryMonthlyPriceGhs: VENDOR_SUBSCRIPTION_PRICING.introductoryMonthlyPriceGhs,
+          yearlyPriceGhs: VENDOR_SUBSCRIPTION_PRICING.annualPriceGhs,
+          updatedAt: now,
+        },
         createdAt: now,
         updatedAt: now
       });
@@ -660,24 +641,6 @@ export async function POST(request: Request) {
     }
 
     {
-      if (phoneVerificationRecord) {
-        let tokenHash: string;
-        try {
-          tokenHash = hashSellerPhoneToken(phoneVerificationToken);
-        } catch {
-          throw new Error("Mobile verification could not be completed. Request a new code.");
-        }
-        const consumedPhoneChallenge = await db.collection<SellerPhoneVerificationChallenge>("seller_phone_verification_challenges").deleteOne({
-          _id: phoneVerificationChallengeId,
-          phone,
-          email,
-          userId: { $exists: false },
-          verifiedAt: { $type: "date" },
-          verificationTokenHash: tokenHash,
-          expiresAt: { $gt: new Date() }
-        });
-        if (consumedPhoneChallenge.deletedCount !== 1) throw new Error("Mobile verification expired. Request a new code and submit again.");
-      }
       if (!googleSubject) {
         const consumedEmailChallenge = await db.collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").deleteOne({
           _id: emailVerificationChallengeId,
@@ -700,8 +663,8 @@ export async function POST(request: Request) {
       }
       await createSession(userId);
       return clearGoogleSignupCookie(NextResponse.json({
-        user: { _id: userId.toString(), firstName, surname, email, phone: phone || null, role: "seller", sellerStatus: "pending", businessType },
-        message: "Your shop profile has been created and submitted for seller review."
+        user: { _id: userId.toString(), firstName, surname, email, phone: phone || null, role: "seller", sellerStatus: "approved", businessType },
+        message: "Your vendor account is approved. You can access Vendor Centre now. New listings remain pending review until approved."
       }, { status: 201, headers: { "Cache-Control": "no-store" } }));
     }
 
@@ -714,8 +677,8 @@ export async function POST(request: Request) {
       }
     }
     return clearGoogleSignupCookie(NextResponse.json({
-      user: { _id: userId.toString(), firstName, surname, email, phone, role: wantsSeller ? "seller" : "buyer", sellerStatus: wantsSeller ? "pending" : "not_seller", businessType: wantsSeller ? businessType : null },
-      message: wantsSeller ? "Seller account created. Your complete application is securely submitted and awaiting review." : "Account created."
+      user: { _id: userId.toString(), firstName, surname, email, phone, role: wantsSeller ? "seller" : "buyer", sellerStatus: wantsSeller ? "approved" : "not_seller", businessType: wantsSeller ? businessType : null },
+      message: wantsSeller ? "Your vendor account is approved. You can access Vendor Centre now. New listings remain pending review until approved." : "Account created."
     }, { status: 201, headers: { "Cache-Control": "no-store" } }));
   } catch (error) {
     const shopNameConflict = isSellerStoreNameDuplicateError(error);

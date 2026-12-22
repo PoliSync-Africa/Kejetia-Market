@@ -37,13 +37,34 @@ export async function GET(request: Request) {
   if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > PAGE_SIZE_MAX) {
     return NextResponse.json({ error: "Invalid pagination." }, { status: 400, headers: NO_STORE });
   }
-  if (!["all", "buyer", "seller", "business"].includes(role) || !["all", "active", "suspended", "disabled", "pending_seller"].includes(status)) {
+  if (!["all", "buyer", "seller", "business", "staff", "super_admin"].includes(role) || !["all", "active", "suspended", "disabled", "pending_seller"].includes(status)) {
     return NextResponse.json({ error: "Invalid account filter." }, { status: 400, headers: NO_STORE });
   }
 
   const db = await getDatabase();
+  // Record directory access before querying personal account records. Do not
+  // persist the raw search term; store only whether a query was supplied.
+  try {
+    await db.collection("admin_audit_log").insertOne({
+      actorId: admin._id,
+      actorType: "super_admin",
+      action: "super_admin_account_directory_viewed",
+      targetType: "marketplace_account_directory",
+      roleFilter: role,
+      statusFilter: status,
+      page,
+      pageSize,
+      hasSearchQuery: Boolean(q),
+      createdAt: new Date()
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "Account records are unavailable because access could not be recorded." },
+      { status: 503, headers: NO_STORE }
+    );
+  }
   const users = db.collection("users");
-  const baseFilter: Record<string, unknown> = { role: { $in: ["buyer", "seller"] } };
+  const baseFilter: Record<string, unknown> = {};
   if (role === "buyer") {
     baseFilter.role = "buyer";
     baseFilter.advertiserAccount = { $ne: true };
@@ -51,6 +72,11 @@ export async function GET(request: Request) {
     baseFilter.role = "seller";
   } else if (role === "business") {
     baseFilter.advertiserAccount = true;
+  } else if (role === "staff") {
+    baseFilter.role = { $exists: true, $nin: ["buyer", "seller", "super_admin"] };
+    baseFilter.advertiserAccount = { $ne: true };
+  } else if (role === "super_admin") {
+    baseFilter.role = "super_admin";
   }
   Object.assign(baseFilter, statusFilter(status));
   if (q) {
@@ -113,6 +139,7 @@ export async function GET(request: Request) {
       email: typeof row.email === "string" ? row.email : null,
       phone: typeof row.phone === "string" ? row.phone : null,
       role: row.advertiserAccount === true ? "business" : row.role,
+      canGovern: row.role === "buyer" || row.role === "seller",
       sellerStatus: typeof row.sellerStatus === "string" ? row.sellerStatus : null,
       status: row.accountGovernance?.status === "suspended" ? "suspended" : row.disabledAt ? "disabled" : row.deletionRequestedAt ? "deletion_requested" : "active",
       adsFrozen: Boolean(row.adsFrozen),

@@ -12,6 +12,8 @@ import {
   ChevronRight, CreditCard, FileText, Cookie, Mail, LockKeyhole
 } from "lucide-react";
 import { categories } from "@/data/products";
+import { getCategoryPhotography } from "@/data/category-photography";
+import { normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 import type { Product } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
@@ -94,10 +96,10 @@ function safeAdActionHref(value: unknown): string {
 const categoryTranslations: Record<Language, Record<string, string>> = {
   en: {},
   tw: {
-    "Phones & tablets":"Telefon ne tablyɛt", Fashion:"Ntade ne ahosiesie", "Home & living":"Fie nneɛma", Computing:"Kɔmputa", Beauty:"Ahosiesie", Groceries:"Nnuan ne nneɛma a wɔtɔ daa", Appliances:"Fie mfiri", "Sports & outdoors":"Agodie ne abɔnten", "Baby & kids":"Mmɔfra ne nkokoaa", Automotive:"Kar ne akwantuo", "Books & stationery":"Nwoma ne kyerɛwdeɛ", "Health & wellness":"Apɔwmuden", "Pet supplies":"Mmoa a wɔyɛ fie", "Office supplies":"Adwumayɛbea nneɛma", "Jewelry & watches":"Ahosiesie ne dɔn", Furniture:"Fie dan nneɛma", "Garden & outdoors":"Turo ne abɔnten", "Food & drinks":"Nnuan ne anonne"
+    Electronics:"Mfiri a wɔde di dwuma", "Phones & tablets":"Telefon ne tablyɛt", Fashion:"Ntade ne ahosiesie", "Home & living":"Fie nneɛma", Computing:"Kɔmputa", Beauty:"Ahosiesie", Groceries:"Nnuan ne nneɛma a wɔtɔ daa", Appliances:"Fie mfiri", "Sports & outdoors":"Agodie ne abɔnten", "Baby & kids":"Mmɔfra ne nkokoaa", "Toys & games":"Agode ne agodie", Automotive:"Kar ne akwantuo", "Books & stationery":"Nwoma ne kyerɛwdeɛ", "Health & wellness":"Apɔwmuden", "Pet supplies":"Mmoa a wɔyɛ fie", "Office supplies":"Adwumayɛbea nneɛma", "Jewelry & watches":"Ahosiesie ne dɔn", Furniture:"Fie dan nneɛma", "Garden & outdoors":"Turo ne abɔnten", "Tools & hardware":"Nnwinnade ne hardware", "Food & drinks":"Nnuan ne anonne", Other:"Nneɛma afoforo"
   },
   fr: {
-    "Phones & tablets":"Téléphones et tablettes", Fashion:"Mode", "Home & living":"Maison et décoration", Computing:"Informatique", Beauty:"Beauté", Groceries:"Épicerie", Appliances:"Électroménager", "Sports & outdoors":"Sport et plein air", "Baby & kids":"Bébés et enfants", Automotive:"Automobile", "Books & stationery":"Livres et papeterie", "Health & wellness":"Santé et bien-être", "Pet supplies":"Articles pour animaux", "Office supplies":"Fournitures de bureau", "Jewelry & watches":"Bijoux et montres", Furniture:"Mobilier", "Garden & outdoors":"Jardin et plein air", "Food & drinks":"Aliments et boissons"
+    Electronics:"Électronique", "Phones & tablets":"Téléphones et tablettes", Fashion:"Mode", "Home & living":"Maison et décoration", Computing:"Informatique", Beauty:"Beauté", Groceries:"Épicerie", Appliances:"Électroménager", "Sports & outdoors":"Sport et plein air", "Baby & kids":"Bébés et enfants", "Toys & games":"Jouets et jeux", Automotive:"Automobile", "Books & stationery":"Livres et papeterie", "Health & wellness":"Santé et bien-être", "Pet supplies":"Articles pour animaux", "Office supplies":"Fournitures de bureau", "Jewelry & watches":"Bijoux et montres", Furniture:"Mobilier", "Garden & outdoors":"Jardin et plein air", "Tools & hardware":"Outils et quincaillerie", "Food & drinks":"Aliments et boissons", Other:"Autres produits"
   }
 };
 
@@ -150,7 +152,8 @@ function mapCatalogueItems(rawItems: unknown): MarketplaceProduct[] {
   });
   return validItems.map((item) => {
     const images = Array.isArray(item.images) ? item.images.filter((v): v is string => typeof v === "string" && v.trim().length > 0).slice(0, 5) : [];
-    const category = typeof item.category === "string" && item.category.trim() ? item.category.trim() : "General";
+    const rawCategory = typeof item.category === "string" && item.category.trim() ? item.category.trim() : "";
+    const category = normalizeMarketplaceCategory(rawCategory) || rawCategory || "Other";
     const sellerName = typeof item.sellerName === "string" && item.sellerName.trim()
       ? item.sellerName.trim() : typeof item.seller === "string" && item.seller.trim() ? item.seller.trim() : "Marketplace vendor";
     const storeName = typeof item.sellerStoreName === "string" ? item.sellerStoreName.trim() : "";
@@ -1759,8 +1762,9 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
     setWishlistSavedAt(next.savedAt);
   }
 
+  const usedMegaMenuImageSources = new Set<string>();
   const megaMenuTileLabels = MEGA_MENU_SUBCATEGORY_LABELS[megaMenuActiveCategory] || MEGA_MENU_SUBCATEGORY_LABELS.Featured;
-  const megaMenuTiles = megaMenuTileLabels.map((label, index) => {
+  const megaMenuTiles = megaMenuTileLabels.map((label) => {
     const normalizedLabel = label.toLowerCase();
     const searchTokens = normalizedLabel
       .replace(/[^a-z0-9]+/g, " ")
@@ -1774,9 +1778,10 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
       .sort((left, right) => right.score - left.score)[0];
     const neededScore = searchTokens.length > 1 ? 2 : 1;
     const hintedImage = MEGA_MENU_IMAGE_HINTS.find((hint) => hint.keywords.some((keyword) => normalizedLabel.includes(keyword)));
-    const image = bestProduct && bestProduct.score >= neededScore && bestProduct.product.image
-      ? bestProduct.product.image
-      : hintedImage?.src || MEGA_MENU_DEFAULT_IMAGES[index % MEGA_MENU_DEFAULT_IMAGES.length];
+    const productImage = bestProduct && bestProduct.score >= neededScore ? bestProduct.product.image : undefined;
+    const image = [productImage, hintedImage?.src, ...MEGA_MENU_DEFAULT_IMAGES]
+      .find((candidate): candidate is string => typeof candidate === "string" && candidate.length > 0 && !usedMegaMenuImageSources.has(candidate));
+    if (image) usedMegaMenuImageSources.add(image);
     return { label, image };
   });
 
@@ -1889,7 +1894,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
         <div className="market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
           <MarketplaceAnnouncementMarquee
             label="Marketplace announcements"
-            items={[...activeAdCampaigns.filter(ad => ad.placement === "top_strip" && ad.creativeText.trim()).map(ad => <AdvertisingTrackedLink key={`sponsored-${ad.id}`} href={safeAdActionHref(ad.ctaHref) || "/advertise"} campaignId={ad.id} className="market-announcement-promo kj-marquee-sponsored">
+            items={[<span key="kejetia-christmas-wish" className="kj-christmas-wish"><span className="kj-christmas-santa" role="img" aria-label="Santa Claus">🎅</span><span>Merry Christmas from Kejetia Online Mall! Wishing you joy, peace and wonderful finds this festive season.</span></span>, ...activeAdCampaigns.filter(ad => ad.placement === "top_strip" && ad.creativeText.trim()).map(ad => <AdvertisingTrackedLink key={`sponsored-${ad.id}`} href={safeAdActionHref(ad.ctaHref) || "/advertise"} campaignId={ad.id} className="market-announcement-promo kj-marquee-sponsored">
               <span className="kj-marquee-sponsored-tag">Sponsored</span>
               <AnimatedAnnouncementText text={ad.creativeText.trim()} animation={ad.textAnimation} />
             </AdvertisingTrackedLink>), ...HEADER_ANNOUNCEMENT_GROUPS.flatMap((group) => group).map((item, index) => <Link
@@ -1929,7 +1934,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
                 <Store size={14} strokeWidth={2} aria-hidden="true" />
                 <strong>Sell on Kejetia</strong>
                 <span className="market-announcement-service-detail">List products · 1-month free trial</span>
-                <Link href="/seller/register" className="market-announcement-service-action">Start <ArrowRight size={11} aria-hidden="true" /></Link>
+                <Link href="/seller/register" className="market-announcement-service-action">Register as a vendor <ArrowRight size={11} aria-hidden="true" /></Link>
               </div>,
               <div className="market-announcement-service-item" key="trusted-business-partners">
                 <Building2 size={14} strokeWidth={2} aria-hidden="true" />
@@ -1983,14 +1988,15 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Online Mall home">
             <Image
               className="kejetia-official-logo"
-              src="/kejetia-market-logo-380.webp"
+              src="/kejetia-market-logo-1140.webp"
               alt="KEJETIA MARKET ONLINE SHOPPING MALL"
-              width={380}
-              height={127}
+              width={1140}
+              height={380}
               sizes="(max-width: 380px) 120px, (max-width: 760px) 145px, 150px"
               unoptimized
               priority
             />
+            <span className="kejetia-christmas-hat" aria-hidden="true"><span /></span>
           </Link>
           <form className="search-bar kejetia-ai-search-bar" onSubmit={(event) => { event.preventDefault(); setSearchResultsVisible(true); if (search.trim()) void trackMarketplaceEvent("search"); setVisualMatches(null); void askAssistant(search); }}>
             <button type="button" className="search-tool-button search-add-button" aria-label="Add a product photo" title="Add a product photo" disabled={visualSearchLoading} onClick={() => imageSearchInputRef.current?.click()}>{visualSearchLoading ? <LoaderCircle size={19} className="search-spin" /> : <Plus size={22} strokeWidth={1.8} />}</button>
@@ -2228,7 +2234,9 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
                       onClick={() => applyMegaMenuSelection(tile.label, megaMenuActiveCategory === "Featured" ? "All" : megaMenuActiveCategory)}
                     >
                       <span className="kejetia-category-tile-image">
-                        <MarketplaceImage src={tile.image} alt="" width={96} height={96} sizes="96px" loading={index > 4 ? "lazy" : "eager"} />
+                        {tile.image
+                          ? <MarketplaceImage src={tile.image} alt="" width={96} height={96} sizes="96px" loading={index > 4 ? "lazy" : "eager"} />
+                          : <span className="kejetia-category-tile-image-fallback" aria-hidden="true"><ShoppingBag size={22} /></span>}
                       </span>
                       <span className="kejetia-category-tile-label">{tile.label}</span>
                     </button>)}
@@ -2237,7 +2245,13 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
               </section>
             </>}
           </div>
-
+          <nav className="kejetia-category-promo-links" aria-label="Featured shopping shortcuts">
+            <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("flash-sale"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">ϟ</span> Flash Sale</button>
+            <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("best-deals"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">◆</span> Top Deals</button>
+            <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("top-rated"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">★</span> Best Sellers</button>
+            <a className="kejetia-category-promo-link" href="#featured-stores"><span aria-hidden="true">✓</span> Verified Stores</a>
+            <a className="kejetia-category-promo-link" href="/jobs"><span aria-hidden="true">↗</span> Search Jobs</a>
+          </nav>
         </div>
       </section>
       </header>
@@ -2296,19 +2310,45 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
       }
       {/* One category row per device, directly under the main carousel: the compact
           swipe row on phones, the "Shop by Category" carousel on tablets and computers. */}
-      {mobileLayout ? <MobileCategoryRail active={activeCategory} categories={categories.map(category => ({ name: category.name, label: categoryName(category.name), Icon: iconMap[category.icon] || ShoppingBag }))} onSelect={name => applyMegaMenuSelection("", name)} /> :
+      {mobileLayout ? <MobileCategoryRail active={activeCategory} categories={categories.map(category => ({ name: category.name, label: categoryName(category.name), image: getCategoryPhotography(category.name).src, imageAlt: getCategoryPhotography(category.name).alt }))} onSelect={name => applyMegaMenuSelection("", name)} /> :
       <section className="category-rail" aria-label="Shop by category">
         <div className="category-rail-inner">
           <div className="category-rail-heading"><h2>Shop by Category</h2><button type="button" onClick={openMegaCategoryMenu}>View all categories <ArrowUpRight size={17} aria-hidden="true" /></button></div>
           <div className="category-rail-carousel-shell" aria-label="Scrollable product categories">
             <div id="category-rail-track" ref={categoryRailRef} className="category-rail-track" onPointerDown={(event) => { if (event.pointerType === "mouse" && event.button !== 0) return; categoryRailDragRef.current = { pointerId: event.pointerId, startX: event.clientX, scrollLeft: event.currentTarget.scrollLeft, dragging: false }; event.currentTarget.setPointerCapture(event.pointerId); setCategoryRailPaused(true); }} onPointerMove={(event) => { const drag = categoryRailDragRef.current; if (!drag || drag.pointerId !== event.pointerId) return; const delta = event.clientX - drag.startX; if (Math.abs(delta) > 4) drag.dragging = true; if (drag.dragging) { event.preventDefault(); event.currentTarget.scrollLeft = drag.scrollLeft - delta; } }} onPointerUp={(event) => { const drag = categoryRailDragRef.current; if (drag && drag.pointerId === event.pointerId) { if (drag.dragging) { suppressCategoryClickRef.current = true; window.setTimeout(() => { suppressCategoryClickRef.current = false; }, 0); } categoryRailDragRef.current = null; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); pauseCategoryRailTemporarily(); } }} onPointerCancel={() => { categoryRailDragRef.current = null; pauseCategoryRailTemporarily(); }} onClickCapture={(event) => { if (suppressCategoryClickRef.current) { event.preventDefault(); event.stopPropagation(); suppressCategoryClickRef.current = false; } }} onTouchStart={() => setCategoryRailPaused(true)} onTouchEnd={pauseCategoryRailTemporarily} onTouchCancel={pauseCategoryRailTemporarily} onMouseEnter={() => setCategoryRailPaused(true)} onMouseLeave={() => setCategoryRailPaused(false)} onFocus={() => setCategoryRailPaused(true)} onBlur={() => setCategoryRailPaused(false)}>
-              {categories.map((category) => { const Icon = iconMap[category.icon] || ShoppingBag; return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {const nextCategory = activeCategory === category.name ? "All" : category.name;setActiveCategory(nextCategory);refreshCatalogueWithFilters({}, search, nextCategory, activeBusinessType);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><Icon size={17}/><span>{categoryName(category.name)}</span></button>; })}
+              {categories.map((category) => { return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {const nextCategory = activeCategory === category.name ? "All" : category.name;setActiveCategory(nextCategory);refreshCatalogueWithFilters({}, search, nextCategory, activeBusinessType);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><span className="category-rail-photo"><MarketplaceImage src={getCategoryPhotography(category.name).src} alt={getCategoryPhotography(category.name).alt} width={72} height={72} sizes="72px" loading="lazy" /></span><span>{categoryName(category.name)}</span></button>; })}
             </div>
           </div>
         </div>
       </section>}
 
-      <h1 className="homepage-seo-heading">Shop Products from Ghanaian Vendors on Kejetia Online Mall</h1>
+      <section className="christmas-wishes-banner" aria-label="Christmas wishes from Kejetia Online Mall">
+        <div className="christmas-wishes-balloons" aria-hidden="true">
+          <span className="christmas-balloon balloon-red balloon-one" />
+          <span className="christmas-balloon balloon-gold balloon-two" />
+          <span className="christmas-balloon balloon-white balloon-three" />
+          <span className="christmas-balloon balloon-green balloon-four" />
+          <span className="christmas-balloon balloon-red balloon-five" />
+          <span className="christmas-balloon balloon-gold balloon-six" />
+          <span className="christmas-balloon balloon-white balloon-seven" />
+          <span className="christmas-balloon balloon-green balloon-eight" />
+          <span className="christmas-balloon balloon-red balloon-nine" />
+          <span className="christmas-balloon balloon-gold balloon-ten" />
+          <span className="christmas-balloon balloon-white balloon-eleven" />
+          <span className="christmas-balloon balloon-green balloon-twelve" />
+          <span className="christmas-balloon balloon-red balloon-thirteen" />
+          <span className="christmas-balloon balloon-gold balloon-fourteen" />
+        </div>
+        <span className="christmas-wishes-santa" role="img" aria-label="Santa Claus">🎅</span>
+        <div className="christmas-wishes-copy">
+          <p className="christmas-wishes-eyebrow">SEASON&apos;S GREETINGS</p>
+          <h1 className="homepage-seo-heading"><span className="christmas-word christmas-word-merry">Merry</span>{" "}<span className="christmas-word christmas-word-christmas">Christmas</span>{" "}<span className="christmas-word christmas-word-from">from</span>{" "}<span className="christmas-word christmas-word-kejetia">Kejetia</span>{" "}<span className="christmas-word christmas-word-online">Online</span>{" "}<span className="christmas-word christmas-word-mall">Mall</span></h1>
+          <p>Wishing you joy, peace, and wonderful finds. Thank you for shopping and growing with Ghanaian vendors.</p>
+        </div>
+        <span className="christmas-wishes-fish" role="img" aria-label="Festive diving fish">🐟</span>
+        <span className="christmas-wishes-sparkle christmas-wishes-sparkle-one" aria-hidden="true">✦</span>
+        <span className="christmas-wishes-sparkle christmas-wishes-sparkle-two" aria-hidden="true">✧</span>
+      </section>
 
       {(() => {
         const spotlightAds = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl);
@@ -2349,14 +2389,10 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
               })}
             </div>
           </section>
-          <section id="deals" className="campaign-deal-tiles container" aria-label="Shop promotions">
-            <button type="button" className="campaign-deal-tile campaign-deal-flash" onClick={() => { setSpotlightCollection("flash-sale"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className="campaign-deal-icon">ϟ</span><strong>Flash Sale</strong><small>Limited-time offers</small><span className="campaign-deal-cta">{t("shopNow")} <ArrowRight size={14}/></span></button>
+          {(activeFeaturedSeasonalKey === "black-friday" || activeFeaturedSeasonalKey === "christmas") && <section id="deals" className="campaign-deal-tiles container" aria-label="Seasonal promotions">
             {activeFeaturedSeasonalKey === "black-friday" && <button type="button" className="campaign-deal-tile campaign-deal-black-friday" onClick={() => { setSpotlightCollection("black-friday"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className="campaign-deal-icon">%</span><strong>Black Friday</strong><small>Biggest deals</small><span className="campaign-deal-cta">{t("shopNow")} <ArrowRight size={14}/></span></button>}
             {activeFeaturedSeasonalKey === "christmas" && <button type="button" className="campaign-deal-tile campaign-deal-christmas" onClick={() => { setSpotlightCollection("christmas"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className="campaign-deal-icon">✧</span><strong>Christmas Deals</strong><small>Seasonal favourites</small><span className="campaign-deal-cta">{t("shopNow")} <ArrowRight size={14}/></span></button>}
-            <button type="button" className="campaign-deal-tile campaign-deal-top" onClick={() => { setSpotlightCollection("best-deals"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className="campaign-deal-icon">◆</span><strong>Top Deals</strong><small>Great prices</small><span className="campaign-deal-cta">{t("shopNow")} <ArrowRight size={14}/></span></button>
-            <button type="button" className="campaign-deal-tile campaign-deal-best" onClick={() => { setSpotlightCollection("top-rated"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className="campaign-deal-icon">★</span><strong>Best Sellers</strong><small>Popular picks</small><span className="campaign-deal-cta">{t("shopNow")} <ArrowRight size={14}/></span></button>
-            <a href="#featured-stores" className="campaign-deal-tile campaign-deal-verified"><span className="campaign-deal-icon">✓</span><strong>Verified Stores</strong><small>Shop with confidence</small><span className="campaign-deal-cta">View stores <ArrowRight size={14}/></span></a>
-          </section>
+          </section>}
           <section className={spotlight ? "campaign-savings-banner campaign-spotlight-carousel" : "campaign-savings-banner"} aria-label={spotlight ? "Homepage spotlight promotion carousel" : "Promote your products"}>
             {spotlight ? <>
               <AdvertisingTrackedLink href={destination(spotlight)} campaignId={spotlight.id} className="campaign-spotlight-slide" key={spotlight.id}>
@@ -2707,10 +2743,10 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
       <div className="kejetia-footer-social">
         <h2>{t("socialMedia")}</h2>
         <div className="kejetia-footer-social-icons" role="group" aria-label={t("socialMedia")}>
-          <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support" title="WhatsApp"><SocialBrandIcon brand="whatsapp" size={20} /></a>
+          <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support" title="WhatsApp"><SocialBrandIcon brand="whatsapp" size={20} /><span className="kejetia-visually-hidden">WhatsApp support</span></a>
           <span role="img" aria-label="Facebook" title="Facebook"><SocialBrandIcon brand="facebook" size={20} /></span>
           <span role="img" aria-label="X" title="X"><SocialBrandIcon brand="x" size={18} /></span>
-          <a href="https://www.tiktok.com/@kejetia.online.ma?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><SocialBrandIcon brand="tiktok" size={20} /></a>
+          <a href="https://www.tiktok.com/@kejetia.online.ma?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><SocialBrandIcon brand="tiktok" size={20} /><span className="kejetia-visually-hidden">Kejetia Online Mall on TikTok</span></a>
           <span role="img" aria-label="Instagram" title="Instagram"><SocialBrandIcon brand="instagram" size={20} /></span>
           <span role="img" aria-label="LinkedIn" title="LinkedIn"><SocialBrandIcon brand="linkedin" size={20} /></span>
         </div>
