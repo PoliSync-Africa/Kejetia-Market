@@ -122,9 +122,9 @@ export const USER_ACTIVITY_SOURCES: UserActivitySource[] = [
     id: "admin_audit_access",
     label: "Audit-log searches and exports",
     collection: "admin_audit_access_log",
-    coverageStatus: "unavailable",
+    coverageStatus: "partial",
     earliestAvailability: "release_start",
-    notes: "Access events are recorded separately to avoid recursive audit-log results, but are not yet joined into the account activity timeline.",
+    notes: "Recorded audit-log views and exports are joined to the actor's account timeline; older and uninstrumented access may be absent.",
     perUser: true,
   },
   {
