@@ -105,10 +105,10 @@ export async function GET(request: Request) {
   // Persist the privileged access event before reading account or activity records.
   // Do not retain raw search terms or private filter values in the audit metadata.
   try {
-    await db.collection("admin_audit_log").insertOne({
+    await db.collection("admin_audit_access_log").insertOne({
       actorId: admin._id,
       actorType: "super_admin",
-      action: "account_activity_viewed",
+      action: "super_admin_account_activity_viewed",
       targetType: "marketplace_account",
       targetId: id,
       createdAt: now,
@@ -217,12 +217,12 @@ export async function GET(request: Request) {
 
     db.collection("seller_messages").find(
       withCursor({ $or: [{ senderId: { $in: ids } }, { recipientId: { $in: ids } }] }, "createdAt", cursor),
-      { projection: { senderId: 1, recipientId: 1, conversationId: 1, text: 1, createdAt: 1, readAt: 1 } }
+      { projection: { senderId: 1, recipientId: 1, createdAt: 1, readAt: 1 } }
     ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("notifications").find(
       withCursor({ recipientId: { $in: ids } }, "createdAt", cursor),
-      { projection: { type: 1, title: 1, message: 1, read: 1, readAt: 1, createdAt: 1 } }
+      { projection: { type: 1, title: 1, read: 1, readAt: 1, createdAt: 1 } }
     ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("admin_audit_log").find(

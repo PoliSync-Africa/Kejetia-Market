@@ -8,6 +8,7 @@ import { vendorTrialWindow } from "@/lib/vendor-subscription-pricing.mjs";
 export const dynamic = "force-dynamic";
 const PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 100;
+const NO_STORE = { "Cache-Control": "no-store" };
 
 function escapeRegex(value: string) {
   return value.replace(/[.*+?^\u0024{}()|[\]\\]/g, "\\$&");
@@ -15,7 +16,7 @@ function escapeRegex(value: string) {
 
 export async function GET(request: Request) {
   const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
-  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: NO_STORE });
   const params = new URL(request.url).searchParams;
   const page = Number(params.get("page") || 1);
   const pageSize = Number(params.get("pageSize") || PAGE_SIZE);
@@ -34,11 +35,27 @@ export async function GET(request: Request) {
     filter.$or = conditions;
   }
   const db = await getDatabase();
+  try {
+    await db.collection("admin_audit_log").insertOne({
+      actorId: admin._id,
+      actorType: "super_admin",
+      action: "super_admin_product_list_viewed",
+      targetType: "product_collection",
+      statusFilter: status,
+      page,
+      pageSize,
+      hasSearchQuery: Boolean(q),
+      createdAt: new Date()
+    });
+  } catch {
+    return NextResponse.json({ error: "Product records are unavailable because access could not be audited." }, { status: 503, headers: NO_STORE });
+  }
   const [totalItems, products, counts] = await Promise.all([
     db.collection("products").countDocuments(filter),
     db.collection("products").find(filter, { projection: { name: 1, sku: 1, category: 1, price: 1, currency: 1, stock: 1, lowStockThreshold: 1, status: 1, sellerId: 1, sellerName: 1, storeName: 1, updatedAt: 1, createdAt: 1, images: 1, image: 1 } }).sort({ updatedAt: -1, _id: -1 }).skip((page - 1) * pageSize).limit(pageSize).toArray(),
     Promise.all(["active", "suspended", "pending_review", "removed"].map(async key => [key, await db.collection("products").countDocuments({ status: key })] as const))
   ]);
+
   return NextResponse.json({
     items: products.map(product => ({
       id: product._id.toString(),
@@ -57,12 +74,12 @@ export async function GET(request: Request) {
     })),
     counts: Object.fromEntries(counts),
     pagination: { page, pageSize, totalItems, totalPages: Math.ceil(totalItems / pageSize) }
-  }, { headers: { "Cache-Control": "no-store" } });
+  }, { headers: NO_STORE });
 }
 
 export async function PATCH(request: Request) {
   const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
-  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: NO_STORE });
   const parsed = await readJsonObjectLimited(request, 8 * 1024);
   if (parsed.kind === "too_large") return NextResponse.json({ error: "Request body is too large." }, { status: 413 });
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
@@ -160,5 +177,5 @@ export async function PATCH(request: Request) {
   const finalOutcome = getOutcome();
   if (finalOutcome === "not_found") return NextResponse.json({ error: "Product not found." }, { status: 404 });
   if (finalOutcome !== "updated") return NextResponse.json({ error: "Product status changed or is not eligible for this action. Refresh and review it before retrying." }, { status: 409 });
-  return NextResponse.json({ ok: true, id, status }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ ok: true, id, status }, { headers: NO_STORE });
 }

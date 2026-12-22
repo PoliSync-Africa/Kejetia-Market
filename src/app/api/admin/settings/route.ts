@@ -4,13 +4,28 @@ import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 
 export const dynamic = "force-dynamic";
+const NO_STORE = { "Cache-Control": "no-store" };
 
 type PlatformSettingsRecord = { _id: string; defaultLowStockThreshold?: number; updatedAt?: Date; updatedBy?: string };
 
 export async function GET() {
   const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
-  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: NO_STORE });
   const db = await getDatabase();
+  // Audit before reading settings or operational counts; fail closed if the
+  // privileged read cannot be recorded.
+  try {
+    await db.collection("admin_audit_log").insertOne({
+      actorId: admin._id,
+      actorType: "super_admin",
+      action: "super_admin_platform_settings_viewed",
+      targetType: "platform_settings",
+      targetId: "marketplace",
+      createdAt: new Date()
+    });
+  } catch {
+    return NextResponse.json({ error: "Platform settings are unavailable because access could not be audited." }, { status: 503, headers: NO_STORE });
+  }
   const [settings, activeProducts, pendingSellerApplications] = await Promise.all([
     db.collection<PlatformSettingsRecord>("platform_settings").findOne({ _id: "marketplace" }),
     db.collection("products").countDocuments({ status: "active" }),
@@ -29,13 +44,13 @@ export async function GET() {
     },
     operationalCounts: { activeProducts, pendingSellerApplications },
     notice: "The default low-stock threshold is configurable here. Vendor subscription prices are GH₵85 monthly and GH₵960 yearly, with an introductory GH₵40 per month for the first three paid months; payment verification, trial eligibility and expiry enforcement are handled by the subscription workflow."
-  }, { headers: { "Cache-Control": "no-store" } });
+  }, { headers: NO_STORE });
 }
 
 
 export async function PATCH(request: Request) {
   const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
-  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: NO_STORE });
   const parsed = await readJsonObjectLimited(request, 8 * 1024);
   if (parsed.kind === "too_large") return NextResponse.json({ error: "Request body is too large." }, { status: 413 });
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
@@ -76,5 +91,5 @@ export async function PATCH(request: Request) {
   } finally {
     await session.endSession();
   }
-  return NextResponse.json({ ok: true, defaultLowStockThreshold: threshold, previousValue: previousThreshold }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ ok: true, defaultLowStockThreshold: threshold, previousValue: previousThreshold }, { headers: NO_STORE });
 }

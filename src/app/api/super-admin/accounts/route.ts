@@ -42,6 +42,27 @@ export async function GET(request: Request) {
   }
 
   const db = await getDatabase();
+  // Record directory access before querying personal account records. Do not
+  // persist the raw search term; store only whether a query was supplied.
+  try {
+    await db.collection("admin_audit_log").insertOne({
+      actorId: admin._id,
+      actorType: "super_admin",
+      action: "super_admin_account_directory_viewed",
+      targetType: "marketplace_account_directory",
+      roleFilter: role,
+      statusFilter: status,
+      page,
+      pageSize,
+      hasSearchQuery: Boolean(q),
+      createdAt: new Date()
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "Account records are unavailable because access could not be recorded." },
+      { status: 503, headers: NO_STORE }
+    );
+  }
   const users = db.collection("users");
   const baseFilter: Record<string, unknown> = {};
   if (role === "buyer") {
