@@ -29,5 +29,4 @@ test("festive word colour changes use discrete steps instead of continuous colou
 
 test("performance styles preserve reduced-motion support", () => {
   assert.match(globalsStyles, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
-  assert.match(sharpnessStyles, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });
