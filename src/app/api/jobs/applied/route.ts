@@ -11,7 +11,7 @@ export async function GET() {
   const db = await getDatabase();
   const applications = await db.collection("job_applications").find(
     { applicantId: applicant._id },
-    { projection: { applicantId: 0, applicantContact: 0, applicantProfile: 0, vacancyOwnerId: 0, coverLetter: 0, statusHistory: 0 } }
+    { projection: { _id: 1, vacancyId: 1, status: 1, createdAt: 1, updatedAt: 1 } }
   ).sort({ createdAt: -1, _id: -1 }).limit(100).toArray();
   const vacancyIds = applications.map(item => item.vacancyId).filter(Boolean);
   const vacancies = vacancyIds.length
