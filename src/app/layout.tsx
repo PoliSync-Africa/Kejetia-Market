@@ -22,6 +22,7 @@ import "./auth-admin-redesign.css";
 import "./mobile/mobile.css";
 import "./mobile-storefront.css";
 import "./kejetia-updates-20261220.css";
+import "./platform-visual-sharpness.css";
 import PwaRegister from "@/components/PwaRegister";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import PwaPushNotifications from "@/components/PwaPushNotifications";
