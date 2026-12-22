@@ -60,10 +60,15 @@ export default function SuperAdminAccountsPage() {
   const trace = useCallback(async (id: string, cursor?: string | null) => {
     setBusy(true); setMessage("");
     try {
-      const params = new URLSearchParams({ id });\n      if (cursor) params.set("cursor", cursor);\n      const response = await fetch("/api/super-admin/accounts/activity?" + params.toString(), { cache: "no-store", headers: { Accept: "application/json" } });
+      const params = new URLSearchParams({ id });
+      if (cursor) params.set("cursor", cursor);
+      const response = await fetch("/api/super-admin/accounts/activity?" + params.toString(), { cache: "no-store", headers: { Accept: "application/json" } });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "Account activity could not be loaded.");
-      const nextActivity = payload as Activity;\n      setActivity((previous) => cursor && previous && previous.account.id === nextActivity.account.id\n        ? { ...nextActivity, timeline: [...previous.timeline, ...nextActivity.timeline] }\n        : nextActivity);
+      const nextActivity = payload as Activity;
+      setActivity((previous) => cursor && previous && previous.account.id === nextActivity.account.id
+        ? { ...nextActivity, timeline: [...previous.timeline, ...nextActivity.timeline] }
+        : nextActivity);
       window.requestAnimationFrame(() => document.getElementById("account-activity")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (error) { setMessage(error instanceof Error ? error.message : "Account activity could not be loaded."); }
     finally { setBusy(false); }
@@ -166,6 +171,7 @@ export default function SuperAdminAccountsPage() {
         {activity.account.status === "active" ? <button type="button" className="button button-dark" disabled={busy} onClick={() => void act({ id: activity.account.id, firstName: activity.account.name, surname: "", protectedAccount: false }, "suspend")}><Ban size={14} /> Suspend</button> : activity.account.status !== "deletion_requested" ? <button type="button" className="button button-primary" disabled={busy} onClick={() => void act({ id: activity.account.id, firstName: activity.account.name, surname: "", protectedAccount: false }, "reactivate")}><CheckCircle2 size={14} /> Reactivate</button> : null}
       </div>
       {activity.timeline.length === 0 ? <div className="loading-card">No activity is recorded for this account.</div> : <div style={{ overflowX: "auto" }}><table className="admin-table" style={{ width: "100%" }}><thead><tr><th>When</th><th>Type</th><th>What happened</th></tr></thead><tbody>{activity.timeline.map((event, index) => <tr key={event.at + index}><td>{new Date(event.at).toLocaleString()}</td><td>{event.kind}</td><td style={{ overflowWrap: "anywhere" }}>{event.text}</td></tr>)}</tbody></table></div>}
+      {activity.pagination.hasMore && <div style={{ marginTop: 16 }}><button type="button" className="button button-secondary" disabled={busy} onClick={() => void trace(activity.account.id, activity.pagination.nextCursor)}>Load more activity</button></div>}
       <p className="admin-dashboard-footnote">{activity.note}</p>
     </section>}
     {privateMessages && <section className="dashboard-card" style={{ marginTop: 18 }}>
