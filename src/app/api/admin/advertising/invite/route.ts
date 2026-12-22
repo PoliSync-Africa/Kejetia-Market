@@ -9,9 +9,12 @@ import { readJsonObjectLimited } from "@/lib/limited-json";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
-  const [admin, superAdmin] = await Promise.all([getCurrentUser(), getCurrentSuperAdmin()]);
+  const [admin, superAdmin] = await Promise.all([
+    getCurrentUser(),
+    getCurrentSuperAdmin({ requireRecentMfa: true })
+  ]);
   if (!superAdmin && (!admin || !hasPermission(admin, "advertising:review"))) {
-    return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
+    return NextResponse.json({ error: "Administrator access required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
   const actorId = superAdmin ? superAdmin._id : admin!._id;
   const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
@@ -24,7 +27,7 @@ export async function POST(request: Request) {
   const body = parsedBody.value;
   const applicationId = typeof body?.applicationId === "string" ? body.applicationId : "";
   if (!ObjectId.isValid(applicationId)) {
-    return NextResponse.json({ error: "A valid application ID is required." }, { status: 400 });
+    return NextResponse.json({ error: "A valid application ID is required." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
 
   const client = await getMongoClient();
