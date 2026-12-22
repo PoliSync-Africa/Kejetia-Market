@@ -22,28 +22,53 @@ export async function POST(request: Request) {
 
   const type = parsed.value.type === "seeker_profile" ? "seeker_profile" : parsed.value.type === "hirer_package" ? "hirer_package" : null;
   if (!type) return NextResponse.json({ error: "Choose a job-seeker profile or hirer vacancy package." }, { status: 400, headers: NO_STORE });
-  const draftIds = type === "seeker_profile"
+  const profileIdText = typeof parsed.value.profileId === "string" ? parsed.value.profileId : "";
+  const profileRenewal = type === "seeker_profile" && Boolean(profileIdText);
+  if (profileRenewal && !ObjectId.isValid(profileIdText)) return NextResponse.json({ error: "Choose a valid job-seeker profile to renew." }, { status: 400, headers: NO_STORE });
+  const vacancyRenewalIds = type === "hirer_package" && Array.isArray(parsed.value.vacancyIds)
+    ? [...new Set(parsed.value.vacancyIds.filter((value): value is string => typeof value === "string"))]
+    : [];
+  const vacancyRenewal = vacancyRenewalIds.length > 0;
+  const draftIds = profileRenewal ? [] : type === "seeker_profile"
     ? [String(parsed.value.draftId || "")]
-    : Array.isArray(parsed.value.draftIds) ? [...new Set(parsed.value.draftIds.filter((value): value is string => typeof value === "string"))] : [];
-  if (type === "seeker_profile" && !ObjectId.isValid(draftIds[0])) return NextResponse.json({ error: "Save your job-seeker profile draft before continuing." }, { status: 400, headers: NO_STORE });
-  if (type === "hirer_package" && (draftIds.length < 1 || draftIds.length > JOBS_CAREERS_PRICING.vacanciesPerPackage || draftIds.some(id => !ObjectId.isValid(id)))) {
+    : vacancyRenewal ? [] : Array.isArray(parsed.value.draftIds)
+      ? [...new Set(parsed.value.draftIds.filter((value): value is string => typeof value === "string"))] : [];
+  if (type === "seeker_profile" && !profileRenewal && !ObjectId.isValid(draftIds[0])) return NextResponse.json({ error: "Save your job-seeker profile draft before continuing." }, { status: 400, headers: NO_STORE });
+  if (type === "hirer_package" && !vacancyRenewal && (draftIds.length < 1 || draftIds.length > JOBS_CAREERS_PRICING.vacanciesPerPackage || draftIds.some(id => !ObjectId.isValid(id)))) {
     return NextResponse.json({ error: "Select one or two saved vacancy drafts for this package. A third vacancy requires another package." }, { status: 400, headers: NO_STORE });
+  }
+  if (vacancyRenewal && (vacancyRenewalIds.length > JOBS_CAREERS_PRICING.vacanciesPerPackage || vacancyRenewalIds.some(id => !ObjectId.isValid(id)))) {
+    return NextResponse.json({ error: "Select one or two of your existing vacancies to renew." }, { status: 400, headers: NO_STORE });
   }
   const amountGhs = type === "seeker_profile" ? JOBS_CAREERS_PRICING.seekerProfileGhs : JOBS_CAREERS_PRICING.hirerPackageGhs;
   const db = await getDatabase();
-  const drafts = await db.collection("job_drafts").find({
-    _id: { $in: draftIds.map(id => new ObjectId(id)) },
-    ownerId: user._id,
-    type: type === "seeker_profile" ? "seeker_profile" : "vacancy",
-    status: "draft",
-    paymentStatus: "unpaid"
-  }).toArray();
-  if (drafts.length !== draftIds.length) return NextResponse.json({ error: "One or more selected drafts are missing, already submitted, or belong to another account." }, { status: 409, headers: NO_STORE });
-  if (type === "seeker_profile" && (typeof drafts[0].content?.title !== "string" || drafts[0].content.title.trim().length < 2)) return NextResponse.json({ error: "Add a professional headline before activating your profile." }, { status: 400, headers: NO_STORE });
-  if (type === "hirer_package" && drafts.some(draft => typeof draft.content?.title !== "string" || draft.content.title.trim().length < 3 || typeof draft.content?.description !== "string" || draft.content.description.trim().length < 20)) {
+  let drafts: Array<Record<string, any>> = [];
+  if (!profileRenewal && !vacancyRenewal) {
+    drafts = await db.collection("job_drafts").find({
+      _id: { $in: draftIds.map(id => new ObjectId(id)) },
+      ownerId: user._id,
+      type: type === "seeker_profile" ? "seeker_profile" : "vacancy",
+      status: "draft",
+      paymentStatus: "unpaid"
+    }).toArray();
+    if (drafts.length !== draftIds.length) return NextResponse.json({ error: "One or more selected drafts are missing, already submitted, or belong to another account." }, { status: 409, headers: NO_STORE });
+  } else if (profileRenewal) {
+    const profile = await db.collection("job_seeker_profiles").findOne({ _id: new ObjectId(profileIdText), ownerId: user._id, status: { $in: ["active", "expired"] }, paymentStatus: "verified" }, { projection: { _id: 1 } });
+    if (!profile) return NextResponse.json({ error: "No renewable paid job-seeker profile was found for this account." }, { status: 404, headers: NO_STORE });
+  } else {
+    const vacancies = await db.collection("job_vacancies").find({
+      _id: { $in: vacancyRenewalIds.map(id => new ObjectId(id)) },
+      ownerId: user._id,
+      paymentStatus: "verified",
+      status: { $in: ["published", "expired"] }
+    }, { projection: { _id: 1 } }).toArray();
+    if (vacancies.length !== vacancyRenewalIds.length) return NextResponse.json({ error: "One or more selected vacancies are not eligible for renewal." }, { status: 409, headers: NO_STORE });
+  }
+  if (type === "seeker_profile" && !profileRenewal && (typeof drafts[0].content?.title !== "string" || drafts[0].content.title.trim().length < 2)) return NextResponse.json({ error: "Add a professional headline before activating your profile." }, { status: 400, headers: NO_STORE });
+  if (type === "hirer_package" && !vacancyRenewal && drafts.some(draft => typeof draft.content?.title !== "string" || draft.content.title.trim().length < 3 || typeof draft.content?.description !== "string" || draft.content.description.trim().length < 20)) {
     return NextResponse.json({ error: "Complete each vacancy title and job description before review and payment." }, { status: 400, headers: NO_STORE });
   }
-  if (type === "hirer_package" && drafts.some(draft => {
+  if (type === "hirer_package" && !vacancyRenewal && drafts.some(draft => {
     const content = draft.content || {};
     const methods = Array.isArray(content.applicationMethods) ? content.applicationMethods : [];
     const hasKejetia = methods.includes("kejetia");
