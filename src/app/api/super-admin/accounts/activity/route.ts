@@ -105,7 +105,7 @@ export async function GET(request: Request) {
   // Persist the privileged access event before reading account or activity records.
   // Do not retain raw search terms or private filter values in the audit metadata.
   try {
-    await db.collection("super_admin_access_log").insertOne({
+    await db.collection("admin_audit_access_log").insertOne({
       actorId: admin._id,
       actorType: "super_admin",
       action: "super_admin_account_activity_viewed",
