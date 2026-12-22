@@ -164,14 +164,15 @@ export async function activateVerifiedJobsCareersPayment(db: Db, payment: Record
           { session }
         );
       }
+      const activatedCount = isProfileRenewal ? 1 : isVacancyRenewal ? vacancyIds.length : drafts.length;
       await db.collection("notifications").insertOne({
         recipientId: current.userId,
         type: "jobs_careers_payment_verified",
         title: current.type === "seeker_profile" ? "Job-seeker profile activated" : "Vacancy published",
-        message: current.type === "seeker_profile" ? "Your job-seeker profile is active for 60 days." : `${drafts.length} vacancy ${drafts.length === 1 ? "has" : "have"} been published for 60 days.`,
+        message: current.type === "seeker_profile" ? (isProfileRenewal ? "Your job-seeker profile has been renewed for another 60-day period." : "Your job-seeker profile is active for 60 days.") : `${activatedCount} vacancy ${activatedCount === 1 ? "has" : "have"} been published or renewed for 60 days.`,
         read: false,
         createdAt: new Date(),
-        metadata: { paymentReference: reference, type: current.type, count: drafts.length }
+        metadata: { paymentReference: reference, type: current.type, count: activatedCount, renewal: isProfileRenewal || isVacancyRenewal }
       }, { session });
       result = { type: String(current.type), expiresAt, alreadyApplied: false };
     });
