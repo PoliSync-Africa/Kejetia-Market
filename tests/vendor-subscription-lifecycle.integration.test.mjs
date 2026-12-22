@@ -8,8 +8,7 @@ const uri = process.env.MONGODB_URI || "";
 const dbName = process.env.MONGODB_DB || "";
 const baseUrl = process.env.VENDOR_SUBSCRIPTION_TEST_BASE_URL || "http://127.0.0.1:3200";
 
-test("vendor subscription cron expires profiles, deactivates only active listings, anchors transition once, and releases failed reminder claims", {
-  skip: !enabled ? "Set RUN_VENDOR_SUBSCRIPTION_INTEGRATION=true for the isolated vendor subscription integration test." : false,
+if (enabled) test("vendor subscription cron expires profiles, deactivates only active listings, anchors transition once, and releases failed reminder claims", {
   timeout: 60_000,
 }, async () => {
   assert.equal(dbName, "kejetia_vendor_subscription_test", "refusing to run outside the dedicated disposable vendor subscription database");
@@ -140,8 +139,7 @@ test("vendor subscription cron expires profiles, deactivates only active listing
 });
 
 
-test("verified subscription webhook renews an expired seller and restores only expiry-disabled listings during a concurrent cron run", {
-  skip: !enabled ? "Set RUN_VENDOR_SUBSCRIPTION_INTEGRATION=true for the isolated vendor subscription integration test." : false,
+if (enabled) test("verified subscription webhook renews an expired seller and restores only expiry-disabled listings during a concurrent cron run", {
   timeout: 60_000,
 }, async () => {
   assert.equal(dbName, "kejetia_vendor_subscription_test", "refusing to run outside the dedicated disposable vendor subscription database");
