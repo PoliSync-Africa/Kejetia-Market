@@ -20,7 +20,7 @@ function config() {
   return { bucket, endpoint, accessKeyId, secretAccessKey };
 }
 
-async function streamPrivateCv(id: string, request: Request, reason?: string) {
+async function streamPrivateCv(id: string, reason?: string) {
   if (!ObjectId.isValid(id)) return NextResponse.json({ error: "CV not found." }, { status: 404, headers: NO_STORE });
   const user = await getCurrentUser();
   const admin = user ? null : await getCurrentSuperAdmin({ requireRecentMfa: true });
@@ -95,7 +95,7 @@ async function streamPrivateCv(id: string, request: Request, reason?: string) {
 
 export async function GET(_request: Request, context: Context) {
   const { id } = await context.params;
-  return streamPrivateCv(id, _request);
+  return streamPrivateCv(id);
 }
 
 export async function POST(request: Request, context: Context) {
@@ -103,5 +103,5 @@ export async function POST(request: Request, context: Context) {
   const parsed = await readJsonObjectLimited(request, 4 * 1024);
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Provide an access reason." }, { status: parsed.kind === "too_large" ? 413 : 400, headers: NO_STORE });
   const reason = typeof parsed.value.reason === "string" ? parsed.value.reason : "";
-  return streamPrivateCv(id, request, reason);
+  return streamPrivateCv(id, reason);
 }
