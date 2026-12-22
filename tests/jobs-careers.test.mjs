@@ -185,3 +185,28 @@ test("Jobs autosave is server-confirmed and uses versioned writes", () => {
   assert.ok(drafts.includes("expectedVersion"));
   assert.ok(drafts.includes("currentVersion"));
 });
+
+test("Official Kejetia vacancies are fee-exempt only through trusted admin creation and moderation", () => {
+  const create = read("src/app/api/super-admin/jobs/route.ts");
+  const moderate = read("src/app/api/super-admin/jobs/[id]/route.ts");
+  const dashboard = read("src/app/super-admin/page.tsx");
+  assert.ok(create.includes('getCurrentSuperAdmin({ requireRecentMfa: true })'));
+  assert.ok(create.includes("KEJETIA_OFFICIAL_EMPLOYER_USER_ID"));
+  assert.ok(create.includes("isOfficial: true"));
+  assert.ok(create.includes('paymentStatus: "exempt"'));
+  assert.ok(create.includes('status: "under_review"'));
+  assert.ok(create.includes("admin_audit_log"));
+  assert.ok(moderate.includes('status !== "under_review"'));
+  assert.ok(moderate.includes("getJobExpiryDate(now)"));
+  assert.ok(moderate.includes("admin_audit_log"));
+  assert.ok(dashboard.includes('href: "/super-admin/jobs"'));
+});
+
+test("Public vacancy search cannot override payment or trusted official eligibility filters", () => {
+  const route = read("src/app/api/jobs/route.ts");
+  assert.ok(route.includes('$and: [{ $or: [{ paymentStatus: "verified" }, { isOfficial: true, paymentStatus: "exempt" }] }]'));
+  assert.ok(route.includes('(filter.$and as Record<string, unknown>[]).push'));
+  assert.ok(!route.includes('filter.$or = [{ title: pattern }'));
+  const applications = read("src/app/api/jobs/applications/route.ts");
+  assert.ok(applications.includes('{ isOfficial: true, paymentStatus: "exempt" }'));
+});
