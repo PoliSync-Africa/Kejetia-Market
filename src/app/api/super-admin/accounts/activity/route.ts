@@ -319,6 +319,7 @@ export async function GET(request: Request) {
       email: typeof account.email === "string" ? account.email : null,
       phone: typeof account.phone === "string" ? account.phone : null,
       role: account.advertiserAccount === true ? "business" : String(account.role || ""),
+      canGovern: account.role === "buyer" || account.role === "seller",
       sellerStatus: typeof account.sellerStatus === "string" ? account.sellerStatus : null,
       status: account.accountGovernance?.status === "suspended" ? "suspended" : account.disabledAt ? "disabled" : account.deletionRequestedAt ? "deletion_requested" : "active",
       adsFrozen: Boolean(account.adsFrozen),
