@@ -283,3 +283,11 @@ test("Applied jobs endpoint returns only the signed-in applicant's own applicati
   assert.ok(!route.includes("coverLetter: 1"));
   assert.ok(route.includes("limit(100)"));
 });
+
+test("Jobs & Careers oversight is enabled in the Super Admin dashboard availability allowlist", () => {
+  const dashboard = read("src/app/super-admin/page.tsx");
+  assert.ok(dashboard.includes('"Audited access"'), "Audited access panels must be treated as available");
+  assert.ok(dashboard.includes('href: "/super-admin/jobs"'));
+  const jobs = read("src/app/super-admin/jobs/page.tsx");
+  assert.ok(jobs.includes("recent MFA, a recorded reason and audited access"));
+});
