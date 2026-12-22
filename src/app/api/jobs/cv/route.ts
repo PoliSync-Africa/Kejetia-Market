@@ -13,7 +13,7 @@ const MAX_REQUEST_BYTES = MAX_FILE_BYTES + 1024 * 1024;
 
 function storageConfig() {
   const accountId = process.env.R2_ACCOUNT_ID;
-  const bucket = process.env.R2_BUCKET_NAME;
+  const bucket = process.env.R2_PRIVATE_BUCKET_NAME;
   const endpoint = process.env.R2_ENDPOINT;
   const accessKeyId = process.env.R2_ACCESS_KEY_ID;
   const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
