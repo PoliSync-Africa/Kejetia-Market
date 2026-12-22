@@ -15,7 +15,7 @@ async function ensureIndexes(db: Awaited<ReturnType<typeof getDatabase>>) {
   if (!indexesPromise) {
     indexesPromise = Promise.all([
       db.collection("job_drafts").createIndex({ ownerId: 1, updatedAt: -1, _id: -1 }, { name: "job_drafts_owner_updated" }),
-      db.collection("job_drafts").createIndex({ ownerId: 1, clientRequestId: 1 }, { unique: true, sparse: true, name: "job_drafts_owner_request" })
+      db.collection("job_drafts").createIndex({ ownerId: 1, clientRequestId: 1 }, { unique: true, partialFilterExpression: { clientRequestId: { $type: "string" } }, name: "job_drafts_owner_request" })
     ]).then(() => undefined).catch(error => { indexesPromise = null; throw error; });
   }
   await indexesPromise;
