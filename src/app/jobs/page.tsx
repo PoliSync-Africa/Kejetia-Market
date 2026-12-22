@@ -34,11 +34,37 @@ export default function JobsPage() {
   const [editing, setEditing] = useState<Draft | null>(null);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [cvBusy, setCvBusy] = useState(false);
+  const [autoRenewRequested, setAutoRenewRequested] = useState(false);
+  const [renewalStatus, setRenewalStatus] = useState<{ profile: { exists: boolean; enabled: boolean; status: string; expiresAt: string | null }; vacancies: { count: number; enabledCount: number; expiresAt: string | null } } | null>(null);
   const [autoSaving, setAutoSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const editGeneration = useRef(0);
   const autoSaveRequestId = useRef<string | null>(null);
   const [selectedVacancyDraftIds, setSelectedVacancyDraftIds] = useState<string[]>([]);
+
+  const loadRenewalStatus = useCallback(async () => {
+    try {
+      const response = await fetch("/api/jobs/auto-renew", { cache: "no-store", credentials: "same-origin" });
+      if (!response.ok) { setRenewalStatus(null); return; }
+      const data = await response.json().catch(() => null);
+      if (data?.profile && data?.vacancies) setRenewalStatus(data);
+    } catch { setRenewalStatus(null); }
+  }, []);
+
+  async function disableAutoRenewal() {
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/jobs/auto-renew", {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store",
+        body: JSON.stringify({ enabled: false })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Automatic renewal could not be disabled.");
+      setMessage(data.note || "Automatic renewal disabled.");
+      await loadRenewalStatus();
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Automatic renewal could not be disabled."); }
+    finally { setBusy(false); }
+  }
 
   const loadDrafts = useCallback(async () => {
     const response = await fetch("/api/jobs/drafts", { cache: "no-store" });
@@ -201,8 +227,8 @@ export default function JobsPage() {
     setBusy(true); setError(""); setMessage("");
     try {
       const payload = type === "seeker_profile"
-        ? { type, draftId: editing?.type === "seeker_profile" ? editing.id : "" }
-        : { type, draftIds: selectedVacancyDraftIds };
+        ? { type, draftId: editing?.type === "seeker_profile" ? editing.id : "", autoRenew: autoRenewRequested }
+        : { type, draftIds: selectedVacancyDraftIds, autoRenew: autoRenewRequested };
       if (type === "seeker_profile" && !payload.draftId) {
         setError("Save or open your job-seeker profile draft before continuing to payment.");
         return;
@@ -250,7 +276,10 @@ export default function JobsPage() {
         <article><span>Job seeker profile</span><strong>GH₵30</strong><p>60 days after verified payment</p></article>
         <article><span>Hirer vacancy package</span><strong>GH₵50</strong><p>Up to two vacancies for 60 days</p></article>
         <p className="jobs-pricing-note"><Clock3 size={15}/> Seven-day expiry reminder. Renew before expiry; there is no grace period. Renewal is manual in this release.</p>
+        <label className="jobs-auto-renew-option"><input type="checkbox" checked={autoRenewRequested} onChange={event => setAutoRenewRequested(event.target.checked)}/> Opt in to automatic renewal for this payment. Kejetia will charge the same published fee before expiry only if Paystack confirms a reusable authorisation. If your payment method does not support reusable authorisation, the listing stays on manual renewal.</label>
       </section>
+
+      {renewalStatus && (renewalStatus.profile.enabled || renewalStatus.vacancies.enabledCount > 0) && <section className="jobs-renewal-settings"><div><strong>Automatic renewal is enabled</strong><p>{renewalStatus.profile.enabled ? "Job-seeker profile: " + displayDate(renewalStatus.profile.expiresAt) + ". " : ""}{renewalStatus.vacancies.enabledCount > 0 ? renewalStatus.vacancies.enabledCount + " vacancy listing(s) have automatic renewal enabled." : ""} Turn it off before the seven-day renewal attempt to prevent future automatic charges.</p></div><button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void disableAutoRenewal()}>Turn off auto-renewal</button></section>}
 
       <div className="jobs-workspace-grid">
         <section className="jobs-panel jobs-editor">
