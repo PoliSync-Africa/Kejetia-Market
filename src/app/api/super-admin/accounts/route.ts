@@ -118,6 +118,7 @@ export async function GET(request: Request) {
       email: typeof row.email === "string" ? row.email : null,
       phone: typeof row.phone === "string" ? row.phone : null,
       role: row.advertiserAccount === true ? "business" : row.role,
+      canGovern: row.role === "buyer" || row.role === "seller",
       sellerStatus: typeof row.sellerStatus === "string" ? row.sellerStatus : null,
       status: row.accountGovernance?.status === "suspended" ? "suspended" : row.disabledAt ? "disabled" : row.deletionRequestedAt ? "deletion_requested" : "active",
       adsFrozen: Boolean(row.adsFrozen),
