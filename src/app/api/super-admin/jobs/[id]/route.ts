@@ -28,6 +28,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const vacancy = await db.collection("job_vacancies").findOne({ _id: new ObjectId(id), isOfficial: true, ownerId: officialOwnerId, paymentStatus: "exempt" });
   if (!vacancy) return NextResponse.json({ error: "Official vacancy not found." }, { status: 404, headers: NO_STORE });
   if (action === "approve" && vacancy.status !== "under_review") return NextResponse.json({ error: "Only an official vacancy under review can be approved." }, { status: 409, headers: NO_STORE });
+  if (action === "approve" && vacancy.deadline instanceof Date && vacancy.deadline <= new Date()) return NextResponse.json({ error: "This official vacancy deadline has passed. Update the vacancy and submit it for review again." }, { status: 409, headers: NO_STORE });
   if (action === "reject" && vacancy.status !== "under_review") return NextResponse.json({ error: "Only an official vacancy under review can be rejected." }, { status: 409, headers: NO_STORE });
   if (action === "pause" && vacancy.status !== "published") return NextResponse.json({ error: "Only a published official vacancy can be paused." }, { status: 409, headers: NO_STORE });
   if (action === "close" && !["published", "paused"].includes(String(vacancy.status))) return NextResponse.json({ error: "Only a published or paused official vacancy can be closed." }, { status: 409, headers: NO_STORE });
