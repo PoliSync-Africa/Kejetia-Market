@@ -37,13 +37,13 @@ export async function GET(request: Request) {
   if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > PAGE_SIZE_MAX) {
     return NextResponse.json({ error: "Invalid pagination." }, { status: 400, headers: NO_STORE });
   }
-  if (!["all", "buyer", "seller", "business"].includes(role) || !["all", "active", "suspended", "disabled", "pending_seller"].includes(status)) {
+  if (!["all", "buyer", "seller", "business", "staff", "super_admin"].includes(role) || !["all", "active", "suspended", "disabled", "pending_seller"].includes(status)) {
     return NextResponse.json({ error: "Invalid account filter." }, { status: 400, headers: NO_STORE });
   }
 
   const db = await getDatabase();
   const users = db.collection("users");
-  const baseFilter: Record<string, unknown> = { role: { $in: ["buyer", "seller"] } };
+  const baseFilter: Record<string, unknown> = role === "all" ? {} : { role: { $in: ["buyer", "seller"] } };
   if (role === "buyer") {
     baseFilter.role = "buyer";
     baseFilter.advertiserAccount = { $ne: true };
@@ -51,6 +51,11 @@ export async function GET(request: Request) {
     baseFilter.role = "seller";
   } else if (role === "business") {
     baseFilter.advertiserAccount = true;
+  } else if (role === "staff") {
+    baseFilter.role = { $nin: ["buyer", "seller", "super_admin"] };
+    baseFilter.advertiserAccount = { $ne: true };
+  } else if (role === "super_admin") {
+    baseFilter.role = "super_admin";
   }
   Object.assign(baseFilter, statusFilter(status));
   if (q) {
