@@ -246,6 +246,6 @@ test("all registration and recovery flows share one accessible vivid orange acce
   assert.match(registrationStyles, /accent-color: var\(--brand-orange-contrast\) !important/);
   assert.match(registrationStyles, /\.seller-progress-track > span[\s\S]*?background: var\(--brand-orange-contrast\) !important/);
   assert.match(advertiserSignupPage, /accent-color:var\(--brand-orange-contrast\)/);
-  assert.match(confirmationPage, /fontWeight:\s*800,\s*color:\s*"#963700"/);
-  assert.match(confirmationPage, /background: "#fff1e8"/);
+  assert.match(confirmationPage, /fontWeight:\s*800,\s*color:\s*"#202124"/);
+  assert.match(confirmationPage, /background: "#FFF4ED"/);
 });

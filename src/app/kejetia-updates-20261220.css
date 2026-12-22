@@ -25,7 +25,7 @@ html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-sponso
 @keyframes kj-text-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 @keyframes kj-text-highlight { 0%, 100% { color: #FFFFFF; } 50% { color: #FFE8A3; } }
 @keyframes kj-text-wave { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-3px); } }
-.kj-text-anim-preview { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; background: #C2410C; border-radius: 4px; }
+.kj-text-anim-preview { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; background: #F36F21; border-radius: 4px; }
 
 /* Product cards: contact buttons live on the product view; the card keeps two small text links. */
 html body .product-card .product-card-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 4px; }
@@ -50,7 +50,7 @@ html body .product-card .product-image .kj-sponsored-badge { position: absolute;
 .kj-stock-stepper button:disabled { opacity: .45; cursor: not-allowed; }
 .kj-stock-stepper output { min-width: 54px; padding: 0 8px; text-align: center; font-size: 13px; font-weight: 700; }
 .kj-boost-button { min-height: 40px; padding: 0 14px; border: 1px solid #F36F21; border-radius: 4px; background: #FFFFFF; color: #B4480F; font-size: 12px; font-weight: 700; cursor: pointer; }
-.kj-boost-panel { grid-column: 1 / -1; display: grid; gap: 8px; padding: 12px; border: 1px solid #FED7AA; border-radius: 6px; background: #FFF7ED; font-size: 12px; }
+.kj-boost-panel { grid-column: 1 / -1; display: grid; gap: 8px; padding: 12px; border: 1px solid #F36F21; border-radius: 6px; background: #FFF4ED; font-size: 12px; }
 .kj-boost-panel .kj-boost-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .kj-ai-assist-box { display: grid; gap: 8px; margin-top: 10px; }
 .kj-ai-assist-box textarea { width: 100%; min-height: 72px; }

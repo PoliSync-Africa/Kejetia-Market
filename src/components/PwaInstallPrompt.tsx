@@ -40,7 +40,7 @@ const bannerStyle: React.CSSProperties = {
   borderRadius: 18,
   background: "#fff",
   color: "#1b1b1b",
-  border: "2px solid #ff6500",
+  border: "2px solid #F36F21",
   boxShadow: "0 12px 36px rgba(42,24,10,.24)",
   fontFamily: "inherit",
 };
@@ -116,7 +116,7 @@ export default function PwaInstallPrompt() {
   return (
     <aside aria-label="Install Kejetia Online Mall" style={bannerStyle}>
       <div style={{ display: "flex", alignItems: "flex-start", gap: 13 }}>
-        <div aria-hidden="true" style={{ width: 48, height: 48, flex: "0 0 48px", borderRadius: 14, background: "#ff6500", color: "#fff", display: "grid", placeItems: "center", fontWeight: 800, fontSize: 21 }}>K</div>
+        <div aria-hidden="true" style={{ width: 48, height: 48, flex: "0 0 48px", borderRadius: 14, background: "#F36F21", color: "#fff", display: "grid", placeItems: "center", fontWeight: 800, fontSize: 21 }}>K</div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{ margin: "0 0 4px", fontWeight: 800, fontSize: 17 }}>Install Kejetia Online Mall</p>
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "#555" }}>Get quick access to the marketplace from your Home Screen.</p>
@@ -129,7 +129,7 @@ export default function PwaInstallPrompt() {
           )}
           {installError && <p role="status" style={{ margin: "8px 0 0", fontSize: 13, color: "#a12b16" }}>Installation could not start. Please use your browser&apos;s install option and try again.</p>}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
-            {installEvent && <button type="button" onClick={install} style={{ border: 0, borderRadius: 9, padding: "9px 13px", background: "#ff6500", color: "#fff", fontWeight: 700, cursor: "pointer" }}>Add</button>}{isIos && <button type="button" onClick={() => setShowIosSteps((visible) => !visible)} aria-expanded={showIosSteps} aria-controls="kejetia-ios-install-steps" style={{ border: "1px solid #ff6500", borderRadius: 9, padding: "9px 13px", background: "#fff", color: "#a63f00", fontWeight: 700, cursor: "pointer" }}>{showIosSteps ? "Hide steps" : "How to Add"}</button>}
+            {installEvent && <button type="button" onClick={install} style={{ border: 0, borderRadius: 9, padding: "9px 13px", background: "#F36F21", color: "#fff", fontWeight: 700, cursor: "pointer" }}>Add</button>}{isIos && <button type="button" onClick={() => setShowIosSteps((visible) => !visible)} aria-expanded={showIosSteps} aria-controls="kejetia-ios-install-steps" style={{ border: "1px solid #F36F21", borderRadius: 9, padding: "9px 13px", background: "#fff", color: "#202124", fontWeight: 700, cursor: "pointer" }}>{showIosSteps ? "Hide steps" : "How to Add"}</button>}
             <button type="button" onClick={dismiss} aria-label="Dismiss install suggestion" style={{ border: 0, borderRadius: 9, padding: "9px 10px", background: "transparent", color: "#555", cursor: "pointer" }}>Not now</button>
           </div>
         </div>

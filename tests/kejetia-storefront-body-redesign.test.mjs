@@ -18,7 +18,7 @@ test("the redesign layer loads last so it is the single authority for the storef
   // Only the authentication/administration layer and the phone-only layers may
   // follow it; those are scoped to sign-in/admin screens and to the mobile
   // storefront, and never touch the desktop or tablet storefront body.
-  assert.deepEqual(imports.slice(storefrontLayer), ["storefront-body-redesign.css", "auth-admin-redesign.css", "mobile/mobile.css", "mobile-storefront.css", "kejetia-updates-20261220.css", "platform-visual-sharpness.css"]);
+  assert.deepEqual(imports.slice(storefrontLayer), ["storefront-body-redesign.css", "auth-admin-redesign.css", "mobile/mobile.css", "mobile-storefront.css", "kejetia-updates-20261220.css", "platform-visual-sharpness.css", "approved-brand-orange.css"]);
 });
 
 test("header menus paint above the grey category bar and its orange Categories button", async () => {

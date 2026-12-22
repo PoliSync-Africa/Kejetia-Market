@@ -9,7 +9,7 @@
   --km-premium-muted: #59636e;
   --km-premium-line: #e1e5eb;
   --km-premium-surface: #ffffff;
-  --km-premium-soft: #fff1e9;
+  --km-premium-soft: #FFF4ED;
   --km-premium-radius: 16px;
   --km-premium-shadow: 0 8px 26px rgba(17, 24, 39, .065);
   --km-premium-shadow-hover: 0 15px 34px rgba(17, 24, 39, .11);
@@ -76,7 +76,7 @@ label, .field-label, .form-label { color: #272b31; }
 .search-bar:focus-within { border-color: var(--km-premium-orange) !important; box-shadow: 0 0 0 4px rgba(243,111,33, .12) !important; }
 .search-bar input { background: transparent; }
 .header-action { color: #252a30; border-radius: 10px; }
-.header-action:hover { color: #F36F21; background: #fff2e8; }
+.header-action:hover { color: #F36F21; background: #FFF4ED; }
 .category-nav { color: #333b44; border-top-color: #eef0f2 !important; }
 .category-nav a, .category-nav button { transition: color .16s ease; }
 .category-nav a:hover, .category-nav button:hover { color: #F36F21 !important; }
@@ -100,7 +100,7 @@ label, .field-label, .form-label { color: #272b31; }
   box-shadow: 0 4px 14px rgba(17,24,39,.035) !important;
 }
 .category-tile:hover, .category-tile.selected {
-  border-color: #ffb37e !important;
+  border-color: #F36F21 !important;
   box-shadow: 0 10px 24px rgba(243,111,33, .10) !important;
 }
 .product-grid { align-items: stretch; gap: clamp(12px, 1.5vw, 20px) !important; }
@@ -115,7 +115,7 @@ label, .field-label, .form-label { color: #272b31; }
 }
 .product-card:hover {
   transform: translateY(-4px);
-  border-color: #f5b17e !important;
+  border-color: #F36F21 !important;
   box-shadow: var(--km-premium-shadow-hover) !important;
 }
 .product-card img { transition: transform .3s ease; }
@@ -830,7 +830,7 @@ main :is(.success-message, .alert-success) { color: #166534; background: #f0fdf4
   --kejetia-orange: #F36F21;
   --kejetia-orange-dark: #F36F21;
   --kejetia-ink: #17212b;
-  --kejetia-soft: #fff2e8;
+  --kejetia-soft: #FFF4ED;
   background: #fff !important;
   color: var(--kejetia-ink);
 }
@@ -1387,9 +1387,9 @@ html body main.storefront-rebuild-v1 .campaign-seller-cta-note {
   width: fit-content !important;
   margin-top: 1px !important;
   padding: 6px 10px !important;
-  border: 1px solid #ffdfcc !important;
+  border: 1px solid #F36F21 !important;
   border-radius: 999px !important;
-  background: #fff2e8 !important;
+  background: #FFF4ED !important;
   color: #F36F21 !important;
   font-size: 11px !important;
   font-weight: 750 !important;
@@ -1630,7 +1630,7 @@ html body main.storefront-rebuild-v1 .campaign-seller-service-icon {
 html body main.storefront-rebuild-v1 .campaign-seller-service-name {
   flex: 0 0 auto !important;
   /* Keep the base service label contrast-safe; the scoped row rule below agrees. */
-  color: #9A430C !important;
+  color: #202124 !important;
   font-size: 12px !important;
   font-weight: 500 !important;
   line-height: 1.35 !important;
@@ -2360,7 +2360,7 @@ html body main.storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card {
 
 /* Accessible storefront service-card contrast: orange headings, green supporting text. */
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-name {
-  color: #9A430C !important;
+  color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-detail {
   color: #216342 !important;
@@ -3555,8 +3555,8 @@ html body main.storefront-rebuild-v1 .kejetia-benefit-item small {
    interactive category states on light surfaces. */
 html body main.storefront-rebuild-v1 .market-announcement-carousel,
 html body main.storefront-rebuild-v1 .market-announcement-track {
-  background-color: #7F3709 !important;
-  color: #ffffff !important;
+  background-color: #F36F21 !important;
+  color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-promo,
 html body main.storefront-rebuild-v1 .market-announcement-promo:hover,
@@ -3565,20 +3565,20 @@ html body main.storefront-rebuild-v1 .market-announcement-promo-icon,
 html body main.storefront-rebuild-v1 .market-announcement-promo-arrow,
 html body main.storefront-rebuild-v1 .market-announcement-promo-copy,
 html body main.storefront-rebuild-v1 .market-announcement-promo-copy small {
-  color: #ffffff !important;
+  color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .category-rail .category-rail-card:hover {
-  background: #7f3709 !important;
-  border-color: #7f3709 !important;
-  color: #ffffff !important;
+  background: #F36F21 !important;
+  border-color: #F36F21 !important;
+  color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .category-rail .category-rail-card.active {
-  background: #963700 !important;
-  border-color: #963700 !important;
-  color: #ffffff !important;
+  background: #F36F21 !important;
+  border-color: #F36F21 !important;
+  color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-seller-service-row .campaign-seller-service-name {
-  color: #9A430C !important;
+  color: #202124 !important;
 }
 @media (max-width: 760px) {
   html body main.storefront-rebuild-v1 .campaign-premium-reference-grid .campaign-premium-tile:nth-child(n+2) {
@@ -4133,7 +4133,7 @@ html body main.storefront-rebuild-v1 .market-announcement-service-item > svg {
 
 /* Accessible mobile and announcement contrast recovery. */
 html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-promo-copy small {
-  color: rgba(255,255,255,.94) !important;
+  color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .header-actions .header-support-action {
   background: #fff6f0 !important;
@@ -4209,7 +4209,7 @@ html body main.storefront-rebuild-v1 .market-announcement-carousel::after {
   display: none !important;
 }
 html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-promo-copy small {
-  color: rgba(255,255,255,.94) !important;
+  color: #202124 !important;
 }
 
 /* Kejetia visual category mega-menu — photo-led category browsing with a dimmed backdrop. */
@@ -5613,7 +5613,7 @@ html body main.storefront-rebuild-v1 .kejetia-support-dropdown a[role="menuitem"
   font-weight: 400 !important;
 }
 html body main.storefront-rebuild-v1 .kejetia-support-dropdown a[role="menuitem"]:hover {
-  background: #fff7ed !important;
+  background: #FFF4ED !important;
 }
 
 
@@ -6384,7 +6384,7 @@ html body main.storefront-rebuild-v1 > #products.product-section .product-grid {
 }
 .storefront-rebuild-v1 #products .product-details-button:hover {
   border-color: #f36f21;
-  color: #9a430c;
+  color: #202124;
 }
 @media (max-width: 760px) {
   .storefront-rebuild-v1 #products .product-info { padding: 10px !important; gap: 7px; }
@@ -6403,7 +6403,7 @@ html body main.storefront-rebuild-v1 > #products.product-section .product-grid {
   text-align: left;
   cursor: pointer;
 }
-.storefront-rebuild-v1 #products button.seller-store-label:hover strong { color: #9a430c; text-decoration: underline; }
+.storefront-rebuild-v1 #products button.seller-store-label:hover strong { color: #202124; text-decoration: underline; }
 
 
 /* Product card contact actions: keep WhatsApp, Call and Details in one
@@ -7273,7 +7273,7 @@ html body .mobile-bottom-nav > a[aria-label="Wishlist"] {
 
 /* Keep the header workspace menu as a clean doorway, not a second workspace. */
 .workspace-menu-panel .workspace-menu-intro{margin:8px 12px 14px;color:#68717d;font-size:12px;line-height:1.55}
-.workspace-menu-panel a.workspace-menu-open{display:flex;align-items:center;gap:9px;margin:0 8px 8px;padding:12px 13px;border:1px solid #ffd3bd;border-radius:9px;background:#fff3ec;color:#9a430c;font-size:13px;font-weight:750;text-decoration:none}
+.workspace-menu-panel a.workspace-menu-open{display:flex;align-items:center;gap:9px;margin:0 8px 8px;padding:12px 13px;border:1px solid #F36F21;border-radius:9px;background:#FFF4ED;color:#202124;font-size:13px;font-weight:750;text-decoration:none}
 .workspace-menu-panel a.workspace-menu-open svg:last-child{margin-left:auto}
 .workspace-menu-panel a.workspace-menu-open:hover{background:#ffe8db;border-color:#ffb38a}
 
@@ -8100,7 +8100,7 @@ html body main.storefront-rebuild-v1 .header-main > .header-actions svg {
   padding: 6px 0 !important;
   border: 0 !important;
   background: transparent !important;
-  color: #9A430C !important;
+  color: #202124 !important;
   font-size: 13px !important;
   font-weight: 650 !important;
   white-space: nowrap !important;
@@ -8145,7 +8145,7 @@ html body .storefront-rebuild-v1 .category-rail .category-rail-track { max-width
 .storefront-rebuild-v1 .category-rail-card.active {
   border-color: #F36F21 !important;
   background: #FFF3EA !important;
-  color: #7A350B !important;
+  color: #F36F21 !important;
 }
 @media (max-width: 600px) {
   .storefront-rebuild-v1 .category-rail-inner { width: calc(100% - 24px) !important; padding: 14px 0 16px !important; }
@@ -8160,18 +8160,18 @@ html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .category-rail .cat
 html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .category-rail .category-rail-card span { color: inherit !important; }
 html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .category-rail .category-rail-card:hover,
 html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .category-rail .category-rail-card.active {
-  background: #FFF3EA !important; color: #7A350B !important;
+  background: #FFF3EA !important; color: #F36F21 !important;
 }
 html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .market-announcement-lane-primary,
 html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .market-announcement-lane-primary .market-announcement-track,
-html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .market-announcement-lane-primary .market-announcement-promo { background: #C2410C !important; }
+html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .market-announcement-lane-primary .market-announcement-promo { background: #F36F21 !important; }
 html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .fresh-home-card--warm .fresh-home-card-copy > small,
-html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .fresh-home-card--white .fresh-home-card-copy > small { color: #C2410C !important; }
+html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .fresh-home-card--white .fresh-home-card-copy > small { color: #F36F21 !important; }
 html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .fresh-home-card--warm .fresh-home-card-copy > b,
 html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .kejetia-approved-footer .kejetia-newsletter-email-link { color: #202124 !important; }
 html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .kejetia-approved-footer .kejetia-newsletter-email-link:hover { color: #FFFFFF !important; }
-html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .active-filters button { color: #7A350B !important; }
-html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) #products .empty-state .button-primary { background: #C2410C !important; color: #FFFFFF !important; }
+html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) .active-filters button { color: #F36F21 !important; }
+html body main.storefront-rebuild-v1:not(#a):not(#b):not(#c) #products .empty-state .button-primary { background: #F36F21 !important; color: #202124 !important; }
 
 
 
@@ -8254,7 +8254,7 @@ html body main.storefront-rebuild-v1 .category-rail-card.active {
   color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .category-rail-card:focus-visible {
-  outline: 2px solid #9A430C !important;
+  outline: 2px solid #F36F21 !important;
   outline-offset: 2px !important;
 }
 html body main.storefront-rebuild-v1 .fresh-home-card,
@@ -8389,4 +8389,35 @@ html body main.storefront-rebuild-v1 .kejetia-category-close:hover {
     padding: 7px 8px !important;
     font-size: 12px !important;
   }
+}
+
+
+/* Final brand-accent pass: use only approved orange for orange UI states. */
+html body main.storefront-rebuild-v1 .market-announcement-carousel,
+html body main.storefront-rebuild-v1 .market-announcement-track,
+html body main.storefront-rebuild-v1 .market-announcement-promo,
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-track,
+html body main.storefront-rebuild-v1 .market-announcement-lane-primary .market-announcement-promo {
+  background-color: #F36F21 !important;
+  border-color: #F36F21 !important;
+  color: #202124 !important;
+}
+html body main.storefront-rebuild-v1 .market-announcement-track :is(a, span, strong, b),
+html body main.storefront-rebuild-v1 .market-announcement-promo :is(a, span, strong, b) {
+  color: #202124 !important;
+}
+html body main.storefront-rebuild-v1 .category-rail .category-rail-card:hover,
+html body main.storefront-rebuild-v1 .category-rail .category-rail-card.active {
+  background: #F36F21 !important;
+  border-color: #F36F21 !important;
+  color: #202124 !important;
+}
+html body main.storefront-rebuild-v1 .category-rail .category-rail-card:hover :is(span, svg),
+html body main.storefront-rebuild-v1 .category-rail .category-rail-card.active :is(span, svg) {
+  color: #202124 !important;
+  stroke: currentColor !important;
+}
+html body main.storefront-rebuild-v1 .fresh-home-card--warm .fresh-home-card-copy > small,
+html body main.storefront-rebuild-v1 .fresh-home-card--white .fresh-home-card-copy > small {
+  color: #F36F21 !important;
 }

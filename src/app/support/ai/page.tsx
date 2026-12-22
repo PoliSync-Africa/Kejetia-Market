@@ -96,13 +96,13 @@ export default function KejetiaAiSupportPage() {
             <input aria-label="Ask Kejetia AI a question" value={draft} onChange={event => setDraft(event.target.value)} placeholder="Type your question…" maxLength={600} style={{ flex: 1, minWidth: 0, border: "1px solid #ddd", borderRadius: 8, padding: "12px 13px", fontSize: 14, outlineColor: "#F36F21" }} />
             <button type="submit" disabled={busy || draft.trim().length < 2} aria-label="Send question" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, border: 0, borderRadius: 8, background: busy || draft.trim().length < 2 ? "#f5b18b" : "#F36F21", color: "#202124", padding: "12px 15px", cursor: busy ? "wait" : "pointer", fontSize: 13 }}><Send size={16} /> Ask</button>
           </form>
-          {error && <p role="status" style={{ margin: "0 18px 14px", fontSize: 12, color: "#9a3412" }}>{error}</p>}
+          {error && <p role="status" style={{ margin: "0 18px 14px", fontSize: 12, color: "#202124" }}>{error}</p>}
         </section>
         <section style={{ marginTop: 14, padding: 16, border: "1px solid #e8e8e8", borderRadius: 10, background: "#fff" }}>
           <h2 style={{ margin: "0 0 5px", fontSize: 14, fontWeight: 600 }}>Need a human to help?</h2>
           <p style={{ margin: "0 0 12px", fontSize: 12, lineHeight: 1.5, color: "#666" }}>For technical errors, account access, payment concerns, or issues that need staff intervention, contact our team directly.</p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 9 }}>
-            <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "#fff7f0", color: "#9a3412", border: "1px solid #fed7aa", borderRadius: 7, padding: "9px 12px", fontSize: 13, textDecoration: "none" }}><MessageCircle size={16} /> Chat on WhatsApp</a>
+            <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "#FFF4ED", color: "#202124", border: "1px solid #F36F21", borderRadius: 7, padding: "9px 12px", fontSize: 13, textDecoration: "none" }}><MessageCircle size={16} /> Chat on WhatsApp</a>
             <a href={`mailto:${SUPPORT_EMAIL}?subject=Kejetia%20Market%20Support`} style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "#fff", color: "#444", border: "1px solid #ddd", borderRadius: 7, padding: "9px 12px", fontSize: 13, textDecoration: "none" }}><Mail size={16} /> Email support</a>
           </div>
           <p style={{ margin: "10px 0 0", fontSize: 11, color: "#777", display: "flex", alignItems: "center", gap: 6 }}><Headphones size={13} /> {SUPPORT_EMAIL}</p>
