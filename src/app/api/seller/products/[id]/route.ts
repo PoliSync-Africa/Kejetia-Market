@@ -4,6 +4,7 @@ import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { resolveActiveFeaturedPromotionKey, isProductPromotionAllowedByCalendar } from "@/lib/featured-promotion-calendar";
+import { MARKETPLACE_CATEGORY_NAMES, normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -37,12 +38,7 @@ function isAllowedProductImageUrl(value: string, publicUrl: string): boolean {
   }
 }
 
-const allowedCategories = [
-  "Electronics", "Phones & Tablets", "Computing", "Fashion", "Home & Living",
-  "Beauty & Personal Care", "Health", "Groceries", "Baby & Kids",
-  "Sports & Outdoors", "Automotive", "Books & Stationery", "Toys & Games",
-  "Jewellery & Accessories", "Tools & Hardware", "Other"
-];
+const allowedCategories = MARKETPLACE_CATEGORY_NAMES;
 
 function slugify(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 80);
@@ -106,10 +102,11 @@ export async function PATCH(request: Request, context: RouteContext) {
     updates.description = body.description.trim();
   }
   if (hasCategory) {
-    if (typeof body.category !== "string" || !allowedCategories.includes(body.category.trim())) {
+    const category = normalizeMarketplaceCategory(body.category);
+    if (!category || !allowedCategories.includes(category)) {
       return NextResponse.json({ error: "Choose a valid system product category." }, { status: 400 });
     }
-    updates.category = body.category.trim();
+    updates.category = category;
   }
   if (hasPrice) {
     if (typeof body.price !== "number" || !Number.isFinite(body.price) || body.price <= 0) {

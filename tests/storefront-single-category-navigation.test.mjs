@@ -42,7 +42,8 @@ test("category selection applies the selected category and catalogue matching ig
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const api = await readFile(new URL("../src/app/api/products/route.ts", import.meta.url), "utf8");
   assert.ok(home.includes('onClick={() => applyMegaMenuSelection("", category.name)}'), "clicking a category must apply the filter");
-  assert.ok(api.includes('if (category) baseFilter.category = { $regex: new RegExp("^" + escapeRegex(category) + "$", "i") };'), "category matching must be exact but case-insensitive");
+  assert.ok(api.includes("const categoryValues = marketplaceCategoryAliases(category);"), "canonical categories must expand to supported legacy labels");
+  assert.ok(api.includes('baseFilter.category = { $in: categoryValues.map((value) => new RegExp("^" + escapeRegex(value) + "$", "i")) };'), "category matching must be exact, case-insensitive, and preserve legacy listings");
 });
 
 test("category mega-menu is viewport-positioned and search header remains compact", async () => {

@@ -12,7 +12,8 @@ import {
   ChevronRight, CreditCard, FileText, Cookie, Mail, LockKeyhole
 } from "lucide-react";
 import { categories } from "@/data/products";
-import { categoryPhotography } from "@/data/category-photography";
+import { getCategoryPhotography } from "@/data/category-photography";
+import { normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 import type { Product } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
@@ -95,10 +96,10 @@ function safeAdActionHref(value: unknown): string {
 const categoryTranslations: Record<Language, Record<string, string>> = {
   en: {},
   tw: {
-    "Phones & tablets":"Telefon ne tablyɛt", Fashion:"Ntade ne ahosiesie", "Home & living":"Fie nneɛma", Computing:"Kɔmputa", Beauty:"Ahosiesie", Groceries:"Nnuan ne nneɛma a wɔtɔ daa", Appliances:"Fie mfiri", "Sports & outdoors":"Agodie ne abɔnten", "Baby & kids":"Mmɔfra ne nkokoaa", Automotive:"Kar ne akwantuo", "Books & stationery":"Nwoma ne kyerɛwdeɛ", "Health & wellness":"Apɔwmuden", "Pet supplies":"Mmoa a wɔyɛ fie", "Office supplies":"Adwumayɛbea nneɛma", "Jewelry & watches":"Ahosiesie ne dɔn", Furniture:"Fie dan nneɛma", "Garden & outdoors":"Turo ne abɔnten", "Food & drinks":"Nnuan ne anonne"
+    Electronics:"Mfiri a wɔde di dwuma", "Phones & tablets":"Telefon ne tablyɛt", Fashion:"Ntade ne ahosiesie", "Home & living":"Fie nneɛma", Computing:"Kɔmputa", Beauty:"Ahosiesie", Groceries:"Nnuan ne nneɛma a wɔtɔ daa", Appliances:"Fie mfiri", "Sports & outdoors":"Agodie ne abɔnten", "Baby & kids":"Mmɔfra ne nkokoaa", "Toys & games":"Agode ne agodie", Automotive:"Kar ne akwantuo", "Books & stationery":"Nwoma ne kyerɛwdeɛ", "Health & wellness":"Apɔwmuden", "Pet supplies":"Mmoa a wɔyɛ fie", "Office supplies":"Adwumayɛbea nneɛma", "Jewelry & watches":"Ahosiesie ne dɔn", Furniture:"Fie dan nneɛma", "Garden & outdoors":"Turo ne abɔnten", "Tools & hardware":"Nnwinnade ne hardware", "Food & drinks":"Nnuan ne anonne", Other:"Nneɛma afoforo"
   },
   fr: {
-    "Phones & tablets":"Téléphones et tablettes", Fashion:"Mode", "Home & living":"Maison et décoration", Computing:"Informatique", Beauty:"Beauté", Groceries:"Épicerie", Appliances:"Électroménager", "Sports & outdoors":"Sport et plein air", "Baby & kids":"Bébés et enfants", Automotive:"Automobile", "Books & stationery":"Livres et papeterie", "Health & wellness":"Santé et bien-être", "Pet supplies":"Articles pour animaux", "Office supplies":"Fournitures de bureau", "Jewelry & watches":"Bijoux et montres", Furniture:"Mobilier", "Garden & outdoors":"Jardin et plein air", "Food & drinks":"Aliments et boissons"
+    Electronics:"Électronique", "Phones & tablets":"Téléphones et tablettes", Fashion:"Mode", "Home & living":"Maison et décoration", Computing:"Informatique", Beauty:"Beauté", Groceries:"Épicerie", Appliances:"Électroménager", "Sports & outdoors":"Sport et plein air", "Baby & kids":"Bébés et enfants", "Toys & games":"Jouets et jeux", Automotive:"Automobile", "Books & stationery":"Livres et papeterie", "Health & wellness":"Santé et bien-être", "Pet supplies":"Articles pour animaux", "Office supplies":"Fournitures de bureau", "Jewelry & watches":"Bijoux et montres", Furniture:"Mobilier", "Garden & outdoors":"Jardin et plein air", "Tools & hardware":"Outils et quincaillerie", "Food & drinks":"Aliments et boissons", Other:"Autres produits"
   }
 };
 
@@ -151,7 +152,8 @@ function mapCatalogueItems(rawItems: unknown): MarketplaceProduct[] {
   });
   return validItems.map((item) => {
     const images = Array.isArray(item.images) ? item.images.filter((v): v is string => typeof v === "string" && v.trim().length > 0).slice(0, 5) : [];
-    const category = typeof item.category === "string" && item.category.trim() ? item.category.trim() : "General";
+    const rawCategory = typeof item.category === "string" && item.category.trim() ? item.category.trim() : "";
+    const category = normalizeMarketplaceCategory(rawCategory) || rawCategory || "Other";
     const sellerName = typeof item.sellerName === "string" && item.sellerName.trim()
       ? item.sellerName.trim() : typeof item.seller === "string" && item.seller.trim() ? item.seller.trim() : "Marketplace vendor";
     const storeName = typeof item.sellerStoreName === "string" ? item.sellerStoreName.trim() : "";
@@ -2308,13 +2310,13 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
       }
       {/* One category row per device, directly under the main carousel: the compact
           swipe row on phones, the "Shop by Category" carousel on tablets and computers. */}
-      {mobileLayout ? <MobileCategoryRail active={activeCategory} categories={categories.map(category => ({ name: category.name, label: categoryName(category.name), image: categoryPhotography[category.name].src, imageAlt: categoryPhotography[category.name].alt }))} onSelect={name => applyMegaMenuSelection("", name)} /> :
+      {mobileLayout ? <MobileCategoryRail active={activeCategory} categories={categories.map(category => ({ name: category.name, label: categoryName(category.name), image: getCategoryPhotography(category.name).src, imageAlt: getCategoryPhotography(category.name).alt }))} onSelect={name => applyMegaMenuSelection("", name)} /> :
       <section className="category-rail" aria-label="Shop by category">
         <div className="category-rail-inner">
           <div className="category-rail-heading"><h2>Shop by Category</h2><button type="button" onClick={openMegaCategoryMenu}>View all categories <ArrowUpRight size={17} aria-hidden="true" /></button></div>
           <div className="category-rail-carousel-shell" aria-label="Scrollable product categories">
             <div id="category-rail-track" ref={categoryRailRef} className="category-rail-track" onPointerDown={(event) => { if (event.pointerType === "mouse" && event.button !== 0) return; categoryRailDragRef.current = { pointerId: event.pointerId, startX: event.clientX, scrollLeft: event.currentTarget.scrollLeft, dragging: false }; event.currentTarget.setPointerCapture(event.pointerId); setCategoryRailPaused(true); }} onPointerMove={(event) => { const drag = categoryRailDragRef.current; if (!drag || drag.pointerId !== event.pointerId) return; const delta = event.clientX - drag.startX; if (Math.abs(delta) > 4) drag.dragging = true; if (drag.dragging) { event.preventDefault(); event.currentTarget.scrollLeft = drag.scrollLeft - delta; } }} onPointerUp={(event) => { const drag = categoryRailDragRef.current; if (drag && drag.pointerId === event.pointerId) { if (drag.dragging) { suppressCategoryClickRef.current = true; window.setTimeout(() => { suppressCategoryClickRef.current = false; }, 0); } categoryRailDragRef.current = null; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); pauseCategoryRailTemporarily(); } }} onPointerCancel={() => { categoryRailDragRef.current = null; pauseCategoryRailTemporarily(); }} onClickCapture={(event) => { if (suppressCategoryClickRef.current) { event.preventDefault(); event.stopPropagation(); suppressCategoryClickRef.current = false; } }} onTouchStart={() => setCategoryRailPaused(true)} onTouchEnd={pauseCategoryRailTemporarily} onTouchCancel={pauseCategoryRailTemporarily} onMouseEnter={() => setCategoryRailPaused(true)} onMouseLeave={() => setCategoryRailPaused(false)} onFocus={() => setCategoryRailPaused(true)} onBlur={() => setCategoryRailPaused(false)}>
-              {categories.map((category) => { return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {const nextCategory = activeCategory === category.name ? "All" : category.name;setActiveCategory(nextCategory);refreshCatalogueWithFilters({}, search, nextCategory, activeBusinessType);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><span className="category-rail-photo"><MarketplaceImage src={categoryPhotography[category.name].src} alt={categoryPhotography[category.name].alt} width={72} height={72} sizes="72px" loading="lazy" /></span><span>{categoryName(category.name)}</span></button>; })}
+              {categories.map((category) => { return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {const nextCategory = activeCategory === category.name ? "All" : category.name;setActiveCategory(nextCategory);refreshCatalogueWithFilters({}, search, nextCategory, activeBusinessType);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><span className="category-rail-photo"><MarketplaceImage src={getCategoryPhotography(category.name).src} alt={getCategoryPhotography(category.name).alt} width={72} height={72} sizes="72px" loading="lazy" /></span><span>{categoryName(category.name)}</span></button>; })}
             </div>
           </div>
         </div>
