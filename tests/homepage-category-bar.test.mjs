@@ -81,7 +81,7 @@ test("Christmas headline cycles slowly through seven crisp colours", () => {
   const css = read("../src/app/globals.css");
   assert.match(css, /christmas-word-lights-premium 14s linear infinite/);
   assert.match(css, /@keyframes christmas-word-lights-premium/);
-  for (const colour of ["#c92735", "#f0bd35", "#168447", "#3d8de0", "#a66be0", "#ff8c42", "#fff"]) {
+  for (const colour of ["#ffd6d9", "#ffe8a3", "#c5ffd8", "#c3e3ff", "#f0ddff", "#ffe0c9", "#fff"]) {
     assert.ok(css.includes(colour), `premium Christmas headline cycle includes ${colour}`);
   }
   assert.match(css, /prefers-reduced-motion:reduce[^}]*christmas-word[^}]*animation:none!important/i);
