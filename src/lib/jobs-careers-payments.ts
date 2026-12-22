@@ -99,6 +99,7 @@ export async function activateVerifiedJobsCareersPayment(db: Db, payment: Record
         if (renewalVacancies.length !== vacancyIds.length) throw new Error("JOBS_VACANCIES_CHANGED");
         for (const vacancy of renewalVacancies) {
           if (vacancy.deadline instanceof Date && vacancy.deadline <= verifiedAt) throw new Error("JOBS_VACANCY_DEADLINE_PASSED");
+          if (vacancy.deadline instanceof Date && vacancy.expiresAt instanceof Date && vacancy.deadline <= vacancy.expiresAt) throw new Error("JOBS_VACANCY_DEADLINE_RENEWAL_UNSUPPORTED");
           const base = vacancy.expiresAt instanceof Date && vacancy.expiresAt > verifiedAt ? vacancy.expiresAt : verifiedAt;
           const termExpiry = getJobExpiryDate(base);
           const nextExpiry = vacancy.deadline instanceof Date && vacancy.deadline < termExpiry ? vacancy.deadline : termExpiry;
@@ -193,7 +194,7 @@ export async function activateVerifiedJobsCareersPayment(db: Db, payment: Record
         recipientId: current.userId,
         type: "jobs_careers_payment_verified",
         title: current.type === "seeker_profile" ? "Job-seeker profile activated" : "Vacancy published",
-        message: current.type === "seeker_profile" ? (isProfileRenewal ? "Your job-seeker profile has been renewed for another 60-day period." : "Your job-seeker profile is active for 60 days.") : `${activatedCount} vacancy ${activatedCount === 1 ? "has" : "have"} been published or renewed for 60 days.`,
+        message: current.type === "seeker_profile" ? (isProfileRenewal ? "Your job-seeker profile has been renewed for another 60-day period." : "Your job-seeker profile is active for 60 days.") : `${activatedCount} vacancy ${activatedCount === 1 ? "has" : "have"} been published or renewed. Check each vacancy for its expiry and application deadline.`,
         read: false,
         createdAt: new Date(),
         metadata: { paymentReference: reference, type: current.type, count: activatedCount, renewal: isProfileRenewal || isVacancyRenewal }
