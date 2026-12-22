@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
 import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
@@ -39,12 +40,15 @@ export async function GET(request: Request) {
     }}).sort({ activatedAt: -1, _id: -1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE).toArray(),
     profiles.countDocuments(filter)
   ]);
-  const items = await Promise.all(rows.map(async row => {
+  const ownerIds = rows.map(row => row.ownerId).filter((value): value is ObjectId => value instanceof ObjectId);
+  const owners = ownerIds.length ? await db.collection("users").find({ _id: { $in: ownerIds } }, { projection: { firstName: 1, surname: 1 } }).toArray() : [];
+  const ownerNames = new Map(owners.map(owner => [owner._id.toString(), [owner.firstName, owner.surname].filter(Boolean).join(" ")]));
+  const items = rows.map(row => {
     const profile = row.profile && typeof row.profile === "object" ? row.profile as Record<string, unknown> : {};
-    const owner = row.ownerId ? await db.collection("users").findOne({ _id: row.ownerId }, { projection: { firstName: 1, surname: 1 } }) : null;
+    const displayName = row.ownerId instanceof ObjectId ? ownerNames.get(row.ownerId.toString()) : "";
     return {
       id: row._id.toString(),
-      displayName: [owner?.firstName, owner?.surname].filter(Boolean).join(" ") || "Job seeker",
+      displayName: displayName || "Job seeker",
       title: typeof profile.title === "string" ? profile.title : "Job seeker",
       summary: typeof profile.summary === "string" ? profile.summary.slice(0, 2000) : "",
       skills: Array.isArray(profile.skills) ? profile.skills.filter((value: unknown) => typeof value === "string").slice(0, 30) : [],
@@ -57,6 +61,6 @@ export async function GET(request: Request) {
       activatedAt: row.activatedAt instanceof Date ? row.activatedAt.toISOString() : null,
       expiresAt: row.expiresAt instanceof Date ? row.expiresAt.toISOString() : null
     };
-  }));
+  });
   return NextResponse.json({ items, pagination: { page, pageSize: PAGE_SIZE, total, totalPages: Math.ceil(total / PAGE_SIZE), hasNextPage: page * PAGE_SIZE < total } }, { headers: NO_STORE });
 }
