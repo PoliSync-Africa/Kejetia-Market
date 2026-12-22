@@ -196,3 +196,11 @@
 .jobs-clear-filters:hover,.jobs-clear-filters:focus-visible{border-color:#F36F21;outline-color:#F36F21}
 @media(max-width:850px){.jobs-advanced-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.jobs-clear-filters{width:100%}}
 @media(max-width:560px){.jobs-advanced-filters{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}.jobs-advanced-filters label{font-size:12px}.jobs-clear-filters{width:100%}}
+
+
+.jobs-advanced-filters{grid-template-columns:repeat(4,minmax(0,1fr))}
+.jobs-advanced-filters label{min-width:0}
+.jobs-advanced-filters input[type=number]{font-variant-numeric:tabular-nums}
+.jobs-salary{margin:0 0 10px;color:#168447;font-size:13px;font-weight:750;line-height:1.5}
+@media(max-width:850px){.jobs-advanced-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.jobs-advanced-filters{grid-template-columns:minmax(0,1fr)}}
