@@ -42,12 +42,12 @@ export default function JobsPage() {
     let results = [...jobs];
     if (listingTab === "remote") {
       results = results.filter(job => {
-        const arrangement = String(job.workplaceArrangement || "").trim().toLowerCase().replace(/[\\s_]+/g, "-");
+        const arrangement = String(job.workplaceArrangement || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
         return arrangement === "remote" || arrangement === "fully-remote";
       });
     } else if (listingTab === "full-time") {
       results = results.filter(job => {
-        const type = String(job.employmentType || "").trim().toLowerCase().replace(/[\\s_]+/g, "-");
+        const type = String(job.employmentType || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
         return type === "full-time" || type === "fulltime";
       });
     }
