@@ -3,56 +3,310 @@ import { ObjectId } from "mongodb";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase } from "@/lib/mongodb";
 import { COMPLAINT_CATEGORIES } from "@/lib/complaints.mjs";
+import { USER_ACTIVITY_COVERAGE, USER_ACTIVITY_SOURCES } from "@/lib/super-admin/user-activity-sources";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 const NO_STORE = { "Cache-Control": "no-store" };
+const DEFAULT_PAGE_SIZE = 25;
+const MAX_PAGE_SIZE = 100;
+const SOURCE_LIMIT = 40;
 
-type TimelineEvent = { at: string; kind: string; text: string };
-const iso = (value: unknown) => (value instanceof Date && !Number.isNaN(value.getTime()) ? value.toISOString() : "");
+type TimelineEvent = {
+  at: string;
+  kind: string;
+  text: string;
+  source: string;
+  eventId: string;
+};
+
+type ActivityCursor = { at: string; id: string };
+
+const iso = (value: unknown) =>
+  value instanceof Date && !Number.isNaN(value.getTime()) ? value.toISOString() : "";
+
+function encodeCursor(cursor: ActivityCursor) {
+  return Buffer.from(JSON.stringify(cursor), "utf8").toString("base64url");
+}
+
+function decodeCursor(value: string | null): ActivityCursor | null {
+  if (!value) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(value, "base64url").toString("utf8"));
+    if (
+      !parsed ||
+      typeof parsed.at !== "string" ||
+      Number.isNaN(new Date(parsed.at).getTime()) ||
+      typeof parsed.id !== "string" ||
+      !ObjectId.isValid(parsed.id)
+    ) return null;
+    return { at: new Date(parsed.at).toISOString(), id: parsed.id };
+  } catch {
+    return null;
+  }
+}
+
+function afterCursor(field: string, cursor: ActivityCursor | null) {
+  if (!cursor) return {};
+  const at = new Date(cursor.at);
+  const id = new ObjectId(cursor.id);
+  return {
+    $or: [
+      { [field]: { $lt: at } },
+      { [field]: at, _id: { $lt: id } }
+    ]
+  };
+}
+
+function accountIds(id: ObjectId, idText: string) {
+  return [id, idText];
+}
 
 /**
- * One account's recorded activity for tracing a reported or suspicious account:
- * sign-ins, listings, promotions and their payments, complaints by and about
- * the account, and sanctions. Every view is written to the audit log.
+ * Platform-wide recorded activity for one account.
+ *
+ * This endpoint deliberately distinguishes recorded history from missing
+ * history. It aggregates only authoritative records that already exist in
+ * their source modules; it does not reconstruct browser-only or deleted data.
  */
 export async function GET(request: Request) {
   const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
-  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: NO_STORE });
-  const idText = new URL(request.url).searchParams.get("id") || "";
-  if (!ObjectId.isValid(idText)) return NextResponse.json({ error: "Provide a valid account record ID." }, { status: 400, headers: NO_STORE });
+  if (!admin) {
+    return NextResponse.json(
+      { error: "Super Admin access with recent MFA is required." },
+      { status: 403, headers: NO_STORE }
+    );
+  }
+
+  const params = new URL(request.url).searchParams;
+  const idText = params.get("id") || "";
+  const requestedPageSize = Number(params.get("pageSize") || DEFAULT_PAGE_SIZE);
+  const cursorText = params.get("cursor");
+  const cursor = decodeCursor(cursorText);
+
+  if (!ObjectId.isValid(idText)) {
+    return NextResponse.json({ error: "Provide a valid account record ID." }, { status: 400, headers: NO_STORE });
+  }
+  if (!Number.isSafeInteger(requestedPageSize) || requestedPageSize < 1 || requestedPageSize > MAX_PAGE_SIZE) {
+    return NextResponse.json({ error: "Invalid page size." }, { status: 400, headers: NO_STORE });
+  }
+  if (cursorText && !cursor) {
+    return NextResponse.json({ error: "Invalid activity cursor." }, { status: 400, headers: NO_STORE });
+  }
+
   const id = new ObjectId(idText);
   const db = await getDatabase();
   const account = await db.collection("users").findOne(
-    { _id: id, role: { $in: ["buyer", "seller"] } },
-    { projection: { firstName: 1, surname: 1, email: 1, phone: 1, role: 1, sellerStatus: 1, createdAt: 1, disabledAt: 1, deletionRequestedAt: 1, accountGovernance: 1, adsFrozen: 1, advertiserAccount: 1 } }
+    { _id: id },
+    {
+      projection: {
+        firstName: 1,
+        surname: 1,
+        email: 1,
+        phone: 1,
+        role: 1,
+        sellerStatus: 1,
+        createdAt: 1,
+        disabledAt: 1,
+        deletionRequestedAt: 1,
+        accountGovernance: 1,
+        adsFrozen: 1,
+        advertiserAccount: 1
+      }
+    }
   );
-  if (!account) return NextResponse.json({ error: "Marketplace account not found." }, { status: 404, headers: NO_STORE });
+
+  if (!account) {
+    return NextResponse.json({ error: "Account not found." }, { status: 404, headers: NO_STORE });
+  }
 
   const now = new Date();
-  const [sessions, activeSessions, listingTotal, listingsLive, listings, campaigns, sanctions, filed, about] = await Promise.all([
-    db.collection("sessions").find({ userId: id }, { projection: { createdAt: 1, expiresAt: 1 } }).sort({ createdAt: -1 }).limit(10).toArray(),
+  const ids = accountIds(id, idText);
+  const label = (category: unknown) => COMPLAINT_CATEGORIES[String(category)] || COMPLAINT_CATEGORIES.other;
+
+  const [
+    sessions,
+    activeSessions,
+    listingTotal,
+    listingsLive,
+    listings,
+    campaigns,
+    sanctions,
+    filed,
+    about,
+    messages,
+    notifications,
+    adminEvents
+  ] = await Promise.all([
+    db.collection("sessions").find(
+      { userId: id, ...afterCursor("createdAt", cursor) },
+      { projection: { createdAt: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
+
     db.collection("sessions").countDocuments({ userId: id, expiresAt: { $gt: now } }),
+
     db.collection("products").countDocuments({ sellerId: idText }),
     db.collection("products").countDocuments({ sellerId: idText, status: "active" }),
-    db.collection("products").find({ sellerId: idText }, { projection: { name: 1, status: 1, createdAt: 1, updatedAt: 1 } }).sort({ updatedAt: -1 }).limit(10).toArray(),
-    db.collection("advertising_campaigns").find({ advertiserUserId: id }, { projection: { name: 1, placement: 1, status: 1, billingStatus: 1, budget: 1, "payment.reference": 1, createdAt: 1, updatedAt: 1 } }).sort({ updatedAt: -1 }).limit(10).toArray(),
-    db.collection("account_sanctions").find({ targetId: id }, { projection: { action: 1, reason: 1, status: 1, createdAt: 1 } }).sort({ createdAt: -1 }).limit(20).toArray(),
-    db.collection("user_complaints").find({ reporterId: id }, { projection: { category: 1, status: 1, subject: 1, createdAt: 1 } }).sort({ createdAt: -1 }).limit(10).toArray(),
-    db.collection("user_complaints").find({ targetAccountId: id }, { projection: { category: 1, status: 1, description: 1, createdAt: 1 } }).sort({ createdAt: -1 }).limit(10).toArray()
-  ]);
-  const label = (category: unknown) => COMPLAINT_CATEGORIES[String(category)] || COMPLAINT_CATEGORIES.other;
-  const timeline: TimelineEvent[] = [
-    ...(iso(account.createdAt) ? [{ at: iso(account.createdAt), kind: "account", text: "Account created" }] : []),
-    ...sessions.map(item => ({ at: iso(item.createdAt), kind: "sign-in", text: "Signed in" })),
-    ...listings.map(item => ({ at: iso(item.updatedAt) || iso(item.createdAt), kind: "listing", text: `Listing “${String(item.name || "Untitled")}” — ${String(item.status || "unknown")}` })),
-    ...campaigns.map(item => ({ at: iso(item.updatedAt) || iso(item.createdAt), kind: "promotion", text: `Promotion “${String(item.name || "Untitled")}” — ${String(item.status || "unknown")}, billing ${String(item.billingStatus || "unknown")}${typeof item.payment?.reference === "string" && item.payment.reference ? `, payment reference ${item.payment.reference}` : ""}` })),
-    ...sanctions.map(item => ({ at: iso(item.createdAt), kind: "sanction", text: `${String(item.action || "action").replaceAll("_", " ")}: ${String(item.reason || "")}` })),
-    ...filed.map(item => ({ at: iso(item.createdAt), kind: "complaint filed", text: `${label(item.category)} — ${String(item.status || "submitted").replaceAll("_", " ")}` })),
-    ...about.map(item => ({ at: iso(item.createdAt), kind: "reported", text: `Reported: ${label(item.category)} — ${String(item.status || "submitted").replaceAll("_", " ")}` }))
-  ].filter(event => event.at).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 60);
 
-  await db.collection("admin_audit_log").insertOne({ actorId: admin._id, actorType: "super_admin", action: "account_activity_viewed", targetType: "marketplace_account", targetId: id, createdAt: now });
+    db.collection("products").find(
+      { sellerId: idText, ...afterCursor("updatedAt", cursor) },
+      { projection: { name: 1, status: 1, createdAt: 1, updatedAt: 1 } }
+    ).sort({ updatedAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
+
+    db.collection("advertising_campaigns").find(
+      { advertiserUserId: id, ...afterCursor("updatedAt", cursor) },
+      { projection: { name: 1, placement: 1, status: 1, billingStatus: 1, budget: 1, "payment.reference": 1, createdAt: 1, updatedAt: 1 } }
+    ).sort({ updatedAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
+
+    db.collection("account_sanctions").find(
+      { targetId: id, ...afterCursor("createdAt", cursor) },
+      { projection: { action: 1, reason: 1, status: 1, createdAt: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
+
+    db.collection("user_complaints").find(
+      { reporterId: id, ...afterCursor("createdAt", cursor) },
+      { projection: { category: 1, status: 1, subject: 1, createdAt: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
+
+    db.collection("user_complaints").find(
+      { targetAccountId: id, ...afterCursor("createdAt", cursor) },
+      { projection: { category: 1, status: 1, description: 1, createdAt: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
+
+    db.collection("seller_messages").find(
+      { $or: [{ senderId: { $in: ids } }, { recipientId: { $in: ids } }], ...afterCursor("createdAt", cursor) },
+      { projection: { senderId: 1, recipientId: 1, conversationId: 1, text: 1, createdAt: 1, readAt: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
+
+    db.collection("notifications").find(
+      { recipientId: { $in: ids }, ...afterCursor("createdAt", cursor) },
+      { projection: { type: 1, title: 1, message: 1, read: 1, readAt: 1, createdAt: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
+
+    db.collection("admin_audit_log").find(
+      { $or: [{ actorId: { $in: ids } }, { targetId: { $in: ids } }], ...afterCursor("createdAt", cursor) },
+      { projection: { actorId: 1, action: 1, targetType: 1, targetId: 1, reason: 1, createdAt: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray()
+  ]);
+
+  const timeline: TimelineEvent[] = [];
+
+  if (!cursor && iso(account.createdAt)) {
+    timeline.push({
+      at: iso(account.createdAt),
+      kind: "account",
+      text: "Account created",
+      source: "account",
+      eventId: idText
+    });
+  }
+
+  for (const item of sessions) {
+    timeline.push({ at: iso(item.createdAt), kind: "sign-in", text: "Signed in", source: "sessions", eventId: item._id.toString() });
+  }
+  for (const item of listings) {
+    timeline.push({
+      at: iso(item.updatedAt) || iso(item.createdAt),
+      kind: "listing",
+      text: `Listing “${String(item.name || "Untitled")}” — ${String(item.status || "unknown")}`,
+      source: "marketplace_listings",
+      eventId: item._id.toString()
+    });
+  }
+  for (const item of campaigns) {
+    const reference = typeof item.payment?.reference === "string" && item.payment.reference ? `, payment reference ${item.payment.reference}` : "";
+    timeline.push({
+      at: iso(item.updatedAt) || iso(item.createdAt),
+      kind: "promotion",
+      text: `Promotion “${String(item.name || "Untitled")}” — ${String(item.status || "unknown")}, billing ${String(item.billingStatus || "unknown")}${reference}`,
+      source: "advertising_campaigns",
+      eventId: item._id.toString()
+    });
+  }
+  for (const item of sanctions) {
+    timeline.push({
+      at: iso(item.createdAt),
+      kind: "sanction",
+      text: `${String(item.action || "action").replaceAll("_", " ")}: ${String(item.reason || "")}`,
+      source: "account_sanctions",
+      eventId: item._id.toString()
+    });
+  }
+  for (const item of filed) {
+    timeline.push({
+      at: iso(item.createdAt),
+      kind: "complaint filed",
+      text: `${label(item.category)} — ${String(item.status || "submitted").replaceAll("_", " ")}`,
+      source: "user_complaints",
+      eventId: item._id.toString()
+    });
+  }
+  for (const item of about) {
+    timeline.push({
+      at: iso(item.createdAt),
+      kind: "reported",
+      text: `Reported: ${label(item.category)} — ${String(item.status || "submitted").replaceAll("_", " ")}`,
+      source: "user_complaints",
+      eventId: item._id.toString()
+    });
+  }
+  for (const item of messages) {
+    const sentByAccount = String(item.senderId) === idText;
+    timeline.push({
+      at: iso(item.createdAt),
+      kind: sentByAccount ? "message sent" : "message received",
+      text: sentByAccount ? "Marketplace message sent" : "Marketplace message received",
+      source: "seller_messages",
+      eventId: item._id.toString()
+    });
+  }
+  for (const item of notifications) {
+    timeline.push({
+      at: iso(item.createdAt),
+      kind: "notification",
+      text: `In-app notification: ${String(item.title || item.type || "Notification")}${item.read === true || item.readAt ? " — read" : " — unread"}`,
+      source: "notifications",
+      eventId: item._id.toString()
+    });
+  }
+  for (const item of adminEvents) {
+    timeline.push({
+      at: iso(item.createdAt),
+      kind: "administrative event",
+      text: `${String(item.action || "administrative action").replaceAll("_", " ")} on ${String(item.targetType || "record")}`,
+      source: "admin_audit_log",
+      eventId: item._id.toString()
+    });
+  }
+
+  const recorded = timeline
+    .filter(event => event.at && ObjectId.isValid(event.eventId))
+    .sort((a, b) => b.at.localeCompare(a.at) || b.eventId.localeCompare(a.eventId));
+
+  const page = recorded.slice(0, requestedPageSize);
+  const last = page[page.length - 1];
+  const nextCursor = page.length === requestedPageSize && last
+    ? encodeCursor({ at: last.at, id: last.eventId })
+    : null;
+
+  const coverage = USER_ACTIVITY_SOURCES.map(source => ({
+    id: source.id,
+    label: source.label,
+    status: source.coverageStatus,
+    earliestAvailability: source.earliestAvailability,
+    note: source.notes
+  }));
+
+  await db.collection("admin_audit_log").insertOne({
+    actorId: admin._id,
+    actorType: "super_admin",
+    action: "account_activity_viewed",
+    targetType: "marketplace_account",
+    targetId: id,
+    createdAt: now,
+    metadata: { pageSize: requestedPageSize, cursorUsed: Boolean(cursor) }
+  });
+
   return NextResponse.json({
     account: {
       id: idText,
@@ -65,8 +319,30 @@ export async function GET(request: Request) {
       adsFrozen: Boolean(account.adsFrozen),
       createdAt: iso(account.createdAt) || null
     },
-    totals: { activeSessions, lastSignIn: iso(sessions[0]?.createdAt) || null, listings: listingTotal, liveListings: listingsLive, promotions: campaigns.length, sanctions: sanctions.length, complaintsFiled: filed.length, complaintsAbout: about.length },
-    timeline,
-    note: "Shows recorded sign-ins, listings, promotions, complaints and sanctions. Device, location and message contents are not recorded here."
+    totals: {
+      activeSessions,
+      lastSignIn: iso(sessions[0]?.createdAt) || null,
+      listings: listingTotal,
+      liveListings: listingsLive,
+      promotions: campaigns.length,
+      sanctions: sanctions.length,
+      complaintsFiled: filed.length,
+      complaintsAbout: about.length
+    },
+    timeline: page,
+    pagination: {
+      pageSize: requestedPageSize,
+      nextCursor,
+      hasMore: Boolean(nextCursor)
+    },
+    sourceCoverage: coverage,
+    coverageStatus: USER_ACTIVITY_COVERAGE.status,
+    earliestAvailableAt: USER_ACTIVITY_COVERAGE.earliestAvailableAt,
+    historyUnavailable: USER_ACTIVITY_COVERAGE.historyUnavailable,
+    recordedEvents: recorded.length,
+    note: recorded.length
+      ? "Shows recorded activity from the listed sources. Missing historical events are not reconstructed."
+      : "No recorded activity was found in the available sources for this account. This does not prove that no activity occurred.",
+    limitations: USER_ACTIVITY_COVERAGE.limitations
   }, { headers: NO_STORE });
 }
