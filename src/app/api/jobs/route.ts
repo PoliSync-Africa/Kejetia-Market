@@ -49,7 +49,9 @@ export async function GET(request: Request) {
   ]);
   return NextResponse.json({
     items: items.map(item => {
-      const publicItem = { ...item, id: item._id.toString(), _id: undefined };
+      const record = item as Record<string, unknown>;
+      const publicItem: Record<string, unknown> = { ...record, id: String(record._id) };
+      delete publicItem._id;
       if (!["disclosed", "range"].includes(String(publicItem.salaryDisclosure))) {
         delete publicItem.salaryMin;
         delete publicItem.salaryMax;
