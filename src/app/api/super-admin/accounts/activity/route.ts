@@ -140,7 +140,8 @@ export async function GET(request: Request) {
     about,
     messages,
     notifications,
-    adminEvents
+    adminEvents,
+    privateAccessEvents
   ] = await Promise.all([
     db.collection("sessions").find(
       withCursor({ userId: id }, "createdAt", cursor),
@@ -190,6 +191,11 @@ export async function GET(request: Request) {
     db.collection("admin_audit_log").find(
       withCursor({ $or: [{ actorId: { $in: ids } }, { targetId: { $in: ids } }] }, "createdAt", cursor),
       { projection: { actorId: 1, action: 1, targetType: 1, targetId: 1, reason: 1, createdAt: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+
+    db.collection("admin_private_record_access_log").find(
+      withCursor({ $or: [{ actorId: { $in: ids } }, { targetUserId: { $in: ids } }] }, "createdAt", cursor),
+      { projection: { actorId: 1, targetUserId: 1, action: 1, recordType: 1, reason: 1, resultCount: 1, createdAt: 1 } }
     ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray()
   ]);
 
@@ -279,6 +285,22 @@ export async function GET(request: Request) {
       kind: "administrative event",
       text: `${String(item.action || "administrative action").replaceAll("_", " ")} on ${String(item.targetType || "record")}`,
       source: "admin_audit_log",
+      eventId: item._id.toString()
+    });
+  }
+
+  for (const item of privateAccessEvents) {
+    const wasTarget = item.targetUserId instanceof ObjectId && item.targetUserId.equals(id);
+    const recordType = String(item.recordType || "private record").replaceAll("_", " ");
+    const reason = typeof item.reason === "string" && item.reason ? ` — reason: ${item.reason}` : "";
+    const text = wasTarget
+      ? `Super Admin accessed private ${recordType} for this account${reason}`
+      : `Super Admin accessed private ${recordType} for another account${reason}`;
+    timeline.push({
+      at: iso(item.createdAt),
+      kind: "private-record access",
+      text,
+      source: "admin_private_record_access_log",
       eventId: item._id.toString()
     });
   }
