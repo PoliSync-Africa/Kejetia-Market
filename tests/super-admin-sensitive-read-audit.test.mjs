@@ -7,6 +7,7 @@ const read = path => readFile(new URL(path, import.meta.url), "utf8");
 test("sensitive Super Admin list and configuration reads are audited before data is released", async () => {
   const cases = [
     ["../src/app/api/super-admin/staff/route.ts", "super_admin_staff_list_viewed"],
+    ["../src/app/api/super-admin/accounts/route.ts", "super_admin_account_directory_viewed"],
     ["../src/app/api/admin/products/route.ts", "super_admin_product_list_viewed"],
     ["../src/app/api/admin/settings/route.ts", "super_admin_platform_settings_viewed"]
   ];
