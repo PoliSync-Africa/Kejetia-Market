@@ -182,6 +182,7 @@ export default function JobsPage() {
   }
 
   function startRenewalDraft(type: Mode, source: Record<string, unknown>) {
+    setActiveWorkspace("work");
     const nextContent: Record<string, unknown> = { ...emptyContent(type), ...source };
     if (Array.isArray(nextContent.skills)) nextContent.skills = nextContent.skills.join(", ");
     if (Array.isArray(nextContent.employmentTypes)) nextContent.employmentTypes = nextContent.employmentTypes.join(", ");
