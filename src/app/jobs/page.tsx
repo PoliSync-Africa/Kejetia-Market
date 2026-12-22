@@ -1,0 +1,434 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import JobApplicationForm from "./JobApplicationForm";
+import JobCandidateSearch from "./JobCandidateSearch";
+import Link from "next/link";
+import { BriefcaseBusiness, Building2, Clock3, FileText, MapPin, Search, ShieldCheck, Trash2 } from "lucide-react";
+import "./jobs.css";
+
+type Draft = { id: string; type: "seeker_profile" | "vacancy"; content: Record<string, unknown>; version: number; lastSavedAt: string; createdAt: string };
+type Vacancy = { id: string; title: string; employerName?: string; location?: string; employmentType?: string; workplaceArrangement?: string; description?: string; skills?: string[]; applicationMethods?: string[]; applicationEmail?: string; applicationPhone?: string; applicationUrl?: string; publishedAt?: string; expiresAt?: string };
+type Mode = "seeker_profile" | "vacancy";
+type MyProfile = { id: string; content: Record<string, unknown>; status: string; paymentStatus: string; discoverable: boolean; expiresAt: string | null };
+type MyVacancy = { id: string; title: string; employerName: string; location: string; description: string; skills: string[]; qualifications: string; experience: string; applicationMethods: string[]; applicationEmail: string; applicationPhone: string; applicationUrl: string; employmentType: string; workplaceArrangement: string; status: string; paymentStatus: string; official: boolean; publishedAt: string | null; expiresAt: string | null; applicationsCount: number };
+type MyApplication = { id: string; status: string; coverLetter: string; applicantContact?: { name?: string; email?: string | null; phone?: string | null }; applicantProfile: Record<string, unknown>; createdAt: string | null };
+
+const emptyContent = (mode: Mode) => mode === "seeker_profile"
+  ? { title: "", summary: "", skills: "", qualifications: "", experience: "", education: "", location: "", employmentTypes: "", availability: "", discoverable: false }
+  : { title: "", employerName: "", employerDescription: "", location: "", workplaceArrangement: "on-site", employmentType: "full-time", description: "", duties: "", skills: "", qualifications: "", experience: "", salaryDisclosure: "not_disclosed", applicationMethods: ["kejetia"], applicationEmail: "", applicationPhone: "", applicationUrl: "" };
+
+function displayDate(value?: string | null) {
+  if (!value) return "Not available";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Not available" : new Intl.DateTimeFormat("en-GH", { dateStyle: "medium" }).format(date);
+}
+
+export default function JobsPage() {
+  const [mode, setMode] = useState<Mode>("seeker_profile");
+  const [content, setContent] = useState<Record<string, unknown>>(emptyContent("seeker_profile"));
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [jobs, setJobs] = useState<Vacancy[]>([]);
+  const [myProfile, setMyProfile] = useState<MyProfile | null>(null);
+  const [myVacancies, setMyVacancies] = useState<MyVacancy[]>([]);
+  const [myApplications, setMyApplications] = useState<MyApplication[]>([]);
+  const [selectedMyVacancy, setSelectedMyVacancy] = useState<MyVacancy | null>(null);
+  const [query, setQuery] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState<Draft | null>(null);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [cvBusy, setCvBusy] = useState(false);
+  const [autoRenewRequested, setAutoRenewRequested] = useState(false);
+  const [renewalStatus, setRenewalStatus] = useState<{ profile: { exists: boolean; enabled: boolean; status: string; expiresAt: string | null }; vacancies: { count: number; enabledCount: number; expiresAt: string | null } } | null>(null);
+  const [autoSaving, setAutoSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const editGeneration = useRef(0);
+  const autoSaveRequestId = useRef<string | null>(null);
+  const [selectedVacancyDraftIds, setSelectedVacancyDraftIds] = useState<string[]>([]);
+
+  const loadMyRecords = useCallback(async () => {
+    try {
+      const response = await fetch("/api/jobs/mine", { cache: "no-store", credentials: "same-origin" });
+      if (!response.ok) { setMyProfile(null); setMyVacancies([]); return; }
+      const data = await response.json().catch(() => ({}));
+      setMyProfile(data.profile || null);
+      setMyVacancies(Array.isArray(data.vacancies) ? data.vacancies : []);
+    } catch { setMyProfile(null); setMyVacancies([]); }
+  }, []);
+
+  async function viewApplications(vacancy: MyVacancy) {
+    setBusy(true); setError(""); setMessage(""); setSelectedMyVacancy(vacancy);
+    try {
+      const response = await fetch("/api/jobs/" + encodeURIComponent(vacancy.id) + "/applications", { cache: "no-store", credentials: "same-origin" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Applications could not be loaded.");
+      setMyApplications(Array.isArray(data.items) ? data.items : []);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Applications could not be loaded."); }
+    finally { setBusy(false); }
+  }
+
+  async function updateApplicationStatus(applicationId: string, status: string) {
+    if (!selectedMyVacancy) return;
+    setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/jobs/" + encodeURIComponent(selectedMyVacancy.id) + "/applications", {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store",
+        body: JSON.stringify({ applicationId, status })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Application status could not be updated.");
+      setMyApplications(current => current.map(item => item.id === applicationId ? { ...item, status } : item));
+      setMessage("Application status updated and the applicant was notified.");
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Application status could not be updated."); }
+  }
+
+  async function downloadApplicantCv(fileId: string) {
+    try {
+      const response = await fetch("/api/jobs/cv/" + encodeURIComponent(fileId), { cache: "no-store", credentials: "same-origin" });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || "CV download failed.");
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url; anchor.download = "applicant-cv"; anchor.rel = "noopener";
+      document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "CV download failed."); }
+  }
+
+  function startRenewalDraft(type: Mode, source: Record<string, unknown>) {
+    const nextContent: Record<string, unknown> = { ...emptyContent(type), ...source };
+    if (Array.isArray(nextContent.skills)) nextContent.skills = nextContent.skills.join(", ");
+    if (Array.isArray(nextContent.employmentTypes)) nextContent.employmentTypes = nextContent.employmentTypes.join(", ");
+    setMode(type);
+    setEditing(null);
+    setContent(nextContent);
+    setDirty(true);
+    autoSaveRequestId.current = null;
+    editGeneration.current += 1;
+    setError("");
+    setMessage("Renewal draft started. It must be paid before a new 60-day term begins.");
+    document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  const loadRenewalStatus = useCallback(async () => {
+    try {
+      const response = await fetch("/api/jobs/auto-renew", { cache: "no-store", credentials: "same-origin" });
+      if (!response.ok) { setRenewalStatus(null); return; }
+      const data = await response.json().catch(() => null);
+      if (data?.profile && data?.vacancies) setRenewalStatus(data);
+    } catch { setRenewalStatus(null); }
+  }, []);
+
+  async function disableAutoRenewal() {
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/jobs/auto-renew", {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store",
+        body: JSON.stringify({ enabled: false })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Automatic renewal could not be disabled.");
+      setMessage(data.note || "Automatic renewal disabled.");
+      await loadRenewalStatus();
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Automatic renewal could not be disabled."); }
+    finally { setBusy(false); }
+  }
+
+  const loadDrafts = useCallback(async () => {
+    const response = await fetch("/api/jobs/drafts", { cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) { setDrafts(Array.isArray(data.items) ? data.items : []); setSignedIn(true); }
+    else if (response.status === 401) setSignedIn(false);
+    else throw new Error(data.error || "Your drafts could not be loaded.");
+  }, []);
+
+  const loadJobs = useCallback(async (q = "") => {
+    const response = await fetch("/api/jobs?q=" + encodeURIComponent(q), { cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Jobs could not be loaded.");
+    setJobs(Array.isArray(data.items) ? data.items : []);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([loadDrafts(), loadJobs(), loadRenewalStatus(), loadMyRecords()]).catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Jobs & Careers could not be loaded."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [loadDrafts, loadJobs, loadRenewalStatus, loadMyRecords]);
+
+  const seekerDrafts = useMemo(() => drafts.filter(item => item.type === "seeker_profile"), [drafts]);
+  const vacancyDrafts = useMemo(() => drafts.filter(item => item.type === "vacancy"), [drafts]);
+
+  // Persist the first draft and subsequent edits after a short idle period. All writes
+  // go to the authenticated server API; browser storage is never used for private records.
+  useEffect(() => {
+    if (!dirty || signedIn !== true || busy) return;
+    const generation = editGeneration.current;
+    const modeAtSave = mode;
+    const contentAtSave = { ...content };
+    const editingAtSave = editing;
+    if (!editingAtSave && !autoSaveRequestId.current) {
+      autoSaveRequestId.current = crypto.randomUUID();
+    }
+    const timer = window.setTimeout(async () => {
+      setAutoSaving(true);
+      try {
+        const response = await fetch(editingAtSave ? "/api/jobs/drafts/" + encodeURIComponent(editingAtSave.id) : "/api/jobs/drafts", {
+          method: editingAtSave ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          cache: "no-store",
+          body: JSON.stringify(editingAtSave
+            ? { content: contentAtSave, expectedVersion: editingAtSave.version }
+            : { type: modeAtSave, content: contentAtSave, clientRequestId: autoSaveRequestId.current })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          if (data.conflict) setError("This draft changed on another device. Reload the latest saved version before continuing; your current text remains on screen.");
+          else setError(data.error || "Autosave could not be confirmed. Your text remains on screen.");
+          return;
+        }
+        const saved = data.item as Draft;
+        setDrafts(current => [saved, ...current.filter(item => item.id !== saved.id)]);
+        if (mode === modeAtSave) {
+          setEditing(saved);
+          autoSaveRequestId.current = null;
+        }
+        if (editGeneration.current === generation) {
+          setDirty(false);
+          setMessage("Autosaved privately. No payment or publication timer has started.");
+        }
+      } catch {
+        setError("Autosave could not be confirmed. Your text remains on screen; reconnect and continue editing to retry.");
+      }
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [dirty, signedIn, busy, mode, content, editing]);
+
+  function changeMode(next: Mode) {
+    setMode(next);
+    setContent(emptyContent(next));
+    setEditing(null);
+    setMessage("");
+    setError("");
+    setDirty(false);
+    autoSaveRequestId.current = null;
+    editGeneration.current += 1;
+  }
+
+  function updateField(key: string, value: unknown) {
+    editGeneration.current += 1;
+    setDirty(true);
+    setContent(current => ({ ...current, [key]: value }));
+  }
+
+  async function uploadCv(file: File | undefined) {
+    if (!file) return;
+    setCvBusy(true); setError(""); setMessage("");
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const response = await fetch("/api/jobs/cv", { method: "POST", credentials: "same-origin", cache: "no-store", body: form });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || typeof data.fileId !== "string") throw new Error(data.error || "CV upload failed.");
+      updateField("cvFileId", data.fileId);
+      setMessage("CV uploaded to private storage and attached to your profile. It is not publicly accessible.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "CV upload failed.");
+    } finally { setCvBusy(false); }
+  }
+
+  function editDraft(draft: Draft) {
+    setMode(draft.type);
+    setContent({ ...emptyContent(draft.type), ...draft.content });
+    setEditing(draft);
+    setDirty(false);
+    autoSaveRequestId.current = null;
+    editGeneration.current += 1;
+    setMessage("Editing private draft. Last server-confirmed save: " + displayDate(draft.lastSavedAt));
+    setError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function saveDraft() {
+    const generationAtSave = editGeneration.current;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const requestBody = { type: mode, content, ...(editing ? { expectedVersion: editing.version } : { clientRequestId: crypto.randomUUID() }) };
+      const response = await fetch(editing ? "/api/jobs/drafts/" + encodeURIComponent(editing.id) : "/api/jobs/drafts", {
+        method: editing ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(requestBody)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (data.conflict) setError("This draft changed on another device. Reload the saved version before continuing; your current text remains on screen.");
+        else setError(data.error || "Draft could not be saved.");
+        return;
+      }
+      const saved = data.item as Draft;
+      setEditing(saved);
+      if (editGeneration.current === generationAtSave) setDirty(false);
+      else setDirty(true);
+      autoSaveRequestId.current = null;
+      await loadDrafts();
+      setMessage("Draft saved privately at " + new Intl.DateTimeFormat("en-GH", { dateStyle: "medium", timeStyle: "short" }).format(new Date(saved.lastSavedAt)) + ". No payment or publication timer has started.");
+    } catch {
+      setError("Could not confirm the save. Your text remains on this screen; retry when your connection is stable.");
+    } finally { setBusy(false); }
+  }
+
+  async function deleteDraft(draft: Draft) {
+    if (!window.confirm("Delete this private draft permanently?")) return;
+    setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/jobs/drafts/" + encodeURIComponent(draft.id), { method: "DELETE" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Draft could not be deleted.");
+      setDrafts(current => current.filter(item => item.id !== draft.id));
+      if (editing?.id === draft.id) { setEditing(null); setContent(emptyContent(mode)); }
+      setMessage("Draft deleted.");
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Draft could not be deleted."); }
+  }
+
+  async function startPayment(type: "seeker_profile" | "hirer_package") {
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const payload = type === "seeker_profile"
+        ? { type, draftId: editing?.type === "seeker_profile" ? editing.id : "", autoRenew: autoRenewRequested }
+        : { type, draftIds: selectedVacancyDraftIds, autoRenew: autoRenewRequested };
+      if (type === "seeker_profile" && !payload.draftId) {
+        setError("Save or open your job-seeker profile draft before continuing to payment.");
+        return;
+      }
+      if (type === "hirer_package" && (selectedVacancyDraftIds.length < 1 || selectedVacancyDraftIds.length > 2)) {
+        setError("Select one or two saved vacancy drafts for the GH₵50 package.");
+        return;
+      }
+      const response = await fetch("/api/jobs/payments/initialize", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || typeof data.authorizationUrl !== "string") {
+        setError(data.error || "Checkout could not be started.");
+        return;
+      }
+      window.location.assign(data.authorizationUrl);
+    } catch {
+      setError("Checkout could not be started. Your saved drafts remain private; retry when your connection is stable.");
+    } finally { setBusy(false); }
+  }
+
+  async function searchJobs(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError("");
+    try { await loadJobs(query); } catch (reason) { setError(reason instanceof Error ? reason.message : "Search failed."); }
+  }
+
+  return <main className="jobs-page">
+    <div className="jobs-shell">
+      <nav className="jobs-breadcrumb"><Link href="/">Kejetia Online Mall</Link><span>/</span><span>Jobs & Careers</span></nav>
+      <header className="jobs-hero">
+        <div className="jobs-hero-copy">
+          <span className="jobs-eyebrow"><BriefcaseBusiness size={15}/> JOBS & CAREERS</span>
+          <h1>Find your next opportunity.</h1>
+          <p>Discover work across Ghana, create a professional profile, or hire people for your next role—all with your existing Kejetia account.</p>
+          <div className="jobs-hero-actions">
+            <button type="button" onClick={() => changeMode("seeker_profile")} className="jobs-button jobs-button-primary">Find Jobs</button>
+            <button type="button" onClick={() => { changeMode("vacancy"); document.getElementById("jobs-candidates")?.scrollIntoView({ behavior: "smooth" }); }} className="jobs-button jobs-button-secondary">Find Candidates</button>
+          </div>
+        </div>
+        <div className="jobs-hero-panel"><ShieldCheck size={22}/><strong>Your drafts stay private</strong><p>Unpaid drafts are saved to your account and are never shown in public job search.</p></div>
+      </header>
+
+      <section className="jobs-pricing" aria-label="Jobs and Careers pricing">
+        <article><span>Job seeker profile</span><strong>GH₵30</strong><p>60 days after verified payment</p></article>
+        <article><span>Hirer vacancy package</span><strong>GH₵50</strong><p>Up to two vacancies for 60 days</p></article>
+        <p className="jobs-pricing-note"><Clock3 size={15}/> Seven-day expiry reminder. Renew before expiry; there is no grace period. Renewal is manual in this release.</p>
+        <label className="jobs-auto-renew-option"><input type="checkbox" checked={autoRenewRequested} onChange={event => setAutoRenewRequested(event.target.checked)}/> Opt in to automatic renewal for this payment. Kejetia will charge the same published fee before expiry only if Paystack confirms a reusable authorisation. If your payment method does not support reusable authorisation, the listing stays on manual renewal.</label>
+      </section>
+
+      {renewalStatus && (renewalStatus.profile.enabled || renewalStatus.vacancies.enabledCount > 0) && <section className="jobs-renewal-settings"><div><strong>Automatic renewal is enabled</strong><p>{renewalStatus.profile.enabled ? "Job-seeker profile: " + displayDate(renewalStatus.profile.expiresAt) + ". " : ""}{renewalStatus.vacancies.enabledCount > 0 ? renewalStatus.vacancies.enabledCount + " vacancy listing(s) have automatic renewal enabled." : ""} Turn it off before the seven-day renewal attempt to prevent future automatic charges.</p></div><button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void disableAutoRenewal()}>Turn off auto-renewal</button></section>}
+
+      <div className="jobs-workspace-grid">
+        <section className="jobs-panel jobs-editor">
+          <div className="jobs-panel-heading"><div><span className="jobs-section-label">GET STARTED</span><h2>{mode === "seeker_profile" ? "Create your job-seeker profile" : "Create a vacancy"}</h2></div><FileText size={21}/></div>
+          <div className="jobs-mode-switch" role="group" aria-label="Choose Jobs and Careers workflow">
+            <button type="button" aria-pressed={mode === "seeker_profile"} className={mode === "seeker_profile" ? "active" : ""} onClick={() => changeMode("seeker_profile")}>Job seeker</button>
+            <button type="button" aria-pressed={mode === "vacancy"} className={mode === "vacancy" ? "active" : ""} onClick={() => changeMode("vacancy")}>Hirer</button>
+          </div>
+          <form onSubmit={event => { event.preventDefault(); void saveDraft(); }}>
+            <label>{mode === "seeker_profile" ? "Professional headline" : "Job title"}<input required maxLength={160} value={String(content.title || "")} onChange={event => updateField("title", event.target.value)} placeholder={mode === "seeker_profile" ? "e.g. Registered Nurse seeking clinical roles" : "e.g. Customer Service Officer"}/></label>
+            {mode === "vacancy" && <label>Employer or organisation<input required maxLength={160} value={String(content.employerName || "")} onChange={event => updateField("employerName", event.target.value)} placeholder="Company or organisation name"/></label>}
+            <label>Location in Ghana<input maxLength={100} value={String(content.location || "")} onChange={event => updateField("location", event.target.value)} placeholder="e.g. Kumasi, Ashanti Region"/></label>
+            {mode === "vacancy" && <div className="jobs-form-row">
+              <label>Employment type<select value={String(content.employmentType || "full-time")} onChange={event => updateField("employmentType", event.target.value)}><option value="full-time">Full-time</option><option value="part-time">Part-time</option><option value="contract">Contract</option><option value="temporary">Temporary</option><option value="internship">Internship</option><option value="volunteer">Volunteer</option></select></label>
+              <label>Work arrangement<select value={String(content.workplaceArrangement || "on-site")} onChange={event => updateField("workplaceArrangement", event.target.value)}><option value="on-site">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option></select></label>
+            </div>}
+            <label>{mode === "seeker_profile" ? "Professional summary" : "Job description"}<textarea required rows={5} maxLength={12000} value={String(content.summary || content.description || "")} onChange={event => updateField(mode === "seeker_profile" ? "summary" : "description", event.target.value)} placeholder={mode === "seeker_profile" ? "Summarise your experience, strengths and career goals." : "Describe the role, responsibilities and what success looks like."}/></label>
+            <label>Skills (separate with commas)<input value={Array.isArray(content.skills) ? content.skills.join(", ") : String(content.skills || "")} onChange={event => updateField("skills", event.target.value)} placeholder="e.g. communication, Excel, customer service"/></label>
+            <label>{mode === "seeker_profile" ? "Qualifications and education" : "Qualifications and experience"}<textarea rows={3} value={String(content.qualifications || content.experience || "")} onChange={event => updateField(mode === "seeker_profile" ? "qualifications" : "qualifications", event.target.value)} placeholder="Add relevant qualifications or experience"/></label>
+            {mode === "seeker_profile" && <label className="jobs-checkbox"><input type="checkbox" checked={content.discoverable === true} onChange={event => updateField("discoverable", event.target.checked)}/> Allow hirers to discover my profile after I activate it.</label>}
+            {mode === "seeker_profile" && <label>CV or résumé (PDF or DOCX, max 5 MB)<input type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" disabled={cvBusy} onChange={event => { const file = event.currentTarget.files?.[0]; void uploadCv(file); event.currentTarget.value = ""; }}/><span className="jobs-small-note">{cvBusy ? "Uploading securely…" : content.cvFileId ? "A private CV is attached to this profile. It is shared with hirers only when you apply." : "Optional. Your CV is stored privately and never served from a public file URL."}</span></label>}
+            {mode === "vacancy" && <fieldset className="jobs-app-methods"><legend>How should candidates apply?</legend>
+              {(["kejetia", "direct", "external"] as const).map(method => <label key={method}><input type="checkbox" checked={Array.isArray(content.applicationMethods) && content.applicationMethods.includes(method)} onChange={event => updateField("applicationMethods", event.target.checked ? [...new Set([...(Array.isArray(content.applicationMethods) ? content.applicationMethods : []), method])] : (Array.isArray(content.applicationMethods) ? content.applicationMethods.filter(item => item !== method) : []))}/>{method === "kejetia" ? "Apply on Kejetia" : method === "direct" ? "Contact the employer directly" : "External application link"}</label>)}
+              {Array.isArray(content.applicationMethods) && content.applicationMethods.includes("external") && <label>External application URL<input type="url" value={String(content.applicationUrl || "")} onChange={event => updateField("applicationUrl", event.target.value)} placeholder="https://"/></label>}
+              {Array.isArray(content.applicationMethods) && content.applicationMethods.includes("direct") && <label>Application email<input type="email" value={String(content.applicationEmail || "")} onChange={event => updateField("applicationEmail", event.target.value)} placeholder="recruitment@example.com"/></label>}
+            </fieldset>}
+            <div className="jobs-editor-actions"><button className="jobs-button jobs-button-primary" type="submit" disabled={busy || cvBusy || autoSaving}>{autoSaving ? "Autosaving…" : busy ? "Saving…" : editing ? "Save changes" : "Save draft"}</button>{editing && mode === "seeker_profile" && <button className="jobs-button jobs-button-secondary" type="button" disabled={busy || dirty || autoSaving || cvBusy} onClick={() => void startPayment("seeker_profile")}>Activate · GH₵30</button>}{editing && <button className="jobs-button jobs-button-secondary" type="button" onClick={() => { setEditing(null); setContent(emptyContent(mode)); setMessage(""); setError(""); }}>New draft</button>}</div>
+            <p className="jobs-small-note">Drafts are free, private, editable, and resumable. Saving does not submit, publish, or start the 60-day period.</p>
+          </form>
+          {error && <p className="jobs-alert jobs-alert-error" role="alert">{error}</p>}
+          {message && <p className="jobs-alert jobs-alert-success" role="status">{message}</p>}
+        </section>
+
+        <aside className="jobs-side-column">
+          <section className="jobs-panel">
+            <div className="jobs-panel-heading"><div><span className="jobs-section-label">YOUR WORK</span><h2>Private drafts</h2></div><FileText size={20}/></div>
+            {loading ? <p className="jobs-empty">Loading your drafts…</p> : signedIn === false ? <p className="jobs-empty">Sign in to save and resume private drafts.</p> : drafts.length === 0 ? <p className="jobs-empty">Your saved drafts will appear here. They are not public.</p> : <div className="jobs-draft-list">
+              {[...seekerDrafts, ...vacancyDrafts].map(draft => <article className="jobs-draft" key={draft.id}><div className="jobs-draft-main">{draft.type === "vacancy" && <label className="jobs-draft-select"><input type="checkbox" checked={selectedVacancyDraftIds.includes(draft.id)} disabled={!selectedVacancyDraftIds.includes(draft.id) && selectedVacancyDraftIds.length >= 2} onChange={event => setSelectedVacancyDraftIds(current => event.target.checked ? [...current, draft.id].slice(-2) : current.filter(id => id !== draft.id))} aria-label={"Select " + String(draft.content.title || "vacancy") + " for package"}/><span>Select for package</span></label>}<strong>{String(draft.content.title || (draft.type === "vacancy" ? "Untitled vacancy" : "Untitled profile"))}</strong><span>{draft.type === "vacancy" ? "Vacancy draft" : "Job-seeker profile"} · Saved {displayDate(draft.lastSavedAt)}</span></div><div className="jobs-draft-actions"><button type="button" onClick={() => editDraft(draft)}>Continue</button><button type="button" aria-label="Delete draft" onClick={() => void deleteDraft(draft)}><Trash2 size={15}/></button></div></article>)}
+              {vacancyDrafts.length > 0 && <div className="jobs-package-action"><p>{selectedVacancyDraftIds.length} of 2 vacancies selected</p><button className="jobs-button jobs-button-primary" type="button" disabled={busy || dirty || autoSaving || cvBusy || selectedVacancyDraftIds.length < 1} onClick={() => void startPayment("hirer_package")}>Review & Pay · GH₵50</button><span>One package covers up to two selected vacancies.</span></div>}
+            </div>}
+          </section>
+          <section className="jobs-panel jobs-candidate-note"><Building2 size={21}/><h3>Hiring for up to two roles?</h3><p>The GH₵50 package covers up to two vacancies. You can draft both before submitting and paying. A third vacancy requires a new package.</p></section>
+        </aside>
+      </div>
+
+      <section className="jobs-my-records">
+        <div className="jobs-listings-heading"><div><span className="jobs-section-label">YOUR ACCOUNT</span><h2>My Jobs & Careers</h2><p>Manage your paid profile and vacancies, renew manually, and review applications submitted to your listings.</p></div></div>
+        {!myProfile && myVacancies.length === 0 ? <p className="jobs-empty">Sign in to manage your paid profile, vacancies and applications.</p> : <>
+          {myProfile && <article className="jobs-my-record-card"><div><strong>{String(myProfile.content.title || "Job-seeker profile")}</strong><span>{myProfile.status} · {myProfile.paymentStatus} · expires {displayDate(myProfile.expiresAt)} · discoverable: {myProfile.discoverable ? "yes" : "no"}</span></div><button className="jobs-button jobs-button-secondary" type="button" onClick={() => startRenewalDraft("seeker_profile", myProfile.content)}>Create renewal draft</button></article>}
+          {myVacancies.map(vacancy => <article className="jobs-my-record-card" key={vacancy.id}><div><strong>{vacancy.title}</strong><span>{vacancy.status} · {vacancy.paymentStatus} · expires {displayDate(vacancy.expiresAt)} · {vacancy.applicationsCount} application(s){vacancy.official ? " · official fee-exempt" : ""}</span></div><div className="jobs-my-record-actions"><button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void viewApplications(vacancy)}>View applications</button><button className="jobs-button jobs-button-secondary" type="button" onClick={() => startRenewalDraft("vacancy", { title: vacancy.title, employerName: vacancy.employerName, location: vacancy.location, description: vacancy.description, skills: vacancy.skills, qualifications: vacancy.qualifications, experience: vacancy.experience, applicationMethods: vacancy.applicationMethods, applicationEmail: vacancy.applicationEmail, applicationPhone: vacancy.applicationPhone, applicationUrl: vacancy.applicationUrl, employmentType: vacancy.employmentType, workplaceArrangement: vacancy.workplaceArrangement })}>Create renewal draft</button></div></article>)}
+        </>}
+        {selectedMyVacancy && <div className="jobs-my-applications"><h3>Applications for {selectedMyVacancy.title}</h3>{myApplications.length === 0 ? <p className="jobs-empty">No applications have been submitted for this vacancy.</p> : myApplications.map(application => <article className="jobs-my-application" key={application.id}>
+          <div className="jobs-my-application-heading"><div><strong>{application.applicantContact?.name || "Applicant"}</strong><span>{application.applicantContact?.email || "No email"} · {application.applicantContact?.phone || "No phone"}</span><small>Submitted {displayDate(application.createdAt || undefined)}</small></div><label>Status<select value={application.status} onChange={event => void updateApplicationStatus(application.id, event.target.value)}><option value="submitted">Submitted</option><option value="reviewing">Reviewing</option><option value="shortlisted">Shortlisted</option><option value="interview">Interview</option><option value="rejected">Rejected</option><option value="hired">Hired</option></select></label></div>
+          <p>{application.coverLetter}</p><strong>{String(application.applicantProfile.headline || "Candidate profile")}</strong><p>{String(application.applicantProfile.summary || "")}</p>{Array.isArray(application.applicantProfile.skills) && <p className="jobs-candidate-skills">{application.applicantProfile.skills.map(String).join(" · ")}</p>}
+          {typeof application.applicantProfile.cvFileId === "string" && <button className="jobs-button jobs-button-secondary" type="button" onClick={() => void downloadApplicantCv(application.applicantProfile.cvFileId as string)}>Download private CV</button>}
+        </article>)}</div>}
+      </section>
+
+      <section className="jobs-listings">
+        <div className="jobs-listings-heading"><div><span className="jobs-section-label">OPPORTUNITIES</span><h2>Explore published jobs</h2><p>Only verified, published and unexpired vacancies appear here.</p></div></div>
+        <form className="jobs-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search job titles, skills or locations" aria-label="Search published jobs"/><button type="submit">Search</button></form>
+        {jobs.length === 0 ? <div className="jobs-no-results"><BriefcaseBusiness size={25}/><strong>No published vacancies found</strong><p>Try another search, or save a vacancy draft if you are hiring.</p></div> : <div className="jobs-vacancy-grid">{jobs.map(job => {
+          const methods = Array.isArray(job.applicationMethods) ? job.applicationMethods : [];
+          return <article className="jobs-vacancy-card" key={job.id}><span className="jobs-job-type">{String(job.employmentType || "Opportunity").replaceAll("-", " ")}</span><h3>{job.title}</h3><p className="jobs-employer">{job.employerName || "Employer"}</p><p className="jobs-location"><MapPin size={15}/>{job.location || "Ghana"}</p><p className="jobs-description">{job.description || "See the vacancy details for more information."}</p><div className="jobs-card-footer"><span>Published {displayDate(job.publishedAt)}</span><span>Expires {displayDate(job.expiresAt)}</span></div>{job.workplaceArrangement && <span className="jobs-workplace">{job.workplaceArrangement}</span>}
+            <div className="jobs-apply-actions">
+              {methods.includes("kejetia") && <JobApplicationForm vacancyId={job.id}/>}
+              {methods.includes("direct") && (job.applicationEmail || job.applicationPhone) && <div className="jobs-direct-contact">
+                {job.applicationEmail && <a href={"mailto:" + job.applicationEmail}>Email employer</a>}
+                {job.applicationPhone && <a href={"tel:" + job.applicationPhone}>Call employer</a>}
+              </div>}
+              {methods.includes("external") && job.applicationUrl && /^https:\/\//i.test(job.applicationUrl) && <a className="jobs-button jobs-button-secondary" href={job.applicationUrl} target="_blank" rel="noopener noreferrer">Apply externally</a>}
+            </div>
+          </article>;
+        })}</div>}
+      </section>
+      <JobCandidateSearch />
+    </div>
+  </main>;
+}
