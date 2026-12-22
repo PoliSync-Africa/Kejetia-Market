@@ -52,3 +52,13 @@ body {
   image-rendering: auto !important;
   filter: none !important;
 }
+
+/* Crisp storefront surfaces: translucent blur makes text, icons and the page
+   beneath the sticky header look soft. Use an opaque surface instead. Keep
+   image resampling natural and do not apply blur filters to storefront media. */
+html body main.storefront-rebuild-v1 > header.header,
+html body main.storefront-rebuild-v1 .header {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background-color: #fff !important;
+}
