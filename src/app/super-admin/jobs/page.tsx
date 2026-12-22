@@ -143,7 +143,7 @@ export default function SuperAdminJobsPage() {
     {message && <p className="jobs-alert jobs-alert-success" role="status">{message}</p>}
 
     <section className="jobs-admin-panel">
-      <div className="jobs-admin-section-heading"><ShieldCheck size={20}/><div><h2>Publish an official Kejetia vacancy</h2><p>These official platform vacancies do not require the GH₵50 hirer package.</p></div></div>
+      <div className="jobs-admin-section-heading"><ShieldCheck size={20}/><div><h2>Publish an official Kejetia vacancy</h2><p>These official platform vacancies do not require the GH₵50 employer package.</p></div></div>
       <form className="jobs-admin-form" onSubmit={createOfficialVacancy}>
         <label>Job title<input required minLength={3} maxLength={160} value={form.title} onChange={event => updateForm("title", event.target.value)}/></label>
         <label>Location<input maxLength={100} value={form.location} onChange={event => updateForm("location", event.target.value)} placeholder="Ghana or a specific region"/></label>
