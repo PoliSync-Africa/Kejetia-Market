@@ -18,7 +18,7 @@ const emptyContent = (mode: Mode) => mode === "seeker_profile"
   ? { title: "", summary: "", skills: "", qualifications: "", experience: "", education: "", location: "", employmentTypes: "", availability: "", discoverable: false }
   : { title: "", employerName: "", employerDescription: "", location: "", workplaceArrangement: "on-site", employmentType: "full-time", description: "", duties: "", skills: "", qualifications: "", experience: "", salaryDisclosure: "not_disclosed", applicationMethods: ["kejetia"], applicationEmail: "", applicationPhone: "", applicationUrl: "" };
 
-function displayDate(value?: string) {
+function displayDate(value?: string | null) {
   if (!value) return "Not available";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "Not available" : new Intl.DateTimeFormat("en-GH", { dateStyle: "medium" }).format(date);
