@@ -111,7 +111,7 @@ test("header has iPhone-inspired rounded top corners and orange Wishlist label",
   assert.match(css, /iPhone-inspired rounded upper silhouette and orange Wishlist action/);
   assert.match(css, /border-top-left-radius: 25px !important/);
   assert.match(css, /border-top-right-radius: 25px !important/);
-  assert.match(css, /wishlist-head \.wishlist-action-label[\s\S]*?color: #F36F21 !important;[\s\S]*?font-size: 8px !important/);
+  assert.match(css, /wishlist-head > \.wishlist-action-label[\s\S]*?color: #F36F21 !important;[\s\S]*?font-size: 8px !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?border-top-left-radius: 21px !important/);
 });
 
