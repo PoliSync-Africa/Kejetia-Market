@@ -76,6 +76,8 @@ test("scheduled deletion removes owned private objects before it deletes seller 
   assert.match(route, /collection\("job_cv_files"\)/);
   assert.match(route, /jobs-cv\//);
   assert.match(route, /private_cv_key_unscoped/);
+  assert.match(route, /KEJETIA_OFFICIAL_EMPLOYER_USER_ID/);
+  assert.match(route, /protected_official_employer_account/);
   assert.match(route, /collection\("job_applications"\)\.deleteMany/);
 });
 
