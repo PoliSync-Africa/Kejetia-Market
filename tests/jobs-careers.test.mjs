@@ -53,3 +53,30 @@ test("Jobs & Careers UI exposes seeker, hirer, and private draft workflows", () 
   assert.ok(page.includes("GH₵30"));
   assert.ok(page.includes("GH₵50"));
 });
+
+test("Jobs draft normalization drops ownership, payment, and unverified private-file keys", async () => {
+  const rules = await import(pathToFileURL(resolve(root, "src/lib/jobs-careers-rules.mjs")).href);
+  const result = rules.normalizeJobDraft({
+    title: "Registered Nurse",
+    skills: [" triage ", "patient care", 42],
+    ownerId: "attacker-controlled",
+    paymentStatus: "verified",
+    status: "published",
+    cvFileKey: "public-or-forged-key"
+  }, "seeker_profile");
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.value.skills, ["triage", "patient care"]);
+  assert.equal("ownerId" in result.value, false);
+  assert.equal("paymentStatus" in result.value, false);
+  assert.equal("status" in result.value, false);
+  assert.equal("cvFileKey" in result.value, false);
+});
+
+test("Jobs activation requires exact verified GHS payment and matching owner", async () => {
+  const rules = await import(pathToFileURL(resolve(root, "src/lib/jobs-careers-rules.mjs")).href);
+  const vacancy = { ownerId: "user-a", status: "draft" };
+  assert.equal(rules.canPublishVacancy(vacancy, { userId: "user-a", status: "verified", amountSubunit: 5000, currency: "GHS" }), true);
+  assert.equal(rules.canPublishVacancy(vacancy, { userId: "user-b", status: "verified", amountSubunit: 5000, currency: "GHS" }), false);
+  assert.equal(rules.canPublishVacancy(vacancy, { userId: "user-a", status: "pending", amountSubunit: 5000, currency: "GHS" }), false);
+  assert.equal(rules.canPublishVacancy(vacancy, { userId: "user-a", status: "verified", amountSubunit: 3000, currency: "GHS" }), false);
+});
