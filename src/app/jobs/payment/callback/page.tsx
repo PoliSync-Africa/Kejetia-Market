@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import "../jobs.css";
+import "../../jobs.css";
 
 type VerificationState = "verifying" | "success" | "failed";
 
-export default function JobsPaymentCallbackPage() {
+function JobsPaymentCallbackContent() {
   const params = useSearchParams();
   const router = useRouter();
   const reference = params.get("reference") || "";
@@ -67,3 +67,5 @@ export default function JobsPaymentCallbackPage() {
     <p><Link href="/jobs">Return to Jobs & Careers</Link></p>
   </div></main>;
 }
+
+export default function JobsPaymentCallbackPage() { return <Suspense fallback={<main className="jobs-page"><div className="jobs-shell">Verifying payment…</div></main>}><JobsPaymentCallbackContent /></Suspense>; }
