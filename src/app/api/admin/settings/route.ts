@@ -18,6 +18,18 @@ export async function GET() {
   ]);
   const configuredThreshold = settings?.defaultLowStockThreshold;
   const defaultLowStockThreshold = typeof configuredThreshold === "number" && Number.isSafeInteger(configuredThreshold) && configuredThreshold >= 0 && configuredThreshold <= 100000 ? configuredThreshold : 20;
+  try {
+    await db.collection("admin_audit_log").insertOne({
+      actorId: admin._id,
+      actorType: "super_admin",
+      action: "super_admin_platform_settings_viewed",
+      targetType: "platform_settings",
+      targetId: "marketplace",
+      createdAt: new Date()
+    });
+  } catch {
+    return NextResponse.json({ error: "Platform settings are unavailable because access could not be audited." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
   return NextResponse.json({
     settings: {
       currency: "GHS",
