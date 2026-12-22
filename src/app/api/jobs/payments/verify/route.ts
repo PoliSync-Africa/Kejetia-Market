@@ -81,7 +81,7 @@ export async function POST(request: Request) {
     }, { headers: NO_STORE });
   } catch (error) {
     const code = error instanceof Error ? error.message : "";
-    if (code === "JOBS_DRAFTS_CHANGED" || code === "JOBS_VACANCY_INCOMPLETE" || code === "JOBS_APPLICATION_METHOD_MISSING" || code === "JOBS_VACANCY_DEADLINE_PASSED" || code === "JOBS_SALARY_RANGE_INVALID" || code === "JOBS_SALARY_EXACT_INVALID" || code === "JOBS_PUBLIC_CONTACT_INVALID") {
+    if (code === "JOBS_DRAFTS_CHANGED" || code === "JOBS_VACANCY_INCOMPLETE" || code === "JOBS_APPLICATION_METHOD_MISSING" || code === "JOBS_VACANCY_DEADLINE_PASSED" || code === "JOBS_SALARY_RANGE_INVALID" || code === "JOBS_SALARY_EXACT_INVALID" || code === "JOBS_PUBLIC_CONTACT_INVALID" || code === "JOBS_VACANCY_DEADLINE_RENEWAL_UNSUPPORTED") {
       return NextResponse.json({ error: "Payment was verified, but the saved draft could not be activated. Contact support with reference " + reference + "; do not pay again.", paymentVerified: true, reference }, { status: 409, headers: NO_STORE });
     }
     if (code === "JOBS_PAYMENT_STATE_CHANGED") {
