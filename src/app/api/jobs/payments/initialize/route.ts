@@ -53,22 +53,44 @@ export async function POST(request: Request) {
   })) return NextResponse.json({ error: "Each vacancy must provide at least one working application method. Public employer contact details require explicit consent." }, { status: 400, headers: NO_STORE });
 
   const payments = db.collection("job_careers_payments");
-  const activePending = await payments.findOne({ userId: user._id, status: { $in: ["initializing", "initialization_unknown", "pending"] } }, { sort: { createdAt: -1 } });
-  if (activePending) {
-    const sameDrafts = Array.isArray(activePending.draftIds) && activePending.draftIds.length === draftIds.length && activePending.draftIds.every((id: ObjectId | string, index: number) => String(id) === draftIds[index]);
-    if (activePending.type === type && sameDrafts && typeof activePending.checkoutUrl === "string" && activePending.checkoutUrl.startsWith("https://checkout.paystack.com/")) {
-      return NextResponse.json({ reference: activePending.reference, authorizationUrl: activePending.checkoutUrl, amountGhs: activePending.amountGhs, resumed: true }, { headers: NO_STORE });
+  await payments.createIndex({ reference: 1 }, { unique: true, name: "job_careers_payments_reference_unique" });
+  const locks = db.collection("job_careers_checkout_locks");
+  const now = new Date();
+  const lockUntil = new Date(now.getTime() + 60 * 1000);
+  try {
+    await locks.findOneAndUpdate(
+      { _id: user._id, $or: [{ leaseUntil: { $lte: now } }, { leaseUntil: { $exists: false } }] },
+      { $set: { leaseUntil: lockUntil, updatedAt: now } },
+      { upsert: true, returnDocument: "after" }
+    );
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === 11000) {
+      return NextResponse.json({ error: "A Jobs & Careers checkout is already being started. Wait a moment and retry.", retryable: true }, { status: 409, headers: NO_STORE });
     }
-    return NextResponse.json({ error: "A Jobs & Careers payment is already unresolved. Resume its original checkout or verify it before starting another payment.", reference: activePending.reference }, { status: 409, headers: NO_STORE });
+    throw error;
   }
 
-  const reference = makeReference(type === "seeker_profile" ? "jobs-seeker" : "jobs-hirer", user._id);
-  const now = new Date();
-  await payments.insertOne({
-    reference, userId: user._id, type, draftIds: draftIds.map(id => new ObjectId(id)),
-    amountGhs, amountSubunit: amountGhs * 100, currency: "GHS",
-    provider: "paystack", status: "initializing", createdAt: now, updatedAt: now
-  });
+  let reference = "";
+  try {
+    const activePending = await payments.findOne({ userId: user._id, status: { $in: ["initializing", "initialization_unknown", "pending"] } }, { sort: { createdAt: -1 } });
+    if (activePending) {
+      const sameDrafts = Array.isArray(activePending.draftIds) && activePending.draftIds.length === draftIds.length && activePending.draftIds.every((id: ObjectId | string, index: number) => String(id) === draftIds[index]);
+      if (activePending.type === type && sameDrafts && typeof activePending.checkoutUrl === "string" && activePending.checkoutUrl.startsWith("https://checkout.paystack.com/")) {
+        return NextResponse.json({ reference: activePending.reference, authorizationUrl: activePending.checkoutUrl, amountGhs: activePending.amountGhs, resumed: true }, { headers: NO_STORE });
+      }
+      return NextResponse.json({ error: "A Jobs & Careers payment is already unresolved. Resume its original checkout or verify it before starting another payment.", reference: activePending.reference }, { status: 409, headers: NO_STORE });
+    }
+
+    reference = makeReference(type === "seeker_profile" ? "jobs-seeker" : "jobs-hirer", user._id);
+    await payments.insertOne({
+      reference, userId: user._id, type, draftIds: draftIds.map(id => new ObjectId(id)),
+      amountGhs, amountSubunit: amountGhs * 100, currency: "GHS",
+      provider: "paystack", status: "initializing", createdAt: now, updatedAt: now
+    });
+  } finally {
+    await locks.deleteOne({ _id: user._id, leaseUntil: lockUntil });
+  }
+
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL;
   let callbackUrl = "";
   try {
