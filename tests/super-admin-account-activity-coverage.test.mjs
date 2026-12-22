@@ -103,6 +103,8 @@ test("Jobs & Careers activity is contractually tied to the storefront database, 
   assert.ok(route.includes('collection("job_cv_files")'));
   assert.ok(route.includes('source: "job_applications"'));
   assert.ok(route.includes('source: "job_careers_payments"'));
+  assert.ok(route.includes('{ actorId: id }, { applicantId: id }'));
+  assert.ok(route.includes("Another account accessed a CV attached to this account"));
   assert.ok(registry.includes('collection: "job_drafts"'));
   assert.ok(registry.includes('collection: "job_applications"'));
   assert.ok(registry.includes('collection: "job_cv_files"'));
