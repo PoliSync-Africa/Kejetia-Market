@@ -157,19 +157,31 @@ export async function PATCH(request: Request) {
   }
   if (application.status === status) return NextResponse.json({ ok: true, unchanged: true, status }, { headers: NO_STORE });
   const now = new Date();
-  const updated = await applications.updateOne(
-    { _id: application._id, ...(isWithdrawal ? { applicantId: user._id } : { employerId: user._id }), status: application.status },
-    { $set: { status, updatedAt: now }, $push: { statusHistory: { status, actorId: user._id, createdAt: now } } }
-  );
-  if (updated.modifiedCount !== 1) return NextResponse.json({ error: "Application changed in another session. Refresh and try again." }, { status: 409, headers: NO_STORE });
-  await db.collection("notifications").insertOne({
-    recipientId: isWithdrawal ? application.employerId : application.applicantId,
-    type: isWithdrawal ? "job_application_withdrawn" : "job_application_status_changed",
-    title: isWithdrawal ? "Candidate withdrew an application" : "Application status updated",
-    message: isWithdrawal ? "A candidate withdrew an application for a vacancy you own." : "Your application status changed to " + status.replaceAll("_", " ") + ".",
-    read: false,
-    createdAt: now,
-    metadata: { applicationId: application._id.toString(), status }
-  });
+  const client = await getMongoClient();
+  const session = client.startSession();
+  try {
+    await session.withTransaction(async () => {
+      const updated = await applications.updateOne(
+        { _id: application._id, ...(isWithdrawal ? { applicantId: user._id } : { employerId: user._id }), status: application.status },
+        { $set: { status, updatedAt: now }, $push: { statusHistory: { status, actorId: user._id, createdAt: now } } },
+        { session }
+      );
+      if (updated.modifiedCount !== 1) throw new Error("JOB_APPLICATION_STATE_CHANGED");
+      await db.collection("notifications").insertOne({
+        recipientId: isWithdrawal ? application.employerId : application.applicantId,
+        type: isWithdrawal ? "job_application_withdrawn" : "job_application_status_changed",
+        title: isWithdrawal ? "Candidate withdrew an application" : "Application status updated",
+        message: isWithdrawal ? "A candidate withdrew an application for a vacancy you own." : "Your application status changed to " + status.replaceAll("_", " ") + ".",
+        read: false,
+        createdAt: now,
+        metadata: { applicationId: application._id.toString(), status }
+      }, { session });
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "JOB_APPLICATION_STATE_CHANGED") {
+      return NextResponse.json({ error: "Application changed in another session. Refresh and try again." }, { status: 409, headers: NO_STORE });
+    }
+    throw error;
+  } finally { await session.endSession(); }
   return NextResponse.json({ ok: true, status }, { headers: NO_STORE });
 }
