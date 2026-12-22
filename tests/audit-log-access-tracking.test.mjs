@@ -6,9 +6,11 @@ const route = readFileSync(new URL("../src/app/api/admin/audit-logs/route.ts", i
 
 test("audit log reads and CSV exports record privileged access separately from the log being viewed", () => {
   assert.ok(route.includes('collection("admin_audit_access_log").insertOne'));
-  assert.ok(route.includes('action: exportCsv ? "admin_audit_log_exported" : "admin_audit_log_viewed"'));
+  assert.ok(route.includes('totalItems > 5000 ? "admin_audit_log_export_rejected_limit" : "admin_audit_log_exported"'));
   assert.ok(route.includes('targetType: "admin_audit_log"'));
-  assert.ok(route.includes("resultCount: rows.length"));
+  assert.ok(route.includes("resultCount: exportCsv && totalItems > 5000 ? totalItems : rows.length"));
+  assert.ok(route.includes('outcome: exportCsv && totalItems > 5000 ? "rejected_limit" : "success"'));
+  assert.ok(route.indexOf('collection("admin_audit_access_log").insertOne') < route.indexOf('if (exportCsv && totalItems > 5000)'));
   assert.ok(route.includes("filtersApplied"));
   assert.ok(route.includes('format: exportCsv ? "csv" : "json"'));
 });
