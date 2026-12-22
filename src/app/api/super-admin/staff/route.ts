@@ -66,6 +66,18 @@ export async function GET() {
   const staff = await db.collection("users").find({ role: { $in: ["staff", "admin"] } }, {
     projection: { firstName: 1, surname: 1, email: 1, phone: 1, role: 1, staffPermissions: 1, disabledAt: 1, createdAt: 1, lastSeenAt: 1 }
   }).sort({ createdAt: -1 }).limit(200).toArray();
+  try {
+    await db.collection("admin_audit_log").insertOne({
+      actorId: actor._id,
+      actorType: "super_admin",
+      action: "super_admin_staff_list_viewed",
+      targetType: "staff_user_collection",
+      resultCount: staff.length,
+      createdAt: new Date()
+    });
+  } catch {
+    return NextResponse.json({ error: "Staff records are unavailable because access could not be audited." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
   return NextResponse.json({ staff: staff.map((person) => ({
     id: person._id.toString(), firstName: person.firstName, surname: person.surname,
     email: person.email || null, phone: person.phone || null,
