@@ -175,10 +175,23 @@ test("Official Kejetia vacancies are created by recent-MFA Super Admins and expl
   assert.ok(route.includes("admin_private_record_access_log"));
 });
 
-test("Jobs & Careers UI exposes draft autosave, pricing, applications and public vacancy discovery", () => {
+test("Jobs & Careers UI uses job seeker and employer entry points and reveals fees only after workflow selection", () => {
   const page = read("src/app/jobs/page.tsx");
-  assert.ok(page.includes("Find Jobs"));
-  assert.ok(page.includes("Find Candidates"));
+  assert.ok(page.includes("Job seeker"));
+  assert.ok(page.includes("Publish your skills to employers"));
+  assert.ok(page.includes("Employer"));
+  assert.ok(page.includes("Publish a vacancy"));
+  assert.ok(page.includes("Allow employers to discover my profile"));
+  assert.ok(page.includes("shared with employers only when you apply"));
+  assert.ok(!page.includes("Allow hirers"));
+  assert.ok(!page.includes("shared with hirers"));
+  assert.ok(page.includes("setWorkflowStarted(true)"));
+  assert.ok(page.includes("autoRenewProfileRequested"));
+  assert.ok(page.includes("autoRenewVacanciesRequested"));
+  assert.ok(page.includes("autoRenew: autoRenewProfileRequested"));
+  assert.ok(page.includes("autoRenew: autoRenewVacanciesRequested"));
+  assert.ok(page.includes("{workflowStarted && <div className=\"jobs-workflow-fee\""));
+  assert.ok(!page.includes("jobs-pricing"));
   assert.ok(page.includes("Save draft"));
   assert.ok(page.includes("900"));
   assert.ok(page.includes("Autosaved privately"));
