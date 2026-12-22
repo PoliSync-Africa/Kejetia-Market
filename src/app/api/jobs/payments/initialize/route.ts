@@ -72,7 +72,7 @@ export async function POST(request: Request) {
   const reference = makeReference(type === "seeker_profile" ? "jobs-seeker" : "jobs-hirer", user._id);
   const now = new Date();
   await payments.insertOne({
-    reference, userId: user._id, type, draftIds: draftIds.map(id => new ObjectId(id)),
+    reference, userId: user._id, customerEmail: user.email.trim().toLowerCase(), type, draftIds: draftIds.map(id => new ObjectId(id)),
     amountGhs, amountSubunit: amountGhs * 100, currency: "GHS",
     provider: "paystack", status: "initializing", createdAt: now, updatedAt: now
   });
