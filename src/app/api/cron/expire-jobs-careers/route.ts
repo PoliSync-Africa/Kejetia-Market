@@ -71,7 +71,7 @@ export async function POST(request: Request) {
 
   const vacancies = await db.collection("job_vacancies").find({
     status: "published",
-    paymentStatus: "verified",
+    paymentStatus: { $in: ["verified", "exempt"] },
     expiresAt: { $gt: now, $lte: reminderCutoff },
     expiryNoticeSentAt: { $exists: false }
   }).sort({ expiresAt: 1, _id: 1 }).limit(BATCH_SIZE).toArray();
