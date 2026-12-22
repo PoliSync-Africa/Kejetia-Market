@@ -433,3 +433,68 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
     transform: none !important;
   }
 }
+
+/* Christmas colour direction v2: festive red, evergreen and white.
+   Keep Kejetia's orange as the permanent brand colour outside the seasonal accents. */
+.kj-christmas-wish {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #FFFFFF;
+  font-weight: 650;
+  letter-spacing: .01em;
+  text-wrap: pretty;
+}
+.kj-christmas-wish .kj-christmas-santa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 27px;
+  height: 27px;
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: 50%;
+  background: #C62828;
+  box-shadow: 0 0 0 3px rgba(255,255,255,.08);
+}
+.kejetia-category-promo-title.kj-christmas-promo-title {
+  color: #FFFFFF;
+  text-shadow: 0 1px 1px rgba(0,0,0,.18);
+}
+.kj-christmas-promo-tree,
+.kj-christmas-promo-star {
+  color: #FFFFFF;
+  text-shadow: 0 0 8px rgba(255,255,255,.22);
+}
+.kj-christmas-promo-tree {
+  color: #E7F5EA;
+}
+.kj-christmas-promo-star {
+  color: #FCE8E8;
+}
+.kj-christmas-promo-title::before {
+  content: "";
+  align-self: stretch;
+  width: 3px;
+  flex: 0 0 3px;
+  background: #C62828;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kj-christmas-promo-tree {
+    animation: kejetia-christmas-glint 3.2s ease-in-out infinite;
+  }
+  .kj-christmas-promo-star {
+    animation: kejetia-christmas-glint 3.2s ease-in-out 1.6s infinite;
+  }
+}
+@media (max-width: 760px) {
+  .kj-christmas-wish {
+    gap: 7px;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .kj-christmas-wish .kj-christmas-santa {
+    width: 24px;
+    height: 24px;
+  }
+}
