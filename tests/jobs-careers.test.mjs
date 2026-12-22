@@ -198,8 +198,10 @@ test("Jobs & Careers UI uses job seeker and employer entry points and reveals fe
   assert.ok(page.includes("Save draft"));
   assert.ok(page.includes("900"));
   assert.ok(page.includes("Autosaved privately"));
-  assert.ok(page.includes("GH₵30"));
-  assert.ok(page.includes("GH₵50"));
+  assert.ok(page.includes("Free until further notice"));
+  assert.ok(page.includes("Publish profile free"));
+  assert.ok(page.includes("Publish vacancy free"));
+  assert.doesNotMatch(page, /GH₵30|GH₵50|Profile activation|Vacancy package/);
   assert.ok(page.includes("JobApplicationForm"));
   assert.ok(page.includes("/api/jobs/drafts"));
 });
