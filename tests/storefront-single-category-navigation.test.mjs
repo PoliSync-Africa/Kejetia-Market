@@ -76,7 +76,6 @@ test("category bar shows the Category wording only on the orange trigger with wh
   assert.ok(contrastRules.includes("background: #F36F21 !important"), "category trigger must retain the orange background");
 });
 
-
 test("category menu hides its orange trigger while open and keeps View all visible", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/kejetia-updates-20261220.css", import.meta.url), "utf8");
