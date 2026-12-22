@@ -70,6 +70,7 @@ export default function SuperAdminAccountsPage() {
   useEffect(() => { void load(); }, [load]);
 
   const trace = useCallback(async (id: string, cursor?: string | null) => {
+    if (!cursor) setPrivateMessages(null);
     setBusy(true); setMessage("");
     try {
       const params = new URLSearchParams({ id });
@@ -169,7 +170,7 @@ export default function SuperAdminAccountsPage() {
       {data && <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginTop: 16 }}><small>{count(data.pagination.totalItems)} accounts · page {data.pagination.page} of {Math.max(1, data.pagination.totalPages)}</small><div className="advertise-review-actions"><button type="button" className="button button-secondary" disabled={busy || page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>Previous</button><button type="button" className="button button-secondary" disabled={busy || page >= data.pagination.totalPages} onClick={() => setPage(p => p + 1)}>Next</button></div></div>}
     </section>
     {activity && <section id="account-activity" className="dashboard-card" style={{ marginTop: 18 }}>
-      <div className="card-heading"><Eye /><div><h2>Account activity: {activity.account.name}</h2><p>{activity.account.phone || activity.account.email || activity.account.id} · {activity.account.role}{activity.account.sellerStatus ? ` · seller ${activity.account.sellerStatus.replaceAll("_", " ")}` : ""} · {activity.account.status.replaceAll("_", " ")}{activity.account.adsFrozen ? " · advertising frozen" : ""}</p></div><button type="button" className="button button-secondary" disabled={busy} onClick={() => void inspectMessages(activity.account.id)}><Eye size={14} /> Inspect buyer-vendor messages</button><button type="button" className="button button-secondary" onClick={() => setActivity(null)}>Close</button></div>
+      <div className="card-heading"><Eye /><div><h2>Account activity: {activity.account.name}</h2><p>{activity.account.phone || activity.account.email || activity.account.id} · {activity.account.role}{activity.account.sellerStatus ? ` · seller ${activity.account.sellerStatus.replaceAll("_", " ")}` : ""} · {activity.account.status.replaceAll("_", " ")}{activity.account.adsFrozen ? " · advertising frozen" : ""}</p></div><button type="button" className="button button-secondary" disabled={busy} onClick={() => void inspectMessages(activity.account.id)}><Eye size={14} /> Inspect buyer-vendor messages</button><button type="button" className="button button-secondary" onClick={() => { setActivity(null); setPrivateMessages(null); }}>Close</button></div>
       <p><small>Record ID: {activity.account.id}</small></p>
       <section className="metric-grid" aria-label="Account activity totals" style={{ marginBottom: 16 }}>
         <div className="metric-card"><span>Signed-in sessions</span><strong>{count(activity.totals.activeSessions)}</strong><small>Last sign-in: {activity.totals.lastSignIn ? new Date(activity.totals.lastSignIn).toLocaleString() : "none recorded"}</small></div>
