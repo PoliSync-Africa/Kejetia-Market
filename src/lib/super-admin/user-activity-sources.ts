@@ -179,7 +179,7 @@ export const USER_ACTIVITY_COVERAGE = {
   historyUnavailable: true,
   limitations: [
     "The console reports recorded history only; it does not reconstruct events that were never stored.",
-    "Private draft content is not returned by the activity timeline; full private-record inspection requires separate audited access. CV/portfolio files and application history remain unavailable until their storage and ownership mappings are implemented.",
+    "Private draft content, application details and CV metadata are available only through reasoned, recent-MFA audited access. CV bytes are returned only by the dedicated audited file route. Deleted records, older history and field-level draft versions are not reconstructed.",
     "Browser-session-only Shopping AI follow-up conversations are not available as server-side user history.",
     "Business analytics may start only from the relevant release and may exclude users who did not consent to measurement.",
   ],
