@@ -58,6 +58,39 @@ export async function GET(request: Request) {
     db.collection("admin_audit_log").distinct("action")
   ]);
 
+  // Keep access telemetry separate from the audit log being inspected to avoid
+  // recursively adding viewer/export events to the same result set.
+  try {
+    await db.collection("admin_audit_access_log").insertOne({
+      actorId: admin._id,
+      actorType: "super_admin",
+      action: exportCsv
+        ? totalItems > 5000 ? "admin_audit_log_export_rejected_limit" : "admin_audit_log_exported"
+        : "admin_audit_log_viewed",
+      targetType: "admin_audit_log",
+      format: exportCsv ? "csv" : "json",
+      filtersApplied: {
+        action: Boolean(action),
+        actorId: Boolean(actorId),
+        targetType: Boolean(targetType),
+        dateRange: Boolean(fromDate || toDate),
+        query: Boolean(q)
+      },
+      page: exportCsv ? null : page,
+      pageSize: exportCsv ? null : pageSize,
+      resultCount: exportCsv && totalItems > 5000 ? totalItems : rows.length,
+      outcome: exportCsv && totalItems > 5000 ? "rejected_limit" : "success",
+      createdAt: new Date()
+    });
+  } catch {
+    // Fail closed: privileged audit records are not disclosed when the access
+    // itself cannot be recorded. No raw query values are stored in telemetry.
+    return NextResponse.json(
+      { error: "Audit logging is temporarily unavailable; no audit-log data was returned." },
+      { status: 503, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   if (exportCsv && totalItems > 5000) {
     return NextResponse.json({ error: "CSV export is limited to 5,000 records. Narrow the date range or add filters and try again." }, { status: 413, headers: { "Cache-Control": "no-store" } });
   }
