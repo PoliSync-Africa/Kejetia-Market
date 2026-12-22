@@ -105,7 +105,7 @@ export async function GET(request: Request) {
       adsFrozen: Boolean(account.adsFrozen),
       createdAt: iso(account.createdAt) || null
     },
-    totals: { activeSessions, lastSignIn: iso(sessions[0]?.createdAt) || null, listings: listingTotal, liveListings: listingsLive, promotions: campaigns.length, messages: messages.length, notifications: notifications.length, sanctions: sanctions.length, complaintsFiled: filed.length, complaintsAbout: about.length },
+    totals: { activeSessions, lastSignIn: iso(sessions[0]?.createdAt) || null, listings: listingTotal, liveListings: listingsLive, promotions: campaigns.length, recentMessages: messages.length, recentNotifications: notifications.length, sanctions: sanctions.length, complaintsFiled: filed.length, complaintsAbout: about.length },
     timeline,
     note: "Shows recorded sign-ins, listings, promotions, message activity, notification activity, complaints and sanctions. Message bodies, notification content, device details and location are not exposed in this timeline."
   }, { headers: NO_STORE });
