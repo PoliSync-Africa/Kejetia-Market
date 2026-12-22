@@ -23,12 +23,6 @@ export async function GET(request: Request) {
   if (!ObjectId.isValid(idText)) return NextResponse.json({ error: "Provide a valid account record ID." }, { status: 400, headers: NO_STORE });
   const id = new ObjectId(idText);
   const db = await getDatabase();
-  const account = await db.collection("users").findOne(
-    { _id: id, role: { $in: ["buyer", "seller"] } },
-    { projection: { firstName: 1, surname: 1, email: 1, phone: 1, role: 1, sellerStatus: 1, createdAt: 1, disabledAt: 1, deletionRequestedAt: 1, accountGovernance: 1, adsFrozen: 1, advertiserAccount: 1 } }
-  );
-  if (!account) return NextResponse.json({ error: "Marketplace account not found." }, { status: 404, headers: NO_STORE });
-
   const now = new Date();
   // Persist the access event before loading the private activity timeline so
   // a later query failure cannot leave an unaudited privileged read attempt.
@@ -47,6 +41,13 @@ export async function GET(request: Request) {
       { status: 503, headers: NO_STORE }
     );
   }
+
+
+  const account = await db.collection("users").findOne(
+    { _id: id, role: { $in: ["buyer", "seller"] } },
+    { projection: { firstName: 1, surname: 1, email: 1, phone: 1, role: 1, sellerStatus: 1, createdAt: 1, disabledAt: 1, deletionRequestedAt: 1, accountGovernance: 1, adsFrozen: 1, advertiserAccount: 1 } }
+  );
+  if (!account) return NextResponse.json({ error: "Marketplace account not found." }, { status: 404, headers: NO_STORE });
 
   const [sessions, activeSessions, listingTotal, listingsLive, listings, campaigns, sanctions, filed, about] = await Promise.all([
     db.collection("sessions").find({ userId: id }, { projection: { createdAt: 1, expiresAt: 1 } }).sort({ createdAt: -1 }).limit(10).toArray(),
