@@ -221,6 +221,12 @@ test("Jobs storefront leads with public listings and opens a clear post-type cho
   assert.ok(page.includes("results.sort((a, b) =>"), "Latest jobs explicitly sorts by publication timestamp");
   assert.ok(page.includes("return bTime - aTime"), "Latest jobs orders newest publications first");
   assert.ok(page.includes("visibleJobs.length"), "result count and empty state use the filtered result set");
+  assert.ok(page.includes('aria-label="Advanced job filters"'), "advanced filters are grouped accessibly");
+  assert.ok(page.includes('aria-label="Filter by location"'), "jobs can be filtered by location");
+  assert.ok(page.includes('aria-label="Filter by employment type"'), "jobs can be filtered by employment type");
+  assert.ok(page.includes('aria-label="Filter by work arrangement"'), "jobs can be filtered by work arrangement");
+  assert.ok(page.includes("locationFilter") && page.includes("employmentTypeFilter") && page.includes("workplaceFilter"), "advanced filters combine with existing tabs and keyword search");
+  assert.ok(page.includes("Clear filters"), "users can clear all advanced filters");
   assert.ok(!page.includes('listingTab === "recommended"'), "do not label arbitrary first-six results as personalised recommendations");
   const styles = read("src/app/jobs/jobs.css");
   assert.ok(styles.includes(".jobs-post-overlay"));
