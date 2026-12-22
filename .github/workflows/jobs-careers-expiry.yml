@@ -1,4 +1,4 @@
-name: Jobs & Careers expiry and reminder sweep
+name: Jobs & Careers renewal and expiry sweep
 
 on:
   schedule:
@@ -9,7 +9,27 @@ permissions:
   contents: read
 
 jobs:
+  auto-renewal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run consented Paystack auto-renewals
+        env:
+          SITE_URL: ${{ vars.KEJETIA_SITE_URL || 'https://kejetiaonlinemall.com' }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -eu
+          if [ -z "${CRON_SECRET}" ]; then
+            echo "CRON_SECRET is not configured; refusing an unauthenticated auto-renewal sweep."
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error --retry 2 --retry-delay 2 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${SITE_URL%/}/api/cron/jobs-auto-renew"
+
   expiry-sweep:
+    needs: auto-renewal
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
