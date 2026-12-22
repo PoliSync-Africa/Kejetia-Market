@@ -358,10 +358,10 @@ export default function JobsPage() {
           <h2 id="jobs-post-title">What would you like to post?</h2>
           <p>Choose the option that matches what you need. You can save a private draft before publishing.</p>
           <button type="button" className="jobs-post-choice" onClick={() => { setPostChooserOpen(false); setWorkflowStarted(true); changeMode("seeker_profile"); document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-            <span className="jobs-post-choice-icon" aria-hidden="true">↗</span><span><strong>I&apos;m looking for work</strong><small>Create a job-seeker profile and share your skills.</small></span><span aria-hidden="true">›</span>
+            <span className="jobs-post-choice-icon" aria-hidden="true">↗</span><span><strong>I am looking for work</strong><small>Create a job-seeker profile and share your skills.</small></span><span aria-hidden="true">›</span>
           </button>
           <button type="button" className="jobs-post-choice" onClick={() => { setPostChooserOpen(false); setWorkflowStarted(true); changeMode("vacancy"); document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-            <span className="jobs-post-choice-icon" aria-hidden="true">＋</span><span><strong>I&apos;m hiring</strong><small>Create a vacancy and reach potential candidates.</small></span><span aria-hidden="true">›</span>
+            <span className="jobs-post-choice-icon" aria-hidden="true">＋</span><span><strong>I am hiring</strong><small>Create a vacancy and reach potential candidates.</small></span><span aria-hidden="true">›</span>
           </button>
         </section>
       </div>}
