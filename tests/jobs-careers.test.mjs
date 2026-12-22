@@ -178,7 +178,9 @@ test("Official Kejetia vacancies are created by recent-MFA Super Admins and expl
 test("Jobs & Careers UI exposes draft autosave, pricing, applications and public vacancy discovery", () => {
   const page = read("src/app/jobs/page.tsx");
   assert.ok(page.includes("Explore published jobs"));
-  assert.ok(page.includes("Find Candidates"));
+  assert.ok(page.includes("Hire Talent"));
+  assert.ok(page.includes("workflowOpened && <div className=\"jobs-context-note\">"), "package pricing is contextual, not always visible");
+  assert.ok(!page.includes("Find Candidates"));
   assert.ok(page.includes("Save draft"));
   assert.ok(page.includes("900"));
   assert.ok(page.includes("Autosaved privately"));
