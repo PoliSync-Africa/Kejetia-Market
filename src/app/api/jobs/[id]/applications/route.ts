@@ -167,7 +167,7 @@ export async function PATCH(request: Request, context: Context) {
     { _id: applicationIdObject, vacancyId, vacancyOwnerId: employer._id },
     {
       $set: { status, updatedAt: new Date(), reviewedBy: employer._id, reviewedAt: new Date() },
-      $push: { statusHistory: { status, actorId: employer._id, at: new Date() } } as any
+      $push: { statusHistory: { status, actorId: employer._id, at: new Date() } }
     }
   );
   if (update.matchedCount !== 1) return NextResponse.json({ error: "Application not found for this vacancy." }, { status: 404, headers: NO_STORE });
