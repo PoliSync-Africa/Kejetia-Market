@@ -22,9 +22,6 @@ canvas {
   image-rendering: auto;
 }
 
-img {
-  filter: none !important;
-}
 
 /* Render vector icons and illustrations with precise geometry. */
 svg {
@@ -35,7 +32,6 @@ svg {
 /* Typography should remain legible and consistent across every workspace. */
 body {
   font-kerning: normal;
-  font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
 
@@ -54,4 +50,5 @@ body {
 .brand-logo,
 .kejetia-official-logo {
   image-rendering: auto !important;
+  filter: none !important;
 }
