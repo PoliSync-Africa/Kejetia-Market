@@ -43,6 +43,14 @@ export async function POST(request: Request) {
   if (type === "hirer_package" && drafts.some(draft => typeof draft.content?.title !== "string" || draft.content.title.trim().length < 3 || typeof draft.content?.description !== "string" || draft.content.description.trim().length < 20)) {
     return NextResponse.json({ error: "Complete each vacancy title and job description before review and payment." }, { status: 400, headers: NO_STORE });
   }
+  if (type === "hirer_package" && drafts.some(draft => {
+    const content = draft.content || {};
+    const methods = Array.isArray(content.applicationMethods) ? content.applicationMethods : [];
+    const hasKejetia = methods.includes("kejetia");
+    const hasExternal = methods.includes("external") && typeof content.applicationUrl === "string" && /^https:\/\//i.test(content.applicationUrl);
+    const hasDirectContact = methods.includes("direct") && content.showApplicationContact === true && (Boolean(String(content.applicationEmail || "").trim()) || Boolean(String(content.applicationPhone || "").trim()));
+    return !hasKejetia && !hasExternal && !hasDirectContact;
+  })) return NextResponse.json({ error: "Each vacancy must provide at least one working application method. Public employer contact details require explicit consent." }, { status: 400, headers: NO_STORE });
 
   const payments = db.collection("job_careers_payments");
   const activePending = await payments.findOne({ userId: user._id, status: { $in: ["initializing", "initialization_unknown", "pending"] } }, { sort: { createdAt: -1 } });
