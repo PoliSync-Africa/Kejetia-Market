@@ -56,7 +56,9 @@ test("category photo tiles use consistent crops and the approved brand orange", 
 test("vendor product create/update and public category filters share the taxonomy", async () => {
   const createRoute = await read("../src/app/api/seller/products/route.ts");
   const updateRoute = await read("../src/app/api/seller/products/[id]/route.ts");
+  const vendorForm = await read("../src/app/seller/page.tsx");
   const publicRoute = await read("../src/app/api/products/route.ts");
+  assert.match(vendorForm, /MARKETPLACE_CATEGORY_NAMES\.map\(\(category\)/, "vendor form uses the shared category choices");
   assert.match(createRoute, /normalizeMarketplaceCategory\(body\?\.category\)/);
   assert.match(updateRoute, /normalizeMarketplaceCategory\(body\.category\)/);
   assert.match(publicRoute, /normalizeMarketplaceCategory\(requestedCategory\)/);
