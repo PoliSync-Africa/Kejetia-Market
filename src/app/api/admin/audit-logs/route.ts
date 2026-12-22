@@ -58,6 +58,34 @@ export async function GET(request: Request) {
     db.collection("admin_audit_log").distinct("action")
   ]);
 
+  // Keep access events in a separate collection so reading/exporting the audit log
+  // never recursively writes into the same log being inspected.
+  try {
+    await db.collection("super_admin_access_log").insertOne({
+      actorId: admin._id,
+      actorType: "super_admin",
+      action: exportCsv ? "super_admin_audit_log_exported" : "super_admin_audit_log_viewed",
+      targetType: "admin_audit_log",
+      format: exportCsv ? "csv" : "json",
+      page: exportCsv ? null : page,
+      pageSize: exportCsv ? null : pageSize,
+      hasSearchQuery: Boolean(q),
+      hasActorFilter: Boolean(actorId),
+      actionFilter: action || null,
+      targetTypeFilter: targetType || null,
+      hasDateFilter: Boolean(fromDate || toDate),
+      resultCount: totalItems,
+      returnedCount: rows.length,
+      outcome: exportCsv && totalItems > 5000 ? "rejected_limit" : "success",
+      createdAt: new Date()
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "Audit records are unavailable because access could not be recorded." },
+      { status: 503, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   if (exportCsv && totalItems > 5000) {
     return NextResponse.json({ error: "CSV export is limited to 5,000 records. Narrow the date range or add filters and try again." }, { status: 413, headers: { "Cache-Control": "no-store" } });
   }
