@@ -9,11 +9,18 @@ export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store, private" };
 const REASON_MIN_LENGTH = 10;
 
+function validHttpsUrl(value: string) { try { const parsed = new URL(value); return parsed.protocol === "https:" && Boolean(parsed.hostname) && !parsed.username && !parsed.password; } catch { return false; } }
+function validEmail(value: string) { const at = value.indexOf("@"); return at > 0 && at === value.lastIndexOf("@") && value.slice(at + 1).includes(".") && !value.includes(" "); }
+function validPhone(value: string) { const allowed = new Set("0123456789+(). -"); const trimmed = value.trim(); const digits = [...trimmed].filter(char => char >= "0" && char <= "9").length; return trimmed.length >= 7 && trimmed.length <= 30 && digits >= 7 && digits <= 20 && [...trimmed].every(char => allowed.has(char)); }
 function validApplicationMethods(content: Record<string, unknown>) {
   const methods = Array.isArray(content.applicationMethods) ? content.applicationMethods : [];
-  return methods.includes("kejetia") ||
-    (methods.includes("external") && typeof content.applicationUrl === "string" && /^https:\/\//i.test(content.applicationUrl)) ||
-    (methods.includes("direct") && content.showApplicationContact === true && (Boolean(String(content.applicationEmail || "").trim()) || Boolean(String(content.applicationPhone || "").trim())));
+  const hasDirect = methods.includes("direct") && content.showApplicationContact === true && (Boolean(String(content.applicationEmail || "").trim()) || Boolean(String(content.applicationPhone || "").trim()));
+  const hasExternal = methods.includes("external") && typeof content.applicationUrl === "string" && validHttpsUrl(content.applicationUrl);
+  if (content.showApplicationContact === true && methods.includes("direct")) {
+    const email = String(content.applicationEmail || "").trim(); const phone = String(content.applicationPhone || "").trim();
+    if ((email && !validEmail(email)) || (phone && !validPhone(phone))) return false;
+  }
+  return methods.includes("kejetia") || hasExternal || hasDirect;
 }
 
 export async function GET() {
