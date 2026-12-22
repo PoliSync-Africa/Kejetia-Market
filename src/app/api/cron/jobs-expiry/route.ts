@@ -37,6 +37,21 @@ async function runExpirySweep(request: Request) {
     );
     if (claim.modifiedCount !== 1) continue;
     try {
+      // Recover the crash window where notification insertion succeeded but the
+      // vacancy's sent marker did not. The claim serializes normal concurrent runs.
+      const existingNotice = await db.collection("notifications").findOne({
+        recipientId: vacancy.ownerId,
+        type: "job_vacancy_expiry_notice",
+        "metadata.vacancyId": vacancy._id.toString(),
+        "metadata.expiresAt": vacancy.expiresAt
+      });
+      if (existingNotice) {
+        await db.collection("job_vacancies").updateOne(
+          { _id: vacancy._id, expiryNoticeClaimedAt: now },
+          { $set: { expiryNoticeSentAt: existingNotice.createdAt ?? now }, $unset: { expiryNoticeClaimedAt: "" } }
+        );
+        continue;
+      }
       await db.collection("notifications").insertOne({
         recipientId: vacancy.ownerId,
         type: "job_vacancy_expiry_notice",
@@ -73,6 +88,21 @@ async function runExpirySweep(request: Request) {
     );
     if (claim.modifiedCount !== 1) continue;
     try {
+      // Recover the crash window where notification insertion succeeded but the
+      // profile's sent marker did not, without creating a second notification.
+      const existingNotice = await db.collection("notifications").findOne({
+        recipientId: profile.ownerId,
+        type: "job_profile_expiry_notice",
+        "metadata.profileId": profile._id.toString(),
+        "metadata.expiresAt": profile.expiresAt
+      });
+      if (existingNotice) {
+        await db.collection("job_seeker_profiles").updateOne(
+          { _id: profile._id, expiryNoticeClaimedAt: now },
+          { $set: { expiryNoticeSentAt: existingNotice.createdAt ?? now }, $unset: { expiryNoticeClaimedAt: "" } }
+        );
+        continue;
+      }
       await db.collection("notifications").insertOne({
         recipientId: profile.ownerId,
         type: "job_profile_expiry_notice",
