@@ -211,6 +211,9 @@ test("Jobs storefront leads with public listings and opens a clear post-type cho
   assert.ok(page.includes("I am looking for work"));
   assert.ok(page.includes("I am hiring"));
   assert.ok(page.includes('aria-modal="true"'));
+  assert.ok(page.includes('event.key === "Escape"'), "posting dialog closes on Escape");
+  assert.ok(page.includes("previousFocus?.focus()"), "posting dialog restores focus on close");
+  assert.ok(page.includes("event.shiftKey && document.activeElement === first"), "posting dialog traps reverse keyboard focus");
   assert.ok(page.includes('listingTab === "all"'));
   assert.ok(page.includes('listingTab === "remote"'));
   assert.ok(page.includes('arrangement === "fully-remote"'), "remote filter accepts the canonical fully-remote value");
