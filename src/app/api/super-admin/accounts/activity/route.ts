@@ -217,7 +217,7 @@ export async function GET(request: Request) {
 
     db.collection("seller_messages").find(
       withCursor({ $or: [{ senderId: { $in: ids } }, { recipientId: { $in: ids } }] }, "createdAt", cursor),
-      { projection: { senderId: 1, recipientId: 1, conversationId: 1, text: 1, createdAt: 1, readAt: 1 } }
+      { projection: { senderId: 1, recipientId: 1, createdAt: 1, readAt: 1 } }
     ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("notifications").find(
