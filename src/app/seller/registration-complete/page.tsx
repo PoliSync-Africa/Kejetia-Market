@@ -83,8 +83,8 @@ export default function SellerRegistrationCompletePage() {
             <span className="seller-review-step is-complete"><ShieldCheck size={15} /> Vendor access approved</span>
             <span className="seller-review-step is-current"><Clock3 size={15} /> Listing review before publication</span>
           </div>
-          <div style={{ padding: "18px 20px", margin: "22px 0", background: "#fff1e8", border: "1px solid rgba(243,111,33, 0.24)", borderRadius: 12, textAlign: "left" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 9, fontWeight: 800, color: "#963700" }}><ShieldCheck size={18} /> Your Vendor Centre is ready</div>
+          <div style={{ padding: "18px 20px", margin: "22px 0", background: "#FFF4ED", border: "1px solid rgba(243,111,33, 0.24)", borderRadius: 12, textAlign: "left" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 9, fontWeight: 800, color: "#202124" }}><ShieldCheck size={18} /> Your Vendor Centre is ready</div>
             <p style={{ margin: "10px 0 0", color: "#202a24", lineHeight: 1.6 }}>Your vendor account is approved immediately. Submit your products from Vendor Centre; each listing remains hidden until it passes listing moderation. Identity or business-document verification, where applicable, may still be reviewed separately.</p>
           </div>
           <p className="muted">A confirmation email will be sent to your verified email address. Check your inbox and spam folder.</p>
