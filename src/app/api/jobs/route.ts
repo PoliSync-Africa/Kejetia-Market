@@ -43,7 +43,7 @@ export async function GET(request: Request) {
   const vacancies = db.collection("job_vacancies");
   const [items, total] = await Promise.all([
     vacancies.find(filter, { projection: {
-      ownerId: 0, paymentStatus: 0, paymentReference: 0, contactPreferences: 0, privateNotes: 0, applicantIds: 0, createdBy: 0, authorizationCode: 0, customerEmail: 0, autoRenewEnabled: 0, autoRenewStatus: 0, autoRenewRequested: 0
+      ownerId: 0, paymentStatus: 0, paymentReference: 0, contactPreferences: 0, privateNotes: 0, applicantIds: 0, createdBy: 0, sourceDraftId: 0, createdBySuperAdminId: 0, ownerType: 0, authorizationCode: 0, customerEmail: 0, autoRenewEnabled: 0, autoRenewStatus: 0, autoRenewRequested: 0
     }}).sort({ publishedAt: -1, _id: -1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE).toArray(),
     vacancies.countDocuments(filter)
   ]);
