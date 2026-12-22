@@ -69,6 +69,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Paystack has not verified a successful payment matching this reference, amount, currency and account. Nothing was activated." }, { status: 409, headers: NO_STORE });
   }
 
+  await Promise.all([
+    db.collection("job_seeker_profiles").createIndex({ ownerId: 1 }, { unique: true, name: "job_seeker_profiles_owner_unique" }),
+    db.collection("job_vacancies").createIndex({ sourceDraftId: 1 }, { unique: true, name: "job_vacancies_source_draft_unique" })
+  ]);
   const client = await getMongoClient();
   const session = client.startSession();
   let activated = false;
@@ -91,7 +95,6 @@ export async function POST(request: Request) {
 
       if (current.type === "seeker_profile") {
         const draft = drafts[0];
-        await db.collection("job_seeker_profiles").createIndex({ ownerId: 1 }, { unique: true, name: "job_seeker_profiles_owner_unique" });
         await db.collection("job_seeker_profiles").updateOne(
           { ownerId: user._id },
           { $set: {
@@ -108,7 +111,6 @@ export async function POST(request: Request) {
           { upsert: true, session }
         );
       } else if (current.type === "hirer_package") {
-        await db.collection("job_vacancies").createIndex({ sourceDraftId: 1 }, { unique: true, name: "job_vacancies_source_draft_unique" });
         for (const draft of drafts) {
           const content = draft.content || {};
           const title = typeof content.title === "string" ? content.title.trim() : "";
