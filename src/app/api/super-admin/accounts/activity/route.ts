@@ -141,7 +141,8 @@ export async function GET(request: Request) {
     messages,
     notifications,
     adminEvents,
-    privateAccessEvents
+    privateAccessEvents,
+    auditAccessEvents
   ] = await Promise.all([
     db.collection("sessions").find(
       withCursor({ userId: id }, "createdAt", cursor),
@@ -196,6 +197,11 @@ export async function GET(request: Request) {
     db.collection("admin_private_record_access_log").find(
       withCursor({ $or: [{ actorId: { $in: ids } }, { targetUserId: { $in: ids } }] }, "createdAt", cursor),
       { projection: { actorId: 1, targetUserId: 1, action: 1, recordType: 1, reason: 1, resultCount: 1, createdAt: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+
+    db.collection("admin_audit_access_log").find(
+      withCursor({ actorId: { $in: ids } }, "createdAt", cursor),
+      { projection: { actorId: 1, action: 1, format: 1, outcome: 1, resultCount: 1, createdAt: 1 } }
     ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray()
   ]);
 
@@ -301,6 +307,16 @@ export async function GET(request: Request) {
       kind: "private-record access",
       text,
       source: "admin_private_record_access_log",
+      eventId: item._id.toString()
+    });
+  }
+
+  for (const item of auditAccessEvents) {
+    timeline.push({
+      at: iso(item.createdAt),
+      kind: "audit-log access",
+      text: `${String(item.action || "audit log viewed").replaceAll("_", " ")} (${String(item.format || "json")}, ${String(item.outcome || "recorded")}, ${Number(item.resultCount || 0)} records)`,
+      source: "admin_audit_access_log",
       eventId: item._id.toString()
     });
   }
