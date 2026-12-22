@@ -27,6 +27,13 @@ test("festive word colour changes use discrete steps instead of continuous colou
   );
 });
 
+test("Christmas greeting does not reserve paint-heavy text-shadow layers", () => {
+  const greetingRule = globalsStyles.match(/\.christmas-wishes-banner \.homepage-seo-heading \.christmas-word\s*\{([^}]*)\}/s);
+  assert.ok(greetingRule, "Christmas greeting colour animation styles must remain present");
+  assert.match(greetingRule[1], /will-change:\s*color\s*;/);
+  assert.doesNotMatch(greetingRule[1], /will-change:[^;}]*text-shadow/);
+});
+
 test("performance styles preserve reduced-motion support", () => {
   assert.match(globalsStyles, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });
