@@ -310,6 +310,14 @@ export default function JobsPage() {
         <p className="jobs-pricing-note"><Clock3 size={15}/> Seven-day expiry reminder. No grace period after expiry. Auto-renewal is opt-in only.</p>
       </section>
 
+      {signedIn === true && (myProfile || myVacancies.length > 0) && <section className="jobs-my-records">
+        <div className="jobs-listings-heading"><div><span className="jobs-section-label">YOUR ACCOUNT</span><h2>Active profiles and vacancies</h2><p>Manage your paid 60-day listings. Expired records are not shown in public discovery.</p></div></div>
+        <div className="jobs-my-records-grid">
+          {myProfile && <article className="jobs-my-record"><div><span className="jobs-job-type">Job-seeker profile</span><h3>{myProfile.title}</h3><p>Status: <strong>{myProfile.status}</strong> · Discoverable: <strong>{myProfile.discoverable ? "Yes" : "No"}</strong></p><p>Expires {displayDate(myProfile.expiresAt || undefined)}</p></div><button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void startPayment("seeker_profile", { profileId: myProfile.id })}>Renew · GH₵30</button></article>}
+          {myVacancies.map(vacancy => <article className="jobs-my-record" key={vacancy.id}><div><span className="jobs-job-type">Vacancy</span><h3>{vacancy.title}</h3><p>Status: <strong>{vacancy.status}</strong></p><p>Expires {displayDate(vacancy.expiresAt || undefined)}</p></div><button className="jobs-button jobs-button-secondary" type="button" disabled={busy || !["published", "expired"].includes(vacancy.status)} onClick={() => void startPayment("hirer_package", { vacancyIds: [vacancy.id] })}>Renew · GH₵50</button></article>)}
+        </div>
+      </section>}
+
       <div className="jobs-workspace-grid">
         <section className="jobs-panel jobs-editor">
           <div className="jobs-panel-heading"><div><span className="jobs-section-label">GET STARTED</span><h2>{mode === "seeker_profile" ? "Create your job-seeker profile" : "Create a vacancy"}</h2></div><FileText size={21}/></div>
