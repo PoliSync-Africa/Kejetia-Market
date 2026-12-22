@@ -43,13 +43,53 @@ export async function GET(request: Request) {
   const vacancies = db.collection("job_vacancies");
   const [items, total] = await Promise.all([
     vacancies.find(filter, { projection: {
-      ownerId: 0, paymentStatus: 0, paymentReference: 0, applicationEmail: 0, applicationPhone: 0,
-      applicationUrl: 0, contactPreferences: 0, privateNotes: 0, applicantIds: 0, createdBy: 0
+      _id: 1, title: 1, employerName: 1, employerDescription: 1, location: 1, workplaceArrangement: 1,
+      employmentType: 1, description: 1, duties: 1, skills: 1, qualifications: 1, experience: 1,
+      salaryDisclosure: 1, salaryMin: 1, salaryMax: 1, benefits: 1, hours: 1, contractType: 1,
+      applicationMethods: 1, applicationEmail: 1, applicationPhone: 1, applicationUrl: 1, contactExposure: 1,
+      publishedAt: 1, expiresAt: 1
     }}).sort({ publishedAt: -1, _id: -1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE).toArray(),
     vacancies.countDocuments(filter)
   ]);
   return NextResponse.json({
-    items: items.map(item => ({ ...item, id: item._id.toString(), _id: undefined })),
+    items: items.map(item => {
+      const methods = Array.isArray(item.applicationMethods) ? item.applicationMethods.map(String) : [];
+      const hasPublicDirectContact = item.contactExposure === true &&
+        (Boolean(String(item.applicationEmail || "").trim()) || Boolean(String(item.applicationPhone || "").trim()));
+      const usableMethods = methods.filter(method =>
+        method === "kejetia" ||
+        (method === "external" && typeof item.applicationUrl === "string" && /^https:\/\//i.test(item.applicationUrl)) ||
+        (method === "direct" && hasPublicDirectContact)
+      );
+      return {
+        id: item._id.toString(),
+        title: String(item.title || "Untitled vacancy"),
+        employerName: String(item.employerName || "Employer"),
+        employerDescription: String(item.employerDescription || ""),
+        location: String(item.location || ""),
+        workplaceArrangement: String(item.workplaceArrangement || ""),
+        employmentType: String(item.employmentType || ""),
+        description: String(item.description || ""),
+        duties: String(item.duties || ""),
+        skills: Array.isArray(item.skills) ? item.skills.filter((value: unknown) => typeof value === "string").slice(0, 50) : [],
+        qualifications: String(item.qualifications || ""),
+        experience: String(item.experience || ""),
+        salaryDisclosure: String(item.salaryDisclosure || "not_disclosed"),
+        salaryMin: typeof item.salaryMin === "number" ? item.salaryMin : null,
+        salaryMax: typeof item.salaryMax === "number" ? item.salaryMax : null,
+        benefits: String(item.benefits || ""),
+        hours: String(item.hours || ""),
+        contractType: String(item.contractType || ""),
+        applicationMethods: usableMethods,
+        ...(usableMethods.includes("external") && typeof item.applicationUrl === "string" ? { applicationUrl: item.applicationUrl } : {}),
+        ...(usableMethods.includes("direct") ? {
+          ...(item.applicationEmail ? { applicationEmail: String(item.applicationEmail) } : {}),
+          ...(item.applicationPhone ? { applicationPhone: String(item.applicationPhone) } : {})
+        } : {}),
+        publishedAt: item.publishedAt instanceof Date ? item.publishedAt.toISOString() : null,
+        expiresAt: item.expiresAt instanceof Date ? item.expiresAt.toISOString() : null
+      };
+    }),
     pagination: { page, pageSize: PAGE_SIZE, total, totalPages: Math.ceil(total / PAGE_SIZE), hasNextPage: page * PAGE_SIZE < total }
   }, { headers: NO_STORE });
 }
