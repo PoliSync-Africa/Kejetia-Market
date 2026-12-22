@@ -100,7 +100,10 @@ export async function POST(request: Request) {
     const activePending = await payments.findOne({ userId: user._id, status: { $in: ["initializing", "initialization_unknown", "pending"] } }, { sort: { createdAt: -1 } });
     if (activePending) {
       const sameDrafts = Array.isArray(activePending.draftIds) && activePending.draftIds.length === draftIds.length && activePending.draftIds.every((id: ObjectId | string, index: number) => String(id) === draftIds[index]);
-      if (activePending.type === type && sameDrafts && typeof activePending.checkoutUrl === "string" && activePending.checkoutUrl.startsWith("https://checkout.paystack.com/")) {
+      const sameProfile = profileRenewal ? String(activePending.profileId || "") === profileIdText : !activePending.profileId;
+      const storedVacancyIds = Array.isArray(activePending.vacancyIds) ? activePending.vacancyIds.map((id: ObjectId | string) => String(id)) : [];
+      const sameVacancies = vacancyRenewal ? storedVacancyIds.length === vacancyRenewalIds.length && storedVacancyIds.every((id: string, index: number) => id === vacancyRenewalIds[index]) : storedVacancyIds.length === 0;
+      if (activePending.type === type && sameDrafts && sameProfile && sameVacancies && typeof activePending.checkoutUrl === "string" && activePending.checkoutUrl.startsWith("https://checkout.paystack.com/")) {
         return NextResponse.json({ reference: activePending.reference, authorizationUrl: activePending.checkoutUrl, amountGhs: activePending.amountGhs, resumed: true }, { headers: NO_STORE });
       }
       return NextResponse.json({ error: "A Jobs & Careers payment is already unresolved. Resume its original checkout or verify it before starting another payment.", reference: activePending.reference }, { status: 409, headers: NO_STORE });
