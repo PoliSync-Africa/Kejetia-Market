@@ -161,7 +161,7 @@ async function runAutoRenewal(request: Request) {
 
   for (const task of tasks) {
     if (!task.customerEmail || !task.authorizationCode || task.targetIds.length < 1 || task.targetIds.length > 2) continue;
-    const key = task.type + ":" + String(task.ownerId) + ":" + task.targetIds.map(String).sort().join(",") + ":" + task.oldExpiry.getTime();
+    const key = task.type + ":" + String(task.ownerId) + ":" + task.targetIds.map(String).sort().join(",") + ":" + task.oldExpiry.getTime() + ":" + task.sourceReference;
     let claim: any;
     try {
       const inserted = await claims.insertOne({
