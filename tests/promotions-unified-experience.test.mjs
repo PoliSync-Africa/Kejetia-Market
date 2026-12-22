@@ -242,7 +242,7 @@ test("approved homepage paid-promotion layout keeps content ordered and seller C
     assert.ok(promoLinksMarkup.includes(label), `missing category-bar shortcut: ${label}`);
   }
   assert.equal((promoLinksMarkup.match(/className="kejetia-category-promo-link"/g) || []).length, 5, "the grey bar must expose four shopping shortcuts plus Search Jobs");
-  assert.match(promoLinksMarkup, /href="\/jobs"[\s\S]*?Jobs &amp; Careers/, "Search Jobs must be directly reachable from the grey category bar");
+  assert.match(promoLinksMarkup, /href="\/jobs"[\s\S]*?Search Jobs/, "Search Jobs must be directly reachable from the grey category bar");
   assert.match(home, /activeFeaturedSeasonalKey === "black-friday"/, "seasonal Black Friday promotions should remain available");
   assert.match(home, /activeFeaturedSeasonalKey === "christmas"/, "seasonal Christmas promotions should remain available");
   assert.match(home, /AKWAABA · \{t\("premiumPromotion"\)\}/, "premium promotion eyebrow should retain the Akwaaba branding while using the localized label");
