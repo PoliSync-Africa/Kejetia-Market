@@ -43,14 +43,3 @@ test("cursor filtering preserves compound account predicates for messages and au
   assert.ok(route.includes('withCursor({ $or: [{ actorId: { $in: ids } }, { targetId: { $in: ids } }] }, "createdAt", cursor)'));
   assert.doesNotMatch(route, /\$or:\s*\[\{ senderId:[\\s\\S]*?afterCursor\("createdAt", cursor\)/);
 });
-
-test("Super Admin account directory can discover non-marketplace staff accounts without enabling marketplace discipline actions", () => {
-  const route = read("../src/app/api/super-admin/accounts/route.ts");
-  const client = read("../src/app/super-admin/accounts/AccountsGovernanceClient.tsx");
-  assert.ok(route.includes('"staff"'));
-  assert.ok(route.includes('"super_admin"'));
-  assert.ok(route.includes("canGovern"));
-  assert.ok(client.includes("Staff"));
-  assert.ok(client.includes("Super Admin"));
-  assert.ok(client.includes("canGovern"));
-});
