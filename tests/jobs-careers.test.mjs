@@ -81,3 +81,74 @@ test("Jobs activation requires exact verified GHS payment and matching owner", a
   assert.equal(rules.canPublishVacancy(vacancy, { userId: "user-a", status: "pending", amountSubunit: 5000, currency: "GHS" }), false);
   assert.equal(rules.canPublishVacancy(vacancy, { userId: "user-a", status: "verified", amountSubunit: 3000, currency: "GHS" }), false);
 });
+
+test("Jobs payment activation is provider-verified, idempotent and webhook-driven", () => {
+  const initialize = read("src/app/api/jobs/payments/initialize/route.ts");
+  const verify = read("src/app/api/jobs/payments/verify/route.ts");
+  const webhook = read("src/app/api/payments/paystack/webhook/route.ts");
+  const activation = read("src/lib/jobs-careers-payments.ts");
+  assert.ok(initialize.includes('metadata: { purpose: "jobs_careers"'));
+  assert.ok(verify.includes('/transaction/verify/'));
+  assert.ok(verify.includes("activateVerifiedJobsCareersPayment"));
+  assert.ok(webhook.includes('reference.startsWith("jobs-seeker-")'));
+  assert.ok(webhook.includes('reference.startsWith("jobs-hirer-")'));
+  assert.ok(activation.includes('status: "verified"'));
+  assert.ok(activation.includes('status: "published"'));
+  assert.ok(activation.includes("withTransaction"));
+  assert.ok(activation.includes("payment.amountSubunit"));
+});
+
+test("Private CV upload and download enforce ownership and private storage", () => {
+  const upload = read("src/app/api/jobs/cv/route.ts");
+  const download = read("src/app/api/jobs/cv/[id]/route.ts");
+  assert.ok(upload.includes('process.env.R2_PRIVATE_BUCKET_NAME'));
+  assert.ok(upload.includes('db.collection("job_cv_files")'));
+  assert.ok(upload.includes("ownerId: user._id"));
+  assert.ok(upload.includes("MAX_FILE_BYTES = 10 * 1024 * 1024"));
+  assert.ok(download.includes('file.ownerId'));
+  assert.ok(download.includes('application.findOne'));
+  assert.ok(download.includes('"Cache-Control": "no-store, private"'));
+  assert.ok(download.includes('"X-Content-Type-Options": "nosniff"'));
+});
+
+test("Super Admin Jobs private inspection requires recent MFA, a reason, and fail-closed access logging", () => {
+  const inspect = read("src/app/api/super-admin/accounts/[id]/jobs/route.ts");
+  const cv = read("src/app/api/super-admin/accounts/[id]/jobs/cv/[fileId]/route.ts");
+  assert.ok(inspect.includes('getCurrentSuperAdmin({ requireRecentMfa: true })'));
+  assert.ok(inspect.includes("REASON_MIN_LENGTH = 10"));
+  assert.ok(inspect.includes('collection("admin_private_record_access_log")'));
+  assert.ok(inspect.includes("Private-record access logging is unavailable; no draft content was returned."));
+  assert.ok(inspect.includes('collection("job_applications")'));
+  assert.ok(cv.includes('getCurrentSuperAdmin({ requireRecentMfa: true })'));
+  assert.ok(cv.includes("targetRecordId: file._id"));
+  assert.ok(cv.includes("no CV bytes were returned"));
+});
+
+test("Jobs applications are private, duplicate-safe, owner-scoped and notify both parties", () => {
+  const route = read("src/app/api/jobs/applications/route.ts");
+  assert.ok(route.includes('createIndex({ vacancyId: 1, applicantId: 1 }, { unique: true'));
+  assert.ok(route.includes('applicationMethods: "kejetia"'));
+  assert.ok(route.includes("You cannot apply to your own vacancy."));
+  assert.ok(route.includes("job_application_received"));
+  assert.ok(route.includes("job_application_submitted"));
+  assert.ok(route.includes('status === "withdrawn"'));
+  assert.ok(route.includes("employerId: user._id"));
+});
+
+test("Jobs expiry cron is authenticated, idempotent and expires records without grace", () => {
+  const route = read("src/app/api/cron/expire-jobs-careers/route.ts");
+  const workflow = read(".github/workflows/expire-jobs-careers.yml");
+  assert.ok(route.includes("timingSafeEqual"));
+  assert.ok(route.includes("7 * DAY_MS"));
+  assert.ok(route.includes("expiryNoticeSentAt"));
+  assert.ok(route.includes('status: "expired"'));
+  assert.ok(route.includes("notifications"));
+  assert.ok(workflow.includes("https://kejetia-market.onrender.com/api/cron/expire-jobs-careers"));
+  assert.ok(workflow.includes("Authorization: Bearer $CRON_SECRET"));
+});
+
+test("Jobs and Careers is discoverable from the existing account workspace", () => {
+  const workspace = read("src/app/workspace/page.tsx");
+  assert.ok(workspace.includes('href: "/jobs"'));
+  assert.ok(workspace.includes("Jobs & Careers"));
+});
