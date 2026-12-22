@@ -9,6 +9,9 @@ import { JOBS_CAREERS_PRICING } from "@/lib/jobs-careers-rules.mjs";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store, private" };
+function validHttpsUrl(value: string) { try { const parsed = new URL(value); return parsed.protocol === "https:" && Boolean(parsed.hostname) && !parsed.username && !parsed.password; } catch { return false; } }
+function validEmail(value: string) { const at = value.indexOf("@"); return at > 0 && at === value.lastIndexOf("@") && value.slice(at + 1).includes(".") && !value.includes(" "); }
+function validPhone(value: string) { const allowed = new Set("0123456789+(). -"); const trimmed = value.trim(); return trimmed.length >= 7 && trimmed.length <= 30 && [...trimmed].every(char => allowed.has(char)) && trimmed.replace(/[0-9]/g, "").length < trimmed.length; }
 const SECRET = () => process.env.PAYSTACK_SECRET_KEY;
 
 export async function POST(request: Request) {
@@ -72,10 +75,32 @@ export async function POST(request: Request) {
     const content = draft.content || {};
     const methods = Array.isArray(content.applicationMethods) ? content.applicationMethods : [];
     const hasKejetia = methods.includes("kejetia");
-    const hasExternal = methods.includes("external") && typeof content.applicationUrl === "string" && /^https:\/\//i.test(content.applicationUrl);
+    const hasExternal = methods.includes("external") && typeof content.applicationUrl === "string" && validHttpsUrl(content.applicationUrl);
     const hasDirectContact = methods.includes("direct") && content.showApplicationContact === true && (Boolean(String(content.applicationEmail || "").trim()) || Boolean(String(content.applicationPhone || "").trim()));
     return !hasKejetia && !hasExternal && !hasDirectContact;
   })) return NextResponse.json({ error: "Each vacancy must provide at least one working application method. Public employer contact details require explicit consent." }, { status: 400, headers: NO_STORE });
+  if (type === "hirer_package" && !vacancyRenewal && drafts.some(draft => {
+    const content = draft.content || {};
+    const disclosure = String(content.salaryDisclosure || "not_disclosed");
+    const min = typeof content.salaryMin === "number" ? content.salaryMin : Number.NaN;
+    const max = typeof content.salaryMax === "number" ? content.salaryMax : Number.NaN;
+    if (disclosure === "range" && (!Number.isFinite(min) || !Number.isFinite(max) || min < 0 || max < min)) return true;
+    if (disclosure === "exact" && (!Number.isFinite(min) || min < 0)) return true;
+    if (typeof content.deadline === "string" && content.deadline) {
+      const value = content.deadline;
+      if (value.length !== 10 || value[4] !== "-" || value[7] !== "-") return true;
+      const deadline = new Date(value + "T23:59:59.999Z");
+      if (!Number.isFinite(deadline.getTime()) || deadline <= new Date()) return true;
+    }
+    if (content.showApplicationContact === true && Array.isArray(content.applicationMethods) && content.applicationMethods.includes("direct")) {
+      const email = String(content.applicationEmail || "").trim();
+      const phone = String(content.applicationPhone || "").trim();
+      if (email && !validEmail(email)) return true;
+      if (phone && !validPhone(phone)) return true;
+      if (!email && !phone) return true;
+    }
+    return false;
+  })) return NextResponse.json({ error: "Check salary values, future application deadline and publicly exposed contact details before payment." }, { status: 400, headers: NO_STORE });
 
   const payments = db.collection("job_careers_payments");
   await payments.createIndex({ reference: 1 }, { unique: true, name: "job_careers_payments_reference_unique" });
