@@ -179,3 +179,9 @@
 .jobs-workspace-grid,.jobs-my-records{scroll-margin-top:18px}
 @media(max-width:850px){.jobs-hero{grid-template-columns:1fr;padding:22px 22px;gap:14px}.jobs-hero-panel{display:grid;grid-template-columns:auto 1fr;align-items:center;max-width:none}.jobs-hero-panel p{grid-column:2}}
 @media(max-width:560px){.jobs-hero{padding:19px 16px;gap:13px}.jobs-hero h1{font-size:30px}.jobs-hero-panel{padding:12px}.jobs-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 18px}.jobs-shortcuts button{min-height:40px;padding:8px 9px;font-size:11px}.jobs-shortcuts .jobs-shortcut-primary{grid-column:1/-1}}
+
+.jobs-account-subsection{margin:22px 0;padding-top:18px;border-top:1px solid #dfe2e5}
+.jobs-account-subsection h3{margin:0 0 7px;font-size:18px;font-weight:750;color:#202124}
+.jobs-account-subsection>p{margin:0 0 14px;color:#697079;font-size:13px;line-height:1.5}
+.jobs-account-subsection .jobs-draft-list,.jobs-account-subsection .jobs-applied-list{display:grid;gap:10px}
+.jobs-account-subsection .jobs-my-record-card{margin:0}
