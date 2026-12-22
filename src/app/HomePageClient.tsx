@@ -2245,7 +2245,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
             </>}
           </div>
           <nav className="kejetia-category-promo-links" aria-label="Featured shopping shortcuts">
-            <span className="kejetia-category-promo-title">Shop Products from Ghanaian Vendors on Kejetia Online Mall</span>
+            <span className="kejetia-category-promo-title kj-christmas-promo-title"><span aria-hidden="true" className="kj-christmas-promo-tree">✦</span><span>Merry Christmas &amp; Happy New Year from Kejetia Online Mall</span><span aria-hidden="true" className="kj-christmas-promo-star">✧</span></span>
             <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("flash-sale"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">ϟ</span> Flash Sale</button>
             <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("best-deals"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">◆</span> Top Deals</button>
             <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("top-rated"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">★</span> Best Sellers</button>
