@@ -30,8 +30,8 @@ export async function GET(request: Request) {
   const now = new Date();
   const filter: Record<string, unknown> = {
     status: "published",
-    paymentStatus: "verified",
-    expiresAt: { $gt: now }
+    expiresAt: { $gt: now },
+    $or: [{ paymentStatus: "verified" }, { isOfficial: true, paymentStatus: "exempt" }]
   };
   if (region) filter.location = region;
   if (employmentType) filter.employmentType = employmentType;
