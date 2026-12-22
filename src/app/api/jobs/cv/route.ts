@@ -30,6 +30,17 @@ async function readBounded(request: Request): Promise<Buffer | null> {
   return Buffer.concat(chunks, total);
 }
 
+export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Sign in to view your private CVs." }, { status: 401, headers: NO_STORE });
+  const db = await getDatabase();
+  const files = await db.collection("job_cv_files").find(
+    { ownerId: user._id, status: "active" },
+    { projection: { objectKey: 0, ownerId: 0 } }
+  ).sort({ createdAt: -1, _id: -1 }).limit(20).toArray();
+  return NextResponse.json({ items: files.map(file => ({ id: file._id.toString(), fileName: file.fileName, contentType: file.contentType, sizeBytes: file.sizeBytes, createdAt: file.createdAt instanceof Date ? file.createdAt.toISOString() : null })) }, { headers: NO_STORE });
+}
+
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to upload a private CV." }, { status: 401, headers: NO_STORE });
