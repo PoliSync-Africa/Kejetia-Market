@@ -37,7 +37,19 @@ test("category bar remains in normal flow and is responsive", () => {
 test("desktop category bar contains functional promotion shortcuts and hides the duplicate tile row", async () => {
   const home = await read("../src/app/HomePageClient.tsx");
   const css = await read("../src/app/kejetia-updates-20261220.css");
-  assert.match(home, /kejetia-category-promo-links[\s\S]*?Shop Products from Ghanaian Vendors on Kejetia Online Mall/);
+  assert.match(home, /kejetia-category-promo-links[\s\S]*?Merry Christmas &amp; Happy New Year from Kejetia Online Mall/);
+  assert.match(home, /className="kejetia-category-promo-title kj-christmas-promo-title"/);
+  assert.match(css, /\.kj-christmas-promo-title[\s\S]*?animation:\s*k(?:ejetia)?-christmas-glint/);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.kj-christmas-promo-title/);
+  assert.match(css, /background:\s*#146B3A/i, "Christmas promo should visibly use evergreen green");
+  assert.match(css, /background:\s*#C62828/i, "Christmas Santa accent should use festive red");
+  assert.match(css, /color:\s*#FFFFFF/i, "Christmas copy should remain white for contrast");
+  assert.match(css, /prefers-reduced-motion:\s*no-preference/, "decorative motion should only run when motion is allowed");
+  assert.match(css, /content:\s*"🐠"/, "Christmas promo should include the diving fish accent");
+  assert.match(css, /@keyframes\s+kejetia-fish-dive/, "fish should have a defined diving animation");
+  assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*?\.kj-christmas-promo-title::after[\s\S]*?animation:\s*none/i,
+    "fish animation must respect reduced-motion preferences");
+
   assert.match(home, /setSpotlightCollection\("flash-sale"\)/);
   assert.match(home, /setSpotlightCollection\("best-deals"\)/);
   assert.match(home, /setSpotlightCollection\("top-rated"\)/);
