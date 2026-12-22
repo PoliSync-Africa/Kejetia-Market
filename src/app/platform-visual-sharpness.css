@@ -62,12 +62,3 @@ html body main.storefront-rebuild-v1 .header {
   backdrop-filter: none !important;
   background-color: #fff !important;
 }
-
-html body main.storefront-rebuild-v1 img,
-html body main.storefront-rebuild-v1 picture,
-html body main.storefront-rebuild-v1 video,
-html body main.storefront-rebuild-v1 canvas {
-  filter: none !important;
-  -webkit-filter: none !important;
-  image-rendering: auto !important;
-}
