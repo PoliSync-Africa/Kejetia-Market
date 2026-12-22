@@ -38,7 +38,7 @@ test("desktop category bar contains functional promotion shortcuts and hides the
   const home = await read("../src/app/HomePageClient.tsx");
   const css = await read("../src/app/kejetia-updates-20261220.css");
   assert.match(home, /kejetia-category-promo-links[\s\S]*?Merry Christmas &amp; Happy New Year from Kejetia Online Mall/);
-  assert.match(home, /className="kejetia-category-promo-title kj-christmas-promo-title"/);
+  assert.doesNotMatch(home, /className="kejetia-category-promo-title kj-christmas-promo-title"/);
   assert.match(css, /\.kj-christmas-promo-title[\s\S]*?animation:\s*k(?:ejetia)?-christmas-glint/);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.kj-christmas-promo-title/);
   assert.match(css, /background:\s*#146B3A/i, "Christmas promo should visibly use evergreen green");
@@ -54,7 +54,7 @@ test("desktop category bar contains functional promotion shortcuts and hides the
   assert.match(home, /setSpotlightCollection\("best-deals"\)/);
   assert.match(home, /setSpotlightCollection\("top-rated"\)/);
   assert.match(home, /href="#featured-stores"/);
-  assert.match(home, /href="\/jobs"[\s\S]*?Jobs &amp; Careers/, "Jobs & Careers must be directly reachable from the grey category bar");
+  assert.match(home, /href="\/jobs"[\s\S]*?Jobs &amp; Careers/, "Search Jobs must be directly reachable from the grey category bar");
   assert.match(css, /@media\s*\(min-width:\s*761px\)[\s\S]*?\.campaign-deal-flash,[\s\S]*?\.campaign-deal-verified\s*\{\s*display:\s*none\s*!important/);
   assert.match(css, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.kejetia-category-promo-links\s*\{\s*display:\s*none/);
 });
