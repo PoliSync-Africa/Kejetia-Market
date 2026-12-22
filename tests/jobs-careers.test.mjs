@@ -210,3 +210,11 @@ test("Public vacancy search cannot override payment or trusted official eligibil
   const applications = read("src/app/api/jobs/applications/route.ts");
   assert.ok(applications.includes('{ isOfficial: true, paymentStatus: "exempt" }'));
 });
+
+test("Account governance UI exposes the audited Jobs private-record inspection workflow", () => {
+  const client = read("src/app/super-admin/accounts/AccountsGovernanceClient.tsx");
+  assert.ok(client.includes("Inspect Jobs & Careers private records"));
+  assert.ok(client.includes("/jobs/cv/"));
+  assert.ok(client.includes("minimum 10 characters"));
+  assert.ok(client.includes("Audited CV download"));
+});
