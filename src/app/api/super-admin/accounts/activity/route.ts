@@ -276,8 +276,8 @@ export async function GET(request: Request) {
     ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("job_application_access_log").find(
-      withCursor({ actorId: id }, "createdAt", cursor),
-      { projection: { action: 1, actorType: 1, vacancyId: 1, applicationId: 1, resultingStatus: 1, createdAt: 1 } }
+      withCursor({ $or: [{ actorId: id }, { applicantId: id }] }, "createdAt", cursor),
+      { projection: { action: 1, actorId: 1, actorType: 1, applicantId: 1, vacancyId: 1, applicationId: 1, resultingStatus: 1, createdAt: 1 } }
     ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray()
   ]);
 
@@ -428,7 +428,15 @@ export async function GET(request: Request) {
     timeline.push({ at: iso(item.createdAt), kind: "Jobs preference", text: `${String(item.action || "Jobs account event").replaceAll("_", " ")}`, source: "job_careers_user_events", eventId: item._id.toString() });
   }
   for (const item of jobApplicationAccessEvents) {
-    timeline.push({ at: iso(item.createdAt), kind: "Jobs application access", text: `${String(item.action || "application access").replaceAll("_", " ")}${item.resultingStatus ? ` — ${String(item.resultingStatus)}` : ""}`, source: "job_application_access_log", eventId: item._id.toString() });
+    const wasApplicantTarget = item.applicantId instanceof ObjectId && item.applicantId.equals(id);
+    const action = String(item.action || "application access").replaceAll("_", " ");
+    timeline.push({
+      at: iso(item.createdAt),
+      kind: wasApplicantTarget ? "Jobs private CV access" : "Jobs application access",
+      text: `${wasApplicantTarget ? "Another account accessed a CV attached to this account" : "Account activity: " + action}${item.resultingStatus ? ` — ${String(item.resultingStatus)}` : ""}`,
+      source: "job_application_access_log",
+      eventId: item._id.toString()
+    });
   }
 
   const recorded = timeline
