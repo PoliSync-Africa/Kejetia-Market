@@ -109,7 +109,15 @@ test("Super Admin Jobs inspection lists private CV metadata without exposing sto
   assert.ok(route.includes("cvFiles: cvFiles.map"));
   assert.ok(route.includes("admin_private_record_access_log"));
 });
-test("Expiry processing requires CRON_SECRET, sends one seven-day notice and expires records", () => {
+test("Expiry notices catch up after a missed daily cron run without sending notices for already-expired records", () => {
+  const route = read("src/app/api/cron/jobs-expiry/route.ts");
+  assert.ok(route.includes("expiresAt: { $gt: now, $lte: noticeEnd }"));
+  assert.ok(route.includes("expiryNoticeSentAt: { $exists: false }"));
+  assert.ok(route.includes("expires soon"));
+  assert.ok(!route.includes("noticeStart"));
+});
+
+test("Expiry processing requires CRON_SECRET, deduplicates notices and expires records", () => {
   const route = read("src/app/api/cron/jobs-expiry/route.ts");
   assert.ok(route.includes("process.env.CRON_SECRET"));
   assert.ok(route.includes("timingSafeEqual"));
