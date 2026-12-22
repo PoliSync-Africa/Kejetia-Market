@@ -33,7 +33,7 @@ function relativeLuminance(hex) {
 }
 
 test("animated Christmas greeting colours meet WCAG AA contrast on the green banner", () => {
-  const keyframes = globalsStyles.match(/@keyframes\s+christmas-word-lights-premium\s*\\{([^}]*)\\}/s);
+  const keyframes = globalsStyles.match(/@keyframes\s+christmas-word-lights-premium\s*\{([^}]*)\}/s);
   assert.ok(keyframes, "the premium Christmas greeting animation must remain present");
   const colours = [...keyframes[1].matchAll(/color:\s*(#[0-9a-f]{6})/gi)].map(match => match[1]);
   assert.ok(colours.length >= 7, "all greeting colour stops must remain defined");
