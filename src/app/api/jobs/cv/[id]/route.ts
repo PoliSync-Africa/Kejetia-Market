@@ -37,9 +37,9 @@ async function streamPrivateCv(id: string, reason?: string) {
   if (admin) {
     try {
       await db.collection("admin_private_record_access_log").insertOne({
-        actorId: admin._id, actorType: "super_admin", action: "private_record_viewed",
+        actorId: admin._id, actorType: "super_admin", action: "private_record_access_attempt",
         recordType: "job_cv_file", recordId: fileId, targetUserId: file.ownerId,
-        reason: reason!.trim().slice(0, 500), outcome: "success", createdAt: new Date()
+        reason: reason!.trim().slice(0, 500), outcome: "authorized", createdAt: new Date()
       });
     } catch {
       return NextResponse.json({ error: "CV access could not be audited; no file content was returned." }, { status: 503, headers: NO_STORE });
@@ -75,6 +75,18 @@ async function streamPrivateCv(id: string, reason?: string) {
   try {
     const object = await client.send(new GetObjectCommand({ Bucket: storage.bucket, Key: String(file.storageKey) }));
     if (!object.Body) return NextResponse.json({ error: "CV file is unavailable." }, { status: 404, headers: NO_STORE });
+    if (admin) {
+      try {
+        await db.collection("admin_private_record_access_log").insertOne({
+          actorId: admin._id, actorType: "super_admin", action: "private_record_viewed",
+          recordType: "job_cv_file", recordId: fileId, targetUserId: file.ownerId,
+          reason: reason!.trim().slice(0, 500), outcome: "success", createdAt: new Date()
+        });
+      } catch {
+        try { await object.Body.transformToWebStream().cancel(); } catch { /* Do not return file bytes without the success audit record. */ }
+        return NextResponse.json({ error: "CV access could not be audited; no file content was returned." }, { status: 503, headers: NO_STORE });
+      }
+    }
     const filename = String(file.originalFilename || "cv").replace(/[\r\n"]/g, "").slice(0, 120);
     return new Response(object.Body.transformToWebStream(), {
       status: 200,
