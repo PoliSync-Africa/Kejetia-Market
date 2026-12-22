@@ -14428,21 +14428,25 @@ textarea:focus-visible,
 }
 
 
-/* Festive storefront wishes: rich green, elegant gold detailing, and gentle sparkling animation. */
-.christmas-wishes-banner{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,42px);overflow:hidden;width:min(calc(100% - 32px),1240px);min-height:138px;margin:18px auto 26px;padding:24px 30px;border:1px solid #d6b65f;border-top:3px solid #e5c86d;background:#086b3b;color:#fff;box-shadow:none}
-.christmas-wishes-banner::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.8;background-image:radial-gradient(circle,#fff7cf 1px,transparent 1.8px),radial-gradient(circle,#e8c75e 1px,transparent 1.8px),radial-gradient(circle,#fff 1px,transparent 1.8px);background-size:83px 67px,119px 91px,157px 113px;background-position:0 0,31px 19px,64px 43px;animation:christmas-sparkle-field 7s linear infinite}
-.christmas-wishes-copy{position:relative;z-index:1;max-width:760px;text-align:center}
-.christmas-wishes-eyebrow{margin:0 0 7px;color:#f5d977;font-size:10px;font-weight:800;letter-spacing:.24em}
-.christmas-wishes-banner .homepage-seo-heading{margin:0;color:#fff;font-size:clamp(23px,3vw,36px);line-height:1.15;font-weight:800;letter-spacing:-.02em;text-shadow:0 1px 0 rgba(0,0,0,.12)}
-.christmas-wishes-copy>p:last-child{margin:8px 0 0;color:#f1f7f2;font-size:13px;line-height:1.5}
-.christmas-wishes-santa{position:relative;z-index:1;flex:0 0 auto;font-size:clamp(34px,5vw,56px);animation:christmas-santa-float 4s ease-in-out infinite}
-.christmas-wishes-fish{position:absolute;z-index:1;right:5%;bottom:10px;font-size:32px;transform:rotate(-18deg);animation:christmas-fish-dive 5.2s ease-in-out infinite;transform-origin:center}
-.christmas-wishes-sparkle{position:absolute;z-index:1;color:#ffe58a;animation:christmas-sparkle 2.4s ease-in-out infinite;text-shadow:0 0 7px rgba(255,231,142,.45)}
-.christmas-wishes-sparkle-one{left:7%;top:16px;font-size:23px}
+/* Premium festive storefront wishes: evergreen, ruby red, ivory and gold, with layered motion. */
+.christmas-wishes-banner{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,42px);overflow:hidden;width:min(calc(100% - 32px),1240px);min-height:150px;margin:18px auto 26px;padding:26px 34px;border:1px solid #d9b65b;border-top:3px solid #f2d77e;border-bottom:3px solid #a8202b;background:linear-gradient(112deg,#064b2d 0%,#08713e 38%,#07542f 66%,#a51f2b 100%);background-size:220% 220%;color:#fff;box-shadow:inset 0 0 0 4px rgba(255,255,255,.035);animation:christmas-luxe-background 12s ease-in-out infinite}
+.christmas-wishes-banner::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.8;background-image:radial-gradient(circle,#fff8dc 1px,transparent 1.8px),radial-gradient(circle,#f3d274 1.2px,transparent 2px),radial-gradient(circle,#fff 1px,transparent 1.8px),radial-gradient(circle,rgba(255,255,255,.7) 1px,transparent 2px);background-size:73px 61px,113px 89px,151px 103px,197px 137px;background-position:0 0,31px 19px,64px 43px,18px 77px;animation:christmas-sparkle-field 8s linear infinite}
+.christmas-wishes-banner::after{content:"";position:absolute;inset:8px;z-index:0;pointer-events:none;border:1px solid rgba(246,218,135,.38);background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.075) 42%,transparent 57%);background-size:240% 100%;animation:christmas-sheen 7s ease-in-out infinite}
+.christmas-wishes-copy{position:relative;z-index:2;max-width:760px;text-align:center}
+.christmas-wishes-eyebrow{margin:0 0 8px;color:#ffe49a;font-size:10px;font-weight:800;letter-spacing:.26em;text-transform:uppercase}
+.christmas-wishes-banner .homepage-seo-heading{margin:0;color:#fff;font-size:clamp(24px,3.2vw,38px);line-height:1.14;font-weight:850;letter-spacing:-.025em;text-shadow:0 2px 0 rgba(0,0,0,.18);animation:christmas-title-glint 6s ease-in-out infinite}
+.christmas-wishes-copy>p:last-child{margin:9px 0 0;color:#fff8e9;font-size:13px;line-height:1.55}
+.christmas-wishes-santa{position:relative;z-index:2;flex:0 0 auto;font-size:clamp(38px,5vw,60px);filter:drop-shadow(0 3px 0 rgba(0,0,0,.16));animation:christmas-santa-float 4s ease-in-out infinite}
+.christmas-wishes-fish{position:absolute;z-index:2;right:6%;bottom:10px;font-size:34px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.15));transform:rotate(-18deg);animation:christmas-fish-dive 5.6s ease-in-out infinite;transform-origin:center}
+.christmas-wishes-sparkle{position:absolute;z-index:2;color:#ffe58a;animation:christmas-sparkle 2.4s ease-in-out infinite;text-shadow:0 0 9px rgba(255,231,142,.6)}
+.christmas-wishes-sparkle-one{left:7%;top:15px;font-size:24px}
 .christmas-wishes-sparkle-two{right:14%;top:17px;color:#fff;font-size:27px;animation-delay:1.1s}
-@keyframes christmas-santa-float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
-@keyframes christmas-fish-dive{0%,100%{transform:translate(0,0) rotate(-18deg)}30%{transform:translate(-8px,-18px) rotate(-34deg)}55%{transform:translate(-22px,10px) rotate(18deg)}75%{transform:translate(-8px,18px) rotate(35deg)}}
-@keyframes christmas-sparkle{0%,100%{opacity:.3;transform:scale(.72) rotate(0)}50%{opacity:1;transform:scale(1.22) rotate(24deg)}}
-@keyframes christmas-sparkle-field{0%{background-position:0 0,31px 19px,64px 43px;opacity:.45}50%{opacity:.95}100%{background-position:83px 67px,150px 110px,221px 156px;opacity:.45}}
-@media(max-width:560px){.christmas-wishes-banner{width:calc(100% - 24px);min-height:142px;margin:14px auto 20px;padding:20px 14px;gap:9px}.christmas-wishes-santa{font-size:34px;align-self:flex-start}.christmas-wishes-copy{text-align:left}.christmas-wishes-banner .homepage-seo-heading{font-size:23px}.christmas-wishes-copy>p:last-child{font-size:12px;padding-right:10px}.christmas-wishes-fish{right:8px;bottom:5px;font-size:22px}.christmas-wishes-sparkle-one{left:12px;top:6px;font-size:15px}.christmas-wishes-sparkle-two{right:10px;top:8px;font-size:18px}}
-@media(prefers-reduced-motion:reduce){.christmas-wishes-banner::before,.christmas-wishes-santa,.christmas-wishes-fish,.christmas-wishes-sparkle{animation:none!important}}
+@keyframes christmas-luxe-background{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes christmas-santa-float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+@keyframes christmas-fish-dive{0%,100%{transform:translate(0,0) rotate(-18deg)}22%{transform:translate(-10px,-15px) rotate(-32deg)}48%{transform:translate(-25px,8px) rotate(14deg)}72%{transform:translate(-12px,19px) rotate(32deg)}}
+@keyframes christmas-sparkle{0%,100%{opacity:.28;transform:scale(.72) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(26deg)}}
+@keyframes christmas-sparkle-field{0%{background-position:0 0,31px 19px,64px 43px,18px 77px;opacity:.4}50%{opacity:1}100%{background-position:73px 61px,144px 108px,215px 146px,215px 214px;opacity:.4}}
+@keyframes christmas-sheen{0%,15%{background-position:100% 0}65%,100%{background-position:-140% 0}}
+@keyframes christmas-title-glint{0%,72%,100%{text-shadow:0 2px 0 rgba(0,0,0,.18)}82%{text-shadow:0 2px 0 rgba(0,0,0,.18),0 0 16px rgba(255,230,157,.42)}}
+@media(max-width:560px){.christmas-wishes-banner{width:calc(100% - 24px);min-height:146px;margin:14px auto 20px;padding:22px 14px;gap:10px}.christmas-wishes-santa{font-size:35px;align-self:flex-start;margin-top:8px}.christmas-wishes-copy{text-align:left}.christmas-wishes-banner .homepage-seo-heading{font-size:clamp(21px,6vw,26px)}.christmas-wishes-copy>p:last-child{font-size:12px;padding-right:12px}.christmas-wishes-fish{right:8px;bottom:5px;font-size:23px}.christmas-wishes-sparkle-one{left:12px;top:6px;font-size:15px}.christmas-wishes-sparkle-two{right:10px;top:8px;font-size:18px}.christmas-wishes-banner::after{inset:5px}}
+@media(prefers-reduced-motion:reduce){.christmas-wishes-banner,.christmas-wishes-banner::before,.christmas-wishes-banner::after,.christmas-wishes-banner .homepage-seo-heading,.christmas-wishes-santa,.christmas-wishes-fish,.christmas-wishes-sparkle{animation:none!important}}
