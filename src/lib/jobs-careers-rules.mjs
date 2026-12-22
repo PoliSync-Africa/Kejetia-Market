@@ -1,4 +1,5 @@
 export const JOBS_CAREERS_PRICING = Object.freeze({
+  feesEnabled: false,
   seekerProfileGhs: 30,
   hirerPackageGhs: 50,
   validityDays: 60,
