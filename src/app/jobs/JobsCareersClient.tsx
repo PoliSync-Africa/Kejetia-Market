@@ -26,7 +26,11 @@ function displayDate(value?: string) {
 
 export default function JobsPage() {
   const [mode, setMode] = useState<Mode>("seeker_profile");
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
   const [content, setContent] = useState<Record<string, unknown>>(emptyContent("seeker_profile"));
+  const contentRef = useRef(content);
+  contentRef.current = content;
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [jobs, setJobs] = useState<Vacancy[]>([]);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
@@ -167,7 +171,7 @@ export default function JobsPage() {
     if (dirty && signedIn === true) {
       if (!window.confirm("Save your current draft before switching workflows? Choose Cancel to stay here and keep editing.")) return false;
       await saveDraft(false);
-      if (lastSavedSnapshotRef.current !== snapshot) return false;
+      if (lastSavedSnapshotRef.current !== snapshot || JSON.stringify({ type: modeRef.current, content: contentRef.current }) !== snapshot) return false;
     } else if (dirty && !window.confirm("This text has not been saved to your account. Switching workflows will discard it. Continue?")) {
       return false;
     }
