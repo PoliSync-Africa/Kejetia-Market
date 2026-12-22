@@ -182,6 +182,16 @@ export async function POST(request: Request) {
       }
     }
 
+    // Remove Jobs & Careers private records before anonymizing the account. If any
+    // delete fails, the account remains scheduled and the next run can retry safely.
+    await Promise.all([
+      db.collection("job_drafts").deleteMany({ ownerId: user._id }),
+      db.collection("job_seeker_profiles").deleteMany({ ownerId: user._id }),
+      db.collection("job_vacancies").deleteMany({ ownerId: user._id }),
+      db.collection("job_applications").deleteMany({ $or: [{ applicantId: user._id }, { employerId: user._id }] }),
+      db.collection("job_careers_checkout_locks").deleteMany({ _id: user._id })
+    ]);
+
     const anonymizedEmail = `deleted+${sellerId}@account.invalid`;
     const update = await db.collection("users").updateOne(
       { _id: user._id, role: { $in: ["buyer", "seller"] }, deletionRequestedAt: { $type: "date" }, scheduledDeletionAt: { $lte: now }, disabledAt: true },
@@ -222,11 +232,6 @@ export async function POST(request: Request) {
       db.collection("carts").deleteMany({ userId: user._id }),
       db.collection("account_settings").deleteMany({ userId: user._id }),
       db.collection("seller_profiles").deleteMany({ userId: user._id }),
-      db.collection("job_drafts").deleteMany({ ownerId: user._id }),
-      db.collection("job_seeker_profiles").deleteMany({ ownerId: user._id }),
-      db.collection("job_vacancies").deleteMany({ ownerId: user._id }),
-      db.collection("job_applications").deleteMany({ $or: [{ applicantId: user._id }, { employerId: user._id }] }),
-      db.collection("job_careers_checkout_locks").deleteMany({ _id: user._id }),
       db.collection("notifications").deleteMany({ $or: [{ recipientId: user._id }, { type: "seller_message", link: { $in: conversationLinks } }] }),
       db.collection("email_verification_codes").deleteMany({ $or: [{ userId: user._id }, { email: user.email }] }),
       db.collection("password_reset_codes").deleteMany({ email: user.email }),
