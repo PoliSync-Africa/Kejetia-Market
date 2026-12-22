@@ -1,6 +1,6 @@
 import { ObjectId, type Db } from "mongodb";
 import { getMongoClient } from "@/lib/mongodb";
-import { getJobExpiryDate } from "@/lib/jobs-careers-rules.mjs";
+import { getJobExpiryDate, JOBS_CAREERS_PRICING } from "@/lib/jobs-careers-rules.mjs";
 
 type VerifiedTransaction = {
   status?: string;
@@ -13,7 +13,8 @@ type VerifiedTransaction = {
 
 export async function activateVerifiedJobsCareersPayment(db: Db, payment: Record<string, any>, transaction: VerifiedTransaction) {
   const reference = String(payment.reference || "");
-  if (!reference || transaction.status !== "success" || transaction.reference !== reference ||
+  const expectedAmount = payment.type === "seeker_profile" ? JOBS_CAREERS_PRICING.seekerProfileGhs * 100 : payment.type === "hirer_package" ? JOBS_CAREERS_PRICING.hirerPackageGhs * 100 : -1;
+  if (!reference || Number(payment.amountSubunit) !== expectedAmount || transaction.status !== "success" || transaction.reference !== reference ||
       Number(transaction.amount) !== Number(payment.amountSubunit) || String(transaction.currency || "").toUpperCase() !== "GHS" ||
       String(payment.currency || "").toUpperCase() !== "GHS" || payment.provider !== "paystack" ||
       !(payment.userId instanceof ObjectId)) {
