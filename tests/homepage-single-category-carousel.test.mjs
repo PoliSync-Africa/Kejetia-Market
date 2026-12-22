@@ -22,3 +22,9 @@ test("desktop category carousel uses circular photo frames like the mobile categ
   assert.match(styles, /@media \(min-width: 761px\)[\s\S]*?\.category-rail \.category-rail-photo \{[\s\S]*?border-radius: 50% !important;[\s\S]*?overflow: hidden !important;/);
   assert.match(styles, /@media \(min-width: 761px\)[\s\S]*?\.category-rail \.category-rail-photo img \{[\s\S]*?border-radius: 50% !important;[\s\S]*?object-fit: cover !important;/);
 });
+
+
+test("desktop category photos are 76px circular images without card backgrounds or borders", () => {
+  assert.match(styles, /\.category-rail \.category-rail-card \{[\s\S]*?border: 0 !important;[\s\S]*?background: transparent !important;[\s\S]*?box-shadow: none !important;/);
+  assert.match(styles, /\.category-rail \.category-rail-photo,[\s\S]*?width: 76px !important;[\s\S]*?height: 76px !important;[\s\S]*?border-radius: 50% !important;/);
+});
