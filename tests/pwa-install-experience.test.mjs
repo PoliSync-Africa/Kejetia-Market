@@ -38,7 +38,7 @@ test("iPhone installation instructions include a usable Add shortcut", () => {
   assert.match(prompt, /<div id="kejetia-ios-install-steps">/);
   assert.match(prompt, /\{showIosSteps \? "Hide steps" : "How to Add"\}/);
   assert.match(prompt, /setShowIosSteps\(\(visible\) => !visible\)/);
-  assert.match(prompt, /border: "2px solid #ff6500"/);
+  assert.match(prompt, /border: "2px solid #F36F21"/);
 });
 test("install prompt dismissal persists across page reloads with storage-failure fallback", () => {
   const prompt = read("../src/components/PwaInstallPrompt.tsx");
