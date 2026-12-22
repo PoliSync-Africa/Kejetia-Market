@@ -26,6 +26,7 @@ function displayDate(value?: string | null) {
 
 export default function JobsPage() {
   const [mode, setMode] = useState<Mode>("seeker_profile");
+  const [workflowOpened, setWorkflowOpened] = useState(false);
   const [content, setContent] = useState<Record<string, unknown>>(emptyContent("seeker_profile"));
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [jobs, setJobs] = useState<Vacancy[]>([]);
@@ -211,6 +212,7 @@ export default function JobsPage() {
   }, [dirty, signedIn, busy, mode, content, editing]);
 
   function changeMode(next: Mode) {
+    setWorkflowOpened(true);
     setMode(next);
     setContent(emptyContent(next));
     setEditing(null);
@@ -354,10 +356,10 @@ export default function JobsPage() {
             <button type="button" aria-pressed={mode === "seeker_profile"} className={mode === "seeker_profile" ? "active" : ""} onClick={() => changeMode("seeker_profile")}>Job seeker</button>
             <button type="button" aria-pressed={mode === "vacancy"} className={mode === "vacancy" ? "active" : ""} onClick={() => changeMode("vacancy")}>Employer</button>
           </div>
-          <div className="jobs-context-note">
+          {workflowOpened && <div className="jobs-context-note">
             <strong>{mode === "seeker_profile" ? "Job-seeker profile" : "Employer vacancy package"}</strong>
-            <span>{mode === "seeker_profile" ? "GH₵30 · 60 days after verified payment" : "GH₵50 · up to two vacancies for 60 days"}</span>
-          </div>
+            <span>{mode === "seeker_profile" ? "GH₵30 · active for 60 days after verified payment" : "GH₵50 · up to two vacancies, active for 60 days"}</span>
+          </div>}
           <form onSubmit={event => { event.preventDefault(); void saveDraft(); }}>
             <label>{mode === "seeker_profile" ? "Professional headline" : "Job title"}<input required maxLength={160} value={String(content.title || "")} onChange={event => updateField("title", event.target.value)} placeholder={mode === "seeker_profile" ? "e.g. Registered Nurse seeking clinical roles" : "e.g. Customer Service Officer"}/></label>
             {mode === "vacancy" && <label>Employer name<input required maxLength={160} value={String(content.employerName || "")} onChange={event => updateField("employerName", event.target.value)} placeholder="Enter employer name"/></label>}
