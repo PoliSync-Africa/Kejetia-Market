@@ -71,3 +71,10 @@ test("cursor filtering preserves compound account predicates for messages and au
   assert.ok(route.includes('withCursor({ $or: [{ actorId: { $in: ids } }, { targetId: { $in: ids } }] }, "createdAt", cursor)'));
   assert.doesNotMatch(route, /\$or:\s*\[\{ senderId:[\\s\\S]*?afterCursor\("createdAt", cursor\)/);
 });
+test("activity pagination uses the same updatedAt-or-createdAt timestamp as the displayed listing and promotion event", () => {
+  const route = read("../src/app/api/super-admin/accounts/activity/route.ts");
+  assert.equal((route.match(/__activityAt: \{ \$ifNull: \["\$updatedAt", "\$createdAt"\] \}/g) || []).length, 2);
+  assert.equal((route.match(/__activityAt: \{ \$lt: new Date\(cursor\.at\) \}/g) || []).length, 2);
+  assert.equal((route.match(/\{ \$sort: \{ __activityAt: -1, _id: -1 \} \}/g) || []).length, 2);
+  assert.ok(route.includes('at: iso(item.updatedAt) || iso(item.createdAt)'));
+});
