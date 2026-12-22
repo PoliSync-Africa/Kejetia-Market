@@ -37,7 +37,10 @@ test("category bar remains in normal flow and is responsive", () => {
 test("desktop category bar contains functional promotion shortcuts and hides the duplicate tile row", async () => {
   const home = await read("../src/app/HomePageClient.tsx");
   const css = await read("../src/app/kejetia-updates-20261220.css");
-  assert.match(home, /kejetia-category-promo-links[\s\S]*?Shop Products from Ghanaian Vendors on Kejetia Online Mall/);
+  assert.match(home, /kejetia-category-promo-links[\s\S]*?Merry Christmas &amp; Happy New Year from Kejetia Online Mall/);
+  assert.match(home, /className="kejetia-category-promo-title kj-christmas-promo-title"/);
+  assert.match(css, /\.kj-christmas-promo-title[\s\S]*?animation:\s*k(?:ejetia)?-christmas-glint/);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.kj-christmas-promo-title/);
   assert.match(home, /setSpotlightCollection\("flash-sale"\)/);
   assert.match(home, /setSpotlightCollection\("best-deals"\)/);
   assert.match(home, /setSpotlightCollection\("top-rated"\)/);
