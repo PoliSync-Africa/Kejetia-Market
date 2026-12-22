@@ -233,7 +233,10 @@ test("Jobs storefront keeps the hero compact and exposes shortcuts instead of op
   assert.ok(page.includes('className="jobs-shortcuts"'));
   assert.ok(page.includes("Find candidates"));
   assert.ok(page.includes("Create profile / post vacancy"));
-  assert.ok(page.includes("My drafts"));
+  assert.ok(!page.includes('>My drafts</button>'), "drafts should not have a standalone storefront shortcut");
+  assert.ok(page.includes("Private drafts"));
+  assert.ok(page.includes("Jobs applied for"));
+  assert.ok(page.includes('signedIn === true && drafts.length > 0'), "private drafts appear only for signed-in users with existing drafts");
   assert.ok(page.includes('activeWorkspace === "work" && <div className="jobs-workspace-grid"'));
   assert.ok(page.includes('activeWorkspace === "account" && <section className="jobs-my-records"'));
   assert.ok(!page.includes('<span className="jobs-section-label">GET STARTED</span>'));
@@ -242,4 +245,15 @@ test("Jobs storefront keeps the hero compact and exposes shortcuts instead of op
   assert.ok(css.includes(".jobs-shortcuts{"));
   assert.ok(css.includes("padding:22px 28px"));
   assert.ok(css.includes("@media(max-width:560px){.jobs-hero{padding:19px 16px"));
+});
+
+test("Applied jobs endpoint returns only the signed-in applicant's own application summaries", () => {
+  const route = read("src/app/api/jobs/applied/route.ts");
+  assert.ok(route.includes("getCurrentUser()"));
+  assert.ok(route.includes("if (!applicant)"));
+  assert.ok(route.includes("{ applicantId: applicant._id }"));
+  assert.ok(route.includes("applicantContact: 0"));
+  assert.ok(route.includes("applicantProfile: 0"));
+  assert.ok(route.includes("coverLetter: 0"));
+  assert.ok(route.includes('limit(100)'));
 });
