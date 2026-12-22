@@ -156,7 +156,7 @@ export default function PwaPushNotifications() {
       </p>
       {status === "unconfigured" && <p role="status" style={{ fontSize: 13 }}>Push notifications are not currently available. Please try again later.</p>}
       {status !== "unconfigured" && status !== "enabled" && (
-        <button type="button" disabled={busy} onClick={enable} style={{ border: 0, borderRadius: 9, padding: "10px 14px", background: "#ff6500", color: "#fff", fontWeight: 700, cursor: busy ? "wait" : "pointer" }}>
+        <button type="button" disabled={busy} onClick={enable} style={{ border: 0, borderRadius: 9, padding: "10px 14px", background: "#F36F21", color: "#fff", fontWeight: 700, cursor: busy ? "wait" : "pointer" }}>
           {busy ? "Please wait…" : "Enable notifications"}
         </button>
       )}
