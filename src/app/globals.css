@@ -14493,12 +14493,12 @@ textarea:focus-visible,
 }
 @keyframes christmas-word-lights-premium {
   0%, 100% { color: #fff; }
-  14.28% { color: #c92735; }
-  28.56% { color: #f0bd35; }
-  42.84% { color: #168447; }
-  57.12% { color: #3d8de0; }
-  71.4% { color: #a66be0; }
-  85.68% { color: #ff8c42; }
+  14.28% { color: #ffd6d9; }
+  28.56% { color: #ffe8a3; }
+  42.84% { color: #c5ffd8; }
+  57.12% { color: #c3e3ff; }
+  71.4% { color: #f0ddff; }
+  85.68% { color: #ffe0c9; }
 }
 
 @media (prefers-reduced-motion: reduce) {
