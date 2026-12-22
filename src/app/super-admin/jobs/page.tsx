@@ -8,7 +8,9 @@ import { ArrowLeft, BriefcaseBusiness, Download, RefreshCw, Search, ShieldCheck 
 type Vacancy = { id: string; title: string; employerName: string | null; location: string | null; status: string; paymentStatus: string; official: boolean; publishedAt: string | null; expiresAt: string | null; ownerId: string | null };
 type Account = { id: string; firstName: string; surname: string; email: string | null; phone: string | null; role: string };
 type Draft = { id: string; type: string; status: string; paymentStatus: string; version: number; content: Record<string, unknown>; createdAt: string | null; updatedAt: string | null };
-type Application = { id: string; applicantId: string | null; coverLetter: string; applicantProfile: Record<string, unknown>; status: string; createdAt: string | null };
+type Application = { id: string; applicantId: string | null; vacancyOwnerId?: string | null; vacancyId?: string | null; coverLetter: string; applicantProfile: Record<string, unknown>; status: string; createdAt: string | null };
+type ActiveProfile = { id: string; status: string; paymentStatus: string; discoverable: boolean; autoRenewEnabled: boolean; expiresAt: string | null; content: Record<string, unknown> };
+type AccountVacancy = { id: string; title: string; status: string; paymentStatus: string; official: boolean; expiresAt: string | null };
 
 const blank = { title: "", description: "", location: "", employmentType: "full-time", workplaceArrangement: "on-site", applicationEmail: "", applicationPhone: "", applicationUrl: "", reason: "", applicationMethods: ["kejetia"] as string[] };
 
@@ -16,6 +18,9 @@ export default function SuperAdminJobsPage() {
   const [vacancies, setVacancies] = useState<Vacancy[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [activeProfile, setActiveProfile] = useState<ActiveProfile | null>(null);
+  const [accountVacancies, setAccountVacancies] = useState<AccountVacancy[]>([]);
+  const [accountApplications, setAccountApplications] = useState<Application[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
   const [form, setForm] = useState(blank);
   const [accountQuery, setAccountQuery] = useState("");
@@ -63,7 +68,7 @@ export default function SuperAdminJobsPage() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Account search failed.");
       setAccounts(Array.isArray(data.accounts) ? data.accounts : []);
-      setDrafts([]);
+      setDrafts([]); setActiveProfile(null); setAccountVacancies([]); setAccountApplications([]);
       setSelectedAccount(null);
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Account search failed."); }
     finally { setBusy(false); }
@@ -80,7 +85,10 @@ export default function SuperAdminJobsPage() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Private drafts could not be inspected.");
       setDrafts(Array.isArray(data.items) ? data.items : []);
-      setMessage("Private draft access was recorded. Coverage: " + String(data.coverage?.status || "recorded") + ".");
+      setActiveProfile(data.activeProfile || null);
+      setAccountVacancies(Array.isArray(data.vacancies) ? data.vacancies : []);
+      setAccountApplications(Array.isArray(data.applications) ? data.applications : []);
+      setMessage("Private account Jobs & Careers access was recorded. Coverage: " + String(data.coverage?.status || "recorded") + ".");
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Private drafts could not be inspected."); }
     finally { setBusy(false); }
   }
@@ -162,7 +170,18 @@ export default function SuperAdminJobsPage() {
       <label className="jobs-admin-reason">Access reason (used for private drafts, applications and CVs)<textarea rows={2} maxLength={500} value={accessReason} onChange={event => setAccessReason(event.target.value)} placeholder="At least 10 characters explaining the authorised review"/></label>
       <form className="jobs-admin-search" onSubmit={searchAccounts}><input value={accountQuery} onChange={event => setAccountQuery(event.target.value)} placeholder="Name, email, phone or account ID" aria-label="Search account"/><button className="jobs-button jobs-button-primary" disabled={busy} type="submit">Search accounts</button></form>
       {accounts.map(account => <article className="jobs-admin-row" key={account.id}><div><strong>{account.firstName} {account.surname}</strong><span>{account.email || "No email"} · {account.phone || "No phone"}</span><small>{account.role} · {account.id}</small></div><button type="button" className="jobs-button jobs-button-secondary" disabled={busy} onClick={() => void inspectDrafts(account)}>Inspect private drafts</button></article>)}
-      {selectedAccount && <div className="jobs-admin-private-results"><h3>Private drafts for {selectedAccount.firstName} {selectedAccount.surname}</h3>{drafts.length === 0 ? <p className="jobs-empty">No retained drafts found.</p> : drafts.map(draft => <article className="jobs-admin-private-card" key={draft.id}><strong>{String(draft.content.title || draft.type)}</strong><span>{draft.type} · {draft.status} · {draft.paymentStatus} · version {draft.version}</span><p>{String(draft.content.summary || draft.content.description || "").slice(0,1000)}</p>{typeof draft.content.cvFileId === "string" && <button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void downloadCv(String(draft.content.cvFileId))}><Download size={15}/> Access private CV</button>}</article>)}</div>}
+      {selectedAccount && <div className="jobs-admin-private-results">
+        <h3>Retained Jobs & Careers records for {selectedAccount.firstName} {selectedAccount.surname}</h3>
+        <p className="jobs-small-note">This is a bounded retained-record view, not a reconstruction of deleted drafts or events that were never recorded.</p>
+        <h4>Job-seeker profile</h4>
+        {!activeProfile ? <p className="jobs-empty">No retained paid profile found.</p> : <article className="jobs-admin-private-card"><strong>{String(activeProfile.content.title || "Job-seeker profile")}</strong><span>{activeProfile.status} · {activeProfile.paymentStatus} · discoverable: {activeProfile.discoverable ? "yes" : "no"} · expires {activeProfile.expiresAt || "unknown"}</span><p>{String(activeProfile.content.summary || "").slice(0,1500)}</p>{Array.isArray(activeProfile.content.skills) && <p>{activeProfile.content.skills.map(String).join(" · ")}</p>}{typeof activeProfile.content.cvFileId === "string" && <button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void downloadCv(String(activeProfile.content.cvFileId))}><Download size={15}/> Access private CV</button>}</article>}
+        <h4>Private drafts</h4>
+        {drafts.length === 0 ? <p className="jobs-empty">No retained drafts found.</p> : drafts.map(draft => <article className="jobs-admin-private-card" key={draft.id}><strong>{String(draft.content.title || draft.type)}</strong><span>{draft.type} · {draft.status} · {draft.paymentStatus} · version {draft.version}</span><p>{String(draft.content.summary || draft.content.description || "").slice(0,1000)}</p>{typeof draft.content.cvFileId === "string" && <button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void downloadCv(String(draft.content.cvFileId))}><Download size={15}/> Access private CV</button>}</article>)}
+        <h4>Recent vacancies</h4>
+        {accountVacancies.length === 0 ? <p className="jobs-empty">No retained vacancies found.</p> : accountVacancies.map(vacancy => <article className="jobs-admin-private-card" key={vacancy.id}><strong>{vacancy.title}</strong><span>{vacancy.status} · {vacancy.paymentStatus}{vacancy.official ? " · official fee-exempt" : ""} · expires {vacancy.expiresAt || "unknown"}</span></article>)}
+        <h4>Recent applications (submitted or received)</h4>
+        {accountApplications.length === 0 ? <p className="jobs-empty">No retained applications found.</p> : accountApplications.map(application => <article className="jobs-admin-private-card" key={application.id}><strong>Application · {application.status}</strong><span>Applicant: {application.applicantId || "unknown"} · Vacancy: {application.vacancyId || "unknown"} · {application.createdAt || "date unavailable"}</span><p>{application.coverLetter}</p><p>{String(application.applicantProfile.summary || "").slice(0,1000)}</p>{application.applicantProfile.cvFileId && <button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void downloadCv(String(application.applicantProfile.cvFileId))}><Download size={15}/> Access private CV</button>}</article>)}
+      </div>}
     </section>
 
     {selectedVacancy && <section className="jobs-admin-panel"><h2>Private applications — {selectedVacancy.title}</h2><p className="jobs-small-note">This view is audit-logged. Do not export or share private applicant information outside an authorised purpose.</p>{applications.length === 0 ? <p className="jobs-empty">No applications were found for this vacancy.</p> : applications.map(application => <article className="jobs-admin-private-card" key={application.id}><strong>Application · {application.status}</strong><span>Applicant account: {application.applicantId || "Unavailable"} · {application.createdAt ? new Date(application.createdAt).toLocaleString("en-GH") : "Date unavailable"}</span><p>{application.coverLetter}</p><p><strong>{String(application.applicantProfile.headline || "Candidate profile")}</strong></p><p>{String(application.applicantProfile.summary || "")}</p>{Array.isArray(application.applicantProfile.skills) && <p>{application.applicantProfile.skills.map(String).join(" · ")}</p>}{application.applicantProfile.cvFileId && <button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void downloadCv(String(application.applicantProfile.cvFileId))}><Download size={15}/> Access private CV</button>}</article>)}</section>}
