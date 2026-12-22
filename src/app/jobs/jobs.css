@@ -57,3 +57,21 @@
 .jobs-renewal-settings{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#fff;border:1px solid #dfe2e5;border-left:4px solid #168447;padding:16px 20px;margin:18px 0}
 .jobs-renewal-settings strong{font-size:14px}.jobs-renewal-settings p{font-size:12px;line-height:1.6;color:#59616a;margin:5px 0 0}
 @media(max-width:760px){.jobs-renewal-settings{align-items:flex-start;flex-direction:column}}
+
+.jobs-my-records{margin-top:30px;padding:22px;background:#fff;border:1px solid #dfe2e5}
+.jobs-my-record-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid #e8eaec}
+.jobs-my-record-card>div:first-child{display:grid;gap:5px;min-width:0}
+.jobs-my-record-card strong{font-size:13px;overflow-wrap:anywhere}
+.jobs-my-record-card span,.jobs-my-record-card small{font-size:11px;line-height:1.5;color:#697079;overflow-wrap:anywhere}
+.jobs-my-record-actions{display:flex;flex-wrap:wrap;gap:8px}
+.jobs-my-applications{margin-top:20px;padding-top:18px;border-top:2px solid #F36F21}
+.jobs-my-applications h3{font-size:18px;margin:0 0 10px}
+.jobs-my-application{display:grid;gap:10px;padding:16px;border:1px solid #dfe2e5;margin-top:10px;overflow-wrap:anywhere}
+.jobs-my-application>p{font-size:13px;line-height:1.65;color:#505861;margin:0}
+.jobs-my-application-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.jobs-my-application-heading>div{display:grid;gap:5px}
+.jobs-my-application-heading strong{font-size:14px}
+.jobs-my-application-heading span,.jobs-my-application-heading small{font-size:11px;color:#697079;line-height:1.5}
+.jobs-my-application-heading label{display:grid;gap:5px;font-size:11px;font-weight:700}
+.jobs-my-application-heading select{border:1px solid #cfd4d9;background:#fff;border-radius:0;padding:8px 10px;color:#202124;font:inherit;font-size:12px}
+@media(max-width:760px){.jobs-my-records{padding:16px}.jobs-my-record-card,.jobs-my-application-heading{align-items:flex-start;flex-direction:column}.jobs-my-record-actions{display:grid;width:100%}.jobs-my-record-actions button{width:100%}}
