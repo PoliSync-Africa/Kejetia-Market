@@ -26,6 +26,11 @@ const schedules = [
     endpoint: "/api/cron/purge-scheduled-account-deletions"
   },
   {
+    workflow: "../.github/workflows/expire-jobs-careers.yml",
+    route: "../src/app/api/cron/expire-jobs-careers/route.ts",
+    endpoint: "/api/cron/expire-jobs-careers"
+  },
+  {
     workflow: "../.github/workflows/send-birthday-wishes.yml",
     route: "../src/app/api/cron/send-birthday-wishes/route.ts",
     endpoint: "/api/cron/send-birthday-wishes"
