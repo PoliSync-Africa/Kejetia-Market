@@ -47,7 +47,7 @@ function decodeCursor(value: string | null): ActivityCursor | null {
 }
 
 function afterCursor(field: string, cursor: ActivityCursor | null) {
-  if (!cursor) return {};
+  if (!cursor) return null;
   const at = new Date(cursor.at);
   const id = new ObjectId(cursor.id);
   return {
@@ -56,6 +56,11 @@ function afterCursor(field: string, cursor: ActivityCursor | null) {
       { [field]: at, _id: { $lt: id } }
     ]
   };
+}
+
+function withCursor(filter: Record<string, unknown>, field: string, cursor: ActivityCursor | null) {
+  const cursorFilter = afterCursor(field, cursor);
+  return cursorFilter ? { $and: [filter, cursorFilter] } : filter;
 }
 
 function accountIds(id: ObjectId, idText: string) {
