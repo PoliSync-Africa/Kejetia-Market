@@ -1,3 +1,5 @@
+import { MARKETPLACE_CATEGORY_NAMES } from "@/lib/category-taxonomy.mjs";
+
 export type Product = {
   id: string;
   name: string;
@@ -12,24 +14,28 @@ export type Product = {
   seller: string;
 };
 
-export const categories = [
-  { name: "Phones & tablets", icon: "smartphone", color: "lavender" },
-  { name: "Fashion", icon: "shirt", color: "rose" },
-  { name: "Home & living", icon: "lamp", color: "sand" },
-  { name: "Computing", icon: "laptop", color: "sky" },
-  { name: "Beauty", icon: "sparkles", color: "peach" },
-  { name: "Groceries", icon: "shopping-basket", color: "mint" },
-  { name: "Appliances", icon: "refrigerator", color: "sky" },
-  { name: "Sports & outdoors", icon: "bike", color: "sand" },
-  { name: "Baby & kids", icon: "baby", color: "rose" },
-  { name: "Automotive", icon: "car", color: "sky" },
-  { name: "Books & stationery", icon: "book", color: "sand" },
-  { name: "Health & wellness", icon: "health-beauty", color: "mint" },
-  { name: "Pet supplies", icon: "pet-supplies", color: "peach" },
-  { name: "Office supplies", icon: "office-supplies", color: "lavender" },
-  { name: "Jewelry & watches", icon: "jewelry-watches", color: "rose" },
-  { name: "Furniture", icon: "furniture", color: "sand" },
-  { name: "Garden & outdoors", icon: "garden-outdoors", color: "mint" },
-  { name: "Food & drinks", icon: "food-drinks", color: "peach" }
-];
+const categoryPresentation: Record<string, { icon: string; color: string }> = {
+  "Phones & tablets": { icon: "smartphone", color: "lavender" },
+  "Fashion": { icon: "shirt", color: "rose" },
+  "Home & living": { icon: "lamp", color: "sand" },
+  "Computing": { icon: "laptop", color: "sky" },
+  "Beauty": { icon: "sparkles", color: "peach" },
+  "Groceries": { icon: "shopping-basket", color: "mint" },
+  "Appliances": { icon: "refrigerator", color: "sky" },
+  "Sports & outdoors": { icon: "bike", color: "sand" },
+  "Baby & kids": { icon: "baby", color: "rose" },
+  "Automotive": { icon: "car", color: "sky" },
+  "Books & stationery": { icon: "book", color: "sand" },
+  "Health & wellness": { icon: "health-beauty", color: "mint" },
+  "Pet supplies": { icon: "pet-supplies", color: "peach" },
+  "Office supplies": { icon: "office-supplies", color: "lavender" },
+  "Jewelry & watches": { icon: "jewelry-watches", color: "rose" },
+  "Furniture": { icon: "furniture", color: "sand" },
+  "Garden & outdoors": { icon: "garden-outdoors", color: "mint" },
+  "Food & drinks": { icon: "food-drinks", color: "peach" }
+};
 
+export const categories = MARKETPLACE_CATEGORY_NAMES.map((name) => ({
+  name,
+  ...(categoryPresentation[name] || { icon: "shopping-basket", color: "sand" })
+}));
