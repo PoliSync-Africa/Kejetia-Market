@@ -45,6 +45,7 @@ test("baby and kids uses baby product photography rather than a child lifestyle 
     "Baby & kids image alt text should describe the product photo",
   );
 });
+
 test("desktop and mobile category rails share the photo resolver and selection handlers", async () => {
   const homepage = await read("../src/app/HomePageClient.tsx");
   const mobileRail = await read("../src/components/mobile/MobileCategoryRail.tsx");
