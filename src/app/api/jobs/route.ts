@@ -31,14 +31,14 @@ export async function GET(request: Request) {
   const filter: Record<string, unknown> = {
     status: "published",
     expiresAt: { $gt: now },
-    $or: [{ paymentStatus: "verified" }, { isOfficial: true, paymentStatus: "exempt" }]
+    $and: [{ $or: [{ paymentStatus: "verified" }, { isOfficial: true, paymentStatus: "exempt" }] }]
   };
   if (region) filter.location = region;
   if (employmentType) filter.employmentType = employmentType;
   if (q) {
     const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const pattern = new RegExp(escaped, "i");
-    filter.$or = [{ title: pattern }, { employerName: pattern }, { description: pattern }, { location: pattern }, { skills: pattern }];
+    (filter.$and as Record<string, unknown>[]).push({ $or: [{ title: pattern }, { employerName: pattern }, { description: pattern }, { location: pattern }, { skills: pattern }] });
   }
   const vacancies = db.collection("job_vacancies");
   const [items, total] = await Promise.all([
