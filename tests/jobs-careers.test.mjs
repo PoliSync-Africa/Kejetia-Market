@@ -225,3 +225,14 @@ test("Jobs & Careers is reachable from the shared storefront workspace menu", ()
   assert.ok(menu.includes('label: "Jobs & Careers"'));
   assert.ok(menu.includes("BriefcaseBusiness"));
 });
+
+test("Jobs and Careers is available from desktop and mobile category rails in all storefront languages", () => {
+  const home = read("src/app/HomePageClient.tsx");
+  const mobile = read("src/components/mobile/MobileCategoryRail.tsx");
+  assert.ok(home.includes('href="/jobs"'));
+  assert.ok(home.includes('jobsCareers: "Jobs & Careers"'));
+  assert.ok(home.includes('jobsCareers: "Adwuma ne Adwumayɛ"'));
+  assert.ok(home.includes('jobsCareers: "Emplois et carrières"'));
+  assert.ok(mobile.includes("serviceLabel"));
+  assert.ok(mobile.includes('router.push("/jobs")'));
+});
