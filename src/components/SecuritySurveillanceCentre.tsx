@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Activity, AlertOctagon, AlertTriangle, CheckCircle2, LockKeyhole, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
 
 type SecurityEvent = {
@@ -21,6 +22,7 @@ type Payload = {
 };
 
 export default function SecuritySurveillanceCentre() {
+  const router = useRouter();
   const [data, setData] = useState<Payload | null>(null);
   const [message, setMessage] = useState("Loading security telemetry…");
   const [busy, setBusy] = useState(false);
@@ -84,7 +86,7 @@ export default function SecuritySurveillanceCentre() {
       return;
     }
     const ok = await respond({ action: "revoke_super_admin_sessions", confirmation: "REVOKE_ALL_SUPER_ADMIN_SESSIONS" });
-    if (ok) window.location.assign("/super-admin/login");
+    if (ok) router.push("/super-admin/login");
   };
 
   const number = (value: number) => new Intl.NumberFormat("en-GH").format(value);

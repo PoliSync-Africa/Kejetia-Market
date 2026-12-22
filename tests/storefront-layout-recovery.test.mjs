@@ -374,7 +374,7 @@ test("workspace keeps saved items and preserves guest sign-in return flow withou
   assert.match(sharedMenu, /label: "Saved items", href: "\/\?saved=1"/);
   assert.match(sharedMenu, /label: "Track my orders", href: "\/orders"/);
   assert.match(home, /if \(wantsSaved && isAuthenticated\) setSavedOpen\(true\)/);
-  assert.match(home, /window\.location\.assign\("\/account\?returnTo=%2F%3Fsaved%3D1&authReason=saved"\)/);
+  assert.match(home, /router\.push\("\/account\?returnTo=%2F%3Fsaved%3D1&authReason=saved"\)/);
   assert.match(home, /if \(url\.searchParams\.get\("saved"\) === "1"\)/);
   assert.doesNotMatch(home, /href="\/\?saved=1"\s+aria-label="Wishlist"/);
 });
@@ -611,11 +611,11 @@ test("dropdown hover dismissal preserves the grace period and ignores ordinary p
 test("category mega-menu backdrop is excluded from hover bridge and stays below the trigger", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  const hoverSelectorsStart = home.indexOf("const hoverMenuSelectors = [");
+  const hoverSelectorsStart = home.indexOf("const hoverMenus = [");
   const hoverSelectorsEnd = home.indexOf("];", hoverSelectorsStart);
   const hoverSelectors = home.slice(hoverSelectorsStart, hoverSelectorsEnd);
   assert.ok(hoverSelectorsStart >= 0 && hoverSelectorsEnd > hoverSelectorsStart);
-  assert.ok(hoverSelectors.includes('".kejetia-category-mega-wrap, .kejetia-category-mega-menu"'));
+  assert.ok(hoverSelectors.includes('selector: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu"'));
   assert.ok(!hoverSelectors.includes(".kejetia-category-backdrop"));
   assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop"\)\) \{[\s\S]*?setMegaMenuOpen\(false\);[\s\S]*?pinnedDropdownsRef\.current\.delete\("megaCategories"\);[\s\S]*?\}/);
   assert.match(css, /\.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
