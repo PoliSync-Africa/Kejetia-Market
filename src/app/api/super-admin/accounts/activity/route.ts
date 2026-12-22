@@ -162,7 +162,15 @@ export async function GET(request: Request) {
     notifications,
     adminEvents,
     privateAccessEvents,
-    auditAccessEvents
+    auditAccessEvents,
+    jobDrafts,
+    jobApplications,
+    jobProfiles,
+    jobVacancies,
+    jobsPayments,
+    cvFiles,
+    jobUserEvents,
+    jobApplicationAccessEvents
   ] = await Promise.all([
     db.collection("sessions").find(
       withCursor({ userId: id }, "createdAt", cursor),
@@ -230,6 +238,46 @@ export async function GET(request: Request) {
     db.collection("admin_audit_access_log").find(
       withCursor({ actorId: { $in: ids } }, "createdAt", cursor),
       { projection: { actorId: 1, action: 1, format: 1, outcome: 1, resultCount: 1, createdAt: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+
+    db.collection("job_drafts").find(
+      withCursor({ ownerId: id }, "createdAt", cursor),
+      { projection: { type: 1, status: 1, paymentStatus: 1, createdAt: 1, updatedAt: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+
+    db.collection("job_applications").find(
+      withCursor({ $or: [{ applicantId: id }, { vacancyOwnerId: id }] }, "createdAt", cursor),
+      { projection: { status: 1, applicantId: 1, vacancyOwnerId: 1, vacancyId: 1, createdAt: 1, updatedAt: 1, statusHistory: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+
+    db.collection("job_seeker_profiles").find(
+      withCursor({ ownerId: id }, "createdAt", cursor),
+      { projection: { status: 1, paymentStatus: 1, discoverable: 1, expiresAt: 1, createdAt: 1, updatedAt: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+
+    db.collection("job_vacancies").find(
+      withCursor({ ownerId: id }, "createdAt", cursor),
+      { projection: { title: 1, status: 1, paymentStatus: 1, official: 1, expiresAt: 1, createdAt: 1, updatedAt: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+
+    db.collection("job_careers_payments").find(
+      withCursor({ userId: id }, "createdAt", cursor),
+      { projection: { type: 1, status: 1, providerStatus: 1, amountGhs: 1, currency: 1, createdAt: 1, updatedAt: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+
+    db.collection("job_cv_files").find(
+      withCursor({ ownerId: id }, "createdAt", cursor),
+      { projection: { status: 1, contentType: 1, size: 1, createdAt: 1, deletedAt: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+
+    db.collection("job_careers_user_events").find(
+      withCursor({ userId: id }, "createdAt", cursor),
+      { projection: { action: 1, createdAt: 1, profilesUpdated: 1, vacanciesUpdated: 1 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+
+    db.collection("job_application_access_log").find(
+      withCursor({ actorId: id }, "createdAt", cursor),
+      { projection: { action: 1, actorType: 1, vacancyId: 1, applicationId: 1, resultingStatus: 1, createdAt: 1 } }
     ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray()
   ]);
 
@@ -355,6 +403,32 @@ export async function GET(request: Request) {
       source: "admin_audit_access_log",
       eventId: item._id.toString()
     });
+  }
+
+  for (const item of jobDrafts) {
+    timeline.push({ at: iso(item.updatedAt) || iso(item.createdAt), kind: "Jobs draft", text: `${String(item.type || "job").replaceAll("_", " ")} draft — ${String(item.status || "draft")} (${String(item.paymentStatus || "unpaid")})`, source: "job_drafts", eventId: item._id.toString() });
+  }
+  for (const item of jobApplications) {
+    const isApplicant = item.applicantId instanceof ObjectId && item.applicantId.equals(id);
+    timeline.push({ at: iso(item.updatedAt) || iso(item.createdAt), kind: "Jobs application", text: `${isApplicant ? "Submitted" : "Received"} application — ${String(item.status || "submitted").replaceAll("_", " ")}`, source: "job_applications", eventId: item._id.toString() });
+  }
+  for (const item of jobProfiles) {
+    timeline.push({ at: iso(item.updatedAt) || iso(item.createdAt), kind: "Jobs profile", text: `Job-seeker profile — ${String(item.status || "unknown")}, payment ${String(item.paymentStatus || "unknown")}${item.discoverable === true ? ", discoverable" : ""}`, source: "job_seeker_profiles", eventId: item._id.toString() });
+  }
+  for (const item of jobVacancies) {
+    timeline.push({ at: iso(item.updatedAt) || iso(item.createdAt), kind: "Jobs vacancy", text: `Vacancy “${String(item.title || "Untitled vacancy")}” — ${String(item.status || "unknown")}, payment ${String(item.paymentStatus || "unknown")}${item.official === true ? ", official Kejetia vacancy" : ""}`, source: "job_vacancies", eventId: item._id.toString() });
+  }
+  for (const item of jobsPayments) {
+    timeline.push({ at: iso(item.updatedAt) || iso(item.createdAt), kind: "Jobs payment", text: `${String(item.type || "Jobs & Careers service").replaceAll("_", " ")} payment — ${String(item.status || "unknown")}, ${String(item.currency || "GHS")} ${Number(item.amountGhs || 0).toFixed(2)}${item.providerStatus ? ` (provider: ${String(item.providerStatus)})` : ""}`, source: "job_careers_payments", eventId: item._id.toString() });
+  }
+  for (const item of cvFiles) {
+    timeline.push({ at: iso(item.createdAt), kind: "CV file metadata", text: `Private CV file record — ${String(item.status || "unknown")}${item.deletedAt ? ", deleted" : ""}; file contents are not included in the activity timeline`, source: "job_cv_files", eventId: item._id.toString() });
+  }
+  for (const item of jobUserEvents) {
+    timeline.push({ at: iso(item.createdAt), kind: "Jobs preference", text: `${String(item.action || "Jobs account event").replaceAll("_", " ")}`, source: "job_careers_user_events", eventId: item._id.toString() });
+  }
+  for (const item of jobApplicationAccessEvents) {
+    timeline.push({ at: iso(item.createdAt), kind: "Jobs application access", text: `${String(item.action || "application access").replaceAll("_", " ")}${item.resultingStatus ? ` — ${String(item.resultingStatus)}` : ""}`, source: "job_application_access_log", eventId: item._id.toString() });
   }
 
   const recorded = timeline
