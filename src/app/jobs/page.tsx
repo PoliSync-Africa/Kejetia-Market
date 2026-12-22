@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import JobApplicationForm from "./JobApplicationForm";
 import Link from "next/link";
 import { BriefcaseBusiness, Building2, Clock3, FileText, MapPin, Search, ShieldCheck, Trash2 } from "lucide-react";
 import "./jobs.css";
 
 type Draft = { id: string; type: "seeker_profile" | "vacancy"; content: Record<string, unknown>; version: number; lastSavedAt: string; createdAt: string };
-type Vacancy = { id: string; title: string; employerName?: string; location?: string; employmentType?: string; workplaceArrangement?: string; description?: string; skills?: string[]; publishedAt?: string; expiresAt?: string };
+type Vacancy = { id: string; title: string; employerName?: string; location?: string; employmentType?: string; workplaceArrangement?: string; description?: string; skills?: string[]; applicationMethods?: string[]; applicationEmail?: string; applicationPhone?: string; applicationUrl?: string; publishedAt?: string; expiresAt?: string };
 type Mode = "seeker_profile" | "vacancy";
 
 const emptyContent = (mode: Mode) => mode === "seeker_profile"
@@ -217,7 +218,19 @@ export default function JobsPage() {
       <section className="jobs-listings">
         <div className="jobs-listings-heading"><div><span className="jobs-section-label">OPPORTUNITIES</span><h2>Explore published jobs</h2><p>Only verified, published and unexpired vacancies appear here.</p></div></div>
         <form className="jobs-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search job titles, skills or locations" aria-label="Search published jobs"/><button type="submit">Search</button></form>
-        {jobs.length === 0 ? <div className="jobs-no-results"><BriefcaseBusiness size={25}/><strong>No published vacancies found</strong><p>Try another search, or save a vacancy draft if you are hiring.</p></div> : <div className="jobs-vacancy-grid">{jobs.map(job => <article className="jobs-vacancy-card" key={job.id}><span className="jobs-job-type">{String(job.employmentType || "Opportunity").replaceAll("-", " ")}</span><h3>{job.title}</h3><p className="jobs-employer">{job.employerName || "Employer"}</p><p className="jobs-location"><MapPin size={15}/>{job.location || "Ghana"}</p><p className="jobs-description">{job.description || "See the vacancy details for more information."}</p><div className="jobs-card-footer"><span>Published {displayDate(job.publishedAt)}</span><span>Expires {displayDate(job.expiresAt)}</span></div>{job.workplaceArrangement && <span className="jobs-workplace">{job.workplaceArrangement}</span>}</article>)}</div>}
+        {jobs.length === 0 ? <div className="jobs-no-results"><BriefcaseBusiness size={25}/><strong>No published vacancies found</strong><p>Try another search, or save a vacancy draft if you are hiring.</p></div> : <div className="jobs-vacancy-grid">{jobs.map(job => {
+          const methods = Array.isArray(job.applicationMethods) ? job.applicationMethods : [];
+          return <article className="jobs-vacancy-card" key={job.id}><span className="jobs-job-type">{String(job.employmentType || "Opportunity").replaceAll("-", " ")}</span><h3>{job.title}</h3><p className="jobs-employer">{job.employerName || "Employer"}</p><p className="jobs-location"><MapPin size={15}/>{job.location || "Ghana"}</p><p className="jobs-description">{job.description || "See the vacancy details for more information."}</p><div className="jobs-card-footer"><span>Published {displayDate(job.publishedAt)}</span><span>Expires {displayDate(job.expiresAt)}</span></div>{job.workplaceArrangement && <span className="jobs-workplace">{job.workplaceArrangement}</span>}
+            <div className="jobs-apply-actions">
+              {methods.includes("kejetia") && <JobApplicationForm vacancyId={job.id}/>}
+              {methods.includes("direct") && (job.applicationEmail || job.applicationPhone) && <div className="jobs-direct-contact">
+                {job.applicationEmail && <a href={"mailto:" + job.applicationEmail}>Email employer</a>}
+                {job.applicationPhone && <a href={"tel:" + job.applicationPhone}>Call employer</a>}
+              </div>}
+              {methods.includes("external") && job.applicationUrl && /^https:\/\//i.test(job.applicationUrl) && <a className="jobs-button jobs-button-secondary" href={job.applicationUrl} target="_blank" rel="noopener noreferrer">Apply externally</a>}
+            </div>
+          </article>;
+        })}</div>}
       </section>
     </div>
   </main>;
