@@ -48,7 +48,7 @@ export async function GET() {
       coverLetter: String(row.coverLetter || ""),
       cvFileId: !isApplicant && row.cvFileId instanceof ObjectId ? row.cvFileId.toString() : null,
       status: String(row.status || "submitted"),
-      statusHistory: Array.isArray(row.statusHistory) ? row.statusHistory.slice(-20) : [],
+      statusHistory: Array.isArray(row.statusHistory) ? row.statusHistory.slice(-20).map((entry: Record<string, unknown>) => ({ status: String(entry.status || ""), createdAt: entry.createdAt instanceof Date ? entry.createdAt.toISOString() : null })) : [],
       createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : null,
       updatedAt: row.updatedAt instanceof Date ? row.updatedAt.toISOString() : null
     };
@@ -143,29 +143,30 @@ export async function PATCH(request: Request) {
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Provide an application ID and status." }, { status: parsed.kind === "too_large" ? 413 : 400, headers: NO_STORE });
   const idText = typeof parsed.value.id === "string" ? parsed.value.id : "";
   const status = String(parsed.value.status || "");
-  if (!ObjectId.isValid(idText) || !(EMPLOYER_STATUSES as readonly string[]).includes(status)) {
+  const isWithdrawal = status === "withdrawn";
+  if (!ObjectId.isValid(idText) || (!isWithdrawal && !(EMPLOYER_STATUSES as readonly string[]).includes(status))) {
     return NextResponse.json({ error: "Provide a valid application ID and supported employer status." }, { status: 400, headers: NO_STORE });
   }
   const db = await getDatabase();
   await ensureIndexes(db);
   const applications = db.collection("job_applications");
-  const application = await applications.findOne({ _id: new ObjectId(idText), employerId: user._id });
-  if (!application) return NextResponse.json({ error: "Application not found for a vacancy you own." }, { status: 404, headers: NO_STORE });
+  const application = await applications.findOne({ _id: new ObjectId(idText), ...(isWithdrawal ? { applicantId: user._id } : { employerId: user._id }) });
+  if (!application) return NextResponse.json({ error: isWithdrawal ? "Application not found for your account." : "Application not found for a vacancy you own." }, { status: 404, headers: NO_STORE });
   if (application.status === "withdrawn" || application.status === "unsuccessful" || application.status === "offer") {
     return NextResponse.json({ error: "This application is in a final state and cannot be changed from this screen." }, { status: 409, headers: NO_STORE });
   }
   if (application.status === status) return NextResponse.json({ ok: true, unchanged: true, status }, { headers: NO_STORE });
   const now = new Date();
   const updated = await applications.updateOne(
-    { _id: application._id, employerId: user._id, status: application.status },
+    { _id: application._id, ...(isWithdrawal ? { applicantId: user._id } : { employerId: user._id }), status: application.status },
     { $set: { status, updatedAt: now }, $push: { statusHistory: { status, actorId: user._id, createdAt: now } } }
   );
   if (updated.modifiedCount !== 1) return NextResponse.json({ error: "Application changed in another session. Refresh and try again." }, { status: 409, headers: NO_STORE });
   await db.collection("notifications").insertOne({
-    recipientId: application.applicantId,
-    type: "job_application_status_changed",
-    title: "Application status updated",
-    message: "Your application status changed to " + status.replaceAll("_", " ") + ".",
+    recipientId: isWithdrawal ? application.employerId : application.applicantId,
+    type: isWithdrawal ? "job_application_withdrawn" : "job_application_status_changed",
+    title: isWithdrawal ? "Candidate withdrew an application" : "Application status updated",
+    message: isWithdrawal ? "A candidate withdrew an application for a vacancy you own." : "Your application status changed to " + status.replaceAll("_", " ") + ".",
     read: false,
     createdAt: now,
     metadata: { applicationId: application._id.toString(), status }
