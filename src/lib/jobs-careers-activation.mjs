@@ -140,7 +140,7 @@ export async function activateVerifiedJobsPayment({ db, client, payment, transac
               paymentReference: reference, activatedAt: verifiedAt, expiresAt,
               discoverable: draft.content?.discoverable === true,
               autoRenewEnabled, autoRenewStatus: autoRenewEnabled ? "enabled" : "manual",
-              authorizationCode, customerEmail: current.customerEmail,
+              authorizationCode, customerEmail: autoRenewEnabled ? current.customerEmail : null,
               updatedAt: new Date()
             }, $setOnInsert: { createdAt: new Date() } },
             { upsert: true, session }
