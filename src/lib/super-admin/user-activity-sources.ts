@@ -151,7 +151,16 @@ export const USER_ACTIVITY_SOURCES: UserActivitySource[] = [
     collection: "job_cv_files",
     coverageStatus: "partial",
     earliestAvailability: "release_start",
-    notes: "CV metadata and ownership use the shared storefront MongoDB database; file bytes use configured private object storage. Ordinary downloads require owner or application-based employer authorization. Super Admin file-byte inspection still requires a dedicated audited access route; no public file URLs are exposed.",
+    notes: "CV metadata and ownership use the shared storefront MongoDB database; file bytes use configured private object storage. Ordinary downloads require owner or application-based employer authorization. Super Admin file-byte inspection requires recent MFA, a reason, and an access-log write before bytes are returned.",
+    perUser: true,
+  },
+  {
+    id: "jobs_careers_payments",
+    label: "Jobs & Careers payment records",
+    collection: "job_careers_payments",
+    coverageStatus: "partial",
+    earliestAvailability: "release_start",
+    notes: "Shows recorded Jobs & Careers payment initialization and verified status from this release. Provider verification/webhooks are authoritative; this timeline does not expose payment credentials or imply that an unresolved payment was successful.",
     perUser: true,
   },
   {
