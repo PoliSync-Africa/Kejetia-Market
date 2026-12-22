@@ -34,7 +34,7 @@ export async function GET(request: Request) {
   }
   const collection = db.collection("job_seeker_profiles");
   const [rows, total] = await Promise.all([
-    collection.find(filter, { projection: { ownerId: 0, paymentReference: 0, profile: 1, expiresAt: 1, activatedAt: 1 } })
+    collection.find(filter, { projection: { _id: 1, profile: 1, expiresAt: 1, activatedAt: 1 } })
       .sort({ activatedAt: -1, _id: -1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE).toArray(),
     collection.countDocuments(filter)
   ]);
