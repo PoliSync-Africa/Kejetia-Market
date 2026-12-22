@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     paymentStatus: "unpaid"
   }).toArray();
   if (drafts.length !== draftIds.length) return NextResponse.json({ error: "One or more selected drafts are missing, already submitted, or belong to another account." }, { status: 409, headers: NO_STORE });
-  if (type === "seeker_profile" && drafts[0].content?.title?.trim?.().length < 2) return NextResponse.json({ error: "Add a professional headline before activating your profile." }, { status: 400, headers: NO_STORE });
+  if (type === "seeker_profile" && !(typeof drafts[0].content?.title === "string" && drafts[0].content.title.trim().length >= 2)) return NextResponse.json({ error: "Add a professional headline before activating your profile." }, { status: 400, headers: NO_STORE });
   if (type === "hirer_package" && drafts.some(draft => typeof draft.content?.title !== "string" || draft.content.title.trim().length < 3 || typeof draft.content?.description !== "string" || draft.content.description.trim().length < 20)) {
     return NextResponse.json({ error: "Complete each vacancy title and job description before review and payment." }, { status: 400, headers: NO_STORE });
   }
