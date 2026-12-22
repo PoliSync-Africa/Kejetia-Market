@@ -154,7 +154,18 @@ export default function JobsPage() {
   const seekerDrafts = useMemo(() => drafts.filter(item => item.type === "seeker_profile"), [drafts]);
   const vacancyDrafts = useMemo(() => drafts.filter(item => item.type === "vacancy"), [drafts]);
 
-  function changeMode(next: Mode) {
+  async function changeMode(next: Mode) {
+    const snapshot = JSON.stringify({ type: mode, content });
+    const hasText = [content.title, content.summary, content.description, content.skills, content.qualifications, content.location, content.employerName]
+      .some(value => typeof value === "string" && value.trim().length > 0);
+    const dirty = hasText && snapshot !== lastSavedSnapshotRef.current;
+    if (dirty && signedIn === true) {
+      if (!window.confirm("Save your current draft before switching workflows? Choose Cancel to stay here and keep editing.")) return false;
+      await saveDraft(false);
+      if (lastSavedSnapshotRef.current !== snapshot) return false;
+    } else if (dirty && !window.confirm("This text has not been saved to your account. Switching workflows will discard it. Continue?")) {
+      return false;
+    }
     setMode(next);
     setContent(emptyContent(next));
     clientRequestIdRef.current = "";
@@ -162,6 +173,7 @@ export default function JobsPage() {
     setEditing(null);
     setMessage("");
     setError("");
+    return true;
   }
 
   function updateField(key: string, value: unknown) {
@@ -297,8 +309,8 @@ export default function JobsPage() {
           <h1>Find your next opportunity.</h1>
           <p>Discover work across Ghana, create a professional profile, or hire people for your next role—all with your existing Kejetia account.</p>
           <div className="jobs-hero-actions">
-            <button type="button" onClick={() => { changeMode("seeker_profile"); setDirectoryMode("jobs"); }} className="jobs-button jobs-button-primary">Find Jobs</button>
-            <button type="button" onClick={() => { changeMode("vacancy"); setDirectoryMode("candidates"); }} className="jobs-button jobs-button-secondary">Find Candidates</button>
+            <button type="button" onClick={() => { void changeMode("seeker_profile").then(changed => { if (changed) setDirectoryMode("jobs"); }); }} className="jobs-button jobs-button-primary">Find Jobs</button>
+            <button type="button" onClick={() => { void changeMode("vacancy").then(changed => { if (changed) setDirectoryMode("candidates"); }); }} className="jobs-button jobs-button-secondary">Find Candidates</button>
           </div>
         </div>
         <div className="jobs-hero-panel"><ShieldCheck size={22}/><strong>Your drafts stay private</strong><p>Unpaid drafts are saved to your account and are never shown in public job search.</p></div>
