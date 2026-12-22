@@ -50,7 +50,7 @@ test("desktop category bar contains functional promotion shortcuts and the Chris
   assert.match(home, /kejetia-header-santa-hat/, "a Santa hat is layered over the left side of the header logo");
   assert.match(css, /kejetia-header-santa-hat-band[^}]*background:#fff/, "the header logo Santa hat has a white brim");
   assert.match(css, /christmas-balloon-float 17s ease-in-out/, "balloons float at a slow pace");
-  assert.match(css, /christmas-word-mall\{animation-delay:1\.2s/i, "the light sequence is staggered across the complete greeting");
+  assert.match(css, /christmas-word-mall\{animation-delay:5\.5s/i, "the slow light sequence is staggered across the complete greeting");
   assert.match(css, /prefers-reduced-motion:reduce[^}]*christmas-word[^}]*animation:none!important/i, "headline light animation respects reduced-motion settings");
   assert.doesNotMatch(home, /className="kejetia-category-promo-title kj-christmas-promo-title"/);
   assert.match(css, /christmas-wishes-banner\{[^}]*background:linear-gradient\([^}]*#064b2d[^}]*#a51f2b/i, "Christmas banner uses a premium evergreen-to-ruby gradient");
