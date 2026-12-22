@@ -3,6 +3,9 @@ import { getDatabase } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
+function validHttpsUrl(value: string) { try { const parsed = new URL(value); return parsed.protocol === "https:" && Boolean(parsed.hostname) && !parsed.username && !parsed.password; } catch { return false; } }
+function validEmail(value: string) { const at = value.indexOf("@"); return at > 0 && at === value.lastIndexOf("@") && value.slice(at + 1).includes(".") && !value.includes(" "); }
+function validPhone(value: string) { const allowed = new Set("0123456789+(). -"); const trimmed = value.trim(); const digits = [...trimmed].filter(char => char >= "0" && char <= "9").length; return trimmed.length >= 7 && trimmed.length <= 30 && digits >= 7 && digits <= 20 && [...trimmed].every(char => allowed.has(char)); }
 const PAGE_SIZE = 20;
 
 let indexesPromise: Promise<void> | null = null;
@@ -54,12 +57,14 @@ export async function GET(request: Request) {
   return NextResponse.json({
     items: items.map(item => {
       const methods = Array.isArray(item.applicationMethods) ? item.applicationMethods.map(String) : [];
+      const publicEmail = String(item.applicationEmail || "").trim();
+      const publicPhone = String(item.applicationPhone || "").trim();
       const hasPublicDirectContact = item.contactExposure === true &&
-        (Boolean(String(item.applicationEmail || "").trim()) || Boolean(String(item.applicationPhone || "").trim()));
+        ((Boolean(publicEmail) && validEmail(publicEmail)) || (Boolean(publicPhone) && validPhone(publicPhone)));
       const applicationDeadlinePassed = item.deadline instanceof Date && item.deadline <= now;
       const usableMethods = (applicationDeadlinePassed ? [] : methods).filter(method =>
         method === "kejetia" ||
-        (method === "external" && typeof item.applicationUrl === "string" && /^https:\/\//i.test(item.applicationUrl)) ||
+        (method === "external" && typeof item.applicationUrl === "string" && validHttpsUrl(item.applicationUrl)) ||
         (method === "direct" && hasPublicDirectContact)
       );
       return {
@@ -86,8 +91,8 @@ export async function GET(request: Request) {
         applicationsClosed: applicationDeadlinePassed,
         ...(usableMethods.includes("external") && typeof item.applicationUrl === "string" ? { applicationUrl: item.applicationUrl } : {}),
         ...(usableMethods.includes("direct") ? {
-          ...(item.applicationEmail ? { applicationEmail: String(item.applicationEmail) } : {}),
-          ...(item.applicationPhone ? { applicationPhone: String(item.applicationPhone) } : {})
+          ...(publicEmail && validEmail(publicEmail) ? { applicationEmail: publicEmail } : {}),
+          ...(publicPhone && validPhone(publicPhone) ? { applicationPhone: publicPhone } : {})
         } : {}),
         publishedAt: item.publishedAt instanceof Date ? item.publishedAt.toISOString() : null,
         expiresAt: item.expiresAt instanceof Date ? item.expiresAt.toISOString() : null
