@@ -59,7 +59,7 @@ export async function POST(request: Request) {
   if (salaryDisclosure === "exact" && (salaryMin === null || salaryMin < 0)) return NextResponse.json({ error: "Provide a valid exact salary." }, { status: 400, headers: NO_STORE });
   if (typeof content.deadline === "string" && content.deadline) {
     const deadline = new Date(content.deadline + "T23:59:59.999Z");
-    if (!Number.isFinite(deadline.getTime()) || deadline <= new Date()) return NextResponse.json({ error: "The application deadline must be in the future." }, { status: 400, headers: NO_STORE });
+    if (!Number.isFinite(deadline.getTime()) || deadline.toISOString().slice(0, 10) !== content.deadline || deadline <= new Date()) return NextResponse.json({ error: "The application deadline must be in the future." }, { status: 400, headers: NO_STORE });
   }
   const officialIdText = process.env.KEJETIA_OFFICIAL_EMPLOYER_USER_ID || "";
   if (!ObjectId.isValid(officialIdText)) return NextResponse.json({ error: "Configure KEJETIA_OFFICIAL_EMPLOYER_USER_ID before creating fee-exempt official vacancies." }, { status: 503, headers: NO_STORE });
