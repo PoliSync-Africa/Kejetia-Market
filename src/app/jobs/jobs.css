@@ -45,3 +45,9 @@
 .jobs-payment-result p{line-height:1.6;color:#505861}
 .jobs-payment-result code{overflow-wrap:anywhere}
 @media(max-width:760px){.jobs-apply-actions{display:grid}.jobs-application-form{min-width:0}.jobs-payment-result{padding:20px;margin:3vh auto}}
+
+.jobs-candidate-skills{font-size:12px;line-height:1.6;color:#b94908;overflow-wrap:anywhere}
+.jobs-candidate-detail{font-size:12px;line-height:1.6;color:#59616a;overflow-wrap:anywhere}
+.jobs-candidate-detail strong{color:#202124}
+.jobs-pagination{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px;font-size:12px;color:#59616a}
+.jobs-pagination button{min-width:90px}
