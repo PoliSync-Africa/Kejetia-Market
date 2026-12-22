@@ -181,6 +181,10 @@ test("Jobs & Careers UI uses job seeker and employer entry points and reveals fe
   assert.ok(page.includes("Publish your skills to employers"));
   assert.ok(page.includes("Employer"));
   assert.ok(page.includes("Publish a vacancy"));
+  assert.ok(page.includes("Allow employers to discover my profile"));
+  assert.ok(page.includes("shared with employers only when you apply"));
+  assert.ok(!page.includes("Allow hirers"));
+  assert.ok(!page.includes("shared with hirers"));
   assert.ok(page.includes("setWorkflowStarted(true)"));
   assert.ok(page.includes("autoRenewProfileRequested"));
   assert.ok(page.includes("autoRenewVacanciesRequested"));
