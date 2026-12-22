@@ -100,6 +100,7 @@ export async function POST(request: Request) {
     if (profile.ownerId instanceof ObjectId) {
       const key = "jobs-profile-expired:" + profile._id.toString() + ":" + new Date(profile.expiresAt).toISOString();
       await sendOnce(db, profile.ownerId, key, "Job-seeker profile expired", "Your 60-day job-seeker profile period has ended. Renew to reactivate it; there is no grace period.", now);
+      await db.collection("job_seeker_profiles").updateOne({ _id: profile._id, status: "expired", expiresAt: profile.expiresAt, expiredNoticeSentAt: { $exists: false } }, { $set: { expiredNoticeSentAt: now } });
     }
   }
 
@@ -117,7 +118,23 @@ export async function POST(request: Request) {
     if (vacancy.ownerId instanceof ObjectId) {
       const key = "jobs-vacancy-expired:" + vacancy._id.toString() + ":" + new Date(vacancy.expiresAt).toISOString();
       await sendOnce(db, vacancy.ownerId, key, "Vacancy expired", "Your vacancy “" + String(vacancy.title || "Untitled vacancy").slice(0, 140) + "” has expired. It is no longer visible in public job search; there is no grace period.", now);
+      await db.collection("job_vacancies").updateOne({ _id: vacancy._id, status: "expired", expiresAt: vacancy.expiresAt, expiredNoticeSentAt: { $exists: false } }, { $set: { expiredNoticeSentAt: now } });
     }
+  }
+
+  const profilesNeedingExpiryNotice = await db.collection("job_seeker_profiles").find({ status: "expired", expiresAt: { $lte: now }, expiredNoticeSentAt: { $exists: false } }).limit(BATCH_SIZE).toArray();
+  for (const profile of profilesNeedingExpiryNotice) {
+    if (!(profile.ownerId instanceof ObjectId) || !(profile.expiresAt instanceof Date)) continue;
+    const key = "jobs-profile-expired:" + profile._id.toString() + ":" + profile.expiresAt.toISOString();
+    await sendOnce(db, profile.ownerId, key, "Job-seeker profile expired", "Your 60-day job-seeker profile period has ended. Renew to reactivate it; there is no grace period.", now);
+    await db.collection("job_seeker_profiles").updateOne({ _id: profile._id, status: "expired", expiresAt: profile.expiresAt, expiredNoticeSentAt: { $exists: false } }, { $set: { expiredNoticeSentAt: now } });
+  }
+  const vacanciesNeedingExpiryNotice = await db.collection("job_vacancies").find({ status: "expired", expiresAt: { $lte: now }, expiredNoticeSentAt: { $exists: false } }).limit(BATCH_SIZE).toArray();
+  for (const vacancy of vacanciesNeedingExpiryNotice) {
+    if (!(vacancy.ownerId instanceof ObjectId) || !(vacancy.expiresAt instanceof Date)) continue;
+    const key = "jobs-vacancy-expired:" + vacancy._id.toString() + ":" + vacancy.expiresAt.toISOString();
+    await sendOnce(db, vacancy.ownerId, key, "Vacancy expired", "Your vacancy “" + String(vacancy.title || "Untitled vacancy").slice(0, 140) + "” has expired. It is no longer visible in public job search; there is no grace period.", now);
+    await db.collection("job_vacancies").updateOne({ _id: vacancy._id, status: "expired", expiresAt: vacancy.expiresAt, expiredNoticeSentAt: { $exists: false } }, { $set: { expiredNoticeSentAt: now } });
   }
 
   return NextResponse.json({ ok: true, profileReminders, vacancyReminders, profilesExpired, vacanciesExpired, processedAt: now.toISOString() }, { headers: NO_STORE });
