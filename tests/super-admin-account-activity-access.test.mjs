@@ -5,13 +5,13 @@ import { readFile } from "node:fs/promises";
 test("sensitive account activity reads require recent MFA and fail closed on access-log failure", async () => {
   const source = await readFile(new URL("../src/app/api/super-admin/accounts/activity/route.ts", import.meta.url), "utf8");
   assert.match(source, /getCurrentSuperAdmin\(\{\s*requireRecentMfa:\s*true\s*\}\)/);
-  assert.match(source, /collection\("super_admin_access_log"\)\.insertOne/);
+  assert.match(source, /collection\("admin_audit_access_log"\)\.insertOne/);
   assert.ok(
-    source.indexOf('collection("super_admin_access_log").insertOne') < source.indexOf("const [sessions, activeSessions"),
+    source.indexOf('collection("admin_audit_access_log").insertOne') < source.indexOf("const [sessions, activeSessions"),
     "access must be recorded before private activity queries begin"
   );
   assert.ok(
-    source.indexOf('collection("super_admin_access_log").insertOne') < source.indexOf('const account = await db.collection("users").findOne'),
+    source.indexOf('collection("admin_audit_access_log").insertOne') < source.indexOf('const account = await db.collection("users").findOne'),
     "the access attempt must be recorded before any private account record is queried"
   );
   assert.match(source, /super_admin_account_activity_viewed/);
