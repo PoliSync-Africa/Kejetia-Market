@@ -75,3 +75,64 @@
 .jobs-my-application-heading label{display:grid;gap:5px;font-size:11px;font-weight:700}
 .jobs-my-application-heading select{border:1px solid #cfd4d9;background:#fff;border-radius:0;padding:8px 10px;color:#202124;font:inherit;font-size:12px}
 @media(max-width:760px){.jobs-my-records{padding:16px}.jobs-my-record-card,.jobs-my-application-heading{align-items:flex-start;flex-direction:column}.jobs-my-record-actions{display:grid;width:100%}.jobs-my-record-actions button{width:100%}}
+
+
+/* Jobs & Careers: clean, editorial interface using the approved Kejetia palette. */
+.jobs-page{background:#fff;color:#202124;padding:16px 20px 64px}
+.jobs-shell{max-width:1240px}
+.jobs-breadcrumb{margin-bottom:16px}
+.jobs-hero{grid-template-columns:minmax(0,1fr) 250px;gap:32px;padding:36px 40px;background:#202124;border-top:3px solid #F36F21}
+.jobs-hero h1{max-width:680px;font-size:clamp(34px,4vw,46px);letter-spacing:-.035em}
+.jobs-hero-copy>p{max-width:590px;font-size:15px;line-height:1.6}
+.jobs-hero-actions{gap:12px}
+.jobs-hero-choice{min-width:220px;min-height:68px;align-items:flex-start;flex-direction:column;gap:5px;padding:13px 16px;text-align:left}
+.jobs-hero-choice strong{font-size:15px}
+.jobs-hero-choice span{font-size:12px;font-weight:500;line-height:1.35}
+.jobs-hero-choice.jobs-button-primary span{color:#fff}
+.jobs-hero-choice.jobs-button-secondary{border-color:#747980;color:#fff}
+.jobs-hero-panel{background:#292c30;border-left:2px solid #F36F21;padding:18px}
+.jobs-workspace-grid{grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr);gap:20px;margin-top:24px;align-items:start}
+.jobs-panel,.jobs-my-records,.jobs-listings{background:#fff;border:1px solid #dfe2e5;border-radius:0;box-shadow:none}
+.jobs-panel{padding:24px}
+.jobs-panel-heading{margin-bottom:20px}
+.jobs-panel-heading h2,.jobs-listings-heading h2,.jobs-my-records h2{font-size:23px;letter-spacing:-.025em;font-weight:700}
+.jobs-section-label{color:#697079}
+.jobs-mode-switch{display:grid;grid-template-columns:1fr 1fr;border:1px solid #d9dde1;background:#f5f6f7;margin-bottom:12px}
+.jobs-mode-switch button{min-height:44px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:#4c5157;font-weight:650}
+.jobs-mode-switch button.active{background:#fff;color:#202124;border-bottom-color:#F36F21;box-shadow:none}
+.jobs-mode-intro{margin:0 0 14px;color:#4c5157;font-size:14px;line-height:1.5}
+.jobs-workflow-fee{display:flex;flex-direction:column;gap:4px;padding:12px 14px;margin-bottom:20px;background:#f7f7f8;border-left:3px solid #F36F21}
+.jobs-workflow-fee strong{font-size:14px;color:#202124}
+.jobs-workflow-fee span{font-size:12px;line-height:1.45;color:#5c6269}
+.jobs-editor form{gap:16px}
+.jobs-editor label{gap:7px;color:#30343a;font-size:13px;font-weight:650}
+.jobs-editor input:not([type=checkbox]):not([type=file]),.jobs-editor select,.jobs-editor textarea,.jobs-my-application select{border:1px solid #c9ced3;border-radius:0;background:#fff;color:#202124;min-height:44px;padding:11px 12px;font:inherit;box-shadow:none;outline-offset:2px}
+.jobs-editor textarea{min-height:108px;resize:vertical}
+.jobs-editor input:focus,.jobs-editor select:focus,.jobs-editor textarea:focus,.jobs-search input:focus{outline:2px solid #F36F21;border-color:#F36F21}
+.jobs-editor input::placeholder,.jobs-editor textarea::placeholder{color:#8a9096}
+.jobs-form-row{gap:14px}
+.jobs-button{border-radius:0;min-height:42px;transition:background-color .15s,border-color .15s,color .15s}
+.jobs-button-primary{background:#F36F21;color:#fff}
+.jobs-button-primary:hover:not(:disabled){background:#dc5c14}
+.jobs-button-secondary{border-color:#aeb4ba;color:#202124;background:#fff}
+.jobs-button-secondary:hover:not(:disabled){background:#f2f3f4;border-color:#697079}
+.jobs-editor-actions{gap:10px}
+.jobs-small-note{font-size:12px;line-height:1.5;color:#697079}
+.jobs-auto-renew-option{display:flex;align-items:flex-start;gap:9px;padding:12px;background:#f7f7f8;border:1px solid #e0e3e6;font-size:12px!important;line-height:1.5;font-weight:500!important}
+.jobs-auto-renew-option input{margin-top:3px;accent-color:#F36F21;flex:0 0 auto}
+.jobs-draft,.jobs-my-record-card{border-radius:0;border-color:#e0e3e6}
+.jobs-draft-actions button{border-radius:0}
+.jobs-candidate-note{background:#f7f7f8;border-left:3px solid #F36F21}
+.jobs-candidate-note h3{font-size:16px}
+.jobs-candidate-note p,.jobs-empty{font-size:13px;line-height:1.55}
+.jobs-my-records,.jobs-listings{margin-top:24px;padding:26px}
+.jobs-search{border-radius:0;border-color:#c9ced3;box-shadow:none}
+.jobs-search button{border-radius:0;background:#202124;color:#fff}
+.jobs-vacancy-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.jobs-vacancy-card{border:1px solid #dfe2e5;border-radius:0;box-shadow:none;padding:18px}
+.jobs-vacancy-card h3{font-size:17px;line-height:1.35}
+.jobs-job-type,.jobs-workplace{border-radius:0}
+.jobs-no-results{border:1px dashed #c9ced3;border-radius:0;background:#fafafa;padding:32px}
+.jobs-alert{border-radius:0}
+@media(max-width:900px){.jobs-hero{grid-template-columns:1fr;padding:30px}.jobs-hero-panel{max-width:none}.jobs-workspace-grid{grid-template-columns:1fr}.jobs-vacancy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.jobs-page{padding:12px 12px 40px}.jobs-hero{padding:24px 18px;gap:20px}.jobs-hero h1{font-size:32px}.jobs-hero-actions{display:grid;grid-template-columns:1fr}.jobs-hero-choice{width:100%;min-width:0}.jobs-panel,.jobs-my-records,.jobs-listings{padding:17px}.jobs-vacancy-grid{grid-template-columns:1fr}.jobs-form-row{grid-template-columns:1fr}.jobs-panel-heading h2,.jobs-listings-heading h2,.jobs-my-records h2{font-size:21px}}
