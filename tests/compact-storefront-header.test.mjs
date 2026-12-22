@@ -142,7 +142,7 @@ test("desktop category bar uses Shark grey while preserving the orange Categorie
 });
 
 
-test("desktop category bar labels and orange Categories button use white text", () => {
+test("desktop category labels use white on Shark grey and charcoal on brand orange for WCAG AA", () => {
   const whiteTextRules = css.slice(css.lastIndexOf("Desktop category labels must contrast clearly"));
   assert.match(whiteTextRules, /\.trust-strip\.kejetia-benefits-strip,[\s\S]*?color: #ffffff !important/);
   assert.match(whiteTextRules, /\.kejetia-category-mega-trigger\s*\{[\s\S]*?color: #ffffff !important/);
