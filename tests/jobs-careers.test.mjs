@@ -252,8 +252,9 @@ test("Applied jobs endpoint returns only the signed-in applicant's own applicati
   assert.ok(route.includes("getCurrentUser()"));
   assert.ok(route.includes("if (!applicant)"));
   assert.ok(route.includes("{ applicantId: applicant._id }"));
-  assert.ok(route.includes("applicantContact: 0"));
-  assert.ok(route.includes("applicantProfile: 0"));
-  assert.ok(route.includes("coverLetter: 0"));
-  assert.ok(route.includes('limit(100)'));
+  assert.ok(route.includes("projection: { _id: 1, vacancyId: 1, status: 1, createdAt: 1, updatedAt: 1 }"), "return only explicit non-sensitive application summary fields");
+  assert.ok(!route.includes("applicantContact: 1"));
+  assert.ok(!route.includes("applicantProfile: 1"));
+  assert.ok(!route.includes("coverLetter: 1"));
+  assert.ok(route.includes("limit(100)"));
 });
