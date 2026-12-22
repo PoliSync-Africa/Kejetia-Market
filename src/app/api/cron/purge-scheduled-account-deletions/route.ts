@@ -62,6 +62,10 @@ export async function POST(request: Request) {
   let deferred = 0;
   for (const user of candidates) {
     const sellerId = user._id.toString();
+    if (process.env.KEJETIA_OFFICIAL_EMPLOYER_USER_ID && sellerId === process.env.KEJETIA_OFFICIAL_EMPLOYER_USER_ID) {
+      await deferScheduledDeletion(db, user._id, now, "protected_official_employer_account");
+      continue;
+    }
     const activeClaim = await db.collection("orders").findOne({
       $or: [
         { buyerId: user._id, $or: [
