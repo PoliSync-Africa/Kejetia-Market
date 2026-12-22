@@ -241,29 +241,29 @@ export async function GET(request: Request) {
     ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("job_drafts").find(
-      withCursor({ ownerId: id }, "createdAt", cursor),
+      withCursor({ ownerId: id }, "updatedAt", cursor),
       { projection: { type: 1, status: 1, paymentStatus: 1, createdAt: 1, updatedAt: 1 } }
-    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+    ).sort({ updatedAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("job_applications").find(
-      withCursor({ $or: [{ applicantId: id }, { vacancyOwnerId: id }] }, "createdAt", cursor),
+      withCursor({ $or: [{ applicantId: id }, { vacancyOwnerId: id }] }, "updatedAt", cursor),
       { projection: { status: 1, applicantId: 1, vacancyOwnerId: 1, vacancyId: 1, createdAt: 1, updatedAt: 1, statusHistory: 1 } }
-    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+    ).sort({ updatedAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("job_seeker_profiles").find(
-      withCursor({ ownerId: id }, "createdAt", cursor),
+      withCursor({ ownerId: id }, "updatedAt", cursor),
       { projection: { status: 1, paymentStatus: 1, discoverable: 1, expiresAt: 1, createdAt: 1, updatedAt: 1 } }
-    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+    ).sort({ updatedAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("job_vacancies").find(
-      withCursor({ ownerId: id }, "createdAt", cursor),
+      withCursor({ ownerId: id }, "updatedAt", cursor),
       { projection: { title: 1, status: 1, paymentStatus: 1, official: 1, expiresAt: 1, createdAt: 1, updatedAt: 1 } }
-    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+    ).sort({ updatedAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("job_careers_payments").find(
-      withCursor({ userId: id }, "createdAt", cursor),
+      withCursor({ userId: id }, "updatedAt", cursor),
       { projection: { type: 1, status: 1, providerStatus: 1, amountGhs: 1, currency: 1, createdAt: 1, updatedAt: 1 } }
-    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+    ).sort({ updatedAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("job_cv_files").find(
       withCursor({ ownerId: id }, "createdAt", cursor),
