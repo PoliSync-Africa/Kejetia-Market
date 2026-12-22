@@ -28,7 +28,7 @@ export async function GET(request: Request) {
   // Persist the access attempt before querying either the account record or its
   // private activity timeline, including attempts for IDs that do not resolve.
   try {
-    await db.collection("admin_audit_log").insertOne({
+    await db.collection("super_admin_access_log").insertOne({
       actorId: admin._id,
       actorType: "super_admin",
       action: "super_admin_account_activity_viewed",
