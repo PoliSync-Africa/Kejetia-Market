@@ -20,6 +20,13 @@ type Account = {
 type Sanction = { id: string; targetId: string; targetRole: string; action: string; reason: string; status: string; actorType: string; nextStatus: string | null; createdAt: string | null };
 type Activity = { account: { id: string; name: string; email: string | null; phone: string | null; role: string; sellerStatus: string | null; status: string; adsFrozen: boolean; createdAt: string | null }; totals: { activeSessions: number; lastSignIn: string | null; listings: number; liveListings: number; promotions: number; sanctions: number; complaintsFiled: number; complaintsAbout: number }; timeline: Array<{ at: string; kind: string; text: string; source: string; eventId: string }>; pagination: { pageSize: number; nextCursor: string | null; hasMore: boolean }; sourceCoverage: Array<{ id: string; label: string; status: string; earliestAvailability: string; note: string }>; coverageStatus: string; earliestAvailableAt: string | null; historyUnavailable: boolean; recordedEvents: number; note: string; limitations: string[] };
 type Payload = { summary: Summary; accounts: Account[]; sanctions: Sanction[]; pagination: { page: number; pageSize: number; totalItems: number; totalPages: number } };
+type PrivateMessages = {
+  accountId: string;
+  source: string;
+  coverage: { status: string; earliestAvailableAt: string | null; note: string };
+  items: Array<{ id: string; conversationId: string; productId: string; senderId: string; recipientId: string; text: string; createdAt: string | null }>;
+  pagination: { page: number; pageSize: number; totalItems: number; totalPages: number; hasMore: boolean };
+};
 
 export default function SuperAdminAccountsPage() {
   const [data, setData] = useState<Payload | null>(null);
@@ -30,6 +37,7 @@ export default function SuperAdminAccountsPage() {
   const [message, setMessage] = useState("Loading account governance report…");
   const [busy, setBusy] = useState(false);
   const [activity, setActivity] = useState<Activity | null>(null);
+  const [privateMessages, setPrivateMessages] = useState<PrivateMessages | null>(null);
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -60,6 +68,29 @@ export default function SuperAdminAccountsPage() {
     } catch (error) { setMessage(error instanceof Error ? error.message : "Account activity could not be loaded."); }
     finally { setBusy(false); }
   }, []);
+
+  async function inspectMessages(id: string, page = 1, append = false) {
+    const reason = window.prompt("Enter the reason for accessing private buyer-vendor messages (minimum 10 characters):");
+    if (reason === null) return;
+    if (reason.trim().length < 10) { setMessage("Enter an access reason of at least 10 characters."); return; }
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/super-admin/accounts/" + encodeURIComponent(id) + "/messages", {
+        method: "POST",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ reason: reason.trim(), page, pageSize: 25 })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Private messages could not be inspected.");
+      const next = payload as PrivateMessages;
+      setPrivateMessages(previous => append && previous?.accountId === id
+        ? { ...next, items: [...previous.items, ...next.items] }
+        : next);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Private messages could not be inspected.");
+    } finally { setBusy(false); }
+  }
 
   // Complaints link here with ?account=<record ID> to open that account's activity directly.
   useEffect(() => {
@@ -121,7 +152,7 @@ export default function SuperAdminAccountsPage() {
       {data && <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginTop: 16 }}><small>{count(data.pagination.totalItems)} accounts · page {data.pagination.page} of {Math.max(1, data.pagination.totalPages)}</small><div className="advertise-review-actions"><button type="button" className="button button-secondary" disabled={busy || page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>Previous</button><button type="button" className="button button-secondary" disabled={busy || page >= data.pagination.totalPages} onClick={() => setPage(p => p + 1)}>Next</button></div></div>}
     </section>
     {activity && <section id="account-activity" className="dashboard-card" style={{ marginTop: 18 }}>
-      <div className="card-heading"><Eye /><div><h2>Account activity: {activity.account.name}</h2><p>{activity.account.phone || activity.account.email || activity.account.id} · {activity.account.role}{activity.account.sellerStatus ? ` · seller ${activity.account.sellerStatus.replaceAll("_", " ")}` : ""} · {activity.account.status.replaceAll("_", " ")}{activity.account.adsFrozen ? " · advertising frozen" : ""}</p></div><button type="button" className="button button-secondary" onClick={() => setActivity(null)}>Close</button></div>
+      <div className="card-heading"><Eye /><div><h2>Account activity: {activity.account.name}</h2><p>{activity.account.phone || activity.account.email || activity.account.id} · {activity.account.role}{activity.account.sellerStatus ? ` · seller ${activity.account.sellerStatus.replaceAll("_", " ")}` : ""} · {activity.account.status.replaceAll("_", " ")}{activity.account.adsFrozen ? " · advertising frozen" : ""}</p></div><button type="button" className="button button-secondary" disabled={busy} onClick={() => void inspectMessages(activity.account.id)}><Eye size={14} /> Inspect buyer-vendor messages</button><button type="button" className="button button-secondary" onClick={() => setActivity(null)}>Close</button></div>
       <p><small>Record ID: {activity.account.id}</small></p>
       <section className="metric-grid" aria-label="Account activity totals" style={{ marginBottom: 16 }}>
         <div className="metric-card"><span>Signed-in sessions</span><strong>{count(activity.totals.activeSessions)}</strong><small>Last sign-in: {activity.totals.lastSignIn ? new Date(activity.totals.lastSignIn).toLocaleString() : "none recorded"}</small></div>
@@ -136,6 +167,13 @@ export default function SuperAdminAccountsPage() {
       </div>
       {activity.timeline.length === 0 ? <div className="loading-card">No activity is recorded for this account.</div> : <div style={{ overflowX: "auto" }}><table className="admin-table" style={{ width: "100%" }}><thead><tr><th>When</th><th>Type</th><th>What happened</th></tr></thead><tbody>{activity.timeline.map((event, index) => <tr key={event.at + index}><td>{new Date(event.at).toLocaleString()}</td><td>{event.kind}</td><td style={{ overflowWrap: "anywhere" }}>{event.text}</td></tr>)}</tbody></table></div>}
       <p className="admin-dashboard-footnote">{activity.note}</p>
+    </section>}
+    {privateMessages && <section className="dashboard-card" style={{ marginTop: 18 }}>
+      <div className="card-heading"><Eye /><div><h2>Private buyer-vendor messages</h2><p>Account ID: {privateMessages.accountId} · {privateMessages.pagination.totalItems} retained messages</p></div><button type="button" className="button button-secondary" onClick={() => setPrivateMessages(null)}>Close messages</button></div>
+      <p className="admin-dashboard-footnote">Privileged access is logged. Message inspection is read-only and does not mark messages as read.</p>
+      <p className="admin-dashboard-footnote">Coverage: {privateMessages.coverage.status}. {privateMessages.coverage.note}</p>
+      {privateMessages.items.length === 0 ? <div className="loading-card">No retained buyer-vendor messages were found for this account.</div> : <div style={{ overflowX: "auto" }}><table className="admin-table" style={{ width: "100%" }}><thead><tr><th>When</th><th>Conversation</th><th>Sender</th><th>Recipient</th><th>Message</th></tr></thead><tbody>{privateMessages.items.map(item => <tr key={item.id}><td>{item.createdAt ? new Date(item.createdAt).toLocaleString() : "Timestamp unavailable"}</td><td><small>{item.conversationId}</small></td><td><small>{item.senderId}</small></td><td><small>{item.recipientId}</small></td><td style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{item.text}</td></tr>)}</tbody></table></div>}
+      {privateMessages.pagination.hasMore && <div style={{ marginTop: 16 }}><button type="button" className="button button-secondary" disabled={busy} onClick={() => void inspectMessages(privateMessages.accountId, privateMessages.pagination.page + 1, true)}>Load more messages</button></div>}
     </section>}
     <section className="dashboard-card" style={{ marginTop: 18 }}>
       <div className="card-heading"><ShieldAlert /><div><h2>Disciplinary history</h2><p>Recent warnings, suspensions and reactivations for accounts in the current directory page.</p></div></div>
