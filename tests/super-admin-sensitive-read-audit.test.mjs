@@ -1,0 +1,25 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = path => readFile(new URL(path, import.meta.url), "utf8");
+
+test("sensitive Super Admin list and configuration reads are audited before data is released", async () => {
+  const cases = [
+    ["../src/app/api/super-admin/staff/route.ts", "super_admin_staff_list_viewed"],
+    ["../src/app/api/admin/products/route.ts", "super_admin_product_list_viewed"],
+    ["../src/app/api/admin/settings/route.ts", "super_admin_platform_settings_viewed"]
+  ];
+
+  for (const [path, action] of cases) {
+    const source = await read(path);
+    const start = source.indexOf("export async function GET");
+    assert.ok(start >= 0, `Expected GET handler in ${path}`);
+    const nextHandler = source.indexOf("\nexport async function ", start + 1);
+    const handler = source.slice(start, nextHandler < 0 ? source.length : nextHandler);
+    assert.match(handler, /admin_audit_log/, `${path} must record privileged read access`);
+    assert.ok(handler.includes(action), `${path} must use action ${action}`);
+    assert.match(handler, /status:\s*503/, `${path} must fail closed if audit persistence fails`);
+    assert.match(handler, /Cache-Control.*no-store/s, `${path} must not cache privileged responses`);
+  }
+});
