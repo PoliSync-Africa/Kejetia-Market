@@ -41,6 +41,15 @@ export async function POST(request: Request, context: Context) {
   }, { projection: { profile: 1, expiresAt: 1 } });
   if (!profile) return NextResponse.json({ error: "Activate a current job-seeker profile before applying." }, { status: 409, headers: NO_STORE });
 
+  const rawCvFileId = profile.profile?.cvFileId;
+  let cvFileId: ObjectId | null = null;
+  if (typeof rawCvFileId === "string" && rawCvFileId.trim()) {
+    if (!ObjectId.isValid(rawCvFileId)) return NextResponse.json({ error: "The CV attached to your profile is invalid. Update your profile before applying." }, { status: 409, headers: NO_STORE });
+    const cv = await db.collection("job_cv_files").findOne({ _id: new ObjectId(rawCvFileId), ownerId: applicant._id, deletedAt: { $exists: false } }, { projection: { _id: 1 } });
+    if (!cv) return NextResponse.json({ error: "The CV attached to your profile is unavailable. Upload it again before applying." }, { status: 409, headers: NO_STORE });
+    cvFileId = cv._id;
+  }
+
   const applications = db.collection("job_applications");
   await applications.createIndex({ vacancyId: 1, applicantId: 1 }, { unique: true, name: "job_applications_vacancy_applicant_unique" });
   await applications.createIndex({ vacancyOwnerId: 1, createdAt: -1 }, { name: "job_applications_hirer_created" });
@@ -61,7 +70,8 @@ export async function POST(request: Request, context: Context) {
           summary: String(profile.profile?.summary || "").slice(0, 12000),
           skills: Array.isArray(profile.profile?.skills) ? profile.profile.skills.slice(0, 50) : [],
           qualifications: String(profile.profile?.qualifications || "").slice(0, 5000),
-          experience: String(profile.profile?.experience || "").slice(0, 5000)
+          experience: String(profile.profile?.experience || "").slice(0, 5000),
+          cvFileId
         },
         status: "submitted",
         createdAt: now,
