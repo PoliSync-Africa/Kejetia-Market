@@ -1,4 +1,5 @@
 export const JOBS_CAREERS_PRICING = Object.freeze({
+  feesEnabled: false,
   seekerProfileGhs: 30,
   hirerPackageGhs: 50,
   validityDays: 60,
@@ -45,6 +46,20 @@ export function normalizeJobDraft(input, kind) {
   if (typeof result.experience === "string") result.experience = result.experience.trim().slice(0, 5000);
   if (kind === "seeker_profile" && result.discoverable !== true) result.discoverable = false;
   if (kind === "vacancy") {
+    for (const key of ["salaryMin", "salaryMax"]) {
+      if (result[key] === "" || result[key] === null || result[key] === undefined) {
+        delete result[key];
+      } else {
+        const amount = Number(result[key]);
+        if (!Number.isFinite(amount) || amount < 0 || amount > 1000000) {
+          return { ok: false, error: "Salary must be between GH₵0 and GH₵1,000,000 per month." };
+        }
+        result[key] = Math.round(amount * 100) / 100;
+      }
+    }
+    if (result.salaryMin !== undefined && result.salaryMax !== undefined && result.salaryMin > result.salaryMax) {
+      return { ok: false, error: "Minimum salary cannot exceed maximum salary." };
+    }
     if (Array.isArray(result.applicationMethods)) result.applicationMethods = [...new Set(result.applicationMethods.filter(v => ["kejetia", "direct", "external"].includes(v)))];
     if (typeof result.applicationMethods === "string") result.applicationMethods = [result.applicationMethods].filter(v => ["kejetia", "direct", "external"].includes(v));
   }

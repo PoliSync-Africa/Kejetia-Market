@@ -3,15 +3,18 @@ import { getResponsiveHeroImageSrcSet, getResponsiveHeroImageUrl } from "@/lib/h
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2, Crown, Megaphone, Globe,
   Clock3, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, Plus, LoaderCircle, Volume2, Send, MessageCircle,
   PackageCheck, Phone, Search, SlidersHorizontal, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, LogIn, X, Settings, CircleHelp, Flag, Accessibility, LogOut, LayoutGrid,
-  ChevronRight, CreditCard, FileText, Cookie, Mail, LockKeyhole
+  FileText
 } from "lucide-react";
 import { categories } from "@/data/products";
+import { getCategoryPhotography } from "@/data/category-photography";
+import { normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 import type { Product } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
@@ -94,10 +97,10 @@ function safeAdActionHref(value: unknown): string {
 const categoryTranslations: Record<Language, Record<string, string>> = {
   en: {},
   tw: {
-    "Phones & tablets":"Telefon ne tablyɛt", Fashion:"Ntade ne ahosiesie", "Home & living":"Fie nneɛma", Computing:"Kɔmputa", Beauty:"Ahosiesie", Groceries:"Nnuan ne nneɛma a wɔtɔ daa", Appliances:"Fie mfiri", "Sports & outdoors":"Agodie ne abɔnten", "Baby & kids":"Mmɔfra ne nkokoaa", Automotive:"Kar ne akwantuo", "Books & stationery":"Nwoma ne kyerɛwdeɛ", "Health & wellness":"Apɔwmuden", "Pet supplies":"Mmoa a wɔyɛ fie", "Office supplies":"Adwumayɛbea nneɛma", "Jewelry & watches":"Ahosiesie ne dɔn", Furniture:"Fie dan nneɛma", "Garden & outdoors":"Turo ne abɔnten", "Food & drinks":"Nnuan ne anonne"
+    Electronics:"Mfiri a wɔde di dwuma", "Phones & tablets":"Telefon ne tablyɛt", Fashion:"Ntade ne ahosiesie", "Home & living":"Fie nneɛma", Computing:"Kɔmputa", Beauty:"Ahosiesie", Groceries:"Nnuan ne nneɛma a wɔtɔ daa", Appliances:"Fie mfiri", "Sports & outdoors":"Agodie ne abɔnten", "Baby & kids":"Mmɔfra ne nkokoaa", "Toys & games":"Agode ne agodie", Automotive:"Kar ne akwantuo", "Books & stationery":"Nwoma ne kyerɛwdeɛ", "Health & wellness":"Apɔwmuden", "Pet supplies":"Mmoa a wɔyɛ fie", "Office supplies":"Adwumayɛbea nneɛma", "Jewelry & watches":"Ahosiesie ne dɔn", Furniture:"Fie dan nneɛma", "Garden & outdoors":"Turo ne abɔnten", "Tools & hardware":"Nnwinnade ne hardware", "Food & drinks":"Nnuan ne anonne", Other:"Nneɛma afoforo"
   },
   fr: {
-    "Phones & tablets":"Téléphones et tablettes", Fashion:"Mode", "Home & living":"Maison et décoration", Computing:"Informatique", Beauty:"Beauté", Groceries:"Épicerie", Appliances:"Électroménager", "Sports & outdoors":"Sport et plein air", "Baby & kids":"Bébés et enfants", Automotive:"Automobile", "Books & stationery":"Livres et papeterie", "Health & wellness":"Santé et bien-être", "Pet supplies":"Articles pour animaux", "Office supplies":"Fournitures de bureau", "Jewelry & watches":"Bijoux et montres", Furniture:"Mobilier", "Garden & outdoors":"Jardin et plein air", "Food & drinks":"Aliments et boissons"
+    Electronics:"Électronique", "Phones & tablets":"Téléphones et tablettes", Fashion:"Mode", "Home & living":"Maison et décoration", Computing:"Informatique", Beauty:"Beauté", Groceries:"Épicerie", Appliances:"Électroménager", "Sports & outdoors":"Sport et plein air", "Baby & kids":"Bébés et enfants", "Toys & games":"Jouets et jeux", Automotive:"Automobile", "Books & stationery":"Livres et papeterie", "Health & wellness":"Santé et bien-être", "Pet supplies":"Articles pour animaux", "Office supplies":"Fournitures de bureau", "Jewelry & watches":"Bijoux et montres", Furniture:"Mobilier", "Garden & outdoors":"Jardin et plein air", "Tools & hardware":"Outils et quincaillerie", "Food & drinks":"Aliments et boissons", Other:"Autres produits"
   }
 };
 
@@ -150,7 +153,8 @@ function mapCatalogueItems(rawItems: unknown): MarketplaceProduct[] {
   });
   return validItems.map((item) => {
     const images = Array.isArray(item.images) ? item.images.filter((v): v is string => typeof v === "string" && v.trim().length > 0).slice(0, 5) : [];
-    const category = typeof item.category === "string" && item.category.trim() ? item.category.trim() : "General";
+    const rawCategory = typeof item.category === "string" && item.category.trim() ? item.category.trim() : "";
+    const category = normalizeMarketplaceCategory(rawCategory) || rawCategory || "Other";
     const sellerName = typeof item.sellerName === "string" && item.sellerName.trim()
       ? item.sellerName.trim() : typeof item.seller === "string" && item.seller.trim() ? item.seller.trim() : "Marketplace vendor";
     const storeName = typeof item.sellerStoreName === "string" ? item.sellerStoreName.trim() : "";
@@ -341,6 +345,7 @@ const HEADER_ANNOUNCEMENT_GROUPS: readonly (readonly HeaderAnnouncement[])[] = [
 type SeoProductLink = { slug: string; name: string };
 
 export default function HomePage({ seoProductLinks = [], initialCatalogueStatus = "unavailable", mobileLayout: phoneDevice = false }: { seoProductLinks?: SeoProductLink[]; initialCatalogueStatus?: "available" | "empty" | "unavailable"; mobileLayout?: boolean }) {
+  const router = useRouter();
   // Phones are recognised on the server; a narrow window on any other device
   // switches to the same single mobile storefront once the page has loaded.
   const [narrowViewport, setNarrowViewport] = useState(false);
@@ -433,15 +438,6 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
         hoverCloseTimer = null;
       }
     }
-    const hoverMenuSelectors = [
-      ".workspace-menu-row, .workspace-menu-panel",
-      ".header-filter-wrap, .mobile-filter-panel",
-      ".kejetia-category-mega-wrap, .kejetia-category-mega-menu",
-      ".storefront-language-wrap",
-      ".account-switcher-wrap",
-      ".saved-wrap, .mobile-saved-panel",
-      ".header-support-menu-wrap",
-    ];
     function closeDropdownsOutside(event: PointerEvent) {
       const target = event.target;
       if (!(target instanceof Element)) return;
@@ -695,16 +691,6 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [visibleNavCategoryCount, setVisibleNavCategoryCount] = useState(8);
-  useEffect(() => {
-    const updateVisibleNavCategories = () => {
-      const width = window.innerWidth;
-      setVisibleNavCategoryCount(width >= 1440 ? 8 : width >= 1280 ? 7 : width >= 1080 ? 6 : width >= 760 ? 5 : 4);
-    };
-    updateVisibleNavCategories();
-    window.addEventListener("resize", updateVisibleNavCategories);
-    return () => window.removeEventListener("resize", updateVisibleNavCategories);
-  }, []);
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [megaMenuActiveCategory, setMegaMenuActiveCategory] = useState("Featured");
   const [headerFiltersOpen, setHeaderFiltersOpen] = useState(false);
@@ -1751,7 +1737,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
 
   function toggleWishlist(id: string) {
     if (!isAuthenticated) {
-      window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved");
+      router.push("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved");
       return;
     }
     const next = toggleSavedItem({ ids: wishlist, savedAt: wishlistSavedAt }, id, Date.now());
@@ -1891,7 +1877,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
         <div className="market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
           <MarketplaceAnnouncementMarquee
             label="Marketplace announcements"
-            items={[...activeAdCampaigns.filter(ad => ad.placement === "top_strip" && ad.creativeText.trim()).map(ad => <AdvertisingTrackedLink key={`sponsored-${ad.id}`} href={safeAdActionHref(ad.ctaHref) || "/advertise"} campaignId={ad.id} className="market-announcement-promo kj-marquee-sponsored">
+            items={[<span key="kejetia-christmas-wish" className="kj-christmas-wish"><span className="kj-christmas-santa" role="img" aria-label="Santa Claus">🎅</span><span>Merry Christmas from Kejetia Online Mall! Wishing you joy, peace and wonderful finds this festive season.</span></span>, ...activeAdCampaigns.filter(ad => ad.placement === "top_strip" && ad.creativeText.trim()).map(ad => <AdvertisingTrackedLink key={`sponsored-${ad.id}`} href={safeAdActionHref(ad.ctaHref) || "/advertise"} campaignId={ad.id} className="market-announcement-promo kj-marquee-sponsored">
               <span className="kj-marquee-sponsored-tag">Sponsored</span>
               <AnimatedAnnouncementText text={ad.creativeText.trim()} animation={ad.textAnimation} />
             </AdvertisingTrackedLink>), ...HEADER_ANNOUNCEMENT_GROUPS.flatMap((group) => group).map((item, index) => <Link
@@ -1931,7 +1917,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
                 <Store size={14} strokeWidth={2} aria-hidden="true" />
                 <strong>Sell on Kejetia</strong>
                 <span className="market-announcement-service-detail">List products · 1-month free trial</span>
-                <Link href="/seller/register" className="market-announcement-service-action">Start <ArrowRight size={11} aria-hidden="true" /></Link>
+                <Link href="/seller/register" className="market-announcement-service-action">Register as a vendor <ArrowRight size={11} aria-hidden="true" /></Link>
               </div>,
               <div className="market-announcement-service-item" key="trusted-business-partners">
                 <Building2 size={14} strokeWidth={2} aria-hidden="true" />
@@ -1993,6 +1979,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
               unoptimized
               priority
             />
+            <span className="kejetia-christmas-hat" aria-hidden="true"><span /></span>
           </Link>
           <form className="search-bar kejetia-ai-search-bar" onSubmit={(event) => { event.preventDefault(); setSearchResultsVisible(true); if (search.trim()) void trackMarketplaceEvent("search"); setVisualMatches(null); void askAssistant(search); }}>
             <button type="button" className="search-tool-button search-add-button" aria-label="Add a product photo" title="Add a product photo" disabled={visualSearchLoading} onClick={() => imageSearchInputRef.current?.click()}>{visualSearchLoading ? <LoaderCircle size={19} className="search-spin" /> : <Plus size={22} strokeWidth={1.8} />}</button>
@@ -2084,7 +2071,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
               <span className="messages-head-icon"><MessageCircle />{messagesUnreadCount > 0 && <i>{messagesUnreadCount > 99 ? "99+" : messagesUnreadCount}</i>}</span>
               <span>Messages</span>
             </Link>
-            <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label={notificationsUnreadCount > 0 ? `${t("notifications")}, ${notificationsUnreadCount} ${t("unread")}` : t("notifications")} aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>{t("notifications")}</span>{notificationsUnreadCount > 0 && <i className="kj-header-bell-badge" aria-hidden="true">{notificationsUnreadCount > 99 ? "99+" : notificationsUnreadCount}</i>}</button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label={t("notifications")}><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">{t("loadingNotifications")}</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">{t("caughtUp")}</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? t("loadingNotifications") : t("loadOlder")}</button></div>}</div>}</div>
+            <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label={notificationsUnreadCount > 0 ? `${t("notifications")}, ${notificationsUnreadCount} ${t("unread")}` : t("notifications")} aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { router.push("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>{t("notifications")}</span>{notificationsUnreadCount > 0 && <i className="kj-header-bell-badge" aria-hidden="true">{notificationsUnreadCount > 99 ? "99+" : notificationsUnreadCount}</i>}</button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label={t("notifications")}><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">{t("loadingNotifications")}</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">{t("caughtUp")}</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? t("loadingNotifications") : t("loadOlder")}</button></div>}</div>}</div>
             <div className="saved-wrap">
               {savedOpen && <div className="saved-panel" role="dialog" aria-label={t("savedItems")}>
                 <div className="saved-panel-heading"><strong>{t("savedItems")}</strong><button type="button" aria-label={t("savedItems")} onClick={() => closeDropdownByUser("wishlistMenu", setSavedOpen)}><X size={16}/></button></div>
@@ -2094,7 +2081,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
               </div>}
             </div>
             <div className="account-switcher-wrap">
-              <button type="button" className={`header-action account-header-action account-avatar-only ${isAuthenticated ? "account-avatar-authenticated" : "account-avatar-signed-out"}`} aria-label={accountAuthLoading ? "Checking account" : "Open account menu"} title={isAuthenticated ? fullName || "Account" : "Sign in or create an account"} aria-expanded={accountSwitcherOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"); return; } toggleDropdownByUser("accountMenu", accountSwitcherOpen, setAccountSwitcherOpen); setNotificationsOpen(false); }}>
+              <button type="button" className={`header-action account-header-action account-avatar-only ${isAuthenticated ? "account-avatar-authenticated" : "account-avatar-signed-out"}`} aria-label={accountAuthLoading ? "Checking account" : "Open account menu"} title={isAuthenticated ? fullName || "Account" : "Sign in or create an account"} aria-expanded={accountSwitcherOpen} onClick={() => { if (!isAuthenticated) { router.push("/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"); return; } toggleDropdownByUser("accountMenu", accountSwitcherOpen, setAccountSwitcherOpen); setNotificationsOpen(false); }}>
                 {isAuthenticated && profilePhotoUrl ? <Image className="header-profile-photo" src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback"><UserRound size={22} strokeWidth={2} /></span>}
                 <span className="account-dropdown-indicator" aria-hidden="true"><ChevronDown size={13} strokeWidth={2.5} /></span><span className="account-profile-label">{isAuthenticated ? `Hi, ${(fullName || "").trim().split(/\s+/)[0] || "there"}` : "Sign In"}</span>
               </button>
@@ -2116,7 +2103,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
                 <Link href="/help" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><CircleHelp size={17}/> {t("helpSupport")}</Link>
                 <Link href="/help" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Flag size={17}/> {t("reportProblem")}</Link>
                 <Link href="/settings/display-accessibility" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Accessibility size={17}/> {t("accessibility")}</Link>
-                <button type="button" role="menuitem" onClick={async () => { try { await fetch("/api/auth/signout", { method: "POST" }); } finally { window.location.assign("/account"); } }}><LogOut size={17}/> {t("logOut")}</button>
+                <button type="button" role="menuitem" onClick={async () => { try { await fetch("/api/auth/signout", { method: "POST" }); } finally { router.push("/account"); } }}><LogOut size={17}/> {t("logOut")}</button>
                 <div className="account-switcher-divider" />
                 <nav className="account-menu-footer-links" aria-label="Legal and information links">
                   <Link href="/privacy" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("privacy")}</Link>
@@ -2242,11 +2229,11 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
             </>}
           </div>
           <nav className="kejetia-category-promo-links" aria-label="Featured shopping shortcuts">
-            <span className="kejetia-category-promo-title">Shop Products from Ghanaian Vendors on Kejetia Online Mall</span>
             <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("flash-sale"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">ϟ</span> Flash Sale</button>
             <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("best-deals"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">◆</span> Top Deals</button>
             <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("top-rated"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">★</span> Best Sellers</button>
             <a className="kejetia-category-promo-link" href="#featured-stores"><span aria-hidden="true">✓</span> Verified Stores</a>
+            <a className="kejetia-category-promo-link" href="/jobs"><span aria-hidden="true">↗</span> Search Jobs</a>
           </nav>
         </div>
       </section>
@@ -2306,19 +2293,45 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
       }
       {/* One category row per device, directly under the main carousel: the compact
           swipe row on phones, the "Shop by Category" carousel on tablets and computers. */}
-      {mobileLayout ? <MobileCategoryRail active={activeCategory} categories={categories.map(category => ({ name: category.name, label: categoryName(category.name), Icon: iconMap[category.icon] || ShoppingBag }))} onSelect={name => applyMegaMenuSelection("", name)} /> :
+      {mobileLayout ? <MobileCategoryRail active={activeCategory} categories={categories.map(category => ({ name: category.name, label: categoryName(category.name), image: getCategoryPhotography(category.name).src, imageAlt: getCategoryPhotography(category.name).alt }))} onSelect={name => applyMegaMenuSelection("", name)} /> :
       <section className="category-rail" aria-label="Shop by category">
         <div className="category-rail-inner">
           <div className="category-rail-heading"><h2>Shop by Category</h2><button type="button" onClick={openMegaCategoryMenu}>View all categories <ArrowUpRight size={17} aria-hidden="true" /></button></div>
           <div className="category-rail-carousel-shell" aria-label="Scrollable product categories">
             <div id="category-rail-track" ref={categoryRailRef} className="category-rail-track" onPointerDown={(event) => { if (event.pointerType === "mouse" && event.button !== 0) return; categoryRailDragRef.current = { pointerId: event.pointerId, startX: event.clientX, scrollLeft: event.currentTarget.scrollLeft, dragging: false }; event.currentTarget.setPointerCapture(event.pointerId); setCategoryRailPaused(true); }} onPointerMove={(event) => { const drag = categoryRailDragRef.current; if (!drag || drag.pointerId !== event.pointerId) return; const delta = event.clientX - drag.startX; if (Math.abs(delta) > 4) drag.dragging = true; if (drag.dragging) { event.preventDefault(); event.currentTarget.scrollLeft = drag.scrollLeft - delta; } }} onPointerUp={(event) => { const drag = categoryRailDragRef.current; if (drag && drag.pointerId === event.pointerId) { if (drag.dragging) { suppressCategoryClickRef.current = true; window.setTimeout(() => { suppressCategoryClickRef.current = false; }, 0); } categoryRailDragRef.current = null; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); pauseCategoryRailTemporarily(); } }} onPointerCancel={() => { categoryRailDragRef.current = null; pauseCategoryRailTemporarily(); }} onClickCapture={(event) => { if (suppressCategoryClickRef.current) { event.preventDefault(); event.stopPropagation(); suppressCategoryClickRef.current = false; } }} onTouchStart={() => setCategoryRailPaused(true)} onTouchEnd={pauseCategoryRailTemporarily} onTouchCancel={pauseCategoryRailTemporarily} onMouseEnter={() => setCategoryRailPaused(true)} onMouseLeave={() => setCategoryRailPaused(false)} onFocus={() => setCategoryRailPaused(true)} onBlur={() => setCategoryRailPaused(false)}>
-              {categories.map((category) => { const Icon = iconMap[category.icon] || ShoppingBag; return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {const nextCategory = activeCategory === category.name ? "All" : category.name;setActiveCategory(nextCategory);refreshCatalogueWithFilters({}, search, nextCategory, activeBusinessType);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><Icon size={17}/><span>{categoryName(category.name)}</span></button>; })}
+              {categories.map((category) => { return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {const nextCategory = activeCategory === category.name ? "All" : category.name;setActiveCategory(nextCategory);refreshCatalogueWithFilters({}, search, nextCategory, activeBusinessType);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><span className="category-rail-photo"><MarketplaceImage src={getCategoryPhotography(category.name).src} alt={getCategoryPhotography(category.name).alt} width={72} height={72} sizes="72px" loading="lazy" /></span><span>{categoryName(category.name)}</span></button>; })}
             </div>
           </div>
         </div>
       </section>}
 
-      <h1 className="homepage-seo-heading">Shop Products from Ghanaian Vendors on Kejetia Online Mall</h1>
+      <section className="christmas-wishes-banner" aria-label="Christmas wishes from Kejetia Online Mall">
+        <div className="christmas-wishes-balloons" aria-hidden="true">
+          <span className="christmas-balloon balloon-red balloon-one" />
+          <span className="christmas-balloon balloon-gold balloon-two" />
+          <span className="christmas-balloon balloon-white balloon-three" />
+          <span className="christmas-balloon balloon-green balloon-four" />
+          <span className="christmas-balloon balloon-red balloon-five" />
+          <span className="christmas-balloon balloon-gold balloon-six" />
+          <span className="christmas-balloon balloon-white balloon-seven" />
+          <span className="christmas-balloon balloon-green balloon-eight" />
+          <span className="christmas-balloon balloon-red balloon-nine" />
+          <span className="christmas-balloon balloon-gold balloon-ten" />
+          <span className="christmas-balloon balloon-white balloon-eleven" />
+          <span className="christmas-balloon balloon-green balloon-twelve" />
+          <span className="christmas-balloon balloon-red balloon-thirteen" />
+          <span className="christmas-balloon balloon-gold balloon-fourteen" />
+        </div>
+        <span className="christmas-wishes-santa" role="img" aria-label="Santa Claus">🎅</span>
+        <div className="christmas-wishes-copy">
+          <p className="christmas-wishes-eyebrow">SEASON&apos;S GREETINGS</p>
+          <h1 className="homepage-seo-heading"><span className="christmas-word christmas-word-merry">Merry</span>{" "}<span className="christmas-word christmas-word-christmas">Christmas</span>{" "}<span className="christmas-word christmas-word-from">from</span>{" "}<span className="christmas-word christmas-word-kejetia">Kejetia</span>{" "}<span className="christmas-word christmas-word-online">Online</span>{" "}<span className="christmas-word christmas-word-mall">Mall</span></h1>
+          <p>Wishing you joy, peace, and wonderful finds. Thank you for shopping and growing with Ghanaian vendors.</p>
+        </div>
+        <span className="christmas-wishes-fish" role="img" aria-label="Festive diving fish">🐟</span>
+        <span className="christmas-wishes-sparkle christmas-wishes-sparkle-one" aria-hidden="true">✦</span>
+        <span className="christmas-wishes-sparkle christmas-wishes-sparkle-two" aria-hidden="true">✧</span>
+      </section>
 
       {(() => {
         const spotlightAds = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl);
@@ -2713,10 +2726,10 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
       <div className="kejetia-footer-social">
         <h2>{t("socialMedia")}</h2>
         <div className="kejetia-footer-social-icons" role="group" aria-label={t("socialMedia")}>
-          <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support" title="WhatsApp"><SocialBrandIcon brand="whatsapp" size={20} /></a>
+          <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support" title="WhatsApp"><SocialBrandIcon brand="whatsapp" size={20} /><span className="kejetia-visually-hidden">WhatsApp support</span></a>
           <span role="img" aria-label="Facebook" title="Facebook"><SocialBrandIcon brand="facebook" size={20} /></span>
           <span role="img" aria-label="X" title="X"><SocialBrandIcon brand="x" size={18} /></span>
-          <a href="https://www.tiktok.com/@kejetia.online.ma?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><SocialBrandIcon brand="tiktok" size={20} /></a>
+          <a href="https://www.tiktok.com/@kejetia.online.ma?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><SocialBrandIcon brand="tiktok" size={20} /><span className="kejetia-visually-hidden">Kejetia Online Mall on TikTok</span></a>
           <span role="img" aria-label="Instagram" title="Instagram"><SocialBrandIcon brand="instagram" size={20} /></span>
           <span role="img" aria-label="LinkedIn" title="LinkedIn"><SocialBrandIcon brand="linkedin" size={20} /></span>
         </div>
@@ -2770,13 +2783,13 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
         counts={{ wishlist: wishlist.length, messages: messagesUnreadCount }}
         signedIn={accountAuthLoading ? undefined : isAuthenticated}
         onWishlist={() => {
-          if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; }
+          if (!isAuthenticated) { router.push("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; }
           setNotificationsOpen(false);
           toggleDropdownByUser("wishlistMenu", savedOpen, setSavedOpen);
         }}
         onAccount={() => {
           // Signed-out visitors go to sign in; signed-in users get the existing account menu.
-          if (!isAuthenticated) { window.location.assign("/account"); return; }
+          if (!isAuthenticated) { router.push("/account"); return; }
           setNotificationsOpen(false); setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu");
           toggleDropdownByUser("accountMenu", accountSwitcherOpen, setAccountSwitcherOpen);
         }}
@@ -2798,7 +2811,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
         <div className="notification-wrap mobile-bottom-notification-trigger">
           <button type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => {
             if (!isAuthenticated) {
-              window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications");
+              router.push("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications");
               return;
             }
             setNotificationsOpen(value => !value);

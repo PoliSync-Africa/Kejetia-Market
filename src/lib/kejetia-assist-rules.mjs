@@ -3,6 +3,7 @@
 // screens and tests agree on one source.
 
 import { quoteAdCampaign } from "./advertising-rules.mjs";
+import { MARKETPLACE_CATEGORY_NAMES, normalizeMarketplaceCategory } from "./category-taxonomy.mjs";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -40,13 +41,8 @@ export function acceptAnnouncementRewrite(original, rewrite, maxChars = ANNOUNCE
   return { text: fallback.text, source: fallback.shortened ? "shortened" : "unchanged" };
 }
 
-/** The product categories a vendor may list under. */
-export const LISTING_CATEGORIES = Object.freeze([
-  "Electronics", "Phones & Tablets", "Computing", "Fashion", "Home & Living",
-  "Beauty & Personal Care", "Health", "Groceries", "Baby & Kids",
-  "Sports & Outdoors", "Automotive", "Books & Stationery", "Toys & Games",
-  "Jewellery & Accessories", "Tools & Hardware", "Other"
-]);
+/** Canonical listing categories mirror the shopping storefront exactly. */
+export const LISTING_CATEGORIES = MARKETPLACE_CATEGORY_NAMES;
 
 /** Keep only a usable title, description and listed category from a draft. */
 export function sanitizeListingDraft(value) {
@@ -55,8 +51,7 @@ export function sanitizeListingDraft(value) {
   const description = typeof source.description === "string"
     ? source.description.replace(/[\u0000-\u0008\u000b-\u001f\u007f]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 4000)
     : "";
-  const requested = oneLine(source.category).toLowerCase();
-  const category = LISTING_CATEGORIES.find((item) => item.toLowerCase() === requested) || "";
+  const category = normalizeMarketplaceCategory(oneLine(source.category));
   if (!name || description.length < 20) return { ok: false, error: "Kejetia AI Assist could not write a usable draft from those notes. Add a little more detail or fill the form in yourself." };
   return { ok: true, value: { name, description, category } };
 }

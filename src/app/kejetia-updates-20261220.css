@@ -25,7 +25,7 @@ html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-sponso
 @keyframes kj-text-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 @keyframes kj-text-highlight { 0%, 100% { color: #FFFFFF; } 50% { color: #FFE8A3; } }
 @keyframes kj-text-wave { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-3px); } }
-.kj-text-anim-preview { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; background: #C2410C; border-radius: 4px; }
+.kj-text-anim-preview { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; background: #F36F21; border-radius: 4px; }
 
 /* Product cards: contact buttons live on the product view; the card keeps two small text links. */
 html body .product-card .product-card-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 4px; }
@@ -50,7 +50,7 @@ html body .product-card .product-image .kj-sponsored-badge { position: absolute;
 .kj-stock-stepper button:disabled { opacity: .45; cursor: not-allowed; }
 .kj-stock-stepper output { min-width: 54px; padding: 0 8px; text-align: center; font-size: 13px; font-weight: 700; }
 .kj-boost-button { min-height: 40px; padding: 0 14px; border: 1px solid #F36F21; border-radius: 4px; background: #FFFFFF; color: #B4480F; font-size: 12px; font-weight: 700; cursor: pointer; }
-.kj-boost-panel { grid-column: 1 / -1; display: grid; gap: 8px; padding: 12px; border: 1px solid #FED7AA; border-radius: 6px; background: #FFF7ED; font-size: 12px; }
+.kj-boost-panel { grid-column: 1 / -1; display: grid; gap: 8px; padding: 12px; border: 1px solid #F36F21; border-radius: 6px; background: #FFF4ED; font-size: 12px; }
 .kj-boost-panel .kj-boost-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .kj-ai-assist-box { display: grid; gap: 8px; margin-top: 10px; }
 .kj-ai-assist-box textarea { width: 100%; min-height: 72px; }
@@ -392,5 +392,151 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
     min-height: 32px !important;
     padding: 6px 7px !important;
     font-size: 12px !important;
+  }
+}
+
+
+/* Christmas storefront accent: restrained, premium festive motion in Kejetia orange and champagne. */
+.kejetia-category-promo-title.kj-christmas-promo-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+}
+.kj-christmas-promo-tree,
+.kj-christmas-promo-star {
+  display: inline-block;
+  flex: 0 0 auto;
+  color: #F7D58A;
+  font-size: 16px;
+  line-height: 1;
+  transform-origin: center;
+  animation: kejetia-christmas-glint 3.2s ease-in-out infinite;
+}
+.kj-christmas-promo-star {
+  animation-delay: 1.6s;
+  font-size: 18px;
+}
+@keyframes kejetia-christmas-glint {
+  0%, 100% { opacity: 0.72; transform: translateY(0) rotate(0deg) scale(0.94); }
+  50% { opacity: 1; transform: translateY(-2px) rotate(18deg) scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kj-christmas-promo-title,
+  .kj-christmas-promo-tree,
+  .kj-christmas-promo-star {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* Christmas colour direction v2: festive red, evergreen and white.
+   Keep Kejetia's orange as the permanent brand colour outside the seasonal accents. */
+.kj-christmas-wish {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #FFFFFF;
+  font-weight: 650;
+  letter-spacing: .01em;
+  text-wrap: pretty;
+}
+.kj-christmas-wish .kj-christmas-santa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 27px;
+  height: 27px;
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: 50%;
+  background: #C62828;
+  box-shadow: 0 0 0 3px rgba(255,255,255,.08);
+}
+.kejetia-category-promo-title.kj-christmas-promo-title {
+  color: #FFFFFF;
+  text-shadow: 0 1px 1px rgba(0,0,0,.18);
+}
+.kj-christmas-promo-tree,
+.kj-christmas-promo-star {
+  color: #FFFFFF;
+  text-shadow: 0 0 8px rgba(255,255,255,.22);
+}
+.kj-christmas-promo-tree {
+  color: #E7F5EA;
+}
+.kj-christmas-promo-star {
+  color: #FCE8E8;
+}
+.kj-christmas-promo-title::before {
+  content: "";
+  align-self: stretch;
+  width: 3px;
+  flex: 0 0 3px;
+  background: #C62828;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kj-christmas-promo-tree {
+    animation: kejetia-christmas-glint 3.2s ease-in-out infinite;
+  }
+  .kj-christmas-promo-star {
+    animation: kejetia-christmas-glint 3.2s ease-in-out 1.6s infinite;
+  }
+}
+@media (max-width: 760px) {
+  .kj-christmas-wish {
+    gap: 7px;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .kj-christmas-wish .kj-christmas-santa {
+    width: 24px;
+    height: 24px;
+  }
+}
+/* Make all three requested festive colours visible in the desktop category rail. */
+.kejetia-category-promo-title.kj-christmas-promo-title {
+  padding: 6px 9px;
+  background: #146B3A;
+}
+
+
+/* Luxury Christmas motion: a small fish dives through a soft trail of bubbles.
+   Seasonal red, evergreen and white stay contained to the Christmas storefront accent. */
+.kj-christmas-promo-title {
+  position: relative;
+  overflow: visible;
+}
+.kj-christmas-promo-title::after {
+  content: "🐠";
+  display: inline-block;
+  flex: 0 0 auto;
+  margin-left: 5px;
+  color: #FFFFFF;
+  font-size: 17px;
+  line-height: 1;
+  filter: drop-shadow(0 0 5px rgba(255,255,255,.42));
+  transform-origin: 65% 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kj-christmas-promo-title::after {
+    animation: kejetia-fish-dive 4.8s cubic-bezier(.45,.05,.35,.95) infinite;
+  }
+}
+@keyframes kejetia-fish-dive {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: .96; }
+  22% { transform: translate3d(2px, 2px, 0) rotate(8deg) scale(1.02); }
+  44% { transform: translate3d(5px, 9px, 0) rotate(24deg) scale(.94); opacity: .82; }
+  58% { transform: translate3d(7px, 5px, 0) rotate(8deg) scale(.98); }
+  76% { transform: translate3d(3px, -1px, 0) rotate(-5deg) scale(1.03); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kj-christmas-promo-title::after {
+    animation: none !important;
+    transform: none !important;
   }
 }

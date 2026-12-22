@@ -237,11 +237,12 @@ test("approved homepage paid-promotion layout keeps content ordered and seller C
   const promoLinksEnd = home.indexOf("</nav>", promoLinksStart);
   assert.ok(promoLinksStart >= 0 && promoLinksEnd > promoLinksStart, "the grey category bar must contain its dedicated shopping-shortcuts navigation");
   const promoLinksMarkup = home.slice(promoLinksStart, promoLinksEnd);
-  assert.match(promoLinksMarkup, /kejetia-category-promo-title/, "the category-bar heading must remain inside the grey bar");
+  assert.doesNotMatch(promoLinksMarkup, /kejetia-category-promo-title/, "Christmas wishes must sit below the category carousel, not inside the grey bar");
   for (const label of ["Flash Sale", "Top Deals", "Best Sellers", "Verified Stores"]) {
     assert.ok(promoLinksMarkup.includes(label), `missing category-bar shortcut: ${label}`);
   }
-  assert.equal((promoLinksMarkup.match(/className="kejetia-category-promo-link"/g) || []).length, 4, "the grey bar must expose exactly four shopping shortcuts");
+  assert.equal((promoLinksMarkup.match(/className="kejetia-category-promo-link"/g) || []).length, 5, "the grey bar must expose four shopping shortcuts plus Search Jobs");
+  assert.match(promoLinksMarkup, /href="\/jobs"[\s\S]*?Search Jobs/, "Search Jobs must be directly reachable from the grey category bar");
   assert.match(home, /activeFeaturedSeasonalKey === "black-friday"/, "seasonal Black Friday promotions should remain available");
   assert.match(home, /activeFeaturedSeasonalKey === "christmas"/, "seasonal Christmas promotions should remain available");
   assert.match(home, /AKWAABA · \{t\("premiumPromotion"\)\}/, "premium promotion eyebrow should retain the Akwaaba branding while using the localized label");

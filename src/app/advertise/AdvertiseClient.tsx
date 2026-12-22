@@ -251,7 +251,7 @@ export default function AdvertisePage() {
       <div className="advertise-points"><span><ShieldCheck size={16}/> Creative and destination reviewed</span><span><Clock3 size={16}/> Schedule and status tracking</span><span><BarChart3 size={16}/> Reporting only when measured data exists</span></div>
     </section>
 
-    <section className="dashboard-card" style={{marginBottom:22,border:"1px solid #fed7aa"}}>
+    <section className="dashboard-card" style={{marginBottom:22,border:"1px solid #F36F21"}}>
       <div className="card-heading"><Sparkles color="#F36F21"/><div><h2>How do you want to write your promotion?</h2><p>Write it yourself, or let Kejetia AI Assist draft the words for you to check. Kejetia AI Assist never publishes or pays for a promotion.</p></div></div>
       <div className="kj-mode-toggle" role="group" aria-label="Choose how to write your promotion" style={{marginBottom:14}}>
         <button type="button" aria-pressed={assistMode==="manual"} onClick={()=>setAssistMode("manual")}>Manual</button>

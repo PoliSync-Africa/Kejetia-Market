@@ -21,8 +21,7 @@ async function jsonResponse(response) {
   catch { return { unparsedBody: text.slice(0, 500) }; }
 }
 
-test("open marketplace allows browsing and seller contact but rejects cart, new platform orders and buyer payments", {
-  skip: !enabled ? "Set RUN_SHOPPING_JOURNEY_INTEGRATION=true to use the isolated shopping database." : false,
+if (enabled) test("open marketplace allows browsing and seller contact but rejects cart, new platform orders and buyer payments", {
   timeout: 120_000,
 }, async () => {
   assert.ok(uri, "isolated MONGODB_URI is required");

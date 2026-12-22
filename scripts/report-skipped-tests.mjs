@@ -52,6 +52,12 @@ const coverage = [
   },
 ];
 
+if (skipped.length === 0) {
+  console.log("Skipped-test audit: no skipped tests in the standard test run.");
+  console.log("Integration tests are registered only when their required isolated test services are configured; CI runs them in dedicated integration steps.");
+  process.exit(0);
+}
+
 console.log(`Skipped-test audit: ${skipped.length} skipped test(s) in the standard test run.`);
 
 let unclassified = 0;

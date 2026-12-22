@@ -4,6 +4,7 @@ export type NormalizedJobDraft =
   | { ok: false; error: string };
 
 export const JOBS_CAREERS_PRICING: Readonly<{
+  feesEnabled: false;
   seekerProfileGhs: 30;
   hirerPackageGhs: 50;
   validityDays: 60;

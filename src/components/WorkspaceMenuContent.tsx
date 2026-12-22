@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import {
-  Home, UserRound, Heart, PackageCheck, LogIn, Building2, Store, Megaphone,
+  Home, UserRound, Heart, PackageCheck, LogIn, Megaphone,
   ShieldCheck, FileText, Cookie, Settings, Globe, LockKeyhole,
   Accessibility, CircleHelp, Sparkles, MessageCircle, BriefcaseBusiness
 } from "lucide-react";

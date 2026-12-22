@@ -9,7 +9,6 @@ test("Super Admin workspace reflects the direct-contact marketplace model", () =
   const finance = read("../src/app/admin/finance/page.tsx");
   const orders = read("../src/app/admin/orders/page.tsx");
   const notifications = read("../src/app/super-admin/notifications/page.tsx");
-  const workspaceMenu = read("../src/components/GlobalWorkspaceMenu.tsx");
 
   assert.ok(dashboard.includes("buyers and vendors arrange payment and delivery"));
   assert.ok(dashboard.includes('title: "Vendor subscriptions & platform revenue"'));

@@ -111,7 +111,7 @@ test("header has iPhone-inspired rounded top corners and orange Wishlist label",
   assert.match(css, /iPhone-inspired rounded upper silhouette and orange Wishlist action/);
   assert.match(css, /border-top-left-radius: 25px !important/);
   assert.match(css, /border-top-right-radius: 25px !important/);
-  assert.match(css, /wishlist-head \.wishlist-action-label[\s\S]*?color: #9A430C !important;[\s\S]*?font-size: 8px !important/);
+  assert.match(css, /wishlist-head > \.wishlist-action-label[\s\S]*?color: #F36F21 !important;[\s\S]*?font-size: 8px !important/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?border-top-left-radius: 21px !important/);
 });
 
@@ -161,7 +161,7 @@ test("global and premium styles use the exact sampled Kejetia orange for strong 
   const premiumCss = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(globalCss, /--brand-orange:#F36F21/);
   assert.match(globalCss, /--brand-orange-rgb:243,111,33/);
-  assert.match(globalCss, /--brand-orange-contrast:#9A430C/);
+  assert.match(globalCss, /--brand-orange-contrast:#202124/);
   assert.match(premiumCss, /--km-premium-orange: #F36F21/);
   assert.match(premiumCss, /Two-line compact announcement marquee/);
   assert.match(premiumCss, /market-announcement-service-item strong[\s\S]*?color: #171b24 !important/);
@@ -374,7 +374,7 @@ test("workspace keeps saved items and preserves guest sign-in return flow withou
   assert.match(sharedMenu, /label: "Saved items", href: "\/\?saved=1"/);
   assert.match(sharedMenu, /label: "Track my orders", href: "\/orders"/);
   assert.match(home, /if \(wantsSaved && isAuthenticated\) setSavedOpen\(true\)/);
-  assert.match(home, /window\.location\.assign\("\/account\?returnTo=%2F%3Fsaved%3D1&authReason=saved"\)/);
+  assert.match(home, /router\.push\("\/account\?returnTo=%2F%3Fsaved%3D1&authReason=saved"\)/);
   assert.match(home, /if \(url\.searchParams\.get\("saved"\) === "1"\)/);
   assert.doesNotMatch(home, /href="\/\?saved=1"\s+aria-label="Wishlist"/);
 });
@@ -611,11 +611,11 @@ test("dropdown hover dismissal preserves the grace period and ignores ordinary p
 test("category mega-menu backdrop is excluded from hover bridge and stays below the trigger", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  const hoverSelectorsStart = home.indexOf("const hoverMenuSelectors = [");
+  const hoverSelectorsStart = home.indexOf("const hoverMenus = [");
   const hoverSelectorsEnd = home.indexOf("];", hoverSelectorsStart);
   const hoverSelectors = home.slice(hoverSelectorsStart, hoverSelectorsEnd);
   assert.ok(hoverSelectorsStart >= 0 && hoverSelectorsEnd > hoverSelectorsStart);
-  assert.ok(hoverSelectors.includes('".kejetia-category-mega-wrap, .kejetia-category-mega-menu"'));
+  assert.ok(hoverSelectors.includes('selector: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu"'));
   assert.ok(!hoverSelectors.includes(".kejetia-category-backdrop"));
   assert.match(home, /if \(!target\.closest\("\.kejetia-category-mega-wrap, \.kejetia-category-mega-menu, \.kejetia-category-backdrop"\)\) \{[\s\S]*?setMegaMenuOpen\(false\);[\s\S]*?pinnedDropdownsRef\.current\.delete\("megaCategories"\);[\s\S]*?\}/);
   assert.match(css, /\.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);

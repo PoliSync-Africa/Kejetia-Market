@@ -42,7 +42,8 @@ test("category selection applies the selected category and catalogue matching ig
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const api = await readFile(new URL("../src/app/api/products/route.ts", import.meta.url), "utf8");
   assert.ok(home.includes('onClick={() => applyMegaMenuSelection("", category.name)}'), "clicking a category must apply the filter");
-  assert.ok(api.includes('if (category) baseFilter.category = { $regex: new RegExp("^" + escapeRegex(category) + "$", "i") };'), "category matching must be exact but case-insensitive");
+  assert.ok(api.includes("const categoryValues = marketplaceCategoryAliases(category);"), "canonical categories must expand to supported legacy labels");
+  assert.ok(api.includes('baseFilter.category = { $in: categoryValues.map((value) => new RegExp("^" + escapeRegex(value) + "$", "i")) };'), "category matching must be exact, case-insensitive, and preserve legacy listings");
 });
 
 test("category mega-menu is viewport-positioned and search header remains compact", async () => {
@@ -63,7 +64,7 @@ test("two announcement lanes stay fully visible and vertically centered above th
     "the compact header must start directly below the two announcement lanes");
 });
 
-test("category bar shows the Category wording only on the orange trigger with white text", async () => {
+test("category bar keeps the Category wording on the orange trigger with accessible contrast", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
 
@@ -72,7 +73,7 @@ test("category bar shows the Category wording only on the orange trigger with wh
   assert.equal(home.includes('className="kejetia-category-mega-trigger"') && home.includes("<span>Categories</span>"), true,
     "keep the category wording on the orange trigger");
   const contrastRules = css.slice(css.lastIndexOf("Final contrast authority"));
-  assert.ok(contrastRules.includes("color: #FFFFFF !important"), "category trigger text and icon must be white");
+  assert.ok(contrastRules.includes("color: #202124 !important"), "category trigger text and icon must use contrast-safe charcoal");
   assert.ok(contrastRules.includes("background: #F36F21 !important"), "category trigger must retain the orange background");
 });
 

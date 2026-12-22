@@ -5,6 +5,17 @@ import { readFileSync } from "node:fs";
 const css = readFileSync(new URL("../src/app/compact-storefront-header.css", import.meta.url), "utf8");
 const layout = readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
 
+function relativeLuminance(hex) {
+  const channels = [1, 3, 5].map(index => parseInt(hex.slice(index, index + 2), 16) / 255);
+  const linear = channels.map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrastRatio(foreground, background) {
+  const [lighter, darker] = [relativeLuminance(foreground), relativeLuminance(background)].sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 test("compact storefront header keeps desktop controls on one line", () => {
   assert.match(css, /@media \(min-width: 1100px\)[\s\S]*?\.header-main\.container\s*\{[\s\S]*?flex-wrap:\s*nowrap/);
   assert.match(css, /\.header-main > \.search-bar\s*\{[\s\S]*?flex:\s*1 1 320px/);
@@ -142,8 +153,10 @@ test("desktop category bar uses Shark grey while preserving the orange Categorie
 });
 
 
-test("desktop category bar labels and orange Categories button use white text", () => {
+test("desktop category labels use white on Shark grey and charcoal on brand orange for WCAG AA", () => {
   const whiteTextRules = css.slice(css.lastIndexOf("Desktop category labels must contrast clearly"));
   assert.match(whiteTextRules, /\.trust-strip\.kejetia-benefits-strip,[\s\S]*?color: #ffffff !important/);
-  assert.match(whiteTextRules, /\.kejetia-category-mega-trigger\s*\{[\s\S]*?color: #ffffff !important/);
+  assert.match(whiteTextRules, /\.kejetia-category-mega-trigger[\s\S]*?color: #202124 !important/);
+  assert.match(whiteTextRules, /background: #F36F21 !important/);
+  assert.ok(contrastRatio("#202124", "#F36F21") >= 4.5, "charcoal text on brand orange must meet WCAG AA");
 });

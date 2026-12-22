@@ -32,9 +32,9 @@ test("mobile premium promotion carousel displays one card at a time", async () =
 test("small orange text and announcement elements use contrast-safe colors", async () => {
   const globals = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(globals, /--brand-orange-contrast:#9A430C/);
+  assert.match(globals, /--brand-orange-contrast:#202124/);
   assert.match(css, /Accessible mobile and announcement contrast recovery/);
-  assert.match(css, /market-announcement-lane-primary \.market-announcement-promo-copy small\s*\{[\s\S]*?color: rgba\(255,255,255,\.94\) !important;/);
+  assert.match(css, /market-announcement-lane-primary \.market-announcement-promo-copy small\s*\{[\s\S]*?color: #202124 !important;/);
   assert.match(css, /market-announcement-service-detail\s*\{[\s\S]*?color: #171b24 !important;/);
   assert.match(css, /market-announcement-service-action\s*\{[\s\S]*?color: #171b24 !important;/);
 });

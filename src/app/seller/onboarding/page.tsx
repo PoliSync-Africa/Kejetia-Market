@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import "../../seller-registration-responsive.css";
 import {
   ArrowLeft, ArrowRight, Building2, Check, CircleAlert, Clock3, Eye, EyeOff,
@@ -143,6 +144,7 @@ function safeDraftFromForm(form: SellerForm) {
 }
 
 export default function SellerRegistrationPage() {
+  const router = useRouter();
   const [form, setForm] = useState<SellerForm>(INITIAL_FORM);
   const [shopGps, setShopGps] = useState<{ latitude: number; longitude: number; accuracy: number; capturedAt: string } | null>(null);
   const [gpsBusy, setGpsBusy] = useState(false);
@@ -557,7 +559,7 @@ export default function SellerRegistrationPage() {
         if (!response.ok) throw new Error(data.error || "Unable to submit your vendor application.");
         try { window.sessionStorage.removeItem(DRAFT_KEY); } catch { /* Ignore unavailable session storage. */ }
         setUploadProgress("");
-        window.location.assign("/seller/registration-complete?shop=" + encodeURIComponent(form.storeName.trim()));
+        router.push("/seller/registration-complete?shop=" + encodeURIComponent(form.storeName.trim()));
         return;
       }
 
@@ -621,7 +623,7 @@ export default function SellerRegistrationPage() {
         throw new Error("Email verification must be completed on page 2 before vendor registration can finish. Restart registration and verify your email first.");
       }
       setUploadProgress("");
-      window.location.assign("/seller/registration-complete?shop=" + encodeURIComponent(form.storeName.trim()));
+      router.push("/seller/registration-complete?shop=" + encodeURIComponent(form.storeName.trim()));
       return;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "We could not submit your application. Your saved account and shop details have not been intentionally cleared.");

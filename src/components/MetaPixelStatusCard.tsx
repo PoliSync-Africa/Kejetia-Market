@@ -108,7 +108,7 @@ export default function MetaPixelStatusCard() {
       style={{ margin: "18px 0", padding: 20, border: "1px solid var(--border, #e5e5e5)", borderRadius: 16 }}
     >
       <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-        <span aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 42, height: 42, flexShrink: 0, borderRadius: 12, background: "#fff2e8", color: "#d95700" }}>
+        <span aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 42, height: 42, flexShrink: 0, borderRadius: 12, background: "#FFF4ED", color: "#F36F21" }}>
           <Activity size={21} />
         </span>
         <div style={{ minWidth: 0, flex: 1 }}>

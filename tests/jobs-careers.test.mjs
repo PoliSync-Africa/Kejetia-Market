@@ -10,7 +10,7 @@ const read = (path) => readFileSync(resolve(root, path), "utf8");
 test("Jobs & Careers rules enforce the approved prices, term, notice and package size", async () => {
   const rules = await import(pathToFileURL(resolve(root, "src/lib/jobs-careers-rules.mjs")).href);
   assert.deepEqual(rules.JOBS_CAREERS_PRICING, {
-    seekerProfileGhs: 30, hirerPackageGhs: 50, validityDays: 60,
+    feesEnabled: false, seekerProfileGhs: 30, hirerPackageGhs: 50, validityDays: 60,
     expiryNoticeDays: 7, vacanciesPerPackage: 2
   });
   const paidAt = new Date("2026-12-22T00:00:00.000Z");
@@ -34,7 +34,7 @@ test("Draft APIs enforce authentication, owner scope, size limits, version check
   assert.ok(item.includes("export async function DELETE"));
 });
 
-test("Public vacancy search only returns paid, published and unexpired records without private internals", () => {
+test("Public vacancy search only returns verified, published and unexpired records without private internals", () => {
   const route = read("src/app/api/jobs/route.ts");
   assert.ok(route.includes('status: "published"'));
   assert.ok(route.includes('paymentStatus: "verified"'));
@@ -46,10 +46,13 @@ test("Public vacancy search only returns paid, published and unexpired records w
   assert.ok(route.includes("ownerId: 0"));
 });
 
-test("Payment initialization derives prices server-side and validates application methods before checkout", () => {
+test("Jobs & Careers publishing is free until further notice and validates saved drafts before bypassing checkout", () => {
   const route = read("src/app/api/jobs/payments/initialize/route.ts");
   assert.ok(route.includes("JOBS_CAREERS_PRICING.seekerProfileGhs"));
   assert.ok(route.includes("JOBS_CAREERS_PRICING.hirerPackageGhs"));
+  assert.ok(route.includes("JOBS_CAREERS_PRICING.feesEnabled"));
+  assert.ok(route.includes("feeWaived: true"));
+  assert.ok(route.includes("free: true, published: true"));
   assert.ok(route.includes("PAYSTACK_SECRET_KEY"));
   assert.ok(route.includes("applicationMethods"));
   assert.ok(route.includes("HTTPS application URL"));
@@ -74,7 +77,7 @@ test("Payment callback always verifies server-side and does not trust the browse
   assert.ok(page.includes("Retry verification"));
 });
 
-test("Built-in applications require an active paid profile, a live vacancy, owner checks and duplicate protection", () => {
+test("Built-in applications require an active profile, a live vacancy, owner checks and duplicate protection", () => {
   const route = read("src/app/api/jobs/[id]/applications/route.ts");
   assert.ok(route.includes('applicationMethods: "kejetia"'));
   assert.ok(route.includes('status: "active"'));
@@ -175,15 +178,159 @@ test("Official Kejetia vacancies are created by recent-MFA Super Admins and expl
   assert.ok(route.includes("admin_private_record_access_log"));
 });
 
-test("Jobs & Careers UI exposes draft autosave, pricing, applications and public vacancy discovery", () => {
+test("Jobs & Careers UI uses job seeker and employer entry points and reveals fees only after workflow selection", () => {
   const page = read("src/app/jobs/page.tsx");
-  assert.ok(page.includes("Find Jobs"));
-  assert.ok(page.includes("Find Candidates"));
+  assert.ok(page.includes("Job seeker"));
+  assert.ok(page.includes("<h1>Find the right opportunity</h1>"), "hero uses the approved Jobs & Careers headline");
+  assert.ok(page.includes("Search current vacancies, compare roles and apply using the method provided by each employer."), "hero copy explains the job-seeker value proposition");
+  assert.ok(page.includes("Employer"));
+  assert.ok(page.includes("Publish a vacancy"));
+  assert.ok(page.includes("Allow employers to discover my profile"));
+  assert.ok(page.includes("shared with employers only when you apply"));
+  assert.ok(!page.includes("Allow hirers"));
+  assert.ok(!page.includes("shared with hirers"));
+  assert.ok(page.includes("setWorkflowStarted(true)"));
+  assert.ok(!page.includes("autoRenewProfileRequested"), "free profiles must not request paid automatic renewal");
+  assert.ok(!page.includes("autoRenewVacanciesRequested"), "free vacancies must not request paid automatic renewal");
+  assert.ok(!page.includes("autoRenew: autoRenewProfileRequested"));
+  assert.ok(!page.includes("autoRenew: autoRenewVacanciesRequested"));
+  assert.ok(page.includes("{workflowStarted && <div className=\"jobs-workflow-fee\""));
+  assert.ok(!page.includes("jobs-pricing"));
   assert.ok(page.includes("Save draft"));
   assert.ok(page.includes("900"));
   assert.ok(page.includes("Autosaved privately"));
-  assert.ok(page.includes("GH₵30"));
-  assert.ok(page.includes("GH₵50"));
+  assert.ok(page.includes("Free until further notice"));
+  assert.ok(page.includes("Publish profile free"));
+  assert.ok(page.includes("Publish vacancy free"));
+  assert.doesNotMatch(page, /GH₵30|GH₵50|Profile activation|Vacancy package/);
   assert.ok(page.includes("JobApplicationForm"));
   assert.ok(page.includes("/api/jobs/drafts"));
+});
+
+test("Jobs storefront leads with public listings and opens a clear post-type chooser", () => {
+  const page = read("src/app/jobs/page.tsx");
+  const listings = page.indexOf('id="jobs-listings"');
+  const workflow = page.indexOf('className="jobs-workspace-grid"');
+  assert.ok(listings >= 0 && workflow > listings, "public job listings should appear before profile/vacancy forms");
+  assert.ok(page.includes('onClick={() => setPostChooserOpen(true)}'), "Post should open the chooser");
+  assert.ok(page.includes("What would you like to post?"));
+  assert.ok(page.includes("I am looking for work"));
+  assert.ok(page.includes("I am hiring"));
+  assert.ok(page.includes('aria-modal="true"'));
+  assert.ok(page.includes('event.key === "Escape"'), "posting dialog closes on Escape");
+  assert.ok(page.includes("previousFocus?.focus()"), "posting dialog restores focus on close");
+  assert.ok(page.includes("event.shiftKey && document.activeElement === first"), "posting dialog traps reverse keyboard focus");
+  assert.ok(page.includes('listingTab === "all"'));
+  assert.ok(page.includes('listingTab === "remote"'));
+  assert.ok(page.includes('arrangement === "fully-remote"'), "remote filter accepts the canonical fully-remote value");
+  assert.ok(page.includes('listingTab === "full-time"'));
+  assert.ok(page.includes("results.sort((a, b) =>"), "Latest jobs explicitly sorts by publication timestamp");
+  assert.ok(page.includes("return bTime - aTime"), "Latest jobs orders newest publications first");
+  assert.ok(page.includes("visibleJobs.length"), "result count and empty state use the filtered result set");
+  assert.ok(page.includes('aria-label="Advanced job filters"'), "advanced filters are grouped accessibly");
+  assert.ok(page.includes('aria-label="Filter by location"'), "jobs can be filtered by location");
+  assert.ok(page.includes('aria-label="Filter by employment type"'), "jobs can be filtered by employment type");
+  assert.ok(page.includes('aria-label="Filter by work arrangement"'), "jobs can be filtered by work arrangement");
+  assert.ok(page.includes("locationFilter") && page.includes("employmentTypeFilter") && page.includes("workplaceFilter"), "advanced filters combine with existing tabs and keyword search");
+  assert.ok(page.includes("Clear filters"), "users can clear all advanced filters");
+  assert.ok(page.includes('aria-label="Filter by Ghana region"'), "jobs can be filtered across Ghana's regions");
+  assert.ok(page.includes('aria-label="Filter by minimum monthly salary"'), "jobs can be filtered by minimum salary");
+  assert.ok(page.includes('aria-label="Filter by maximum monthly salary"'), "jobs can be filtered by maximum salary");
+  assert.ok(page.includes('job.salaryDisclosure !== "not_disclosed"'), "salary filters do not rely on undisclosed pay");
+  assert.ok(page.includes('salaryMin: vacancy.salaryMin ?? ""') && page.includes('salaryMax: vacancy.salaryMax ?? ""'), "salary ranges survive renewal-draft creation");
+  assert.ok(page.includes('Salary visibility'), "employers can control salary disclosure");
+  const rules = read("src/lib/jobs-careers-rules.mjs");
+  assert.ok(rules.includes('Minimum salary cannot exceed maximum salary.'), "invalid salary ranges are rejected");
+  assert.ok(rules.includes('Salary must be between GH₵0 and GH₵1,000,000 per month.'), "salary inputs have bounded validation");
+  const activation = read("src/lib/jobs-careers-activation.mjs");
+  assert.ok(activation.includes('salaryMin: Number(content.salaryMin)'), "verified publication persists minimum salary");
+  assert.ok(activation.includes('salaryMax: Number(content.salaryMax)'), "verified publication persists maximum salary");
+  const publicJobsApi = read("src/app/api/jobs/route.ts");
+  assert.ok(publicJobsApi.includes('delete publicItem.salaryMin') && publicJobsApi.includes('delete publicItem.salaryMax'), "undisclosed salary values are omitted from public API responses");
+  assert.ok(!page.includes('listingTab === "recommended"'), "do not label arbitrary first-six results as personalised recommendations");
+  const styles = read("src/app/jobs/jobs.css");
+  assert.ok(styles.includes(".jobs-post-overlay"));
+  assert.ok(styles.includes(".jobs-listing-tabs"));
+});
+
+test("Jobs storefront keeps the hero compact and exposes shortcuts instead of opening draft and account workspaces by default", () => {
+  const page = read("src/app/jobs/page.tsx");
+  const css = read("src/app/jobs/jobs.css");
+  assert.ok(page.includes('className="jobs-shortcuts"'));
+  assert.ok(page.includes("Talent directory"));
+  assert.ok(page.includes("Create profile or vacancy"));
+  assert.ok(!page.includes('>My drafts</button>'), "drafts should not have a standalone storefront shortcut");
+  assert.ok(page.includes("Private drafts"));
+  assert.ok(page.includes("Jobs applied for"));
+  assert.ok(page.includes('signedIn === true && drafts.length > 0'), "private drafts appear only for signed-in users with existing drafts");
+  assert.ok(page.includes('activeWorkspace === "work" && <div className="jobs-workspace-grid"'));
+  assert.ok(page.includes('activeWorkspace === "account" && <section className="jobs-my-records"'));
+  assert.ok(!page.includes('<span className="jobs-section-label">GET STARTED</span>'));
+  assert.ok(!page.includes('<span className="jobs-section-label">YOUR WORK</span>'));
+  assert.ok(!page.includes('<span className="jobs-section-label">YOUR ACCOUNT</span>'));
+  assert.ok(css.includes(".jobs-shortcuts{"));
+  assert.ok(css.includes("padding:22px 28px"));
+  assert.ok(css.includes("@media(max-width:560px){.jobs-hero{padding:19px 16px"));
+});
+
+test("Applied jobs endpoint returns only the signed-in applicant's own application summaries", () => {
+  const route = read("src/app/api/jobs/applied/route.ts");
+  assert.ok(route.includes("getCurrentUser()"));
+  assert.ok(route.includes("if (!applicant)"));
+  assert.ok(route.includes("{ applicantId: applicant._id }"));
+  assert.ok(route.includes("projection: { _id: 1, vacancyId: 1, status: 1, createdAt: 1, updatedAt: 1 }"), "return only explicit non-sensitive application summary fields");
+  assert.ok(!route.includes("applicantContact: 1"));
+  assert.ok(!route.includes("applicantProfile: 1"));
+  assert.ok(!route.includes("coverLetter: 1"));
+  assert.ok(route.includes("limit(100)"));
+});
+
+test("Jobs & Careers oversight is enabled in the Super Admin dashboard availability allowlist", () => {
+  const dashboard = read("src/app/super-admin/page.tsx");
+  assert.ok(dashboard.includes('"Audited access"'), "Audited access panels must be treated as available");
+  assert.ok(dashboard.includes('href: "/super-admin/jobs"'));
+  const route = read("src/app/api/super-admin/jobs/route.ts");
+  assert.ok(route.includes("getCurrentSuperAdmin({ requireRecentMfa: true })"));
+  assert.ok(route.includes("admin_private_record_access_log"));
+});
+
+
+test("Jobs & Careers uses a career-specific mall header and keeps shopping features behind an explicit return link", () => {
+  const page = read("src/app/jobs/page.tsx");
+  const css = read("src/app/jobs/jobs.css");
+  assert.ok(page.includes('className="jobs-mall-header"'));
+  assert.ok(page.includes('src="/kejetia-logo-square-512.png"'));
+  assert.ok(page.includes('placeholder="Search jobs, skills or locations"'));
+  assert.ok(page.includes("Back to shopping"));
+  assert.ok(page.includes("<h1>Find the right opportunity</h1>"));
+  assert.ok(page.includes("Search current vacancies, compare roles and apply using the method provided by each employer."));
+  assert.ok(!page.includes("<h1>Find jobs. Build your future.</h1>"));
+  assert.ok(page.includes("data-wizard-step"));
+  assert.ok(page.includes("Step {formStep + 1} of {maxFormStep + 1}"));
+  assert.ok(page.includes("formStep < maxFormStep"));
+  assert.ok(page.includes("Save draft"), "draft save remains available at the final stage");
+  assert.ok(css.includes(".jobs-mall-header{"));
+  assert.ok(css.includes(".jobs-ai-assistant{"));
+});
+
+test("Jobs AI assistant is job-specific, rate-limited, bounded and does not claim vacancy availability", () => {
+  const route = read("src/app/api/jobs/assistant/route.ts");
+  const client = read("src/app/jobs/JobSearchAssistant.tsx");
+  assert.ok(route.includes('consumeAiRateLimit(request, "jobs-search-assistant", 12)'));
+  assert.ok(route.includes("readJsonObjectLimited(request, 8 * 1024)"));
+  assert.ok(route.includes("process.env.GEMINI_API_KEY"));
+  assert.ok(route.includes("Do not claim that a vacancy exists"));
+  assert.ok(route.includes("Do not include product-shopping guidance"));
+  assert.ok(route.includes('"Cache-Control": "no-store"'));
+  assert.ok(client.includes('fetch("/api/jobs/assistant"'));
+  assert.ok(client.includes("Search: {reply.searchQuery}"));
+});
+
+test("Job applications use a review step and explicit sharing consent before submission", () => {
+  const form = read("src/app/jobs/JobApplicationForm.tsx");
+  assert.ok(form.includes("Review before submitting"));
+  assert.ok(form.includes("confirmProfile"));
+  assert.ok(form.includes("confirmPrivacy"));
+  assert.ok(form.includes("!confirmProfile || !confirmPrivacy"));
+  assert.ok(form.includes("Additional information (optional)"));
 });

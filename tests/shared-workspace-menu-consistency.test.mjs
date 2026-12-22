@@ -8,7 +8,6 @@ test("homepage and internal workspace menus use the same shared feature content"
   const homepage = read("../src/app/HomePageClient.tsx");
   const internal = read("../src/components/GlobalWorkspaceMenu.tsx");
   const shared = read("../src/components/WorkspaceMenuContent.tsx");
-  const homepageHeader = read("../src/components/WorkspaceMenuHeader.tsx");
   assert.match(homepage, /WorkspaceMenuContent onNavigate=/);
   assert.match(homepage, /className="icon-button workspace-menu-toggle global-workspace-toggle"/);
   assert.match(internal, /WorkspaceMenuContent onNavigate=\{close\}/);

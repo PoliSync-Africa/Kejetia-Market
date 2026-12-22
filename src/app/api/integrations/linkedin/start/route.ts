@@ -2,7 +2,6 @@ import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
-import { getAuthAppOrigin } from "@/lib/auth-app-url";
 
 export const dynamic = "force-dynamic";
 const STATE_COOKIE = "kejetia_linkedin_oauth_state";

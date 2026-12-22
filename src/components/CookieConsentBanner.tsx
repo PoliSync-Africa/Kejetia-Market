@@ -10,6 +10,7 @@ const STORAGE_KEY = "kejetia-cookie-preferences";
 const DECISION_KEY = "kejetia-cookie-consent-decision";
 const MIN_REJECTION_REMINDER_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_REJECTION_REMINDER_MS = 21 * 24 * 60 * 60 * 1000;
+const CONSENT_RENEWAL_MS = 180 * 24 * 60 * 60 * 1000;
 
 function randomRejectionReminderAt(now: number) {
   const range = MAX_REJECTION_REMINDER_MS - MIN_REJECTION_REMINDER_MS;
@@ -31,9 +32,16 @@ export default function CookieConsentBanner() {
           setVisible(true);
         } else {
           const decisionRaw = window.localStorage.getItem(DECISION_KEY);
-          if (decisionRaw) {
+          if (!decisionRaw) {
+            // A preference record without its matching decision is incomplete;
+            // ask again rather than silently treating it as permanent consent.
+            setVisible(true);
+          } else {
             const decision = JSON.parse(decisionRaw) as Partial<ConsentDecision>;
-            if (decision.choice === "rejected") {
+            const decidedAt = typeof decision.decidedAt === "number" ? decision.decidedAt : 0;
+            if (!decidedAt || Date.now() - decidedAt >= CONSENT_RENEWAL_MS) {
+              setVisible(true);
+            } else if (decision.choice === "rejected") {
               const now = Date.now();
               const nextReminderAt = typeof decision.nextReminderAt === "number"
                 ? decision.nextReminderAt

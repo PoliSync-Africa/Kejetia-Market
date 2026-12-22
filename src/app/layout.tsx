@@ -23,6 +23,7 @@ import "./mobile/mobile.css";
 import "./mobile-storefront.css";
 import "./kejetia-updates-20261220.css";
 import "./platform-visual-sharpness.css";
+import "./approved-brand-orange.css";
 import PwaRegister from "@/components/PwaRegister";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import PwaPushNotifications from "@/components/PwaPushNotifications";
@@ -50,10 +51,10 @@ const shareImage = "/og-image.png";
 
 export const metadata: Metadata = {
   title: {
-    default: "Kejetia Online Mall Ghana | The Best Place to Buy and Sell in Ghana",
+    default: "Kejetia Online Mall Ghana | The Best Place to Buy and Sell in Ghana | Best Place to Sell in Ghana",
     template: "%s | Kejetia Online Mall"
   },
-  description: "Discover Kejetia Online Mall, the best place to buy and sell in Ghana. Explore products from Ghanaian vendors, compare listings and connect directly with businesses nationwide.",
+  description: "Discover Kejetia Online Mall, the best place to buy and sell in Ghana. Explore products from Ghanaian vendors, compare listings and connect directly with businesses nationwide. For businesses and individuals, Kejetia is also the best place to sell in Ghana.",
   applicationName: "Kejetia Online Mall",
   icons: {
     icon: [
@@ -70,8 +71,8 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   metadataBase: new URL(siteUrl),
   openGraph: {
-    title: "Kejetia Online Mall Ghana | The Best Place to Buy and Sell in Ghana",
-    description: "Discover Kejetia Online Mall, the best place to buy and sell in Ghana. Explore products from Ghanaian vendors, compare listings and connect directly with businesses nationwide.",
+    title: "Kejetia Online Mall Ghana | The Best Place to Buy and Sell in Ghana | Best Place to Sell in Ghana",
+    description: "Discover Kejetia Online Mall, the best place to buy and sell in Ghana. Explore products from Ghanaian vendors, compare listings and connect directly with businesses nationwide. For businesses and individuals, Kejetia is also the best place to sell in Ghana.",
     type: "website",
     url: siteUrl,
     siteName: "Kejetia Online Mall",
@@ -80,20 +81,20 @@ export const metadata: Metadata = {
         url: shareImage,
         width: 1200,
         height: 630,
-        alt: "Kejetia Online Mall — the best place to buy and sell in Ghana"
+        alt: "Kejetia Online Mall — the best place to buy and sell, and the best place to sell in Ghana"
       }
     ]
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kejetia Online Mall Ghana | The Best Place to Buy and Sell in Ghana",
-    description: "Discover Kejetia Online Mall, the best place to buy and sell in Ghana. Explore products from Ghanaian vendors, compare listings and connect directly with businesses nationwide.",
+    title: "Kejetia Online Mall Ghana | The Best Place to Buy and Sell in Ghana | Best Place to Sell in Ghana",
+    description: "Discover Kejetia Online Mall, the best place to buy and sell in Ghana. Explore products from Ghanaian vendors, compare listings and connect directly with businesses nationwide. For businesses and individuals, Kejetia is also the best place to sell in Ghana.",
     images: [
       {
         url: shareImage,
         width: 1200,
         height: 630,
-        alt: "Kejetia Online Mall — the best place to buy and sell in Ghana"
+        alt: "Kejetia Online Mall — the best place to buy and sell, and the best place to sell in Ghana"
       }
     ]
   }

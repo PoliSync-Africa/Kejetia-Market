@@ -4,6 +4,7 @@ import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import { prepareImageFileForUpload } from "@/lib/image-client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import AuthModeToggle from "@/components/AuthModeToggle";
 import { canReviewAdvertising, canManageStaff } from "@/lib/role-permissions.mjs";
 import { formatGhanaMobileInput, normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
@@ -15,6 +16,7 @@ type BusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
 type SellerDocuments = { cardFront: File | null; cardBack: File | null; passportPhoto: File | null };
 
 export default function AccountPage() {
+  const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", confirmPassword: "", dateOfBirth: "", ghanaCardNumber: "", businessType: "retail" as BusinessType, sellerConsent: false, legalConsent: false, ghanaPostGpsAddress: "", shopLocation: "", townCity: "", storeName: "", description: "", country: "Ghana", region: "", businessCertificateNumber: "" });
   const [signupAccountType] = useState<"buyer" | "seller">("buyer");
@@ -62,7 +64,6 @@ export default function AccountPage() {
     const requestedReturnToForSignup = params.get("returnTo");
     const requestedReasonParam = params.get("authReason") || "";
     const requestedReasonForSignup = allowedAuthReasons.includes(requestedReasonParam) ? requestedReasonParam : null;
-    const allowedReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"];
     const safeReturnToForSignup = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(requestedReturnToForSignup || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnToForSignup || "") ? requestedReturnToForSignup : null;
     setSignupContinuation(safeReturnToForSignup ? `/signup?returnTo=${encodeURIComponent(safeReturnToForSignup)}${requestedReasonForSignup ? `&authReason=${encodeURIComponent(requestedReasonForSignup)}` : ""}` : "/signup");
     if (params.get("google") === "mfa-required") {
@@ -265,13 +266,13 @@ export default function AccountPage() {
       if (mode === "signin" && data.mfaRequired === true) {
         const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
         const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
-        window.location.assign(safeReturnTo ? "/account/mfa?returnTo=" + encodeURIComponent(safeReturnTo) : "/account/mfa");
+        router.push(safeReturnTo ? "/account/mfa?returnTo=" + encodeURIComponent(safeReturnTo) : "/account/mfa");
         return;
       }
       if (data.requiresEmailVerification === true) {
         const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
         const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
-        window.location.assign(`/verify-email?email=${encodeURIComponent(data.email || form.email || form.identifier)}${safeReturnTo ? `&returnTo=${encodeURIComponent(safeReturnTo)}` : ""}`);
+        router.push(`/verify-email?email=${encodeURIComponent(data.email || form.email || form.identifier)}${safeReturnTo ? `&returnTo=${encodeURIComponent(safeReturnTo)}` : ""}`);
         return;
       }
 
@@ -297,26 +298,26 @@ export default function AccountPage() {
 
       const continueToSeller = new URLSearchParams(window.location.search).get("continue") === "seller";
       if (continueToSeller && (mode === "signin" || mode === "signup")) {
-        window.location.assign(data.user?.role === "seller" ? "/seller" : "/seller/onboarding");
+        router.push(data.user?.role === "seller" ? "/seller" : "/seller/onboarding");
         return;
       }
       const redirectParams = new URLSearchParams(window.location.search);
       const requestedReturnTo = redirectParams.get("returnTo");
         const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
       if (safeReturnTo) {
-        window.location.assign(safeReturnTo);
+        router.push(safeReturnTo);
         return;
       }
       if (mode === "signup" && signupAccountType === "seller") {
-        window.location.assign("/seller");
+        router.push("/seller");
         return;
       }
       if (mode === "signup") {
-        window.location.assign("/");
+        router.push("/");
         return;
       }
       if (mode === "signin" && data.user?.advertiserAccount) {
-        window.location.assign("/advertise");
+        router.push("/advertise");
         return;
       }
       setMessage((current) => current || data.message || "Welcome to Kejetia Online Mall.");

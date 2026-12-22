@@ -22,7 +22,6 @@ const signup = read("../src/app/api/auth/signup/route.ts");
 const onboard = read("../src/app/api/seller/onboard/route.ts");
 const phoneRequest = read("../src/app/api/seller/phone-verification/request/route.ts");
 const phoneVerify = read("../src/app/api/seller/phone-verification/verify/route.ts");
-const phoneHelper = read("../src/lib/seller-phone-verification.ts");
 const emailRequest = read("../src/app/api/seller/email-verification/request/route.ts");
 const emailVerify = read("../src/app/api/seller/email-verification/verify/route.ts");
 const emailHelper = read("../src/lib/seller-email-verification.ts");
@@ -121,7 +120,7 @@ test("seller entry uses the shared Kejetia account page and keeps seller onboard
   assert.match(authPage, /redirect\("\/seller\/onboarding"\)/);
   assert.match(accountPage, /Create an account to shop and manage orders/);
   assert.match(accountPage, /continueToSeller/);
-  assert.match(accountPage, /window\.location\.assign\(data\.user\?\.role === "seller" \? "\/seller" : "\/seller\/onboarding"\)/);
+  assert.match(accountPage, /router\.push\(data\.user\?\.role === "seller" \? "\/seller" : "\/seller\/onboarding"\)/);
   assert.match(wizard, /fetch\("\/api\/auth\/me"/);
   assert.match(wizard, /fetch\("\/api\/seller\/onboard"/);
 });
@@ -246,6 +245,6 @@ test("all registration and recovery flows share one accessible vivid orange acce
   assert.match(registrationStyles, /accent-color: var\(--brand-orange-contrast\) !important/);
   assert.match(registrationStyles, /\.seller-progress-track > span[\s\S]*?background: var\(--brand-orange-contrast\) !important/);
   assert.match(advertiserSignupPage, /accent-color:var\(--brand-orange-contrast\)/);
-  assert.match(confirmationPage, /fontWeight:\s*800,\s*color:\s*"#963700"/);
-  assert.match(confirmationPage, /background: "#fff1e8"/);
+  assert.match(confirmationPage, /fontWeight:\s*800,\s*color:\s*"#202124"/);
+  assert.match(confirmationPage, /background: "#FFF4ED"/);
 });

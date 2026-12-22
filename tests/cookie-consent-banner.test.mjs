@@ -22,6 +22,9 @@ test("cookie banner remembers consent and repeats rejection reminders at randomi
   assert.match(banner, /!analytics && !advertising/);
   assert.match(banner, /"customized"/);
   assert.match(banner, /kejetia-cookie-consent-decision/);
+  assert.match(banner, /CONSENT_RENEWAL_MS = 180 \* 24 \* 60 \* 60 \* 1000/);
+  assert.match(banner, /if \(!decisionRaw\)/);
+  assert.match(banner, /Date\.now\(\) - decidedAt >= CONSENT_RENEWAL_MS/);
   assert.ok(banner.includes("const MIN_REJECTION_REMINDER_MS = 7 * 24 * 60 * 60 * 1000;"));
   assert.ok(banner.includes("const MAX_REJECTION_REMINDER_MS = 21 * 24 * 60 * 60 * 1000;"));
   assert.match(banner, /Math\.random\(\)/);
