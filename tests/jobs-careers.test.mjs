@@ -200,3 +200,21 @@ test("Jobs & Careers UI uses job seeker and employer entry points and reveals fe
   assert.ok(page.includes("JobApplicationForm"));
   assert.ok(page.includes("/api/jobs/drafts"));
 });
+
+test("Jobs storefront leads with public listings and opens a clear post-type chooser", () => {
+  const page = read("src/app/jobs/page.tsx");
+  const listings = page.indexOf('id="jobs-listings"');
+  const workflow = page.indexOf('className="jobs-workspace-grid"');
+  assert.ok(listings >= 0 && workflow > listings, "public job listings should appear before profile/vacancy forms");
+  assert.ok(page.includes('onClick={() => setPostChooserOpen(true)}'), "Post should open the chooser");
+  assert.ok(page.includes("What would you like to post?"));
+  assert.ok(page.includes("I'm looking for work"));
+  assert.ok(page.includes("I'm hiring"));
+  assert.ok(page.includes('aria-modal="true"'));
+  assert.ok(page.includes('listingTab === "recommended"'));
+  assert.ok(page.includes('listingTab === "remote"'));
+  assert.ok(page.includes('listingTab === "full-time"'));
+  const styles = read("src/app/jobs/jobs.css");
+  assert.ok(styles.includes(".jobs-post-overlay"));
+  assert.ok(styles.includes(".jobs-listing-tabs"));
+});
