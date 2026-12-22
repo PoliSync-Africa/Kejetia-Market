@@ -12,7 +12,7 @@ const NO_STORE = { "Cache-Control": "no-store, private", "X-Content-Type-Options
 type Context = { params: Promise<{ id: string }> };
 
 function config() {
-  const bucket = process.env.R2_BUCKET_NAME;
+  const bucket = process.env.R2_PRIVATE_BUCKET_NAME;
   const endpoint = process.env.R2_ENDPOINT;
   const accessKeyId = process.env.R2_ACCESS_KEY_ID;
   const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
