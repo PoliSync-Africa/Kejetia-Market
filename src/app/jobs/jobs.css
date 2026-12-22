@@ -252,3 +252,28 @@
 .jobs-mall-header-links button{padding:7px 0}
 @media(max-width:900px){.jobs-mall-header{grid-template-columns:1fr auto;gap:10px}.jobs-mall-header-search{grid-column:1/-1;grid-row:2}.jobs-mall-header-links{grid-column:2;grid-row:1}}
 @media(max-width:560px){.jobs-mall-header{padding:10px;grid-template-columns:minmax(0,1fr) auto}.jobs-mall-brand{font-size:14px}.jobs-mall-brand img{width:32px;height:32px}.jobs-mall-header-links{gap:8px}.jobs-mall-header-links a,.jobs-mall-header-links button{font-size:11px}.jobs-mall-header-search button{padding:0 10px;font-size:11px}}
+
+
+.jobs-ai-assistant{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:16px 0 20px;padding:18px 20px;border:1px solid #dfe2e5;border-left:3px solid #F36F21;background:#fff}
+.jobs-ai-heading{display:flex;align-items:flex-start;gap:12px}
+.jobs-ai-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;background:#fff0e7;color:#b9470a}
+.jobs-ai-heading h2{margin:4px 0 5px;font-size:19px;line-height:1.25;color:#202124}
+.jobs-ai-heading p{margin:0;color:#59616a;font-size:13px;line-height:1.5}
+.jobs-ai-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.jobs-ai-form input{width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #c9ced3;border-radius:0;background:#fff;color:#202124;font:inherit;font-size:13px}
+.jobs-ai-form input:focus{outline:2px solid #F36F21;outline-offset:1px}
+.jobs-ai-form button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 14px;border:0;border-radius:0;background:#202124;color:#fff;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.jobs-ai-form button:hover:not(:disabled){background:#36393d}
+.jobs-ai-form button:disabled{opacity:.65;cursor:wait}
+.jobs-ai-reply{padding:14px;border:1px solid #e0e3e6;background:#f7f7f8}
+.jobs-ai-reply p{margin:0 0 10px;color:#30343a;font-size:14px;line-height:1.6;white-space:pre-wrap}
+.jobs-ai-reply .jobs-button{display:inline-flex;align-items:center;gap:7px;max-width:100%;text-align:left;white-space:normal}
+.jobs-visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.jobs-ai-spinner{animation:jobs-ai-spin 1s linear infinite}
+@keyframes jobs-ai-spin{to{transform:rotate(360deg)}}
+.jobs-application-review{padding:14px;border:1px solid #dfe2e5;background:#f7f7f8}
+.jobs-application-review strong{font-size:14px;color:#202124}
+.jobs-application-review p{margin:8px 0 0;color:#59616a;font-size:13px;line-height:1.5}
+.jobs-application-form .jobs-checkbox{display:flex;align-items:flex-start;gap:9px;margin:12px 0;font-size:13px;line-height:1.5;font-weight:500}
+.jobs-application-form .jobs-checkbox input{flex:0 0 auto;margin-top:3px;accent-color:#F36F21}
+@media(max-width:560px){.jobs-ai-assistant{padding:15px 12px}.jobs-ai-form{grid-template-columns:minmax(0,1fr)}.jobs-ai-form button{width:100%}.jobs-ai-heading h2{font-size:17px}}
