@@ -18,7 +18,7 @@ test("sensitive account activity reads require recent MFA and fail closed on acc
   assert.match(source, /status:\s*503/);
   assert.match(source, /collection\("seller_messages"\)\.find/);
   assert.match(source, /collection\("notifications"\)\.find/);
-  assert.match(source, /kind:\s*"message"/);
+  assert.match(source, /kind: sentByAccount \? "message sent" : "message received"/);
   assert.match(source, /kind:\s*"notification"/);
   assert.match(source, /projection:\s*\{\s*senderId:\s*1,\s*recipientId:\s*1,\s*createdAt:\s*1,\s*readAt:\s*1\s*\}/);
   assert.doesNotMatch(source, /projection:\s*\{[^}]*text:\s*1/s, "message bodies must not be fetched for the activity timeline");
