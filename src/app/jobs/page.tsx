@@ -42,7 +42,8 @@ export default function JobsPage() {
   const [editing, setEditing] = useState<Draft | null>(null);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [cvBusy, setCvBusy] = useState(false);
-  const [autoRenewRequested, setAutoRenewRequested] = useState(false);
+  const [autoRenewProfileRequested, setAutoRenewProfileRequested] = useState(false);
+  const [autoRenewVacanciesRequested, setAutoRenewVacanciesRequested] = useState(false);
   const [renewalStatus, setRenewalStatus] = useState<{ profile: { exists: boolean; enabled: boolean; status: string; expiresAt: string | null }; vacancies: { count: number; enabledCount: number; expiresAt: string | null } } | null>(null);
   const [autoSaving, setAutoSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -301,8 +302,8 @@ export default function JobsPage() {
     setBusy(true); setError(""); setMessage("");
     try {
       const payload = type === "seeker_profile"
-        ? { type, draftId: editing?.type === "seeker_profile" ? editing.id : "", autoRenew: autoRenewRequested }
-        : { type, draftIds: selectedVacancyDraftIds, autoRenew: autoRenewRequested };
+        ? { type, draftId: editing?.type === "seeker_profile" ? editing.id : "", autoRenew: autoRenewProfileRequested }
+        : { type, draftIds: selectedVacancyDraftIds, autoRenew: autoRenewVacanciesRequested };
       if (type === "seeker_profile" && !payload.draftId) {
         setError("Save or open your job-seeker profile draft before continuing to payment.");
         return;
@@ -379,7 +380,7 @@ export default function JobsPage() {
               {Array.isArray(content.applicationMethods) && content.applicationMethods.includes("direct") && <label>Application email<input type="email" value={String(content.applicationEmail || "")} onChange={event => updateField("applicationEmail", event.target.value)} placeholder="recruitment@example.com"/></label>}
             </fieldset>}
             <div className="jobs-editor-actions"><button className="jobs-button jobs-button-primary" type="submit" disabled={busy || cvBusy || autoSaving}>{autoSaving ? "Autosaving…" : busy ? "Saving…" : editing ? "Save changes" : "Save draft"}</button>{editing && mode === "seeker_profile" && <button className="jobs-button jobs-button-secondary" type="button" disabled={busy || dirty || autoSaving || cvBusy} onClick={() => void startPayment("seeker_profile")}>Activate · GH₵30</button>}{editing && <button className="jobs-button jobs-button-secondary" type="button" onClick={() => { setEditing(null); setContent(emptyContent(mode)); setMessage(""); setError(""); }}>New draft</button>}</div>
-            {editing && mode === "seeker_profile" && <label className="jobs-auto-renew-option"><input type="checkbox" checked={autoRenewRequested} onChange={event => setAutoRenewRequested(event.target.checked)}/> Enable automatic renewal if Paystack confirms a reusable payment authorisation.</label>}
+            {editing && mode === "seeker_profile" && <label className="jobs-auto-renew-option"><input type="checkbox" checked={autoRenewProfileRequested} onChange={event => setAutoRenewProfileRequested(event.target.checked)}/> Enable automatic renewal if Paystack confirms a reusable payment authorisation.</label>}
             <p className="jobs-small-note">Drafts are private and editable. Saving does not publish your listing or start its 60-day term.</p>
           </form>
           {error && <p className="jobs-alert jobs-alert-error" role="alert">{error}</p>}
@@ -391,7 +392,7 @@ export default function JobsPage() {
             <div className="jobs-panel-heading"><div><span className="jobs-section-label">YOUR WORK</span><h2>Private drafts</h2></div><FileText size={20}/></div>
             {loading ? <p className="jobs-empty">Loading your drafts…</p> : signedIn === false ? <p className="jobs-empty">Sign in to save and resume private drafts.</p> : drafts.length === 0 ? <p className="jobs-empty">Your saved drafts will appear here. They are not public.</p> : <div className="jobs-draft-list">
               {[...seekerDrafts, ...vacancyDrafts].map(draft => <article className="jobs-draft" key={draft.id}><div className="jobs-draft-main">{draft.type === "vacancy" && <label className="jobs-draft-select"><input type="checkbox" checked={selectedVacancyDraftIds.includes(draft.id)} disabled={!selectedVacancyDraftIds.includes(draft.id) && selectedVacancyDraftIds.length >= 2} onChange={event => setSelectedVacancyDraftIds(current => event.target.checked ? [...current, draft.id].slice(-2) : current.filter(id => id !== draft.id))} aria-label={"Select " + String(draft.content.title || "vacancy") + " for package"}/><span>Select for package</span></label>}<strong>{String(draft.content.title || (draft.type === "vacancy" ? "Untitled vacancy" : "Untitled profile"))}</strong><span>{draft.type === "vacancy" ? "Vacancy draft" : "Job-seeker profile"} · Saved {displayDate(draft.lastSavedAt)}</span></div><div className="jobs-draft-actions"><button type="button" onClick={() => editDraft(draft)}>Continue</button><button type="button" aria-label="Delete draft" onClick={() => void deleteDraft(draft)}><Trash2 size={15}/></button></div></article>)}
-              {vacancyDrafts.length > 0 && <div className="jobs-package-action"><p>{selectedVacancyDraftIds.length} of 2 vacancies selected</p><label className="jobs-auto-renew-option"><input type="checkbox" checked={autoRenewRequested} onChange={event => setAutoRenewRequested(event.target.checked)}/> Enable automatic renewal if Paystack confirms a reusable payment authorisation.</label><button className="jobs-button jobs-button-primary" type="button" disabled={busy || dirty || autoSaving || cvBusy || selectedVacancyDraftIds.length < 1} onClick={() => void startPayment("hirer_package")}>Continue · GH₵50</button><span>One package covers up to two selected vacancies.</span></div>}
+              {vacancyDrafts.length > 0 && <div className="jobs-package-action"><p>{selectedVacancyDraftIds.length} of 2 vacancies selected</p><label className="jobs-auto-renew-option"><input type="checkbox" checked={autoRenewVacanciesRequested} onChange={event => setAutoRenewVacanciesRequested(event.target.checked)}/> Enable automatic renewal if Paystack confirms a reusable payment authorisation.</label><button className="jobs-button jobs-button-primary" type="button" disabled={busy || dirty || autoSaving || cvBusy || selectedVacancyDraftIds.length < 1} onClick={() => void startPayment("hirer_package")}>Continue · GH₵50</button><span>One package covers up to two selected vacancies.</span></div>}
             </div>}
           </section>
           <section className="jobs-panel jobs-candidate-note"><Building2 size={21}/><h3>Need to fill two roles?</h3><p>One package covers up to two vacancies. Draft both before payment. A third vacancy requires a separate package.</p></section>
