@@ -394,3 +394,42 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
     font-size: 12px !important;
   }
 }
+
+
+/* Christmas storefront accent: restrained, premium festive motion in Kejetia orange and champagne. */
+.kejetia-category-promo-title.kj-christmas-promo-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+}
+.kj-christmas-promo-tree,
+.kj-christmas-promo-star {
+  display: inline-block;
+  flex: 0 0 auto;
+  color: #F7D58A;
+  font-size: 16px;
+  line-height: 1;
+  transform-origin: center;
+  animation: kejetia-christmas-glint 3.2s ease-in-out infinite;
+}
+.kj-christmas-promo-star {
+  animation-delay: 1.6s;
+  font-size: 18px;
+}
+@keyframes kejetia-christmas-glint {
+  0%, 100% { opacity: 0.72; transform: translateY(0) rotate(0deg) scale(0.94); }
+  50% { opacity: 1; transform: translateY(-2px) rotate(18deg) scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kj-christmas-promo-title,
+  .kj-christmas-promo-tree,
+  .kj-christmas-promo-star {
+    animation: none !important;
+    transform: none !important;
+  }
+}
