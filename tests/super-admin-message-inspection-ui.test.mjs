@@ -6,13 +6,13 @@ const client = readFileSync(new URL("../src/app/super-admin/accounts/AccountsGov
 
 test("account activity exposes reason-gated private message inspection", () => {
   assert.match(client, /Inspect buyer-vendor messages/);
-  assert.match(client, /api\/super-admin\/accounts\/\$\{encodeURIComponent\(id\)\}\/messages/);
+  assert.match(client, /api\/super-admin\/accounts\/"\s*\+\s*encodeURIComponent\(id\)\s*\+\s*"\/messages/);
   assert.match(client, /method:\s*"POST"/);
   assert.match(client, /access reason|private message inspection reason/i);
 });
 
 test("private message inspection displays explicit coverage limits and retained message content", () => {
-  assert.match(client, /coverage\\.note/);
+  assert.match(client, /coverage\.note/);
   assert.match(client, /message\.text/);
   assert.match(client, /privateMessages/);
 });
