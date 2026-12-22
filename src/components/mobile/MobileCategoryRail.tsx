@@ -1,10 +1,13 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
+import { BriefcaseBusiness } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 type RailCategory = { name: string; label: string; Icon: LucideIcon };
 // Swipeable category row. It drifts forward on its own, stops while touched,
 // and never moves for visitors who prefer reduced motion.
 export default function MobileCategoryRail({ categories, active, onSelect }: { categories: RailCategory[]; active: string; onSelect: (name: string) => void }) {
+  const router = useRouter();
   const rail = useRef<HTMLUListElement>(null);
   const held = useRef(false);
   useEffect(() => {
@@ -21,7 +24,7 @@ export default function MobileCategoryRail({ categories, active, onSelect }: { c
   const release = () => { window.setTimeout(() => { held.current = false; }, 4000); };
   return <nav className="kj-mobile-category-rail" aria-label="Shop by category">
     <ul ref={rail} onTouchStart={hold} onTouchEnd={release} onTouchCancel={release} onPointerEnter={hold} onPointerLeave={release} onFocusCapture={hold} onBlurCapture={release}>
-      {categories.map(({ name, label, Icon }) => <li key={name}><button type="button" aria-pressed={active === name} onClick={() => onSelect(name)}><span aria-hidden="true"><Icon size={22} strokeWidth={1.8} /></span><b>{label}</b></button></li>)}
+      {categories.map(({ name, label, Icon }) => <li key={name}><button type="button" aria-pressed={active === name} onClick={() => onSelect(name)}><span aria-hidden="true"><Icon size={22} strokeWidth={1.8} /></span><b>{label}</b></button></li>)}<li key="jobs-careers"><button type="button" aria-label="Open Jobs and Careers" onClick={() => router.push("/jobs")}><span aria-hidden="true"><BriefcaseBusiness size={22} strokeWidth={1.8} /></span><b>Jobs & Careers</b></button></li>
     </ul>
   </nav>;
 }
