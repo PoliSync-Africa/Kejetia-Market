@@ -46,7 +46,7 @@ test("Jobs & Careers public listing endpoint returns only paid, published, unexp
 });
 
 test("Jobs & Careers UI exposes seeker, hirer, and private draft workflows", () => {
-  const page = read("src/app/jobs/page.tsx");
+  const page = read("src/app/jobs/JobsCareersClient.tsx");
   assert.ok(page.includes("Find Jobs"));
   assert.ok(page.includes("Find Candidates"));
   assert.ok(page.includes("Save draft"));
@@ -177,7 +177,7 @@ test("Find Candidates exposes only active, paid, opted-in profiles and omits pri
 });
 
 test("Jobs autosave is server-confirmed and uses versioned writes", () => {
-  const page = read("src/app/jobs/page.tsx");
+  const page = read("src/app/jobs/JobsCareersClient.tsx");
   const drafts = read("src/app/api/jobs/drafts/[id]/route.ts");
   assert.ok(page.includes("setTimeout(() => { void saveDraft(true); }, 1200)"));
   assert.ok(page.includes("lastSavedSnapshotRef"));
@@ -246,4 +246,13 @@ test("Super Admin account timeline includes Jobs vacancies, applications and pay
   assert.ok(activity.includes("jobsCareersVacancies"));
   assert.ok(registry.includes('id: "job_vacancies"'));
   assert.ok(registry.includes('id: "jobs_careers_payments"'));
+});
+
+test("Jobs landing page has server-rendered SEO metadata and sitemap inclusion", () => {
+  const page = read("src/app/jobs/page.tsx");
+  const sitemap = read("src/app/sitemap.ts");
+  assert.ok(page.includes('title: "Jobs & Careers in Ghana | Kejetia Online Mall"'));
+  assert.ok(page.includes('canonical: "https://kejetiaonlinemall.com/jobs"'));
+  assert.ok(page.includes("JobsCareersClient"));
+  assert.ok(sitemap.includes('{ path: "/jobs", changeFrequency: "daily", priority: 0.8 }'));
 });
