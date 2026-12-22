@@ -16,7 +16,8 @@ test("platform sharpness stylesheet is loaded after existing global styles", () 
 
 test("platform sharpness stylesheet preserves native image resampling and precise SVG rendering", () => {
   assert.match(stylesheet, /image-rendering:\s*auto/);
-  assert.match(stylesheet, /filter:\s*none\s*!important/);
+  assert.match(stylesheet, /\.product-image img[\s\S]*?filter:\s*none\s*!important/);
+  assert.doesNotMatch(stylesheet, /(^|\n)img\s*\{[^}]*filter:\s*none\s*!important/s);
   assert.match(stylesheet, /shape-rendering:\s*geometricPrecision/);
   assert.match(stylesheet, /text-rendering:\s*optimizeLegibility/);
 });
