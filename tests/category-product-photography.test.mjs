@@ -9,15 +9,15 @@ const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 test("the shared taxonomy and photography map cover all 22 categories", async () => {
   const products = await read("../src/data/products.ts");
   const photography = await read("../src/data/category-photography.ts");
-  const namesInProducts = products.match(/MARKETPLACE_CATEGORY_NAMES\\.map\\(\\(name\\)/);
-  const photoNames = [...photography.matchAll(/^  "([^"]+)": \\{ src:/gm)].map((match) => match[1]);
+  const namesInProducts = products.match(/MARKETPLACE_CATEGORY_NAMES\.map\(\(name\)/);
+  const photoNames = [...photography.matchAll(/^  "([^"]+)": \{ src:/gm)].map((match) => match[1]);
   assert.ok(namesInProducts, "storefront categories are derived from the shared taxonomy");
   assert.equal(MARKETPLACE_CATEGORY_NAMES.length, 22);
   assert.deepEqual(LISTING_CATEGORIES, MARKETPLACE_CATEGORY_NAMES, "AI/vendor listing validation uses the storefront taxonomy");
   assert.equal(new Set(photoNames).size, photoNames.length, "photo mapping keys are unique");
   assert.deepEqual([...photoNames].sort(), [...MARKETPLACE_CATEGORY_NAMES].sort(), "photo mapping exactly matches canonical categories");
   assert.match(photography, /getCategoryPhotography/);
-  assert.doesNotMatch(photography, /product-image-placeholder\\.svg|placehold\\.co|picsum\\.photos/i, "category artwork must not use generic placeholders");
+  assert.doesNotMatch(photography, /product-image-placeholder\.svg|placehold\.co|picsum\.photos/i, "category artwork must not use generic placeholders");
 });
 
 test("older category labels resolve safely without inventing a wrong category", () => {
@@ -45,22 +45,21 @@ test("baby and kids uses baby product photography rather than a child lifestyle 
     "Baby & kids image alt text should describe the product photo",
   );
 });
-
 test("desktop and mobile category rails share the photo resolver and selection handlers", async () => {
   const homepage = await read("../src/app/HomePageClient.tsx");
   const mobileRail = await read("../src/components/mobile/MobileCategoryRail.tsx");
-  assert.match(homepage, /import \\{ getCategoryPhotography \\} from "@\\/data\\/category-photography"/);
-  assert.match(homepage, /className="category-rail-photo"><MarketplaceImage src=\\{getCategoryPhotography\\(category\\.name\\)\\.src/);
-  assert.match(homepage, /image: getCategoryPhotography\\(category\\.name\\)\\.src/);
+  assert.match(homepage, /import \{ getCategoryPhotography \} from "@\/data\/category-photography"/);
+  assert.match(homepage, /className="category-rail-photo"><MarketplaceImage src=\{getCategoryPhotography\(category\.name\)\.src/);
+  assert.match(homepage, /image: getCategoryPhotography\(category\.name\)\.src/);
   assert.match(mobileRail, /kj-mobile-category-image/);
-  assert.match(mobileRail, /onClick=\\{\\(\\) => onSelect\\(name\\)\\}/);
-  assert.match(homepage, /refreshCatalogueWithFilters\\(\\{\\}, search, nextCategory, activeBusinessType\\)/);
+  assert.match(mobileRail, /onClick=\{\(\) => onSelect\(name\)\}/);
+  assert.match(homepage, /refreshCatalogueWithFilters\(\{\}, search, nextCategory, activeBusinessType\)/);
 });
 
 test("category photo tiles use consistent crops and the approved brand orange", async () => {
   const css = await read("../src/app/premium-interface-polish.css");
-  assert.match(css, /category-rail-photo img[\\s\\S]*?object-fit: cover/);
-  assert.match(css, /kj-mobile-category-image img[\\s\\S]*?object-fit: cover/);
+  assert.match(css, /category-rail-photo img[\s\S]*?object-fit: cover/);
+  assert.match(css, /kj-mobile-category-image img[\s\S]*?object-fit: cover/);
   assert.match(css, /border-radius: 4px/);
   assert.match(css, /#F36F21/);
 });
@@ -70,9 +69,9 @@ test("vendor product create/update and public category filters share the taxonom
   const updateRoute = await read("../src/app/api/seller/products/[id]/route.ts");
   const vendorForm = await read("../src/app/seller/page.tsx");
   const publicRoute = await read("../src/app/api/products/route.ts");
-  assert.match(vendorForm, /MARKETPLACE_CATEGORY_NAMES\\.map\\(\\(category\\)/, "vendor form uses the shared category choices");
-  assert.match(createRoute, /normalizeMarketplaceCategory\\(body\\?\\.category\\)/);
-  assert.match(updateRoute, /normalizeMarketplaceCategory\\(body\\.category\\)/);
-  assert.match(publicRoute, /normalizeMarketplaceCategory\\(requestedCategory\\)/);
-  assert.match(publicRoute, /marketplaceCategoryAliases\\(category\\)/);
+  assert.match(vendorForm, /MARKETPLACE_CATEGORY_NAMES\.map\(\(category\)/, "vendor form uses the shared category choices");
+  assert.match(createRoute, /normalizeMarketplaceCategory\(body\?\.category\)/);
+  assert.match(updateRoute, /normalizeMarketplaceCategory\(body\.category\)/);
+  assert.match(publicRoute, /normalizeMarketplaceCategory\(requestedCategory\)/);
+  assert.match(publicRoute, /marketplaceCategoryAliases\(category\)/);
 });
