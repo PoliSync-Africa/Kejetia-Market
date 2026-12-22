@@ -25,3 +25,15 @@ test("platform sharpness stylesheet preserves native image resampling and precis
 test("authentication form surface does not apply backdrop blur to content", () => {
   assert.match(stylesheet, /\.app-page\.account-auth-wallpaper \.seller-wizard-card[\s\S]*?backdrop-filter:\s*none\s*!important/);
 });
+
+test("sticky storefront header is opaque and never applies backdrop blur", () => {
+  const headerRule = stylesheet.match(
+    /html body main\.storefront-rebuild-v1 > header\.header,\s*html body main\.storefront-rebuild-v1 \.header\s*\{([^}]*)\}/s
+  );
+
+  assert.ok(headerRule, "storefront header override must target the rendered header");
+  assert.match(headerRule[1], /background-color:\s*#fff\s*!important/);
+  assert.match(headerRule[1], /-webkit-backdrop-filter:\s*none\s*!important/);
+  assert.match(headerRule[1], /backdrop-filter:\s*none\s*!important/);
+  assert.doesNotMatch(headerRule[1], /backdrop-filter:\s*blur\(/);
+});
