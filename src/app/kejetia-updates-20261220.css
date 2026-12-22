@@ -334,6 +334,11 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
   color: #697079 !important;
 }
 
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-view-all {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+}
 
 /* Category menu interaction polish: keep the trigger out of the open panel and
    make the View all action persistently visible at narrow and wide widths. */
@@ -365,7 +370,7 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
   border: 1px solid #c74300 !important;
   background: #ffffff !important;
   color: #c74300 !important;
-  font-size: 12px !important;
+  font-size: 14px !important;
   font-weight: 700 !important;
   line-height: 1.2 !important;
   white-space: nowrap !important;
@@ -385,6 +390,6 @@ html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejeti
   html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-view-all {
     min-height: 32px !important;
     padding: 6px 7px !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
   }
 }
