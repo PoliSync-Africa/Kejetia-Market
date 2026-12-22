@@ -178,7 +178,7 @@ test("Official Kejetia vacancies are created by recent-MFA Super Admins and expl
 test("Jobs & Careers UI uses job seeker and employer entry points and reveals fees only after workflow selection", () => {
   const page = read("src/app/jobs/page.tsx");
   assert.ok(page.includes("Job seeker"));
-  assert.ok(page.includes("Publish your skills to employers"));
+  assert.ok(page.includes("share your skills with the right team"), "hero copy explains the job-seeker value proposition");
   assert.ok(page.includes("Employer"));
   assert.ok(page.includes("Publish a vacancy"));
   assert.ok(page.includes("Allow employers to discover my profile"));
