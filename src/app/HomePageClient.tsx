@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { categories } from "@/data/products";
 import { getCategoryPhotography } from "@/data/category-photography";
+import { normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 import type { Product } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
@@ -151,7 +152,8 @@ function mapCatalogueItems(rawItems: unknown): MarketplaceProduct[] {
   });
   return validItems.map((item) => {
     const images = Array.isArray(item.images) ? item.images.filter((v): v is string => typeof v === "string" && v.trim().length > 0).slice(0, 5) : [];
-    const category = typeof item.category === "string" && item.category.trim() ? item.category.trim() : "General";
+    const rawCategory = typeof item.category === "string" && item.category.trim() ? item.category.trim() : "";
+    const category = normalizeMarketplaceCategory(rawCategory) || rawCategory || "Other";
     const sellerName = typeof item.sellerName === "string" && item.sellerName.trim()
       ? item.sellerName.trim() : typeof item.seller === "string" && item.seller.trim() ? item.seller.trim() : "Marketplace vendor";
     const storeName = typeof item.sellerStoreName === "string" ? item.sellerStoreName.trim() : "";
