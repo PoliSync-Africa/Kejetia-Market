@@ -148,7 +148,7 @@ test("Jobs expiry cron is authenticated, idempotent and expires records without 
 });
 
 test("Jobs and Careers is discoverable from the existing account workspace", () => {
-  const workspace = read("src/app/workspace/page.tsx");
+  const workspace = read("src/components/WorkspaceMenuContent.tsx");
   assert.ok(workspace.includes('href: "/jobs"'));
   assert.ok(workspace.includes("Jobs & Careers"));
 });
