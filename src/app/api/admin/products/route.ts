@@ -39,6 +39,22 @@ export async function GET(request: Request) {
     db.collection("products").find(filter, { projection: { name: 1, sku: 1, category: 1, price: 1, currency: 1, stock: 1, lowStockThreshold: 1, status: 1, sellerId: 1, sellerName: 1, storeName: 1, updatedAt: 1, createdAt: 1, images: 1, image: 1 } }).sort({ updatedAt: -1, _id: -1 }).skip((page - 1) * pageSize).limit(pageSize).toArray(),
     Promise.all(["active", "suspended", "pending_review", "removed"].map(async key => [key, await db.collection("products").countDocuments({ status: key })] as const))
   ]);
+  try {
+    await db.collection("admin_audit_log").insertOne({
+      actorId: admin._id,
+      actorType: "super_admin",
+      action: "super_admin_product_list_viewed",
+      targetType: "product_collection",
+      statusFilter: status,
+      page,
+      pageSize,
+      hasSearchQuery: Boolean(q),
+      resultCount: products.length,
+      createdAt: new Date()
+    });
+  } catch {
+    return NextResponse.json({ error: "Product records are unavailable because access could not be audited." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
   return NextResponse.json({
     items: products.map(product => ({
       id: product._id.toString(),
