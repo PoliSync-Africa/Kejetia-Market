@@ -31,6 +31,7 @@ export default function JobsPage() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Draft | null>(null);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [selectedVacancyDraftIds, setSelectedVacancyDraftIds] = useState<string[]>([]);
 
   const loadDrafts = useCallback(async () => {
     const response = await fetch("/api/jobs/drafts", { cache: "no-store" });
@@ -115,6 +116,34 @@ export default function JobsPage() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Draft could not be deleted."); }
   }
 
+  async function startPayment(type: "seeker_profile" | "hirer_package") {
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const payload = type === "seeker_profile"
+        ? { type, draftId: editing?.type === "seeker_profile" ? editing.id : "" }
+        : { type, draftIds: selectedVacancyDraftIds };
+      if (type === "seeker_profile" && !payload.draftId) {
+        setError("Save or open your job-seeker profile draft before continuing to payment.");
+        return;
+      }
+      if (type === "hirer_package" && (selectedVacancyDraftIds.length < 1 || selectedVacancyDraftIds.length > 2)) {
+        setError("Select one or two saved vacancy drafts for the GH₵50 package.");
+        return;
+      }
+      const response = await fetch("/api/jobs/payments/initialize", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || typeof data.authorizationUrl !== "string") {
+        setError(data.error || "Checkout could not be started.");
+        return;
+      }
+      window.location.assign(data.authorizationUrl);
+    } catch {
+      setError("Checkout could not be started. Your saved drafts remain private; retry when your connection is stable.");
+    } finally { setBusy(false); }
+  }
+
   async function searchJobs(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError("");
     try { await loadJobs(query); } catch (reason) { setError(reason instanceof Error ? reason.message : "Search failed."); }
@@ -166,7 +195,7 @@ export default function JobsPage() {
               {Array.isArray(content.applicationMethods) && content.applicationMethods.includes("external") && <label>External application URL<input type="url" value={String(content.applicationUrl || "")} onChange={event => updateField("applicationUrl", event.target.value)} placeholder="https://"/></label>}
               {Array.isArray(content.applicationMethods) && content.applicationMethods.includes("direct") && <label>Application email<input type="email" value={String(content.applicationEmail || "")} onChange={event => updateField("applicationEmail", event.target.value)} placeholder="recruitment@example.com"/></label>}
             </fieldset>}
-            <div className="jobs-editor-actions"><button className="jobs-button jobs-button-primary" type="submit" disabled={busy}>{busy ? "Saving…" : editing ? "Save changes" : "Save draft"}</button>{editing && <button className="jobs-button jobs-button-secondary" type="button" onClick={() => { setEditing(null); setContent(emptyContent(mode)); setMessage(""); setError(""); }}>New draft</button>}</div>
+            <div className="jobs-editor-actions"><button className="jobs-button jobs-button-primary" type="submit" disabled={busy}>{busy ? "Saving…" : editing ? "Save changes" : "Save draft"}</button>{editing && mode === "seeker_profile" && <button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void startPayment("seeker_profile")}>Activate · GH₵30</button>}{editing && <button className="jobs-button jobs-button-secondary" type="button" onClick={() => { setEditing(null); setContent(emptyContent(mode)); setMessage(""); setError(""); }}>New draft</button>}</div>
             <p className="jobs-small-note">Drafts are free, private, editable, and resumable. Saving does not submit, publish, or start the 60-day period.</p>
           </form>
           {error && <p className="jobs-alert jobs-alert-error" role="alert">{error}</p>}
@@ -177,7 +206,7 @@ export default function JobsPage() {
           <section className="jobs-panel">
             <div className="jobs-panel-heading"><div><span className="jobs-section-label">YOUR WORK</span><h2>Private drafts</h2></div><FileText size={20}/></div>
             {loading ? <p className="jobs-empty">Loading your drafts…</p> : signedIn === false ? <p className="jobs-empty">Sign in to save and resume private drafts.</p> : drafts.length === 0 ? <p className="jobs-empty">Your saved drafts will appear here. They are not public.</p> : <div className="jobs-draft-list">
-              {[...seekerDrafts, ...vacancyDrafts].map(draft => <article className="jobs-draft" key={draft.id}><div><strong>{String(draft.content.title || (draft.type === "vacancy" ? "Untitled vacancy" : "Untitled profile"))}</strong><span>{draft.type === "vacancy" ? "Vacancy draft" : "Job-seeker profile"} · Saved {displayDate(draft.lastSavedAt)}</span></div><div className="jobs-draft-actions"><button type="button" onClick={() => editDraft(draft)}>Continue</button><button type="button" aria-label="Delete draft" onClick={() => void deleteDraft(draft)}><Trash2 size={15}/></button></div></article>)}
+              {[...seekerDrafts, ...vacancyDrafts].map(draft => <article className="jobs-draft" key={draft.id}><div className="jobs-draft-main">{draft.type === "vacancy" && <label className="jobs-draft-select"><input type="checkbox" checked={selectedVacancyDraftIds.includes(draft.id)} disabled={!selectedVacancyDraftIds.includes(draft.id) && selectedVacancyDraftIds.length >= 2} onChange={event => setSelectedVacancyDraftIds(current => event.target.checked ? [...current, draft.id].slice(-2) : current.filter(id => id !== draft.id))} aria-label={"Select " + String(draft.content.title || "vacancy") + " for package"}/><span>Select for package</span></label>}<strong>{String(draft.content.title || (draft.type === "vacancy" ? "Untitled vacancy" : "Untitled profile"))}</strong><span>{draft.type === "vacancy" ? "Vacancy draft" : "Job-seeker profile"} · Saved {displayDate(draft.lastSavedAt)}</span></div><div className="jobs-draft-actions"><button type="button" onClick={() => editDraft(draft)}>Continue</button><button type="button" aria-label="Delete draft" onClick={() => void deleteDraft(draft)}><Trash2 size={15}/></button></div></article>)}
             </div>}
           </section>
           <section className="jobs-panel jobs-candidate-note"><Building2 size={21}/><h3>Hiring for up to two roles?</h3><p>The GH₵50 package covers up to two vacancies. You can draft both before submitting and paying. A third vacancy requires a new package.</p></section>
