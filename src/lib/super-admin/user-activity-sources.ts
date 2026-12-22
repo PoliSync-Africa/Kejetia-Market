@@ -48,6 +48,15 @@ export const USER_ACTIVITY_SOURCES: UserActivitySource[] = [
     perUser: true,
   },
   {
+    id: "admin_private_record_access_log",
+    label: "Privileged private-record access",
+    collection: "admin_private_record_access_log",
+    coverageStatus: "partial",
+    earliestAvailability: "release_start",
+    notes: "Shows private-record inspections that were explicitly recorded by the current access-auditing routes; older or uninstrumented access may be absent.",
+    perUser: true,
+  },
+  {
     id: "admin_audit_log",
     label: "Privileged and recorded administrative events",
     collection: "admin_audit_log",
