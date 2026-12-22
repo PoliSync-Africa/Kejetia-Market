@@ -214,7 +214,7 @@ export async function GET(request: Request) {
     ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("job_drafts").find(
-      withCursor({ ownerId: id, status: "draft" }, "updatedAt", cursor),
+      withCursor({ ownerId: id }, "updatedAt", cursor),
       { projection: { type: 1, "content.title": 1, status: 1, paymentStatus: 1, version: 1, createdAt: 1, updatedAt: 1 } }
     ).sort({ updatedAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray()
   ]);
