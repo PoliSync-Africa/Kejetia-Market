@@ -86,3 +86,8 @@ test("Christmas headline cycles slowly through seven crisp colours", () => {
   }
   assert.match(css, /prefers-reduced-motion:reduce[^}]*christmas-word[^}]*animation:none!important/i);
 });
+
+test("premium Christmas headline override also disables animation for reduced-motion users", () => {
+  const css = read("../src/app/globals.css");
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.christmas-wishes-banner \.homepage-seo-heading \.christmas-word \{[\s\S]*?animation: none !important/);
+});
