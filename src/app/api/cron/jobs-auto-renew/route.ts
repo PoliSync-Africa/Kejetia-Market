@@ -81,6 +81,7 @@ async function runAutoRenewal(request: Request) {
   const db = await getDatabase();
   const client = await getMongoClient();
   const claims = db.collection("job_careers_auto_renewal_claims");
+  await db.collection("job_careers_payments").createIndex({ reference: 1 }, { unique: true, name: "job_careers_payment_reference_unique" });
   await claims.createIndex({ key: 1 }, { unique: true, name: "job_careers_auto_renewal_key_unique" });
   const stats = { renewedProfiles: 0, renewedVacancies: 0, attempted: 0, failed: 0, pending: 0, manualReview: 0 };
 
@@ -172,6 +173,16 @@ async function runAutoRenewal(request: Request) {
     } catch (error) {
       if (error && typeof error === "object" && "code" in error && error.code === 11000) continue;
       throw error;
+    }
+    // Re-check consent immediately before charging so an opt-out that happened
+    // after the initial candidate scan prevents a new charge from being sent.
+    const stillEnabled = task.type === "seeker_profile"
+      ? await db.collection("job_seeker_profiles").findOne({ _id: task.targetIds[0], ownerId: task.ownerId, status: "active", expiresAt: task.oldExpiry, autoRenewEnabled: true, authorizationCode: task.authorizationCode })
+      : await db.collection("job_vacancies").countDocuments({ _id: { $in: task.targetIds }, ownerId: task.ownerId, status: "published", expiresAt: task.oldExpiry, autoRenewEnabled: true, authorizationCode: task.authorizationCode });
+    if (!stillEnabled || (task.type === "hirer_package" && stillEnabled !== task.targetIds.length)) {
+      await claims.updateOne({ _id: claim._id }, { $set: { status: "cancelled", completedAt: new Date(), updatedAt: new Date() } });
+      stats.attempted++;
+      continue;
     }
     stats.attempted++;
     const reference = makeReference(task.type === "seeker_profile" ? "jobs-seeker" : "jobs-hirer", task.ownerId);
