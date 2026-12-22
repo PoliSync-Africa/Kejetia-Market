@@ -9,6 +9,8 @@ type Draft = { id: string; type: "seeker_profile" | "vacancy"; content: Record<s
 type Vacancy = { id: string; title: string; employerName?: string; location?: string; employmentType?: string; workplaceArrangement?: string; description?: string; skills?: string[]; applicationMethods?: string[]; applicationUrl?: string; applicationEmail?: string; applicationPhone?: string; publishedAt?: string; expiresAt?: string };
 type CvFile = { id: string; fileName: string; contentType: string; sizeBytes: number; createdAt: string | null };
 type Candidate = { id: string; displayName: string; title: string; summary: string; skills: string[]; qualifications: string; experience: string; education: string; location: string; employmentTypes: string[]; availability: string; expiresAt: string | null };
+type MyProfile = { id: string; title: string; summary: string; discoverable: boolean; status: string; paymentStatus: string; activatedAt: string | null; expiresAt: string | null };
+type MyVacancy = { id: string; title: string; status: string; paymentStatus: string; publishedAt: string | null; expiresAt: string | null; createdAt: string | null };
 type Application = { id: string; vacancyId: string; vacancyTitle: string; employerName: string; location: string; perspective: "applicant" | "employer"; applicantName?: string; coverLetter: string; cvFileId?: string | null; status: string; statusHistory: Array<{status:string;createdAt:string}>; createdAt: string | null; updatedAt: string | null };
 type Mode = "seeker_profile" | "vacancy";
 
@@ -28,6 +30,8 @@ export default function JobsPage() {
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [jobs, setJobs] = useState<Vacancy[]>([]);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [myProfile, setMyProfile] = useState<MyProfile | null>(null);
+  const [myVacancies, setMyVacancies] = useState<MyVacancy[]>([]);
   const [directoryMode, setDirectoryMode] = useState<"jobs" | "candidates">("jobs");
   const [query, setQuery] = useState("");
   const [message, setMessage] = useState("");
@@ -62,6 +66,15 @@ export default function JobsPage() {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Candidate profiles could not be loaded.");
     setCandidates(Array.isArray(data.items) ? data.items : []);
+  }, []);
+
+  const loadMyJobs = useCallback(async () => {
+    const response = await fetch("/api/jobs/my", { cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) {
+      setMyProfile(data.profile || null);
+      setMyVacancies(Array.isArray(data.vacancies) ? data.vacancies : []);
+    }
   }, []);
 
   const loadCvFiles = useCallback(async () => {
@@ -133,10 +146,10 @@ export default function JobsPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([loadDrafts(), loadJobs(), loadCandidates(), loadCvFiles(), loadApplications()]).catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Jobs & Careers could not be loaded."); })
+    Promise.all([loadDrafts(), loadJobs(), loadCandidates(), loadCvFiles(), loadApplications(), loadMyJobs()]).catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Jobs & Careers could not be loaded."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [loadDrafts, loadJobs, loadCandidates, loadCvFiles, loadApplications]);
+  }, [loadDrafts, loadJobs, loadCandidates, loadCvFiles, loadApplications, loadMyJobs]);
 
   const seekerDrafts = useMemo(() => drafts.filter(item => item.type === "seeker_profile"), [drafts]);
   const vacancyDrafts = useMemo(() => drafts.filter(item => item.type === "vacancy"), [drafts]);
@@ -223,17 +236,17 @@ export default function JobsPage() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Draft could not be deleted."); }
   }
 
-  async function startPayment(type: "seeker_profile" | "hirer_package") {
+  async function startPayment(type: "seeker_profile" | "hirer_package", renewalTarget?: { profileId?: string; vacancyIds?: string[] }) {
     setBusy(true); setError(""); setMessage("");
     try {
       const payload = type === "seeker_profile"
-        ? { type, draftId: editing?.type === "seeker_profile" ? editing.id : "" }
-        : { type, draftIds: selectedVacancyDraftIds };
-      if (type === "seeker_profile" && !payload.draftId) {
+        ? renewalTarget?.profileId ? { type, profileId: renewalTarget.profileId } : { type, draftId: editing?.type === "seeker_profile" ? editing.id : "" }
+        : renewalTarget?.vacancyIds ? { type, vacancyIds: renewalTarget.vacancyIds } : { type, draftIds: selectedVacancyDraftIds };
+      if (type === "seeker_profile" && !("profileId" in payload) && !payload.draftId) {
         setError("Save or open your job-seeker profile draft before continuing to payment.");
         return;
       }
-      if (type === "hirer_package" && (selectedVacancyDraftIds.length < 1 || selectedVacancyDraftIds.length > 2)) {
+      if (type === "hirer_package" && !("vacancyIds" in payload) && (selectedVacancyDraftIds.length < 1 || selectedVacancyDraftIds.length > 2)) {
         setError("Select one or two saved vacancy drafts for the GH₵50 package.");
         return;
       }
@@ -264,7 +277,7 @@ export default function JobsPage() {
       if (!response.ok) throw new Error(data.error || "Payment is not confirmed yet.");
       setPendingReference("");
       setMessage("Payment verified. Your Jobs & Careers records have been activated.");
-      await Promise.all([loadDrafts(), loadJobs(), loadCandidates()]);
+      await Promise.all([loadDrafts(), loadJobs(), loadCandidates(), loadMyJobs()]);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Payment could not be verified. Do not pay again.");
     } finally { setBusy(false); }
