@@ -6,7 +6,7 @@ import { LISTING_CATEGORIES } from "../src/lib/kejetia-assist-rules.mjs";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("the shared taxonomy and photography map cover the same 18 categories", async () => {
+test("the shared taxonomy and photography map cover all 22 categories", async () => {
   const products = await read("../src/data/products.ts");
   const photography = await read("../src/data/category-photography.ts");
   const namesInProducts = products.match(/MARKETPLACE_CATEGORY_NAMES\.map\(\(name\)/);
