@@ -9,7 +9,7 @@ const dbName = process.env.MONGODB_DB || "kejetia_market";
 const originSecret = process.env.ORIGIN_VERIFY_SECRET;
 const originHeaders = { "x-kejetia-origin-verify": originSecret || "" };
 
-if (enabled) test("catalogue filters effective prices before pagination and respects seller privacy", {
+if (enabled) if (enabled) test("catalogue filters effective prices before pagination and respects seller privacy", {
   timeout: 60_000
 }, async () => {
   assert.ok(uri, "isolated MONGODB_URI is required");
