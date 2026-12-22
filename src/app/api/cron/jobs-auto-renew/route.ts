@@ -106,9 +106,25 @@ async function runAutoRenewal(request: Request) {
       } else if (result === "failed") stats.failed++;
       else if (result === "manual_review") stats.manualReview++;
       else stats.pending++;
-    } catch {
-      await claims.updateOne({ _id: claim._id }, { $set: { status: "unknown", updatedAt: new Date() } });
-      stats.pending++;
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      if (["JOBS_RENEWAL_TARGET_CHANGED", "JOBS_RENEWAL_TARGET_INVALID", "JOBS_RENEWAL_AUTHORIZATION_MISSING"].includes(code)) {
+        await db.collection("job_careers_payments").updateOne({ _id: payment._id }, { $set: { status: "manual_review", providerStatus: code, updatedAt: new Date() } });
+        await db.collection("payment_reconciliation").updateOne(
+          { reference: payment.reference, provider: "paystack" },
+          { $setOnInsert: { reference: payment.reference, provider: "paystack", reason: "jobs_careers_auto_renewal_activation_blocked", status: "manual_review", detectedAt: new Date(), userId: payment.userId } },
+          { upsert: true }
+        );
+        await claims.updateOne({ _id: claim._id }, { $set: { status: "manual_review", updatedAt: new Date() } });
+        stats.manualReview++;
+      } else {
+        const current = await db.collection("job_careers_payments").findOne({ _id: payment._id });
+        if (current?.status === "verified") await claims.updateOne({ _id: claim._id }, { $set: { status: "success", completedAt: new Date(), updatedAt: new Date() } });
+        else {
+          await claims.updateOne({ _id: claim._id }, { $set: { status: "unknown", updatedAt: new Date() } });
+          stats.pending++;
+        }
+      }
     }
   }
 
@@ -219,9 +235,25 @@ async function runAutoRenewal(request: Request) {
       } else if (result === "failed") stats.failed++;
       else if (result === "manual_review") stats.manualReview++;
       else stats.pending++;
-    } catch {
-      await claims.updateOne({ _id: claim._id }, { $set: { status: "unknown", updatedAt: new Date() } });
-      stats.pending++;
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      if (["JOBS_RENEWAL_TARGET_CHANGED", "JOBS_RENEWAL_TARGET_INVALID", "JOBS_RENEWAL_AUTHORIZATION_MISSING"].includes(code)) {
+        await db.collection("job_careers_payments").updateOne({ _id: insertedPayment.insertedId }, { $set: { status: "manual_review", providerStatus: code, updatedAt: new Date() } });
+        await db.collection("payment_reconciliation").updateOne(
+          { reference, provider: "paystack" },
+          { $setOnInsert: { reference, provider: "paystack", reason: "jobs_careers_auto_renewal_activation_blocked", status: "manual_review", detectedAt: new Date(), userId: task.ownerId } },
+          { upsert: true }
+        );
+        await claims.updateOne({ _id: claim._id }, { $set: { status: "manual_review", updatedAt: new Date() } });
+        stats.manualReview++;
+      } else {
+        const current = await db.collection("job_careers_payments").findOne({ _id: insertedPayment.insertedId });
+        if (current?.status === "verified") await claims.updateOne({ _id: claim._id }, { $set: { status: "success", completedAt: new Date(), updatedAt: new Date() } });
+        else {
+          await claims.updateOne({ _id: claim._id }, { $set: { status: "unknown", updatedAt: new Date() } });
+          stats.pending++;
+        }
+      }
     }
   }
   return NextResponse.json({ ok: true, ...stats }, { headers: NO_STORE });
