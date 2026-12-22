@@ -100,6 +100,27 @@ export async function GET(request: Request) {
 
   const id = new ObjectId(idText);
   const db = await getDatabase();
+  const now = new Date();
+
+  // Persist the privileged access event before reading account or activity records.
+  // Do not retain raw search terms or private filter values in the audit metadata.
+  try {
+    await db.collection("admin_audit_log").insertOne({
+      actorId: admin._id,
+      actorType: "super_admin",
+      action: "account_activity_viewed",
+      targetType: "marketplace_account",
+      targetId: id,
+      createdAt: now,
+      metadata: { pageSize: requestedPageSize, cursorUsed: Boolean(cursor) }
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "Account activity is unavailable because access could not be recorded." },
+      { status: 503, headers: NO_STORE }
+    );
+  }
+
   const account = await db.collection("users").findOne(
     { _id: id },
     {
@@ -124,7 +145,6 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Account not found." }, { status: 404, headers: NO_STORE });
   }
 
-  const now = new Date();
   const ids = accountIds(id, idText);
   const label = (category: unknown) => COMPLAINT_CATEGORIES[String(category)] || COMPLAINT_CATEGORIES.other;
 
@@ -355,16 +375,6 @@ export async function GET(request: Request) {
     earliestAvailability: source.earliestAvailability,
     note: source.notes
   }));
-
-  await db.collection("admin_audit_log").insertOne({
-    actorId: admin._id,
-    actorType: "super_admin",
-    action: "account_activity_viewed",
-    targetType: "marketplace_account",
-    targetId: id,
-    createdAt: now,
-    metadata: { pageSize: requestedPageSize, cursorUsed: Boolean(cursor) }
-  });
 
   return NextResponse.json({
     account: {
