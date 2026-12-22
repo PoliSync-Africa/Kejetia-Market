@@ -75,7 +75,7 @@ export function LiquidMetalButton({
         height: size ?? 40,
         overflow: "hidden",
         padding: iconOnly ? 0 : "0 16px",
-        border: "1px solid #9a430c",
+        border: "1px solid #F36F21",
         borderRadius: 8,
         backgroundColor: disabled ? "#f3f4f6" : "#f36f21",
         color: disabled ? "#7b8490" : "#202124",
