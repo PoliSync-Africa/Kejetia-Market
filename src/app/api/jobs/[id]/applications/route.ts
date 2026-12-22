@@ -110,17 +110,17 @@ export async function GET(_request: Request, context: Context) {
   const db = await getDatabase();
   const vacancy = await db.collection("job_vacancies").findOne({ _id: new ObjectId(id), ownerId: employer._id }, { projection: { _id: 1 } });
   if (!vacancy) return NextResponse.json({ error: "Vacancy not found." }, { status: 404, headers: NO_STORE });
-  const applications = await db.collection("job_applications").find(
-    { vacancyId: vacancy._id, vacancyOwnerId: employer._id },
-    { projection: { vacancyId: 0, vacancyOwnerId: 0, applicantId: 0 } }
-  ).sort({ createdAt: -1 }).limit(100).toArray();
   try {
     await db.collection("job_application_access_log").insertOne({
       actorId: employer._id, actorType: "hirer", action: "applications_listed",
-      vacancyId: vacancy._id, resultCount: applications.length, createdAt: new Date()
+      vacancyId: vacancy._id, createdAt: new Date()
     });
   } catch {
     return NextResponse.json({ error: "Application access could not be audited; no private application details were returned." }, { status: 503, headers: NO_STORE });
   }
+  const applications = await db.collection("job_applications").find(
+    { vacancyId: vacancy._id, vacancyOwnerId: employer._id },
+    { projection: { vacancyId: 0, vacancyOwnerId: 0, applicantId: 0 } }
+  ).sort({ createdAt: -1 }).limit(100).toArray();
   return NextResponse.json({ items: applications.map(item => ({ ...item, id: item._id.toString(), _id: undefined })) }, { headers: NO_STORE });
 }
