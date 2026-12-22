@@ -22,6 +22,8 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "A valid expectedVersion is required to prevent overwriting newer edits." }, { status: 400, headers: NO_STORE });
   }
   const db = await getDatabase();
+  const pendingPayment = await db.collection("job_careers_payments").findOne({ userId: user._id, draftIds: new ObjectId(id), status: { $in: ["initializing", "initialization_unknown", "pending"] } }, { projection: { reference: 1 } });
+  if (pendingPayment) return NextResponse.json({ error: "This draft is locked while its payment is unresolved. Verify or reconcile the existing payment before editing or deleting it.", reference: pendingPayment.reference }, { status: 409, headers: NO_STORE });
   const drafts = db.collection("job_drafts");
   const existing = await drafts.findOne({ _id: new ObjectId(id), ownerId: user._id, status: "draft" });
   if (!existing) return NextResponse.json({ error: "Draft not found or no longer editable." }, { status: 404, headers: NO_STORE });
