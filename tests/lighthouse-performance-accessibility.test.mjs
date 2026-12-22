@@ -2,14 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const sharpnessStyles = readFileSync("src/app/platform-visual-sharpness.css", "utf8");
 const globalsStyles = readFileSync("src/app/globals.css", "utf8");
 
-test("orange primary actions use the contrast-safe brand ink color", () => {
+test("primary actions retain a high-contrast dark surface with white text", () => {
   assert.match(
-    sharpnessStyles,
-    /\.button-primary\s*\{[^}]*color:\s*var\(--brand-orange-contrast\)\s*!important/s,
-    "primary actions on the brand-orange background must use the dark contrast color"
+    globalsStyles,
+    /\.search-bar>button\[type=submit\],\.button-primary\s*\{[^}]*background:\s*var\(--brand-orange-contrast\);\s*color:\s*#fff/s,
+    "primary actions using the dark brand surface must retain white text"
   );
 });
 
