@@ -94,7 +94,7 @@ export async function POST(request: Request) {
       const value = content.deadline;
       if (value.length !== 10 || value[4] !== "-" || value[7] !== "-") return true;
       const deadline = new Date(value + "T23:59:59.999Z");
-      if (!Number.isFinite(deadline.getTime()) || deadline <= new Date()) return true;
+      if (!Number.isFinite(deadline.getTime()) || deadline.toISOString().slice(0, 10) !== value || deadline <= new Date()) return true;
     }
     if (content.showApplicationContact === true && Array.isArray(content.applicationMethods) && content.applicationMethods.includes("direct")) {
       const email = String(content.applicationEmail || "").trim();
