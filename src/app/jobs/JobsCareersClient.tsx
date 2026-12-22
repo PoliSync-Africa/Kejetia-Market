@@ -324,7 +324,7 @@ export default function JobsPage() {
       <section className="jobs-pricing" aria-label="Jobs and Careers pricing">
         <article><span>Job seeker profile</span><strong>GH₵30</strong><p>60 days after verified payment</p></article>
         <article><span>Hirer vacancy package</span><strong>GH₵50</strong><p>Up to two vacancies for 60 days</p></article>
-        <p className="jobs-pricing-note"><Clock3 size={15}/> Seven-day expiry reminder. No grace period after expiry. Auto-renewal is opt-in only.</p>
+        <p className="jobs-pricing-note"><Clock3 size={15}/> Seven-day expiry reminder. No grace period after expiry. Manual renewal only for now.</p>
       </section>
 
       {signedIn === true && (myProfile || myVacancies.length > 0) && <section className="jobs-my-records">
