@@ -162,3 +162,26 @@
 .jobs-post-choice strong{font-size:14px}
 .jobs-post-choice small{margin-top:4px;color:#59616a;font-size:12px;line-height:1.5}
 @media(max-width:760px){.jobs-hero{grid-template-columns:minmax(0,1fr);gap:20px}.jobs-hero-panel{min-height:auto}.jobs-listing-tabs button{padding:11px 12px}.jobs-post-dialog{padding:25px 18px}.jobs-listings-heading{align-items:flex-start}.jobs-results-count{padding-top:8px}}
+
+/* Compact storefront header: keep the first screen focused on jobs, not a tall hero. */
+.jobs-breadcrumb{margin-bottom:12px}
+.jobs-hero{grid-template-columns:minmax(0,1fr) 220px;gap:22px;padding:22px 28px;min-height:0}
+.jobs-hero h1{font-size:clamp(30px,3.2vw,40px);line-height:1.1;margin:10px 0}
+.jobs-hero-copy>p{font-size:14px;line-height:1.5}
+.jobs-hero-actions{margin-top:16px}
+.jobs-hero-panel{padding:15px;gap:8px}
+.jobs-hero-panel p{font-size:12px;line-height:1.45}
+.jobs-shortcuts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 22px;padding:10px 0;border-bottom:1px solid #dfe2e5}
+.jobs-shortcuts button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 13px;border:1px solid #d3d7db;border-radius:0;background:#fff;color:#202124;font-size:12px;font-weight:750;cursor:pointer}
+.jobs-shortcuts button:hover,.jobs-shortcuts button:focus-visible{border-color:#F36F21;outline-color:#F36F21}
+.jobs-shortcuts .jobs-shortcut-primary{background:#F36F21;border-color:#F36F21;color:#202124}
+.jobs-shortcuts .jobs-shortcut-primary:hover{background:#db5b12}
+.jobs-workspace-grid,.jobs-my-records{scroll-margin-top:18px}
+@media(max-width:850px){.jobs-hero{grid-template-columns:1fr;padding:22px 22px;gap:14px}.jobs-hero-panel{display:grid;grid-template-columns:auto 1fr;align-items:center;max-width:none}.jobs-hero-panel p{grid-column:2}}
+@media(max-width:560px){.jobs-hero{padding:19px 16px;gap:13px}.jobs-hero h1{font-size:30px}.jobs-hero-panel{padding:12px}.jobs-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 18px}.jobs-shortcuts button{min-height:40px;padding:8px 9px;font-size:11px}.jobs-shortcuts .jobs-shortcut-primary{grid-column:1/-1}}
+
+.jobs-account-subsection{margin:22px 0;padding-top:18px;border-top:1px solid #dfe2e5}
+.jobs-account-subsection h3{margin:0 0 7px;font-size:18px;font-weight:750;color:#202124}
+.jobs-account-subsection>p{margin:0 0 14px;color:#697079;font-size:13px;line-height:1.5}
+.jobs-account-subsection .jobs-draft-list,.jobs-account-subsection .jobs-applied-list{display:grid;gap:10px}
+.jobs-account-subsection .jobs-my-record-card{margin:0}
