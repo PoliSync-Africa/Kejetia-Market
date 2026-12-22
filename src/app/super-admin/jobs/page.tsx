@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import "./jobs-admin.css";
 import { ArrowLeft, BriefcaseBusiness, Download, RefreshCw, Search, ShieldCheck } from "lucide-react";
 
 type Vacancy = { id: string; title: string; employerName: string | null; location: string | null; status: string; paymentStatus: string; official: boolean; publishedAt: string | null; expiresAt: string | null; ownerId: string | null };
@@ -34,7 +35,7 @@ export default function SuperAdminJobsPage() {
 
   useEffect(() => { void loadVacancies().catch(reason => setError(reason instanceof Error ? reason.message : "Jobs could not be loaded.")); }, [loadVacancies]);
 
-  function updateForm(key: keyof typeof blank, value: string | string[]) {
+  function updateForm<K extends keyof typeof blank>(key: K, value: (typeof blank)[K]) {
     setForm(current => ({ ...current, [key]: value }));
   }
 
