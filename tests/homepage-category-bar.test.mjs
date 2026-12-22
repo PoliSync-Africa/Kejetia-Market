@@ -7,6 +7,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 test("homepage keeps the Categories menu and one category carousel without duplicate quick links", () => {
   const home = read("../src/app/HomePageClient.tsx");
   const css = read("../src/app/premium-interface-polish.css");
+  const christmasCss = read("../src/app/globals.css");
   const start = home.indexOf('<section className="trust-strip kejetia-benefits-strip"');
   const end = home.indexOf("</section>", start);
   const bar = home.slice(start, end);
@@ -68,8 +69,8 @@ test("desktop category bar contains functional promotion shortcuts and the Chris
   assert.match(home, /className="kejetia-christmas-hat"/, "the official header logo wears a festive red-and-white Santa hat");
   assert.match(home, /christmas-wishes-balloons[\\s\\S]*?balloon-fourteen/, "the Christmas banner includes a field of floating balloons");
   assert.match(css, /linear-gradient\\(128deg,#176b3b 0%,#10552f 48%,#0b4429 100%\\)/, "the banner uses a mid-dark evergreen background");
-  assert.match(css, /@keyframes christmas-balloon-rise/, "balloons have a floating rise animation");
-  assert.match(css, /@keyframes christmas-balloon-lights/, "balloons pulse with changing festive lights");
-  assert.match(css, /prefers-reduced-motion:reduce[^}]*christmas-balloon[^}]*animation:none!important/i, "balloon animation respects reduced-motion settings");
+  assert.match(christmasCss, /@keyframes christmas-balloon-rise/, "balloons have a floating rise animation");
+  assert.match(christmasCss, /@keyframes christmas-balloon-lights/, "balloons pulse with changing festive lights");
+  assert.match(christmasCss, /prefers-reduced-motion:reduce[^}]*christmas-balloon[^}]*animation:none!important/i, "balloon animation respects reduced-motion settings");
 
 });
