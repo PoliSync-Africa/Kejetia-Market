@@ -237,7 +237,7 @@ test("approved homepage paid-promotion layout keeps content ordered and seller C
   const promoLinksEnd = home.indexOf("</nav>", promoLinksStart);
   assert.ok(promoLinksStart >= 0 && promoLinksEnd > promoLinksStart, "the grey category bar must contain its dedicated shopping-shortcuts navigation");
   const promoLinksMarkup = home.slice(promoLinksStart, promoLinksEnd);
-  assert.match(promoLinksMarkup, /kejetia-category-promo-title/, "the category-bar heading must remain inside the grey bar");
+  assert.doesNotMatch(promoLinksMarkup, /kejetia-category-promo-title/, "Christmas wishes must sit below the category carousel, not inside the grey bar");
   for (const label of ["Flash Sale", "Top Deals", "Best Sellers", "Verified Stores"]) {
     assert.ok(promoLinksMarkup.includes(label), `missing category-bar shortcut: ${label}`);
   }
