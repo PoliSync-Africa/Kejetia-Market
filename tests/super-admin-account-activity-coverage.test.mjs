@@ -78,3 +78,17 @@ test("activity pagination uses the same updatedAt-or-createdAt timestamp as the 
   assert.equal((route.match(/\{ \$sort: \{ __activityAt: -1, _id: -1 \} \}/g) || []).length, 2);
   assert.ok(route.includes('at: iso(item.updatedAt) || iso(item.createdAt)'));
 });
+
+test("activity summary totals and last sign-in do not change with the timeline cursor", () => {
+  const route = read("../src/app/api/super-admin/accounts/activity/route.ts");
+  assert.ok(route.includes('countDocuments({ advertiserUserId: id })'));
+  assert.ok(route.includes('countDocuments({ targetId: id })'));
+  assert.ok(route.includes('countDocuments({ reporterId: id })'));
+  assert.ok(route.includes('countDocuments({ targetAccountId: id })'));
+  assert.ok(route.includes('findOne({ userId: id }, { projection: { createdAt: 1 }, sort: { createdAt: -1, _id: -1 } })'));
+  assert.ok(route.includes('lastSignIn: iso(latestSignIn?.createdAt) || null'));
+  assert.ok(route.includes('promotions: promotionTotal'));
+  assert.ok(route.includes('sanctions: sanctionTotal'));
+  assert.ok(route.includes('complaintsFiled: complaintsFiledTotal'));
+  assert.ok(route.includes('complaintsAbout: complaintsAboutTotal'));
+});
