@@ -239,7 +239,7 @@ export default function JobsPage() {
   async function startPayment(type: "seeker_profile" | "hirer_package", renewalTarget?: { profileId?: string; vacancyIds?: string[] }) {
     setBusy(true); setError(""); setMessage("");
     try {
-      const payload = type === "seeker_profile"
+      const payload: Record<string, unknown> = type === "seeker_profile"
         ? renewalTarget?.profileId ? { type, profileId: renewalTarget.profileId } : { type, draftId: editing?.type === "seeker_profile" ? editing.id : "" }
         : renewalTarget?.vacancyIds ? { type, vacancyIds: renewalTarget.vacancyIds } : { type, draftIds: selectedVacancyDraftIds };
       if (type === "seeker_profile" && !("profileId" in payload) && !payload.draftId) {
