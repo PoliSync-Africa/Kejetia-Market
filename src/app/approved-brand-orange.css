@@ -1,0 +1,69 @@
+/*
+ * Kejetia Online Mall — approved brand-orange normalization.
+ * The sole approved brand orange is #F36F21. This file is imported last so
+ * legacy route styles cannot introduce competing orange shades for brand UI.
+ * Semantic success/error/warning colors and product photography are preserved.
+ */
+:root {
+  --brand-orange: #F36F21;
+  --brand-orange-rgb: 243, 111, 33;
+  --brand-orange-contrast: #F36F21;
+  --brand-orange-contrast-rgb: 243, 111, 33;
+  --brand-orange-hover: #F36F21;
+  --brand-orange-soft: #FFF4ED;
+  --brand-orange-tint: #FFF4ED;
+  --brand-orange-tint-border: rgba(243, 111, 33, .32);
+  --brand-orange-ring: rgba(243, 111, 33, .36);
+  --orange: #F36F21;
+  --market-orange: #F36F21;
+  --km-brand: #F36F21;
+  --km-brand-hover: #F36F21;
+  --km-brand-pressed: #F36F21;
+  --km-brand-soft: #FFF4ED;
+  --km-brand-border: #F36F21;
+  --km-premium-orange: #F36F21;
+  --km-premium-orange-hover: #F36F21;
+  --km-premium-soft: #FFF4ED;
+}
+
+/* Standardize brand accents, links, focus states and primary actions site-wide. */
+:where(
+  .button-primary, .btn-primary, .primary-button, .primary-cta,
+  .section-kicker, .eyebrow, .section-link, .text-link,
+  .nav-catalog, .sell-nav, .category-nav a:hover,
+  .header-action:hover, .brand-name > span, .kejetia-brand-wordmark > span,
+  .kejetia-category-close:hover
+) {
+  --brand-accent: #F36F21;
+}
+:where(.button-primary, .btn-primary, .primary-button, .primary-cta,
+       .search-bar > button[type="submit"]) {
+  background-color: #F36F21 !important;
+  border-color: #F36F21 !important;
+}
+:where(.button-primary, .btn-primary, .primary-button, .primary-cta,
+       .search-bar > button[type="submit"]):hover {
+  background-color: #F36F21 !important;
+  border-color: #F36F21 !important;
+}
+:where(.section-kicker, .eyebrow, .section-link, .text-link,
+       .nav-catalog, .sell-nav, .category-nav a:hover, .header-action:hover,
+       .brand-name > span, .kejetia-brand-wordmark > span) {
+  color: #F36F21 !important;
+}
+:where(input, select, textarea, [role="textbox"]):focus {
+  border-color: #F36F21 !important;
+  outline-color: #F36F21 !important;
+}
+:focus-visible {
+  outline-color: rgba(243, 111, 33, .65) !important;
+}
+::selection {
+  background: #F36F21 !important;
+  color: #fff !important;
+}
+:where(.category-tile:hover, .category-tile.selected,
+       .product-card:hover, .category-rail-card:hover,
+       .category-rail-card.active) {
+  border-color: #F36F21 !important;
+}
