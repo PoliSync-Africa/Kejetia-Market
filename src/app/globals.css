@@ -14451,12 +14451,13 @@ textarea:focus-visible,
 @media(max-width:560px){.christmas-wishes-banner{width:calc(100% - 24px);min-height:146px;margin:14px auto 20px;padding:22px 14px;gap:10px}.christmas-wishes-santa{font-size:35px;align-self:flex-start;margin-top:8px}.christmas-wishes-copy{text-align:left}.christmas-wishes-banner .homepage-seo-heading{font-size:clamp(21px,6vw,26px)}.christmas-wishes-copy>p:last-child{font-size:12px;padding-right:12px}.christmas-wishes-fish{right:8px;bottom:5px;font-size:23px}.christmas-wishes-sparkle-one{left:12px;top:6px;font-size:15px}.christmas-wishes-sparkle-two{right:10px;top:8px;font-size:18px}.christmas-wishes-banner::after{inset:5px}}
 @media(prefers-reduced-motion:reduce){.christmas-wishes-banner,.christmas-wishes-banner::before,.christmas-wishes-banner::after,.christmas-wishes-banner .homepage-seo-heading,.christmas-wishes-santa,.christmas-wishes-fish,.christmas-wishes-sparkle{animation:none!important}}
 
-/* Festive multicolour headline: distinct word colours with accessible contrast on the evergreen/ruby banner. */
-.christmas-wishes-banner .homepage-seo-heading .christmas-word{display:inline-block}
-.christmas-wishes-banner .homepage-seo-heading .christmas-word-merry{color:#fff!important}
-.christmas-wishes-banner .homepage-seo-heading .christmas-word-christmas{color:#ffe08a!important}
-.christmas-wishes-banner .homepage-seo-heading .christmas-word-from{color:#fff!important}
-.christmas-wishes-banner .homepage-seo-heading .christmas-word-kejetia{color:#8ff0b0!important}
-.christmas-wishes-banner .homepage-seo-heading .christmas-word-online{color:#ffb6bd!important}
-.christmas-wishes-banner .homepage-seo-heading .christmas-word-mall{color:#ffe08a!important}
-@media(prefers-reduced-motion:reduce){.christmas-wishes-banner .homepage-seo-heading .christmas-word{animation:none!important}}
+/* Christmas-tree marquee lights: the complete greeting continuously cycles through festive colours. */
+.christmas-wishes-banner .homepage-seo-heading .christmas-word{display:inline-block;color:#fff!important;animation:christmas-word-lights 3.2s ease-in-out infinite;will-change:color,text-shadow}
+.christmas-wishes-banner .homepage-seo-heading .christmas-word-merry{animation-delay:0s}
+.christmas-wishes-banner .homepage-seo-heading .christmas-word-christmas{animation-delay:.24s}
+.christmas-wishes-banner .homepage-seo-heading .christmas-word-from{animation-delay:.48s}
+.christmas-wishes-banner .homepage-seo-heading .christmas-word-kejetia{animation-delay:.72s}
+.christmas-wishes-banner .homepage-seo-heading .christmas-word-online{animation-delay:.96s}
+.christmas-wishes-banner .homepage-seo-heading .christmas-word-mall{animation-delay:1.2s}
+@keyframes christmas-word-lights{0%,100%{color:#fff!important;text-shadow:0 0 3px rgba(255,255,255,.55),0 2px 0 rgba(0,0,0,.18)}25%{color:#ff525e!important;text-shadow:0 0 8px rgba(255,82,94,.95),0 0 17px rgba(255,82,94,.45)}50%{color:#8ff0b0!important;text-shadow:0 0 8px rgba(143,240,176,.95),0 0 17px rgba(143,240,176,.45)}75%{color:#ffe08a!important;text-shadow:0 0 8px rgba(255,224,138,.95),0 0 17px rgba(255,224,138,.45)}}
+@media(prefers-reduced-motion:reduce){.christmas-wishes-banner .homepage-seo-heading .christmas-word{animation:none!important;will-change:auto;color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.18)!important}}
