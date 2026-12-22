@@ -8617,3 +8617,34 @@ html body main.storefront-rebuild-v1 .kj-christmas-santa {
     font-size: 17px !important;
   }
 }
+
+
+/* Desktop category carousel: circular product-photo frames, with mobile styling unchanged. */
+@media (min-width: 761px) {
+  html body main.storefront-rebuild-v1 .category-rail .category-rail-photo {
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    border: 2px solid #E1E5EB !important;
+    border-radius: 50% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    background: #FFFFFF !important;
+    transition: border-color .18s ease, box-shadow .18s ease !important;
+  }
+  html body main.storefront-rebuild-v1 .category-rail .category-rail-photo img {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+  }
+  html body main.storefront-rebuild-v1 .category-rail .category-rail-card:hover .category-rail-photo,
+  html body main.storefront-rebuild-v1 .category-rail .category-rail-card.active .category-rail-photo {
+    border-color: #F36F21 !important;
+    box-shadow: 0 0 0 2px rgba(243, 111, 33, .12) !important;
+  }
+}
