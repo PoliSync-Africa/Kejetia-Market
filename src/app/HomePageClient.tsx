@@ -1894,7 +1894,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
         <div className="market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
           <MarketplaceAnnouncementMarquee
             label="Marketplace announcements"
-            items={[<span key="kejetia-christmas-wish" className="kj-christmas-wish"><span className="kj-christmas-santa" role="img" aria-label="Santa Claus">🎅</span><span>Merry Christmas from Kejetia Online Mall! Wishing you joy, peace and wonderful finds this festive season.</span></span>, ...activeAdCampaigns.filter(ad => ad.placement === "top_strip" && ad.creativeText.trim()).map(ad => <AdvertisingTrackedLink key={`sponsored-${ad.id}`} href={safeAdActionHref(ad.ctaHref) || "/advertise"} campaignId={ad.id} className="market-announcement-promo kj-marquee-sponsored">
+            items={[...activeAdCampaigns.filter(ad => ad.placement === "top_strip" && ad.creativeText.trim()).map(ad => <AdvertisingTrackedLink key={`sponsored-${ad.id}`} href={safeAdActionHref(ad.ctaHref) || "/advertise"} campaignId={ad.id} className="market-announcement-promo kj-marquee-sponsored">
               <span className="kj-marquee-sponsored-tag">Sponsored</span>
               <AnimatedAnnouncementText text={ad.creativeText.trim()} animation={ad.textAnimation} />
             </AdvertisingTrackedLink>), ...HEADER_ANNOUNCEMENT_GROUPS.flatMap((group) => group).map((item, index) => <Link
@@ -2322,7 +2322,14 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
         </div>
       </section>}
 
-      <h1 className="homepage-seo-heading">Shop Products from Ghanaian Vendors on Kejetia Online Mall</h1>
+      <section className="kj-christmas-wishes-banner" aria-label="Christmas wishes from Kejetia Online Mall">
+        <span className="kj-christmas-santa" role="img" aria-label="Santa Claus">🎅</span>
+        <div className="kj-christmas-wishes-copy">
+          <h1>Merry Christmas from Kejetia Online Mall!</h1>
+          <p>Wishing you joy, peace and wonderful finds this festive season.</p>
+        </div>
+        <span className="kj-christmas-diving-fish" role="img" aria-label="A festive fish diving through the water">🐟</span>
+      </section>
 
       {(() => {
         const spotlightAds = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl);
