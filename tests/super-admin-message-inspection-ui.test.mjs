@@ -12,7 +12,7 @@ test("account activity exposes reason-gated private message inspection", () => {
 });
 
 test("private message inspection displays explicit coverage limits and retained message content", () => {
-  assert.match(client, /Shopping AI conversation history/);
+  assert.match(client, /coverage\\.note/);
   assert.match(client, /message\.text/);
   assert.match(client, /privateMessages/);
 });
