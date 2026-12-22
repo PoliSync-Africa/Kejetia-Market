@@ -46,7 +46,7 @@ export async function GET(request: Request) {
       _id: 1, title: 1, employerName: 1, employerDescription: 1, location: 1, workplaceArrangement: 1,
       employmentType: 1, description: 1, duties: 1, skills: 1, qualifications: 1, experience: 1,
       salaryDisclosure: 1, salaryMin: 1, salaryMax: 1, benefits: 1, hours: 1, contractType: 1,
-      applicationMethods: 1, applicationEmail: 1, applicationPhone: 1, applicationUrl: 1, contactExposure: 1,
+      applicationMethods: 1, applicationEmail: 1, applicationPhone: 1, applicationUrl: 1, contactExposure: 1, deadline: 1,
       publishedAt: 1, expiresAt: 1
     }}).sort({ publishedAt: -1, _id: -1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE).toArray(),
     vacancies.countDocuments(filter)
@@ -56,7 +56,8 @@ export async function GET(request: Request) {
       const methods = Array.isArray(item.applicationMethods) ? item.applicationMethods.map(String) : [];
       const hasPublicDirectContact = item.contactExposure === true &&
         (Boolean(String(item.applicationEmail || "").trim()) || Boolean(String(item.applicationPhone || "").trim()));
-      const usableMethods = methods.filter(method =>
+      const applicationDeadlinePassed = item.deadline instanceof Date && item.deadline <= now;
+      const usableMethods = (applicationDeadlinePassed ? [] : methods).filter(method =>
         method === "kejetia" ||
         (method === "external" && typeof item.applicationUrl === "string" && /^https:\/\//i.test(item.applicationUrl)) ||
         (method === "direct" && hasPublicDirectContact)
@@ -81,6 +82,8 @@ export async function GET(request: Request) {
         hours: String(item.hours || ""),
         contractType: String(item.contractType || ""),
         applicationMethods: usableMethods,
+        deadline: item.deadline instanceof Date ? item.deadline.toISOString() : null,
+        applicationsClosed: applicationDeadlinePassed,
         ...(usableMethods.includes("external") && typeof item.applicationUrl === "string" ? { applicationUrl: item.applicationUrl } : {}),
         ...(usableMethods.includes("direct") ? {
           ...(item.applicationEmail ? { applicationEmail: String(item.applicationEmail) } : {}),
