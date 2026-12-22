@@ -41,9 +41,9 @@ test("desktop category bar contains functional promotion shortcuts and the Chris
   const category = home.indexOf('className="category-rail"');
   const wishes = home.indexOf('className="christmas-wishes-banner"');
   assert.ok(category >= 0 && wishes > category, "Christmas wishes should follow the category carousel");
-  assert.match(home, /christmas-wishes-banner[\\s\\S]*?christmas-word-merry[\\s\\S]*?christmas-word-christmas[\\s\\S]*?christmas-word-kejetia[\\s\\S]*?christmas-word-online[\\s\\S]*?christmas-word-mall/, "the full Christmas headline is split into animated light segments");
-  assert.match(css, /@keyframes christmas-word-lights\\{[^}]*#ff525e[^}]*#8ff0b0[^}]*#ffe08a/i, "headline lights cycle through red, green, and gold");
-  assert.match(css, /christmas-word-mall\\{animation-delay:1\\.2s/i, "the light sequence is staggered across the complete greeting");
+  assert.match(home, /christmas-wishes-banner[\s\S]*?christmas-word-merry[\s\S]*?christmas-word-christmas[\s\S]*?christmas-word-kejetia[\s\S]*?christmas-word-online[\s\S]*?christmas-word-mall/, "the full Christmas headline is split into animated light segments");
+  assert.match(css, /@keyframes christmas-word-lights\{[^}]*#ff525e[^}]*#8ff0b0[^}]*#ffe08a/i, "headline lights cycle through red, green, and gold");
+  assert.match(css, /christmas-word-mall\{animation-delay:1\.2s/i, "the light sequence is staggered across the complete greeting");
   assert.match(css, /prefers-reduced-motion:reduce[^}]*christmas-word[^}]*animation:none!important/i, "headline light animation respects reduced-motion settings");
   assert.doesNotMatch(home, /className="kejetia-category-promo-title kj-christmas-promo-title"/);
   assert.match(css, /christmas-wishes-banner\{[^}]*background:linear-gradient\([^}]*#064b2d[^}]*#a51f2b/i, "Christmas banner uses a premium evergreen-to-ruby gradient");
