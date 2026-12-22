@@ -75,7 +75,10 @@ export async function POST(request: Request) {
     status: "published",
     expiresAt: { $gt: now },
     applicationMethods: "kejetia",
-    $or: [{ paymentStatus: "verified" }, { isOfficial: true, paymentStatus: "exempt" }]
+    $and: [
+      { $or: [{ paymentStatus: "verified" }, { isOfficial: true, paymentStatus: "exempt" }] },
+      { $or: [{ deadline: { $exists: false } }, { deadline: null }, { deadline: { $gt: now } }] }
+    ]
   }, { projection: { ownerId: 1, title: 1, employerName: 1, expiresAt: 1 } });
   if (!vacancy || !(vacancy.ownerId instanceof ObjectId)) return NextResponse.json({ error: "This vacancy is unavailable or does not accept applications on Kejetia." }, { status: 404, headers: NO_STORE });
   let cvFileId: ObjectId | null = null;
