@@ -22,7 +22,7 @@ export async function activateVerifiedJobsCareersPayment(db: Db, payment: Record
 
   await Promise.all([
     db.collection("job_seeker_profiles").createIndex({ ownerId: 1 }, { unique: true, name: "job_seeker_profiles_owner_unique" }),
-    db.collection("job_vacancies").createIndex({ sourceDraftId: 1 }, { unique: true, name: "job_vacancies_source_draft_unique" })
+    db.collection("job_vacancies").createIndex({ sourceDraftId: 1 }, { unique: true, partialFilterExpression: { sourceDraftId: { $type: "objectId" } }, name: "job_vacancies_source_draft_unique" })
   ]);
   const client = await getMongoClient();
   const session = client.startSession();
@@ -38,34 +38,71 @@ export async function activateVerifiedJobsCareersPayment(db: Db, payment: Record
       }
       if (!["pending", "initializing", "initialization_unknown"].includes(String(current.status))) throw new Error("JOBS_PAYMENT_STATE_CHANGED");
       const verifiedAt = transaction.paid_at && Number.isFinite(Date.parse(transaction.paid_at)) ? new Date(transaction.paid_at) : new Date();
-      const expiresAt = getJobExpiryDate(verifiedAt);
+      let expiresAt = getJobExpiryDate(verifiedAt);
+      const profileId = current.profileId instanceof ObjectId ? current.profileId : null;
+      const vacancyIds = Array.isArray(current.vacancyIds) ? current.vacancyIds.filter((id: unknown) => id instanceof ObjectId) : [];
+      const isProfileRenewal = current.type === "seeker_profile" && Boolean(profileId);
+      const isVacancyRenewal = current.type === "hirer_package" && vacancyIds.length > 0;
       const draftIds = Array.isArray(current.draftIds) ? current.draftIds.filter((id: unknown) => id instanceof ObjectId) : [];
-      const drafts = await db.collection("job_drafts").find({
+      const drafts = isProfileRenewal || isVacancyRenewal ? [] : await db.collection("job_drafts").find({
         _id: { $in: draftIds },
         ownerId: current.userId,
         type: current.type === "seeker_profile" ? "seeker_profile" : "vacancy",
         status: "draft",
         paymentStatus: "unpaid"
       }, { session }).toArray();
-      if (drafts.length !== draftIds.length || drafts.length < 1 || drafts.length > (current.type === "hirer_package" ? 2 : 1)) throw new Error("JOBS_DRAFTS_CHANGED");
+      if ((!isProfileRenewal && !isVacancyRenewal) && (drafts.length !== draftIds.length || drafts.length < 1 || drafts.length > (current.type === "hirer_package" ? 2 : 1))) throw new Error("JOBS_DRAFTS_CHANGED");
+      if (isProfileRenewal && (draftIds.length !== 0 || !profileId)) throw new Error("JOBS_DRAFTS_CHANGED");
+      if (isVacancyRenewal && (draftIds.length !== 0 || vacancyIds.length > 2)) throw new Error("JOBS_DRAFTS_CHANGED");
 
       if (current.type === "seeker_profile") {
-        const draft = drafts[0];
-        await db.collection("job_seeker_profiles").updateOne(
-          { ownerId: current.userId },
-          { $set: {
-            ownerId: current.userId,
-            profile: draft.content,
-            status: "active",
-            paymentStatus: "verified",
-            paymentReference: reference,
-            activatedAt: verifiedAt,
-            expiresAt,
-            discoverable: draft.content?.discoverable === true,
-            updatedAt: new Date()
-          }, $setOnInsert: { createdAt: new Date() } },
-          { upsert: true, session }
-        );
+        if (isProfileRenewal && profileId) {
+          const existingProfile = await db.collection("job_seeker_profiles").findOne({ _id: profileId, ownerId: current.userId, status: { $in: ["active", "expired"] }, paymentStatus: "verified" }, { session });
+          if (!existingProfile) throw new Error("JOBS_PROFILE_RENEWAL_INVALID");
+          const base = existingProfile.expiresAt instanceof Date && existingProfile.expiresAt > verifiedAt ? existingProfile.expiresAt : verifiedAt;
+          expiresAt = getJobExpiryDate(base);
+          await db.collection("job_seeker_profiles").updateOne(
+            { _id: profileId, ownerId: current.userId, status: existingProfile.status, expiresAt: existingProfile.expiresAt },
+            { $set: { status: "active", paymentStatus: "verified", paymentReference: reference, renewedAt: verifiedAt, expiresAt, updatedAt: new Date() }, $unset: { expiryNoticeSentAt: "", expiredNoticeSentAt: "" } },
+            { session }
+          );
+        } else {
+          const draft = drafts[0];
+          await db.collection("job_seeker_profiles").updateOne(
+            { ownerId: current.userId },
+            { $set: {
+              ownerId: current.userId,
+              profile: draft.content,
+              status: "active",
+              paymentStatus: "verified",
+              paymentReference: reference,
+              activatedAt: verifiedAt,
+              expiresAt,
+              discoverable: draft.content?.discoverable === true,
+              updatedAt: new Date()
+            }, $setOnInsert: { createdAt: new Date() } },
+            { upsert: true, session }
+          );
+        }
+      } else if (current.type === "hirer_package" && isVacancyRenewal) {
+        const renewalVacancies = await db.collection("job_vacancies").find({
+          _id: { $in: vacancyIds },
+          ownerId: current.userId,
+          paymentStatus: "verified",
+          status: { $in: ["published", "expired"] }
+        }, { session }).toArray();
+        if (renewalVacancies.length !== vacancyIds.length) throw new Error("JOBS_VACANCIES_CHANGED");
+        for (const vacancy of renewalVacancies) {
+          const base = vacancy.expiresAt instanceof Date && vacancy.expiresAt > verifiedAt ? vacancy.expiresAt : verifiedAt;
+          const nextExpiry = getJobExpiryDate(base);
+          if (nextExpiry > expiresAt) expiresAt = nextExpiry;
+          const updatedVacancy = await db.collection("job_vacancies").updateOne(
+            { _id: vacancy._id, ownerId: current.userId, status: vacancy.status, expiresAt: vacancy.expiresAt },
+            { $set: { status: "published", paymentStatus: "verified", paymentReference: reference, renewedAt: verifiedAt, publishedAt: vacancy.status === "expired" ? new Date() : vacancy.publishedAt, expiresAt: nextExpiry, updatedAt: new Date() }, $unset: { expiryNoticeSentAt: "", expiredNoticeSentAt: "" } },
+            { session }
+          );
+          if (updatedVacancy.modifiedCount !== 1) throw new Error("JOBS_VACANCIES_CHANGED");
+        }
       } else if (current.type === "hirer_package") {
         for (const draft of drafts) {
           const content = draft.content || {};
@@ -120,11 +157,13 @@ export async function activateVerifiedJobsCareersPayment(db: Db, payment: Record
         { session }
       );
       if (updated.modifiedCount !== 1) throw new Error("JOBS_PAYMENT_STATE_CHANGED");
-      await db.collection("job_drafts").updateMany(
-        { _id: { $in: drafts.map(draft => draft._id) }, ownerId: current.userId, status: "draft" },
-        { $set: { status: "submitted", paymentStatus: "verified", paymentReference: reference, submittedAt: verifiedAt, updatedAt: new Date() } },
-        { session }
-      );
+      if (drafts.length) {
+        await db.collection("job_drafts").updateMany(
+          { _id: { $in: drafts.map(draft => draft._id) }, ownerId: current.userId, status: "draft" },
+          { $set: { status: "submitted", paymentStatus: "verified", paymentReference: reference, submittedAt: verifiedAt, updatedAt: new Date() } },
+          { session }
+        );
+      }
       await db.collection("notifications").insertOne({
         recipientId: current.userId,
         type: "jobs_careers_payment_verified",
