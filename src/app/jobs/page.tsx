@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JobApplicationForm from "./JobApplicationForm";
+import JobCandidateSearch from "./JobCandidateSearch";
 import Link from "next/link";
 import { BriefcaseBusiness, Building2, Clock3, FileText, MapPin, Search, ShieldCheck, Trash2 } from "lucide-react";
 import "./jobs.css";
@@ -235,7 +236,7 @@ export default function JobsPage() {
           <p>Discover work across Ghana, create a professional profile, or hire people for your next role—all with your existing Kejetia account.</p>
           <div className="jobs-hero-actions">
             <button type="button" onClick={() => changeMode("seeker_profile")} className="jobs-button jobs-button-primary">Find Jobs</button>
-            <button type="button" onClick={() => changeMode("vacancy")} className="jobs-button jobs-button-secondary">Find Candidates</button>
+            <button type="button" onClick={() => { changeMode("vacancy"); document.getElementById("jobs-candidates")?.scrollIntoView({ behavior: "smooth" }); }} className="jobs-button jobs-button-secondary">Find Candidates</button>
           </div>
         </div>
         <div className="jobs-hero-panel"><ShieldCheck size={22}/><strong>Your drafts stay private</strong><p>Unpaid drafts are saved to your account and are never shown in public job search.</p></div>
@@ -308,6 +309,7 @@ export default function JobsPage() {
           </article>;
         })}</div>}
       </section>
+      <JobCandidateSearch />
     </div>
   </main>;
 }
