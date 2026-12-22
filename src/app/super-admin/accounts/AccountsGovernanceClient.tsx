@@ -32,6 +32,15 @@ type Activity = {
   pagination: { pageSize: number; nextCursor: string | null; hasMore: boolean };
 };
 type Payload = { summary: Summary; accounts: Account[]; sanctions: Sanction[]; pagination: { page: number; pageSize: number; totalItems: number; totalPages: number } };
+type JobsPrivateRecords = {
+  account: { id: string; name: string; email: string | null; phone: string | null };
+  coverage: { status: string; earliestAvailableAt: string | null; note: string };
+  items: Array<{ id: string; type: string; status: string; paymentStatus: string; version: number; content: Record<string, unknown>; hasCvReference: boolean; createdAt: string | null; updatedAt: string | null }>;
+  applications: Array<{ id: string; vacancyId: string | null; applicantId: string | null; employerId: string | null; cvFileId: string | null; coverLetter: string; status: string; createdAt: string | null; updatedAt: string | null }>;
+  cvFiles: Array<{ id: string; fileName: string; contentType: string; sizeBytes: number; status: string; createdAt: string | null }>;
+  recordTotals: { drafts: number; applications: number; cvFiles: number };
+  pagination: { page: number; pageSize: number; totalItems: number; totalPages: number; hasMore: boolean };
+};
 type PrivateMessages = {
   accountId: string;
   source: string;
@@ -50,6 +59,7 @@ export default function SuperAdminAccountsPage() {
   const [busy, setBusy] = useState(false);
   const [activity, setActivity] = useState<Activity | null>(null);
   const [privateMessages, setPrivateMessages] = useState<PrivateMessages | null>(null);
+  const [privateJobs, setPrivateJobs] = useState<JobsPrivateRecords | null>(null);
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -70,7 +80,7 @@ export default function SuperAdminAccountsPage() {
   useEffect(() => { void load(); }, [load]);
 
   const trace = useCallback(async (id: string, cursor?: string | null) => {
-    if (!cursor) setPrivateMessages(null);
+    if (!cursor) { setPrivateMessages(null); setPrivateJobs(null); }
     setBusy(true); setMessage("");
     try {
       const params = new URLSearchParams({ id });
@@ -107,6 +117,51 @@ export default function SuperAdminAccountsPage() {
         : next);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Private messages could not be inspected.");
+    } finally { setBusy(false); }
+  }
+
+  async function inspectJobs(id: string) {
+    const reason = window.prompt("Enter the reason for accessing private Jobs & Careers drafts, applications and CV metadata (minimum 10 characters):");
+    if (reason === null) return;
+    if (reason.trim().length < 10) { setMessage("Enter an access reason of at least 10 characters."); return; }
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/super-admin/accounts/" + encodeURIComponent(id) + "/jobs", {
+        method: "POST", cache: "no-store",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ reason: reason.trim(), page: 1, pageSize: 25 })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Private Jobs & Careers records could not be inspected.");
+      setPrivateJobs(payload as JobsPrivateRecords);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Private Jobs & Careers records could not be inspected.");
+    } finally { setBusy(false); }
+  }
+
+  async function downloadPrivateCv(accountId: string, fileId: string) {
+    const reason = window.prompt("Enter the reason for downloading this private CV (minimum 10 characters):");
+    if (reason === null) return;
+    if (reason.trim().length < 10) { setMessage("Enter an access reason of at least 10 characters."); return; }
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/super-admin/accounts/" + encodeURIComponent(accountId) + "/jobs/cv/" + encodeURIComponent(fileId), {
+        method: "POST", cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: reason.trim() })
+      });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({}));
+        throw new Error(payload.error || "Private CV could not be retrieved.");
+      }
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = privateJobs?.cvFiles.find(file => file.id === fileId)?.fileName || "candidate-cv";
+      document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(objectUrl);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Private CV could not be retrieved.");
     } finally { setBusy(false); }
   }
 
@@ -170,7 +225,7 @@ export default function SuperAdminAccountsPage() {
       {data && <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginTop: 16 }}><small>{count(data.pagination.totalItems)} accounts · page {data.pagination.page} of {Math.max(1, data.pagination.totalPages)}</small><div className="advertise-review-actions"><button type="button" className="button button-secondary" disabled={busy || page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>Previous</button><button type="button" className="button button-secondary" disabled={busy || page >= data.pagination.totalPages} onClick={() => setPage(p => p + 1)}>Next</button></div></div>}
     </section>
     {activity && <section id="account-activity" className="dashboard-card" style={{ marginTop: 18 }}>
-      <div className="card-heading"><Eye /><div><h2>Account activity: {activity.account.name}</h2><p>{activity.account.phone || activity.account.email || activity.account.id} · {activity.account.role}{activity.account.sellerStatus ? ` · seller ${activity.account.sellerStatus.replaceAll("_", " ")}` : ""} · {activity.account.status.replaceAll("_", " ")}{activity.account.adsFrozen ? " · advertising frozen" : ""}</p></div><button type="button" className="button button-secondary" disabled={busy} onClick={() => void inspectMessages(activity.account.id)}><Eye size={14} /> Inspect buyer-vendor messages</button><button type="button" className="button button-secondary" onClick={() => { setActivity(null); setPrivateMessages(null); }}>Close</button></div>
+      <div className="card-heading"><Eye /><div><h2>Account activity: {activity.account.name}</h2><p>{activity.account.phone || activity.account.email || activity.account.id} · {activity.account.role}{activity.account.sellerStatus ? ` · seller ${activity.account.sellerStatus.replaceAll("_", " ")}` : ""} · {activity.account.status.replaceAll("_", " ")}{activity.account.adsFrozen ? " · advertising frozen" : ""}</p></div><button type="button" className="button button-secondary" disabled={busy} onClick={() => void inspectMessages(activity.account.id)}><Eye size={14} /> Inspect buyer-vendor messages</button><button type="button" className="button button-secondary" disabled={busy} onClick={() => void inspectJobs(activity.account.id)}><Eye size={14} /> Inspect Jobs & Careers private records</button><button type="button" className="button button-secondary" onClick={() => { setActivity(null); setPrivateMessages(null); setPrivateJobs(null); }}>Close</button></div>
       <p><small>Record ID: {activity.account.id}</small></p>
       <section className="metric-grid" aria-label="Account activity totals" style={{ marginBottom: 16 }}>
         <div className="metric-card"><span>Signed-in sessions</span><strong>{count(activity.totals.activeSessions)}</strong><small>Last sign-in: {activity.totals.lastSignIn ? new Date(activity.totals.lastSignIn).toLocaleString() : "none recorded"}</small></div>
