@@ -103,7 +103,7 @@ export async function POST(request: Request) {
   const session = client.startSession();
   const now = new Date();
   const expiresAt = new Date(now.getTime() + JOBS_CAREERS_PRICING.validityDays * 24 * 60 * 60 * 1000);
-  let vacancyId: ObjectId | null = null;
+  let vacancyId: string | null = null;
   try {
     await session.withTransaction(async () => {
       const inserted = await db.collection("job_vacancies").insertOne({
@@ -131,7 +131,7 @@ export async function POST(request: Request) {
         createdAt: now,
         updatedAt: now
       }, { session });
-      vacancyId = inserted.insertedId;
+      vacancyId = inserted.insertedId.toString();
       await db.collection("admin_private_record_access_log").insertOne({
         actorId: admin._id, actorType: "super_admin", action: "official_vacancy_created",
         recordType: "job_vacancy", recordId: inserted.insertedId,
@@ -141,5 +141,5 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "The official vacancy could not be created and audited. No unlogged vacancy was published." }, { status: 503, headers: NO_STORE });
   } finally { await session.endSession(); }
-  return NextResponse.json({ ok: true, vacancyId: vacancyId?.toString(), officialFeeExempt: true, expiresAt: expiresAt.toISOString() }, { status: 201, headers: NO_STORE });
+  return NextResponse.json({ ok: true, vacancyId, officialFeeExempt: true, expiresAt: expiresAt.toISOString() }, { status: 201, headers: NO_STORE });
 }
