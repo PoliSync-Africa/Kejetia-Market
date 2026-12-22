@@ -7,6 +7,7 @@ const styles = readFileSync(new URL("../src/app/premium-interface-polish.css", i
 
 test("Christmas greeting with Santa is included in the shared top announcement carousel", () => {
   assert.match(home, /className="market-announcement-carousel"/);
+  assert.ok(home.indexOf('key="kejetia-christmas-wish"') < home.indexOf('activeAdCampaigns.filter(ad => ad.placement === "top_strip"'), "Christmas greeting should be the first announcement so visitors see it immediately");
   assert.match(home, /key="kejetia-christmas-wish"/);
   assert.match(home, /className="kj-christmas-santa" role="img" aria-label="Santa Claus">🎅/);
   assert.match(home, /Merry Christmas from Kejetia Online Mall!/);

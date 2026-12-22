@@ -1894,10 +1894,10 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
         <div className="market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
           <MarketplaceAnnouncementMarquee
             label="Marketplace announcements"
-            items={[...activeAdCampaigns.filter(ad => ad.placement === "top_strip" && ad.creativeText.trim()).map(ad => <AdvertisingTrackedLink key={`sponsored-${ad.id}`} href={safeAdActionHref(ad.ctaHref) || "/advertise"} campaignId={ad.id} className="market-announcement-promo kj-marquee-sponsored">
+            items={[<span key="kejetia-christmas-wish" className="kj-christmas-wish"><span className="kj-christmas-santa" role="img" aria-label="Santa Claus">🎅</span><span>Merry Christmas from Kejetia Online Mall! Wishing you joy, peace and wonderful finds this festive season.</span></span>, ...activeAdCampaigns.filter(ad => ad.placement === "top_strip" && ad.creativeText.trim()).map(ad => <AdvertisingTrackedLink key={`sponsored-${ad.id}`} href={safeAdActionHref(ad.ctaHref) || "/advertise"} campaignId={ad.id} className="market-announcement-promo kj-marquee-sponsored">
               <span className="kj-marquee-sponsored-tag">Sponsored</span>
               <AnimatedAnnouncementText text={ad.creativeText.trim()} animation={ad.textAnimation} />
-            </AdvertisingTrackedLink>), <span key="kejetia-christmas-wish" className="kj-christmas-wish"><span className="kj-christmas-santa" role="img" aria-label="Santa Claus">🎅</span><span>Merry Christmas from Kejetia Online Mall! Wishing you joy, peace and wonderful finds this festive season.</span></span>, ...HEADER_ANNOUNCEMENT_GROUPS.flatMap((group) => group).map((item, index) => <Link
+            </AdvertisingTrackedLink>), ...HEADER_ANNOUNCEMENT_GROUPS.flatMap((group) => group).map((item, index) => <Link
               key={`primary-${index}-${item.title}`}
               href={item.href}
               className="market-announcement-promo"
