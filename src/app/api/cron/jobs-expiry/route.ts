@@ -19,14 +19,14 @@ async function runExpirySweep(request: Request) {
 
   const db = await getDatabase();
   const now = new Date();
-  const noticeStart = new Date(now.getTime() + 7 * DAY_MS);
-  const noticeEnd = new Date(now.getTime() + 8 * DAY_MS);
+  // Catch up after a missed cron run; deduplication is enforced by the per-record claim.
+  const noticeEnd = new Date(now.getTime() + 7 * DAY_MS);
   const result = { vacancyNotices: 0, profileNotices: 0, vacanciesExpired: 0, profilesExpired: 0 };
 
   const vacancyCandidates = await db.collection("job_vacancies").find({
     paymentStatus: "verified",
     status: "published",
-    expiresAt: { $gt: noticeStart, $lte: noticeEnd },
+    expiresAt: { $gt: now, $lte: noticeEnd },
     expiryNoticeSentAt: { $exists: false }
   }, { projection: { _id: 1, ownerId: 1, title: 1, expiresAt: 1 } }).limit(500).toArray();
 
@@ -41,7 +41,7 @@ async function runExpirySweep(request: Request) {
         recipientId: vacancy.ownerId,
         type: "job_vacancy_expiry_notice",
         title: "Your vacancy expires soon",
-        message: "Your vacancy “" + String(vacancy.title || "Untitled vacancy").slice(0, 160) + "” expires in seven days. Renew it before expiry to keep it visible.",
+        message: "Your vacancy “" + String(vacancy.title || "Untitled vacancy").slice(0, 160) + "” expires soon. Renew it before the displayed expiry date to keep it visible.",
         read: false,
         createdAt: now,
         metadata: { vacancyId: vacancy._id.toString(), expiresAt: vacancy.expiresAt }
@@ -62,7 +62,7 @@ async function runExpirySweep(request: Request) {
   const profileCandidates = await db.collection("job_seeker_profiles").find({
     status: "active",
     paymentStatus: "verified",
-    expiresAt: { $gt: noticeStart, $lte: noticeEnd },
+    expiresAt: { $gt: now, $lte: noticeEnd },
     expiryNoticeSentAt: { $exists: false }
   }, { projection: { _id: 1, ownerId: 1, expiresAt: 1 } }).limit(500).toArray();
 
@@ -77,7 +77,7 @@ async function runExpirySweep(request: Request) {
         recipientId: profile.ownerId,
         type: "job_profile_expiry_notice",
         title: "Your job-seeker profile expires soon",
-        message: "Your job-seeker profile expires in seven days. Renew it before expiry to keep it active and discoverable.",
+        message: "Your job-seeker profile expires soon. Renew it before the displayed expiry date to keep it active and discoverable.",
         read: false,
         createdAt: now,
         metadata: { profileId: profile._id.toString(), expiresAt: profile.expiresAt }
