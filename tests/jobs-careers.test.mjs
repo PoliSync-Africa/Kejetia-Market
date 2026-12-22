@@ -94,6 +94,14 @@ test("Super Admin private draft inspection requires recent MFA and fails closed 
   assert.ok(route.includes("coverage"));
 });
 
+test("Application status changes retain an auditable status history for Super Admin inspection", () => {
+  const route = read("src/app/api/jobs/[id]/applications/route.ts");
+  const admin = read("src/app/api/super-admin/accounts/[id]/jobs/route.ts");
+  assert.ok(route.includes('statusHistory: [{ status: "submitted", actorId: applicant._id, at: now }]'));
+  assert.ok(route.includes("$push: { statusHistory: { status, actorId: employer._id, at: new Date() } }"));
+  assert.ok(admin.includes("Array.isArray(item.statusHistory)"));
+  assert.ok(admin.includes("actorId: event.actorId instanceof ObjectId"));
+});
 test("Expiry processing requires CRON_SECRET, sends one seven-day notice and expires records", () => {
   const route = read("src/app/api/cron/jobs-expiry/route.ts");
   assert.ok(route.includes("process.env.CRON_SECRET"));
