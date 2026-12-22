@@ -31,7 +31,7 @@ async function runExpirySweep(request: Request) {
 
   for (const vacancy of vacancyCandidates) {
     const claim = await db.collection("job_vacancies").updateOne(
-      { _id: vacancy._id, status: "published", expiresAt: vacancy.expiresAt, expiryNoticeSentAt: { $exists: false } },
+      { _id: vacancy._id, status: "published", expiresAt: vacancy.expiresAt, expiryNoticeSentAt: { $exists: false }, $or: [{ expiryNoticeClaimedAt: { $exists: false } }, { expiryNoticeClaimedAt: { $lte: new Date(now.getTime() - 30 * 60 * 1000) } }] },
       { $set: { expiryNoticeClaimedAt: now } }
     );
     if (claim.modifiedCount !== 1) continue;
@@ -67,7 +67,7 @@ async function runExpirySweep(request: Request) {
 
   for (const profile of profileCandidates) {
     const claim = await db.collection("job_seeker_profiles").updateOne(
-      { _id: profile._id, status: "active", expiresAt: profile.expiresAt, expiryNoticeSentAt: { $exists: false } },
+      { _id: profile._id, status: "active", expiresAt: profile.expiresAt, expiryNoticeSentAt: { $exists: false }, $or: [{ expiryNoticeClaimedAt: { $exists: false } }, { expiryNoticeClaimedAt: { $lte: new Date(now.getTime() - 30 * 60 * 1000) } }] },
       { $set: { expiryNoticeClaimedAt: now } }
     );
     if (claim.modifiedCount !== 1) continue;
