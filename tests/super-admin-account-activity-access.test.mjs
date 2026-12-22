@@ -22,7 +22,9 @@ test("sensitive account activity reads require recent MFA and fail closed on acc
   assert.match(source, /kind:\s*"notification"/);
   assert.match(source, /projection:\s*\{\s*senderId:\s*1,\s*recipientId:\s*1,\s*createdAt:\s*1,\s*readAt:\s*1\s*\}/);
   assert.doesNotMatch(source, /projection:\s*\{[^}]*text:\s*1/s, "message bodies must not be fetched for the activity timeline");
-  assert.doesNotMatch(source, /Message bodies, notification content/, "activity route must not expose private message or notification content");
+  assert.match(source, /projection:\s*\{\s*type:\s*1,\s*title:\s*1,\s*read:\s*1,\s*readAt:\s*1,\s*createdAt:\s*1\s*\}/, "notification queries must fetch only metadata used in the timeline");
+  assert.doesNotMatch(source, /projection:\s*\{[^}]*message:\s*1/s, "notification bodies must not be fetched for the activity timeline");
+  assert.match(source, /String\(item\.title \|\| item\.type \|\| "Notification"\)/, "timeline must use notification title/type rather than private notification body");
   assert.match(source, /const NO_STORE = \{\s*"Cache-Control":\s*"no-store"\s*\}/);
   assert.doesNotMatch(source, /collection\("admin_audit_log"\)\.insertOne\(\{[^}]*account_activity_viewed/s);
 });
