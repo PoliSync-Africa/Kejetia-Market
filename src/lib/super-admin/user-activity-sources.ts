@@ -128,15 +128,6 @@ export const USER_ACTIVITY_SOURCES: UserActivitySource[] = [
     perUser: true,
   },
   {
-    id: "private_record_access",
-    label: "Privileged private-record access",
-    collection: "admin_private_record_access_log",
-    coverageStatus: "partial",
-    earliestAvailability: "release_start",
-    notes: "Records are available only after this access-audit instrumentation is deployed; earlier private-record views cannot be reconstructed.",
-    perUser: true,
-  },
-  {
     id: "job_drafts",
     label: "Jobs & Careers private drafts",
     coverageStatus: "unavailable",
