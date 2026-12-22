@@ -30,6 +30,24 @@ export async function GET(request: Request) {
   if (!account) return NextResponse.json({ error: "Marketplace account not found." }, { status: 404, headers: NO_STORE });
 
   const now = new Date();
+  // Persist the access event before loading the private activity timeline so
+  // a later query failure cannot leave an unaudited privileged read attempt.
+  try {
+    await db.collection("super_admin_access_log").insertOne({
+      actorId: admin._id,
+      actorType: "super_admin",
+      action: "super_admin_account_activity_viewed",
+      targetType: "marketplace_account",
+      targetId: id,
+      createdAt: now
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "Account activity is unavailable because access could not be recorded." },
+      { status: 503, headers: NO_STORE }
+    );
+  }
+
   const [sessions, activeSessions, listingTotal, listingsLive, listings, campaigns, sanctions, filed, about] = await Promise.all([
     db.collection("sessions").find({ userId: id }, { projection: { createdAt: 1, expiresAt: 1 } }).sort({ createdAt: -1 }).limit(10).toArray(),
     db.collection("sessions").countDocuments({ userId: id, expiresAt: { $gt: now } }),
@@ -52,21 +70,6 @@ export async function GET(request: Request) {
     ...about.map(item => ({ at: iso(item.createdAt), kind: "reported", text: `Reported: ${label(item.category)} — ${String(item.status || "submitted").replaceAll("_", " ")}` }))
   ].filter(event => event.at).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 60);
 
-  try {
-    await db.collection("super_admin_access_log").insertOne({
-      actorId: admin._id,
-      actorType: "super_admin",
-      action: "super_admin_account_activity_viewed",
-      targetType: "marketplace_account",
-      targetId: id,
-      createdAt: now
-    });
-  } catch {
-    return NextResponse.json(
-      { error: "Account activity is unavailable because access could not be recorded." },
-      { status: 503, headers: NO_STORE }
-    );
-  }
   return NextResponse.json({
     account: {
       id: idText,
