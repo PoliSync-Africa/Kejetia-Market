@@ -8314,18 +8314,18 @@ html body .category-rail .category-rail-card {
 }
 
 html body .category-rail .category-rail-card:hover {
-  background: #7f3709 !important;
-  background-color: #7f3709 !important;
-  border-color: #7f3709 !important;
-  color: #ffffff !important;
+  background: #F36F21 !important;
+  background-color: #F36F21 !important;
+  border-color: #F36F21 !important;
+  color: #202124 !important;
 }
 
 html body .category-rail .category-rail-card.active {
-  background: #963700 !important;
-  background-color: #963700 !important;
-  border-color: #ffffff !important;
-  color: #ffffff !important;
-  box-shadow: inset 0 0 0 2px #ffffff, 0 4px 11px rgba(243,111,33, 0.22) !important;
+  background: #F36F21 !important;
+  background-color: #F36F21 !important;
+  border-color: #F36F21 !important;
+  color: #202124 !important;
+  box-shadow: inset 0 0 0 2px #F36F21, 0 4px 11px rgba(243,111,33,.12) !important;
 }
 
 html body .category-rail .category-rail-arrow {
@@ -13791,7 +13791,7 @@ html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spot
   text-shadow: none !important;
 }
 html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-copy small.campaign-paid-label {
-  color: #9a3412 !important;
+  color: #202124 !important;
 }
 html body main.storefront-rebuild-v1 .campaign-savings-banner:not(.campaign-spotlight-carousel) .campaign-savings-cta {
   background: #ffcf00 !important;
@@ -14024,7 +14024,7 @@ textarea:focus-visible,
 .direct-deal-code-once h3 { margin: 0 0 6px; }
 .direct-deal-code-once p { margin: 0 0 12px; color: #57534e; }
 .direct-deal-code-display { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 8px; }
-.direct-deal-code-display code { padding: 8px 12px; border: 1px dashed #c2410c; background: #fff; color: #9a3412; font-size: 1.65rem; font-weight: 800; letter-spacing: .2em; }
+.direct-deal-code-display code { padding: 8px 12px; border: 1px dashed #F36F21; background: #fff; color: #202124; font-size: 1.65rem; font-weight: 800; letter-spacing: .2em; }
 .direct-deal-code-once small { color: #57534e; }
 @media (max-width: 640px) { .direct-deals-code-row { flex-direction: column; align-items: stretch; } .direct-deals-code-row input { max-width: none; } .direct-deal-form-grid, .direct-deal-card-details { grid-template-columns: 1fr; } .direct-deal-card-top { flex-direction: column; } .direct-deal-code-once { flex-direction: column; } .direct-deals-history-heading { align-items: flex-start; } }
 @media (prefers-reduced-motion: reduce) { .direct-deals-page *, .direct-deals-page *::before, .direct-deals-page *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
