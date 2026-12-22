@@ -86,13 +86,14 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true, verified: true, activated: result.activated,
       alreadyApplied: result.alreadyApplied, type: result.type,
+      autoRenewRequested: result.autoRenewRequested, autoRenewEnabled: result.autoRenewEnabled,
       expiresAt: result.expiresAt instanceof Date ? result.expiresAt.toISOString() : null
     }, { headers: NO_STORE });
   } catch (error) {
     const code = error instanceof Error ? error.message : "";
     if (code === "JOBS_PAYMENT_STATE_CHANGED") {
       const current = await payments.findOne({ _id: payment._id, userId: user._id });
-      if (current?.status === "verified") return NextResponse.json({ ok: true, verified: true, alreadyApplied: true, type: current.type, expiresAt: current.expiresAt ?? null }, { headers: NO_STORE });
+      if (current?.status === "verified") return NextResponse.json({ ok: true, verified: true, alreadyApplied: true, type: current.type, autoRenewRequested: current.autoRenewRequested === true, autoRenewEnabled: current.autoRenewEnabled === true, expiresAt: current.expiresAt ?? null }, { headers: NO_STORE });
     }
     if (["JOBS_DRAFTS_CHANGED", "JOBS_PROFILE_INCOMPLETE", "JOBS_VACANCY_INCOMPLETE", "JOBS_PAYMENT_VERIFICATION_MISMATCH"].includes(code)) {
       await payments.updateOne({ _id: payment._id, status: { $in: ["pending", "initializing", "initialization_unknown"] } }, {
