@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { BriefcaseBusiness, Building2, Clock3, FileText, MapPin, Search, ShieldCheck, Trash2 } from "lucide-react";
 import "./jobs.css";
@@ -44,6 +44,9 @@ export default function JobsPage() {
   const [coverLetter, setCoverLetter] = useState("");
   const [selectedCvFileId, setSelectedCvFileId] = useState("");
   const [applyBusy, setApplyBusy] = useState(false);
+  const clientRequestIdRef = useRef("");
+  const lastSavedSnapshotRef = useRef("");
+  const saveInFlightRef = useRef(false);
 
   const loadDrafts = useCallback(async () => {
     const response = await fetch("/api/jobs/drafts", { cache: "no-store" });
@@ -140,6 +143,8 @@ export default function JobsPage() {
   function changeMode(next: Mode) {
     setMode(next);
     setContent(emptyContent(next));
+    clientRequestIdRef.current = "";
+    lastSavedSnapshotRef.current = "";
     setEditing(null);
     setMessage("");
     setError("");
@@ -151,17 +156,25 @@ export default function JobsPage() {
 
   function editDraft(draft: Draft) {
     setMode(draft.type);
-    setContent({ ...emptyContent(draft.type), ...draft.content });
+    const restoredContent = { ...emptyContent(draft.type), ...draft.content };
+    setContent(restoredContent);
+    lastSavedSnapshotRef.current = JSON.stringify({ type: draft.type, content: restoredContent });
+    clientRequestIdRef.current = "";
     setEditing(draft);
     setMessage("Editing private draft. Last server-confirmed save: " + displayDate(draft.lastSavedAt));
     setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  async function saveDraft() {
-    setBusy(true); setError(""); setMessage("");
+  const saveDraft = useCallback(async (silent = false) => {
+    if (saveInFlightRef.current) return;
+    saveInFlightRef.current = true;
+    const snapshot = JSON.stringify({ type: mode, content });
+    if (!silent) { setBusy(true); setError(""); setMessage(""); }
+    else setBusy(true);
     try {
-      const requestBody = { type: mode, content, ...(editing ? { expectedVersion: editing.version } : { clientRequestId: crypto.randomUUID() }) };
+      if (!editing && !clientRequestIdRef.current) clientRequestIdRef.current = crypto.randomUUID();
+      const requestBody = { type: mode, content, ...(editing ? { expectedVersion: editing.version } : { clientRequestId: clientRequestIdRef.current }) };
       const response = await fetch(editing ? "/api/jobs/drafts/" + encodeURIComponent(editing.id) : "/api/jobs/drafts", {
         method: editing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
@@ -175,12 +188,26 @@ export default function JobsPage() {
       }
       const saved = data.item as Draft;
       setEditing(saved);
+      lastSavedSnapshotRef.current = snapshot;
       await loadDrafts();
-      setMessage("Draft saved privately at " + new Intl.DateTimeFormat("en-GH", { dateStyle: "medium", timeStyle: "short" }).format(new Date(saved.lastSavedAt)) + ". No payment or publication timer has started.");
+      const savedAt = new Intl.DateTimeFormat("en-GH", { dateStyle: "medium", timeStyle: "short" }).format(new Date(saved.lastSavedAt));
+      setMessage((silent ? "Autosaved privately at " : "Draft saved privately at ") + savedAt + ". No payment or publication timer has started.");
+      if (!editing) clientRequestIdRef.current = "";
     } catch {
       setError("Could not confirm the save. Your text remains on this screen; retry when your connection is stable.");
-    } finally { setBusy(false); }
-  }
+    } finally { setBusy(false); saveInFlightRef.current = false; }
+  }, [mode, content, editing, loadDrafts]);
+
+  useEffect(() => {
+    if (loading || signedIn !== true || busy || cvUploadBusy || applyBusy || saveInFlightRef.current) return;
+    const hasContent = [content.title, content.summary, content.description, content.skills, content.qualifications, content.location, content.employerName]
+      .some(value => typeof value === "string" && value.trim().length > 0);
+    if (!hasContent) return;
+    const snapshot = JSON.stringify({ type: mode, content });
+    if (snapshot === lastSavedSnapshotRef.current) return;
+    const timer = setTimeout(() => { void saveDraft(true); }, 1200);
+    return () => clearTimeout(timer);
+  }, [mode, content, loading, signedIn, busy, cvUploadBusy, applyBusy, saveDraft]);
 
   async function deleteDraft(draft: Draft) {
     if (!window.confirm("Delete this private draft permanently?")) return;
@@ -190,7 +217,7 @@ export default function JobsPage() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Draft could not be deleted.");
       setDrafts(current => current.filter(item => item.id !== draft.id));
-      if (editing?.id === draft.id) { setEditing(null); setContent(emptyContent(mode)); }
+      if (editing?.id === draft.id) { setEditing(null); setContent(emptyContent(mode)); lastSavedSnapshotRef.current = ""; clientRequestIdRef.current = ""; }
       setMessage("Draft deleted.");
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Draft could not be deleted."); }
   }
