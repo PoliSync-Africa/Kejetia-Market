@@ -24,7 +24,7 @@ export async function getHomepageProductLinksResult(): Promise<HomepageProductLi
     const allowedBusinessTypes = ["retail", "wholesale", "suppliers", "manufacturers"];
     const now = new Date();
     const profiles = (await db.collection("seller_profiles").find(
-      { status: "approved", businessType: { $in: allowedBusinessTypes } },
+      { status: "approved", businessType: { $in: allowedBusinessTypes }, "vendorSubscription.currentPeriodEndAt": { $gt: now } },
       { projection: { userId: 1, vendorSubscription: 1 } },
     ).toArray()).filter((profile) => {
       const subscription = profile.vendorSubscription;

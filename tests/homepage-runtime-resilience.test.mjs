@@ -51,6 +51,7 @@ test("homepage server catalogue state distinguishes a confirmed empty catalogue 
   assert.match(homeRoute, /initialCatalogueStatus=\{initialCatalogueStatus\}/);
   assert.match(seoProducts, /status: "available" \| "empty" \| "unavailable"/);
   assert.match(seoProducts, /status: "unavailable", links: \[\]/);
+  assert.match(seoProducts, /"vendorSubscription\.currentPeriodEndAt": \{ \$gt: now \}/, "filter expired subscriptions in the database before materializing seller profiles");
   assert.match(seoProducts, /status: "empty", links: \[\]/);
   assert.match(homePage, /initialCatalogueStatus === "empty" \? "loaded" : initialCatalogueStatus === "unavailable" \? "error" : "loading"/);
 });
