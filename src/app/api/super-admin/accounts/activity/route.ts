@@ -24,8 +24,8 @@ export async function GET(request: Request) {
   const id = new ObjectId(idText);
   const db = await getDatabase();
   const now = new Date();
-  // Persist the access event before loading the private activity timeline so
-  // a later query failure cannot leave an unaudited privileged read attempt.
+  // Persist the access attempt before querying either the account record or its
+  // private activity timeline, including attempts for IDs that do not resolve.
   try {
     await db.collection("super_admin_access_log").insertOne({
       actorId: admin._id,
@@ -41,7 +41,6 @@ export async function GET(request: Request) {
       { status: 503, headers: NO_STORE }
     );
   }
-
 
   const account = await db.collection("users").findOne(
     { _id: id, role: { $in: ["buyer", "seller"] } },
