@@ -43,9 +43,12 @@ test("desktop category bar contains functional promotion shortcuts and the Chris
   assert.ok(category >= 0 && wishes > category, "Christmas wishes should follow the category carousel");
   assert.match(home, /christmas-wishes-banner[\s\S]*?Merry Christmas from Kejetia Online Mall/);
   assert.doesNotMatch(home, /className="kejetia-category-promo-title kj-christmas-promo-title"/);
-  assert.match(css, /christmas-wishes-banner[^}]*background:#fff/i, "Christmas wishes banner uses a clean white background");
-  assert.match(css, /christmas-wishes-eyebrow[^}]*color:#b51f32/i, "Christmas wishes banner uses a festive red accent");
-  assert.match(css, /christmas-wishes-banner \.homepage-seo-heading\{[^}]*color:#17623c/i, "Christmas headline uses evergreen green on white");
+  assert.match(css, /christmas-wishes-banner\{[^}]*background:linear-gradient\([^}]*#064b2d[^}]*#a51f2b/i, "Christmas banner uses a premium evergreen-to-ruby gradient");
+  assert.match(css, /christmas-wishes-eyebrow\{[^}]*color:#ffe49a/i, "Christmas eyebrow uses an elegant gold accent");
+  assert.match(css, /christmas-wishes-banner \.homepage-seo-heading\{[^}]*color:#fff/i, "Christmas headline has high-contrast white text");
+  assert.match(css, /christmas-wishes-banner\{[^}]*animation:christmas-luxe-background/i, "the banner background is animated");
+  assert.match(css, /@keyframes\s+christmas-sparkle-field/, "the banner includes a moving sparkle field");
+  assert.match(css, /@keyframes\s+christmas-sheen/, "the banner includes a subtle animated light sweep");
   assert.match(home, /christmas-wishes-fish[\s\S]*?🐟/, "Christmas wishes banner includes the diving fish accent");
   assert.match(css, /@keyframes\s+christmas-fish-dive/, "fish should have a defined diving animation");
   assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*?\.christmas-wishes-santa[\s\S]*?animation:none/i,
