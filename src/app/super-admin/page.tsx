@@ -113,7 +113,7 @@ export default async function SuperAdminDashboardPage({ searchParams }: { search
           <div className="super-admin-panel-grid">
             {visiblePanels.map(panel => {
               const Icon = panel.icon;
-              const available = ["Existing panel", "Read-only", "Security control", "Read-only checks", "Limited write access", "Campaign approval", "Read-only analytics", "Historical / read-only", "Manual review", "Trust & safety"].includes(panel.status);
+              const available = ["Existing panel", "Read-only", "Security control", "Read-only checks", "Limited write access", "Campaign approval", "Read-only analytics", "Historical / read-only", "Manual review", "Trust & safety", "Audited access"].includes(panel.status);
               return <article key={panel.title} className={`admin-dashboard-panel-card${available ? " is-available" : " is-planned"}`}>
                 <div className="admin-dashboard-panel-icon"><Icon size={20} /></div>
                 <h3>{panel.title}</h3>
