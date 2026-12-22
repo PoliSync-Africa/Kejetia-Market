@@ -49,7 +49,7 @@ export function normalizeJobDraft(input, kind) {
     if (result.salaryDisclosure === "exact") delete result.salaryMax;
     if (typeof result.deadline === "string") {
       const deadline = result.deadline.trim();
-      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(deadline) && Number.isFinite(Date.parse(deadline + "T23:59:59.999Z"))) result.deadline = deadline;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(deadline) && Number.isFinite(Date.parse(deadline + "T23:59:59.999Z"))) result.deadline = deadline;
       else delete result.deadline;
     }
     if (typeof result.applicationEmail === "string") result.applicationEmail = result.applicationEmail.trim().slice(0, 254);
