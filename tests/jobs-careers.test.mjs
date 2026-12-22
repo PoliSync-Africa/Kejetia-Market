@@ -227,6 +227,18 @@ test("Jobs storefront leads with public listings and opens a clear post-type cho
   assert.ok(page.includes('aria-label="Filter by work arrangement"'), "jobs can be filtered by work arrangement");
   assert.ok(page.includes("locationFilter") && page.includes("employmentTypeFilter") && page.includes("workplaceFilter"), "advanced filters combine with existing tabs and keyword search");
   assert.ok(page.includes("Clear filters"), "users can clear all advanced filters");
+  assert.ok(page.includes('aria-label="Filter by Ghana region"'), "jobs can be filtered across Ghana's regions");
+  assert.ok(page.includes('aria-label="Filter by minimum monthly salary"'), "jobs can be filtered by minimum salary");
+  assert.ok(page.includes('aria-label="Filter by maximum monthly salary"'), "jobs can be filtered by maximum salary");
+  assert.ok(page.includes('job.salaryDisclosure !== "not_disclosed"'), "salary filters do not rely on undisclosed pay");
+  assert.ok(page.includes('salaryMin: vacancy.salaryMin ?? ""') && page.includes('salaryMax: vacancy.salaryMax ?? ""'), "salary ranges survive renewal-draft creation");
+  assert.ok(page.includes('Salary visibility'), "employers can control salary disclosure");
+  const rules = read("src/lib/jobs-careers-rules.mjs");
+  assert.ok(rules.includes('Minimum salary cannot exceed maximum salary.'), "invalid salary ranges are rejected");
+  assert.ok(rules.includes('Salary must be between GH₵0 and GH₵1,000,000 per month.'), "salary inputs have bounded validation");
+  const activation = read("src/lib/jobs-careers-activation.mjs");
+  assert.ok(activation.includes('salaryMin: Number(content.salaryMin)'), "verified publication persists minimum salary");
+  assert.ok(activation.includes('salaryMax: Number(content.salaryMax)'), "verified publication persists maximum salary");
   assert.ok(!page.includes('listingTab === "recommended"'), "do not label arbitrary first-six results as personalised recommendations");
   const styles = read("src/app/jobs/jobs.css");
   assert.ok(styles.includes(".jobs-post-overlay"));
