@@ -28,6 +28,7 @@ export default function JobsPage() {
   const [mode, setMode] = useState<Mode>("seeker_profile");
   const [workflowStarted, setWorkflowStarted] = useState(false);
   const [postChooserOpen, setPostChooserOpen] = useState(false);
+  const [activeWorkspace, setActiveWorkspace] = useState<"none" | "work" | "account">("none");
   const [listingTab, setListingTab] = useState<"all" | "latest" | "remote" | "full-time">("all");
   const [content, setContent] = useState<Record<string, unknown>>(emptyContent("seeker_profile"));
   const [drafts, setDrafts] = useState<Draft[]>([]);
@@ -414,18 +415,25 @@ export default function JobsPage() {
         <div className="jobs-hero-panel"><ShieldCheck size={22}/><strong>Find the right opportunity</strong><p>Search current vacancies, compare roles and apply using the method provided by each employer.</p></div>
       </header>
 
+      <nav className="jobs-shortcuts" aria-label="Jobs and Careers shortcuts">
+        <button type="button" onClick={() => document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Browse jobs</button>
+        <button type="button" onClick={() => document.getElementById("jobs-candidates")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Find candidates</button>
+        <button type="button" className="jobs-shortcut-primary" onClick={() => setPostChooserOpen(true)}>Create profile / post vacancy <span aria-hidden="true">＋</span></button>
+        <button type="button" onClick={() => setActiveWorkspace(current => current === "work" ? "none" : "work")}>My drafts</button>
+        <button type="button" onClick={() => setActiveWorkspace(current => current === "account" ? "none" : "account")}>My Jobs &amp; Careers</button>
+      </nav>
+
       {renewalStatus && (renewalStatus.profile.enabled || renewalStatus.vacancies.enabledCount > 0) && <section className="jobs-renewal-settings"><div><strong>Automatic renewal is enabled</strong><p>{renewalStatus.profile.enabled ? "Job-seeker profile: " + displayDate(renewalStatus.profile.expiresAt) + ". " : ""}{renewalStatus.vacancies.enabledCount > 0 ? renewalStatus.vacancies.enabledCount + " vacancy listing(s) have automatic renewal enabled." : ""} Turn it off before the seven-day renewal attempt to prevent future automatic charges.</p></div><button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void disableAutoRenewal()}>Turn off auto-renewal</button></section>}
 
       {postChooserOpen && <div className="jobs-post-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setPostChooserOpen(false); }}>
         <section className="jobs-post-dialog" role="dialog" aria-modal="true" aria-labelledby="jobs-post-title">
           <button className="jobs-post-close" type="button" aria-label="Close post options" onClick={() => setPostChooserOpen(false)}>×</button>
-          <span className="jobs-section-label">GET STARTED</span>
           <h2 id="jobs-post-title">What would you like to post?</h2>
           <p>Choose the option that matches what you need. You can save a private draft before publishing.</p>
-          <button type="button" className="jobs-post-choice" onClick={() => { setPostChooserOpen(false); setWorkflowStarted(true); changeMode("seeker_profile"); document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+          <button type="button" className="jobs-post-choice" onClick={() => { setPostChooserOpen(false); setActiveWorkspace("work"); setWorkflowStarted(true); changeMode("seeker_profile"); window.setTimeout(() => document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}>
             <span className="jobs-post-choice-icon" aria-hidden="true">↗</span><span><strong>I am looking for work</strong><small>Create a job-seeker profile and share your skills.</small></span><span aria-hidden="true">›</span>
           </button>
-          <button type="button" className="jobs-post-choice" onClick={() => { setPostChooserOpen(false); setWorkflowStarted(true); changeMode("vacancy"); document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+          <button type="button" className="jobs-post-choice" onClick={() => { setPostChooserOpen(false); setActiveWorkspace("work"); setWorkflowStarted(true); changeMode("vacancy"); window.setTimeout(() => document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}>
             <span className="jobs-post-choice-icon" aria-hidden="true">＋</span><span><strong>I am hiring</strong><small>Create a vacancy and reach potential candidates.</small></span><span aria-hidden="true">›</span>
           </button>
         </section>
@@ -456,9 +464,9 @@ export default function JobsPage() {
       </section>
       <JobCandidateSearch />
 
-      <div className="jobs-workspace-grid">
+      {activeWorkspace === "work" && <div className="jobs-workspace-grid" id="jobs-workspace">
         <section className="jobs-panel jobs-editor">
-          <div className="jobs-panel-heading"><div><span className="jobs-section-label">GET STARTED</span><h2>{mode === "seeker_profile" ? "Create your job-seeker profile" : "Create a vacancy"}</h2></div><FileText size={21}/></div>
+          <div className="jobs-panel-heading"><div><h2>{mode === "seeker_profile" ? "Create your job-seeker profile" : "Create a vacancy"}</h2></div><FileText size={21}/></div>
           <div className="jobs-mode-switch" role="group" aria-label="Choose Jobs and Careers workflow">
             <button type="button" aria-pressed={mode === "seeker_profile"} className={mode === "seeker_profile" ? "active" : ""} onClick={() => { setWorkflowStarted(true); changeMode("seeker_profile"); }}>Job seeker</button>
             <button type="button" aria-pressed={mode === "vacancy"} className={mode === "vacancy" ? "active" : ""} onClick={() => { setWorkflowStarted(true); changeMode("vacancy"); }}>Employer</button>
@@ -504,10 +512,10 @@ export default function JobsPage() {
           </section>
           <section className="jobs-panel jobs-candidate-note"><Building2 size={21}/><h3>Need to fill two roles?</h3><p>One package covers up to two vacancies. Draft both before payment. A third vacancy requires a separate package.</p></section>
         </aside>
-      </div>
+      </div>}
 
-      <section className="jobs-my-records">
-        <div className="jobs-listings-heading"><div><span className="jobs-section-label">YOUR ACCOUNT</span><h2>My Jobs & Careers</h2><p>Manage your paid profile and vacancies, renew manually, and review applications submitted to your listings.</p></div></div>
+      {activeWorkspace === "account" && <section className="jobs-my-records" id="jobs-account">
+        <div className="jobs-listings-heading"><div><h2>My Jobs &amp; Careers</h2><p>Manage your paid profile and vacancies, renew manually, and review applications submitted to your listings.</p></div></div>
         {!myProfile && myVacancies.length === 0 ? <p className="jobs-empty">Sign in to manage your paid profile, vacancies and applications.</p> : <>
           {myProfile && <article className="jobs-my-record-card"><div><strong>{String(myProfile.content.title || "Job-seeker profile")}</strong><span>{myProfile.status} · {myProfile.paymentStatus} · expires {displayDate(myProfile.expiresAt)} · discoverable: {myProfile.discoverable ? "yes" : "no"}</span></div><button className="jobs-button jobs-button-secondary" type="button" onClick={() => startRenewalDraft("seeker_profile", myProfile.content)}>Create renewal draft</button></article>}
           {myVacancies.map(vacancy => <article className="jobs-my-record-card" key={vacancy.id}><div><strong>{vacancy.title}</strong><span>{vacancy.status} · {vacancy.paymentStatus} · expires {displayDate(vacancy.expiresAt)} · {vacancy.applicationsCount} application(s){vacancy.official ? " · official fee-exempt" : ""}</span></div><div className="jobs-my-record-actions"><button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void viewApplications(vacancy)}>View applications</button><button className="jobs-button jobs-button-secondary" type="button" onClick={() => startRenewalDraft("vacancy", { title: vacancy.title, employerName: vacancy.employerName, location: vacancy.location, description: vacancy.description, skills: vacancy.skills, qualifications: vacancy.qualifications, experience: vacancy.experience, applicationMethods: vacancy.applicationMethods, applicationEmail: vacancy.applicationEmail, applicationPhone: vacancy.applicationPhone, applicationUrl: vacancy.applicationUrl, employmentType: vacancy.employmentType, workplaceArrangement: vacancy.workplaceArrangement })}>Create renewal draft</button></div></article>)}
@@ -517,7 +525,7 @@ export default function JobsPage() {
           <p>{application.coverLetter}</p><strong>{String(application.applicantProfile.headline || "Candidate profile")}</strong><p>{String(application.applicantProfile.summary || "")}</p>{Array.isArray(application.applicantProfile.skills) && <p className="jobs-candidate-skills">{application.applicantProfile.skills.map(String).join(" · ")}</p>}
           {typeof application.applicantProfile.cvFileId === "string" && <button className="jobs-button jobs-button-secondary" type="button" onClick={() => void downloadApplicantCv(application.applicantProfile.cvFileId as string)}>Download private CV</button>}
         </article>)}</div>}
-      </section>
+      </section>}
 
 
     </div>
