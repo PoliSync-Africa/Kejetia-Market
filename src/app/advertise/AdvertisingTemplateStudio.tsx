@@ -159,7 +159,7 @@ export default function AdvertisingTemplateStudio({ businessName, templateId: se
       <label className="field-label">Offer / supporting text <input value={offer} onChange={event => { setOffer(event.target.value.slice(0, 90)); setAccepted(false); onCreativeReady("", templateId); }} maxLength={90} disabled={disabled || busy} /></label>
     </div>
     <label className="field-label">Call-to-action <select value={cta} onChange={event => { setCta(event.target.value); setAccepted(false); onCreativeReady("", templateId); }} disabled={disabled || busy}><option>SHOP NOW</option><option>EXPLORE NOW</option><option>DISCOVER DEALS</option><option>LEARN MORE</option><option>VIEW COLLECTION</option></select></label>
-    <div className="advertise-creative-preview" style={{ background: "#fff7ed", padding: 8 }}>
+    <div className="advertise-creative-preview" style={{ background: "#FFF4ED", padding: 8 }}>
       {imageUrl ? <Image src={imageUrl} alt="Live preview of the fixed-layout promotional banner" width={1200} height={628} unoptimized style={{ display: "block", width: "100%", height: "auto", borderRadius: 8 }} /> : <div style={{ padding: 32, textAlign: "center" }}><ImagePlus size={32} /><p>Upload an image to preview your banner.</p></div>}
       <canvas ref={canvasRef} width={1200} height={628} style={{ display: "none" }} />
     </div>
