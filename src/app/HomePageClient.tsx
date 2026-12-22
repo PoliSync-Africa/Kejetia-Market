@@ -1996,6 +1996,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
               unoptimized
               priority
             />
+            <span className="kejetia-christmas-hat" aria-hidden="true"><span /></span>
           </Link>
           <form className="search-bar kejetia-ai-search-bar" onSubmit={(event) => { event.preventDefault(); setSearchResultsVisible(true); if (search.trim()) void trackMarketplaceEvent("search"); setVisualMatches(null); void askAssistant(search); }}>
             <button type="button" className="search-tool-button search-add-button" aria-label="Add a product photo" title="Add a product photo" disabled={visualSearchLoading} onClick={() => imageSearchInputRef.current?.click()}>{visualSearchLoading ? <LoaderCircle size={19} className="search-spin" /> : <Plus size={22} strokeWidth={1.8} />}</button>
@@ -2322,10 +2323,26 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
       </section>}
 
       <section className="christmas-wishes-banner" aria-label="Christmas wishes from Kejetia Online Mall">
+        <div className="christmas-wishes-balloons" aria-hidden="true">
+          <span className="christmas-balloon balloon-red balloon-one" />
+          <span className="christmas-balloon balloon-gold balloon-two" />
+          <span className="christmas-balloon balloon-white balloon-three" />
+          <span className="christmas-balloon balloon-green balloon-four" />
+          <span className="christmas-balloon balloon-red balloon-five" />
+          <span className="christmas-balloon balloon-gold balloon-six" />
+          <span className="christmas-balloon balloon-white balloon-seven" />
+          <span className="christmas-balloon balloon-green balloon-eight" />
+          <span className="christmas-balloon balloon-red balloon-nine" />
+          <span className="christmas-balloon balloon-gold balloon-ten" />
+          <span className="christmas-balloon balloon-white balloon-eleven" />
+          <span className="christmas-balloon balloon-green balloon-twelve" />
+          <span className="christmas-balloon balloon-red balloon-thirteen" />
+          <span className="christmas-balloon balloon-gold balloon-fourteen" />
+        </div>
         <span className="christmas-wishes-santa" role="img" aria-label="Santa Claus">🎅</span>
         <div className="christmas-wishes-copy">
           <p className="christmas-wishes-eyebrow">SEASON&apos;S GREETINGS</p>
-          <h1 className="homepage-seo-heading">Merry Christmas from Kejetia Online Mall</h1>
+          <h1 className="homepage-seo-heading"><span className="christmas-word christmas-word-merry">Merry</span>{" "}<span className="christmas-word christmas-word-christmas">Christmas</span>{" "}<span className="christmas-word christmas-word-from">from</span>{" "}<span className="christmas-word christmas-word-kejetia">Kejetia</span>{" "}<span className="christmas-word christmas-word-online">Online</span>{" "}<span className="christmas-word christmas-word-mall">Mall</span></h1>
           <p>Wishing you joy, peace, and wonderful finds. Thank you for shopping and growing with Ghanaian vendors.</p>
         </div>
         <span className="christmas-wishes-fish" role="img" aria-label="Festive diving fish">🐟</span>

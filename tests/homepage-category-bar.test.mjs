@@ -7,6 +7,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 test("homepage keeps the Categories menu and one category carousel without duplicate quick links", () => {
   const home = read("../src/app/HomePageClient.tsx");
   const css = read("../src/app/premium-interface-polish.css");
+  const christmasCss = read("../src/app/globals.css");
   const start = home.indexOf('<section className="trust-strip kejetia-benefits-strip"');
   const end = home.indexOf("</section>", start);
   const bar = home.slice(start, end);
@@ -37,11 +38,16 @@ test("category bar remains in normal flow and is responsive", () => {
 test("desktop category bar contains functional promotion shortcuts and the Christmas wishes banner sits below the category carousel", async () => {
   const home = await read("../src/app/HomePageClient.tsx");
   const css = await read("../src/app/globals.css");
+  const christmasCss = css;
   const legacyCss = await read("../src/app/kejetia-updates-20261220.css");
   const category = home.indexOf('className="category-rail"');
   const wishes = home.indexOf('className="christmas-wishes-banner"');
   assert.ok(category >= 0 && wishes > category, "Christmas wishes should follow the category carousel");
-  assert.match(home, /christmas-wishes-banner[\s\S]*?Merry Christmas from Kejetia Online Mall/);
+  assert.match(home, /christmas-wishes-banner[\s\S]*?christmas-word-merry[\s\S]*?christmas-word-christmas[\s\S]*?christmas-word-kejetia[\s\S]*?christmas-word-online[\s\S]*?christmas-word-mall/, "the full Christmas headline is split into animated light segments");
+  assert.match(christmasCss, /@keyframes christmas-word-lights\s*\{/i, "headline light-cycle keyframes exist");
+  for (const colour of ["#ff525e", "#8ff0b0", "#ffe08a"]) assert.ok(christmasCss.includes(colour), `headline light cycle includes ${colour}`);
+  assert.match(css, /christmas-word-mall\{animation-delay:1\.2s/i, "the light sequence is staggered across the complete greeting");
+  assert.match(christmasCss, /prefers-reduced-motion:reduce[^}]*christmas-word[^}]*animation:none!important/i, "headline light animation respects reduced-motion settings");
   assert.doesNotMatch(home, /className="kejetia-category-promo-title kj-christmas-promo-title"/);
   assert.match(css, /christmas-wishes-banner\{[^}]*background:linear-gradient\([^}]*#064b2d[^}]*#a51f2b/i, "Christmas banner uses a premium evergreen-to-ruby gradient");
   assert.match(css, /christmas-wishes-eyebrow\{[^}]*color:#ffe49a/i, "Christmas eyebrow uses an elegant gold accent");
@@ -61,4 +67,11 @@ test("desktop category bar contains functional promotion shortcuts and the Chris
   assert.match(home, /href="\/jobs"[\s\S]*?Search Jobs/, "Search Jobs must be directly reachable from the grey category bar");
   assert.match(legacyCss, /@media\s*\(min-width:\s*761px\)[\s\S]*?\.campaign-deal-flash,[\s\S]*?\.campaign-deal-verified\s*\{\s*display:\s*none\s*!important/);
   assert.match(legacyCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.kejetia-category-promo-links\s*\{\s*display:\s*none/);
+  assert.match(home, /className="kejetia-christmas-hat"/, "the official header logo wears a festive red-and-white Santa hat");
+  assert.match(home, /christmas-wishes-balloons[\s\S]*?balloon-fourteen/, "the Christmas banner includes a field of floating balloons");
+  assert.match(christmasCss, /linear-gradient\(128deg,#176b3b 0%,#10552f 48%,#0b4429 100%\)/, "the banner uses a mid-dark evergreen background");
+  assert.match(christmasCss, /@keyframes christmas-balloon-rise/, "balloons have a floating rise animation");
+  assert.match(christmasCss, /@keyframes christmas-balloon-lights/, "balloons pulse with changing festive lights");
+  assert.match(christmasCss, /prefers-reduced-motion:reduce[^}]*christmas-balloon[^}]*animation:none!important/i, "balloon animation respects reduced-motion settings");
+
 });

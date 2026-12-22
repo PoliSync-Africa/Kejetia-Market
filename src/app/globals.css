@@ -14450,3 +14450,36 @@ textarea:focus-visible,
 @keyframes christmas-title-glint{0%,72%,100%{text-shadow:0 2px 0 rgba(0,0,0,.18)}82%{text-shadow:0 2px 0 rgba(0,0,0,.18),0 0 16px rgba(255,230,157,.42)}}
 @media(max-width:560px){.christmas-wishes-banner{width:calc(100% - 24px);min-height:146px;margin:14px auto 20px;padding:22px 14px;gap:10px}.christmas-wishes-santa{font-size:35px;align-self:flex-start;margin-top:8px}.christmas-wishes-copy{text-align:left}.christmas-wishes-banner .homepage-seo-heading{font-size:clamp(21px,6vw,26px)}.christmas-wishes-copy>p:last-child{font-size:12px;padding-right:12px}.christmas-wishes-fish{right:8px;bottom:5px;font-size:23px}.christmas-wishes-sparkle-one{left:12px;top:6px;font-size:15px}.christmas-wishes-sparkle-two{right:10px;top:8px;font-size:18px}.christmas-wishes-banner::after{inset:5px}}
 @media(prefers-reduced-motion:reduce){.christmas-wishes-banner,.christmas-wishes-banner::before,.christmas-wishes-banner::after,.christmas-wishes-banner .homepage-seo-heading,.christmas-wishes-santa,.christmas-wishes-fish,.christmas-wishes-sparkle{animation:none!important}}
+
+/* Christmas-tree marquee lights: the complete greeting continuously cycles through festive colours. */
+.christmas-wishes-banner .homepage-seo-heading .christmas-word{display:inline-block;color:#fff;animation:christmas-word-lights 3.2s ease-in-out infinite;will-change:color,text-shadow}
+.christmas-wishes-banner .homepage-seo-heading .christmas-word-merry{animation-delay:0s}
+.christmas-wishes-banner .homepage-seo-heading .christmas-word-christmas{animation-delay:.24s}
+.christmas-wishes-banner .homepage-seo-heading .christmas-word-from{animation-delay:.48s}
+.christmas-wishes-banner .homepage-seo-heading .christmas-word-kejetia{animation-delay:.72s}
+.christmas-wishes-banner .homepage-seo-heading .christmas-word-online{animation-delay:.96s}
+.christmas-wishes-banner .homepage-seo-heading .christmas-word-mall{animation-delay:1.2s}
+@keyframes christmas-word-lights{0%,100%{color:#fff;text-shadow:0 0 3px rgba(255,255,255,.55),0 2px 0 rgba(0,0,0,.18)}25%{color:#ff525e;text-shadow:0 0 8px rgba(255,82,94,.95),0 0 17px rgba(255,82,94,.45)}50%{color:#8ff0b0;text-shadow:0 0 8px rgba(143,240,176,.95),0 0 17px rgba(143,240,176,.45)}75%{color:#ffe08a;text-shadow:0 0 8px rgba(255,224,138,.95),0 0 17px rgba(255,224,138,.45)}}
+@media(prefers-reduced-motion:reduce){.christmas-wishes-banner .homepage-seo-heading .christmas-word{animation:none!important;will-change:auto;color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.18)!important}}
+
+
+/* Premium mid-dark evergreen Christmas scene with floating, light-changing balloons. */
+.christmas-wishes-banner{background:linear-gradient(128deg,#176b3b 0%,#10552f 48%,#0b4429 100%)!important;isolation:isolate;overflow:hidden}
+.christmas-wishes-banner::before{background:radial-gradient(ellipse at 18% 12%,rgba(76,190,115,.23),transparent 44%),radial-gradient(ellipse at 82% 86%,rgba(255,196,76,.13),transparent 42%)!important}
+.christmas-wishes-balloons{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.christmas-wishes-copy,.christmas-wishes-santa,.christmas-wishes-fish,.christmas-wishes-sparkle{z-index:2}
+.christmas-wishes-copy{position:relative}
+.christmas-balloon{position:absolute;bottom:-90px;width:clamp(22px,3vw,42px);height:clamp(30px,4vw,53px);border-radius:52% 52% 47% 47%;opacity:.88;box-shadow:inset -6px -5px 10px rgba(0,0,0,.18),inset 5px 4px 8px rgba(255,255,255,.45),0 0 13px currentColor;animation:christmas-balloon-rise 13s linear infinite,christmas-balloon-lights 2.4s ease-in-out infinite alternate;will-change:transform,opacity,filter}
+.christmas-balloon::before{content:"";position:absolute;left:50%;top:100%;width:1px;height:clamp(34px,5vw,64px);background:rgba(255,255,255,.55);transform-origin:top;transform:rotate(4deg)}
+.christmas-balloon::after{content:"";position:absolute;left:calc(50% - 4px);bottom:-4px;width:8px;height:7px;background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
+.balloon-red{background:#e83445;color:#ff5362}.balloon-gold{background:#e7b83f;color:#ffe08a}.balloon-white{background:#fff6e8;color:#fff}.balloon-green{background:#37c978;color:#8ff0b0}
+.balloon-one{left:3%;animation-delay:-2s,-.2s}.balloon-two{left:10%;animation-delay:-8s,-1s;transform:scale(.8)}.balloon-three{left:17%;animation-delay:-5s,-.4s;transform:scale(.68)}.balloon-four{left:25%;animation-delay:-10s,-1.2s;transform:scale(.86)}.balloon-five{left:34%;animation-delay:-3s,-.8s;transform:scale(.7)}.balloon-six{left:43%;animation-delay:-7s,-.3s;transform:scale(.9)}.balloon-seven{left:52%;animation-delay:-11s,-1.4s;transform:scale(.72)}.balloon-eight{left:61%;animation-delay:-4s,-.7s;transform:scale(.82)}.balloon-nine{left:70%;animation-delay:-9s,-.1s;transform:scale(.68)}.balloon-ten{left:78%;animation-delay:-6s,-1.1s;transform:scale(.88)}.balloon-eleven{left:85%;animation-delay:-12s,-.5s;transform:scale(.72)}.balloon-twelve{left:93%;animation-delay:-1s,-1.3s;transform:scale(.9)}.balloon-thirteen{left:39%;animation-delay:-13s,-.6s;transform:scale(.6)}.balloon-fourteen{left:74%;animation-delay:-14s,-.9s;transform:scale(.62)}
+@keyframes christmas-balloon-rise{0%{translate:0 0;rotate:-7deg}25%{translate:14px -28vh;rotate:5deg}50%{translate:-9px -58vh;rotate:-4deg}75%{translate:12px -88vh;rotate:7deg}100%{translate:-5px -125vh;rotate:-3deg}}
+@keyframes christmas-balloon-lights{0%{filter:brightness(.9) saturate(1);opacity:.65}50%{filter:brightness(1.35) saturate(1.25);opacity:1}100%{filter:brightness(1.08) saturate(1.1);opacity:.82}}
+.brand-logo-link{position:relative}
+.kejetia-christmas-hat{position:absolute;z-index:4;top:-5px;left:clamp(75px,7.2vw,112px);width:27px;height:20px;transform:rotate(19deg);pointer-events:none}
+.kejetia-christmas-hat::before{content:"";position:absolute;left:4px;top:0;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:18px solid #d71932;transform:rotate(14deg);filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+.kejetia-christmas-hat::after{content:"";position:absolute;left:0;bottom:0;width:27px;height:5px;background:#fff;border-radius:4px;box-shadow:0 1px 1px rgba(0,0,0,.2)}
+.kejetia-christmas-hat span{position:absolute;right:1px;top:-2px;width:7px;height:7px;background:#fff;border-radius:50%;box-shadow:0 0 2px rgba(255,255,255,.8)}
+@media(max-width:560px){.kejetia-christmas-hat{top:-3px;left:clamp(66px,19vw,92px);transform:scale(.78) rotate(19deg);transform-origin:top left}.christmas-balloon{width:22px;height:31px;opacity:.76}.christmas-wishes-balloons{opacity:.9}}
+@media(prefers-reduced-motion:reduce){.christmas-balloon{animation:none!important;bottom:8px;opacity:.5;will-change:auto}.christmas-balloon:nth-child(even){display:none}.kejetia-christmas-hat{transform:none}}
