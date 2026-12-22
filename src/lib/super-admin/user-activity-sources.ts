@@ -66,7 +66,7 @@ export const USER_ACTIVITY_SOURCES: UserActivitySource[] = [
     perUser: false,
   },
   {
-    id: "shopping_ai_browser_session",
+    id: "browser_session_only",
     label: "Shopping AI follow-up conversation",
     coverageStatus: "unavailable",
     earliestAvailability: "unknown",
