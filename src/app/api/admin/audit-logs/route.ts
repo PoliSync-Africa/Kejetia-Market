@@ -58,30 +58,35 @@ export async function GET(request: Request) {
     db.collection("admin_audit_log").distinct("action")
   ]);
 
-  // Keep access events in a separate collection so reading/exporting the audit log
-  // never recursively writes into the same log being inspected.
+  // Keep access telemetry separate from the audit log being inspected to avoid
+  // recursively adding viewer/export events to the same result set.
   try {
-    await db.collection("super_admin_access_log").insertOne({
+    await db.collection("admin_audit_access_log").insertOne({
       actorId: admin._id,
       actorType: "super_admin",
-      action: exportCsv ? "super_admin_audit_log_exported" : "super_admin_audit_log_viewed",
+      action: exportCsv
+        ? totalItems > 5000 ? "admin_audit_log_export_rejected_limit" : "admin_audit_log_exported"
+        : "admin_audit_log_viewed",
       targetType: "admin_audit_log",
       format: exportCsv ? "csv" : "json",
+      filtersApplied: {
+        action: Boolean(action),
+        actorId: Boolean(actorId),
+        targetType: Boolean(targetType),
+        dateRange: Boolean(fromDate || toDate),
+        query: Boolean(q)
+      },
       page: exportCsv ? null : page,
       pageSize: exportCsv ? null : pageSize,
-      hasSearchQuery: Boolean(q),
-      hasActorFilter: Boolean(actorId),
-      actionFilter: action || null,
-      targetTypeFilter: targetType || null,
-      hasDateFilter: Boolean(fromDate || toDate),
-      resultCount: totalItems,
-      returnedCount: rows.length,
+      resultCount: exportCsv && totalItems > 5000 ? totalItems : rows.length,
       outcome: exportCsv && totalItems > 5000 ? "rejected_limit" : "success",
       createdAt: new Date()
     });
   } catch {
+    // Fail closed: privileged audit records are not disclosed when the access
+    // itself cannot be recorded. No raw query values are stored in telemetry.
     return NextResponse.json(
-      { error: "Audit records are unavailable because access could not be recorded." },
+      { error: "Audit logging is temporarily unavailable; no audit-log data was returned." },
       { status: 503, headers: { "Cache-Control": "no-store" } }
     );
   }
