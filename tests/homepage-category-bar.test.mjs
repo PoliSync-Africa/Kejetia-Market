@@ -41,7 +41,10 @@ test("desktop category bar contains functional promotion shortcuts and the Chris
   const category = home.indexOf('className="category-rail"');
   const wishes = home.indexOf('className="christmas-wishes-banner"');
   assert.ok(category >= 0 && wishes > category, "Christmas wishes should follow the category carousel");
-  assert.match(home, /christmas-wishes-banner[\s\S]*?Merry Christmas from Kejetia Online Mall/);
+  assert.match(home, /christmas-wishes-banner[\\s\\S]*?christmas-word-merry[\\s\\S]*?christmas-word-christmas[\\s\\S]*?christmas-word-kejetia[\\s\\S]*?christmas-word-online[\\s\\S]*?christmas-word-mall/, "Christmas headline uses distinct festive word colours");
+  assert.match(css, /christmas-word-christmas\{color:#ffe08a/i);
+  assert.match(css, /christmas-word-kejetia\{color:#8ff0b0/i);
+  assert.match(css, /christmas-word-online\{color:#ffb6bd/i);
   assert.doesNotMatch(home, /className="kejetia-category-promo-title kj-christmas-promo-title"/);
   assert.match(css, /christmas-wishes-banner\{[^}]*background:linear-gradient\([^}]*#064b2d[^}]*#a51f2b/i, "Christmas banner uses a premium evergreen-to-ruby gradient");
   assert.match(css, /christmas-wishes-eyebrow\{[^}]*color:#ffe49a/i, "Christmas eyebrow uses an elegant gold accent");
