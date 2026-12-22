@@ -65,4 +65,11 @@ test("desktop category bar contains functional promotion shortcuts and the Chris
   assert.match(home, /href="\/jobs"[\s\S]*?Search Jobs/, "Search Jobs must be directly reachable from the grey category bar");
   assert.match(legacyCss, /@media\s*\(min-width:\s*761px\)[\s\S]*?\.campaign-deal-flash,[\s\S]*?\.campaign-deal-verified\s*\{\s*display:\s*none\s*!important/);
   assert.match(legacyCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.kejetia-category-promo-links\s*\{\s*display:\s*none/);
+  assert.match(home, /className="kejetia-christmas-hat"/, "the official header logo wears a festive red-and-white Santa hat");
+  assert.match(home, /christmas-wishes-balloons[\\s\\S]*?balloon-fourteen/, "the Christmas banner includes a field of floating balloons");
+  assert.match(css, /linear-gradient\\(128deg,#176b3b 0%,#10552f 48%,#0b4429 100%\\)/, "the banner uses a mid-dark evergreen background");
+  assert.match(css, /@keyframes christmas-balloon-rise/, "balloons have a floating rise animation");
+  assert.match(css, /@keyframes christmas-balloon-lights/, "balloons pulse with changing festive lights");
+  assert.match(css, /prefers-reduced-motion:reduce[^}]*christmas-balloon[^}]*animation:none!important/i, "balloon animation respects reduced-motion settings");
+
 });
