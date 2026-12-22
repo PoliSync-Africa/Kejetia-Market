@@ -8293,3 +8293,100 @@ html body main.storefront-rebuild-v1 .fresh-home-card:hover {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Repair category controls: keep the category action and close icon visibly
+   contrasted and prevent the close control collapsing into a horizontal oval. */
+html body main.storefront-rebuild-v1 .category-rail-heading > button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  flex: 0 0 auto !important;
+  min-width: max-content !important;
+  min-height: 36px !important;
+  padding: 8px 12px !important;
+  border: 1px solid #F36F21 !important;
+  border-radius: 4px !important;
+  background: #FFFFFF !important;
+  color: #B94A0C !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+}
+html body main.storefront-rebuild-v1 .category-rail-heading > button :is(span, svg) {
+  color: #B94A0C !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  flex-shrink: 0 !important;
+}
+html body main.storefront-rebuild-v1 .category-rail-heading > button:hover {
+  background: #FFF3EA !important;
+  border-color: #F36F21 !important;
+  color: #8F3500 !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-sidebar-heading {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-sidebar-heading > div {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-close {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  max-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  aspect-ratio: 1 / 1 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  border: 1px solid #D5DAE1 !important;
+  border-radius: 50% !important;
+  background: #FFFFFF !important;
+  color: #202833 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  box-shadow: none !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-close svg {
+  display: block !important;
+  width: 16px !important;
+  min-width: 16px !important;
+  height: 16px !important;
+  min-height: 16px !important;
+  color: #202833 !important;
+  stroke: #202833 !important;
+  stroke-width: 2.5 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+html body main.storefront-rebuild-v1 .kejetia-category-close:hover {
+  background: #FFF3EA !important;
+  border-color: #F36F21 !important;
+  color: #8F3500 !important;
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .category-rail-heading {
+    gap: 8px !important;
+  }
+  html body main.storefront-rebuild-v1 .category-rail-heading > button {
+    min-width: 0 !important;
+    padding: 7px 8px !important;
+    font-size: 12px !important;
+  }
+}
