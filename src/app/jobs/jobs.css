@@ -185,3 +185,22 @@
 .jobs-account-subsection>p{margin:0 0 14px;color:#697079;font-size:13px;line-height:1.5}
 .jobs-account-subsection .jobs-draft-list,.jobs-account-subsection .jobs-applied-list{display:grid;gap:10px}
 .jobs-account-subsection .jobs-my-record-card{margin:0}
+
+
+/* Combined job filters: compact, accessible and responsive. */
+.jobs-advanced-filters{display:grid;grid-template-columns:minmax(150px,1.3fr) repeat(2,minmax(150px,1fr)) auto;align-items:end;gap:12px;margin:0 0 18px;padding:14px;background:#f7f7f8;border:1px solid #dfe2e5}
+.jobs-advanced-filters label{display:grid;gap:6px;min-width:0;color:#30343a;font-size:12px;font-weight:700}
+.jobs-advanced-filters input,.jobs-advanced-filters select{width:100%;min-width:0;min-height:42px;padding:10px 11px;border:1px solid #c9ced3;border-radius:0;background:#fff;color:#202124;font:inherit;font-size:13px;font-weight:400}
+.jobs-advanced-filters input:focus,.jobs-advanced-filters select:focus{outline:2px solid #F36F21;outline-offset:1px;border-color:#F36F21}
+.jobs-clear-filters{min-height:42px;padding:9px 12px;border:1px solid #aeb4ba;border-radius:0;background:#fff;color:#202124;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.jobs-clear-filters:hover,.jobs-clear-filters:focus-visible{border-color:#F36F21;outline-color:#F36F21}
+@media(max-width:850px){.jobs-advanced-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.jobs-clear-filters{width:100%}}
+@media(max-width:560px){.jobs-advanced-filters{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}.jobs-advanced-filters label{font-size:12px}.jobs-clear-filters{width:100%}}
+
+
+.jobs-advanced-filters{grid-template-columns:repeat(4,minmax(0,1fr))}
+.jobs-advanced-filters label{min-width:0}
+.jobs-advanced-filters input[type=number]{font-variant-numeric:tabular-nums}
+.jobs-salary{margin:0 0 10px;color:#168447;font-size:13px;font-weight:750;line-height:1.5}
+@media(max-width:850px){.jobs-advanced-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.jobs-advanced-filters{grid-template-columns:minmax(0,1fr)}}
