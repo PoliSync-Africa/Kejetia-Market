@@ -144,7 +144,8 @@ export async function GET(request: Request) {
     privateAccessEvents,
     auditAccessEvents,
     jobDrafts,
-    jobApplications
+    jobApplications,
+    jobsPayments
   ] = await Promise.all([
     db.collection("sessions").find(
       withCursor({ userId: id }, "createdAt", cursor),
@@ -222,17 +223,23 @@ export async function GET(request: Request) {
     db.collection("job_applications").find(
       withCursor({ $or: [{ applicantId: id }, { employerId: id }] }, "updatedAt", cursor),
       { projection: { vacancyId: 1, applicantId: 1, employerId: 1, status: 1, createdAt: 1, updatedAt: 1 } }
+    ).sort({ updatedAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+
+    db.collection("job_careers_payments").find(
+      withCursor({ userId: id }, "updatedAt", cursor),
+      { projection: { type: 1, amountGhs: 1, amountSubunit: 1, currency: 1, status: 1, reference: 1, createdAt: 1, updatedAt: 1, verifiedAt: 1 } }
     ).sort({ updatedAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray()
   ]);
 
-  const [promotionTotal, sanctionTotal, complaintsFiledTotal, complaintsAboutTotal, latestSignIn, jobDraftTotal, jobApplicationTotal] = await Promise.all([
+  const [promotionTotal, sanctionTotal, complaintsFiledTotal, complaintsAboutTotal, latestSignIn, jobDraftTotal, jobApplicationTotal, jobPaymentTotal] = await Promise.all([
     db.collection("advertising_campaigns").countDocuments({ advertiserUserId: id }),
     db.collection("account_sanctions").countDocuments({ targetId: id }),
     db.collection("user_complaints").countDocuments({ reporterId: id }),
     db.collection("user_complaints").countDocuments({ targetAccountId: id }),
     db.collection("sessions").findOne({ userId: id }, { projection: { createdAt: 1 }, sort: { createdAt: -1, _id: -1 } }),
     db.collection("job_drafts").countDocuments({ ownerId: id, status: "draft" }),
-    db.collection("job_applications").countDocuments({ $or: [{ applicantId: id }, { employerId: id }] })
+    db.collection("job_applications").countDocuments({ $or: [{ applicantId: id }, { employerId: id }] }),
+    db.collection("job_careers_payments").countDocuments({ userId: id })
   ]);
 
   const timeline: TimelineEvent[] = [];
@@ -351,6 +358,16 @@ export async function GET(request: Request) {
     });
   }
 
+  for (const item of jobsPayments) {
+    timeline.push({
+      at: iso(item.updatedAt) || iso(item.createdAt),
+      kind: "Jobs & Careers payment",
+      text: `${String(item.type || "Jobs & Careers").replaceAll("_", " ")} payment — GH₵${Number(item.amountGhs || 0).toFixed(2)}, ${String(item.status || "unknown").replaceAll("_", " ")}, reference ${String(item.reference || "unavailable")}`,
+      source: "jobs_careers_payments",
+      eventId: item._id.toString()
+    });
+  }
+
   for (const item of jobApplications) {
     const isApplicant = item.applicantId instanceof ObjectId && item.applicantId.equals(id);
     timeline.push({
@@ -424,7 +441,8 @@ export async function GET(request: Request) {
       complaintsFiled: complaintsFiledTotal,
       complaintsAbout: complaintsAboutTotal,
       jobsCareersDrafts: jobDraftTotal,
-      jobsCareersApplications: jobApplicationTotal
+      jobsCareersApplications: jobApplicationTotal,
+      jobsCareersPayments: jobPaymentTotal
     },
     timeline: page,
     pagination: {
