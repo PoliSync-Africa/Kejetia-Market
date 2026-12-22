@@ -93,8 +93,10 @@ export async function activateVerifiedJobsPayment({ db, client, payment, transac
           const profile = await db.collection("job_seeker_profiles").findOne({
             _id: renewalTargetIds[0], ownerId: current.userId, status: "active",
             paymentStatus: "verified", expiresAt: oldExpiry
-          }, { session, projection: { _id: 1 } });
+          }, { session, projection: { _id: 1, autoRenewEnabled: 1 } });
           if (!profile) throw new Error("JOBS_RENEWAL_TARGET_CHANGED");
+          autoRenewEnabled = autoRenewEnabled && profile.autoRenewEnabled === true;
+          if (!autoRenewEnabled) authorizationCode = null;
           const updated = await db.collection("job_seeker_profiles").updateOne({
             _id: profile._id, ownerId: current.userId, status: "active",
             paymentStatus: "verified", expiresAt: oldExpiry
@@ -107,8 +109,10 @@ export async function activateVerifiedJobsPayment({ db, client, payment, transac
           const targets = await db.collection("job_vacancies").find({
             _id: { $in: renewalTargetIds }, ownerId: current.userId,
             status: "published", paymentStatus: "verified", expiresAt: oldExpiry
-          }, { session, projection: { _id: 1 } }).toArray();
+          }, { session, projection: { _id: 1, autoRenewEnabled: 1 } }).toArray();
           if (targets.length !== renewalTargetIds.length) throw new Error("JOBS_RENEWAL_TARGET_CHANGED");
+          autoRenewEnabled = autoRenewEnabled && targets.every(target => target.autoRenewEnabled === true);
+          if (!autoRenewEnabled) authorizationCode = null;
           const updated = await db.collection("job_vacancies").updateMany({
             _id: { $in: renewalTargetIds }, ownerId: current.userId,
             status: "published", paymentStatus: "verified", expiresAt: oldExpiry
@@ -188,7 +192,7 @@ export async function activateVerifiedJobsPayment({ db, client, payment, transac
           status: "verified", providerStatus: "success", verifiedAt, expiresAt,
           providerChannel: safeText(transaction.channel, 40),
           providerTransactionId: transaction.id ?? null,
-          autoRenewEnabled, autoRenewStatus: autoRenewEnabled ? "enabled" : "manual",
+          autoRenewEnabled, autoRenewStatus: isRenewal && current.autoRenewEnabled === true && !autoRenewEnabled ? "disabled" : autoRenewEnabled ? "enabled" : "manual",
           authorizationCode, updatedAt: new Date()
         } },
         { session }
