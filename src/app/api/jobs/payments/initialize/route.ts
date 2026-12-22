@@ -64,8 +64,12 @@ export async function POST(request: Request) {
       ownerId: user._id,
       paymentStatus: "verified",
       status: { $in: ["published", "expired"] }
-    }, { projection: { _id: 1 } }).toArray();
+    }, { projection: { _id: 1, deadline: 1, expiresAt: 1 } }).toArray();
     if (vacancies.length !== vacancyRenewalIds.length) return NextResponse.json({ error: "One or more selected vacancies are not eligible for renewal." }, { status: 409, headers: NO_STORE });
+    const renewalNow = new Date();
+    if (vacancies.some(vacancy => vacancy.deadline instanceof Date && (vacancy.deadline <= renewalNow || (vacancy.expiresAt instanceof Date && vacancy.deadline <= vacancy.expiresAt)))) {
+      return NextResponse.json({ error: "A vacancy with a passed or already-limiting application deadline cannot be renewed. Save a new vacancy draft with a new deadline instead." }, { status: 409, headers: NO_STORE });
+    }
   }
   if (type === "seeker_profile" && !profileRenewal && (typeof drafts[0].content?.title !== "string" || drafts[0].content.title.trim().length < 2)) return NextResponse.json({ error: "Add a professional headline before activating your profile." }, { status: 400, headers: NO_STORE });
   if (type === "hirer_package" && !vacancyRenewal && drafts.some(draft => typeof draft.content?.title !== "string" || draft.content.title.trim().length < 3 || typeof draft.content?.description !== "string" || draft.content.description.trim().length < 20)) {
