@@ -10,10 +10,19 @@ type BeforeInstallPromptEvent = Event & {
 };
 
 const DISMISSAL_KEY = "kejetia:pwa-install-prompt:dismissed:v1";
+const DISMISSED_AT_KEY = "kejetia:pwa-install-prompt:dismissed-at:v1";
+const DISMISSAL_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 
 function readDismissal(): boolean {
   try {
-    return window.localStorage.getItem(DISMISSAL_KEY) === "true";
+    if (window.localStorage.getItem(DISMISSAL_KEY) !== "true") return false;
+    const dismissedAt = Number(window.localStorage.getItem(DISMISSED_AT_KEY));
+    if (!Number.isFinite(dismissedAt) || dismissedAt <= 0 || Date.now() - dismissedAt >= DISMISSAL_COOLDOWN_MS) {
+      window.localStorage.removeItem(DISMISSAL_KEY);
+      window.localStorage.removeItem(DISMISSED_AT_KEY);
+      return false;
+    }
+    return true;
   } catch {
     // Storage may be disabled by browser privacy settings. Keep the prompt usable.
     return false;
@@ -23,6 +32,7 @@ function readDismissal(): boolean {
 function persistDismissal(): void {
   try {
     window.localStorage.setItem(DISMISSAL_KEY, "true");
+    window.localStorage.setItem(DISMISSED_AT_KEY, String(Date.now()));
   } catch {
     // Dismissal still applies for the current render if storage is unavailable.
   }
@@ -50,6 +60,7 @@ export default function PwaInstallPrompt() {
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [isIos, setIsIos] = useState(false);
   const [isStandalone, setIsStandalone] = useState(true);
+  const [isAndroid, setIsAndroid] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [installError, setInstallError] = useState(false);
   const [showIosSteps, setShowIosSteps] = useState(true);
@@ -67,6 +78,7 @@ export default function PwaInstallPrompt() {
     const standalone = window.matchMedia("(display-mode: standalone)").matches
       || Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone);
     setIsIos(ios);
+    setIsAndroid(/Android/i.test(userAgent));
     setIsStandalone(standalone);
 
     const onBeforeInstall = (event: Event) => {
@@ -88,7 +100,7 @@ export default function PwaInstallPrompt() {
     };
   }, [pathname]);
 
-  if (pathname !== "/" || isStandalone || dismissed || (!installEvent && !isIos && !installError)) return null;
+  if (pathname !== "/" || isStandalone || dismissed) return null;
 
   async function install() {
     if (!installEvent) return;
@@ -120,6 +132,11 @@ export default function PwaInstallPrompt() {
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{ margin: "0 0 4px", fontWeight: 800, fontSize: 17 }}>Install Kejetia Online Mall</p>
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "#555" }}>Get quick access to the marketplace from your Home Screen.</p>
+          {!installEvent && !isIos && !installError && (
+            <p role="status" style={{ margin: "9px 0 0", padding: "9px 10px", borderRadius: 4, background: "#fff3eb", fontSize: 13, lineHeight: 1.55 }}>
+              {isAndroid ? <>In Chrome, open the browser menu (⋮) and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</> : <>Open your browser menu and choose <strong>Install app</strong> or <strong>Add to Home Screen</strong>, if available.</>}
+            </p>
+          )}
           {isIos && showIosSteps && (
             <div id="kejetia-ios-install-steps">
               <p style={{ margin: "9px 0 0", padding: "9px 10px", borderRadius: 10, background: "#fff3eb", fontSize: 13, lineHeight: 1.55 }}>

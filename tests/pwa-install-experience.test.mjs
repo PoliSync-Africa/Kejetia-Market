@@ -45,6 +45,9 @@ test("install prompt dismissal persists across page reloads with storage-failure
   assert.match(prompt, /DISMISSAL_KEY = "kejetia:pwa-install-prompt:dismissed:v1"/);
   assert.match(prompt, /window\.localStorage\.getItem\(DISMISSAL_KEY\)/);
   assert.match(prompt, /window\.localStorage\.setItem\(DISMISSAL_KEY, "true"\)/);
+  assert.match(prompt, /DISMISSAL_COOLDOWN_MS = 7 \* 24 \* 60 \* 60 \* 1000/);
+  assert.match(prompt, /DISMISSED_AT_KEY/);
+  assert.match(prompt, /Install app/);
   assert.match(prompt, /function dismiss\(\)/);
   assert.match(prompt, /catch \{/);
 });
@@ -56,7 +59,7 @@ test("install prompt reports native install errors without crashing or silently 
   assert.match(prompt, /Add/);
   assert.match(prompt, /const choice = await installEvent\.userChoice/);
   assert.match(prompt, /setInstallError\(true\)/);
-  assert.match(prompt, /\(!installEvent && !isIos && !installError\)/);
+  assert.match(prompt, /if \(pathname !== "\/" \|\| isStandalone \|\| dismissed\) return null/);
   assert.match(prompt, /role="status"/);
 });
 
