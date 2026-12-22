@@ -106,7 +106,7 @@ test("Private CV upload and download enforce ownership and private storage", () 
   assert.ok(upload.includes("ownerId: user._id"));
   assert.ok(upload.includes("MAX_FILE_BYTES = 10 * 1024 * 1024"));
   assert.ok(download.includes('file.ownerId'));
-  assert.ok(download.includes('application.findOne'));
+  assert.ok(download.includes('collection("job_applications").findOne'));
   assert.ok(download.includes('"Cache-Control": "no-store, private"'));
   assert.ok(download.includes('"X-Content-Type-Options": "nosniff"'));
 });
