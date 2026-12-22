@@ -100,7 +100,7 @@ test("Application status changes retain an auditable status history for Super Ad
   assert.ok(route.includes('statusHistory: [{ status: "submitted", actorId: applicant._id, at: now }]'));
   assert.ok(route.includes("$push: { statusHistory: { status, actorId: employer._id, at: new Date() } }"));
   assert.ok(admin.includes("Array.isArray(item.statusHistory)"));
-  assert.ok(admin.includes("actorId: event.actorId instanceof ObjectId"));
+  assert.ok(admin.includes("actorId: record.actorId instanceof ObjectId"));
 });
 test("Super Admin Jobs inspection lists private CV metadata without exposing storage keys", () => {
   const route = read("src/app/api/super-admin/accounts/[id]/jobs/route.ts");
