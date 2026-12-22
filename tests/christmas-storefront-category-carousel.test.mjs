@@ -5,14 +5,20 @@ import { readFileSync } from "node:fs";
 const home = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
 
-test("Christmas greeting with Santa is included in the shared top announcement carousel", () => {
-  assert.match(home, /className="market-announcement-carousel"/);
-  assert.ok(home.indexOf('key="kejetia-christmas-wish"') < home.indexOf('activeAdCampaigns.filter(ad => ad.placement === "top_strip"'), "Christmas greeting should be the first announcement so visitors see it immediately");
-  assert.match(home, /key="kejetia-christmas-wish"/);
-  assert.match(home, /className="kj-christmas-santa" role="img" aria-label="Santa Claus">🎅/);
+test("Christmas wishes replace the storefront SEO heading directly beneath the category carousel", () => {
+  assert.match(home, /className="kj-christmas-wishes-banner"/);
   assert.match(home, /Merry Christmas from Kejetia Online Mall!/);
-  assert.match(styles, /\.kj-christmas-wish[\s\S]*?background: #F36F21 !important/);
-  assert.match(styles, /@media \(max-width: 760px\)[\s\S]*?\.kj-christmas-wish/);
+  assert.match(home, /Wishing you joy, peace and wonderful finds this festive season\./);
+  assert.match(home, /className="kj-christmas-santa" role="img" aria-label="Santa Claus">🎅/);
+  assert.match(home, /className="kj-christmas-diving-fish"/);
+  assert.doesNotMatch(home, /key="kejetia-christmas-wish"/);
+  const categoryEnd = home.indexOf('className="category-rail"');
+  const wishes = home.indexOf('className="kj-christmas-wishes-banner"');
+  const campaignLayout = home.indexOf('className="homepage-campaign-layout"');
+  assert.ok(categoryEnd >= 0 && wishes > categoryEnd && wishes < campaignLayout, "Christmas wishes should appear after the category carousel and before campaigns");
+  assert.match(styles, /\.kj-christmas-wishes-banner[\s\S]*?background/);
+  assert.match(styles, /@keyframes kj-christmas-fish-dive/);
+  assert.match(styles, /prefers-reduced-motion: reduce[\s\S]*?kj-christmas-diving-fish/);
 });
 
 test("desktop category carousel uses smaller cards and images while retaining horizontal scrolling", () => {
