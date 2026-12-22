@@ -19,11 +19,12 @@ function contrastRatio(foreground, background) {
 test("homepage category chips and arrows use WCAG AA contrast-safe brand colors", async () => {
   const globals = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const styles = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const approved = await readFile(new URL("../src/app/approved-brand-orange.css", import.meta.url), "utf8");
   const brandOrangeContrast = globals.match(/--brand-orange-contrast:\s*(#[0-9a-f]{6})/i)?.[1];
 
   assert.ok(brandOrangeContrast, "shared accessible orange token is defined");
-  assert.match(styles, /\.category-rail \.category-rail-card:hover\s*\{[^}]*background: #7f3709 !important;[^}]*color: #ffffff !important;/i);
-  assert.match(styles, /\.category-rail \.category-rail-card\.active\s*\{[^}]*background: #963700 !important;[^}]*color: #ffffff !important;/i);
+  assert.match(approved, /\.category-rail \.category-rail-card:hover,[\s\S]*?background: #F36F21 !important;[\s\S]*?color: #202124 !important;/i);
+  assert.match(approved, /\.category-rail \.category-rail-card\.active[\s\S]*?background: #F36F21 !important;[\s\S]*?color: #202124 !important;/i);
   assert.match(globals, /\.category-rail-arrow/);
   assert.match(globals, /\.category-rail-card:focus-visible/);
 
