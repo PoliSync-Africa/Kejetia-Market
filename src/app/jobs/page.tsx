@@ -6,7 +6,9 @@ import { BriefcaseBusiness, Building2, Clock3, FileText, MapPin, Search, ShieldC
 import "./jobs.css";
 
 type Draft = { id: string; type: "seeker_profile" | "vacancy"; content: Record<string, unknown>; version: number; lastSavedAt: string; createdAt: string };
-type Vacancy = { id: string; title: string; employerName?: string; location?: string; employmentType?: string; workplaceArrangement?: string; description?: string; skills?: string[]; publishedAt?: string; expiresAt?: string };
+type Vacancy = { id: string; title: string; employerName?: string; location?: string; employmentType?: string; workplaceArrangement?: string; description?: string; skills?: string[]; applicationMethods?: string[]; publishedAt?: string; expiresAt?: string };
+type CvFile = { id: string; fileName: string; contentType: string; sizeBytes: number; createdAt: string | null };
+type Application = { id: string; vacancyId: string; vacancyTitle: string; employerName: string; location: string; perspective: "applicant" | "employer"; applicantName?: string; coverLetter: string; cvFileId?: string | null; status: string; statusHistory: Array<{status:string;createdAt:string}>; createdAt: string | null; updatedAt: string | null };
 type Mode = "seeker_profile" | "vacancy";
 
 const emptyContent = (mode: Mode) => mode === "seeker_profile"
@@ -32,6 +34,13 @@ export default function JobsPage() {
   const [editing, setEditing] = useState<Draft | null>(null);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [selectedVacancyDraftIds, setSelectedVacancyDraftIds] = useState<string[]>([]);
+  const [cvFiles, setCvFiles] = useState<CvFile[]>([]);
+  const [cvUploadBusy, setCvUploadBusy] = useState(false);
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [applyTo, setApplyTo] = useState<Vacancy | null>(null);
+  const [coverLetter, setCoverLetter] = useState("");
+  const [selectedCvFileId, setSelectedCvFileId] = useState("");
+  const [applyBusy, setApplyBusy] = useState(false);
 
   const loadDrafts = useCallback(async () => {
     const response = await fetch("/api/jobs/drafts", { cache: "no-store" });
@@ -40,6 +49,66 @@ export default function JobsPage() {
     else if (response.status === 401) setSignedIn(false);
     else throw new Error(data.error || "Your drafts could not be loaded.");
   }, []);
+
+  const loadCvFiles = useCallback(async () => {
+    const response = await fetch("/api/jobs/cv", { cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) setCvFiles(Array.isArray(data.items) ? data.items : []);
+  }, []);
+
+  const loadApplications = useCallback(async () => {
+    const response = await fetch("/api/jobs/applications", { cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) setApplications(Array.isArray(data.items) ? data.items : []);
+  }, []);
+
+  async function uploadCv(file: File | undefined) {
+    if (!file) return;
+    setCvUploadBusy(true); setError(""); setMessage("");
+    try {
+      const form = new FormData();
+      form.set("file", file);
+      const response = await fetch("/api/jobs/cv", { method: "POST", body: form });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.file?.id) throw new Error(data.error || "CV upload failed.");
+      setCvFiles(current => [data.file as CvFile, ...current.filter(item => item.id !== data.file.id)].slice(0, 20));
+      setContent(current => ({ ...current, cvFileId: data.file.id }));
+      setMessage("CV uploaded to private storage. It is not public; attach it to an application when you choose to.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "CV upload failed.");
+    } finally { setCvUploadBusy(false); }
+  }
+
+  async function submitApplication(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!applyTo) return;
+    setApplyBusy(true); setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/jobs/applications", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ vacancyId: applyTo.id, coverLetter, ...(selectedCvFileId ? { cvFileId: selectedCvFileId } : {}) })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Application could not be submitted.");
+      setMessage("Application submitted. The employer has been notified.");
+      setApplyTo(null); setCoverLetter(""); setSelectedCvFileId("");
+      await loadApplications();
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Application could not be submitted."); }
+    finally { setApplyBusy(false); }
+  }
+
+  async function updateApplicationStatus(application: Application, status: string) {
+    setError("");
+    try {
+      const response = await fetch("/api/jobs/applications", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: application.id, status })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Application status could not be updated.");
+      await loadApplications();
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Application status could not be updated."); }
+  }
 
   const loadJobs = useCallback(async (q = "") => {
     const response = await fetch("/api/jobs?q=" + encodeURIComponent(q), { cache: "no-store" });
@@ -50,10 +119,10 @@ export default function JobsPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([loadDrafts(), loadJobs()]).catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Jobs & Careers could not be loaded."); })
+    Promise.all([loadDrafts(), loadJobs(), loadCvFiles(), loadApplications()]).catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Jobs & Careers could not be loaded."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [loadDrafts, loadJobs]);
+  }, [loadDrafts, loadJobs, loadCvFiles, loadApplications]);
 
   const seekerDrafts = useMemo(() => drafts.filter(item => item.type === "seeker_profile"), [drafts]);
   const vacancyDrafts = useMemo(() => drafts.filter(item => item.type === "vacancy"), [drafts]);
