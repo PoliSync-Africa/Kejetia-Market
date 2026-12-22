@@ -43,17 +43,30 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const totalItems = await db.collection("job_drafts").countDocuments({ ownerId: accountId });
   const earliest = await db.collection("job_drafts").find({ ownerId: accountId }, { projection: { createdAt: 1 } }).sort({ createdAt: 1, _id: 1 }).limit(1).next();
 
+  const [applications, cvFiles, applicationTotal, cvFileTotal] = await Promise.all([
+    db.collection("job_applications").find(
+      { $or: [{ applicantId: accountId }, { employerId: accountId }] },
+      { projection: { vacancyId: 1, applicantId: 1, employerId: 1, cvFileId: 1, coverLetter: 1, status: 1, statusHistory: 1, createdAt: 1, updatedAt: 1 } }
+    ).sort({ updatedAt: -1, _id: -1 }).limit(100).toArray(),
+    db.collection("job_cv_files").find(
+      { ownerId: accountId },
+      { projection: { objectKey: 0, ownerId: 0 } }
+    ).sort({ createdAt: -1, _id: -1 }).limit(100).toArray(),
+    db.collection("job_applications").countDocuments({ $or: [{ applicantId: accountId }, { employerId: accountId }] }),
+    db.collection("job_cv_files").countDocuments({ ownerId: accountId })
+  ]);
+
   try {
     await db.collection("admin_private_record_access_log").insertOne({
       actorId: admin._id,
       actorType: "super_admin",
       action: "private_record_viewed",
-      recordType: "jobs_careers_drafts",
+      recordType: "jobs_careers_private_records",
       targetUserId: accountId,
       reason,
       page,
       pageSize,
-      resultCount: items.length,
+      resultCount: items.length + applications.length + cvFiles.length,
       outcome: "success",
       createdAt: new Date()
     });
@@ -67,11 +80,11 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     coverage: {
       status: "partial",
       earliestAvailableAt: earliest?.createdAt instanceof Date ? earliest.createdAt.toISOString() : null,
-      note: "Shows retained drafts stored from this release onward. Deleted drafts, previous field versions and CV/portfolio file contents are not available through this endpoint."
+      note: "Shows retained drafts, applications and CV metadata stored from this release onward. CV file bytes remain in private object storage and require the dedicated audited file-access workflow; deleted records and previous field versions are not reconstructed."
     },
     items: items.map(item => {
       const source = item.content && typeof item.content === "object" ? item.content as Record<string, unknown> : {};
-      const { cvFileKey: _privateFileKey, ...safeContent } = source;
+      const { cvFileKey: _legacyPrivateFileKey, cvFileId: _privateCvFileId, ...safeContent } = source;
       return {
         id: item._id.toString(),
         type: String(item.type || "unknown"),
@@ -79,11 +92,35 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         paymentStatus: String(item.paymentStatus || "unpaid"),
         version: Number(item.version || 1),
         content: safeContent,
-        hasCvReference: typeof source.cvFileKey === "string" && Boolean(source.cvFileKey),
+        hasCvReference: typeof source.cvFileId === "string" && Boolean(source.cvFileId),
         createdAt: item.createdAt instanceof Date ? item.createdAt.toISOString() : null,
         updatedAt: item.updatedAt instanceof Date ? item.updatedAt.toISOString() : null
       };
     }),
+    applications: applications.map(item => ({
+      id: item._id.toString(),
+      vacancyId: item.vacancyId instanceof ObjectId ? item.vacancyId.toString() : null,
+      applicantId: item.applicantId instanceof ObjectId ? item.applicantId.toString() : null,
+      employerId: item.employerId instanceof ObjectId ? item.employerId.toString() : null,
+      cvFileId: item.cvFileId instanceof ObjectId ? item.cvFileId.toString() : null,
+      coverLetter: String(item.coverLetter || ""),
+      status: String(item.status || "submitted"),
+      statusHistory: Array.isArray(item.statusHistory) ? item.statusHistory.slice(-20).map((entry: Record<string, unknown>) => ({
+        status: String(entry.status || ""),
+        createdAt: entry.createdAt instanceof Date ? entry.createdAt.toISOString() : null
+      })) : [],
+      createdAt: item.createdAt instanceof Date ? item.createdAt.toISOString() : null,
+      updatedAt: item.updatedAt instanceof Date ? item.updatedAt.toISOString() : null
+    })),
+    cvFiles: cvFiles.map(file => ({
+      id: file._id.toString(),
+      fileName: String(file.fileName || "candidate-cv"),
+      contentType: String(file.contentType || ""),
+      sizeBytes: Number(file.sizeBytes || 0),
+      status: String(file.status || ""),
+      createdAt: file.createdAt instanceof Date ? file.createdAt.toISOString() : null
+    })),
+    recordTotals: { drafts: totalItems, applications: applicationTotal, cvFiles: cvFileTotal },
     pagination: { page, pageSize, totalItems, totalPages: Math.ceil(totalItems / pageSize), hasMore }
   }, { headers: NO_STORE });
 }
