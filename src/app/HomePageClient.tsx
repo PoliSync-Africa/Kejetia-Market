@@ -2247,6 +2247,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
             <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("best-deals"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">◆</span> Top Deals</button>
             <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("top-rated"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">★</span> Best Sellers</button>
             <a className="kejetia-category-promo-link" href="#featured-stores"><span aria-hidden="true">✓</span> Verified Stores</a>
+            <a className="kejetia-category-promo-link" href="/jobs"><span aria-hidden="true">↗</span> Jobs &amp; Careers</a>
           </nav>
         </div>
       </section>
