@@ -26,7 +26,7 @@ export function normalizeJobDraft(input, kind) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return { ok: false, error: "Draft content must be an object." };
   if (kind !== "seeker_profile" && kind !== "vacancy") return { ok: false, error: "Choose a valid draft type." };
   const allowed = kind === "seeker_profile"
-    ? ["title", "summary", "skills", "qualifications", "experience", "education", "location", "employmentTypes", "availability", "salaryExpectation", "cvFileKey", "portfolioUrl", "discoverable", "contactPreferences"]
+    ? ["title", "summary", "skills", "qualifications", "experience", "education", "location", "employmentTypes", "availability", "salaryExpectation", "cvFileId", "portfolioUrl", "discoverable", "contactPreferences"]
     : ["title", "employerName", "employerDescription", "location", "workplaceArrangement", "employmentType", "description", "duties", "skills", "qualifications", "experience", "salaryMin", "salaryMax", "salaryDisclosure", "benefits", "hours", "contractType", "deadline", "applicationMethods", "applicationEmail", "applicationPhone", "applicationUrl", "contactPreferences"];
   const result = {};
   for (const key of allowed) {
