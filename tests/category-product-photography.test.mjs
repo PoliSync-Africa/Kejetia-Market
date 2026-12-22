@@ -11,7 +11,7 @@ test("the shared taxonomy and photography map cover the same 18 categories", asy
   const namesInProducts = products.match(/MARKETPLACE_CATEGORY_NAMES\.map\(\(name\)/);
   const photoNames = [...photography.matchAll(/^  "([^"]+)": \{ src:/gm)].map((match) => match[1]);
   assert.ok(namesInProducts, "storefront categories are derived from the shared taxonomy");
-  assert.equal(MARKETPLACE_CATEGORY_NAMES.length, 18);
+  assert.equal(MARKETPLACE_CATEGORY_NAMES.length, 22);
   assert.equal(new Set(photoNames).size, photoNames.length, "photo mapping keys are unique");
   assert.deepEqual([...photoNames].sort(), [...MARKETPLACE_CATEGORY_NAMES].sort(), "photo mapping exactly matches canonical categories");
   assert.match(photography, /getCategoryPhotography/);
@@ -20,7 +20,10 @@ test("the shared taxonomy and photography map cover the same 18 categories", asy
 
 test("older category labels resolve safely without inventing a wrong category", () => {
   assert.equal(normalizeMarketplaceCategory("Phones & Tablets"), "Phones & tablets");
-  assert.equal(normalizeMarketplaceCategory("Electronics"), "");
+  assert.equal(normalizeMarketplaceCategory("Electronics"), "Electronics");
+  assert.equal(normalizeMarketplaceCategory("Toys & Games"), "Toys & games");
+  assert.equal(normalizeMarketplaceCategory("Tools & Hardware"), "Tools & hardware");
+  assert.equal(normalizeMarketplaceCategory("Other"), "Other");
   assert.equal(normalizeMarketplaceCategory("Jewellery & Accessories"), "Jewelry & watches");
   assert.equal(normalizeMarketplaceCategory("Home and living"), "Home & living");
   assert.equal(normalizeMarketplaceCategory("not a real category"), "");
