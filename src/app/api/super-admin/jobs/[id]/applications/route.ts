@@ -47,7 +47,11 @@ export async function POST(request: Request, context: Context) {
       id: item._id.toString(),
       applicantId: item.applicantId instanceof ObjectId ? item.applicantId.toString() : null,
       coverLetter: item.coverLetter || "",
-      applicantProfile: item.applicantProfile || {},
+      applicantContact: item.applicantContact || {},
+      applicantProfile: {
+        ...(item.applicantProfile || {}),
+        cvFileId: item.applicantProfile?.cvFileId instanceof ObjectId ? item.applicantProfile.cvFileId.toString() : null
+      },
       status: item.status || "submitted",
       createdAt: item.createdAt instanceof Date ? item.createdAt.toISOString() : null
     })),
