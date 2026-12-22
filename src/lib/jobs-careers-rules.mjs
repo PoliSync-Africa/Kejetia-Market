@@ -27,7 +27,7 @@ export function normalizeJobDraft(input, kind) {
   if (kind !== "seeker_profile" && kind !== "vacancy") return { ok: false, error: "Choose a valid draft type." };
   const allowed = kind === "seeker_profile"
     ? ["title", "summary", "skills", "qualifications", "experience", "education", "location", "employmentTypes", "availability", "salaryExpectation", "portfolioUrl", "cvFileId", "discoverable", "contactPreferences"]
-    : ["title", "employerName", "employerDescription", "location", "workplaceArrangement", "employmentType", "description", "duties", "skills", "qualifications", "experience", "salaryMin", "salaryMax", "salaryDisclosure", "benefits", "hours", "contractType", "deadline", "applicationMethods", "applicationEmail", "applicationPhone", "applicationUrl", "contactPreferences"];
+    : ["title", "employerName", "employerDescription", "location", "workplaceArrangement", "employmentType", "description", "duties", "skills", "qualifications", "experience", "salaryMin", "salaryMax", "salaryDisclosure", "benefits", "hours", "contractType", "deadline", "applicationMethods", "applicationEmail", "applicationPhone", "applicationUrl", "showApplicationContact", "contactPreferences"];
   const result = {};
   for (const key of allowed) {
     if (Object.hasOwn(input, key)) result[key] = input[key];
@@ -43,6 +43,7 @@ export function normalizeJobDraft(input, kind) {
   if (typeof result.qualifications === "string") result.qualifications = result.qualifications.trim().slice(0, 5000);
   if (typeof result.experience === "string") result.experience = result.experience.trim().slice(0, 5000);
   if (kind === "seeker_profile" && result.discoverable !== true) result.discoverable = false;
+  if (kind === "vacancy") result.showApplicationContact = result.showApplicationContact === true;
   if (kind === "vacancy") {
     if (Array.isArray(result.applicationMethods)) result.applicationMethods = [...new Set(result.applicationMethods.filter(v => ["kejetia", "direct", "external"].includes(v)))];
     if (typeof result.applicationMethods === "string") result.applicationMethods = [result.applicationMethods].filter(v => ["kejetia", "direct", "external"].includes(v));
