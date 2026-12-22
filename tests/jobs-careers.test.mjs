@@ -239,6 +239,8 @@ test("Jobs storefront leads with public listings and opens a clear post-type cho
   const activation = read("src/lib/jobs-careers-activation.mjs");
   assert.ok(activation.includes('salaryMin: Number(content.salaryMin)'), "verified publication persists minimum salary");
   assert.ok(activation.includes('salaryMax: Number(content.salaryMax)'), "verified publication persists maximum salary");
+  const publicJobsApi = read("src/app/api/jobs/route.ts");
+  assert.ok(publicJobsApi.includes('delete publicItem.salaryMin') && publicJobsApi.includes('delete publicItem.salaryMax'), "undisclosed salary values are omitted from public API responses");
   assert.ok(!page.includes('listingTab === "recommended"'), "do not label arbitrary first-six results as personalised recommendations");
   const styles = read("src/app/jobs/jobs.css");
   assert.ok(styles.includes(".jobs-post-overlay"));
