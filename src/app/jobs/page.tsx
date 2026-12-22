@@ -10,6 +10,9 @@ import "./jobs.css";
 type Draft = { id: string; type: "seeker_profile" | "vacancy"; content: Record<string, unknown>; version: number; lastSavedAt: string; createdAt: string };
 type Vacancy = { id: string; title: string; employerName?: string; location?: string; employmentType?: string; workplaceArrangement?: string; description?: string; skills?: string[]; applicationMethods?: string[]; applicationEmail?: string; applicationPhone?: string; applicationUrl?: string; publishedAt?: string; expiresAt?: string };
 type Mode = "seeker_profile" | "vacancy";
+type MyProfile = { id: string; content: Record<string, unknown>; status: string; paymentStatus: string; discoverable: boolean; expiresAt: string | null };
+type MyVacancy = { id: string; title: string; employerName: string; location: string; description: string; skills: string[]; qualifications: string; experience: string; applicationMethods: string[]; applicationEmail: string; applicationPhone: string; applicationUrl: string; employmentType: string; workplaceArrangement: string; status: string; paymentStatus: string; official: boolean; publishedAt: string | null; expiresAt: string | null; applicationsCount: number };
+type MyApplication = { id: string; status: string; coverLetter: string; applicantContact?: { name?: string; email?: string | null; phone?: string | null }; applicantProfile: Record<string, unknown>; createdAt: string | null };
 
 const emptyContent = (mode: Mode) => mode === "seeker_profile"
   ? { title: "", summary: "", skills: "", qualifications: "", experience: "", education: "", location: "", employmentTypes: "", availability: "", discoverable: false }
@@ -26,6 +29,10 @@ export default function JobsPage() {
   const [content, setContent] = useState<Record<string, unknown>>(emptyContent("seeker_profile"));
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [jobs, setJobs] = useState<Vacancy[]>([]);
+  const [myProfile, setMyProfile] = useState<MyProfile | null>(null);
+  const [myVacancies, setMyVacancies] = useState<MyVacancy[]>([]);
+  const [myApplications, setMyApplications] = useState<MyApplication[]>([]);
+  const [selectedMyVacancy, setSelectedMyVacancy] = useState<MyVacancy | null>(null);
   const [query, setQuery] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -41,6 +48,70 @@ export default function JobsPage() {
   const editGeneration = useRef(0);
   const autoSaveRequestId = useRef<string | null>(null);
   const [selectedVacancyDraftIds, setSelectedVacancyDraftIds] = useState<string[]>([]);
+
+  const loadMyRecords = useCallback(async () => {
+    try {
+      const response = await fetch("/api/jobs/mine", { cache: "no-store", credentials: "same-origin" });
+      if (!response.ok) { setMyProfile(null); setMyVacancies([]); return; }
+      const data = await response.json().catch(() => ({}));
+      setMyProfile(data.profile || null);
+      setMyVacancies(Array.isArray(data.vacancies) ? data.vacancies : []);
+    } catch { setMyProfile(null); setMyVacancies([]); }
+  }, []);
+
+  async function viewApplications(vacancy: MyVacancy) {
+    setBusy(true); setError(""); setMessage(""); setSelectedMyVacancy(vacancy);
+    try {
+      const response = await fetch("/api/jobs/" + encodeURIComponent(vacancy.id) + "/applications", { cache: "no-store", credentials: "same-origin" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Applications could not be loaded.");
+      setMyApplications(Array.isArray(data.items) ? data.items : []);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Applications could not be loaded."); }
+    finally { setBusy(false); }
+  }
+
+  async function updateApplicationStatus(applicationId: string, status: string) {
+    if (!selectedMyVacancy) return;
+    setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/jobs/" + encodeURIComponent(selectedMyVacancy.id) + "/applications", {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store",
+        body: JSON.stringify({ applicationId, status })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Application status could not be updated.");
+      setMyApplications(current => current.map(item => item.id === applicationId ? { ...item, status } : item));
+      setMessage("Application status updated and the applicant was notified.");
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Application status could not be updated."); }
+  }
+
+  async function downloadApplicantCv(fileId: string) {
+    try {
+      const response = await fetch("/api/jobs/cv/" + encodeURIComponent(fileId), { cache: "no-store", credentials: "same-origin" });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || "CV download failed.");
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url; anchor.download = "applicant-cv"; anchor.rel = "noopener";
+      document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "CV download failed."); }
+  }
+
+  function startRenewalDraft(type: Mode, source: Record<string, unknown>) {
+    const nextContent = { ...emptyContent(type), ...source };
+    setMode(type);
+    setEditing(null);
+    setContent(nextContent);
+    setDirty(true);
+    autoSaveRequestId.current = null;
+    editGeneration.current += 1;
+    setError("");
+    setMessage("Renewal draft started. It must be paid before a new 60-day term begins.");
+    document.querySelector(".jobs-editor")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   const loadRenewalStatus = useCallback(async () => {
     try {
@@ -324,6 +395,19 @@ export default function JobsPage() {
           <section className="jobs-panel jobs-candidate-note"><Building2 size={21}/><h3>Hiring for up to two roles?</h3><p>The GH₵50 package covers up to two vacancies. You can draft both before submitting and paying. A third vacancy requires a new package.</p></section>
         </aside>
       </div>
+
+      <section className="jobs-my-records">
+        <div className="jobs-listings-heading"><div><span className="jobs-section-label">YOUR ACCOUNT</span><h2>My Jobs & Careers</h2><p>Manage your paid profile and vacancies, renew manually, and review applications submitted to your listings.</p></div></div>
+        {!myProfile && myVacancies.length === 0 ? <p className="jobs-empty">Sign in to manage your paid profile, vacancies and applications.</p> : <>
+          {myProfile && <article className="jobs-my-record-card"><div><strong>{String(myProfile.content.title || "Job-seeker profile")}</strong><span>{myProfile.status} · {myProfile.paymentStatus} · expires {displayDate(myProfile.expiresAt)} · discoverable: {myProfile.discoverable ? "yes" : "no"}</span></div><button className="jobs-button jobs-button-secondary" type="button" onClick={() => startRenewalDraft("seeker_profile", myProfile.content)}>Create renewal draft</button></article>}
+          {myVacancies.map(vacancy => <article className="jobs-my-record-card" key={vacancy.id}><div><strong>{vacancy.title}</strong><span>{vacancy.status} · {vacancy.paymentStatus} · expires {displayDate(vacancy.expiresAt)} · {vacancy.applicationsCount} application(s){vacancy.official ? " · official fee-exempt" : ""}</span></div><div className="jobs-my-record-actions"><button className="jobs-button jobs-button-secondary" type="button" disabled={busy} onClick={() => void viewApplications(vacancy)}>View applications</button><button className="jobs-button jobs-button-secondary" type="button" onClick={() => startRenewalDraft("vacancy", { title: vacancy.title, employerName: vacancy.employerName, location: vacancy.location, description: vacancy.description, skills: vacancy.skills, qualifications: vacancy.qualifications, experience: vacancy.experience, applicationMethods: vacancy.applicationMethods, applicationEmail: vacancy.applicationEmail, applicationPhone: vacancy.applicationPhone, applicationUrl: vacancy.applicationUrl, employmentType: vacancy.employmentType, workplaceArrangement: vacancy.workplaceArrangement })}>Create renewal draft</button></div></article>)}
+        </>}
+        {selectedMyVacancy && <div className="jobs-my-applications"><h3>Applications for {selectedMyVacancy.title}</h3>{myApplications.length === 0 ? <p className="jobs-empty">No applications have been submitted for this vacancy.</p> : myApplications.map(application => <article className="jobs-my-application" key={application.id}>
+          <div className="jobs-my-application-heading"><div><strong>{application.applicantContact?.name || "Applicant"}</strong><span>{application.applicantContact?.email || "No email"} · {application.applicantContact?.phone || "No phone"}</span><small>Submitted {displayDate(application.createdAt || undefined)}</small></div><label>Status<select value={application.status} onChange={event => void updateApplicationStatus(application.id, event.target.value)}><option value="submitted">Submitted</option><option value="reviewing">Reviewing</option><option value="shortlisted">Shortlisted</option><option value="interview">Interview</option><option value="rejected">Rejected</option><option value="hired">Hired</option></select></label></div>
+          <p>{application.coverLetter}</p><strong>{String(application.applicantProfile.headline || "Candidate profile")}</strong><p>{String(application.applicantProfile.summary || "")}</p>{Array.isArray(application.applicantProfile.skills) && <p className="jobs-candidate-skills">{application.applicantProfile.skills.map(String).join(" · ")}</p>}
+          {typeof application.applicantProfile.cvFileId === "string" && <button className="jobs-button jobs-button-secondary" type="button" onClick={() => void downloadApplicantCv(application.applicantProfile.cvFileId as string)}>Download private CV</button>}
+        </article>)}</div>}
+      </section>
 
       <section className="jobs-listings">
         <div className="jobs-listings-heading"><div><span className="jobs-section-label">OPPORTUNITIES</span><h2>Explore published jobs</h2><p>Only verified, published and unexpired vacancies appear here.</p></div></div>
