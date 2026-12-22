@@ -3,6 +3,8 @@ import { getMongoClient } from "@/lib/mongodb";
 import { getJobExpiryDate, JOBS_CAREERS_PRICING } from "@/lib/jobs-careers-rules.mjs";
 
 function isValidHttpsUrl(value: string) { try { const parsed = new URL(value); return parsed.protocol === "https:" && Boolean(parsed.hostname) && !parsed.username && !parsed.password; } catch { return false; } }
+function isValidEmail(value: string) { const at = value.indexOf("@"); return at > 0 && at === value.lastIndexOf("@") && value.slice(at + 1).includes(".") && !value.includes(" "); }
+function isValidPhone(value: string) { const allowed = new Set("0123456789+(). -"); const trimmed = value.trim(); const digits = [...trimmed].filter(char => char >= "0" && char <= "9").length; return trimmed.length >= 7 && trimmed.length <= 30 && digits >= 7 && digits <= 20 && [...trimmed].every(char => allowed.has(char)); }
 
 type VerifiedTransaction = {
   status?: string;
@@ -117,6 +119,10 @@ export async function activateVerifiedJobsCareersPayment(db: Db, payment: Record
           const hasExternal = methods.includes("external") && typeof content.applicationUrl === "string" && isValidHttpsUrl(content.applicationUrl);
           const hasDirect = methods.includes("direct") && content.showApplicationContact === true && (Boolean(String(content.applicationEmail || "").trim()) || Boolean(String(content.applicationPhone || "").trim()));
           if (!hasKejetia && !hasExternal && !hasDirect) throw new Error("JOBS_APPLICATION_METHOD_MISSING");
+          if (content.showApplicationContact === true && methods.includes("direct")) {
+            const email = String(content.applicationEmail || "").trim(); const phone = String(content.applicationPhone || "").trim();
+            if ((email && !isValidEmail(email)) || (phone && !isValidPhone(phone)) || (!email && !phone)) throw new Error("JOBS_PUBLIC_CONTACT_INVALID");
+          }
           const deadline = typeof content.deadline === "string" && /^\d{4}-\d{2}-\d{2}$/.test(content.deadline) ? new Date(content.deadline + "T23:59:59.999Z") : null;
           if (deadline && (!Number.isFinite(deadline.getTime()) || deadline <= verifiedAt)) throw new Error("JOBS_VACANCY_DEADLINE_PASSED");
           const salaryDisclosure = ["not_disclosed", "range", "exact"].includes(String(content.salaryDisclosure)) ? String(content.salaryDisclosure) : "not_disclosed";
