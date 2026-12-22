@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { ObjectId } from "mongodb";
+import { ObjectId, type Db, type Document, type MongoClient } from "mongodb";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
 import { makeReference } from "@/lib/payments";
@@ -11,6 +11,13 @@ export const runtime = "nodejs";
 const NO_STORE = { "Cache-Control": "no-store" };
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PENDING = ["initializing", "initialization_unknown", "pending"];
+type RenewalClaim = { _id: ObjectId; key?: string; paymentReference?: string; status?: string; [key: string]: unknown };
+type JobsPayment = { _id: ObjectId; reference: string; userId: ObjectId; customerEmail: string; amountSubunit: number; type: string; status: string; autoRenewal?: boolean; renewalTargetIds?: ObjectId[]; [key: string]: unknown };
+type PaystackChargeResponse = {
+  status?: boolean;
+  message?: string;
+  data?: { status?: string; reference?: string; amount?: string | number; currency?: string; customer?: { email?: string } };
+};
 
 function authorised(request: Request) {
   const secret = process.env.CRON_SECRET?.trim() || "";
@@ -21,14 +28,14 @@ function authorised(request: Request) {
   return Boolean(secret) && header.startsWith("Bearer ") && expected.length === supplied.length && timingSafeEqual(expected, supplied);
 }
 
-async function notify(db: any, ownerId: ObjectId, title: string, message: string, reference: string) {
+async function notify(db: Db, ownerId: ObjectId, title: string, message: string, reference: string) {
   await db.collection("notifications").insertOne({
     recipientId: ownerId, type: "jobs_careers_auto_renewal_failed", title, message,
     read: false, createdAt: new Date(), metadata: { paymentReference: reference }
   });
 }
 
-async function verifyRenewal({ db, client, payment, claim }: any) {
+async function verifyRenewal({ db, client, payment, claim }: { db: Db; client: MongoClient; payment: JobsPayment; claim: RenewalClaim }) {
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) throw new Error("PAYSTACK_NOT_CONFIGURED");
   const response = await fetch(getPaystackApiUrl("/transaction/verify/" + encodeURIComponent(payment.reference)), {
@@ -56,15 +63,30 @@ async function verifyRenewal({ db, client, payment, claim }: any) {
       return "manual_review";
     }
     await db.collection("job_careers_payments").updateOne({ _id: payment._id, status: { $in: PENDING } }, { $set: { status: "pending", providerStatus: "success", updatedAt: new Date() } });
-    const currentPayment = await db.collection("job_careers_payments").findOne({ _id: payment._id });
-    if (currentPayment?.status !== "verified") {
-      await activateVerifiedJobsPayment({ db, client, payment: currentPayment, transaction });
+    const currentPayment = await db.collection("job_careers_payments").findOne({ _id: payment._id }) as JobsPayment | null;
+    if (!currentPayment) throw new Error("JOBS_PAYMENT_MISSING");
+    if (currentPayment.status === "verified") {
+      await db.collection("job_careers_auto_renewal_claims").updateOne({ _id: claim._id }, { $set: { status: "success", completedAt: new Date(), updatedAt: new Date() } });
+      return "success";
     }
+    if (!PENDING.includes(currentPayment.status)) {
+      await db.collection("job_careers_auto_renewal_claims").updateOne({ _id: claim._id }, { $set: { status: "manual_review", updatedAt: new Date() } });
+      return "manual_review";
+    }
+    await activateVerifiedJobsPayment({ db, client, payment: currentPayment, transaction });
     await db.collection("job_careers_auto_renewal_claims").updateOne({ _id: claim._id }, { $set: { status: "success", completedAt: new Date(), updatedAt: new Date() } });
     return "success";
   }
   if (["failed", "abandoned"].includes(String(transaction.status).toLowerCase())) {
-    await db.collection("job_careers_payments").updateOne({ _id: payment._id, status: { $in: PENDING } }, { $set: { status: "failed", providerStatus: String(transaction.status).toLowerCase(), updatedAt: new Date() } });
+    const currentPayment = await db.collection("job_careers_payments").findOne({ _id: payment._id }) as JobsPayment | null;
+    if (currentPayment?.status === "verified") {
+      await db.collection("job_careers_auto_renewal_claims").updateOne({ _id: claim._id }, { $set: { status: "success", completedAt: new Date(), updatedAt: new Date() } });
+      return "success";
+    }
+    await db.collection("job_careers_payments").updateOne({ _id: payment._id, status: { $in: PENDING } }, {
+      $set: { status: "failed", providerStatus: String(transaction.status).toLowerCase(), updatedAt: new Date() },
+      $unset: { authorizationCode: "", customerEmail: "" }
+    });
     await db.collection("job_careers_auto_renewal_claims").updateOne({ _id: claim._id }, { $set: { status: "failed", completedAt: new Date(), updatedAt: new Date() } });
     await notify(db, payment.userId, "Automatic renewal was not completed", "Your Jobs & Careers automatic renewal could not be completed. Your listing will expire on its scheduled date unless you renew manually. Do not assume a renewal succeeded.", payment.reference);
     return "failed";
@@ -87,9 +109,9 @@ async function runAutoRenewal(request: Request) {
 
   // Verify outstanding references only; never submit a second charge when a prior
   // request has an ambiguous network result.
-  const outstanding = await claims.find({ status: { $in: ["initializing", "unknown", "pending"] } }).sort({ createdAt: 1 }).limit(100).toArray();
+  const outstanding = await claims.find({ status: { $in: ["initializing", "unknown", "pending"] } }).sort({ createdAt: 1 }).limit(100).toArray() as RenewalClaim[];
   for (const claim of outstanding) {
-    const payment = await db.collection("job_careers_payments").findOne({ reference: claim.paymentReference });
+    const payment = await db.collection("job_careers_payments").findOne({ reference: claim.paymentReference }) as JobsPayment | null;
     if (!payment) {
       await claims.updateOne({ _id: claim._id }, { $set: { status: "manual_review", updatedAt: new Date() } });
       stats.manualReview++;
@@ -162,7 +184,7 @@ async function runAutoRenewal(request: Request) {
   for (const task of tasks) {
     if (!task.customerEmail || !task.authorizationCode || task.targetIds.length < 1 || task.targetIds.length > 2) continue;
     const key = task.type + ":" + String(task.ownerId) + ":" + task.targetIds.map(String).sort().join(",") + ":" + task.oldExpiry.getTime() + ":" + task.sourceReference;
-    let claim: any;
+    let claim: RenewalClaim | null = null;
     try {
       const inserted = await claims.insertOne({
         key, type: task.type, ownerId: task.ownerId, targetIds: task.targetIds,
@@ -174,6 +196,7 @@ async function runAutoRenewal(request: Request) {
       if (error && typeof error === "object" && "code" in error && error.code === 11000) continue;
       throw error;
     }
+    if (!claim) continue;
     // Re-check consent immediately before charging so an opt-out that happened
     // after the initial candidate scan prevents a new charge from being sent.
     const stillEnabled = task.type === "seeker_profile"
@@ -195,9 +218,10 @@ async function runAutoRenewal(request: Request) {
       amountGhs, amountSubunit: amountGhs * 100, currency: "GHS", provider: "paystack",
       status: "initializing", createdAt: new Date(), updatedAt: new Date()
     };
-    let insertedPayment;
+    let insertedPaymentId: ObjectId | null = null;
     try {
-      insertedPayment = await db.collection("job_careers_payments").insertOne(payment);
+      const insertedPayment = await db.collection("job_careers_payments").insertOne(payment);
+      insertedPaymentId = insertedPayment.insertedId;
       await claims.updateOne({ _id: claim._id }, { $set: { paymentReference: reference, paymentId: insertedPayment.insertedId, updatedAt: new Date() } });
     } catch {
       await claims.updateOne({ _id: claim._id }, { $set: { status: "manual_review", updatedAt: new Date() } });
@@ -206,7 +230,7 @@ async function runAutoRenewal(request: Request) {
     }
 
     let response: Response;
-    let payload: any;
+    let payload: PaystackChargeResponse | null = null;
     try {
       response = await fetch(getPaystackApiUrl("/transaction/charge_authorization"), {
         method: "POST",
@@ -222,23 +246,24 @@ async function runAutoRenewal(request: Request) {
           metadata: { purpose: "jobs_careers_auto_renewal", targetType: task.type, targetIds: task.targetIds.map(String), expiresAt: task.oldExpiry.toISOString() }
         })
       });
-      payload = await response.json().catch(() => null);
+      payload = await response.json().catch(() => null) as PaystackChargeResponse | null;
     } catch {
-      await db.collection("job_careers_payments").updateOne({ _id: insertedPayment.insertedId }, { $set: { status: "initialization_unknown", providerStatus: "network_unknown", updatedAt: new Date() } });
+      await db.collection("job_careers_payments").updateOne({ _id: insertedPaymentId }, { $set: { status: "initialization_unknown", providerStatus: "network_unknown", updatedAt: new Date() } });
       await claims.updateOne({ _id: claim._id }, { $set: { status: "unknown", updatedAt: new Date() } });
       stats.pending++;
       continue;
     }
     if (!response.ok || payload?.status !== true || !payload?.data) {
-      await db.collection("job_careers_payments").updateOne({ _id: insertedPayment.insertedId }, { $set: { status: "failed", providerStatus: "charge_authorization_rejected", updatedAt: new Date() } });
+      await db.collection("job_careers_payments").updateOne({ _id: insertedPaymentId }, { $set: { status: "failed", providerStatus: "charge_authorization_rejected", updatedAt: new Date() }, $unset: { authorizationCode: "", customerEmail: "" } });
       await claims.updateOne({ _id: claim._id }, { $set: { status: "failed", completedAt: new Date(), updatedAt: new Date() } });
       await notify(db, task.ownerId, "Automatic renewal was not completed", "Paystack could not complete your Jobs & Careers automatic renewal. Your listing will expire on its scheduled date unless you renew manually.", reference);
       stats.failed++;
       continue;
     }
-    await db.collection("job_careers_payments").updateOne({ _id: insertedPayment.insertedId, status: "initializing" }, { $set: { status: "pending", providerStatus: String(payload.data.status || "pending"), updatedAt: new Date() } });
+    await db.collection("job_careers_payments").updateOne({ _id: insertedPaymentId, status: "initializing" }, { $set: { status: "pending", providerStatus: String(payload.data.status || "pending"), updatedAt: new Date() } });
     try {
-      const currentPayment = await db.collection("job_careers_payments").findOne({ _id: insertedPayment.insertedId });
+      const currentPayment = await db.collection("job_careers_payments").findOne({ _id: insertedPaymentId }) as JobsPayment | null;
+      if (!currentPayment) throw new Error("JOBS_PAYMENT_MISSING");
       const result = await verifyRenewal({ db, client, payment: currentPayment, claim });
       if (result === "success") {
         if (task.type === "seeker_profile") stats.renewedProfiles++;
@@ -249,7 +274,7 @@ async function runAutoRenewal(request: Request) {
     } catch (error) {
       const code = error instanceof Error ? error.message : "";
       if (["JOBS_RENEWAL_TARGET_CHANGED", "JOBS_RENEWAL_TARGET_INVALID", "JOBS_RENEWAL_AUTHORIZATION_MISSING"].includes(code)) {
-        await db.collection("job_careers_payments").updateOne({ _id: insertedPayment.insertedId }, { $set: { status: "manual_review", providerStatus: code, updatedAt: new Date() } });
+        await db.collection("job_careers_payments").updateOne({ _id: insertedPaymentId }, { $set: { status: "manual_review", providerStatus: code, updatedAt: new Date() } });
         await db.collection("payment_reconciliation").updateOne(
           { reference, provider: "paystack" },
           { $setOnInsert: { reference, provider: "paystack", reason: "jobs_careers_auto_renewal_activation_blocked", status: "manual_review", detectedAt: new Date(), userId: task.ownerId } },
@@ -258,7 +283,7 @@ async function runAutoRenewal(request: Request) {
         await claims.updateOne({ _id: claim._id }, { $set: { status: "manual_review", updatedAt: new Date() } });
         stats.manualReview++;
       } else {
-        const current = await db.collection("job_careers_payments").findOne({ _id: insertedPayment.insertedId });
+        const current = await db.collection("job_careers_payments").findOne({ _id: insertedPaymentId });
         if (current?.status === "verified") await claims.updateOne({ _id: claim._id }, { $set: { status: "success", completedAt: new Date(), updatedAt: new Date() } });
         else {
           await claims.updateOne({ _id: claim._id }, { $set: { status: "unknown", updatedAt: new Date() } });
