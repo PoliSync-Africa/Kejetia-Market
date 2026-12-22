@@ -142,7 +142,8 @@ export async function GET(request: Request) {
     notifications,
     adminEvents,
     privateAccessEvents,
-    auditAccessEvents
+    auditAccessEvents,
+    jobDrafts
   ] = await Promise.all([
     db.collection("sessions").find(
       withCursor({ userId: id }, "createdAt", cursor),
@@ -210,15 +211,21 @@ export async function GET(request: Request) {
     db.collection("admin_audit_access_log").find(
       withCursor({ actorId: { $in: ids } }, "createdAt", cursor),
       { projection: { actorId: 1, action: 1, format: 1, outcome: 1, resultCount: 1, createdAt: 1 } }
-    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray()
+    ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
+
+    db.collection("job_drafts").find(
+      withCursor({ ownerId: id, status: "draft" }, "updatedAt", cursor),
+      { projection: { type: 1, "content.title": 1, status: 1, paymentStatus: 1, version: 1, createdAt: 1, updatedAt: 1 } }
+    ).sort({ updatedAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray()
   ]);
 
-  const [promotionTotal, sanctionTotal, complaintsFiledTotal, complaintsAboutTotal, latestSignIn] = await Promise.all([
+  const [promotionTotal, sanctionTotal, complaintsFiledTotal, complaintsAboutTotal, latestSignIn, jobDraftTotal] = await Promise.all([
     db.collection("advertising_campaigns").countDocuments({ advertiserUserId: id }),
     db.collection("account_sanctions").countDocuments({ targetId: id }),
     db.collection("user_complaints").countDocuments({ reporterId: id }),
     db.collection("user_complaints").countDocuments({ targetAccountId: id }),
-    db.collection("sessions").findOne({ userId: id }, { projection: { createdAt: 1 }, sort: { createdAt: -1, _id: -1 } })
+    db.collection("sessions").findOne({ userId: id }, { projection: { createdAt: 1 }, sort: { createdAt: -1, _id: -1 } }),
+    db.collection("job_drafts").countDocuments({ ownerId: id, status: "draft" })
   ]);
 
   const timeline: TimelineEvent[] = [];
@@ -327,6 +334,16 @@ export async function GET(request: Request) {
     });
   }
 
+  for (const item of jobDrafts) {
+    timeline.push({
+      at: iso(item.updatedAt) || iso(item.createdAt),
+      kind: "Jobs & Careers draft",
+      text: `Private ${String(item.type || "Jobs & Careers").replaceAll("_", " ")} draft — ${String(item.content?.title || "Untitled")}; version ${Number(item.version || 1)}; ${String(item.paymentStatus || "unpaid")}`,
+      source: "job_drafts",
+      eventId: item._id.toString()
+    });
+  }
+
   for (const item of auditAccessEvents) {
     timeline.push({
       at: iso(item.createdAt),
@@ -387,7 +404,8 @@ export async function GET(request: Request) {
       promotions: promotionTotal,
       sanctions: sanctionTotal,
       complaintsFiled: complaintsFiledTotal,
-      complaintsAbout: complaintsAboutTotal
+      complaintsAbout: complaintsAboutTotal,
+      jobsCareersDrafts: jobDraftTotal
     },
     timeline: page,
     pagination: {
