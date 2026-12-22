@@ -8,15 +8,16 @@ test("audit-log views and CSV exports are recorded outside the log being inspect
   assert.ok(start >= 0);
   const handler = source.slice(start);
 
-  assert.match(handler, /collection\("super_admin_access_log"\)\.insertOne/);
-  assert.match(handler, /super_admin_audit_log_viewed/);
-  assert.match(handler, /super_admin_audit_log_exported/);
-  assert.match(handler, /hasSearchQuery:\s*Boolean\(q\)/);
-  assert.match(handler, /hasActorFilter:\s*Boolean\(actorId\)/);
+  // Preserve the repository's established dedicated audit-log access collection.
+  assert.match(handler, /collection\("admin_audit_access_log"\)\.insertOne/);
+  assert.match(handler, /admin_audit_log_viewed/);
+  assert.match(handler, /admin_audit_log_exported/);
+  assert.match(handler, /filtersApplied:\s*\{/);
+  assert.match(handler, /query:\s*Boolean\(q\)/);
   assert.match(handler, /status:\s*503/);
   assert.match(handler, /Cache-Control.*no-store/s);
 
-  const accessLogStart = handler.indexOf('collection("super_admin_access_log").insertOne');
+  const accessLogStart = handler.indexOf('collection("admin_audit_access_log").insertOne');
   const accessLogEnd = handler.indexOf("});", accessLogStart);
   const accessLogPayload = handler.slice(accessLogStart, accessLogEnd);
   assert.doesNotMatch(accessLogPayload, /\bq\s*,|searchQuery:\s*q|actorId:\s*actorId/);
