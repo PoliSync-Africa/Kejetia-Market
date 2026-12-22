@@ -1,0 +1,144 @@
+import { ObjectId, type Db } from "mongodb";
+import { getMongoClient } from "@/lib/mongodb";
+import { getJobExpiryDate } from "@/lib/jobs-careers-rules.mjs";
+
+type VerifiedTransaction = {
+  status?: string;
+  reference?: string;
+  amount?: number | string;
+  currency?: string;
+  paid_at?: string;
+  channel?: string;
+};
+
+export async function activateVerifiedJobsCareersPayment(db: Db, payment: Record<string, any>, transaction: VerifiedTransaction) {
+  const reference = String(payment.reference || "");
+  if (!reference || transaction.status !== "success" || transaction.reference !== reference ||
+      Number(transaction.amount) !== Number(payment.amountSubunit) || String(transaction.currency || "").toUpperCase() !== "GHS" ||
+      String(payment.currency || "").toUpperCase() !== "GHS" || payment.provider !== "paystack" ||
+      !(payment.userId instanceof ObjectId)) {
+    throw new Error("JOBS_PAYMENT_VERIFICATION_MISMATCH");
+  }
+
+  await Promise.all([
+    db.collection("job_seeker_profiles").createIndex({ ownerId: 1 }, { unique: true, name: "job_seeker_profiles_owner_unique" }),
+    db.collection("job_vacancies").createIndex({ sourceDraftId: 1 }, { unique: true, name: "job_vacancies_source_draft_unique" })
+  ]);
+  const client = await getMongoClient();
+  const session = client.startSession();
+  let result: { type: string; expiresAt: Date; alreadyApplied: boolean } | null = null;
+  try {
+    await session.withTransaction(async () => {
+      const payments = db.collection("job_careers_payments");
+      const current = await payments.findOne({ _id: payment._id, userId: payment.userId }, { session });
+      if (!current) throw new Error("JOBS_PAYMENT_MISSING");
+      if (current.status === "verified") {
+        result = { type: String(current.type), expiresAt: current.expiresAt instanceof Date ? current.expiresAt : new Date(), alreadyApplied: true };
+        return;
+      }
+      if (!["pending", "initializing", "initialization_unknown"].includes(String(current.status))) throw new Error("JOBS_PAYMENT_STATE_CHANGED");
+      const verifiedAt = transaction.paid_at && Number.isFinite(Date.parse(transaction.paid_at)) ? new Date(transaction.paid_at) : new Date();
+      const expiresAt = getJobExpiryDate(verifiedAt);
+      const draftIds = Array.isArray(current.draftIds) ? current.draftIds.filter((id: unknown) => id instanceof ObjectId) : [];
+      const drafts = await db.collection("job_drafts").find({
+        _id: { $in: draftIds },
+        ownerId: current.userId,
+        type: current.type === "seeker_profile" ? "seeker_profile" : "vacancy",
+        status: "draft",
+        paymentStatus: "unpaid"
+      }, { session }).toArray();
+      if (drafts.length !== draftIds.length || drafts.length < 1 || drafts.length > (current.type === "hirer_package" ? 2 : 1)) throw new Error("JOBS_DRAFTS_CHANGED");
+
+      if (current.type === "seeker_profile") {
+        const draft = drafts[0];
+        await db.collection("job_seeker_profiles").updateOne(
+          { ownerId: current.userId },
+          { $set: {
+            ownerId: current.userId,
+            profile: draft.content,
+            status: "active",
+            paymentStatus: "verified",
+            paymentReference: reference,
+            activatedAt: verifiedAt,
+            expiresAt,
+            discoverable: draft.content?.discoverable === true,
+            updatedAt: new Date()
+          }, $setOnInsert: { createdAt: new Date() } },
+          { upsert: true, session }
+        );
+      } else if (current.type === "hirer_package") {
+        for (const draft of drafts) {
+          const content = draft.content || {};
+          const title = typeof content.title === "string" ? content.title.trim() : "";
+          const description = typeof content.description === "string" ? content.description.trim() : "";
+          if (title.length < 3 || description.length < 20) throw new Error("JOBS_VACANCY_INCOMPLETE");
+          const methods = Array.isArray(content.applicationMethods) ? content.applicationMethods : [];
+          const hasKejetia = methods.includes("kejetia");
+          const hasExternal = methods.includes("external") && typeof content.applicationUrl === "string" && /^https:\/\//i.test(content.applicationUrl);
+          const hasDirect = methods.includes("direct") && content.showApplicationContact === true && (Boolean(String(content.applicationEmail || "").trim()) || Boolean(String(content.applicationPhone || "").trim()));
+          if (!hasKejetia && !hasExternal && !hasDirect) throw new Error("JOBS_APPLICATION_METHOD_MISSING");
+          const now = new Date();
+          await db.collection("job_vacancies").updateOne(
+            { sourceDraftId: draft._id },
+            { $setOnInsert: {
+              ownerId: current.userId,
+              sourceDraftId: draft._id,
+              title,
+              employerName: typeof content.employerName === "string" ? content.employerName.trim().slice(0, 160) : "",
+              employerDescription: typeof content.employerDescription === "string" ? content.employerDescription.trim().slice(0, 2000) : "",
+              location: typeof content.location === "string" ? content.location.trim().slice(0, 100) : "",
+              workplaceArrangement: ["on-site", "hybrid", "remote"].includes(String(content.workplaceArrangement)) ? content.workplaceArrangement : "on-site",
+              employmentType: ["full-time", "part-time", "contract", "temporary", "internship", "volunteer"].includes(String(content.employmentType)) ? content.employmentType : "full-time",
+              description,
+              duties: typeof content.duties === "string" ? content.duties.trim().slice(0, 12000) : "",
+              skills: Array.isArray(content.skills) ? content.skills.filter((value: unknown) => typeof value === "string").slice(0, 50) : typeof content.skills === "string" ? content.skills.split(",").map((value: string) => value.trim()).filter(Boolean).slice(0, 50) : [],
+              qualifications: typeof content.qualifications === "string" ? content.qualifications.trim().slice(0, 5000) : "",
+              experience: typeof content.experience === "string" ? content.experience.trim().slice(0, 5000) : "",
+              salaryDisclosure: typeof content.salaryDisclosure === "string" ? content.salaryDisclosure : "not_disclosed",
+              applicationMethods: methods.filter((value: unknown) => ["kejetia", "direct", "external"].includes(String(value))),
+              contactExposure: content.showApplicationContact === true,
+              applicationEmail: content.showApplicationContact === true && methods.includes("direct") && typeof content.applicationEmail === "string" ? content.applicationEmail.trim().slice(0, 254) : "",
+              applicationPhone: content.showApplicationContact === true && methods.includes("direct") && typeof content.applicationPhone === "string" ? content.applicationPhone.trim().slice(0, 40) : "",
+              applicationUrl: methods.includes("external") && typeof content.applicationUrl === "string" && /^https:\/\//i.test(content.applicationUrl) ? content.applicationUrl.slice(0, 1000) : "",
+              status: "published",
+              paymentStatus: "verified",
+              paymentReference: reference,
+              publishedAt: now,
+              activatedAt: verifiedAt,
+              expiresAt,
+              createdAt: now,
+              updatedAt: now
+            } },
+            { upsert: true, session }
+          );
+        }
+      } else throw new Error("JOBS_PAYMENT_TYPE_INVALID");
+
+      const updated = await payments.updateOne(
+        { _id: current._id, status: { $in: ["pending", "initializing", "initialization_unknown"] } },
+        { $set: { status: "verified", providerStatus: "success", verifiedAt, expiresAt, providerChannel: String(transaction.channel || "").slice(0, 40), updatedAt: new Date() } },
+        { session }
+      );
+      if (updated.modifiedCount !== 1) throw new Error("JOBS_PAYMENT_STATE_CHANGED");
+      await db.collection("job_drafts").updateMany(
+        { _id: { $in: drafts.map(draft => draft._id) }, ownerId: current.userId, status: "draft" },
+        { $set: { status: "submitted", paymentStatus: "verified", paymentReference: reference, submittedAt: verifiedAt, updatedAt: new Date() } },
+        { session }
+      );
+      await db.collection("notifications").insertOne({
+        recipientId: current.userId,
+        type: "jobs_careers_payment_verified",
+        title: current.type === "seeker_profile" ? "Job-seeker profile activated" : "Vacancy published",
+        message: current.type === "seeker_profile" ? "Your job-seeker profile is active for 60 days." : `${drafts.length} vacancy ${drafts.length === 1 ? "has" : "have"} been published for 60 days.`,
+        read: false,
+        createdAt: new Date(),
+        metadata: { paymentReference: reference, type: current.type, count: drafts.length }
+      }, { session });
+      result = { type: String(current.type), expiresAt, alreadyApplied: false };
+    });
+  } finally {
+    await session.endSession();
+  }
+  if (!result) throw new Error("JOBS_PAYMENT_ACTIVATION_INCOMPLETE");
+  return result;
+}
