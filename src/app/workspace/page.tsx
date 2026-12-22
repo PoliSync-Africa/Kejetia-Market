@@ -22,6 +22,9 @@ const groups = [
   { title: "Saved items", description: "Find products you saved for later.", href: "/?saved=1", icon: ShoppingBag },
   { title: "Messages", description: "Message vendors and agree on payment and delivery directly.", href: "/messages", icon: MessageCircle }
  ]},
+ { title: "Work & careers", subtitle: "Find opportunities or hire people across Ghana.", links: [
+  { title: "Jobs & Careers", description: "Find jobs, create a private job-seeker profile, or draft vacancies.", href: "/jobs", icon: Workflow }
+ ]},
  { title: "Sell & promote", subtitle: "Tools for vendors and advertisers.", links: [
   { title: "Open a vendor shop", description: "Complete vendor onboarding and manage your shop.", href: "/seller", icon: Store },
   { title: "Vendor guide", description: "Learn how to list and manage products.", href: "/seller-guide", icon: FileText },
