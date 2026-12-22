@@ -41,6 +41,10 @@ test("desktop category bar contains functional promotion shortcuts and hides the
   assert.match(home, /className="kejetia-category-promo-title kj-christmas-promo-title"/);
   assert.match(css, /\.kj-christmas-promo-title[\s\S]*?animation:\s*k(?:ejetia)?-christmas-glint/);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.kj-christmas-promo-title/);
+  assert.match(css, /background:\s*#146B3A/i, "Christmas promo should visibly use evergreen green");
+  assert.match(css, /background:\s*#C62828/i, "Christmas Santa accent should use festive red");
+  assert.match(css, /color:\s*#FFFFFF/i, "Christmas copy should remain white for contrast");
+  assert.match(css, /prefers-reduced-motion:\s*no-preference/, "decorative motion should only run when motion is allowed");
   assert.match(home, /setSpotlightCollection\("flash-sale"\)/);
   assert.match(home, /setSpotlightCollection\("best-deals"\)/);
   assert.match(home, /setSpotlightCollection\("top-rated"\)/);
