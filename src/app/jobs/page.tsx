@@ -28,7 +28,7 @@ export default function JobsPage() {
   const [mode, setMode] = useState<Mode>("seeker_profile");
   const [workflowStarted, setWorkflowStarted] = useState(false);
   const [postChooserOpen, setPostChooserOpen] = useState(false);
-  const [listingTab, setListingTab] = useState<"recommended" | "latest" | "remote" | "full-time">("recommended");
+  const [listingTab, setListingTab] = useState<"all" | "latest" | "remote" | "full-time">("all");
   const [content, setContent] = useState<Record<string, unknown>>(emptyContent("seeker_profile"));
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [jobs, setJobs] = useState<Vacancy[]>([]);
@@ -37,6 +37,31 @@ export default function JobsPage() {
   const [myApplications, setMyApplications] = useState<MyApplication[]>([]);
   const [selectedMyVacancy, setSelectedMyVacancy] = useState<MyVacancy | null>(null);
   const [query, setQuery] = useState("");
+
+  const visibleJobs = useMemo(() => {
+    let results = [...jobs];
+    if (listingTab === "remote") {
+      results = results.filter(job => {
+        const arrangement = String(job.workplaceArrangement || "").trim().toLowerCase().replace(/[\\s_]+/g, "-");
+        return arrangement === "remote" || arrangement === "fully-remote";
+      });
+    } else if (listingTab === "full-time") {
+      results = results.filter(job => {
+        const type = String(job.employmentType || "").trim().toLowerCase().replace(/[\\s_]+/g, "-");
+        return type === "full-time" || type === "fulltime";
+      });
+    }
+    if (listingTab === "latest") {
+      results.sort((a, b) => {
+        const aTime = a.publishedAt ? Date.parse(a.publishedAt) : Number.NaN;
+        const bTime = b.publishedAt ? Date.parse(b.publishedAt) : Number.NaN;
+        if (!Number.isFinite(aTime)) return Number.isFinite(bTime) ? 1 : 0;
+        if (!Number.isFinite(bTime)) return -1;
+        return bTime - aTime;
+      });
+    }
+    return results;
+  }, [jobs, listingTab]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -367,15 +392,15 @@ export default function JobsPage() {
       </div>}
 
       <section className="jobs-listings" id="jobs-listings">
-        <div className="jobs-listings-heading"><div><span className="jobs-section-label">FIND YOUR NEXT ROLE</span><h2>Recommended jobs</h2><p>Browse current vacancies and filter by the kind of opportunity you want.</p></div><span className="jobs-results-count">{jobs.length} {jobs.length === 1 ? "job" : "jobs"}</span></div>
+        <div className="jobs-listings-heading"><div><span className="jobs-section-label">FIND YOUR NEXT ROLE</span><h2>{listingTab === "latest" ? "Latest jobs" : listingTab === "remote" ? "Remote jobs" : listingTab === "full-time" ? "Full-time jobs" : "Explore published jobs"}</h2><p>Browse current vacancies and narrow the results to the opportunity you want.</p></div><span className="jobs-results-count">{visibleJobs.length} {visibleJobs.length === 1 ? "job" : "jobs"}</span></div>
         <div className="jobs-listing-tabs" role="group" aria-label="Filter job listings">
-          <button type="button" className={listingTab === "recommended" ? "active" : ""} aria-pressed={listingTab === "recommended"} onClick={() => setListingTab("recommended")}>Recommended</button>
+          <button type="button" className={listingTab === "all" ? "active" : ""} aria-pressed={listingTab === "all"} onClick={() => setListingTab("all")}>All jobs</button>
           <button type="button" className={listingTab === "latest" ? "active" : ""} aria-pressed={listingTab === "latest"} onClick={() => setListingTab("latest")}>Latest jobs</button>
           <button type="button" className={listingTab === "remote" ? "active" : ""} aria-pressed={listingTab === "remote"} onClick={() => setListingTab("remote")}>Remote</button>
           <button type="button" className={listingTab === "full-time" ? "active" : ""} aria-pressed={listingTab === "full-time"} onClick={() => setListingTab("full-time")}>Full-time</button>
         </div>
         <form className="jobs-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search job titles, skills or locations" aria-label="Search published jobs"/><button type="submit">Search</button></form>
-        {(listingTab === "remote" ? jobs.filter(job => String(job.workplaceArrangement || "").toLowerCase() === "remote") : listingTab === "full-time" ? jobs.filter(job => String(job.employmentType || "").toLowerCase() === "full-time") : listingTab === "recommended" ? jobs.slice(0, 6) : jobs).length === 0 ? <div className="jobs-no-results"><BriefcaseBusiness size={25}/><strong>No published vacancies found</strong><p>Try another search, or save a vacancy draft if you are hiring.</p></div> : <div className="jobs-vacancy-grid">{(listingTab === "remote" ? jobs.filter(job => String(job.workplaceArrangement || "").toLowerCase() === "remote") : listingTab === "full-time" ? jobs.filter(job => String(job.employmentType || "").toLowerCase() === "full-time") : listingTab === "recommended" ? jobs.slice(0, 6) : jobs).map(job => {
+        {visibleJobs.length === 0 ? <div className="jobs-no-results"><BriefcaseBusiness size={25}/><strong>No published vacancies found</strong><p>Try another search, or save a vacancy draft if you are hiring.</p></div> : <div className="jobs-vacancy-grid">{visibleJobs.map(job => {
           const methods = Array.isArray(job.applicationMethods) ? job.applicationMethods : [];
           return <article className="jobs-vacancy-card" key={job.id}><span className="jobs-job-type">{String(job.employmentType || "Opportunity").replaceAll("-", " ")}</span><h3>{job.title}</h3><p className="jobs-employer">{job.employerName || "Employer"}</p><p className="jobs-location"><MapPin size={15}/>{job.location || "Ghana"}</p><p className="jobs-description">{job.description || "See the vacancy details for more information."}</p><div className="jobs-card-footer"><span>Published {displayDate(job.publishedAt)}</span><span>Expires {displayDate(job.expiresAt)}</span></div>{job.workplaceArrangement && <span className="jobs-workplace">{job.workplaceArrangement}</span>}
             <div className="jobs-apply-actions">
