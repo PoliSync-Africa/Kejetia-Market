@@ -42,7 +42,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       const set: Record<string, unknown> = { status, reviewNote: reason, reviewedBy: admin._id, reviewedAt: now, updatedAt: now };
       if (action === "approve") {
         set.publishedAt = now;
-        set.expiresAt = getJobExpiryDate(now);
+        const termExpiry = getJobExpiryDate(now);
+        set.expiresAt = vacancy.deadline instanceof Date && vacancy.deadline < termExpiry ? vacancy.deadline : termExpiry;
       }
       const updated = await db.collection("job_vacancies").updateOne(
         { _id: vacancy._id, isOfficial: true, ownerId: officialOwnerId, status: vacancy.status, paymentStatus: "exempt" },
