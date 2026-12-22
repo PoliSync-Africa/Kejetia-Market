@@ -14,6 +14,10 @@ test("platform account activity exposes source coverage and cursor pagination", 
   assert.ok(route.includes("cursor"));
   assert.ok(route.includes('collection("admin_private_record_access_log")'));
   assert.ok(route.includes('source: "admin_private_record_access_log"'));
+  assert.ok(route.includes('collection("admin_audit_access_log")'));
+  assert.ok(route.includes('source: "admin_audit_access_log"'));
+  assert.ok(registry.includes('id: "admin_audit_access"'));
+  assert.ok(registry.includes("Recorded audit-log views and exports are joined"));
   assert.ok(route.includes("coverageStatus"));
   assert.ok(registry.includes("seller_messages"));
   assert.ok(registry.includes("notifications"));
