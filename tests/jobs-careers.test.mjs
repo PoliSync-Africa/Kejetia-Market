@@ -181,7 +181,8 @@ test("Official Kejetia vacancies are created by recent-MFA Super Admins and expl
 test("Jobs & Careers UI uses job seeker and employer entry points and reveals fees only after workflow selection", () => {
   const page = read("src/app/jobs/page.tsx");
   assert.ok(page.includes("Job seeker"));
-  assert.ok(page.includes("share your skills with the right team"), "hero copy explains the job-seeker value proposition");
+  assert.ok(page.includes("<h1>Find the right opportunity</h1>"), "hero uses the approved Jobs & Careers headline");
+  assert.ok(page.includes("Search current vacancies, compare roles and apply using the method provided by each employer."), "hero copy explains the job-seeker value proposition");
   assert.ok(page.includes("Employer"));
   assert.ok(page.includes("Publish a vacancy"));
   assert.ok(page.includes("Allow employers to discover my profile"));
@@ -256,8 +257,8 @@ test("Jobs storefront keeps the hero compact and exposes shortcuts instead of op
   const page = read("src/app/jobs/page.tsx");
   const css = read("src/app/jobs/jobs.css");
   assert.ok(page.includes('className="jobs-shortcuts"'));
-  assert.ok(page.includes("Find candidates"));
-  assert.ok(page.includes("Create profile / post vacancy"));
+  assert.ok(page.includes("Talent directory"));
+  assert.ok(page.includes("Create profile or vacancy"));
   assert.ok(!page.includes('>My drafts</button>'), "drafts should not have a standalone storefront shortcut");
   assert.ok(page.includes("Private drafts"));
   assert.ok(page.includes("Jobs applied for"));
@@ -291,4 +292,45 @@ test("Jobs & Careers oversight is enabled in the Super Admin dashboard availabil
   const route = read("src/app/api/super-admin/jobs/route.ts");
   assert.ok(route.includes("getCurrentSuperAdmin({ requireRecentMfa: true })"));
   assert.ok(route.includes("admin_private_record_access_log"));
+});
+
+
+test("Jobs & Careers uses a career-specific mall header and keeps shopping features behind an explicit return link", () => {
+  const page = read("src/app/jobs/page.tsx");
+  const css = read("src/app/jobs/jobs.css");
+  assert.ok(page.includes('className="jobs-mall-header"'));
+  assert.ok(page.includes('src="/kejetia-logo-square-512.png"'));
+  assert.ok(page.includes('placeholder="Search jobs, skills or locations"'));
+  assert.ok(page.includes("Back to shopping"));
+  assert.ok(page.includes("<h1>Find the right opportunity</h1>"));
+  assert.ok(page.includes("Search current vacancies, compare roles and apply using the method provided by each employer."));
+  assert.ok(!page.includes("<h1>Find jobs. Build your future.</h1>"));
+  assert.ok(page.includes("data-wizard-step"));
+  assert.ok(page.includes("Step {formStep + 1} of {maxFormStep + 1}"));
+  assert.ok(page.includes("formStep < maxFormStep"));
+  assert.ok(page.includes("Save draft"), "draft save remains available at the final stage");
+  assert.ok(css.includes(".jobs-mall-header{"));
+  assert.ok(css.includes(".jobs-ai-assistant{"));
+});
+
+test("Jobs AI assistant is job-specific, rate-limited, bounded and does not claim vacancy availability", () => {
+  const route = read("src/app/api/jobs/assistant/route.ts");
+  const client = read("src/app/jobs/JobSearchAssistant.tsx");
+  assert.ok(route.includes('consumeAiRateLimit(request, "jobs-search-assistant", 12)'));
+  assert.ok(route.includes("readJsonObjectLimited(request, 8 * 1024)"));
+  assert.ok(route.includes("process.env.GEMINI_API_KEY"));
+  assert.ok(route.includes("Do not claim that a vacancy exists"));
+  assert.ok(route.includes("Do not include product-shopping guidance"));
+  assert.ok(route.includes('"Cache-Control": "no-store"'));
+  assert.ok(client.includes('fetch("/api/jobs/assistant"'));
+  assert.ok(client.includes("Search: {reply.searchQuery}"));
+});
+
+test("Job applications use a review step and explicit sharing consent before submission", () => {
+  const form = read("src/app/jobs/JobApplicationForm.tsx");
+  assert.ok(form.includes("Review before submitting"));
+  assert.ok(form.includes("confirmProfile"));
+  assert.ok(form.includes("confirmPrivacy"));
+  assert.ok(form.includes("!confirmProfile || !confirmPrivacy"));
+  assert.ok(form.includes("Additional information (optional)"));
 });
