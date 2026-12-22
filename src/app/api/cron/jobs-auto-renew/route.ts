@@ -9,7 +9,6 @@ import { activateVerifiedJobsPayment } from "@/lib/jobs-careers-activation.mjs";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 const NO_STORE = { "Cache-Control": "no-store" };
-const DAY_MS = 24 * 60 * 60 * 1000;
 const PENDING = ["initializing", "initialization_unknown", "pending"];
 type RenewalClaim = { _id: ObjectId; key?: string; paymentReference?: string; status?: string; [key: string]: unknown };
 type JobsPayment = { _id: ObjectId; reference: string; userId: ObjectId; customerEmail: string; amountSubunit: number; type: string; status: string; autoRenewal?: boolean; renewalTargetIds?: ObjectId[]; [key: string]: unknown };
@@ -152,18 +151,18 @@ async function runAutoRenewal(request: Request) {
   }
 
   const now = new Date();
-  const start = new Date(now.getTime() + 7 * DAY_MS);
-  const end = new Date(now.getTime() + 8 * DAY_MS);
+  // Recover missed daily runs by charging only still-active listings due within the next 7 days.
+  const end = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
   const profiles = await db.collection("job_seeker_profiles").find({
     status: "active", paymentStatus: "verified", autoRenewEnabled: true,
     authorizationCode: { $type: "string", $ne: "" }, customerEmail: { $type: "string", $ne: "" },
-    expiresAt: { $gt: start, $lte: end }
+    expiresAt: { $gt: now, $lte: end }
   }).limit(500).toArray();
 
   const vacancyRows = await db.collection("job_vacancies").find({
     status: "published", paymentStatus: "verified", autoRenewEnabled: true,
     authorizationCode: { $type: "string", $ne: "" }, customerEmail: { $type: "string", $ne: "" },
-    paymentReference: { $type: "string" }, expiresAt: { $gt: start, $lte: end }
+    paymentReference: { $type: "string" }, expiresAt: { $gt: now, $lte: end }
   }).limit(1000).toArray();
 
   const tasks: Array<{ type: "seeker_profile" | "hirer_package"; ownerId: ObjectId; customerEmail: string; authorizationCode: string; targetIds: ObjectId[]; oldExpiry: Date; sourceReference: string }> = [];
