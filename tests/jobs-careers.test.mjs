@@ -17,11 +17,12 @@ test("Jobs & Careers rules enforce PRD prices and a 60-day paid term", async () 
 
 test("Jobs & Careers draft route uses the storefront database and authenticated owner-scoped optimistic writes", () => {
   const route = read("src/app/api/jobs/drafts/route.ts");
+  const itemRoute = read("src/app/api/jobs/drafts/[id]/route.ts");
   assert.ok(route.includes('import { getDatabase } from "@/lib/mongodb"'));
   assert.ok(route.includes('db.collection("job_drafts")'));
   assert.ok(route.includes("user._id"));
-  assert.ok(route.includes("expectedVersion"));
-  assert.ok(route.includes("modifiedCount"));
+  assert.ok(itemRoute.includes("expectedVersion"));
+  assert.ok(itemRoute.includes("modifiedCount"));
   assert.ok(route.includes("Cache-Control"));
   assert.ok(route.includes("readJsonObjectLimited"));
 });
