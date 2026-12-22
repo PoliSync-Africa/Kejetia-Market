@@ -112,6 +112,8 @@ export async function POST(request: Request) {
     reference = makeReference(type === "seeker_profile" ? "jobs-seeker" : "jobs-hirer", user._id);
     await payments.insertOne({
       reference, userId: user._id, type, draftIds: draftIds.map(id => new ObjectId(id)),
+      ...(profileRenewal ? { profileId: new ObjectId(profileIdText), renewal: true } : {}),
+      ...(vacancyRenewal ? { vacancyIds: vacancyRenewalIds.map(id => new ObjectId(id)), renewal: true } : {}),
       amountGhs, amountSubunit: amountGhs * 100, currency: "GHS",
       provider: "paystack", status: "initializing", createdAt: now, updatedAt: now
     });
@@ -139,7 +141,7 @@ export async function POST(request: Request) {
       headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         email: user.email, amount: amountGhs * 100, currency: "GHS", reference, callback_url: callbackUrl,
-        metadata: { purpose: "jobs_careers", jobsCareersType: type, draftIds, userId: user._id.toString(), amountGhs }
+        metadata: { purpose: "jobs_careers", jobsCareersType: type, draftIds, ...(profileRenewal ? { profileId: profileIdText, renewal: true } : {}), ...(vacancyRenewal ? { vacancyIds: vacancyRenewalIds, renewal: true } : {}), userId: user._id.toString(), amountGhs }
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(10000)
