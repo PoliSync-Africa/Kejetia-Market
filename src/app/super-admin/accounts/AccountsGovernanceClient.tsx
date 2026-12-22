@@ -40,6 +40,16 @@ type PrivateMessages = {
   pagination: { page: number; pageSize: number; totalItems: number; totalPages: number; hasMore: boolean };
 };
 
+type PrivateJobs = {
+  account: { id: string; name: string; email: string | null; phone: string | null };
+  activeProfile: { id: string; status: string; paymentStatus: string; discoverable: boolean; expiresAt: string | null; content: Record<string, unknown> } | null;
+  vacancies: Array<{ id: string; title: string; status: string; paymentStatus: string; official: boolean; expiresAt: string | null }>;
+  applications: Array<{ id: string; vacancyId: string | null; applicantId: string | null; vacancyOwnerId: string | null; coverLetter: string; applicantContact: Record<string, unknown>; applicantProfile: Record<string, unknown> & { cvFileId?: string | null }; status: string; statusHistory: Array<{ status: string; actorId: string | null; at: string | null }>; createdAt: string | null; updatedAt: string | null }>;
+  activitySummary: { submittedApplications: number; receivedApplications: number; retainedVacancies: number };
+  items: Array<{ id: string; type: string; status: string; paymentStatus: string; version: number; content: Record<string, unknown>; hasCvReference: boolean; createdAt: string | null; updatedAt: string | null }>;
+  coverage: { status: string; earliestAvailableAt: string | null; note: string };
+  pagination: { page: number; pageSize: number; totalItems: number; totalPages: number; hasMore: boolean };
+};
 export default function SuperAdminAccountsPage() {
   const [data, setData] = useState<Payload | null>(null);
   const [role, setRole] = useState("all");
@@ -50,6 +60,7 @@ export default function SuperAdminAccountsPage() {
   const [busy, setBusy] = useState(false);
   const [activity, setActivity] = useState<Activity | null>(null);
   const [privateMessages, setPrivateMessages] = useState<PrivateMessages | null>(null);
+  const [privateJobs, setPrivateJobs] = useState<PrivateJobs | null>(null);
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -110,6 +121,43 @@ export default function SuperAdminAccountsPage() {
     } finally { setBusy(false); }
   }
 
+  async function inspectJobs(id: string) {
+    const reason = window.prompt("Enter the reason for accessing private Jobs & Careers drafts, applications and profile data (minimum 10 characters):");
+    if (reason === null) return;
+    if (reason.trim().length < 10) { setMessage("Enter an access reason of at least 10 characters."); return; }
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/super-admin/accounts/" + encodeURIComponent(id) + "/jobs", {
+        method: "POST", cache: "no-store",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ reason: reason.trim(), page: 1, pageSize: 25 })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Private Jobs & Careers records could not be inspected.");
+      setPrivateJobs(payload as PrivateJobs);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Private Jobs & Careers records could not be inspected."); }
+    finally { setBusy(false); }
+  }
+
+  async function downloadPrivateCv(fileId: string) {
+    const reason = window.prompt("Enter the reason for accessing this private CV (minimum 10 characters):");
+    if (reason === null) return;
+    if (reason.trim().length < 10) { setMessage("Enter an access reason of at least 10 characters."); return; }
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/jobs/cv/" + encodeURIComponent(fileId), {
+        method: "POST", cache: "no-store",
+        headers: { "Content-Type": "application/json", Accept: "application/octet-stream" },
+        body: JSON.stringify({ reason: reason.trim() })
+      });
+      if (!response.ok) { const payload = await response.json().catch(() => ({})); throw new Error(payload.error || "Private CV could not be retrieved."); }
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const anchor = document.createElement("a"); anchor.href = url; anchor.download = "private-cv-" + fileId; anchor.rel = "noopener";
+      document.body.appendChild(anchor); anchor.click(); anchor.remove(); window.URL.revokeObjectURL(url);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Private CV could not be retrieved."); }
+    finally { setBusy(false); }
+  }
   // Complaints link here with ?account=<record ID> to open that account's activity directly.
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("account") || "";
