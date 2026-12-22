@@ -36,6 +36,11 @@ export function normalizeJobDraft(input, kind) {
     if (typeof result[key] === "string") result[key] = result[key].trim().slice(0, key === "description" || key === "duties" || key === "summary" ? 12000 : 500);
   }
   if (typeof result.skills === "string") result.skills = result.skills.split(",").map(v => v.trim()).filter(Boolean).slice(0, 50);
+  if (Array.isArray(result.skills)) result.skills = result.skills.filter(v => typeof v === "string").map(v => v.trim().slice(0, 80)).filter(Boolean).slice(0, 50);
+  if (typeof result.cvFileId === "string") {
+    result.cvFileId = result.cvFileId.trim();
+    if (result.cvFileId && !/^[a-f0-9]{24}$/i.test(result.cvFileId)) return { ok: false, error: "Upload your CV using the private CV upload control." };
+  }
   if (typeof result.qualifications === "string") result.qualifications = result.qualifications.trim().slice(0, 5000);
   if (typeof result.experience === "string") result.experience = result.experience.trim().slice(0, 5000);
   if (kind === "seeker_profile" && result.discoverable !== true) result.discoverable = false;
