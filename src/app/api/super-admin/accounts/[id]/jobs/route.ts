@@ -76,7 +76,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         paymentStatus: String(item.paymentStatus || "unpaid"),
         version: Number(item.version || 1),
         content: safeContent,
-        hasCvReference: typeof source.cvFileKey === "string" && Boolean(source.cvFileKey),
+        hasCvReference: typeof source.cvFileId === "string" && Boolean(source.cvFileId),
         createdAt: item.createdAt instanceof Date ? item.createdAt.toISOString() : null,
         updatedAt: item.updatedAt instanceof Date ? item.updatedAt.toISOString() : null
       };
