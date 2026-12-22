@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowDownUp, ArrowRight, BadgeCheck, ChevronRight, MessageCircle, Search, SlidersHorizontal, X } from "lucide-react";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import styles from "./ProductsStorefront.module.css";
+import { MARKETPLACE_CATEGORY_NAMES, normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 
 type Product = {
   _id: string;
@@ -32,12 +33,7 @@ type ProductDetail = { item: Product; vendorContact?: VendorContact };
 type CatalogueResponse = { items?: Product[]; pagination?: { total?: number; hasMore?: boolean; nextOffset?: number | null }; error?: string };
 type SeoProductLink = { slug: string; name: string };
 
-const CATEGORIES = [
-  "Phones & tablets", "Fashion", "Home & living", "Computing", "Beauty", "Groceries",
-  "Appliances", "Sports & outdoors", "Baby & kids", "Automotive", "Books & stationery",
-  "Health & wellness", "Pet supplies", "Office supplies", "Jewelry & watches", "Furniture",
-  "Garden & outdoors", "Food & drinks"
-];
+const CATEGORIES = MARKETPLACE_CATEGORY_NAMES;
 const money = (value: number) => new Intl.NumberFormat("en-GH", {
   style: "currency", currency: "GHS", maximumFractionDigits: 2
 }).format(Number.isFinite(value) ? value : 0);
@@ -74,7 +70,7 @@ export default function ProductsStorefront({ seoProductLinks = [], initialCatalo
       const response = await fetch("/api/products?" + params.toString(), { cache: "no-store" });
       const payload = await response.json() as CatalogueResponse;
       if (!response.ok) throw new Error(payload.error || "We couldn’t load products. Please try again.");
-      const nextItems = Array.isArray(payload.items) ? payload.items : [];
+      const nextItems = Array.isArray(payload.items) ? payload.items.map((item) => ({ ...item, category: normalizeMarketplaceCategory(item.category) || item.category || "Other" })) : [];
       setItems((current) => append ? [...current, ...nextItems] : nextItems);
       setTotal(Number(payload.pagination?.total || 0));
       setOffset(Number(payload.pagination?.nextOffset ?? nextOffset + nextItems.length));
