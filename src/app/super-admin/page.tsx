@@ -4,11 +4,12 @@ import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import SuperAdminSignOutButton from "@/components/SuperAdminSignOutButton";
 import SuperAdminOverviewMetrics from "@/components/SuperAdminOverviewMetrics";
 import MetaPixelStatusCard from "@/components/MetaPixelStatusCard";
-import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Activity, Sparkles, BarChart3, ShieldAlert, Search, Bell, BrainCircuit, Truck } from "lucide-react";
+import { ShieldCheck, Users, Store, Package, ShoppingCart, WalletCards, Megaphone, Settings, ClipboardList, ArrowUpRight, LockKeyhole, Activity, Sparkles, BarChart3, ShieldAlert, Search, Bell, BrainCircuit, Truck, BriefcaseBusiness } from "lucide-react";
 
 const panels = [
   { title: "Accounts & staff", description: "Manage staff access, approved permissions and account status.", href: "/admin/staff", icon: Users, status: "Existing panel" },
   { title: "User reports & account discipline", description: "Review buyer, vendor and business-account totals; search accounts and record audited warnings, suspensions and reactivations.", href: "/super-admin/accounts", icon: Users, status: "Existing panel" },
+  { title: "Jobs & Careers oversight", description: "Publish fee-exempt official Kejetia vacancies, review paid job listings, and inspect private drafts, applications and CVs with recent MFA and audited reasons.", href: "/super-admin/jobs", icon: BriefcaseBusiness, status: "Audited access" },
   { title: "Complaints & payment assistance", description: "Review complaints users send from their accounts, check payment evidence and reply. Links to account tracing and the advertising control centre.", href: "/super-admin/complaints", icon: ShieldAlert, status: "Trust & safety" },
   { title: "Vendor applications & verification", description: "Review vendor applications, submitted business documents and optional identity verification before granting the appropriate badge.", href: "/admin/accounts", icon: Store, status: "Existing panel" },
   { title: "Vendor subscriptions & platform revenue", description: "Review verified vendor subscription payments alongside preserved historical financial records. New buyer-to-vendor sales are not paid through Kejetia.", href: "/admin/finance", icon: WalletCards, status: "Read-only" },
