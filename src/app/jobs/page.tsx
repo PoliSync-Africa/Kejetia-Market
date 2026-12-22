@@ -57,7 +57,7 @@ export default function JobsPage() {
         return type === "full-time" || type === "fulltime";
       });
     }
-    const normalizeFilterValue = (value: unknown) => String(value || "").trim().toLowerCase().replace(/[\\s_]+/g, "-");
+    const normalizeFilterValue = (value: unknown) => String(value || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
     const normalizedLocation = locationFilter.trim().toLowerCase();
     if (normalizedLocation) {
       results = results.filter(job => String(job.location || "").toLowerCase().includes(normalizedLocation));
@@ -491,7 +491,7 @@ export default function JobsPage() {
           <label>Work arrangement<select value={workplaceFilter} onChange={event => setWorkplaceFilter(event.target.value)} aria-label="Filter by work arrangement">
             <option value="all">All arrangements</option><option value="on-site">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option>
           </select></label>
-          <button type="button" className="jobs-clear-filters" onClick={() => { setLocationFilter(""); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setListingTab("all"); setQuery(""); void loadJobs(""); }}>Clear filters</button>
+          <button type="button" className="jobs-clear-filters" onClick={() => { setLocationFilter(""); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setListingTab("all"); setQuery(""); void loadJobs("").catch(reason => setError(reason instanceof Error ? reason.message : "Filters could not be cleared.")); }}>Clear filters</button>
         </div>
         {visibleJobs.length === 0 ? <div className="jobs-no-results"><BriefcaseBusiness size={25}/><strong>No published vacancies found</strong><p>Try another search, or save a vacancy draft if you are hiring.</p></div> : <div className="jobs-vacancy-grid">{visibleJobs.map(job => {
           const methods = Array.isArray(job.applicationMethods) ? job.applicationMethods : [];
