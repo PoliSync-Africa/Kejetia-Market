@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { MARKETPLACE_CATEGORY_NAMES, normalizeMarketplaceCategory } from "../src/lib/category-taxonomy.mjs";
+import { LISTING_CATEGORIES } from "../src/lib/kejetia-assist-rules.mjs";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
@@ -12,6 +13,7 @@ test("the shared taxonomy and photography map cover the same 18 categories", asy
   const photoNames = [...photography.matchAll(/^  "([^"]+)": \{ src:/gm)].map((match) => match[1]);
   assert.ok(namesInProducts, "storefront categories are derived from the shared taxonomy");
   assert.equal(MARKETPLACE_CATEGORY_NAMES.length, 22);
+  assert.deepEqual(LISTING_CATEGORIES, MARKETPLACE_CATEGORY_NAMES, "AI/vendor listing validation uses the storefront taxonomy");
   assert.equal(new Set(photoNames).size, photoNames.length, "photo mapping keys are unique");
   assert.deepEqual([...photoNames].sort(), [...MARKETPLACE_CATEGORY_NAMES].sort(), "photo mapping exactly matches canonical categories");
   assert.match(photography, /getCategoryPhotography/);
@@ -46,4 +48,14 @@ test("category photo tiles use consistent crops and the approved brand orange", 
   assert.match(css, /kj-mobile-category-image img[\s\S]*?object-fit: cover/);
   assert.match(css, /border-radius: 4px/);
   assert.match(css, /#F36F21/);
+});
+
+test("vendor product create/update and public category filters share the taxonomy", async () => {
+  const createRoute = await read("../src/app/api/seller/products/route.ts");
+  const updateRoute = await read("../src/app/api/seller/products/[id]/route.ts");
+  const publicRoute = await read("../src/app/api/products/route.ts");
+  assert.match(createRoute, /normalizeMarketplaceCategory\(body\?\.category\)/);
+  assert.match(updateRoute, /normalizeMarketplaceCategory\(body\.category\)/);
+  assert.match(publicRoute, /normalizeMarketplaceCategory\(requestedCategory\)/);
+  assert.match(publicRoute, /marketplaceCategoryAliases\(category\)/);
 });
