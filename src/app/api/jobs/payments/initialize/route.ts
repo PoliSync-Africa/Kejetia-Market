@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store, private" };
 function validHttpsUrl(value: string) { try { const parsed = new URL(value); return parsed.protocol === "https:" && Boolean(parsed.hostname) && !parsed.username && !parsed.password; } catch { return false; } }
 function validEmail(value: string) { const at = value.indexOf("@"); return at > 0 && at === value.lastIndexOf("@") && value.slice(at + 1).includes(".") && !value.includes(" "); }
-function validPhone(value: string) { const allowed = new Set("0123456789+(). -"); const trimmed = value.trim(); return trimmed.length >= 7 && trimmed.length <= 30 && [...trimmed].every(char => allowed.has(char)) && trimmed.replace(/[0-9]/g, "").length < trimmed.length; }
+function validPhone(value: string) { const allowed = new Set("0123456789+(). -"); const trimmed = value.trim(); const digits = [...trimmed].filter(char => char >= "0" && char <= "9").length; return trimmed.length >= 7 && trimmed.length <= 30 && digits >= 7 && digits <= 20 && [...trimmed].every(char => allowed.has(char)); }
 const SECRET = () => process.env.PAYSTACK_SECRET_KEY;
 
 export async function POST(request: Request) {
