@@ -144,7 +144,7 @@ export async function GET(request: Request) {
     adminEvents
   ] = await Promise.all([
     db.collection("sessions").find(
-      { userId: id, ...afterCursor("createdAt", cursor) },
+      withCursor({ userId: id }, "createdAt", cursor),
       { projection: { createdAt: 1 } }
     ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
 
@@ -154,42 +154,42 @@ export async function GET(request: Request) {
     db.collection("products").countDocuments({ sellerId: idText, status: "active" }),
 
     db.collection("products").find(
-      { sellerId: idText, ...afterCursor("updatedAt", cursor) },
+      withCursor({ sellerId: idText }, "updatedAt", cursor),
       { projection: { name: 1, status: 1, createdAt: 1, updatedAt: 1 } }
     ).sort({ updatedAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
 
     db.collection("advertising_campaigns").find(
-      { advertiserUserId: id, ...afterCursor("updatedAt", cursor) },
+      withCursor({ advertiserUserId: id }, "updatedAt", cursor),
       { projection: { name: 1, placement: 1, status: 1, billingStatus: 1, budget: 1, "payment.reference": 1, createdAt: 1, updatedAt: 1 } }
     ).sort({ updatedAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
 
     db.collection("account_sanctions").find(
-      { targetId: id, ...afterCursor("createdAt", cursor) },
+      withCursor({ targetId: id }, "createdAt", cursor),
       { projection: { action: 1, reason: 1, status: 1, createdAt: 1 } }
     ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
 
     db.collection("user_complaints").find(
-      { reporterId: id, ...afterCursor("createdAt", cursor) },
+      withCursor({ reporterId: id }, "createdAt", cursor),
       { projection: { category: 1, status: 1, subject: 1, createdAt: 1 } }
     ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
 
     db.collection("user_complaints").find(
-      { targetAccountId: id, ...afterCursor("createdAt", cursor) },
+      withCursor({ targetAccountId: id }, "createdAt", cursor),
       { projection: { category: 1, status: 1, description: 1, createdAt: 1 } }
     ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
 
     db.collection("seller_messages").find(
-      { $or: [{ senderId: { $in: ids } }, { recipientId: { $in: ids } }], ...afterCursor("createdAt", cursor) },
+      withCursor({ $or: [{ senderId: { $in: ids } }, { recipientId: { $in: ids } }] }, "createdAt", cursor),
       { projection: { senderId: 1, recipientId: 1, conversationId: 1, text: 1, createdAt: 1, readAt: 1 } }
     ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
 
     db.collection("notifications").find(
-      { recipientId: { $in: ids }, ...afterCursor("createdAt", cursor) },
+      withCursor({ recipientId: { $in: ids } }, "createdAt", cursor),
       { projection: { type: 1, title: 1, message: 1, read: 1, readAt: 1, createdAt: 1 } }
     ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray(),
 
     db.collection("admin_audit_log").find(
-      { $or: [{ actorId: { $in: ids } }, { targetId: { $in: ids } }], ...afterCursor("createdAt", cursor) },
+      withCursor({ $or: [{ actorId: { $in: ids } }, { targetId: { $in: ids } }] }, "createdAt", cursor),
       { projection: { actorId: 1, action: 1, targetType: 1, targetId: 1, reason: 1, createdAt: 1 } }
     ).sort({ createdAt: -1, _id: -1 }).limit(SOURCE_LIMIT).toArray()
   ]);
