@@ -98,8 +98,10 @@ export async function activateVerifiedJobsCareersPayment(db: Db, payment: Record
         }, { session }).toArray();
         if (renewalVacancies.length !== vacancyIds.length) throw new Error("JOBS_VACANCIES_CHANGED");
         for (const vacancy of renewalVacancies) {
+          if (vacancy.deadline instanceof Date && vacancy.deadline <= verifiedAt) throw new Error("JOBS_VACANCY_DEADLINE_PASSED");
           const base = vacancy.expiresAt instanceof Date && vacancy.expiresAt > verifiedAt ? vacancy.expiresAt : verifiedAt;
-          const nextExpiry = getJobExpiryDate(base);
+          const termExpiry = getJobExpiryDate(base);
+          const nextExpiry = vacancy.deadline instanceof Date && vacancy.deadline < termExpiry ? vacancy.deadline : termExpiry;
           if (nextExpiry > expiresAt) expiresAt = nextExpiry;
           const updatedVacancy = await db.collection("job_vacancies").updateOne(
             { _id: vacancy._id, ownerId: current.userId, status: vacancy.status, expiresAt: vacancy.expiresAt },
@@ -124,7 +126,7 @@ export async function activateVerifiedJobsCareersPayment(db: Db, payment: Record
             if ((email && !isValidEmail(email)) || (phone && !isValidPhone(phone)) || (!email && !phone)) throw new Error("JOBS_PUBLIC_CONTACT_INVALID");
           }
           const deadline = typeof content.deadline === "string" && /^\d{4}-\d{2}-\d{2}$/.test(content.deadline) ? new Date(content.deadline + "T23:59:59.999Z") : null;
-          if (deadline && (!Number.isFinite(deadline.getTime()) || deadline <= verifiedAt)) throw new Error("JOBS_VACANCY_DEADLINE_PASSED");
+          if (deadline && (!Number.isFinite(deadline.getTime()) || deadline.toISOString().slice(0, 10) !== content.deadline || deadline <= verifiedAt)) throw new Error("JOBS_VACANCY_DEADLINE_PASSED");
           const salaryDisclosure = ["not_disclosed", "range", "exact"].includes(String(content.salaryDisclosure)) ? String(content.salaryDisclosure) : "not_disclosed";
           const salaryMin = typeof content.salaryMin === "number" && Number.isFinite(content.salaryMin) && content.salaryMin >= 0 ? content.salaryMin : null;
           const salaryMax = typeof content.salaryMax === "number" && Number.isFinite(content.salaryMax) && content.salaryMax >= 0 ? content.salaryMax : null;
@@ -164,7 +166,7 @@ export async function activateVerifiedJobsCareersPayment(db: Db, payment: Record
               paymentReference: reference,
               publishedAt: now,
               activatedAt: verifiedAt,
-              expiresAt,
+              expiresAt: deadline && deadline < getJobExpiryDate(verifiedAt) ? deadline : getJobExpiryDate(verifiedAt),
               createdAt: now,
               updatedAt: now
             } },
