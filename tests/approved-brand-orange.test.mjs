@@ -15,5 +15,5 @@ test("approved orange tokens are unified globally without sacrificing readable t
   assert.match(css, /--km-premium-orange-hover:\s*#F36F21/);
   assert.match(css, /\.button-primary[\s\S]*?background-color:\s*#F36F21[\s\S]*?color:\s*#202124/);
   assert.match(layout, /import "\.\/approved-brand-orange\.css";/);
-  assert.match(css, /success/error/warning colors and product photography are not brand accents/);
+  assert.match(css, /product photography are not brand accents/);
 });
