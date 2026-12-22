@@ -62,3 +62,9 @@ html body main.storefront-rebuild-v1 .header {
   backdrop-filter: none !important;
   background-color: #fff !important;
 }
+
+
+/* WCAG contrast: charcoal ink on the brand-orange primary-action surface. */
+.button-primary {
+  color: var(--brand-orange-contrast) !important;
+}
