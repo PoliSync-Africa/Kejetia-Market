@@ -8617,3 +8617,26 @@ html body main.storefront-rebuild-v1 .kj-christmas-santa {
     font-size: 17px !important;
   }
 }
+
+
+/* Desktop category carousel: match the circular photo frames used on mobile. */
+@media (min-width: 761px) {
+  html body main.storefront-rebuild-v1 .category-rail .category-rail-photo {
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+  }
+  html body main.storefront-rebuild-v1 .category-rail .category-rail-photo img {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+  }
+}
