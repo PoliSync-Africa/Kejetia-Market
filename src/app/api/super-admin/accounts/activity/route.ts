@@ -222,7 +222,7 @@ export async function GET(request: Request) {
 
     db.collection("notifications").find(
       withCursor({ recipientId: { $in: ids } }, "createdAt", cursor),
-      { projection: { type: 1, title: 1, message: 1, read: 1, readAt: 1, createdAt: 1 } }
+      { projection: { type: 1, title: 1, read: 1, readAt: 1, createdAt: 1 } }
     ).sort({ createdAt: -1, _id: -1 }).limit(requestedPageSize + 1).toArray(),
 
     db.collection("admin_audit_log").find(
