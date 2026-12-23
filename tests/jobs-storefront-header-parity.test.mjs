@@ -50,7 +50,7 @@ test("Jobs and storefront use one shared header component and one session source
   const header = await readFile(new URL("../src/components/MarketplaceHeader.tsx", import.meta.url), "utf8");
   const session = await readFile(new URL("../src/hooks/useMarketplaceSession.ts", import.meta.url), "utf8");
   const responsive = await readFile(new URL("../src/app/marketplace-header-frame.css", import.meta.url), "utf8");
-  assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
+  assert.match(jobs, /<MarketplaceHeader>/);
   assert.match(home, /<MarketplaceHeader>/);
   assert.doesNotMatch(jobs, /MarketplaceHeaderFrame/);
   assert.doesNotMatch(home, /MarketplaceHeaderFrame/);
@@ -79,8 +79,8 @@ test("Mall and Jobs use the same messages control and signed-out return destinat
 
 test("Jobs hides only Mall category-rail variants and retains the shared header controls", async () => {
   assert.match(css, /body:has\(main\.jobs-page\)\s+:is\(\.trust-strip\.kejetia-benefits-strip,\s*\.kejetia-benefits-strip,\s*\.category-rail\)\s*\{\s*display:\s*none\s*!important;/);
-  assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
-  assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
+  assert.match(jobs, /<MarketplaceHeader>/);
+  assert.match(jobs, /className="market-announcement-carousel"/);
   assert.match(jobs, /className="container header-main marketplace-header-main jobs-mall-header"/);
   assert.match(jobs, /className="header-actions jobs-mall-header-links"/);
   assert.doesNotMatch(jobs, /className="[^"]*\btrust-strip\b[^"]*"/, "Jobs must not render the Mall-only category strip itself");
