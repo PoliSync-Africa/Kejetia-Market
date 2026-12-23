@@ -1875,7 +1875,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
       )}
 
 
-      <MarketplaceHeaderFrame>
+      <header className="header">\n      <MarketplaceHeaderFrame>
         <div className="market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
           <MarketplaceAnnouncementMarquee
             label="Marketplace announcements"
@@ -2239,7 +2239,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
           </nav>
         </div>
       </section>
-      </MarketplaceHeaderFrame>
+      </MarketplaceHeaderFrame>\n      </header>
 
       {mobileLayout ? <MobileCollections slides={MOBILE_HERO_SLIDES} onBrowse={category => applyMegaMenuSelection("", category)} /> : <section className="fresh-home-hero" aria-label="Featured shopping collections">
         <div className="fresh-home-pair"
