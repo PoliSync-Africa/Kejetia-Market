@@ -720,8 +720,9 @@
 }
 .jobs-mall-header-search input::placeholder { color: #92958c !important; }
 
-/* Jobs keeps the announcement carousel, logo/search/actions row, and job filters;
-   hide only the grey product-category navigation strip used by the Mall storefront. */
-.jobs-page .trust-strip.kejetia-benefits-strip {
+/* Jobs must never show the Mall-only grey product-category rail.
+   Scope the guard to the Jobs page so the Mall's category navigation is unchanged.
+   Cover the known legacy/current rail class names in case a shared layout injects one. */
+.jobs-page :is(.trust-strip.kejetia-benefits-strip, .kejetia-benefits-strip, .category-rail) {
   display: none !important;
 }
