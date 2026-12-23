@@ -345,3 +345,13 @@ test("Jobs front page uses high-contrast blue as primary with accessible orange 
   assert.ok(css.includes("background: #f3f6fb"), "use a light contrasting content background");
   assert.ok(css.includes("@media (max-width: 560px)"), "retain responsive mobile styling");
 });
+
+
+test("Jobs page buttons and content cards use white text with high-contrast dark fills", () => {
+  const css = read("src/app/jobs/jobs.css");
+  assert.ok(css.includes(".jobs-page button") && css.includes("color: #fff !important"), "all Jobs buttons use white text");
+  assert.ok(css.includes(".jobs-vacancy-card") && css.includes("background: #202124"), "vacancy cards use a dark fill for white text");
+  assert.ok(css.includes(".jobs-panel") && css.includes("background: #202124"), "content panels use a dark fill for white text");
+  assert.ok(css.includes("background: #9a3412"), "orange action buttons use a darker high-contrast fill");
+  assert.ok(css.includes("color: #ffb17e"), "links on dark cards use a readable light-orange accent");
+});
