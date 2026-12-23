@@ -304,7 +304,7 @@ test("header contains continuous announcements, black service ticker, support, a
   assert.match(home, /className="category-rail" aria-label="Shop by category"/);
   assert.doesNotMatch(home, /Why choose Kejetia Online Mall\?/);
   assert.doesNotMatch(home, /activeAnnouncementSet|announcementIndex/);
-  const headerEnd = home.indexOf("</header>");
+  const headerEnd = home.indexOf("</MarketplaceHeader>");
   const trustStart = home.indexOf('className="trust-strip kejetia-benefits-strip"');
   const trustEnd = home.indexOf("</section>", trustStart);
   const trustMarkup = home.slice(trustStart, trustEnd);
