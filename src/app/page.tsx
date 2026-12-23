@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: homeTitle,
     description: homeDescription,
-    url: getPublicSiteUrl(),
+    url: new URL("/", getPublicSiteUrl()).toString(),
     siteName: "Kejetia Online Mall",
     type: "website",
     images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — the best place to buy and sell in Ghana, with jobs in Ghana" }],
