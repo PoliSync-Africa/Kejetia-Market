@@ -296,13 +296,13 @@ test("Jobs & Careers oversight is enabled in the Super Admin dashboard availabil
 });
 
 
-test("Jobs routes use their own header without the global workspace hamburger and mall lockup", () => {
+test("Jobs routes use the dedicated storefront-style header and official mall logo", () => {
   const sharedUi = read("src/components/RouteAwareWorkspaceUi.tsx");
   assert.ok(sharedUi.includes('pathname !== "/jobs"'), "hide the global workspace header on the Jobs landing route");
   assert.ok(sharedUi.includes('!pathname.startsWith("/jobs/")'), "hide the global workspace header on nested Jobs routes too");
   const page = read("src/app/jobs/page.tsx");
   assert.match(page, /className="[^"]*\bjobs-header-identity\b/, "Jobs page retains its own left-side identity");
-  assert.ok(page.includes('Kejetia Online Mall</span>'), "Jobs page retains the single-line mall brand inside its own header");
+  assert.ok(page.includes('alt="KEJETIA MARKET ONLINE SHOPPING MALL"'), "Jobs page uses the official horizontal mall logo");
 });
 
 test("Jobs & Careers header uses a single-line wordmark and working storefront-style controls", () => {
@@ -313,7 +313,7 @@ test("Jobs & Careers header uses a single-line wordmark and working storefront-s
   assert.ok(page.includes('placeholder="Search jobs by title, skills, company..."'));
   assert.ok(!page.includes("Back to shopping"), "the redundant Back to shopping link is removed");
   assert.ok(page.includes("jobs-header-identity"), "menu and one-line brand are grouped to prevent grid misalignment");
-  assert.ok(page.includes("Kejetia Online Mall</span>"), "brand is rendered as one horizontal line");
+  assert.ok(page.includes('alt="KEJETIA MARKET ONLINE SHOPPING MALL"'), "brand uses the official horizontal mall logo");
   assert.ok(!page.includes("<b>Kejetia</b><strong>Online Mall</strong>"), "stacked duplicate brand text is removed");
   assert.ok(page.includes('href={signedIn === true ? "/messages" : "/account?returnTo=%2Fmessages"}'), "Messages must route to the real messages experience");
   assert.ok(page.includes('href="/contact"'), "Support opens the real support page");
