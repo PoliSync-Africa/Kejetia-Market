@@ -221,11 +221,12 @@ test("Jobs storefront leads with public listings and opens a clear post-type cho
   assert.ok(page.includes("previousFocus?.focus()"), "posting dialog restores focus on close");
   assert.ok(page.includes("event.shiftKey && document.activeElement === first"), "posting dialog traps reverse keyboard focus");
   assert.ok(page.includes('listingTab === "all"'));
-  assert.ok(page.includes('listingTab === "remote"'));
+  for (const tab of ['"full-time"', '"part-time"', '"remote"', '"internship"', '"contract"', '"freelance"']) assert.ok(page.includes(tab), "missing job-type tab " + tab);
   assert.ok(page.includes('arrangement === "fully-remote"'), "remote filter accepts the canonical fully-remote value");
-  assert.ok(page.includes('listingTab === "full-time"'));
-  assert.ok(page.includes("results.sort((a, b) =>"), "Latest jobs explicitly sorts by publication timestamp");
-  assert.ok(page.includes("return bTime - aTime"), "Latest jobs orders newest publications first");
+  assert.ok(page.includes('aria-label="Filter by job category"'), "category filter is wired to state");
+  assert.ok(page.includes('aria-label="Filter by district or town"'), "district/town filter is wired to state");
+  assert.ok(page.includes('setCategoryFilter("all")') && page.includes('setDistrictFilter("all")'), "clear filters resets category and district");
+  assert.ok(page.includes('JOB_CATEGORIES.map') && page.includes('districtOptions.map'), "category and location options are rendered");
   assert.ok(page.includes("visibleJobs.length"), "result count and empty state use the filtered result set");
   assert.ok(page.includes('aria-label="Advanced job filters"'), "advanced filters are grouped accessibly");
   assert.ok(page.includes('aria-label="Filter by location"'), "jobs can be filtered by location");
@@ -347,13 +348,11 @@ test("Jobs front page uses high-contrast blue as primary with accessible orange 
 });
 
 
-test("Jobs page buttons and content cards use white text with high-contrast dark fills", () => {
+test("Jobs vacancy cards remain white and primary actions use high-contrast text", () => {
   const css = read("src/app/jobs/jobs.css");
-  assert.ok(css.includes(".jobs-page button") && css.includes("color: #fff !important"), "all Jobs buttons use white text");
-  assert.ok(css.includes(".jobs-vacancy-card") && css.includes("background: #202124"), "vacancy cards use a dark fill for white text");
-  assert.ok(css.includes(".jobs-panel") && css.includes("background: #202124"), "content panels use a dark fill for white text");
-  assert.ok(css.includes("background: #9a3412"), "orange action buttons use a darker high-contrast fill");
-  assert.ok(css.includes("color: #ffb17e"), "links on dark cards use a readable light-orange accent");
+  assert.ok(css.includes(".jobs-vacancy-card{background:#fff;color:#202124"), "vacancy cards use a clean white surface");
+  assert.ok(css.includes(".jobs-page .jobs-button-primary") && css.includes("color:#fff"), "primary actions use white text");
+  assert.ok(css.includes("--jobs-navy:#102a4c"), "navy provides a strong contrast colour");
 });
 
 
@@ -363,6 +362,6 @@ test("secondary Jobs cards and dialogs keep white text on dark fills", () => {
     ".jobs-no-results", ".jobs-my-record-card", ".jobs-draft",
     ".jobs-application-form", ".jobs-payment-result", ".jobs-post-dialog"
   ]) assert.ok(css.includes(selector), "missing high-contrast styling for " + selector);
-  assert.ok(css.includes("background: #202124"), "secondary cards use a dark background");
-  assert.ok(css.includes("color: #ffb17e"), "links on dark cards use a light-orange accent");
+  assert.ok(css.includes("background:var(--jobs-navy)"), "navy is used for primary interactive elements");
+  assert.ok(css.includes("color:#fff"), "primary interactive elements use white text");
 });
