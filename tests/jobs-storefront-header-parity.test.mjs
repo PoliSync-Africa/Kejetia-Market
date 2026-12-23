@@ -37,3 +37,18 @@ test("Jobs header preserves compact desktop and stacked mobile layouts with redu
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css, /\.jobs-announcement \.market-announcement-lane-services/);
 });
+
+test("Jobs and storefront share one responsive header frame while keeping route-specific filters", async () => {
+  const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const frame = await readFile(new URL("../src/components/MarketplaceHeaderFrame.tsx", import.meta.url), "utf8");
+  const responsive = await readFile(new URL("../src/app/marketplace-header-frame.css", import.meta.url), "utf8");
+  assert.match(jobs, /<MarketplaceHeaderFrame[\s\S]*?jobs-mall-header/);
+  assert.match(home, /<MarketplaceHeaderFrame[\s\S]*?header-main/);
+  assert.match(frame, /export default function MarketplaceHeaderFrame/);
+  assert.match(responsive, /@media\s*\(max-width:\s*760px\)/);
+  assert.match(responsive, /min-width:\s*0/);
+  assert.match(responsive, /overflow-x:\s*auto/);
+  assert.match(jobs, /Filter jobs/);
+  assert.match(home, /Product filters/);
+});
