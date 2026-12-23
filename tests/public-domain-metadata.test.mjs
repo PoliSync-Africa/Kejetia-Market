@@ -52,6 +52,14 @@ test("homepage SEO title, description, canonical and social preview are branded 
   assert.match(homepage, /twitter:[\s\S]*?card: "summary_large_image"[\s\S]*?title: homeTitle[\s\S]*?description: homeDescription/);
 });
 
+test("product listing metadata targets shopping searches in Ghana", () => {
+  const productsPage = read("../src/app/products/page.tsx");
+  assert.ok(productsPage.includes('title: "Shop Products Online in Ghana | Kejetia Online Mall"'));
+  assert.match(productsPage, /alternates:\s*\{\s*canonical: new URL\("\/products", getPublicSiteUrl\(\)\)\.toString\(\)\s*\}/);
+  assert.match(productsPage, /openGraph:[\s\S]*?title: "Shop Products Online in Ghana \| Kejetia Online Mall"/);
+  assert.match(productsPage, /twitter:[\s\S]*?title: "Shop Products Online in Ghana \| Kejetia Online Mall"/);
+});
+
 test("Jobs in Ghana page metadata targets job seekers with a dedicated title and canonical", () => {
   const jobsLayout = read("../src/app/jobs/layout.tsx");
   assert.ok(jobsLayout.includes('const title = "Jobs in Ghana | Find Jobs on Kejetia Online Mall";'));
