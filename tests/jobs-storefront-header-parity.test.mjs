@@ -18,12 +18,12 @@ test("Jobs header exposes the storefront control labels, symbols, and menu inter
   for (const label of ["Filter", "English", "Support", "Notifications", "Messages", "Sign in"]) {
     assert.ok(jobs.includes(label), `Expected Jobs header to retain the ${label} control label`);
   }
-  assert.match(jobs, /className="[^"]*\\bheader-filter-button\\b/);
-  assert.match(jobs, /className="[^"]*\\bstorefront-language-button\\b/);
-  assert.match(jobs, /className="[^"]*\\bheader-support-action\\b/);
-  assert.match(jobs, /className="[^"]*\\bnotification-trigger\\b/);
-  assert.match(jobs, /className="[^"]*\\bmessages-header-action\\b/);
-  assert.match(jobs, /className="[^"]*\\baccount-header-action\\b/);
+  assert.match(jobs, /className="[^"]*\bheader-filter-button\b/);
+  assert.match(jobs, /className="[^"]*\bstorefront-language-button\b/);
+  assert.match(jobs, /className="[^"]*\bheader-support-action\b/);
+  assert.match(jobs, /className="[^"]*\bnotification-trigger\b/);
+  assert.match(jobs, /className="[^"]*\bmessages-header-action\b/);
+  assert.match(jobs, /className="[^"]*\baccount-header-action\b/);
   assert.match(jobs, /onMouseEnter=\{\(\) => setHeaderPopover\("workspace"\)\}/);
   assert.match(jobs, /onMouseEnter=\{\(\) => setHeaderPopover\("filter"\)\}/);
   assert.match(jobs, /onMouseEnter=\{\(\) => setHeaderPopover\("language"\)\}/);
