@@ -869,3 +869,14 @@ test("desktop homepage hero gives photography 60% of each card", async () => {
   assert.match(fix, /\.fresh-home-card-shade\s*\{\s*inset: 0 60% 0 0 !important/);
   assert.match(fix, /\.fresh-home-card-copy\s*\{[\s\S]*?width: 40% !important/);
 });
+
+test("desktop homepage hero keeps the 60% image clear of the 40% text panel", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const start = css.lastIndexOf("Fix hero overlap: the text panel and color layer");
+  assert.notEqual(start, -1, "the final hero overlap fix should exist");
+  const fix = css.slice(start);
+  assert.match(fix, /@media \(min-width: 1100px\)[\s\S]*?\.fresh-home-card-image\s*\{[\s\S]*?position: absolute !important;[\s\S]*?width: 60% !important;[\s\S]*?z-index: 0 !important/);
+  assert.match(fix, /\.fresh-home-card-shade\s*\{[\s\S]*?left: 0 !important;[\s\S]*?width: 40% !important;[\s\S]*?z-index: 1 !important/);
+  assert.match(fix, /\.fresh-home-card-copy\s*\{[\s\S]*?position: absolute !important;[\s\S]*?width: 40% !important;[\s\S]*?z-index: 2 !important/);
+  assert.match(fix, /@media \(min-width: 761px\) and \(max-width: 1099px\)/);
+});
