@@ -7,6 +7,7 @@ import JobCandidateSearch from "./JobCandidateSearch";
 import WorkspaceMenuContent from "@/components/WorkspaceMenuContent";
 import WorkspaceMenuHeader from "@/components/WorkspaceMenuHeader";
 import MarketplaceHeader from "@/components/MarketplaceHeader";
+import { useMarketplaceSession } from "@/hooks/useMarketplaceSession";
 import MarketplaceAnnouncementMarquee from "@/components/MarketplaceAnnouncementMarquee";
 import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
 import Link from "next/link";
@@ -179,7 +180,6 @@ export default function JobsPage() {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Draft | null>(null);
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
   useEffect(() => {
     let active = true;
     const refreshSession = async () => {
@@ -204,6 +204,7 @@ export default function JobsPage() {
     };
   }, []);
   const [cvBusy, setCvBusy] = useState(false);
+  const { isAuthenticated: signedIn } = useMarketplaceSession();
   const [renewalStatus, setRenewalStatus] = useState<{ profile: { exists: boolean; enabled: boolean; status: string; expiresAt: string | null }; vacancies: { count: number; enabledCount: number; expiresAt: string | null } } | null>(null);
   const [autoSaving, setAutoSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
