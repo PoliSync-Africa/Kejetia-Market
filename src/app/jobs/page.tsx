@@ -13,7 +13,7 @@ import MarketplaceAnnouncementMarquee from "@/components/MarketplaceAnnouncement
 import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
 import Link from "next/link";
 import Image from "next/image";
-import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, Headphones, MapPin, Menu, MessageCircle, Search, ShieldCheck, SlidersHorizontal, Sparkles, Trash2, UserRound } from "lucide-react";
+import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, Headphones, MapPin, Menu, MessageCircle, Search, ShieldCheck, SlidersHorizontal, Sparkles, Trash2, UserRound, Volume2 } from "lucide-react";
 import { GHANA_DISTRICTS_BY_REGION } from "../../lib/ghana-districts";
 import "./jobs.css";
 import "./jobs-modern.css";
@@ -508,7 +508,11 @@ export default function JobsPage() {
       <div className="jobs-announcement market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
         <MarketplaceAnnouncementMarquee
           label="Marketplace announcements"
-          items={[<span key="jobs-career-announcement">Find great opportunities across Ghana | Grow your career with Kejetia Online Mall | Join thousands of professionals today!</span>]}
+          items={[
+            <span key="jobs-career-help" className="jobs-announcement-item"><Headphones size={14} aria-hidden="true" /><strong>Career help in Asante Twi</strong><span>Learn about job search and available help options</span></span>,
+            <span key="jobs-across-ghana" className="jobs-announcement-item"><BriefcaseBusiness size={14} aria-hidden="true" /><strong>Find jobs across Ghana</strong><span>Explore vacancies in all 16 regions</span></span>,
+            <span key="jobs-grow-career" className="jobs-announcement-item"><Building2 size={14} aria-hidden="true" /><strong>Grow your career</strong><span>Discover new opportunities on Kejetia</span></span>
+          ]}
           secondsPerItem={11}
         />
         <MarketplaceAnnouncementPanel
@@ -525,6 +529,13 @@ export default function JobsPage() {
             <div className="market-announcement-service-item" key="advertise-with-us"><Building2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Advertise with us</strong><span className="market-announcement-service-detail">Promote your business on Kejetia Online Mall.</span><Link href="/advertise" className="market-announcement-service-action">Explore advertising <span aria-hidden="true">›</span></Link></div>
           ]}
         />
+      </div>
+      <div className="jobs-ai-strip" role="region" aria-label="Kejetia AI and job search tools">
+        <Volume2 size={19} aria-hidden="true" />
+        <strong>Kejetia AI</strong>
+        <span>Ask in Twi or get help finding the right job.</span>
+        <Link href="/support/ai" className="jobs-ai-strip-link">Try Kejetia AI <span aria-hidden="true">→</span></Link>
+        <Link href="#jobs-listings" className="jobs-ai-strip-link jobs-ai-strip-secondary">Browse jobs <span aria-hidden="true">→</span></Link>
       </div>
       <div className="container header-main marketplace-header-main jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
         <div className="workspace-menu-row jobs-header-menu-wrap jobs-header-action-wrap" onMouseEnter={() => setHeaderPopover("workspace")} onMouseLeave={() => setHeaderPopover(current => current === "workspace" ? null : current)}>
