@@ -334,3 +334,14 @@ test("Job applications use a review step and explicit sharing consent before sub
   assert.ok(form.includes("!confirmProfile || !confirmPrivacy"));
   assert.ok(form.includes("Additional information (optional)"));
 });
+
+
+test("Jobs front page uses high-contrast blue as primary with accessible orange actions and green positive states", () => {
+  const css = read("src/app/jobs/jobs.css");
+  assert.ok(css.includes("--jobs-blue: #1d4ed8"), "use the existing repository blue as the primary Jobs colour");
+  assert.ok(css.includes("background: var(--jobs-blue)"), "the Jobs hero and career header are blue-led");
+  assert.ok(css.includes("color: var(--jobs-charcoal)"), "orange action buttons use dark text for contrast");
+  assert.ok(css.includes("--jobs-green: #168447"), "preserve Kejetia green for positive states");
+  assert.ok(css.includes("background: #f3f6fb"), "use a light contrasting content background");
+  assert.ok(css.includes("@media (max-width: 560px)"), "retain responsive mobile styling");
+});
