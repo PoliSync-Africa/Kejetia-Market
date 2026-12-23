@@ -30,10 +30,10 @@ test("sitemap includes only canonical product slugs from active products and app
   assert.match(sitemap, /new URL\(\`\/product\/\$\{encodeURIComponent\(slug\)\}\`, siteUrl\)/);
   assert.match(sitemap, /approvedSellerIds = approvedSellers\.flatMap\(\(seller\) => \[String\(seller\._id\), seller\._id\]\)/);
   assert.match(sitemap, /sellerId: \{ \$in: approvedSellerIds \}/);
-  assert.match(sitemap, /slug: \{ \$type: "string", \$ne: "" \}/);
-  assert.match(sitemap, /name: \{ \$type: "string", \$regex: \/\\\\S\/ \}/);
   assert.match(sitemap, /slug: \{ \$type: "string", \$regex: PUBLIC_SLUG_PATTERN \}/);
-  assert.match(sitemap, /distinct\("category", \{[\s\S]*?slug: \{ \$type: "string", \$regex: PUBLIC_SLUG_PATTERN \}[\s\S]*?name: \{ \$type: "string", \$regex: \/\\\\S\/ \}/);
+  assert.match(sitemap, /name: \{ \$type: "string", \$regex: \/\\S\/ \}/);
+  assert.match(sitemap, /slug: \{ \$type: "string", \$regex: PUBLIC_SLUG_PATTERN \}/);
+  assert.match(sitemap, /distinct\("category", \{[\s\S]*?slug: \{ \$type: "string", \$regex: PUBLIC_SLUG_PATTERN \}[\s\S]*?name: \{ \$type: "string", \$regex: \/\\S\/ \}/);
   assert.match(sitemap, /catch(?: \(error\))? \{/);
 });
 
