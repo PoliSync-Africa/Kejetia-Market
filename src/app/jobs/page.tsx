@@ -576,7 +576,7 @@ export default function JobsPage() {
         <nav className="header-actions jobs-mall-header-links" aria-label="Jobs navigation">
           <div className="jobs-header-action-wrap jobs-language-menu storefront-language-wrap" onMouseEnter={() => setHeaderPopover("language")} onMouseLeave={() => setHeaderPopover(current => current === "language" ? null : current)}>
             <button type="button" className="jobs-header-action storefront-language-button" aria-label="Choose language" aria-haspopup="menu" aria-expanded={headerPopover === "language"} onClick={() => toggleHeaderPopover("language")}>
-              <Globe2 size={18} aria-hidden="true"/><span>{headerLanguage === "tw" ? "Twi" : headerLanguage === "fr" ? "Français" : "English"}</span><ChevronDown size={13} aria-hidden="true"/>
+              <span className="storefront-country-flag" role="img" aria-label="Ghana flag" title="Ghana"><span className="storefront-country-flag-star" aria-hidden="true">★</span></span><Globe2 size={18} aria-hidden="true"/><span>{headerLanguage === "tw" ? "Asante Twi" : headerLanguage === "fr" ? "Français" : "English"}</span><ChevronDown size={13} aria-hidden="true"/>
             </button>
             {headerPopover === "language" && <div className="jobs-header-popover" role="menu" aria-label="Choose language">
               <strong>Language</strong>
