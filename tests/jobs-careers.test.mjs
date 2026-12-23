@@ -308,7 +308,7 @@ test("Jobs routes use the dedicated storefront-style header and official mall lo
 test("Jobs & Careers header uses a single-line wordmark and working storefront-style controls", () => {
   const page = read("src/app/jobs/page.tsx");
   const css = read("src/app/jobs/jobs.css");
-  assert.ok(page.includes('className="jobs-mall-header"'));
+  assert.match(page, /className="[^"]*\bjobs-mall-header\b/, "Jobs header keeps the stable root class while allowing shared layout classes");
   assert.ok(!page.includes('src="/kejetia-logo-square-512.png"'), "avoid a second logo lockup beside the one-line wordmark");
   assert.ok(page.includes('placeholder="Search jobs by title, skills, company..."'));
   assert.ok(!page.includes("Back to shopping"), "the redundant Back to shopping link is removed");

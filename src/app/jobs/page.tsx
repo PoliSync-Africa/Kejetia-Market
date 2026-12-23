@@ -7,9 +7,10 @@ import JobCandidateSearch from "./JobCandidateSearch";
 import WorkspaceMenuContent from "@/components/WorkspaceMenuContent";
 import WorkspaceMenuHeader from "@/components/WorkspaceMenuHeader";
 import MarketplaceAnnouncementMarquee from "@/components/MarketplaceAnnouncementMarquee";
+import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
 import Link from "next/link";
 import Image from "next/image";
-import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, LifeBuoy, MapPin, Menu, MessageCircle, Search, ShieldCheck, SlidersHorizontal, Trash2, UserRound } from "lucide-react";
+import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, Headphones, MapPin, Menu, MessageCircle, Search, ShieldCheck, SlidersHorizontal, Sparkles, Trash2, UserRound } from "lucide-react";
 import { GHANA_DISTRICTS_BY_REGION } from "../../lib/ghana-districts";
 import "./jobs.css";
 import "./jobs-modern.css";
@@ -499,16 +500,31 @@ export default function JobsPage() {
 
   return <main className="jobs-page">
     <div className="jobs-shell">
-      <div className="jobs-announcement" aria-label="Career announcements">
+      <header className="header jobs-header-shell">
+      <div className="jobs-announcement market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
         <MarketplaceAnnouncementMarquee
-          label="Jobs and Careers announcements"
-          items={[<span key="jobs-career-announcement">Find great opportunities across Ghana | Grow your career with Kejetia Online Mall Join thousands of professionals today!</span>]}
+          label="Marketplace announcements"
+          items={[<span key="jobs-career-announcement">Find great opportunities across Ghana | Grow your career with Kejetia Online Mall | Join thousands of professionals today!</span>]}
           secondsPerItem={11}
         />
+        <MarketplaceAnnouncementPanel
+          id="jobs-marketplace-services"
+          label="Marketplace services"
+          className="market-announcement-lane-services"
+          viewportClassName="market-announcement-service-viewport"
+          trackClassName="market-announcement-service-track"
+          interval={6800}
+          items={[
+            <div className="market-announcement-service-item" key="jobs-careers"><BriefcaseBusiness size={14} strokeWidth={2} aria-hidden="true" /><strong>Find jobs in Ghana</strong><span className="market-announcement-service-detail">Explore vacancies across all 16 regions.</span><Link href="/jobs" className="market-announcement-service-action">Explore jobs <span aria-hidden="true">›</span></Link></div>,
+            <div className="market-announcement-service-item" key="sell-on-kejetia"><Building2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Grow your business</strong><span className="market-announcement-service-detail">Reach shoppers across Ghana.</span><Link href="/seller/register" className="market-announcement-service-action">Register as a vendor <span aria-hidden="true">›</span></Link></div>,
+            <div className="market-announcement-service-item" key="kejetia-support"><Headphones size={14} strokeWidth={2} aria-hidden="true" /><strong>Need help?</strong><span className="market-announcement-service-detail">Get support for your account or listings.</span><Link href="/help" className="market-announcement-service-action">Visit support <span aria-hidden="true">›</span></Link></div>,
+            <div className="market-announcement-service-item" key="advertise-with-us"><Building2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Advertise with us</strong><span className="market-announcement-service-detail">Promote your business on Kejetia Online Mall.</span><Link href="/advertise" className="market-announcement-service-action">Explore advertising <span aria-hidden="true">›</span></Link></div>
+          ]}
+        />
       </div>
-      <header className="jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
-        <div className="jobs-header-menu-wrap jobs-header-action-wrap">
-          <button type="button" className="jobs-header-menu-button" aria-label={headerPopover === "workspace" ? "Close workspace menu" : "Open workspace menu"} aria-expanded={headerPopover === "workspace"} aria-controls="jobs-workspace-menu" onClick={() => toggleHeaderPopover("workspace")}>
+      <div className="container header-main jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
+        <div className="jobs-header-menu-wrap jobs-header-action-wrap" onMouseEnter={() => setHeaderPopover("workspace")} onMouseLeave={() => setHeaderPopover(current => current === "workspace" ? null : current)}>
+          <button type="button" className="icon-button workspace-menu-toggle global-workspace-toggle jobs-header-menu-button" aria-label={headerPopover === "workspace" ? "Close workspace menu" : "Open workspace menu"} aria-expanded={headerPopover === "workspace"} aria-controls="jobs-workspace-menu" onClick={() => toggleHeaderPopover("workspace")}>
             <Menu size={23} strokeWidth={2.2} aria-hidden="true"/>
           </button>
           {headerPopover === "workspace" && <div className="workspace-menu-panel workspace-menu-panel-grouped jobs-workspace-popover" id="jobs-workspace-menu" role="dialog" aria-label="Kejetia workspace menu">
@@ -517,17 +533,17 @@ export default function JobsPage() {
           </div>}
         </div>
         <div className="jobs-header-brand-group jobs-header-identity">
-          <Link href="/" className="jobs-mall-brand" aria-label="Kejetia Online Mall home">
+          <Link href="/" className="jobs-mall-brand brand brand-logo-link brand-lockup-motion" aria-label="Kejetia Online Mall home">
             <Image src="/kejetia-market-logo-1140.webp" alt="KEJETIA MARKET ONLINE SHOPPING MALL" width={1140} height={380} sizes="(max-width: 380px) 120px, (max-width: 760px) 145px, 150px" priority unoptimized/>
           </Link>
         </div>
-        <form className="jobs-mall-header-search" onSubmit={searchJobs}>
+        <form className="jobs-mall-header-search search-bar kejetia-ai-search-bar" onSubmit={searchJobs}>
           <Search size={19} aria-hidden="true"/>
           <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs by title, skills, company..." aria-label="Search jobs by title, skills or company"/>
-          <button type="submit" aria-label="Search jobs with AI">AI</button>
+          <button type="submit" className="search-submit-icon kejetia-ai-submit" aria-label="Search jobs" title="Search jobs"><Sparkles size={18} strokeWidth={1.9} aria-hidden="true"/></button>
         </form>
-        <div className="jobs-header-filter-wrap jobs-header-action-wrap">
-          <button type="button" className="jobs-header-action jobs-header-filter-button" aria-label="Open job filters" aria-haspopup="dialog" aria-expanded={headerPopover === "filter"} onClick={() => toggleHeaderPopover("filter")}>
+        <div className="jobs-header-filter-wrap header-filter-wrap jobs-header-action-wrap" onMouseEnter={() => setHeaderPopover("filter")} onMouseLeave={() => setHeaderPopover(current => current === "filter" ? null : current)}>
+          <button type="button" className="jobs-header-action jobs-header-filter-button header-filter-button" aria-label="Open job filters" aria-haspopup="dialog" aria-expanded={headerPopover === "filter"} onClick={() => toggleHeaderPopover("filter")}>
             <SlidersHorizontal size={17} aria-hidden="true"/><span>Filter</span>
           </button>
           {headerPopover === "filter" && <div className="jobs-header-popover jobs-filter-popover" role="dialog" aria-label="Filter job opportunities">
@@ -542,9 +558,9 @@ export default function JobsPage() {
             <button type="button" className="jobs-filter-clear" onClick={() => { setCategoryFilter("all"); setRegionFilter("all"); setDistrictFilter("all"); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setSalaryMinFilter(""); setSalaryMaxFilter(""); }}>Clear filters</button>
           </div>}
         </div>
-        <nav className="jobs-mall-header-links" aria-label="Jobs navigation">
-          <div className="jobs-header-action-wrap jobs-language-menu">
-            <button type="button" className="jobs-header-action" aria-label="Choose language" aria-haspopup="menu" aria-expanded={headerPopover === "language"} onClick={() => toggleHeaderPopover("language")}>
+        <nav className="header-actions jobs-mall-header-links" aria-label="Jobs navigation">
+          <div className="jobs-header-action-wrap jobs-language-menu storefront-language-wrap" onMouseEnter={() => setHeaderPopover("language")} onMouseLeave={() => setHeaderPopover(current => current === "language" ? null : current)}>
+            <button type="button" className="jobs-header-action storefront-language-button" aria-label="Choose language" aria-haspopup="menu" aria-expanded={headerPopover === "language"} onClick={() => toggleHeaderPopover("language")}>
               <Globe2 size={18} aria-hidden="true"/><span>{headerLanguage === "tw" ? "Twi" : headerLanguage === "fr" ? "Français" : "English"}</span><ChevronDown size={13} aria-hidden="true"/>
             </button>
             {headerPopover === "language" && <div className="jobs-header-popover" role="menu" aria-label="Choose language">
@@ -554,14 +570,15 @@ export default function JobsPage() {
               <button type="button" role="menuitemradio" aria-checked={headerLanguage === "fr"} onClick={() => chooseHeaderLanguage("fr")}>Français {headerLanguage === "fr" ? "✓" : ""}</button>
             </div>}
           </div>
-          <div className="jobs-header-action-wrap">
-            <button type="button" className="jobs-header-action" aria-label="Support" aria-haspopup="menu" aria-expanded={headerPopover === "support"} onClick={() => toggleHeaderPopover("support")}><LifeBuoy size={18} aria-hidden="true"/><span>Support</span><ChevronDown size={13} aria-hidden="true"/></button>
+          <div className="jobs-header-action-wrap header-support-menu-wrap" onMouseEnter={() => setHeaderPopover("support")} onMouseLeave={() => setHeaderPopover(current => current === "support" ? null : current)}>
+            <button type="button" className="jobs-header-action header-action header-support-action" aria-label="Support" aria-haspopup="menu" aria-expanded={headerPopover === "support"} onClick={() => toggleHeaderPopover("support")}><Headphones size={18} aria-hidden="true"/><span>Support</span><ChevronDown size={13} aria-hidden="true"/></button>
             {headerPopover === "support" && <div className="jobs-header-popover" role="menu" aria-label="Support options"><strong>How can we help?</strong><Link role="menuitem" href="/help">Help centre</Link><Link role="menuitem" href="/contact">Contact support</Link><Link role="menuitem" href="/support/ai">Kejetia AI assistant</Link></div>}
           </div>
-          <Link href={signedIn === true ? "/?notifications=1" : "/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"} className="jobs-header-icon-action" aria-label="Notifications" title="Notifications"><Bell size={19} aria-hidden="true"/></Link>
-          <Link href={signedIn === true ? "/messages" : "/account?returnTo=%2Fmessages"} className="jobs-header-icon-action" aria-label="Messages" title="Messages"><MessageCircle size={19} aria-hidden="true"/></Link>
-          <Link href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile" className="jobs-profile-action" aria-label={signedIn === true ? "Profile" : "Sign in"} title={signedIn === true ? "Profile" : "Sign in"}><UserRound size={17} aria-hidden="true"/><span>{signedIn === true ? "Profile" : "Sign in"}</span><ChevronDown size={13} aria-hidden="true"/></Link>
+          <Link href={signedIn === true ? "/?notifications=1" : "/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"} className="jobs-header-icon-action header-action notification-trigger" aria-label="Notifications" title="Notifications"><Bell size={19} aria-hidden="true"/><span>Notifications</span></Link>
+          <Link href={signedIn === true ? "/messages" : "/account?returnTo=%2Fmessages"} className="jobs-header-icon-action header-action messages-header-action" aria-label="Messages" title="Messages"><MessageCircle size={19} aria-hidden="true"/><span>Messages</span></Link>
+          <Link href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile" className="jobs-profile-action header-action account-header-action" aria-label={signedIn === true ? "Profile" : "Sign in"} title={signedIn === true ? "Profile" : "Sign in"}><UserRound size={17} aria-hidden="true"/><span>{signedIn === true ? "Profile" : "Sign in"}</span><ChevronDown size={13} aria-hidden="true"/></Link>
         </nav>
+      </div>
       </header>
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
