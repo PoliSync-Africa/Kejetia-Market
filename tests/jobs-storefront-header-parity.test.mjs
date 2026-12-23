@@ -38,17 +38,23 @@ test("Jobs header preserves compact desktop and stacked mobile layouts with redu
   assert.match(css, /\.jobs-announcement \.market-announcement-lane-services/);
 });
 
-test("Jobs and storefront share one responsive header frame while keeping route-specific filters", async () => {
+test("Jobs and storefront use one shared header component and one session source", async () => {
   const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  const frame = await readFile(new URL("../src/components/MarketplaceHeaderFrame.tsx", import.meta.url), "utf8");
+  const header = await readFile(new URL("../src/components/MarketplaceHeader.tsx", import.meta.url), "utf8");
+  const session = await readFile(new URL("../src/hooks/useMarketplaceSession.ts", import.meta.url), "utf8");
   const responsive = await readFile(new URL("../src/app/marketplace-header-frame.css", import.meta.url), "utf8");
-  assert.match(jobs, /<MarketplaceHeaderFrame[\s\S]*?jobs-mall-header/);
-  assert.match(home, /<MarketplaceHeaderFrame[\s\S]*?header-main/);
-  assert.match(frame, /export default function MarketplaceHeaderFrame/);
+  assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
+  assert.match(home, /<MarketplaceHeader>/);
+  assert.doesNotMatch(jobs, /MarketplaceHeaderFrame/);
+  assert.doesNotMatch(home, /MarketplaceHeaderFrame/);
+  assert.match(header, /export default function MarketplaceHeader/);
+  assert.match(session, /fetch\("\/api\/auth\/me"/);
+  assert.match(jobs, /useMarketplaceSession/);
+  assert.match(home, /useMarketplaceSession/);
   assert.match(responsive, /@media\s*\(max-width:\s*760px\)/);
-  assert.match(responsive, /min-width:\s*0/);
-  assert.match(responsive, /overflow-x:\s*auto/);
+  assert.match(responsive, /@media\s*\(max-width:\s*360px\)/);
+  assert.match(responsive, /@media\s*\(min-width:\s*761px\)\s*and\s*\(max-width:\s*1099px\)/);
   assert.match(jobs, /Filter jobs/);
   assert.match(home, /Product filters/);
 });
