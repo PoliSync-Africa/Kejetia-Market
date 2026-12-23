@@ -88,7 +88,7 @@ export default function JobsPage() {
     }
     const normalizedLocation = locationFilter.trim().toLowerCase();
     if (normalizedLocation) results = results.filter(job => String(job.location || "").toLowerCase().includes(normalizedLocation));
-    if (regionFilter !== "all") results = results.filter(job => String(job.location || "").toLowerCase().includes(regionFilter.toLowerCase()));
+    if (regionFilter !== "all" && districtFilter === "all") results = results.filter(job => String(job.location || "").toLowerCase().includes(regionFilter.toLowerCase()));
     if (districtFilter !== "all") { const districtName = districtFilter.toLowerCase().replace(/\s+(metropolitan|municipal|district)$/, ""); results = results.filter(job => String(job.location || "").toLowerCase().includes(districtName)); }
     if (categoryFilter !== "all") results = results.filter(job => inferJobCategory(job) === categoryFilter);
     const minimumSalary = salaryMinFilter.trim() === "" ? null : Number(salaryMinFilter);
