@@ -64,3 +64,14 @@ test("Jobs and storefront use one shared header component and one session source
   assert.match(jobs, /Filter jobs/);
   assert.match(home, /Product filters/);
 });
+
+
+test("Mall and Jobs use the same messages control and signed-out return destination", async () => {
+  const shared = await readFile(new URL("../src/components/MarketplaceMessagesLink.tsx", import.meta.url), "utf8");
+  assert.match(jobs, /<MarketplaceMessagesLink authenticated=\{signedIn === true\}/);
+  assert.match(storefront, /<MarketplaceMessagesLink[\s\S]*?authenticated=\{isAuthenticated\}/);
+  assert.match(shared, /authenticated \? "\/messages" : "\/account\?returnTo=%2Fmessages"/);
+  assert.match(shared, /children: ReactNode/);
+  assert.match(jobs, /<MessageCircle size=\{19\} aria-hidden="true"\/><span>Messages<\/span><\/MarketplaceMessagesLink>/);
+  assert.match(storefront, /messages-head-icon/);
+});
