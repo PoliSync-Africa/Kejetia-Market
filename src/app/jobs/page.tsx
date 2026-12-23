@@ -481,22 +481,25 @@ export default function JobsPage() {
 
   return <main className="jobs-page">
     <div className="jobs-shell">
+      <div className="jobs-announcement" aria-label="Career announcements">
+        <div className="jobs-announcement-orange"><span aria-hidden="true">⚑</span> Find great opportunities across Ghana <span className="jobs-announcement-divider">|</span> Grow your career with Kejetia Online Mall</div>
+        <div className="jobs-announcement-ink"><span aria-hidden="true">★</span> Join thousands of professionals today!</div>
+      </div>
       <header className="jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
-        <Link href="/" className="jobs-mall-brand"><Image src="/kejetia-logo-square-512.png" alt="" width={38} height={38} priority/><span>Kejetia Online Mall</span></Link>
-        <form className="jobs-mall-header-search" onSubmit={searchJobs}><Search size={18}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs, skills or locations" aria-label="Search jobs, skills or locations"/><button type="submit">Search jobs</button></form>
-        <nav className="jobs-mall-header-links" aria-label="Jobs navigation"><button type="button" onClick={() => { const next = activeWorkspace === "account" ? "none" : "account"; setActiveWorkspace(next); if (next === "account") window.setTimeout(() => document.getElementById("jobs-account")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}>My Jobs</button><Link href="/">Back to shopping</Link></nav>
+        <button className="jobs-menu-button" type="button" aria-label="Open Jobs workspace" onClick={() => { const next = activeWorkspace === "work" ? "none" : "work"; setActiveWorkspace(next); if (next === "work") window.setTimeout(() => document.getElementById("jobs-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}>☰</button>
+        <Link href="/" className="jobs-mall-brand"><Image src="/kejetia-logo-square-512.png" alt="" width={42} height={42} priority/><span><b>Kejetia</b><strong>Online Mall</strong></span></Link>
+        <form className="jobs-mall-header-search" onSubmit={searchJobs}><Search size={20}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs by title, skills, company..." aria-label="Search jobs by title, skills or company"/><button type="submit" aria-label="Search jobs with AI">AI</button></form>
+        <nav className="jobs-mall-header-links" aria-label="Jobs navigation"><button type="button" className="jobs-language-button" onClick={() => {}}>English⌄</button><Link href="/contact">Support</Link><button type="button" aria-label="My jobs and notifications" onClick={() => { const next = activeWorkspace === "account" ? "none" : "account"; setActiveWorkspace(next); if (next === "account") window.setTimeout(() => document.getElementById("jobs-account")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}>♧</button><button type="button" aria-label="Messages" onClick={() => { const next = activeWorkspace === "account" ? "none" : "account"; setActiveWorkspace(next); if (next === "account") window.setTimeout(() => document.getElementById("jobs-account")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}>✉</button><button type="button" className="jobs-sign-in" onClick={() => { const next = activeWorkspace === "account" ? "none" : "account"; setActiveWorkspace(next); if (next === "account") window.setTimeout(() => document.getElementById("jobs-account")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}>Sign In</button></nav>
       </header>
-      <nav className="jobs-breadcrumb"><Link href="/">Kejetia Online Mall</Link><span>/</span><span>Jobs & Careers</span></nav>
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
-          <span className="jobs-eyebrow"><BriefcaseBusiness size={15}/> JOBS & CAREERS</span>
-          <h1>Find the right opportunity</h1>
-          <p>Search current vacancies, compare roles and apply using the method provided by each employer.</p>
+          <span className="jobs-eyebrow">KEJETIA CAREERS</span>
+          <h1>Find work.<br/>Build your <em>future.</em></h1>
+          <p>Discover amazing job opportunities in Ghana</p>
+          <div className="jobs-hero-actions"><button type="button" className="jobs-button jobs-button-primary" onClick={() => document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Browse Jobs <span aria-hidden="true">→</span></button><button type="button" className="jobs-button jobs-button-secondary" onClick={() => setPostChooserOpen(true)}>Post a Job</button></div>
         </div>
-        <div className="jobs-hero-panel"><ShieldCheck size={22}/><strong>Built for your next career move</strong><p>Explore opportunities across Ghana, prepare a professional profile, or create a vacancy when you are hiring.</p><button type="button" className="jobs-button jobs-button-secondary" onClick={() => setPostChooserOpen(true)}>Job seeker or employer? <span aria-hidden="true">＋</span></button></div>
+        <div className="jobs-hero-panel" aria-label="Career opportunities in Ghana"><div className="jobs-hero-photo-overlay"><strong>Find your next opportunity</strong><span>Careers across Ghana</span></div></div>
       </header>
-
-      <JobSearchAssistant onSearch={value => { setQuery(value); void loadJobs(value).catch(reason => setError(reason instanceof Error ? reason.message : "Search failed.")); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
 
       <nav className="jobs-shortcuts" aria-label="Jobs and Careers tools">
         <button type="button" onClick={() => document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Explore vacancies</button>
@@ -521,6 +524,7 @@ export default function JobsPage() {
         </section>
       </div>}
 
+      <div className="jobs-results-layout"><div className="jobs-main-column">
       <section className="jobs-listings" id="jobs-listings">
         <div className="jobs-listings-heading"><div><span className="jobs-section-label">FIND YOUR NEXT ROLE</span><h2>{listingTab === "all" ? "Explore published jobs" : listingTab === "remote" ? "Remote jobs" : listingTab === "full-time" ? "Full-time jobs" : listingTab === "part-time" ? "Part-time jobs" : listingTab === "internship" ? "Internship jobs" : listingTab === "contract" ? "Contract jobs" : "Freelance jobs"}</h2><p>Browse current vacancies and narrow the results to the opportunity you want.</p></div><span className="jobs-results-count">{visibleJobs.length} {visibleJobs.length === 1 ? "job" : "jobs"}</span></div>
         <div className="jobs-listing-tabs" role="group" aria-label="Filter job listings">
@@ -565,6 +569,10 @@ export default function JobsPage() {
           </article>;
         })}</div>}
       </section>
+      </div><aside className="jobs-right-rail" aria-label="Job search assistance">
+        <JobSearchAssistant onSearch={value => { setQuery(value); void loadJobs(value).catch(reason => setError(reason instanceof Error ? reason.message : "Search failed.")); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
+        <button type="button" className="jobs-post-job-card" onClick={() => setPostChooserOpen(true)}><span className="jobs-post-job-icon">▣</span><span><strong>Post a Job</strong><small>Reach top talent in Ghana</small></span><b aria-hidden="true">→</b></button>
+      </aside></div>
       <JobCandidateSearch />
 
       {activeWorkspace === "work" && <div className="jobs-workspace-grid" id="jobs-workspace">
