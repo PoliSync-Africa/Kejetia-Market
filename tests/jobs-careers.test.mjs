@@ -296,13 +296,21 @@ test("Jobs & Careers oversight is enabled in the Super Admin dashboard availabil
 });
 
 
-test("Jobs & Careers uses a career-specific mall header and keeps shopping features behind an explicit return link", () => {
+test("Jobs & Careers header uses a single-line wordmark and working storefront-style controls", () => {
   const page = read("src/app/jobs/page.tsx");
   const css = read("src/app/jobs/jobs.css");
   assert.ok(page.includes('className="jobs-mall-header"'));
   assert.ok(page.includes('src="/kejetia-logo-square-512.png"'));
   assert.ok(page.includes('placeholder="Search jobs by title, skills, company..."'));
-  assert.ok(page.includes("Back to shopping"));
+  assert.ok(!page.includes("Back to shopping"), "the redundant Back to shopping link is removed");
+  assert.ok(page.includes("jobs-header-identity"), "menu and one-line brand are grouped to prevent grid misalignment");
+  assert.ok(page.includes("Kejetia Online Mall</span>"), "brand is rendered as one horizontal line");
+  assert.ok(!page.includes("<b>Kejetia</b><strong>Online Mall</strong>"), "stacked duplicate brand text is removed");
+  assert.ok(page.includes('href="/messages"') || page.includes('href={isAuthenticated ? "/messages" : "/account?returnTo=%2Fmessages"}'), "Messages must route to the real messages experience");
+  assert.ok(page.includes('href="/contact"'), "Support opens the real support page");
+  assert.ok(page.includes('href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"'), "Profile opens the real account/profile flow");
+  assert.ok(page.includes('href="/?notifications=1"') || page.includes('href="/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"'), "Notifications open the storefront notification panel or its sign-in flow");
+  assert.ok(page.includes("jobs-language-menu"), "language control must expose selectable languages rather than static text");
   assert.ok(page.includes("<h1>Find work.<br/>Build your <em>future.</em></h1>"));
   assert.ok(page.includes("Discover amazing job opportunities in Ghana"));
   assert.ok(!page.includes("<h1>Find jobs. Build your future.</h1>"));
