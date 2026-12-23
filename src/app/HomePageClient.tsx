@@ -3,6 +3,7 @@ import { getResponsiveHeroImageSrcSet, getResponsiveHeroImageUrl } from "@/lib/h
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import MarketplaceHeaderFrame from "@/components/MarketplaceHeaderFrame";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
@@ -1873,7 +1874,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
       )}
 
 
-      <header className="header">
+      <MarketplaceHeaderFrame>
         <div className="market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
           <MarketplaceAnnouncementMarquee
             label="Marketplace announcements"
@@ -1960,7 +1961,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
             ]}
           />
         </div>
-        <div className={mobileMenu ? "container header-main workspace-menu-is-open" : "container header-main"}>
+        <div className={mobileMenu ? "container header-main marketplace-header-main workspace-menu-is-open" : "container header-main marketplace-header-main"}>
           <div className="workspace-menu-row">
             <button type="button" className="icon-button workspace-menu-toggle global-workspace-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} aria-controls="homepage-workspace-menu" onClick={() => toggleDropdownByUser("workspace", mobileMenu, setMobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
             {mobileMenu && <div id="homepage-workspace-menu" className="workspace-menu-panel workspace-menu-panel-grouped" role="dialog" aria-label="Kejetia workspace menu">
@@ -2237,7 +2238,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
           </nav>
         </div>
       </section>
-      </header>
+      </MarketplaceHeaderFrame>
 
       {mobileLayout ? <MobileCollections slides={MOBILE_HERO_SLIDES} onBrowse={category => applyMegaMenuSelection("", category)} /> : <section className="fresh-home-hero" aria-label="Featured shopping collections">
         <div className="fresh-home-pair"
