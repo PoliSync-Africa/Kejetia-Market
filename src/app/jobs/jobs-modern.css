@@ -721,8 +721,9 @@
 .jobs-mall-header-search input::placeholder { color: #92958c !important; }
 
 /* Jobs must never show the Mall-only grey product-category rail.
-   Scope the guard to the Jobs page so the Mall's category navigation is unchanged.
-   Cover the known legacy/current rail class names in case a shared layout injects one. */
-.jobs-page :is(.trust-strip.kejetia-benefits-strip, .kejetia-benefits-strip, .category-rail) {
+   The rail may be injected as a sibling by shared storefront styles, so scope by
+   the presence of the Jobs route root rather than requiring it to be a descendant.
+   This leaves the Mall route and its category navigation untouched. */
+body:has(main.jobs-page) :is(.trust-strip.kejetia-benefits-strip, .kejetia-benefits-strip, .category-rail) {
   display: none !important;
 }
