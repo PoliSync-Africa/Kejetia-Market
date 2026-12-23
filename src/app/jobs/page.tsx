@@ -5,8 +5,7 @@ import JobApplicationForm from "./JobApplicationForm";
 import JobSearchAssistant from "./JobSearchAssistant";
 import JobCandidateSearch from "./JobCandidateSearch";
 import Link from "next/link";
-import Image from "next/image";
-import { Bell, BriefcaseBusiness, Building2, FileText, Mail, MapPin, Menu, Search, ShieldCheck, Trash2 } from "lucide-react";
+import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe, Headset, MapPin, Menu, MessageCircle, Search, ShieldCheck, Trash2, UserRound } from "lucide-react";
 import { GHANA_DISTRICTS_BY_REGION } from "../../lib/ghana-districts";
 import "./jobs.css";
 import "./jobs-modern.css";
@@ -52,6 +51,15 @@ export default function JobsPage() {
   const [formStep, setFormStep] = useState(0);
   const [postChooserOpen, setPostChooserOpen] = useState(false);
   const [activeWorkspace, setActiveWorkspace] = useState<"none" | "work" | "account">("none");
+  const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
+  const [selectedLanguage, setSelectedLanguage] = useState<"en" | "tw" | "fr">("en");
+
+  useEffect(() => {
+    try {
+      const savedLanguage = window.localStorage.getItem("kejetia-language");
+      if (savedLanguage === "en" || savedLanguage === "tw" || savedLanguage === "fr") setSelectedLanguage(savedLanguage);
+    } catch { /* Language selection remains available when storage is disabled. */ }
+  }, []);
   const [listingTab, setListingTab] = useState<"all" | "full-time" | "part-time" | "remote" | "internship" | "contract" | "freelance">("all");
   const [content, setContent] = useState<Record<string, unknown>>(emptyContent("seeker_profile"));
   const [drafts, setDrafts] = useState<Draft[]>([]);
@@ -486,10 +494,25 @@ export default function JobsPage() {
         <div className="jobs-announcement-ink"><span aria-hidden="true">★</span> Join thousands of professionals today!</div>
       </div>
       <header className="jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
-        <button className="jobs-menu-button" type="button" aria-label="Open Jobs workspace" onClick={() => { const next = activeWorkspace === "work" ? "none" : "work"; setActiveWorkspace(next); if (next === "work") window.setTimeout(() => document.getElementById("jobs-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}><Menu size={24}/></button>
-        <Link href="/" className="jobs-mall-brand"><Image src="/kejetia-logo-square-512.png" alt="" width={42} height={42} priority/><span><b>Kejetia</b><strong>Online Mall</strong></span></Link>
-        <form className="jobs-mall-header-search" onSubmit={searchJobs}><Search size={20}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs by title, skills, company..." aria-label="Search jobs by title, skills or company"/><button type="submit" aria-label="Search jobs with AI">AI</button></form>
-        <nav className="jobs-mall-header-links" aria-label="Jobs navigation"><span className="jobs-language-button">English⌄</span><Link href="/" className="jobs-return-shopping">Back to shopping</Link><Link href="/contact">Support</Link><button type="button" aria-label="My jobs and notifications" onClick={() => { const next = activeWorkspace === "account" ? "none" : "account"; setActiveWorkspace(next); if (next === "account") window.setTimeout(() => document.getElementById("jobs-account")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}><Bell size={22}/></button><button type="button" aria-label="Messages" onClick={() => { const next = activeWorkspace === "account" ? "none" : "account"; setActiveWorkspace(next); if (next === "account") window.setTimeout(() => document.getElementById("jobs-account")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}><Mail size={22}/></button><button type="button" className="jobs-sign-in" onClick={() => { const next = activeWorkspace === "account" ? "none" : "account"; setActiveWorkspace(next); if (next === "account") window.setTimeout(() => document.getElementById("jobs-account")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}>Sign In</button></nav>
+        <div className="jobs-header-identity">
+          <button className="jobs-menu-button" type="button" aria-label={activeWorkspace === "work" ? "Close Jobs workspace" : "Open Jobs workspace"} aria-expanded={activeWorkspace === "work"} onClick={() => { const next = activeWorkspace === "work" ? "none" : "work"; setActiveWorkspace(next); if (next === "work") window.setTimeout(() => document.getElementById("jobs-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}><Menu size={22}/></button>
+          <Link href="/" className="jobs-mall-brand" aria-label="Kejetia Online Mall home"><span>Kejetia Online Mall</span></Link>
+        </div>
+        <form className="jobs-mall-header-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs by title, skills, company..." aria-label="Search jobs by title, skills or company"/><button type="submit" aria-label="Search jobs">Search</button></form>
+        <nav className="jobs-mall-header-links" aria-label="Jobs navigation">
+          <div className="jobs-language-wrap">
+            <button type="button" className="jobs-header-action jobs-language-button" aria-label="Choose language" aria-haspopup="menu" aria-expanded={languageMenuOpen} onClick={() => setLanguageMenuOpen(open => !open)}><Globe size={17}/><span>{selectedLanguage === "tw" ? "Asante Twi" : selectedLanguage === "fr" ? "Français" : "English"}</span><ChevronDown size={13}/></button>
+            {languageMenuOpen && <div className="jobs-language-menu" role="menu" aria-label="Choose language">
+              <button type="button" role="menuitem" aria-current={selectedLanguage === "en" ? "true" : undefined} onClick={() => { setSelectedLanguage("en"); try { window.localStorage.setItem("kejetia-language", "en"); } catch {} window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: "en" })); setLanguageMenuOpen(false); }}>English {selectedLanguage === "en" ? "✓" : ""}</button>
+              <button type="button" role="menuitem" aria-current={selectedLanguage === "tw" ? "true" : undefined} onClick={() => { setSelectedLanguage("tw"); try { window.localStorage.setItem("kejetia-language", "tw"); } catch {} window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: "tw" })); setLanguageMenuOpen(false); }}>Asante Twi {selectedLanguage === "tw" ? "✓" : ""}</button>
+              <button type="button" role="menuitem" aria-current={selectedLanguage === "fr" ? "true" : undefined} onClick={() => { setSelectedLanguage("fr"); try { window.localStorage.setItem("kejetia-language", "fr"); } catch {} window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: "fr" })); setLanguageMenuOpen(false); }}>Français {selectedLanguage === "fr" ? "✓" : ""}</button>
+            </div>}
+          </div>
+          <Link href="/contact" className="jobs-header-action" aria-label="Support" title="Support"><Headset size={18}/><span>Support</span></Link>
+          <Link href={signedIn === true ? "/?notifications=1" : "/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"} className="jobs-header-action" aria-label="Notifications" title="Notifications"><Bell size={18}/><span>Notifications</span></Link>
+          <Link href={signedIn === true ? "/messages" : "/account?returnTo=%2Fmessages"} className="jobs-header-action" aria-label="Messages" title="Messages"><MessageCircle size={18}/><span>Messages</span></Link>
+          <Link href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile" className="jobs-header-action jobs-profile-action" aria-label={signedIn === true ? "Profile" : "Sign in"} title={signedIn === true ? "Profile" : "Sign in"}><UserRound size={18}/><span>{signedIn === true ? "Profile" : "Sign in"}</span></Link>
+        </nav>
       </header>
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
