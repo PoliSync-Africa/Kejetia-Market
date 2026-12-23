@@ -6,7 +6,7 @@ import JobSearchAssistant from "./JobSearchAssistant";
 import JobCandidateSearch from "./JobCandidateSearch";
 import Link from "next/link";
 import Image from "next/image";
-import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, LifeBuoy, Mail, MapPin, Menu, Search, ShieldCheck, Trash2, UserRound, X } from "lucide-react";
+import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, LifeBuoy, Mail, MapPin, Menu, Search, ShieldCheck, Trash2, UserRound } from "lucide-react";
 import { GHANA_DISTRICTS_BY_REGION } from "../../lib/ghana-districts";
 import "./jobs.css";
 import "./jobs-modern.css";
@@ -57,6 +57,16 @@ export default function JobsPage() {
   useEffect(() => { try { const saved = window.localStorage.getItem("kejetia-language"); if (saved === "en" || saved === "tw" || saved === "fr") setHeaderLanguage(saved); } catch {} }, []);
   function toggleHeaderPopover(name: NonNullable<typeof headerPopover>) { setHeaderPopover(current => current === name ? null : name); }
   function chooseHeaderLanguage(next: "en" | "tw" | "fr") { setHeaderLanguage(next); try { window.localStorage.setItem("kejetia-language", next); } catch {} document.documentElement.lang = next === "tw" ? "tw-GH" : next; window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: next })); setHeaderPopover(null); }
+  useEffect(() => {
+    if (!headerPopover) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Element && !event.target.closest(".jobs-header-action-wrap, .jobs-header-icon-action, .jobs-profile-action")) setHeaderPopover(null);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setHeaderPopover(null); };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => { document.removeEventListener("pointerdown", closeOutside); document.removeEventListener("keydown", closeOnEscape); };
+  }, [headerPopover]);
   const [listingTab, setListingTab] = useState<"all" | "full-time" | "part-time" | "remote" | "internship" | "contract" | "freelance">("all");
   const [content, setContent] = useState<Record<string, unknown>>(emptyContent("seeker_profile"));
   const [drafts, setDrafts] = useState<Draft[]>([]);
