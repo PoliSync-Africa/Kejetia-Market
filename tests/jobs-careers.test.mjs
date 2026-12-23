@@ -301,7 +301,7 @@ test("Jobs routes use their own header without the global workspace hamburger an
   assert.ok(sharedUi.includes('pathname !== "/jobs"'), "hide the global workspace header on the Jobs landing route");
   assert.ok(sharedUi.includes('!pathname.startsWith("/jobs/")'), "hide the global workspace header on nested Jobs routes too");
   const page = read("src/app/jobs/page.tsx");
-  assert.ok(page.includes('className="jobs-header-identity"'), "Jobs page retains its own left-side identity");
+  assert.match(page, /className="[^"]*\\bjobs-header-identity\\b/, "Jobs page retains its own left-side identity");
   assert.ok(page.includes('Kejetia Online Mall</span>'), "Jobs page retains the single-line mall brand inside its own header");
 });
 
