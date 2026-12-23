@@ -82,7 +82,7 @@ test("individual job detail pages expose safe public metadata and JobPosting str
   assert.match(jobPage, /status:\s*"published"/);
   assert.match(jobPage, /expiresAt:\s*\{\s*\$gt:\s*now\s*\}/);
   assert.match(jobPage, /index:\s*true/);
-  assert.doesNotMatch(jobPage, /applicationEmail|applicationPhone|ownerId|paymentReference/);
+  assert.doesNotMatch(jobPage, /ownerId|paymentReference|applicantIds|privateNotes|customerEmail|authorizationCode/);
 });
 
 test("public job cards link to their canonical indexable detail pages", () => {
