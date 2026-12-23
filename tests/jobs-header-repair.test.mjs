@@ -7,14 +7,21 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFileSync(resolve(root, path), "utf8");
 
-test("Jobs header has one single-line Kejetia Online Mall brand and no duplicate hamburger", () => {
+test("Jobs header mirrors storefront identity, menu, search and functional job filters", () => {
   const page = read("src/app/jobs/page.tsx");
   const css = read("src/app/jobs/jobs-modern.css");
-  assert.match(page, /className="[^"]*\bjobs-header-brand-group\b/);
-  assert.match(page, /<span>Kejetia Online Mall<\/span>/);
-  assert.doesNotMatch(page, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
-  assert.match(css, /\.jobs-page \.jobs-mall-header\{display:grid!important;grid-template-columns:minmax\(180px,auto\) minmax\(240px,1fr\) auto!important/);
-  assert.match(css, /\.jobs-mall-brand span\{display:block!important;white-space:nowrap!important/);
+  assert.ok(page.includes("jobs-header-brand-group"));
+  assert.ok(page.includes('alt="KEJETIA MARKET ONLINE SHOPPING MALL"'));
+  assert.ok(page.includes('className="jobs-header-menu-button"'));
+  assert.ok(page.includes('aria-controls="jobs-workspace-menu"'));
+  assert.ok(page.includes("jobs-filter-apply"));
+  assert.ok(page.includes('setCategoryFilter("all")'));
+  assert.ok(page.includes("Find great opportunities across Ghana"));
+  assert.ok(page.includes("Join thousands of professionals today!"));
+  assert.ok(css.includes("grid-template-columns:42px 150px minmax(220px,1fr) auto auto!important"));
+  assert.ok(css.includes("jobs-header-menu-button"));
+  assert.ok(css.includes("jobs-filter-popover"));
+  assert.ok(css.includes(".jobs-mall-header-links{grid-column:1/-1!important;grid-row:4!important"));
 });
 
 test("Jobs header language, support, notifications, messages and profile controls have real destinations or actions", () => {
@@ -26,5 +33,5 @@ test("Jobs header language, support, notifications, messages and profile control
   assert.match(page, /document\.addEventListener\("pointerdown", closeOutside\)/);
   assert.match(page, /document\.addEventListener\("keydown", closeOnEscape\)/);
   assert.match(css, /\.jobs-header-popover/);
-  assert.match(css, /@media\(max-width:640px\)[\s\S]*\.jobs-page \.jobs-mall-header-links\{grid-column:1!important;grid-row:3!important/);
+  assert.ok(css.includes(".jobs-mall-header-links{grid-column:1/-1!important;grid-row:4!important"));
 });
