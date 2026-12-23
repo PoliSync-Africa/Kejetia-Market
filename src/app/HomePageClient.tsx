@@ -2017,7 +2017,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
             <MarketplaceMessagesLink
               authenticated={isAuthenticated}
               className="header-action messages-header-action"
-              aria-label={messagesUnreadCount > 0 ? `Messages, ${messagesUnreadCount} unread` : "Messages"}
+              ariaLabel={messagesUnreadCount > 0 ? `Messages, ${messagesUnreadCount} unread` : "Messages"}
               title="Messages"
             >
               <span className="messages-head-icon"><MessageCircle />{messagesUnreadCount > 0 && <i>{messagesUnreadCount > 99 ? "99+" : messagesUnreadCount}</i>}</span>
