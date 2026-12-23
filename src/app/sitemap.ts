@@ -53,6 +53,35 @@ const LIVE_LOCATION_REGIONS = [
   { slug: "western-north-region", value: "Western North", name: "Western North Region" },
 ] as const;
 
+async function getPublicJobListings(): Promise<Array<{ id: string; publishedAt?: Date; updatedAt?: Date }>> {
+  if (!process.env.MONGODB_URI) return [];
+  try {
+    const db = await getDatabase();
+    const now = new Date();
+    const listings = await db.collection("job_vacancies").find(
+      {
+        status: "published",
+        paymentStatus: "verified",
+        expiresAt: { $gt: now },
+        title: { $type: "string", $regex: /\\S/ },
+      },
+      { projection: { _id: 1, publishedAt: 1, updatedAt: 1 } },
+    ).sort({ publishedAt: -1, _id: -1 }).limit(5000).toArray();
+    return listings.flatMap((listing) => {
+      const id = String(listing._id || "");
+      if (!ObjectId.isValid(id) || !/^[a-f0-9]{24}$/i.test(id)) return [];
+      return [{
+        id,
+        ...(listing.publishedAt instanceof Date ? { publishedAt: listing.publishedAt } : {}),
+        ...(listing.updatedAt instanceof Date ? { updatedAt: listing.updatedAt } : {}),
+      }];
+    });
+  } catch (error) {
+    console.error("[seo:sitemap] Failed to query public job URLs", error instanceof Error ? error.name : "unknown error");
+    return [];
+  }
+}
+
 async function getPublicProductSlugs(): Promise<Array<{ slug: string; updatedAt?: Date }>> {
   if (!process.env.MONGODB_URI) return [];
 
@@ -206,6 +235,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority,
   }));
   const products = await getPublicProductSlugs();
+  const publicJobs = await getPublicJobListings();
   const liveCategorySlugs = await getLiveCategorySlugs();
   const liveLocationSlugs = await getLiveLocationSlugs();
   const locationEntries: MetadataRoute.Sitemap = liveLocationSlugs.map((slug) => ({
@@ -224,5 +254,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
     ...(updatedAt ? { lastModified: updatedAt } : {}),
   }));
-  return [...staticEntries, ...locationEntries, ...categoryEntries, ...productEntries];
+  const jobEntries: MetadataRoute.Sitemap = publicJobs.map(({ id, publishedAt, updatedAt }) => ({
+    url: new URL(`/jobs/${encodeURIComponent(id)}`, siteUrl).toString(),
+    changeFrequency: "daily",
+    priority: 0.8,
+    ...((updatedAt || publishedAt) ? { lastModified: updatedAt || publishedAt } : {}),
+  }));
+  return [...staticEntries, ...locationEntries, ...categoryEntries, ...productEntries, ...jobEntries];
 }
