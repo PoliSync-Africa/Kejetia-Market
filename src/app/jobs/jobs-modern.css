@@ -719,3 +719,9 @@
   box-shadow: 0 0 0 3px rgba(40,89,68,.08) !important;
 }
 .jobs-mall-header-search input::placeholder { color: #92958c !important; }
+
+/* Jobs keeps the announcement carousel, logo/search/actions row, and job filters;
+   hide only the grey product-category navigation strip used by the Mall storefront. */
+.jobs-page .trust-strip.kejetia-benefits-strip {
+  display: none !important;
+}
