@@ -7,14 +7,21 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFileSync(resolve(root, path), "utf8");
 
-test("Jobs header has one single-line Kejetia Online Mall brand and no duplicate hamburger", () => {
+test("Jobs header mirrors storefront identity, menu, search and functional job filters", () => {
   const page = read("src/app/jobs/page.tsx");
   const css = read("src/app/jobs/jobs-modern.css");
-  assert.match(page, /className="[^"]*\bjobs-header-brand-group\b/);
-  assert.match(page, /<span>Kejetia Online Mall<\/span>/);
-  assert.doesNotMatch(page, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
-  assert.match(css, /\.jobs-page \.jobs-mall-header\{display:grid!important;grid-template-columns:minmax\(180px,auto\) minmax\(240px,1fr\) auto!important/);
-  assert.match(css, /\.jobs-mall-brand span\{display:block!important;white-space:nowrap!important/);
+  assert.match(page, /className="[^"]*\\bjobs-header-brand-group\\b/);
+  assert.match(page, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
+  assert.match(page, /className="jobs-header-menu-button"/);
+  assert.match(page, /aria-controls="jobs-workspace-menu"/);
+  assert.match(page, /jobs-filter-apply/);
+  assert.match(page, /setCategoryFilter\("all"\)/);
+  assert.match(page, /Find great opportunities across Ghana/);
+  assert.match(page, /Join thousands of professionals today!/);
+  assert.match(css, /grid-template-columns:42px 150px minmax\\(220px,1fr\\) auto auto!important/);
+  assert.match(css, /jobs-header-menu-button/);
+  assert.match(css, /jobs-filter-popover/);
+  assert.match(css, /@media\\(max-width:640px\\)/);
 });
 
 test("Jobs header language, support, notifications, messages and profile controls have real destinations or actions", () => {
