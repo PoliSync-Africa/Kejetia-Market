@@ -4,6 +4,7 @@ import { getResponsiveHeroImageSrcSet, getResponsiveHeroImageUrl } from "@/lib/h
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import MarketplaceHeaderFrame from "@/components/MarketplaceHeaderFrame";
+import "./marketplace-header-frame.css";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
