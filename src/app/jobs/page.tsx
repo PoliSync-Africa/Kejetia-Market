@@ -180,6 +180,29 @@ export default function JobsPage() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Draft | null>(null);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  useEffect(() => {
+    let active = true;
+    const refreshSession = async () => {
+      try {
+        const response = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" });
+        const data = await response.json().catch(() => ({}));
+        if (active) setSignedIn(response.ok && data?.authenticated === true);
+      } catch {
+        if (active) setSignedIn(false);
+      }
+    };
+    const refreshWhenVisible = () => { if (document.visibilityState === "visible") void refreshSession(); };
+    void refreshSession();
+    window.addEventListener("focus", refreshSession);
+    window.addEventListener("pageshow", refreshSession);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshSession);
+      window.removeEventListener("pageshow", refreshSession);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, []);
   const [cvBusy, setCvBusy] = useState(false);
   const [renewalStatus, setRenewalStatus] = useState<{ profile: { exists: boolean; enabled: boolean; status: string; expiresAt: string | null }; vacancies: { count: number; enabledCount: number; expiresAt: string | null } } | null>(null);
   const [autoSaving, setAutoSaving] = useState(false);
@@ -292,9 +315,8 @@ export default function JobsPage() {
   const loadDrafts = useCallback(async () => {
     const response = await fetch("/api/jobs/drafts", { cache: "no-store" });
     const data = await response.json().catch(() => ({}));
-    if (response.ok) { setDrafts(Array.isArray(data.items) ? data.items : []); setSignedIn(true); }
-    else if (response.status === 401) setSignedIn(false);
-    else throw new Error(data.error || "Your drafts could not be loaded.");
+    if (response.ok) setDrafts(Array.isArray(data.items) ? data.items : []);
+    else if (response.status !== 401) throw new Error(data.error || "Your drafts could not be loaded.");
   }, []);
 
   const loadJobs = useCallback(async (q = "") => {
