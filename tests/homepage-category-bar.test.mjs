@@ -43,7 +43,7 @@ test("desktop category bar contains functional promotion shortcuts and the Chris
   const category = home.indexOf('className="category-rail"');
   const wishes = home.indexOf('className="christmas-wishes-banner"');
   assert.ok(category >= 0 && wishes > category, "Christmas wishes should follow the category carousel");
-  assert.match(home, /<h1 className="homepage-seo-heading">Buy and Sell Online in Ghana<\/h1>/, "the homepage H1 should use permanent marketplace search intent");
+  assert.match(home, /<h1 className="homepage-seo-heading">Buy, Sell &amp; Find Jobs in Ghana \| Kejetia Online Mall<\/h1>/, "the homepage H1 should match the SEO title and include marketplace and job-search intent");
   assert.doesNotMatch(home, /<h1 className="homepage-seo-heading">[\s\S]*?christmas-word-/, "seasonal wording must not replace the permanent homepage H1");
   assert.match(home, /className="christmas-wishes-banner"[\s\S]*?SEASON&apos;S GREETINGS/, "seasonal messaging remains in the festive announcement banner");
   assert.match(christmasCss, /@keyframes christmas-word-lights\s*\{/i, "headline light-cycle keyframes exist");
