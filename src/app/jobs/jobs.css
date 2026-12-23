@@ -688,3 +688,38 @@
   border-color: #ffb17e;
   color: #fff !important;
 }
+
+
+/* Jobs rebuild: navy-first hierarchy, AI-led search and responsive filter controls. */
+.jobs-page{--jobs-navy:#102a4c;--jobs-navy-deep:#0a1b33;--jobs-orange:#F36F21;--jobs-green:#168447}
+.jobs-mall-header{border-bottom:2px solid var(--jobs-navy)}
+.jobs-mall-header-search button,.jobs-search button{background:var(--jobs-navy);color:#fff}
+.jobs-mall-header-search button:hover,.jobs-search button:hover{background:var(--jobs-navy-deep)}
+.jobs-hero{background:var(--jobs-navy);color:#fff;border-top:4px solid var(--jobs-orange)}
+.jobs-hero h1,.jobs-hero-copy>p,.jobs-hero-panel strong,.jobs-hero-panel p{color:#fff}
+.jobs-hero-panel{background:var(--jobs-navy-deep);border-left-color:var(--jobs-orange)}
+.jobs-ai-assistant{border:1px solid #d7dee8;border-top:3px solid var(--jobs-orange);background:#f8fafc;padding:20px;margin:18px 0 20px}
+.jobs-ai-heading h2{color:var(--jobs-navy)}
+.jobs-ai-form input{min-height:48px;border:1px solid #b8c5d6;background:#fff;color:#172b45}
+.jobs-ai-form button{background:var(--jobs-navy);color:#fff;border:1px solid var(--jobs-navy);min-height:48px}
+.jobs-ai-form button:hover:not(:disabled){background:var(--jobs-navy-deep)}
+.jobs-listing-tabs{border-bottom:1px solid #c7d2e0;gap:3px;flex-wrap:nowrap}
+.jobs-listing-tabs button{color:#253c59;background:#f5f7fa;border-top:2px solid transparent}
+.jobs-listing-tabs button.active{background:var(--jobs-navy);border-bottom-color:var(--jobs-orange);border-top-color:var(--jobs-orange);color:#fff}
+.jobs-advanced-filters{grid-template-columns:repeat(4,minmax(0,1fr));background:#f4f7fb;border-color:#cbd5e1}
+.jobs-advanced-filters label{color:var(--jobs-navy)}
+.jobs-advanced-filters input,.jobs-advanced-filters select{border-color:#b9c6d7}
+.jobs-clear-filters{background:var(--jobs-navy);border-color:var(--jobs-navy);color:#fff}
+.jobs-clear-filters:hover,.jobs-clear-filters:focus-visible{background:var(--jobs-navy-deep);border-color:var(--jobs-orange);color:#fff}
+.jobs-vacancy-card{background:#fff;color:#202124;border-top:3px solid var(--jobs-navy);border-color:#d5dce5}
+.jobs-vacancy-card h3{color:var(--jobs-navy)}
+.jobs-vacancy-card .jobs-description,.jobs-vacancy-card .jobs-employer,.jobs-vacancy-card .jobs-location,.jobs-vacancy-card .jobs-card-footer{color:#4b5563}
+.jobs-job-type{background:#e9eff8;color:var(--jobs-navy)}
+.jobs-workplace{background:#e8f5ed;color:#126338}
+.jobs-button-primary,.jobs-shortcuts .jobs-shortcut-primary{background:var(--jobs-orange);border-color:var(--jobs-orange);color:#fff}
+.jobs-button-primary:hover:not(:disabled),.jobs-shortcuts .jobs-shortcut-primary:hover{background:#c94f0c;color:#fff}
+.jobs-page button{color:inherit}
+.jobs-page .jobs-button-primary,.jobs-page .jobs-shortcut-primary,.jobs-page .jobs-ai-form button,.jobs-page .jobs-search button,.jobs-page .jobs-clear-filters{color:#fff}
+@media(max-width:1000px){.jobs-advanced-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.jobs-vacancy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.jobs-mall-header{align-items:flex-start;flex-wrap:wrap}.jobs-mall-header-search{order:3;flex:1 1 100%;width:100%}.jobs-ai-assistant{padding:15px}.jobs-ai-form{display:grid;grid-template-columns:minmax(0,1fr)}.jobs-ai-form button{width:100%;justify-content:center}.jobs-listing-tabs{margin-right:-2px;scrollbar-width:thin}.jobs-listing-tabs button{padding:11px 12px;font-size:12px}.jobs-advanced-filters{grid-template-columns:minmax(0,1fr)}.jobs-listings{padding:16px}.jobs-listings-heading{gap:10px;flex-wrap:wrap}.jobs-results-count{white-space:normal}.jobs-vacancy-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:390px){.jobs-page{padding-left:10px;padding-right:10px}.jobs-hero{padding:18px 14px}.jobs-hero h1{font-size:28px}.jobs-listing-tabs button{padding:10px 10px;font-size:11px}.jobs-ai-heading{align-items:flex-start}.jobs-ai-heading h2{font-size:20px}}
