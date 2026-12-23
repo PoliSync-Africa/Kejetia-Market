@@ -4,6 +4,7 @@ import { getResponsiveHeroImageSrcSet, getResponsiveHeroImageUrl } from "@/lib/h
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import MarketplaceHeader from "@/components/MarketplaceHeader";
+import MarketplaceMessagesLink from "@/components/MarketplaceMessagesLink";
 import { useMarketplaceSession } from "@/hooks/useMarketplaceSession";
 import "./marketplace-header-frame.css";
 import { useRouter } from "next/navigation";
@@ -2013,15 +2014,15 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
               })}
             </div>}
           </div>
-            <Link
-              href={isAuthenticated ? "/messages" : "/account?returnTo=%2Fmessages"}
+            <MarketplaceMessagesLink
+              authenticated={isAuthenticated}
               className="header-action messages-header-action"
               aria-label={messagesUnreadCount > 0 ? `Messages, ${messagesUnreadCount} unread` : "Messages"}
               title="Messages"
             >
               <span className="messages-head-icon"><MessageCircle />{messagesUnreadCount > 0 && <i>{messagesUnreadCount > 99 ? "99+" : messagesUnreadCount}</i>}</span>
               <span>Messages</span>
-            </Link>
+            </MarketplaceMessagesLink>
             <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label={notificationsUnreadCount > 0 ? `${t("notifications")}, ${notificationsUnreadCount} ${t("unread")}` : t("notifications")} aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { router.push("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>{t("notifications")}</span>{notificationsUnreadCount > 0 && <i className="kj-header-bell-badge" aria-hidden="true">{notificationsUnreadCount > 99 ? "99+" : notificationsUnreadCount}</i>}</button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label={t("notifications")}><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">{t("loadingNotifications")}</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">{t("caughtUp")}</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? t("loadingNotifications") : t("loadOlder")}</button></div>}</div>}</div>
             <div className="saved-wrap">
               {savedOpen && <div className="saved-panel" role="dialog" aria-label={t("savedItems")}>
