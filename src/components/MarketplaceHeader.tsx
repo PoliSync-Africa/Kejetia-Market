@@ -6,14 +6,14 @@ type MarketplaceHeaderProps = {
 };
 
 /**
- * Single shared header root for the Mall and Jobs experiences.
- * The pages provide route-specific announcement/search/filter/action content,
- * while this component owns the semantic header boundary and responsive layout root.
+ * Shared semantic header root for the Mall and Jobs experiences.
+ * Keep page-provided header children as direct descendants so existing sticky,
+ * category-strip, announcement, and responsive selectors retain their behavior.
  */
 export default function MarketplaceHeader({ children, className = "" }: MarketplaceHeaderProps) {
   return (
-    <header className={"header " + className}>
-      <div className="marketplace-header-frame">{children}</div>
+    <header className={"header " + className + " marketplace-header-frame"}>
+      {children}
     </header>
   );
 }
