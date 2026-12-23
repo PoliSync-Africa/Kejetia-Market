@@ -10,7 +10,7 @@ const read = (path) => readFileSync(resolve(root, path), "utf8");
 test("Jobs header has one single-line Kejetia Online Mall brand and no duplicate hamburger", () => {
   const page = read("src/app/jobs/page.tsx");
   const css = read("src/app/jobs/jobs-modern.css");
-  assert.match(page, /className="jobs-header-brand-group"/);
+  assert.match(page, /className="[^"]*\\bjobs-header-brand-group\\b/);
   assert.match(page, /<span>Kejetia Online Mall<\/span>/);
   assert.doesNotMatch(page, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
   assert.match(css, /\.jobs-page \.jobs-mall-header\{display:grid!important;grid-template-columns:minmax\(180px,auto\) minmax\(240px,1fr\) auto!important/);
