@@ -27,8 +27,8 @@ test("shared header handles 320px phones, mobile dropdowns, tablet and desktop w
  assert.match(css, /@media \(min-width:761px\) and \(max-width:1099px\)/);
  assert.match(css, /grid-template-areas:"menu logo filter" "search search search" "actions actions actions"/);
  assert.match(css, /max-height:70vh/);
- assert.match(css, /marketplace-header-frame \\.jobs-announcement\\.market-announcement-carousel/);
- assert.match(css, /grid-template-columns:minmax\\(0, 2fr\\) minmax\\(300px, 1fr\\)/);
+ assert.match(css, /marketplace-header-frame \.jobs-announcement\.market-announcement-carousel/);
+ assert.match(css, /grid-template-columns:minmax\(0, 2fr\) minmax\(300px, 1fr\)/);
  assert.match(css, /jobs-mall-header-links/);
  assert.match(css, /market-announcement-lane-services/);
 });
