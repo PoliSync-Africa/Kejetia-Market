@@ -61,3 +61,31 @@ test("sitemap remains an exact public read-only discovery endpoint", () => {
   assert.match(middleware, /\["GET", "HEAD"\]\.includes\(request\.method\.toUpperCase\(\)\)/);
   assert.match(middleware, /PUBLIC_DISCOVERY_PATHS\.has\(pathname\)/);
 });
+
+
+test("only live, paid, published job vacancies are exposed for search indexing", () => {
+  assert.match(sitemap, /async function getPublicJobListings/);
+  assert.match(sitemap, /collection\("job_vacancies"\)/);
+  assert.match(sitemap, /status:\s*"published"/);
+  assert.match(sitemap, /paymentStatus:\s*"verified"/);
+  assert.match(sitemap, /expiresAt:\s*\{\s*\$gt:\s*now\s*\}/);
+  assert.match(sitemap, /jobEntries/);
+  assert.match(sitemap, /\/jobs\//);
+});
+
+test("individual job detail pages expose safe public metadata and JobPosting structured data", () => {
+  const jobPage = read("../src/app/jobs/[id]/page.tsx");
+  assert.match(jobPage, /export async function generateMetadata/);
+  assert.match(jobPage, /application\/ld\+json/);
+  assert.match(jobPage, /JobPosting/);
+  assert.match(jobPage, /paymentStatus:\s*"verified"/);
+  assert.match(jobPage, /status:\s*"published"/);
+  assert.match(jobPage, /expiresAt:\s*\{\s*\$gt:\s*now\s*\}/);
+  assert.match(jobPage, /index:\s*true/);
+  assert.doesNotMatch(jobPage, /applicationEmail|applicationPhone|ownerId|paymentReference/);
+});
+
+test("public job cards link to their canonical indexable detail pages", () => {
+  const jobsPage = read("../src/app/jobs/page.tsx");
+  assert.match(jobsPage, /jobs\\/\$\{encodeURIComponent\(job\.id\)\}/);
+});
