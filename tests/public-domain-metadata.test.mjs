@@ -45,11 +45,28 @@ test("sitemap and robots continue to use the shared canonical-origin helper", ()
 
 test("homepage SEO title, description, canonical and social preview are branded and complete", () => {
   const homepage = read("../src/app/page.tsx");
-  assert.match(homepage, /const homeTitle = "Kejetia Online Mall Ghana \\| The Best Place to Buy and Sell in Ghana \\| Best Place to Sell in Ghana"/);
-  assert.match(homepage, /const homeDescription = "Discover Kejetia Online Mall, the best place to buy and sell in Ghana.*best place to sell in Ghana/);
+  assert.ok(homepage.includes('const homeTitle = "Buy, Sell & Find Jobs in Ghana | Kejetia Online Mall"'));
+  assert.ok(homepage.includes('const homeDescription = "Shop products from Ghanaian vendors, discover local businesses and find jobs in Ghana with Kejetia Online Mall. Contact vendors directly to arrange purchases."'));
   assert.match(homepage, /alternates: \{ canonical: getPublicSiteUrl\(\) \}/);
   assert.match(homepage, /openGraph:[\s\S]*?title: homeTitle[\s\S]*?description: homeDescription[\s\S]*?images: \[\{ url: new URL\("\/og-image\.png"/);
   assert.match(homepage, /twitter:[\s\S]*?card: "summary_large_image"[\s\S]*?title: homeTitle[\s\S]*?description: homeDescription/);
+});
+
+test("product listing metadata targets shopping searches in Ghana", () => {
+  const productsPage = read("../src/app/products/page.tsx");
+  assert.ok(productsPage.includes('title: "Shop Products Online in Ghana | Kejetia Online Mall"'));
+  assert.match(productsPage, /alternates:\s*\{\s*canonical: new URL\("\/products", getPublicSiteUrl\(\)\)\.toString\(\)\s*\}/);
+  assert.match(productsPage, /openGraph:[\s\S]*?title: "Shop Products Online in Ghana \| Kejetia Online Mall"/);
+  assert.match(productsPage, /twitter:[\s\S]*?title: "Shop Products Online in Ghana \| Kejetia Online Mall"/);
+});
+
+test("Jobs in Ghana page metadata targets job seekers with a dedicated title and canonical", () => {
+  const jobsLayout = read("../src/app/jobs/layout.tsx");
+  assert.ok(jobsLayout.includes('const title = "Jobs in Ghana | Find Jobs on Kejetia Online Mall";'));
+  assert.ok(jobsLayout.includes('const description = "Find jobs in Ghana on Kejetia Online Mall. Explore vacancies by location, salary, employment type and work arrangement, or create a free job-seeker profile."'));
+  assert.match(jobsLayout, /alternates:\s*\{\s*canonical: new URL\("\/jobs", siteUrl\)\s*\}/);
+  assert.match(jobsLayout, /openGraph:[\s\S]*?title,[\s\S]*?description,[\s\S]*?url: new URL\("\/jobs", siteUrl\)/);
+  assert.match(jobsLayout, /twitter:[\s\S]*?title,[\s\S]*?description/);
 });
 
 test("public static sitemap pages define title, description, canonical, Open Graph and Twitter metadata", () => {
