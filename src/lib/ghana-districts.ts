@@ -52,7 +52,7 @@ export const GHANA_DISTRICTS_BY_REGION: Record<string, readonly string[]> = {
   ],
   "Upper West": [
     "Jirapa Municipal", "Lawra Municipal", "Sissala East Municipal", "Wa Municipal", "Nandom Municipal", "Daffiama-Bussie-Issa District", "Lambussie District", "Nadowli Kaleo District", "Sissala West District", "Wa East District", "Wa West District"
-  ]
+  ],
 };
 
 export const GHANA_REGIONS = Object.keys(GHANA_DISTRICTS_BY_REGION);
