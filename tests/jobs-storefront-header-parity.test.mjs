@@ -75,3 +75,12 @@ test("Mall and Jobs use the same messages control and signed-out return destinat
   assert.match(jobs, /<MessageCircle size=\{19\} aria-hidden="true"\/><span>Messages<\/span><\/MarketplaceMessagesLink>/);
   assert.match(storefront, /messages-head-icon/);
 });
+
+
+test("Jobs hides only the grey storefront category navigation strip while retaining the shared header", async () => {
+  assert.match(sharedResponsive, /\.jobs-page \.trust-strip\.kejetia-benefits-strip\s*\{\s*display:\s*none\s*!important;/);
+  assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
+  assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
+  assert.match(jobs, /className="container header-main marketplace-header-main jobs-mall-header"/);
+  assert.match(jobs, /className="header-actions jobs-mall-header-links"/);
+});
