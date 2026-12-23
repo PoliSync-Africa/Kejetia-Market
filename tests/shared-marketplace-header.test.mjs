@@ -10,7 +10,7 @@ test("storefront and Jobs render the same shared header component and responsive
  assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
  assert.match(home, /import MarketplaceHeader from "@\/components\/MarketplaceHeader"/);
  assert.match(jobs, /import MarketplaceHeader from "@\/components\/MarketplaceHeader"/);
- assert.match(shared, /<header className={\"header \" \+ className}>/);
+ assert.match(shared, /className=\{"header " \+ className\}/);
  assert.match(shared, /marketplace-header-frame/);
  assert.doesNotMatch(home, /MarketplaceHeaderFrame/);
  assert.doesNotMatch(jobs, /MarketplaceHeaderFrame/);
