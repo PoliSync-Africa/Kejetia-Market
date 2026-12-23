@@ -2325,7 +2325,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
         <span className="christmas-wishes-santa" role="img" aria-label="Santa Claus">🎅</span>
         <div className="christmas-wishes-copy">
           <p className="christmas-wishes-eyebrow">SEASON&apos;S GREETINGS</p>
-          <h1 className="homepage-seo-heading"><span className="christmas-word christmas-word-merry">Merry</span>{" "}<span className="christmas-word christmas-word-christmas">Christmas</span>{" "}<span className="christmas-word christmas-word-from">from</span>{" "}<span className="christmas-word christmas-word-kejetia">Kejetia</span>{" "}<span className="christmas-word christmas-word-online">Online</span>{" "}<span className="christmas-word christmas-word-mall">Mall</span></h1>
+          <h1 className="homepage-seo-heading">Buy and Sell Online in Ghana</h1>
           <p>Wishing you joy, peace, and wonderful finds. Thank you for shopping and growing with Ghanaian vendors.</p>
         </div>
         <span className="christmas-wishes-fish" role="img" aria-label="Festive diving fish">🐟</span>
