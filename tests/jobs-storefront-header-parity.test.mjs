@@ -88,13 +88,20 @@ test("Jobs hides only Mall category-rail variants and retains the shared header 
 });
 
 
-test("Jobs header keeps the storefront announcement/AI/main-row order without changing the Mall page", () => {
-  assert.ok(jobs.indexOf('className="jobs-announcement market-announcement-carousel"') < jobs.indexOf('className="jobs-ai-strip"'));
-  assert.ok(jobs.indexOf('className="jobs-ai-strip"') < jobs.indexOf('className="container header-main marketplace-header-main jobs-mall-header"'));
-  assert.match(jobs, /className="jobs-ai-strip"[^>]*aria-label="Kejetia AI and job search tools"/);
+test("Jobs uses the exact shared two-lane announcement header, without a duplicate AI row", () => {
+  assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
+  assert.match(jobs, /className="market-announcement-carousel"/);
+  assert.match(jobs, /className="market-announcement-lane-services"/);
+  assert.doesNotMatch(jobs, /className="jobs-ai-strip"/, "Jobs must not add a third, oversized AI strip");
+  assert.doesNotMatch(jobs, /className="jobs-announcement market-announcement-carousel"/, "Jobs must not apply a separate announcement layout");
+  assert.match(jobs, /className="container header-main marketplace-header-main jobs-mall-header"/);
+  assert.match(jobs, /className="search-bar kejetia-ai-search-bar jobs-mall-header-search"/);
+  assert.match(jobs, /search-add-button/);
+  assert.match(jobs, /search-microphone-button/);
+  assert.match(jobs, /search-submit-icon kejetia-ai-submit/);
+  assert.match(jobs, /className="header-actions jobs-mall-header-links"/);
   assert.match(jobs, /className="storefront-country-flag" role="img" aria-label="Ghana flag"/);
-  assert.match(css, /\.jobs-page \.jobs-announcement \.market-announcement-lane-services\s*\{\s*display:\s*none\s*!important;/);
-  assert.match(css, /grid-template-areas:\s*"menu logo search filter actions"/);
+  assert.match(css, /\.marketplace-header-frame/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*grid-template-areas:\s*"menu logo filter" "search search search" "actions actions actions"/);
-  assert.match(storefront, /<MarketplaceHeader>/, "The Mall keeps its existing header implementation unchanged");
+  assert.match(storefront, /<MarketplaceHeader>/, "The Mall source remains unchanged");
 });
