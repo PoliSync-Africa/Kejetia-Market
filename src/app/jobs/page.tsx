@@ -5,7 +5,8 @@ import JobApplicationForm from "./JobApplicationForm";
 import JobSearchAssistant from "./JobSearchAssistant";
 import JobCandidateSearch from "./JobCandidateSearch";
 import Link from "next/link";
-import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, LifeBuoy, Mail, MapPin, Search, ShieldCheck, Trash2, UserRound } from "lucide-react";
+import Image from "next/image";
+import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, LifeBuoy, Mail, MapPin, Menu, MessageCircle, Search, ShieldCheck, SlidersHorizontal, Trash2, UserRound } from "lucide-react";
 import { GHANA_DISTRICTS_BY_REGION } from "../../lib/ghana-districts";
 import "./jobs.css";
 import "./jobs-modern.css";
@@ -51,7 +52,7 @@ export default function JobsPage() {
   const [formStep, setFormStep] = useState(0);
   const [postChooserOpen, setPostChooserOpen] = useState(false);
   const [activeWorkspace, setActiveWorkspace] = useState<"none" | "work" | "account">("none");
-  const [headerPopover, setHeaderPopover] = useState<"language" | "support" | "notifications" | "messages" | "profile" | null>(null);
+  const [headerPopover, setHeaderPopover] = useState<"workspace" | "filter" | "language" | "support" | "notifications" | "messages" | "profile" | null>(null);
   const [headerLanguage, setHeaderLanguage] = useState<"en" | "tw" | "fr">("en");
   useEffect(() => { try { const saved = window.localStorage.getItem("kejetia-language"); if (saved === "en" || saved === "tw" || saved === "fr") setHeaderLanguage(saved); } catch {} }, []);
   function toggleHeaderPopover(name: NonNullable<typeof headerPopover>) { setHeaderPopover(current => current === name ? null : name); }
@@ -59,7 +60,7 @@ export default function JobsPage() {
   useEffect(() => {
     if (!headerPopover) return;
     const closeOutside = (event: PointerEvent) => {
-      if (event.target instanceof Element && !event.target.closest(".jobs-header-action-wrap, .jobs-header-icon-action, .jobs-profile-action")) setHeaderPopover(null);
+      if (event.target instanceof Element && !event.target.closest(".jobs-header-action-wrap, .jobs-header-menu-wrap, .jobs-header-filter-wrap, .jobs-header-icon-action, .jobs-profile-action, .jobs-header-popover")) setHeaderPopover(null);
     };
     const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setHeaderPopover(null); };
     document.addEventListener("pointerdown", closeOutside);
@@ -500,9 +501,22 @@ export default function JobsPage() {
         <div className="jobs-announcement-ink"><span aria-hidden="true">★</span> Join thousands of professionals today!</div>
       </div>
       <header className="jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
+        <div className="jobs-header-menu-wrap jobs-header-action-wrap">
+          <button type="button" className="jobs-header-menu-button" aria-label={headerPopover === "workspace" ? "Close workspace menu" : "Open workspace menu"} aria-expanded={headerPopover === "workspace"} aria-controls="jobs-workspace-menu" onClick={() => toggleHeaderPopover("workspace")}>
+            <Menu size={23} strokeWidth={2.2} aria-hidden="true"/>
+          </button>
+          {headerPopover === "workspace" && <div className="jobs-header-popover jobs-workspace-popover" id="jobs-workspace-menu" role="menu" aria-label="Kejetia workspace menu">
+            <strong>Kejetia Online Mall</strong>
+            <Link role="menuitem" href="/">Shopping mall home</Link>
+            <button type="button" role="menuitem" onClick={() => { setHeaderPopover(null); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Explore jobs</button>
+            <button type="button" role="menuitem" onClick={() => { setHeaderPopover(null); document.getElementById("jobs-candidates")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Find candidates</button>
+            <button type="button" role="menuitem" onClick={() => { setHeaderPopover(null); setPostChooserOpen(true); }}>Post a job or create a profile</button>
+            <button type="button" role="menuitem" onClick={() => { setHeaderPopover(null); setActiveWorkspace("account"); window.setTimeout(() => document.getElementById("jobs-account")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}>My Jobs &amp; Careers</button>
+          </div>}
+        </div>
         <div className="jobs-header-brand-group jobs-header-identity">
           <Link href="/" className="jobs-mall-brand" aria-label="Kejetia Online Mall home">
-            <span>Kejetia Online Mall</span>
+            <Image src="/kejetia-market-logo-1140.webp" alt="KEJETIA MARKET ONLINE SHOPPING MALL" width={1140} height={380} sizes="(max-width: 380px) 120px, (max-width: 760px) 145px, 150px" priority unoptimized/>
           </Link>
         </div>
         <form className="jobs-mall-header-search" onSubmit={searchJobs}>
@@ -510,6 +524,22 @@ export default function JobsPage() {
           <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs by title, skills, company..." aria-label="Search jobs by title, skills or company"/>
           <button type="submit" aria-label="Search jobs with AI">AI</button>
         </form>
+        <div className="jobs-header-filter-wrap jobs-header-action-wrap">
+          <button type="button" className="jobs-header-action jobs-header-filter-button" aria-label="Open job filters" aria-haspopup="dialog" aria-expanded={headerPopover === "filter"} onClick={() => toggleHeaderPopover("filter")}>
+            <SlidersHorizontal size={17} aria-hidden="true"/><span>Filter</span>
+          </button>
+          {headerPopover === "filter" && <div className="jobs-header-popover jobs-filter-popover" role="dialog" aria-label="Filter job opportunities">
+            <div className="jobs-filter-heading"><strong>Filter jobs</strong><button type="button" aria-label="Close job filters" onClick={() => setHeaderPopover(null)}>×</button></div>
+            <label>Category<select value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)}><option value="all">All categories</option>{JOB_CATEGORIES.map(category => <option key={category} value={category}>{category}</option>)}</select></label>
+            <label>Region<select value={regionFilter} onChange={event => { setRegionFilter(event.target.value); setDistrictFilter("all"); }}><option value="all">All regions</option>{Object.keys(GHANA_DISTRICTS_BY_REGION).sort((x,y) => x.localeCompare(y)).map(region => <option key={region} value={region}>{region}</option>)}</select></label>
+            <label>District<select value={districtFilter} onChange={event => setDistrictFilter(event.target.value)}><option value="all">All districts</option>{districtOptions.map(district => <option key={district} value={district}>{district}</option>)}</select></label>
+            <label>Employment type<select value={employmentTypeFilter} onChange={event => setEmploymentTypeFilter(event.target.value)}><option value="all">All types</option><option value="full-time">Full-time</option><option value="part-time">Part-time</option><option value="contract">Contract</option><option value="internship">Internship</option><option value="freelance">Freelance</option><option value="temporary">Temporary</option><option value="volunteer">Volunteer</option></select></label>
+            <label>Work arrangement<select value={workplaceFilter} onChange={event => setWorkplaceFilter(event.target.value)}><option value="all">All arrangements</option><option value="on-site">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option></select></label>
+            <div className="jobs-filter-salary"><label>Minimum salary (GH₵)<input type="number" min="0" value={salaryMinFilter} onChange={event => setSalaryMinFilter(event.target.value)} placeholder="Any"/></label><label>Maximum salary (GH₵)<input type="number" min="0" value={salaryMaxFilter} onChange={event => setSalaryMaxFilter(event.target.value)} placeholder="Any"/></label></div>
+            <button type="button" className="jobs-filter-apply" onClick={() => { setHeaderPopover(null); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Apply filters</button>
+            <button type="button" className="jobs-filter-clear" onClick={() => { setCategoryFilter("all"); setRegionFilter("all"); setDistrictFilter("all"); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setSalaryMinFilter(""); setSalaryMaxFilter(""); }}>Clear filters</button>
+          </div>}
+        </div>
         <nav className="jobs-mall-header-links" aria-label="Jobs navigation">
           <div className="jobs-header-action-wrap jobs-language-menu">
             <button type="button" className="jobs-header-action" aria-label="Choose language" aria-haspopup="menu" aria-expanded={headerPopover === "language"} onClick={() => toggleHeaderPopover("language")}>
@@ -527,7 +557,7 @@ export default function JobsPage() {
             {headerPopover === "support" && <div className="jobs-header-popover" role="menu" aria-label="Support options"><strong>How can we help?</strong><Link role="menuitem" href="/help">Help centre</Link><Link role="menuitem" href="/contact">Contact support</Link><Link role="menuitem" href="/support/ai">Kejetia AI assistant</Link></div>}
           </div>
           <Link href={signedIn === true ? "/?notifications=1" : "/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"} className="jobs-header-icon-action" aria-label="Notifications" title="Notifications"><Bell size={19} aria-hidden="true"/></Link>
-          <Link href={signedIn === true ? "/messages" : "/account?returnTo=%2Fmessages"} className="jobs-header-icon-action" aria-label="Messages" title="Messages"><Mail size={19} aria-hidden="true"/></Link>
+          <Link href={signedIn === true ? "/messages" : "/account?returnTo=%2Fmessages"} className="jobs-header-icon-action" aria-label="Messages" title="Messages"><MessageCircle size={19} aria-hidden="true"/></Link>
           <Link href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile" className="jobs-profile-action" aria-label={signedIn === true ? "Profile" : "Sign in"} title={signedIn === true ? "Profile" : "Sign in"}><UserRound size={17} aria-hidden="true"/><span>{signedIn === true ? "Profile" : "Sign in"}</span><ChevronDown size={13} aria-hidden="true"/></Link>
         </nav>
       </header>
