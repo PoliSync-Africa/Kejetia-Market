@@ -612,12 +612,12 @@
   width: auto !important;
   min-width: 0 !important;
   max-width: 600px !important;
-  height: 38px !important;
-  min-height: 38px !important;
-  max-height: 38px !important;
-  padding: 3px 5px 3px 12px !important;
-  border: 1px solid #CBD2DC !important;
-  border-radius: 999px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  padding: 4px 4px 4px 15px !important;
+  border: 1px solid #e3dfd5 !important;
+  border-radius: 11px !important;
   background: #fff !important;
   box-shadow: none !important;
 }
@@ -635,11 +635,11 @@
   min-height: 30px !important;
   padding: 0 !important;
   border: 0 !important;
-  border-radius: 50% !important;
-  background: #F36F21 !important;
-  color: #202124 !important;
+  border-radius: 8px !important;
+  background: var(--green) !important;
+  color: #fff !important;
 }
-.jobs-mall-header-search .search-submit-icon:hover { background: #D95812 !important; color: #fff !important; }
+.jobs-mall-header-search .search-submit-icon:hover { background: #285944 !important; color: #fff !important; }
 .jobs-mall-header-links { display: flex !important; align-items: center !important; gap: 13px !important; min-width: 0 !important; }
 .jobs-mall-header-links .jobs-header-action,
 .jobs-mall-header-links .jobs-header-icon-action,
@@ -703,3 +703,19 @@
   .jobs-mall-header.header-main > .jobs-header-filter-wrap { grid-column: 1 / -1 !important; grid-row: 3 !important; justify-self: start !important; }
   .jobs-mall-header.header-main > .jobs-mall-header-links { grid-row: 4 !important; }
 }
+
+/* Bridge the small visual gap so hover-open menus do not collapse while the pointer moves into them. */
+.jobs-header-popover::before,
+.jobs-workspace-popover::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  height: 10px;
+}
+.jobs-mall-header-search:focus-within {
+  border-color: #78937a !important;
+  box-shadow: 0 0 0 3px rgba(40,89,68,.08) !important;
+}
+.jobs-mall-header-search input::placeholder { color: #92958c !important; }
