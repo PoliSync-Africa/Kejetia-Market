@@ -365,3 +365,15 @@ test("secondary Jobs cards and dialogs keep white text on dark fills", () => {
   assert.ok(css.includes("background:var(--jobs-navy)"), "navy is used for primary interactive elements");
   assert.ok(css.includes("color:#fff"), "primary interactive elements use white text");
 });
+
+
+test("Jobs location filters use the maintained 261-assembly Ghana region dataset", () => {
+  const districts = read("src/lib/ghana-districts.ts");
+  const page = read("src/app/jobs/page.tsx");
+  assert.ok(districts.includes('"Greater Accra"') && districts.includes('"Western North"'));
+  assert.ok(page.includes('GHANA_DISTRICTS_BY_REGION[regionFilter]'), "district options depend on the selected region");
+  assert.ok(page.includes('districtFilter === "all"'), "region filter does not block district-name matches for free-text locations");
+  const counts = [...districts.matchAll(/^  "[^"]+": \[([\s\S]*?)^\s*\],/gm)].map(match => [...match[1].matchAll(/"[^"]+"/g)].length);
+  assert.equal(counts.length, 16, "all 16 regions are represented");
+  assert.equal(counts.reduce((total, count) => total + count, 0), 261, "all 261 assemblies are represented");
+});
