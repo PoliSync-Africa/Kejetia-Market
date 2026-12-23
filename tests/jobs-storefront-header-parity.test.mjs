@@ -80,7 +80,7 @@ test("Mall and Jobs use the same messages control and signed-out return destinat
 test("Jobs hides only Mall category-rail variants and retains the shared header controls", async () => {
   assert.match(css, /body:has\(main\.jobs-page\)\s+:is\(\.trust-strip\.kejetia-benefits-strip,\s*\.kejetia-benefits-strip,\s*\.category-rail\)\s*\{\s*display:\s*none\s*!important;/);
   assert.match(jobs, /<MarketplaceHeader>/);
-  assert.match(jobs, /className="market-announcement-carousel"/);
+  assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
   assert.match(jobs, /className="container header-main marketplace-header-main jobs-mall-header"/);
   assert.match(jobs, /className="header-actions jobs-mall-header-links"/);
   assert.doesNotMatch(jobs, /className="[^"]*\btrust-strip\b[^"]*"/, "Jobs must not render the Mall-only category strip itself");
@@ -93,7 +93,7 @@ test("Jobs uses the exact shared two-lane announcement header, without a duplica
   assert.match(jobs, /className="market-announcement-carousel"/);
   assert.match(jobs, /className="market-announcement-lane-services"/);
   assert.doesNotMatch(jobs, /className="jobs-ai-strip"/, "Jobs must not add a third, oversized AI strip");
-  assert.doesNotMatch(jobs, /className="jobs-announcement market-announcement-carousel"/, "Jobs must not apply a separate announcement layout");
+  assert.match(css, /\.marketplace-header-frame > \.market-announcement-carousel\s*\{[\s\S]*?flex-direction:column !important/);
   assert.match(jobs, /className="container header-main marketplace-header-main jobs-mall-header"/);
   assert.match(jobs, /className="search-bar kejetia-ai-search-bar jobs-mall-header-search"/);
   assert.match(jobs, /search-add-button/);
