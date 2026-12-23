@@ -51,7 +51,7 @@ const shareImage = "/og-image.png";
 
 export const metadata: Metadata = {
   title: {
-    default: "The Best Place to Buy and Sell in Ghana | Jobs in Ghana | Kejetia Online Mall",
+    default: "The Best Place to Buy and Sell and find Jobs in Ghana | Kejetia Online Mall",
     template: "%s | Kejetia Online Mall"
   },
   description: "Shop products from Ghanaian vendors, discover local businesses and find jobs in Ghana with Kejetia Online Mall. Contact vendors directly to arrange purchases.",
@@ -71,7 +71,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   metadataBase: new URL(siteUrl),
   openGraph: {
-    title: "The Best Place to Buy and Sell in Ghana | Jobs in Ghana | Kejetia Online Mall",
+    title: "The Best Place to Buy and Sell and find Jobs in Ghana | Kejetia Online Mall",
     description: "Shop products from Ghanaian vendors, discover local businesses and find jobs in Ghana with Kejetia Online Mall. Contact vendors directly to arrange purchases.",
     type: "website",
     url: siteUrl,
@@ -87,7 +87,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "The Best Place to Buy and Sell in Ghana | Jobs in Ghana | Kejetia Online Mall",
+    title: "The Best Place to Buy and Sell and find Jobs in Ghana | Kejetia Online Mall",
     description: "Shop products from Ghanaian vendors, discover local businesses and find jobs in Ghana with Kejetia Online Mall. Contact vendors directly to arrange purchases.",
     images: [
       {
