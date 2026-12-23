@@ -183,7 +183,6 @@ export default function JobsPage() {
   const { isAuthenticated, loading: sessionLoading } = useMarketplaceSession();
   const signedIn: boolean | null = sessionLoading ? null : isAuthenticated;
   const [cvBusy, setCvBusy] = useState(false);
-  const { isAuthenticated: signedIn } = useMarketplaceSession();
   const [renewalStatus, setRenewalStatus] = useState<{ profile: { exists: boolean; enabled: boolean; status: string; expiresAt: string | null }; vacancies: { count: number; enabledCount: number; expiresAt: string | null } } | null>(null);
   const [autoSaving, setAutoSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
