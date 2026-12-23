@@ -500,7 +500,7 @@ export default function JobsPage() {
         <div className="jobs-announcement-ink"><span aria-hidden="true">★</span> Join thousands of professionals today!</div>
       </div>
       <header className="jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
-        <div className="jobs-header-identity">
+        <div className="jobs-header-brand-group jobs-header-identity">
           <Link href="/" className="jobs-mall-brand" aria-label="Kejetia Online Mall home">
             <span>Kejetia Online Mall</span>
           </Link>
@@ -522,7 +522,10 @@ export default function JobsPage() {
               <button type="button" role="menuitemradio" aria-checked={headerLanguage === "fr"} onClick={() => chooseHeaderLanguage("fr")}>Français {headerLanguage === "fr" ? "✓" : ""}</button>
             </div>}
           </div>
-          <Link href="/contact" className="jobs-header-action" aria-label="Support"><LifeBuoy size={18} aria-hidden="true"/><span>Support</span></Link>
+          <div className="jobs-header-action-wrap">
+            <button type="button" className="jobs-header-action" aria-label="Support" aria-haspopup="menu" aria-expanded={headerPopover === "support"} onClick={() => toggleHeaderPopover("support")}><LifeBuoy size={18} aria-hidden="true"/><span>Support</span><ChevronDown size={13} aria-hidden="true"/></button>
+            {headerPopover === "support" && <div className="jobs-header-popover" role="menu" aria-label="Support options"><strong>How can we help?</strong><Link role="menuitem" href="/help">Help centre</Link><Link role="menuitem" href="/contact">Contact support</Link><Link role="menuitem" href="/support/ai">Kejetia AI assistant</Link></div>}
+          </div>
           <Link href={signedIn === true ? "/?notifications=1" : "/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"} className="jobs-header-icon-action" aria-label="Notifications" title="Notifications"><Bell size={19} aria-hidden="true"/></Link>
           <Link href={signedIn === true ? "/messages" : "/account?returnTo=%2Fmessages"} className="jobs-header-icon-action" aria-label="Messages" title="Messages"><Mail size={19} aria-hidden="true"/></Link>
           <Link href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile" className="jobs-profile-action" aria-label={signedIn === true ? "Profile" : "Sign in"} title={signedIn === true ? "Profile" : "Sign in"}><UserRound size={17} aria-hidden="true"/><span>{signedIn === true ? "Profile" : "Sign in"}</span><ChevronDown size={13} aria-hidden="true"/></Link>
