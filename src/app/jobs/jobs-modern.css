@@ -405,7 +405,9 @@
  .jobs-mall-brand img{width:29px!important;height:29px!important;flex-basis:29px!important}
  .jobs-mall-header-search{grid-column:1/-1!important;grid-row:2!important}
  .jobs-mall-header-links{grid-column:2!important;grid-row:1!important;gap:3px!important}
- .jobs-mall-header-links .jobs-header-action-wrap:nth-of-type(1),.jobs-mall-header-links .jobs-header-action-wrap:nth-of-type(2){display:none!important}
+ .jobs-mall-header-links .jobs-header-action-wrap{display:flex!important}
+ .jobs-mall-header-links .jobs-header-action{width:34px!important;min-width:34px!important;padding:0!important}
+ .jobs-mall-header-links .jobs-header-action>span,.jobs-mall-header-links .jobs-header-action>svg:last-child{display:none!important}
  .jobs-mall-header-links>.jobs-header-icon-action[aria-label="Messages"]{display:inline-flex!important}
  .jobs-mall-header-links .jobs-profile-action{width:36px!important;min-width:36px!important;padding:0!important}
  .jobs-mall-header-links .jobs-profile-action span,.jobs-mall-header-links .jobs-profile-action>svg:last-child{display:none!important}
