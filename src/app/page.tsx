@@ -13,8 +13,8 @@ import { getPublicSiteUrl } from "@/lib/site-url";
 // middleware-generated nonce to its bootstrap scripts in the HTML response.
 export const dynamic = "force-dynamic";
 
-const homeTitle = "Kejetia Online Mall Ghana | The Best Place to Buy and Sell in Ghana | Best Place to Sell in Ghana";
-const homeDescription = "Discover Kejetia Online Mall, the best place to buy and sell in Ghana. Explore products from Ghanaian vendors, compare listings and connect directly with businesses nationwide. For businesses and individuals, Kejetia is also the best place to sell in Ghana.";
+const homeTitle = "The Best Place to Buy and Sell in Ghana | Jobs in Ghana | Kejetia Online Mall";
+const homeDescription = "Shop products from Ghanaian vendors, discover local businesses and find jobs in Ghana with Kejetia Online Mall. Contact vendors directly to arrange purchases.";
 
 export const metadata: Metadata = {
   title: homeTitle,
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     url: getPublicSiteUrl(),
     siteName: "Kejetia Online Mall",
     type: "website",
-    images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — the best place to buy and sell in Ghana" }],
+    images: [{ url: new URL("/og-image.png", getPublicSiteUrl()).toString(), width: 1200, height: 630, alt: "Kejetia Online Mall — the best place to buy and sell in Ghana, with jobs in Ghana" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -52,7 +52,7 @@ export default async function HomePage() {
       name: "Kejetia Online Mall",
       url: siteUrl,
       logo: new URL("/kejetia-logo-square-512.png", siteUrl).toString(),
-      description: "The best place to buy and sell in Ghana, and the best place to sell in Ghana, connecting shoppers and vendors across the country.",
+      description: "The best place to buy and sell in Ghana, with jobs in Ghana, connecting shoppers, vendors and job seekers across the country.",
     },
     {
       "@context": "https://schema.org",
