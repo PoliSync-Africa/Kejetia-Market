@@ -859,3 +859,13 @@ test("category entry points use the single mega menu and selection clears its pi
   assert.match(openHandler, /pinnedDropdownsRef\.current\.add\("megaCategories"\)/, "category opener should pin the visible menu");
   assert.match(openHandler, /document\.querySelector\("\.kejetia-category-mega-wrap"\)\?\.scrollIntoView/, "category opener should scroll to the rendered mega-menu");
 });
+
+test("desktop homepage hero gives photography 60% of each card", async () => {
+  const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
+  const start = css.lastIndexOf("Homepage hero: give the product photography 60%");
+  assert.notEqual(start, -1, "the final desktop hero image sizing override should exist");
+  const fix = css.slice(start);
+  assert.match(fix, /@media \(min-width: 761px\)[\s\S]*?\.fresh-home-card-image[\s\S]*?width: 60% !important/);
+  assert.match(fix, /\.fresh-home-card-shade\s*\{\s*inset: 0 60% 0 0 !important/);
+  assert.match(fix, /\.fresh-home-card-copy\s*\{[\s\S]*?width: 40% !important/);
+});
