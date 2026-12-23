@@ -93,8 +93,13 @@ async function getPublicProductSlugs(): Promise<Array<{ slug: string; updatedAt?
     // Support legacy product records that store sellerId as either a string or MongoDB ObjectId.
     const approvedSellerIds = approvedSellers.flatMap((seller) => [String(seller._id), seller._id]);
     const products = await db.collection("products").find(
-      { status: "active", sellerId: { $in: approvedSellerIds }, slug: { $type: "string", $ne: "" } },
-      { projection: { slug: 1, updatedAt: 1 } },
+      {
+        status: "active",
+        sellerId: { $in: approvedSellerIds },
+        slug: { $type: "string", $regex: PUBLIC_SLUG_PATTERN },
+        name: { $type: "string", $regex: /\\S/ },
+      },
+      { projection: { slug: 1, name: 1, updatedAt: 1 } },
     ).toArray();
 
     return products
@@ -131,7 +136,12 @@ async function getLiveCategorySlugs(): Promise<string[]> {
     ).toArray();
     const sellerIds = sellers.flatMap((seller) => [String(seller._id), seller._id]);
     if (!sellerIds.length) return [];
-    const liveCategories = await db.collection("products").distinct("category", { status: "active", sellerId: { $in: sellerIds } });
+    const liveCategories = await db.collection("products").distinct("category", {
+      status: "active",
+      sellerId: { $in: sellerIds },
+      slug: { $type: "string", $regex: PUBLIC_SLUG_PATTERN },
+      name: { $type: "string", $regex: /\\S/ },
+    });
     const normalized = new Set(liveCategories.filter((value): value is string => typeof value === "string").map((value) => value.trim().toLowerCase()));
     const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     return categories.filter((category) => normalized.has(category.name.trim().toLowerCase())).map((category) => slugify(category.name));
