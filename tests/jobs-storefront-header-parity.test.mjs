@@ -77,10 +77,12 @@ test("Mall and Jobs use the same messages control and signed-out return destinat
 });
 
 
-test("Jobs hides only the grey storefront category navigation strip while retaining the shared header", async () => {
-  assert.match(css, /\.jobs-page \.trust-strip\.kejetia-benefits-strip\s*\{\s*display:\s*none\s*!important;/);
+test("Jobs hides only Mall category-rail variants and retains the shared header controls", async () => {
+  assert.match(css, /\.jobs-page\s+:is\(\.trust-strip\.kejetia-benefits-strip,\s*\.kejetia-benefits-strip,\s*\.category-rail\)\s*\{\s*display:\s*none\s*!important;/);
   assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
   assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
   assert.match(jobs, /className="container header-main marketplace-header-main jobs-mall-header"/);
   assert.match(jobs, /className="header-actions jobs-mall-header-links"/);
+  assert.doesNotMatch(jobs, /className="[^"]*\btrust-strip\b[^"]*"/, "Jobs must not render the Mall-only category strip itself");
+  assert.match(storefront, /className="trust-strip kejetia-benefits-strip"/, "Mall category navigation must remain rendered");
 });
