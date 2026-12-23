@@ -6,6 +6,8 @@ import JobSearchAssistant from "./JobSearchAssistant";
 import JobCandidateSearch from "./JobCandidateSearch";
 import WorkspaceMenuContent from "@/components/WorkspaceMenuContent";
 import WorkspaceMenuHeader from "@/components/WorkspaceMenuHeader";
+import MarketplaceHeaderFrame from "@/components/MarketplaceHeaderFrame";
+import "./marketplace-header-frame.css";
 import MarketplaceAnnouncementMarquee from "@/components/MarketplaceAnnouncementMarquee";
 import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
 import Link from "next/link";
@@ -500,7 +502,7 @@ export default function JobsPage() {
 
   return <main className="jobs-page">
     <div className="jobs-shell">
-      <header className="header jobs-header-shell">
+      <MarketplaceHeaderFrame className="jobs-header-shell">
       <div className="jobs-announcement market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
         <MarketplaceAnnouncementMarquee
           label="Marketplace announcements"
@@ -522,8 +524,8 @@ export default function JobsPage() {
           ]}
         />
       </div>
-      <div className="container header-main jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
-        <div className="jobs-header-menu-wrap jobs-header-action-wrap" onMouseEnter={() => setHeaderPopover("workspace")} onMouseLeave={() => setHeaderPopover(current => current === "workspace" ? null : current)}>
+      <div className="container header-main marketplace-header-main jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
+        <div className="workspace-menu-row jobs-header-menu-wrap jobs-header-action-wrap" onMouseEnter={() => setHeaderPopover("workspace")} onMouseLeave={() => setHeaderPopover(current => current === "workspace" ? null : current)}>
           <button type="button" className="icon-button workspace-menu-toggle global-workspace-toggle jobs-header-menu-button" aria-label={headerPopover === "workspace" ? "Close workspace menu" : "Open workspace menu"} aria-expanded={headerPopover === "workspace"} aria-controls="jobs-workspace-menu" onClick={() => toggleHeaderPopover("workspace")}>
             <Menu size={23} strokeWidth={2.2} aria-hidden="true"/>
           </button>
@@ -532,11 +534,9 @@ export default function JobsPage() {
             <WorkspaceMenuContent onNavigate={() => setHeaderPopover(null)} />
           </div>}
         </div>
-        <div className="jobs-header-brand-group jobs-header-identity">
-          <Link href="/" className="jobs-mall-brand brand brand-logo-link brand-lockup-motion" aria-label="Kejetia Online Mall home">
+        <Link href="/" className="brand brand-logo-link brand-lockup-motion jobs-mall-brand" aria-label="Kejetia Online Mall home">
             <Image src="/kejetia-market-logo-1140.webp" alt="KEJETIA MARKET ONLINE SHOPPING MALL" width={1140} height={380} sizes="(max-width: 380px) 120px, (max-width: 760px) 145px, 150px" priority unoptimized/>
           </Link>
-        </div>
         <form className="jobs-mall-header-search search-bar kejetia-ai-search-bar" onSubmit={searchJobs}>
           <Search size={19} aria-hidden="true"/>
           <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs by title, skills, company..." aria-label="Search jobs by title, skills or company"/>
@@ -579,7 +579,7 @@ export default function JobsPage() {
           <Link href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile" className="jobs-profile-action header-action account-header-action" aria-label={signedIn === true ? "Profile" : "Sign in"} title={signedIn === true ? "Profile" : "Sign in"}><UserRound size={17} aria-hidden="true"/><span>{signedIn === true ? "Profile" : "Sign in"}</span><ChevronDown size={13} aria-hidden="true"/></Link>
         </nav>
       </div>
-      </header>
+      </MarketplaceHeaderFrame>
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <span className="jobs-eyebrow">KEJETIA CAREERS</span>
