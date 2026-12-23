@@ -500,6 +500,7 @@ export default function JobsPage() {
 
   return <main className="jobs-page">
     <div className="jobs-shell">
+      <header className="header jobs-header-shell">
       <div className="jobs-announcement market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
         <MarketplaceAnnouncementMarquee
           label="Marketplace announcements"
@@ -521,9 +522,9 @@ export default function JobsPage() {
           ]}
         />
       </div>
-      <header className="jobs-mall-header header-main container" aria-label="Kejetia Jobs and Careers header">
+      <div className="container header-main jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
         <div className="jobs-header-menu-wrap jobs-header-action-wrap" onMouseEnter={() => setHeaderPopover("workspace")} onMouseLeave={() => setHeaderPopover(current => current === "workspace" ? null : current)}>
-          <button type="button" className="jobs-header-menu-button" aria-label={headerPopover === "workspace" ? "Close workspace menu" : "Open workspace menu"} aria-expanded={headerPopover === "workspace"} aria-controls="jobs-workspace-menu" onClick={() => toggleHeaderPopover("workspace")}>
+          <button type="button" className="icon-button workspace-menu-toggle global-workspace-toggle jobs-header-menu-button" aria-label={headerPopover === "workspace" ? "Close workspace menu" : "Open workspace menu"} aria-expanded={headerPopover === "workspace"} aria-controls="jobs-workspace-menu" onClick={() => toggleHeaderPopover("workspace")}>
             <Menu size={23} strokeWidth={2.2} aria-hidden="true"/>
           </button>
           {headerPopover === "workspace" && <div className="workspace-menu-panel workspace-menu-panel-grouped jobs-workspace-popover" id="jobs-workspace-menu" role="dialog" aria-label="Kejetia workspace menu">
@@ -557,7 +558,7 @@ export default function JobsPage() {
             <button type="button" className="jobs-filter-clear" onClick={() => { setCategoryFilter("all"); setRegionFilter("all"); setDistrictFilter("all"); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setSalaryMinFilter(""); setSalaryMaxFilter(""); }}>Clear filters</button>
           </div>}
         </div>
-        <nav className="jobs-mall-header-links" aria-label="Jobs navigation">
+        <nav className="header-actions jobs-mall-header-links" aria-label="Jobs navigation">
           <div className="jobs-header-action-wrap jobs-language-menu storefront-language-wrap" onMouseEnter={() => setHeaderPopover("language")} onMouseLeave={() => setHeaderPopover(current => current === "language" ? null : current)}>
             <button type="button" className="jobs-header-action storefront-language-button" aria-label="Choose language" aria-haspopup="menu" aria-expanded={headerPopover === "language"} onClick={() => toggleHeaderPopover("language")}>
               <Globe2 size={18} aria-hidden="true"/><span>{headerLanguage === "tw" ? "Twi" : headerLanguage === "fr" ? "Français" : "English"}</span><ChevronDown size={13} aria-hidden="true"/>
@@ -577,6 +578,7 @@ export default function JobsPage() {
           <Link href={signedIn === true ? "/messages" : "/account?returnTo=%2Fmessages"} className="jobs-header-icon-action header-action messages-header-action" aria-label="Messages" title="Messages"><MessageCircle size={19} aria-hidden="true"/><span>Messages</span></Link>
           <Link href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile" className="jobs-profile-action header-action account-header-action" aria-label={signedIn === true ? "Profile" : "Sign in"} title={signedIn === true ? "Profile" : "Sign in"}><UserRound size={17} aria-hidden="true"/><span>{signedIn === true ? "Profile" : "Sign in"}</span><ChevronDown size={13} aria-hidden="true"/></Link>
         </nav>
+      </div>
       </header>
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
