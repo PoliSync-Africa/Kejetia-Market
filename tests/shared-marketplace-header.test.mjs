@@ -30,7 +30,8 @@ test("shared header handles 320px phones, mobile dropdowns, tablet and desktop w
 test("Jobs keeps context-specific job filters while using shared account routes", () => {
  assert.match(jobs, /Filter jobs/);
  assert.match(jobs, /\/account\?returnTo=/);
- assert.match(jobs, /\/messages/);
+ assert.match(jobs, /MarketplaceMessagesLink/);
+ assert.match(messagesLink, /authenticated \? "\/messages" : "\/account\?returnTo=%2Fmessages"/);
  assert.match(jobs, /notifications=1/);
  assert.match(jobs, /useMarketplaceSession\(\)/);
  assert.match(jobs, /const signedIn: boolean \| null = sessionLoading \? null : isAuthenticated/);
