@@ -4,6 +4,7 @@ import { getResponsiveHeroImageSrcSet, getResponsiveHeroImageUrl } from "@/lib/h
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import MarketplaceHeader from "@/components/MarketplaceHeader";
+import { useMarketplaceSession } from "@/hooks/useMarketplaceSession";
 import "./marketplace-header-frame.css";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -379,14 +380,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
   const imageSearchInputRef = useRef<HTMLInputElement | null>(null);
   const voiceRecorderRef = useRef<MediaRecorder | null>(null);
   const voiceChunksRef = useRef<Blob[]>([]);
-  const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [accountAuthLoading, setAccountAuthLoading] = useState(true);
   const [superAdminSessionState, setSuperAdminSessionState] = useState<"checking" | "signed-in" | "signed-out" | "unknown">("checking");
-  const [fullName, setFullName] = useState("");
-  const [accountRole, setAccountRole] = useState("");
-  const [sellerStatus, setSellerStatus] = useState("");
-  const [hasCompanyAccount, setHasCompanyAccount] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<Array<{ _id: string; title?: string; message?: string; body?: string; type?: string; read?: boolean; createdAt?: string | Date; link?: string }>>([]);
   const [notificationsUnreadCount, setNotificationsUnreadCount] = useState(0);
@@ -399,6 +393,13 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
   const [supportMenuOpen, setSupportMenuOpen] = useState(false);
   const pinnedDropdownsRef = useRef<Set<string>>(new Set());
+  const { isAuthenticated, loading: accountAuthLoading, profilePhotoUrl, fullName, accountRole, sellerStatus, hasCompanyAccount } = useMarketplaceSession();
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setAccountSwitcherOpen(false);
+      pinnedDropdownsRef.current.delete("accountMenu");
+    }
+  }, [isAuthenticated]);
 
   function closeDropdownByUser(key: string, setOpen: (open: boolean) => void) {
     pinnedDropdownsRef.current.delete(key);
@@ -563,58 +564,6 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
       document.removeEventListener("keydown", closeDropdownsOnEscape);
       clearHoverCloseTimer();
       if (hoverCloseTimer) clearTimeout(hoverCloseTimer);
-    };
-  }, []);
-  useEffect(() => {
-    let active = true;
-    let requestId = 0;
-    async function refreshAccountSession() {
-      const currentRequest = ++requestId;
-      setAccountAuthLoading(true);
-      try {
-        const response = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" });
-        const data = await response.json().catch(() => ({}));
-        if (!active || currentRequest !== requestId) return;
-        const user = response.ok && data?.authenticated === true ? data.user : null;
-        setIsAuthenticated(Boolean(user));
-        setProfilePhotoUrl(user?.profilePhotoUrl || null);
-        setFullName([user?.firstName || user?.legalFirstName, user?.surname || user?.lastName || user?.legalSurname].filter((part): part is string => typeof part === "string" && part.trim().length > 0).map(part => part.trim()).join(" "));
-        setAccountRole(String(user?.role || "").toLowerCase());
-        setSellerStatus(String(user?.sellerStatus || "").toLowerCase());
-        setHasCompanyAccount(Boolean(user?.advertiserAccount));
-        if (!user) {
-          setAccountSwitcherOpen(false);
-          pinnedDropdownsRef.current.delete("accountMenu");
-        }
-        if (!user) setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");
-      } catch {
-        if (active && currentRequest === requestId) {
-          setIsAuthenticated(false);
-          setProfilePhotoUrl(null);
-          setFullName("");
-          setAccountRole("");
-          setSellerStatus("");
-          setHasCompanyAccount(false);
-          setAccountSwitcherOpen(false);
-          pinnedDropdownsRef.current.delete("accountMenu");
-          setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");
-        }
-      } finally {
-        if (active && currentRequest === requestId) setAccountAuthLoading(false);
-      }
-    }
-    function onVisibilityChange() {
-      if (document.visibilityState === "visible") void refreshAccountSession();
-    }
-    void refreshAccountSession();
-    window.addEventListener("focus", refreshAccountSession);
-    window.addEventListener("pageshow", refreshAccountSession);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => {
-      active = false;
-      window.removeEventListener("focus", refreshAccountSession);
-      window.removeEventListener("pageshow", refreshAccountSession);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, []);
   useEffect(() => {
