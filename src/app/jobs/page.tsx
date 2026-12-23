@@ -510,7 +510,7 @@ export default function JobsPage() {
           label="Marketplace announcements"
           items={[
             <span key="jobs-career-help" className="jobs-announcement-item"><Headphones size={14} aria-hidden="true" /><strong>Career help in Asante Twi</strong><span>Learn about job search and available help options</span></span>,
-            <span key="jobs-across-ghana" className="jobs-announcement-item"><BriefcaseBusiness size={14} aria-hidden="true" /><strong>Find jobs across Ghana</strong><span>Explore vacancies in all 16 regions</span></span>,
+            <span key="jobs-across-ghana" className="jobs-announcement-item"><BriefcaseBusiness size={14} aria-hidden="true" /><strong>Find great opportunities across Ghana</strong><span>Explore vacancies in all 16 regions</span></span>,
             <span key="jobs-grow-career" className="jobs-announcement-item"><Building2 size={14} aria-hidden="true" /><strong>Grow your career</strong><span>Discover new opportunities on Kejetia</span></span>
           ]}
           secondsPerItem={11}
