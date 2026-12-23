@@ -7,7 +7,6 @@ import JobCandidateSearch from "./JobCandidateSearch";
 import WorkspaceMenuContent from "@/components/WorkspaceMenuContent";
 import WorkspaceMenuHeader from "@/components/WorkspaceMenuHeader";
 import MarketplaceHeaderFrame from "@/components/MarketplaceHeaderFrame";
-import "./marketplace-header-frame.css";
 import MarketplaceAnnouncementMarquee from "@/components/MarketplaceAnnouncementMarquee";
 import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
 import Link from "next/link";
@@ -16,6 +15,7 @@ import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, Head
 import { GHANA_DISTRICTS_BY_REGION } from "../../lib/ghana-districts";
 import "./jobs.css";
 import "./jobs-modern.css";
+import "../marketplace-header-frame.css";
 
 type Draft = { id: string; type: "seeker_profile" | "vacancy"; content: Record<string, unknown>; version: number; lastSavedAt: string; createdAt: string };
 type Vacancy = { id: string; title: string; employerName?: string; location?: string; employmentType?: string; workplaceArrangement?: string; salaryMin?: number; salaryMax?: number; salaryDisclosure?: string; description?: string; skills?: string[]; applicationMethods?: string[]; applicationEmail?: string; applicationPhone?: string; applicationUrl?: string; publishedAt?: string; expiresAt?: string };
