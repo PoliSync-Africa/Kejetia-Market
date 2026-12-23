@@ -641,3 +641,50 @@
 .jobs-page .jobs-hero-search button,
 .jobs-page .jobs-search button,
 .jobs-page .jobs-ai-form button { color: #fff !important; }
+
+
+/* Keep secondary Jobs cards and dialogs consistent with the approved white-on-dark treatment. */
+.jobs-page .jobs-no-results,
+.jobs-page .jobs-my-record-card,
+.jobs-page .jobs-draft,
+.jobs-page .jobs-application-form,
+.jobs-page .jobs-payment-result,
+.jobs-page .jobs-post-dialog {
+  background: #202124;
+  border-color: #4b5563;
+  color: #fff;
+}
+.jobs-page .jobs-no-results :is(h1,h2,h3,h4,strong,p,span,small),
+.jobs-page .jobs-my-record-card :is(h1,h2,h3,h4,strong,label,p,span,small),
+.jobs-page .jobs-draft :is(h1,h2,h3,h4,strong,label,p,span,small),
+.jobs-page .jobs-application-form :is(h1,h2,h3,h4,strong,label,legend,p,span,small),
+.jobs-page .jobs-payment-result :is(h1,h2,h3,h4,strong,label,p,span,small),
+.jobs-page .jobs-post-dialog :is(h1,h2,h3,h4,strong,label,p,span,small) {
+  color: #fff;
+}
+.jobs-page .jobs-no-results a,
+.jobs-page .jobs-my-record-card a,
+.jobs-page .jobs-draft a,
+.jobs-page .jobs-application-form a,
+.jobs-page .jobs-payment-result a,
+.jobs-page .jobs-post-dialog a {
+  color: #ffb17e;
+}
+.jobs-page .jobs-application-form textarea,
+.jobs-page .jobs-application-form input:not([type=checkbox]),
+.jobs-page .jobs-payment-result input,
+.jobs-page .jobs-post-dialog input,
+.jobs-page .jobs-post-dialog select {
+  background: #fff;
+  color: #202124;
+}
+.jobs-page .jobs-draft-actions button {
+  background: #1e3a8a;
+  border-color: #64748b;
+  color: #fff !important;
+}
+.jobs-page .jobs-draft-actions button:hover:not(:disabled) {
+  background: #172554;
+  border-color: #ffb17e;
+  color: #fff !important;
+}
