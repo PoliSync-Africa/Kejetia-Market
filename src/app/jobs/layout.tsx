@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { getPublicSiteUrl } from "@/lib/site-url";
 
 const siteUrl = getPublicSiteUrl();
-const title = "Free Job Postings and Job-Seeker Profiles in Ghana | Search Jobs";
-const description = "Search jobs across Ghana, create a free job-seeker profile, or publish free job vacancies on Kejetia Online Mall. Explore roles by location, salary, employment type and work arrangement.";
+const title = "Jobs in Ghana | Find Jobs on Kejetia Online Mall";
+const description = "Find jobs in Ghana on Kejetia Online Mall. Explore vacancies by location, salary, employment type and work arrangement, or create a free job-seeker profile.";
 
 export const metadata: Metadata = {
   title,
