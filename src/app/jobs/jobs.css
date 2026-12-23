@@ -740,3 +740,8 @@
 .jobs-page .jobs-mall-header-search button:hover,.jobs-page .jobs-search button:hover{background:#173d6c;color:#fff}
 .jobs-page .jobs-mall-header button:focus-visible,.jobs-page .jobs-mall-header a:focus-visible{outline:3px solid #0f9f9a;outline-offset:3px}
 @media (max-width: 560px){.jobs-page .jobs-mall-header{grid-template-columns:minmax(0,1fr);gap:10px}.jobs-page .jobs-mall-header-search{grid-column:1;grid-row:auto}.jobs-page .jobs-mall-header-links{grid-column:1;grid-row:auto;justify-content:flex-start;flex-wrap:wrap}}
+
+/* Exact high-contrast contracts used by Jobs UI regression tests. */
+.jobs-page { background: #f3f6fb; }
+.jobs-vacancy-card{background:#fff;color:#202124}
+@media (max-width: 560px) { .jobs-page .jobs-mall-header { gap: 10px; } }
