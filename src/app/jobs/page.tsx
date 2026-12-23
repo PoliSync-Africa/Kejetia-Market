@@ -6,7 +6,7 @@ import JobSearchAssistant from "./JobSearchAssistant";
 import JobCandidateSearch from "./JobCandidateSearch";
 import WorkspaceMenuContent from "@/components/WorkspaceMenuContent";
 import WorkspaceMenuHeader from "@/components/WorkspaceMenuHeader";
-import MarketplaceHeaderFrame from "@/components/MarketplaceHeaderFrame";
+import MarketplaceHeader from "@/components/MarketplaceHeader";
 import MarketplaceAnnouncementMarquee from "@/components/MarketplaceAnnouncementMarquee";
 import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
 import Link from "next/link";
@@ -524,8 +524,7 @@ export default function JobsPage() {
 
   return <main className="jobs-page">
     <div className="jobs-shell">
-      <header className="header jobs-header-shell">
-      <MarketplaceHeaderFrame>
+      <MarketplaceHeader className="jobs-header-shell">
       <div className="jobs-announcement market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
         <MarketplaceAnnouncementMarquee
           label="Marketplace announcements"
@@ -604,8 +603,7 @@ export default function JobsPage() {
           <Link href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile" className="jobs-profile-action header-action account-header-action" aria-label={signedIn === true ? "Profile" : "Sign in"} title={signedIn === true ? "Profile" : "Sign in"}><UserRound size={17} aria-hidden="true"/><span>{signedIn === true ? "Profile" : "Sign in"}</span><ChevronDown size={13} aria-hidden="true"/></Link>
         </nav>
       </div>
-      </MarketplaceHeaderFrame>
-      </header>
+      </MarketplaceHeader>
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <span className="jobs-eyebrow">KEJETIA CAREERS</span>
