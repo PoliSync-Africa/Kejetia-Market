@@ -86,3 +86,15 @@ test("Jobs hides only Mall category-rail variants and retains the shared header 
   assert.doesNotMatch(jobs, /className="[^"]*\btrust-strip\b[^"]*"/, "Jobs must not render the Mall-only category strip itself");
   assert.match(storefront, /className="trust-strip kejetia-benefits-strip"/, "Mall category navigation must remain rendered");
 });
+
+
+test("Jobs header keeps the storefront announcement/AI/main-row order without changing the Mall page", () => {
+  assert.ok(jobs.indexOf('className="jobs-announcement market-announcement-carousel"') < jobs.indexOf('className="jobs-ai-strip"'));
+  assert.ok(jobs.indexOf('className="jobs-ai-strip"') < jobs.indexOf('className="container header-main marketplace-header-main jobs-mall-header"'));
+  assert.match(jobs, /className="jobs-ai-strip"[^>]*aria-label="Kejetia AI and job search tools"/);
+  assert.match(jobs, /className="storefront-country-flag" role="img" aria-label="Ghana flag"/);
+  assert.match(css, /\.jobs-page \.jobs-announcement \.market-announcement-lane-services\s*\{\s*display:\s*none\s*!important;/);
+  assert.match(css, /grid-template-areas:\s*"menu logo search filter actions"/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*grid-template-areas:\s*"menu logo filter" "search search search" "actions actions actions"/);
+  assert.match(storefront, /<MarketplaceHeader>/, "The Mall keeps its existing header implementation unchanged");
+});
