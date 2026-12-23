@@ -26,4 +26,6 @@ test("Jobs keeps context-specific job filters while using shared account routes"
  assert.match(jobs, /\/account\?returnTo=/);
  assert.match(jobs, /\/messages/);
  assert.match(jobs, /notifications=1/);
+ assert.match(jobs, /fetch\("\/api\/auth\/me", \{ cache: "no-store", credentials: "same-origin" \}\)/);
+ assert.doesNotMatch(jobs.slice(jobs.indexOf("const loadDrafts"), jobs.indexOf("const loadJobs")), /setSignedIn/);
 });
