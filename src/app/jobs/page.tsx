@@ -6,7 +6,7 @@ import JobSearchAssistant from "./JobSearchAssistant";
 import JobCandidateSearch from "./JobCandidateSearch";
 import Link from "next/link";
 import Image from "next/image";
-import { Bell, BriefcaseBusiness, Building2, FileText, Mail, MapPin, Menu, Search, ShieldCheck, Trash2 } from "lucide-react";
+import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, LifeBuoy, Mail, MapPin, Search, ShieldCheck, Trash2, UserRound } from "lucide-react";
 import { GHANA_DISTRICTS_BY_REGION } from "../../lib/ghana-districts";
 import "./jobs.css";
 import "./jobs-modern.css";
@@ -52,6 +52,21 @@ export default function JobsPage() {
   const [formStep, setFormStep] = useState(0);
   const [postChooserOpen, setPostChooserOpen] = useState(false);
   const [activeWorkspace, setActiveWorkspace] = useState<"none" | "work" | "account">("none");
+  const [headerPopover, setHeaderPopover] = useState<"language" | "support" | "notifications" | "messages" | "profile" | null>(null);
+  const [headerLanguage, setHeaderLanguage] = useState<"en" | "tw" | "fr">("en");
+  useEffect(() => { try { const saved = window.localStorage.getItem("kejetia-language"); if (saved === "en" || saved === "tw" || saved === "fr") setHeaderLanguage(saved); } catch {} }, []);
+  function toggleHeaderPopover(name: NonNullable<typeof headerPopover>) { setHeaderPopover(current => current === name ? null : name); }
+  function chooseHeaderLanguage(next: "en" | "tw" | "fr") { setHeaderLanguage(next); try { window.localStorage.setItem("kejetia-language", next); } catch {} document.documentElement.lang = next === "tw" ? "tw-GH" : next; window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: next })); setHeaderPopover(null); }
+  useEffect(() => {
+    if (!headerPopover) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Element && !event.target.closest(".jobs-header-action-wrap, .jobs-header-icon-action, .jobs-profile-action")) setHeaderPopover(null);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setHeaderPopover(null); };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => { document.removeEventListener("pointerdown", closeOutside); document.removeEventListener("keydown", closeOnEscape); };
+  }, [headerPopover]);
   const [listingTab, setListingTab] = useState<"all" | "full-time" | "part-time" | "remote" | "internship" | "contract" | "freelance">("all");
   const [content, setContent] = useState<Record<string, unknown>>(emptyContent("seeker_profile"));
   const [drafts, setDrafts] = useState<Draft[]>([]);
@@ -486,10 +501,30 @@ export default function JobsPage() {
         <div className="jobs-announcement-ink"><span aria-hidden="true">★</span> Join thousands of professionals today!</div>
       </div>
       <header className="jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
-        <button className="jobs-menu-button" type="button" aria-label="Open Jobs workspace" onClick={() => { const next = activeWorkspace === "work" ? "none" : "work"; setActiveWorkspace(next); if (next === "work") window.setTimeout(() => document.getElementById("jobs-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}><Menu size={24}/></button>
-        <Link href="/" className="jobs-mall-brand"><Image src="/kejetia-logo-square-512.png" alt="" width={42} height={42} priority/><span><b>Kejetia</b><strong>Online Mall</strong></span></Link>
-        <form className="jobs-mall-header-search" onSubmit={searchJobs}><Search size={20}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs by title, skills, company..." aria-label="Search jobs by title, skills or company"/><button type="submit" aria-label="Search jobs with AI">AI</button></form>
-        <nav className="jobs-mall-header-links" aria-label="Jobs navigation"><span className="jobs-language-button">English⌄</span><Link href="/" className="jobs-return-shopping">Back to shopping</Link><Link href="/contact">Support</Link><button type="button" aria-label="My jobs and notifications" onClick={() => { const next = activeWorkspace === "account" ? "none" : "account"; setActiveWorkspace(next); if (next === "account") window.setTimeout(() => document.getElementById("jobs-account")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}><Bell size={22}/></button><button type="button" aria-label="Messages" onClick={() => { const next = activeWorkspace === "account" ? "none" : "account"; setActiveWorkspace(next); if (next === "account") window.setTimeout(() => document.getElementById("jobs-account")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}><Mail size={22}/></button><button type="button" className="jobs-sign-in" onClick={() => { const next = activeWorkspace === "account" ? "none" : "account"; setActiveWorkspace(next); if (next === "account") window.setTimeout(() => document.getElementById("jobs-account")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}>Sign In</button></nav>
+        <div className="jobs-header-brand-group">
+          <Link href="/" className="jobs-mall-brand" aria-label="Kejetia Online Mall home"><Image src="/kejetia-logo-square-512.png" alt="" width={34} height={34} priority/><span>Kejetia Online Mall</span></Link>
+        </div>
+        <form className="jobs-mall-header-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs by title, skills, company..." aria-label="Search jobs by title, skills or company"/><button type="submit" aria-label="Search jobs with AI">AI</button></form>
+        <nav className="jobs-mall-header-links" aria-label="Jobs navigation">
+          <div className="jobs-header-action-wrap">
+            <button type="button" className="jobs-header-action" aria-label="Choose language" aria-expanded={headerPopover === "language"} onClick={() => toggleHeaderPopover("language")}><Globe2 size={18}/><span>{headerLanguage === "tw" ? "Twi" : headerLanguage === "fr" ? "Français" : "English"}</span><ChevronDown size={13}/></button>
+            {headerPopover === "language" && <div className="jobs-header-popover" role="menu" aria-label="Choose language"><strong>Language</strong><button type="button" role="menuitem" aria-current={headerLanguage === "en" ? "true" : undefined} onClick={() => chooseHeaderLanguage("en")}>English {headerLanguage === "en" ? "✓" : ""}</button><button type="button" role="menuitem" aria-current={headerLanguage === "tw" ? "true" : undefined} onClick={() => chooseHeaderLanguage("tw")}>Asante Twi {headerLanguage === "tw" ? "✓" : ""}</button><button type="button" role="menuitem" aria-current={headerLanguage === "fr" ? "true" : undefined} onClick={() => chooseHeaderLanguage("fr")}>Français {headerLanguage === "fr" ? "✓" : ""}</button></div>}
+          </div>
+          <Link href="/" className="jobs-return-shopping">Back to shopping</Link>
+          <div className="jobs-header-action-wrap">
+            <button type="button" className="jobs-header-action" aria-expanded={headerPopover === "support"} onClick={() => toggleHeaderPopover("support")}><LifeBuoy size={18}/><span>Support</span><ChevronDown size={13}/></button>
+            {headerPopover === "support" && <div className="jobs-header-popover" role="menu" aria-label="Support options"><strong>How can we help?</strong><Link role="menuitem" href="/help">Help centre</Link><Link role="menuitem" href="/contact">Contact support</Link><Link role="menuitem" href="/support/ai">Kejetia AI assistant</Link></div>}
+          </div>
+          <div className="jobs-header-action-wrap">
+            <button type="button" className="jobs-header-icon-action" aria-label="Notifications" aria-expanded={headerPopover === "notifications"} onClick={() => toggleHeaderPopover("notifications")}><Bell size={19}/></button>
+            {headerPopover === "notifications" && <div className="jobs-header-popover jobs-header-popover-right" role="menu" aria-label="Notifications"><strong>Notifications</strong><p>View updates for your Kejetia account.</p><Link role="menuitem" href="/?notifications=1">Open notifications</Link><Link role="menuitem" href="/account">Account activity</Link></div>}
+          </div>
+          <Link href="/messages" className="jobs-header-icon-action" aria-label="Messages" title="Messages"><Mail size={19}/></Link>
+          <div className="jobs-header-action-wrap">
+            <button type="button" className="jobs-profile-action" aria-expanded={headerPopover === "profile"} onClick={() => toggleHeaderPopover("profile")}><UserRound size={17}/><span>Profile</span><ChevronDown size={13}/></button>
+            {headerPopover === "profile" && <div className="jobs-header-popover jobs-header-popover-right" role="menu" aria-label="Profile options"><strong>Your account</strong><Link role="menuitem" href="/account?section=profile">Account &amp; profile</Link><Link role="menuitem" href="/signup?returnTo=%2Faccount%3Fsection%3Dprofile">Sign in / Create account</Link><Link role="menuitem" href="/workspace">Workspace</Link></div>}
+          </div>
+        </nav>
       </header>
       <header className="jobs-hero">
         <div className="jobs-hero-copy">

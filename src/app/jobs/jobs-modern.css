@@ -332,3 +332,105 @@
  .jobs-listing-tabs button:before{margin-right:4px}
 }
 @media(max-width:390px){.jobs-advanced-filters{grid-template-columns:minmax(0,1fr)!important}}
+
+
+/* Header repair: keep the menu and single-line brand together; align every action to the same storefront-style control system. */
+.jobs-mall-header{
+  display:grid!important;
+  grid-template-columns:minmax(250px,auto) minmax(220px,1fr) auto!important;
+  align-items:center!important;
+  gap:clamp(12px,1.5vw,22px)!important;
+  min-width:0;
+}
+.jobs-header-brand-group{display:flex;align-items:center;gap:10px;min-width:0}
+.jobs-menu-button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 38px;width:38px!important;height:38px!important;padding:0!important;
+  border:1px solid #e0e5ed!important;border-radius:8px!important;background:#fff!important;
+  color:#172033!important;cursor:pointer!important;transition:background .18s ease,border-color .18s ease,transform .18s ease!important;
+}
+.jobs-menu-button:hover{background:#f0f4fa!important;border-color:#aab6c8!important}
+.jobs-menu-button:active{transform:scale(.97)}
+.jobs-mall-brand{
+  display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;
+  white-space:nowrap!important;font-size:clamp(13px,1.1vw,16px)!important;
+  font-weight:800!important;letter-spacing:-.035em!important;line-height:1!important;
+}
+.jobs-mall-brand img{width:32px!important;height:32px!important;flex:0 0 32px!important;border-radius:7px!important;object-fit:contain!important}
+.jobs-mall-brand span{display:block!important;white-space:nowrap!important;overflow:visible!important}
+.jobs-mall-header-search{min-width:0!important;width:100%!important;grid-column:auto!important;grid-row:auto!important}
+.jobs-mall-header-links{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:clamp(7px,.8vw,13px)!important;min-width:0!important}
+.jobs-header-action-wrap{position:relative;display:flex;align-items:center}
+.jobs-header-action,.jobs-header-icon-action,.jobs-profile-action{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+  min-height:38px!important;padding:8px 10px!important;border:1px solid transparent!important;
+  border-radius:8px!important;background:transparent!important;color:#172033!important;
+  font:inherit!important;font-size:12px!important;font-weight:650!important;line-height:1!important;
+  text-decoration:none!important;white-space:nowrap!important;cursor:pointer!important;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease!important;
+}
+.jobs-header-icon-action{width:38px!important;padding:0!important;position:relative}
+.jobs-header-action:hover,.jobs-header-icon-action:hover,.jobs-profile-action:hover{background:#eef3fa!important;border-color:#dce4ef!important;color:#172033!important}
+.jobs-header-action:active,.jobs-header-icon-action:active,.jobs-profile-action:active{transform:translateY(1px)}
+.jobs-header-popover{
+  position:absolute;z-index:80;top:calc(100% + 8px);left:0;min-width:200px;max-width:min(280px,calc(100vw - 24px));
+  display:grid;gap:3px;padding:10px;background:#fff;border:1px solid #dfe5ee;border-radius:10px;
+  box-shadow:0 14px 34px rgba(23,32,51,.16);color:#172033;text-align:left;
+  animation:jobs-popover-enter .16s ease-out;
+}
+.jobs-header-popover-right{left:auto;right:0}
+.jobs-header-popover>strong{padding:8px 9px 9px;font-size:12px;font-weight:800;border-bottom:1px solid #edf0f5;margin-bottom:3px}
+.jobs-header-popover>p{font-size:12px;line-height:1.5;color:#667085;margin:5px 9px 8px}
+.jobs-header-popover>a,.jobs-header-popover>button{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:38px;
+  padding:9px!important;border:0!important;border-radius:6px!important;background:transparent!important;
+  color:#344054!important;font:inherit!important;font-size:12px!important;font-weight:600!important;
+  text-align:left!important;text-decoration:none!important;cursor:pointer!important;
+}
+.jobs-header-popover>a:hover,.jobs-header-popover>button:hover{background:#f3f6fb!important;color:#172033!important}
+.jobs-header-popover [aria-current="true"]{color:#0f766e!important;background:#eefaf9!important}
+.jobs-mall-header button:focus-visible,.jobs-mall-header a:focus-visible{outline:3px solid #0f9f9a!important;outline-offset:2px!important}
+@keyframes jobs-popover-enter{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1100px){
+ .jobs-mall-header{grid-template-columns:minmax(210px,auto) minmax(180px,1fr) auto!important;gap:10px!important}
+ .jobs-mall-header-links{gap:4px!important}
+ .jobs-mall-header-links .jobs-return-shopping{display:none!important}
+ .jobs-header-action,.jobs-profile-action{padding:8px!important}
+}
+@media(max-width:760px){
+ .jobs-mall-header{grid-template-columns:minmax(0,1fr) auto!important;gap:10px!important;padding:10px 12px!important}
+ .jobs-header-brand-group{gap:7px;min-width:0}
+ .jobs-menu-button{width:34px!important;height:36px!important;flex-basis:34px!important}
+ .jobs-mall-brand{font-size:clamp(12px,3.5vw,15px)!important;gap:6px!important}
+ .jobs-mall-brand img{width:29px!important;height:29px!important;flex-basis:29px!important}
+ .jobs-mall-header-search{grid-column:1/-1!important;grid-row:2!important}
+ .jobs-mall-header-links{grid-column:2!important;grid-row:1!important;gap:3px!important}
+ .jobs-mall-header-links .jobs-header-action-wrap{display:flex!important}
+ .jobs-mall-header-links .jobs-header-action{width:34px!important;min-width:34px!important;padding:0!important}
+ .jobs-mall-header-links .jobs-header-action>span,.jobs-mall-header-links .jobs-header-action>svg:last-child{display:none!important}
+ .jobs-mall-header-links>.jobs-header-icon-action[aria-label="Messages"]{display:inline-flex!important}
+ .jobs-mall-header-links .jobs-profile-action{width:36px!important;min-width:36px!important;padding:0!important}
+ .jobs-mall-header-links .jobs-profile-action span,.jobs-mall-header-links .jobs-profile-action>svg:last-child{display:none!important}
+ .jobs-header-icon-action{width:34px!important;min-height:36px!important}
+ .jobs-header-popover{position:fixed;top:74px;left:auto;right:12px;max-width:calc(100vw - 24px);width:260px}
+ .jobs-header-popover-right{right:12px}
+ .jobs-mall-header-links a.jobs-return-shopping{display:none!important}
+}
+@media(max-width:380px){
+ .jobs-mall-header{gap:6px!important;padding-left:8px!important;padding-right:8px!important}
+ .jobs-header-brand-group{gap:5px}
+ .jobs-menu-button{width:31px!important;flex-basis:31px!important}
+ .jobs-mall-brand{font-size:11.5px!important;letter-spacing:-.04em!important}
+ .jobs-mall-brand img{width:26px!important;height:26px!important;flex-basis:26px!important}
+ .jobs-mall-header-links{gap:1px!important}
+ .jobs-header-icon-action{width:31px!important}
+}
+@media(prefers-reduced-motion:reduce){.jobs-header-popover{animation:none!important}.jobs-menu-button,.jobs-header-action,.jobs-header-icon-action,.jobs-profile-action{transition:none!important}}
+
+/* The Jobs header has one compact brand lockup; the duplicate hamburger is intentionally removed. */
+.jobs-header-brand-group{gap:0!important}
+.jobs-menu-button{display:none!important}
+
+@media(max-width:760px){
+ .jobs-mall-header-links > a.jobs-header-icon-action[aria-label="Messages"]{display:inline-flex!important}
+}
