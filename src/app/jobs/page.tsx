@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JobApplicationForm from "./JobApplicationForm";
 import JobSearchAssistant from "./JobSearchAssistant";
 import JobCandidateSearch from "./JobCandidateSearch";
+import WorkspaceMenuContent from "@/components/WorkspaceMenuContent";
+import WorkspaceMenuHeader from "@/components/WorkspaceMenuHeader";
 import Link from "next/link";
 import Image from "next/image";
 import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, LifeBuoy, MapPin, Menu, MessageCircle, Search, ShieldCheck, SlidersHorizontal, Trash2, UserRound } from "lucide-react";
@@ -505,13 +507,9 @@ export default function JobsPage() {
           <button type="button" className="jobs-header-menu-button" aria-label={headerPopover === "workspace" ? "Close workspace menu" : "Open workspace menu"} aria-expanded={headerPopover === "workspace"} aria-controls="jobs-workspace-menu" onClick={() => toggleHeaderPopover("workspace")}>
             <Menu size={23} strokeWidth={2.2} aria-hidden="true"/>
           </button>
-          {headerPopover === "workspace" && <div className="jobs-header-popover jobs-workspace-popover" id="jobs-workspace-menu" role="menu" aria-label="Kejetia workspace menu">
-            <strong>Kejetia Online Mall</strong>
-            <Link role="menuitem" href="/">Shopping mall home</Link>
-            <button type="button" role="menuitem" onClick={() => { setHeaderPopover(null); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Explore jobs</button>
-            <button type="button" role="menuitem" onClick={() => { setHeaderPopover(null); document.getElementById("jobs-candidates")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Find candidates</button>
-            <button type="button" role="menuitem" onClick={() => { setHeaderPopover(null); setPostChooserOpen(true); }}>Post a job or create a profile</button>
-            <button type="button" role="menuitem" onClick={() => { setHeaderPopover(null); setActiveWorkspace("account"); window.setTimeout(() => document.getElementById("jobs-account")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}>My Jobs &amp; Careers</button>
+          {headerPopover === "workspace" && <div className="workspace-menu-panel workspace-menu-panel-grouped jobs-workspace-popover" id="jobs-workspace-menu" role="dialog" aria-label="Kejetia workspace menu">
+            <WorkspaceMenuHeader onClose={() => setHeaderPopover(null)} />
+            <WorkspaceMenuContent onNavigate={() => setHeaderPopover(null)} />
           </div>}
         </div>
         <div className="jobs-header-brand-group jobs-header-identity">
