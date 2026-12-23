@@ -694,3 +694,8 @@
 @media (prefers-reduced-motion: reduce) {
   .jobs-mall-header *, .jobs-announcement * { scroll-behavior: auto !important; }
 }
+
+@media (max-width: 640px) {
+  .jobs-mall-header.header-main > .jobs-header-filter-wrap { grid-column: 1 / -1 !important; grid-row: 3 !important; justify-self: start !important; }
+  .jobs-mall-header.header-main > .jobs-mall-header-links { grid-row: 4 !important; }
+}
