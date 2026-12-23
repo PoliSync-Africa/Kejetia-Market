@@ -5,6 +5,7 @@ const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta
 const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
 const shared = await readFile(new URL("../src/components/MarketplaceHeader.tsx", import.meta.url), "utf8");
 const css = await readFile(new URL("../src/app/marketplace-header-frame.css", import.meta.url), "utf8");
+const messagesLink = await readFile(new URL("../src/components/MarketplaceMessagesLink.tsx", import.meta.url), "utf8");
 test("storefront and Jobs render the same shared header component and responsive layout slots", () => {
  assert.match(home, /<MarketplaceHeader>/);
  assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
