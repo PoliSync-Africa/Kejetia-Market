@@ -296,13 +296,30 @@ test("Jobs & Careers oversight is enabled in the Super Admin dashboard availabil
 });
 
 
-test("Jobs & Careers uses a career-specific mall header and keeps shopping features behind an explicit return link", () => {
+test("Jobs routes use their own header without the global workspace hamburger and mall lockup", () => {
+  const sharedUi = read("src/components/RouteAwareWorkspaceUi.tsx");
+  assert.ok(sharedUi.includes('pathname !== "/jobs"'), "hide the global workspace header on the Jobs landing route");
+  assert.ok(sharedUi.includes('!pathname.startsWith("/jobs/")'), "hide the global workspace header on nested Jobs routes too");
+  const page = read("src/app/jobs/page.tsx");
+  assert.match(page, /className="[^"]*\bjobs-header-identity\b/, "Jobs page retains its own left-side identity");
+  assert.ok(page.includes('Kejetia Online Mall</span>'), "Jobs page retains the single-line mall brand inside its own header");
+});
+
+test("Jobs & Careers header uses a single-line wordmark and working storefront-style controls", () => {
   const page = read("src/app/jobs/page.tsx");
   const css = read("src/app/jobs/jobs.css");
   assert.ok(page.includes('className="jobs-mall-header"'));
-  assert.ok(page.includes('src="/kejetia-logo-square-512.png"'));
+  assert.ok(!page.includes('src="/kejetia-logo-square-512.png"'), "avoid a second logo lockup beside the one-line wordmark");
   assert.ok(page.includes('placeholder="Search jobs by title, skills, company..."'));
-  assert.ok(page.includes("Back to shopping"));
+  assert.ok(!page.includes("Back to shopping"), "the redundant Back to shopping link is removed");
+  assert.ok(page.includes("jobs-header-identity"), "menu and one-line brand are grouped to prevent grid misalignment");
+  assert.ok(page.includes("Kejetia Online Mall</span>"), "brand is rendered as one horizontal line");
+  assert.ok(!page.includes("<b>Kejetia</b><strong>Online Mall</strong>"), "stacked duplicate brand text is removed");
+  assert.ok(page.includes('href={signedIn === true ? "/messages" : "/account?returnTo=%2Fmessages"}'), "Messages must route to the real messages experience");
+  assert.ok(page.includes('href="/contact"'), "Support opens the real support page");
+  assert.ok(page.includes('href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"'), "Profile opens the real account/profile flow");
+  assert.ok(page.includes('href={signedIn === true ? "/?notifications=1" : "/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"}'), "Notifications open the storefront notification panel or its sign-in flow");
+  assert.ok(page.includes("jobs-language-menu"), "language control must expose selectable languages rather than static text");
   assert.ok(page.includes("<h1>Find work.<br/>Build your <em>future.</em></h1>"));
   assert.ok(page.includes("Discover amazing job opportunities in Ghana"));
   assert.ok(!page.includes("<h1>Find jobs. Build your future.</h1>"));

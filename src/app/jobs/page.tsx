@@ -5,7 +5,6 @@ import JobApplicationForm from "./JobApplicationForm";
 import JobSearchAssistant from "./JobSearchAssistant";
 import JobCandidateSearch from "./JobCandidateSearch";
 import Link from "next/link";
-import Image from "next/image";
 import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, LifeBuoy, Mail, MapPin, Search, ShieldCheck, Trash2, UserRound } from "lucide-react";
 import { GHANA_DISTRICTS_BY_REGION } from "../../lib/ghana-districts";
 import "./jobs.css";
@@ -501,29 +500,35 @@ export default function JobsPage() {
         <div className="jobs-announcement-ink"><span aria-hidden="true">★</span> Join thousands of professionals today!</div>
       </div>
       <header className="jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
-        <div className="jobs-header-brand-group">
-          <Link href="/" className="jobs-mall-brand" aria-label="Kejetia Online Mall home"><Image src="/kejetia-logo-square-512.png" alt="" width={34} height={34} priority/><span>Kejetia Online Mall</span></Link>
+        <div className="jobs-header-brand-group jobs-header-identity">
+          <Link href="/" className="jobs-mall-brand" aria-label="Kejetia Online Mall home">
+            <span>Kejetia Online Mall</span>
+          </Link>
         </div>
-        <form className="jobs-mall-header-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs by title, skills, company..." aria-label="Search jobs by title, skills or company"/><button type="submit" aria-label="Search jobs with AI">AI</button></form>
+        <form className="jobs-mall-header-search" onSubmit={searchJobs}>
+          <Search size={19} aria-hidden="true"/>
+          <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs by title, skills, company..." aria-label="Search jobs by title, skills or company"/>
+          <button type="submit" aria-label="Search jobs with AI">AI</button>
+        </form>
         <nav className="jobs-mall-header-links" aria-label="Jobs navigation">
-          <div className="jobs-header-action-wrap">
-            <button type="button" className="jobs-header-action" aria-label="Choose language" aria-expanded={headerPopover === "language"} onClick={() => toggleHeaderPopover("language")}><Globe2 size={18}/><span>{headerLanguage === "tw" ? "Twi" : headerLanguage === "fr" ? "Français" : "English"}</span><ChevronDown size={13}/></button>
-            {headerPopover === "language" && <div className="jobs-header-popover" role="menu" aria-label="Choose language"><strong>Language</strong><button type="button" role="menuitem" aria-current={headerLanguage === "en" ? "true" : undefined} onClick={() => chooseHeaderLanguage("en")}>English {headerLanguage === "en" ? "✓" : ""}</button><button type="button" role="menuitem" aria-current={headerLanguage === "tw" ? "true" : undefined} onClick={() => chooseHeaderLanguage("tw")}>Asante Twi {headerLanguage === "tw" ? "✓" : ""}</button><button type="button" role="menuitem" aria-current={headerLanguage === "fr" ? "true" : undefined} onClick={() => chooseHeaderLanguage("fr")}>Français {headerLanguage === "fr" ? "✓" : ""}</button></div>}
+          <div className="jobs-header-action-wrap jobs-language-menu">
+            <button type="button" className="jobs-header-action" aria-label="Choose language" aria-haspopup="menu" aria-expanded={headerPopover === "language"} onClick={() => toggleHeaderPopover("language")}>
+              <Globe2 size={18} aria-hidden="true"/><span>{headerLanguage === "tw" ? "Twi" : headerLanguage === "fr" ? "Français" : "English"}</span><ChevronDown size={13} aria-hidden="true"/>
+            </button>
+            {headerPopover === "language" && <div className="jobs-header-popover" role="menu" aria-label="Choose language">
+              <strong>Language</strong>
+              <button type="button" role="menuitemradio" aria-checked={headerLanguage === "en"} onClick={() => chooseHeaderLanguage("en")}>English {headerLanguage === "en" ? "✓" : ""}</button>
+              <button type="button" role="menuitemradio" aria-checked={headerLanguage === "tw"} onClick={() => chooseHeaderLanguage("tw")}>Asante Twi {headerLanguage === "tw" ? "✓" : ""}</button>
+              <button type="button" role="menuitemradio" aria-checked={headerLanguage === "fr"} onClick={() => chooseHeaderLanguage("fr")}>Français {headerLanguage === "fr" ? "✓" : ""}</button>
+            </div>}
           </div>
-          <Link href="/" className="jobs-return-shopping">Back to shopping</Link>
           <div className="jobs-header-action-wrap">
-            <button type="button" className="jobs-header-action" aria-expanded={headerPopover === "support"} onClick={() => toggleHeaderPopover("support")}><LifeBuoy size={18}/><span>Support</span><ChevronDown size={13}/></button>
+            <button type="button" className="jobs-header-action" aria-label="Support" aria-haspopup="menu" aria-expanded={headerPopover === "support"} onClick={() => toggleHeaderPopover("support")}><LifeBuoy size={18} aria-hidden="true"/><span>Support</span><ChevronDown size={13} aria-hidden="true"/></button>
             {headerPopover === "support" && <div className="jobs-header-popover" role="menu" aria-label="Support options"><strong>How can we help?</strong><Link role="menuitem" href="/help">Help centre</Link><Link role="menuitem" href="/contact">Contact support</Link><Link role="menuitem" href="/support/ai">Kejetia AI assistant</Link></div>}
           </div>
-          <div className="jobs-header-action-wrap">
-            <button type="button" className="jobs-header-icon-action" aria-label="Notifications" aria-expanded={headerPopover === "notifications"} onClick={() => toggleHeaderPopover("notifications")}><Bell size={19}/></button>
-            {headerPopover === "notifications" && <div className="jobs-header-popover jobs-header-popover-right" role="menu" aria-label="Notifications"><strong>Notifications</strong><p>View updates for your Kejetia account.</p><Link role="menuitem" href="/?notifications=1">Open notifications</Link><Link role="menuitem" href="/account">Account activity</Link></div>}
-          </div>
-          <Link href="/messages" className="jobs-header-icon-action" aria-label="Messages" title="Messages"><Mail size={19}/></Link>
-          <div className="jobs-header-action-wrap">
-            <button type="button" className="jobs-profile-action" aria-expanded={headerPopover === "profile"} onClick={() => toggleHeaderPopover("profile")}><UserRound size={17}/><span>Profile</span><ChevronDown size={13}/></button>
-            {headerPopover === "profile" && <div className="jobs-header-popover jobs-header-popover-right" role="menu" aria-label="Profile options"><strong>Your account</strong><Link role="menuitem" href="/account?section=profile">Account &amp; profile</Link><Link role="menuitem" href="/signup?returnTo=%2Faccount%3Fsection%3Dprofile">Sign in / Create account</Link><Link role="menuitem" href="/workspace">Workspace</Link></div>}
-          </div>
+          <Link href={signedIn === true ? "/?notifications=1" : "/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"} className="jobs-header-icon-action" aria-label="Notifications" title="Notifications"><Bell size={19} aria-hidden="true"/></Link>
+          <Link href={signedIn === true ? "/messages" : "/account?returnTo=%2Fmessages"} className="jobs-header-icon-action" aria-label="Messages" title="Messages"><Mail size={19} aria-hidden="true"/></Link>
+          <Link href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile" className="jobs-profile-action" aria-label={signedIn === true ? "Profile" : "Sign in"} title={signedIn === true ? "Profile" : "Sign in"}><UserRound size={17} aria-hidden="true"/><span>{signedIn === true ? "Profile" : "Sign in"}</span><ChevronDown size={13} aria-hidden="true"/></Link>
         </nav>
       </header>
       <header className="jobs-hero">
