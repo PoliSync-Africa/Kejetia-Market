@@ -7,6 +7,7 @@ import JobCandidateSearch from "./JobCandidateSearch";
 import Link from "next/link";
 import Image from "next/image";
 import { BriefcaseBusiness, Building2, FileText, MapPin, Search, ShieldCheck, Trash2 } from "lucide-react";
+import { GHANA_DISTRICTS_BY_REGION } from "../../lib/ghana-districts";
 import "./jobs.css";
 
 type Draft = { id: string; type: "seeker_profile" | "vacancy"; content: Record<string, unknown>; version: number; lastSavedAt: string; createdAt: string };
@@ -69,11 +70,10 @@ export default function JobsPage() {
   const [employmentTypeFilter, setEmploymentTypeFilter] = useState("all");
   const [workplaceFilter, setWorkplaceFilter] = useState("all");
 
-  const districtOptions = useMemo(() => {
-    const locations = jobs.filter(job => regionFilter === "all" || String(job.location || "").toLowerCase().includes(regionFilter.toLowerCase()))
-      .map(job => String(job.location || "").split(",")[0].trim()).filter(Boolean);
-    return [...new Set(locations)].sort((a, b) => a.localeCompare(b));
-  }, [jobs, regionFilter]);
+  const districtOptions = useMemo(() => regionFilter === "all"
+    ? Object.values(GHANA_DISTRICTS_BY_REGION).flat().sort((a, b) => a.localeCompare(b))
+    : [...(GHANA_DISTRICTS_BY_REGION[regionFilter] || [])].sort((a, b) => a.localeCompare(b)),
+  [regionFilter]);
 
   const visibleJobs = useMemo(() => {
     let results = [...jobs];
@@ -89,7 +89,7 @@ export default function JobsPage() {
     const normalizedLocation = locationFilter.trim().toLowerCase();
     if (normalizedLocation) results = results.filter(job => String(job.location || "").toLowerCase().includes(normalizedLocation));
     if (regionFilter !== "all") results = results.filter(job => String(job.location || "").toLowerCase().includes(regionFilter.toLowerCase()));
-    if (districtFilter !== "all") results = results.filter(job => String(job.location || "").split(",")[0].trim().toLowerCase() === districtFilter.toLowerCase());
+    if (districtFilter !== "all") { const districtName = districtFilter.toLowerCase().replace(/\s+(metropolitan|municipal|district)$/, ""); results = results.filter(job => String(job.location || "").toLowerCase().includes(districtName)); }
     if (categoryFilter !== "all") results = results.filter(job => inferJobCategory(job) === categoryFilter);
     const minimumSalary = salaryMinFilter.trim() === "" ? null : Number(salaryMinFilter);
     const maximumSalary = salaryMaxFilter.trim() === "" ? null : Number(salaryMaxFilter);
