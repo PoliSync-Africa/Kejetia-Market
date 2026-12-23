@@ -63,7 +63,7 @@ async function getPublicJobListings(): Promise<Array<{ id: string; publishedAt?:
         status: "published",
         paymentStatus: "verified",
         expiresAt: { $gt: now },
-        title: { $type: "string", $regex: /\\S/ },
+        title: { $type: "string", $regex: /\S/ },
       },
       { projection: { _id: 1, publishedAt: 1, updatedAt: 1 } },
     ).sort({ publishedAt: -1, _id: -1 }).limit(5000).toArray();
