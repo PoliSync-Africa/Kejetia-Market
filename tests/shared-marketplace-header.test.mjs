@@ -7,7 +7,7 @@ const shared = await readFile(new URL("../src/components/MarketplaceHeaderFrame.
 const css = await readFile(new URL("../src/app/marketplace-header-frame.css", import.meta.url), "utf8");
 test("storefront and Jobs use the same shared header frame and responsive layout slots", () => {
  assert.match(home, /<MarketplaceHeaderFrame>/);
- assert.match(jobs, /<MarketplaceHeaderFrame className="jobs-header-shell">/);
+ assert.match(jobs, /<header className="header jobs-header-shell">[\\s\\S]*?<MarketplaceHeaderFrame>/);
  assert.match(shared, /marketplace-header-frame/);
  for (const slot of ["workspace-menu-row", "brand-logo-link", "search-bar kejetia-ai-search-bar", "header-filter-wrap", "header-actions"]) {
    assert.ok(home.includes(slot), `Storefront is missing ${slot}`);
