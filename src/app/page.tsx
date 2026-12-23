@@ -13,7 +13,7 @@ import { getPublicSiteUrl } from "@/lib/site-url";
 // middleware-generated nonce to its bootstrap scripts in the HTML response.
 export const dynamic = "force-dynamic";
 
-const homeTitle = "The Best Place to Buy and Sell in Ghana | Jobs in Ghana | Kejetia Online Mall";
+const homeTitle = "The Best Place to Buy and Sell and find Jobs in Ghana | Kejetia Online Mall";
 const homeDescription = "Shop products from Ghanaian vendors, discover local businesses and find jobs in Ghana with Kejetia Online Mall. Contact vendors directly to arrange purchases.";
 
 export const metadata: Metadata = {
