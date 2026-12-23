@@ -87,5 +87,5 @@ test("individual job detail pages expose safe public metadata and JobPosting str
 
 test("public job cards link to their canonical indexable detail pages", () => {
   const jobsPage = read("../src/app/jobs/page.tsx");
-  assert.match(jobsPage, /jobs\\/\$\{encodeURIComponent\(job\.id\)\}/);
+  assert.ok(jobsPage.includes('href={`' + '/jobs/${encodeURIComponent(job.id)}' + '}`}'));
 });
