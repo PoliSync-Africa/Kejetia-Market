@@ -521,3 +521,16 @@
   .jobs-page .jobs-filter-popover{width:min(320px,calc(100vw - 24px))}
 }
 @media(prefers-reduced-motion:reduce){.jobs-page .jobs-header-popover *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Reuse the storefront's orange announcement marquee on the Jobs route. */
+.jobs-page .jobs-announcement{display:block!important;min-height:38px!important;overflow:hidden!important;background:#F36F21!important;color:#fff!important}
+.jobs-page .jobs-announcement .kj-announcement-marquee{position:relative!important;display:flex!important;align-items:center!important;gap:0!important;width:100%!important;min-height:38px!important;padding:0!important;overflow:hidden!important;background:#F36F21!important;color:#fff!important}
+.jobs-page .jobs-announcement .kj-marquee-viewport{display:flex!important;align-items:center!important;width:100%!important;min-width:0!important;min-height:38px!important;overflow:hidden!important}
+.jobs-page .jobs-announcement .kj-marquee-track{display:flex!important;flex:0 0 auto!important;width:max-content!important;align-items:center!important;animation-name:kj-marquee-left;animation-timing-function:linear;animation-iteration-count:infinite}
+.jobs-page .jobs-announcement .kj-marquee-group{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:space-around!important;min-width:100vw!important}
+.jobs-page .jobs-announcement .kj-marquee-item{padding:0 28px!important;color:#fff!important;font-size:13px!important;font-weight:750!important;line-height:38px!important;white-space:nowrap!important}
+.jobs-page .jobs-announcement .kj-marquee-playback{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;margin:0!important;border:0!important;border-left:1px solid #ffffff40!important;border-radius:0!important;background:#d95e16!important;color:#fff!important}
+.jobs-page .jobs-announcement .kj-marquee-playback:focus-visible{outline:3px solid #102a4c!important;outline-offset:-3px!important}
+@media(max-width:640px){.jobs-page .jobs-announcement .kj-marquee-item{padding:0 18px!important;font-size:12px!important}.jobs-page .jobs-announcement .kj-marquee-playback{flex-basis:34px!important;width:34px!important;height:38px!important}}
+@media(prefers-reduced-motion:reduce){.jobs-page .jobs-announcement .kj-marquee-track{animation:none!important;transform:none!important}}
