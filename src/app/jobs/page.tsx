@@ -180,29 +180,8 @@ export default function JobsPage() {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Draft | null>(null);
-  useEffect(() => {
-    let active = true;
-    const refreshSession = async () => {
-      try {
-        const response = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" });
-        const data = await response.json().catch(() => ({}));
-        if (active) setSignedIn(response.ok && data?.authenticated === true);
-      } catch {
-        if (active) setSignedIn(false);
-      }
-    };
-    const refreshWhenVisible = () => { if (document.visibilityState === "visible") void refreshSession(); };
-    void refreshSession();
-    window.addEventListener("focus", refreshSession);
-    window.addEventListener("pageshow", refreshSession);
-    document.addEventListener("visibilitychange", refreshWhenVisible);
-    return () => {
-      active = false;
-      window.removeEventListener("focus", refreshSession);
-      window.removeEventListener("pageshow", refreshSession);
-      document.removeEventListener("visibilitychange", refreshWhenVisible);
-    };
-  }, []);
+  const { isAuthenticated, loading: sessionLoading } = useMarketplaceSession();
+  const signedIn: boolean | null = sessionLoading ? null : isAuthenticated;
   const [cvBusy, setCvBusy] = useState(false);
   const { isAuthenticated: signedIn } = useMarketplaceSession();
   const [renewalStatus, setRenewalStatus] = useState<{ profile: { exists: boolean; enabled: boolean; status: string; expiresAt: string | null }; vacancies: { count: number; enabledCount: number; expiresAt: string | null } } | null>(null);
