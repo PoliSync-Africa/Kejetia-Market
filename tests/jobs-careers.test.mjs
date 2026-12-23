@@ -181,8 +181,8 @@ test("Official Kejetia vacancies are created by recent-MFA Super Admins and expl
 test("Jobs & Careers UI uses job seeker and employer entry points and reveals fees only after workflow selection", () => {
   const page = read("src/app/jobs/page.tsx");
   assert.ok(page.includes("Job seeker"));
-  assert.ok(page.includes("<h1>Find the right opportunity</h1>"), "hero uses the approved Jobs & Careers headline");
-  assert.ok(page.includes("Search current vacancies, compare roles and apply using the method provided by each employer."), "hero copy explains the job-seeker value proposition");
+  assert.ok(page.includes("<h1>Find work.<br/>Build your <em>future.</em></h1>"), "hero matches the approved Jobs preview headline");
+  assert.ok(page.includes("Discover amazing job opportunities in Ghana"), "hero copy explains the job-seeker value proposition");
   assert.ok(page.includes("Employer"));
   assert.ok(page.includes("Publish a vacancy"));
   assert.ok(page.includes("Allow employers to discover my profile"));
@@ -301,10 +301,10 @@ test("Jobs & Careers uses a career-specific mall header and keeps shopping featu
   const css = read("src/app/jobs/jobs.css");
   assert.ok(page.includes('className="jobs-mall-header"'));
   assert.ok(page.includes('src="/kejetia-logo-square-512.png"'));
-  assert.ok(page.includes('placeholder="Search jobs, skills or locations"'));
+  assert.ok(page.includes('placeholder="Search jobs by title, skills, company..."'));
   assert.ok(page.includes("Back to shopping"));
-  assert.ok(page.includes("<h1>Find the right opportunity</h1>"));
-  assert.ok(page.includes("Search current vacancies, compare roles and apply using the method provided by each employer."));
+  assert.ok(page.includes("<h1>Find work.<br/>Build your <em>future.</em></h1>"));
+  assert.ok(page.includes("Discover amazing job opportunities in Ghana"));
   assert.ok(!page.includes("<h1>Find jobs. Build your future.</h1>"));
   assert.ok(page.includes("data-wizard-step"));
   assert.ok(page.includes("Step {formStep + 1} of {maxFormStep + 1}"));
