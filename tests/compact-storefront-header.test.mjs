@@ -103,8 +103,8 @@ test("grey strip keeps Categories without duplicating the category carousel", ()
 
 test("Categories strip is structurally inside the sticky header and directly follows its navigation", () => {
   const source = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  const headerOpen = source.indexOf('<header className="header">');
-  const headerClose = source.indexOf("</header>", headerOpen);
+  const headerOpen = source.indexOf("<MarketplaceHeader>");
+  const headerClose = source.indexOf("</MarketplaceHeader>", headerOpen);
   const stripStart = source.indexOf('<section className="trust-strip kejetia-benefits-strip"', headerOpen);
   const stripEnd = source.indexOf("</section>", stripStart);
   const heroStart = source.indexOf('<section className="fresh-home-hero"', stripEnd);

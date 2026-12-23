@@ -6,6 +6,9 @@ import JobSearchAssistant from "./JobSearchAssistant";
 import JobCandidateSearch from "./JobCandidateSearch";
 import WorkspaceMenuContent from "@/components/WorkspaceMenuContent";
 import WorkspaceMenuHeader from "@/components/WorkspaceMenuHeader";
+import MarketplaceHeader from "@/components/MarketplaceHeader";
+import MarketplaceMessagesLink from "@/components/MarketplaceMessagesLink";
+import { useMarketplaceSession } from "@/hooks/useMarketplaceSession";
 import MarketplaceAnnouncementMarquee from "@/components/MarketplaceAnnouncementMarquee";
 import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
 import Link from "next/link";
@@ -14,6 +17,7 @@ import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, Head
 import { GHANA_DISTRICTS_BY_REGION } from "../../lib/ghana-districts";
 import "./jobs.css";
 import "./jobs-modern.css";
+import "../marketplace-header-frame.css";
 
 type Draft = { id: string; type: "seeker_profile" | "vacancy"; content: Record<string, unknown>; version: number; lastSavedAt: string; createdAt: string };
 type Vacancy = { id: string; title: string; employerName?: string; location?: string; employmentType?: string; workplaceArrangement?: string; salaryMin?: number; salaryMax?: number; salaryDisclosure?: string; description?: string; skills?: string[]; applicationMethods?: string[]; applicationEmail?: string; applicationPhone?: string; applicationUrl?: string; publishedAt?: string; expiresAt?: string };
@@ -177,7 +181,8 @@ export default function JobsPage() {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Draft | null>(null);
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const { isAuthenticated, loading: sessionLoading } = useMarketplaceSession();
+  const signedIn: boolean | null = sessionLoading ? null : isAuthenticated;
   const [cvBusy, setCvBusy] = useState(false);
   const [renewalStatus, setRenewalStatus] = useState<{ profile: { exists: boolean; enabled: boolean; status: string; expiresAt: string | null }; vacancies: { count: number; enabledCount: number; expiresAt: string | null } } | null>(null);
   const [autoSaving, setAutoSaving] = useState(false);
@@ -290,9 +295,8 @@ export default function JobsPage() {
   const loadDrafts = useCallback(async () => {
     const response = await fetch("/api/jobs/drafts", { cache: "no-store" });
     const data = await response.json().catch(() => ({}));
-    if (response.ok) { setDrafts(Array.isArray(data.items) ? data.items : []); setSignedIn(true); }
-    else if (response.status === 401) setSignedIn(false);
-    else throw new Error(data.error || "Your drafts could not be loaded.");
+    if (response.ok) setDrafts(Array.isArray(data.items) ? data.items : []);
+    else if (response.status !== 401) throw new Error(data.error || "Your drafts could not be loaded.");
   }, []);
 
   const loadJobs = useCallback(async (q = "") => {
@@ -500,7 +504,7 @@ export default function JobsPage() {
 
   return <main className="jobs-page">
     <div className="jobs-shell">
-      <header className="header jobs-header-shell">
+      <MarketplaceHeader className="jobs-header-shell">
       <div className="jobs-announcement market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
         <MarketplaceAnnouncementMarquee
           label="Marketplace announcements"
@@ -522,8 +526,8 @@ export default function JobsPage() {
           ]}
         />
       </div>
-      <div className="container header-main jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
-        <div className="jobs-header-menu-wrap jobs-header-action-wrap" onMouseEnter={() => setHeaderPopover("workspace")} onMouseLeave={() => setHeaderPopover(current => current === "workspace" ? null : current)}>
+      <div className="container header-main marketplace-header-main jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
+        <div className="workspace-menu-row jobs-header-menu-wrap jobs-header-action-wrap" onMouseEnter={() => setHeaderPopover("workspace")} onMouseLeave={() => setHeaderPopover(current => current === "workspace" ? null : current)}>
           <button type="button" className="icon-button workspace-menu-toggle global-workspace-toggle jobs-header-menu-button" aria-label={headerPopover === "workspace" ? "Close workspace menu" : "Open workspace menu"} aria-expanded={headerPopover === "workspace"} aria-controls="jobs-workspace-menu" onClick={() => toggleHeaderPopover("workspace")}>
             <Menu size={23} strokeWidth={2.2} aria-hidden="true"/>
           </button>
@@ -533,7 +537,7 @@ export default function JobsPage() {
           </div>}
         </div>
         <div className="jobs-header-brand-group jobs-header-identity">
-          <Link href="/" className="jobs-mall-brand brand brand-logo-link brand-lockup-motion" aria-label="Kejetia Online Mall home">
+          <Link href="/" className="brand brand-logo-link brand-lockup-motion jobs-mall-brand" aria-label="Kejetia Online Mall home">
             <Image src="/kejetia-market-logo-1140.webp" alt="KEJETIA MARKET ONLINE SHOPPING MALL" width={1140} height={380} sizes="(max-width: 380px) 120px, (max-width: 760px) 145px, 150px" priority unoptimized/>
           </Link>
         </div>
@@ -575,11 +579,11 @@ export default function JobsPage() {
             {headerPopover === "support" && <div className="jobs-header-popover" role="menu" aria-label="Support options"><strong>How can we help?</strong><Link role="menuitem" href="/help">Help centre</Link><Link role="menuitem" href="/contact">Contact support</Link><Link role="menuitem" href="/support/ai">Kejetia AI assistant</Link></div>}
           </div>
           <Link href={signedIn === true ? "/?notifications=1" : "/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"} className="jobs-header-icon-action header-action notification-trigger" aria-label="Notifications" title="Notifications"><Bell size={19} aria-hidden="true"/><span>Notifications</span></Link>
-          <Link href={signedIn === true ? "/messages" : "/account?returnTo=%2Fmessages"} className="jobs-header-icon-action header-action messages-header-action" aria-label="Messages" title="Messages"><MessageCircle size={19} aria-hidden="true"/><span>Messages</span></Link>
+          <MarketplaceMessagesLink authenticated={signedIn === true} className="jobs-header-icon-action header-action messages-header-action" ariaLabel="Messages" title="Messages"><MessageCircle size={19} aria-hidden="true"/><span>Messages</span></MarketplaceMessagesLink>
           <Link href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile" className="jobs-profile-action header-action account-header-action" aria-label={signedIn === true ? "Profile" : "Sign in"} title={signedIn === true ? "Profile" : "Sign in"}><UserRound size={17} aria-hidden="true"/><span>{signedIn === true ? "Profile" : "Sign in"}</span><ChevronDown size={13} aria-hidden="true"/></Link>
         </nav>
       </div>
-      </header>
+      </MarketplaceHeader>
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <span className="jobs-eyebrow">KEJETIA CAREERS</span>

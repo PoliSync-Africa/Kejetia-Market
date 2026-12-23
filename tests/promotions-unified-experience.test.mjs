@@ -40,7 +40,7 @@ test("premium campaign implementation remains preserved while the temporary home
   const savingsPosition = home.indexOf('campaign-savings-banner');
   const productsPosition = home.indexOf('className="campaign-content-grid"');
   assert.ok(premiumPosition >= 0 && savingsPosition > premiumPosition && productsPosition > savingsPosition, "premium deals, savings banner, and products should follow the reference order");
-  assert.match(home, /<header className="header">[\s\S]*?<section className="fresh-home-hero" aria-label="Featured shopping collections">/, "the header and featured-collection carousel must remain visible in the temporary shell");
+  assert.match(home, /<MarketplaceHeader>[\s\S]*?<section className="fresh-home-hero" aria-label="Featured shopping collections">/, "the shared header and featured-collection carousel must remain visible in the temporary shell");
   assert.doesNotMatch(home, /\{false\s*&&\s*\(\s*<>\s*<h1 className="visually-hidden">Kejetia Market — Shop Smart, Save More<\/h1>/, "homepage campaign and listing content must not be hidden behind a false render guard");
   assert.match(home, /<section id="products" className="section container product-section">/, "the homepage product catalogue must remain rendered");
   assert.match(home, /<footer id="help"/, "the homepage footer must remain present");
@@ -217,7 +217,7 @@ test("approved homepage paid-promotion layout keeps content ordered and seller C
   const paidZone = home.indexOf('className="homepage-paid-promotions');
   const category = home.indexOf('className="category-rail"');
   const sellerRegisterCta = home.indexOf('href="/seller/register" className="market-announcement-service-action"');
-  const headerEnd = home.indexOf("</header>");
+  const headerEnd = home.indexOf("</MarketplaceHeader>");
   assert.ok(premium >= 0 && dealTiles > premium && campaignBanner > dealTiles && products > campaignBanner, "premium cards, deal tiles, sponsored campaign banner, and featured products should appear in order");
   const hero = home.indexOf('className="fresh-home-hero"');
   assert.ok(paidZone > products, "additional paid placements should follow featured products");

@@ -3,6 +3,10 @@ import { getResponsiveHeroImageSrcSet, getResponsiveHeroImageUrl } from "@/lib/h
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import MarketplaceHeader from "@/components/MarketplaceHeader";
+import MarketplaceMessagesLink from "@/components/MarketplaceMessagesLink";
+import { useMarketplaceSession } from "@/hooks/useMarketplaceSession";
+import "./marketplace-header-frame.css";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
@@ -377,14 +381,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
   const imageSearchInputRef = useRef<HTMLInputElement | null>(null);
   const voiceRecorderRef = useRef<MediaRecorder | null>(null);
   const voiceChunksRef = useRef<Blob[]>([]);
-  const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [accountAuthLoading, setAccountAuthLoading] = useState(true);
   const [superAdminSessionState, setSuperAdminSessionState] = useState<"checking" | "signed-in" | "signed-out" | "unknown">("checking");
-  const [fullName, setFullName] = useState("");
-  const [accountRole, setAccountRole] = useState("");
-  const [sellerStatus, setSellerStatus] = useState("");
-  const [hasCompanyAccount, setHasCompanyAccount] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<Array<{ _id: string; title?: string; message?: string; body?: string; type?: string; read?: boolean; createdAt?: string | Date; link?: string }>>([]);
   const [notificationsUnreadCount, setNotificationsUnreadCount] = useState(0);
@@ -397,6 +394,13 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
   const [supportMenuOpen, setSupportMenuOpen] = useState(false);
   const pinnedDropdownsRef = useRef<Set<string>>(new Set());
+  const { isAuthenticated, loading: accountAuthLoading, profilePhotoUrl, fullName, accountRole, sellerStatus, hasCompanyAccount } = useMarketplaceSession();
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setAccountSwitcherOpen(false);
+      pinnedDropdownsRef.current.delete("accountMenu");
+    }
+  }, [isAuthenticated]);
 
   function closeDropdownByUser(key: string, setOpen: (open: boolean) => void) {
     pinnedDropdownsRef.current.delete(key);
@@ -561,58 +565,6 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
       document.removeEventListener("keydown", closeDropdownsOnEscape);
       clearHoverCloseTimer();
       if (hoverCloseTimer) clearTimeout(hoverCloseTimer);
-    };
-  }, []);
-  useEffect(() => {
-    let active = true;
-    let requestId = 0;
-    async function refreshAccountSession() {
-      const currentRequest = ++requestId;
-      setAccountAuthLoading(true);
-      try {
-        const response = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" });
-        const data = await response.json().catch(() => ({}));
-        if (!active || currentRequest !== requestId) return;
-        const user = response.ok && data?.authenticated === true ? data.user : null;
-        setIsAuthenticated(Boolean(user));
-        setProfilePhotoUrl(user?.profilePhotoUrl || null);
-        setFullName([user?.firstName || user?.legalFirstName, user?.surname || user?.lastName || user?.legalSurname].filter((part): part is string => typeof part === "string" && part.trim().length > 0).map(part => part.trim()).join(" "));
-        setAccountRole(String(user?.role || "").toLowerCase());
-        setSellerStatus(String(user?.sellerStatus || "").toLowerCase());
-        setHasCompanyAccount(Boolean(user?.advertiserAccount));
-        if (!user) {
-          setAccountSwitcherOpen(false);
-          pinnedDropdownsRef.current.delete("accountMenu");
-        }
-        if (!user) setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");
-      } catch {
-        if (active && currentRequest === requestId) {
-          setIsAuthenticated(false);
-          setProfilePhotoUrl(null);
-          setFullName("");
-          setAccountRole("");
-          setSellerStatus("");
-          setHasCompanyAccount(false);
-          setAccountSwitcherOpen(false);
-          pinnedDropdownsRef.current.delete("accountMenu");
-          setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");
-        }
-      } finally {
-        if (active && currentRequest === requestId) setAccountAuthLoading(false);
-      }
-    }
-    function onVisibilityChange() {
-      if (document.visibilityState === "visible") void refreshAccountSession();
-    }
-    void refreshAccountSession();
-    window.addEventListener("focus", refreshAccountSession);
-    window.addEventListener("pageshow", refreshAccountSession);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => {
-      active = false;
-      window.removeEventListener("focus", refreshAccountSession);
-      window.removeEventListener("pageshow", refreshAccountSession);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, []);
   useEffect(() => {
@@ -1873,7 +1825,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
       )}
 
 
-      <header className="header">
+      <MarketplaceHeader>
         <div className="market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
           <MarketplaceAnnouncementMarquee
             label="Marketplace announcements"
@@ -2062,15 +2014,15 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
               })}
             </div>}
           </div>
-            <Link
-              href={isAuthenticated ? "/messages" : "/account?returnTo=%2Fmessages"}
+            <MarketplaceMessagesLink
+              authenticated={isAuthenticated}
               className="header-action messages-header-action"
-              aria-label={messagesUnreadCount > 0 ? `Messages, ${messagesUnreadCount} unread` : "Messages"}
+              ariaLabel={messagesUnreadCount > 0 ? `Messages, ${messagesUnreadCount} unread` : "Messages"}
               title="Messages"
             >
               <span className="messages-head-icon"><MessageCircle />{messagesUnreadCount > 0 && <i>{messagesUnreadCount > 99 ? "99+" : messagesUnreadCount}</i>}</span>
               <span>Messages</span>
-            </Link>
+            </MarketplaceMessagesLink>
             <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label={notificationsUnreadCount > 0 ? `${t("notifications")}, ${notificationsUnreadCount} ${t("unread")}` : t("notifications")} aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { router.push("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>{t("notifications")}</span>{notificationsUnreadCount > 0 && <i className="kj-header-bell-badge" aria-hidden="true">{notificationsUnreadCount > 99 ? "99+" : notificationsUnreadCount}</i>}</button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label={t("notifications")}><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">{t("loadingNotifications")}</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">{t("caughtUp")}</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? t("loadingNotifications") : t("loadOlder")}</button></div>}</div>}</div>
             <div className="saved-wrap">
               {savedOpen && <div className="saved-panel" role="dialog" aria-label={t("savedItems")}>
@@ -2237,7 +2189,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
           </nav>
         </div>
       </section>
-      </header>
+      </MarketplaceHeader>
 
       {mobileLayout ? <MobileCollections slides={MOBILE_HERO_SLIDES} onBrowse={category => applyMegaMenuSelection("", category)} /> : <section className="fresh-home-hero" aria-label="Featured shopping collections">
         <div className="fresh-home-pair"

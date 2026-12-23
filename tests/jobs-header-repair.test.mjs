@@ -27,9 +27,12 @@ test("Jobs header mirrors storefront identity, menu, search and functional job f
 test("Jobs header language, support, notifications, messages and profile controls have real destinations or actions", () => {
   const page = read("src/app/jobs/page.tsx");
   const css = read("src/app/jobs/jobs-modern.css");
-  for (const text of ["Choose language", "kejetia:language-change", "Help centre", "Contact support", "Notifications", 'href={signedIn === true ? "/messages" : "/account?returnTo=%2Fmessages"}', 'href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"', 'aria-label={signedIn === true ? "Profile" : "Sign in"}']) {
+  const messagesLink = read("src/components/MarketplaceMessagesLink.tsx");
+  for (const text of ["Choose language", "kejetia:language-change", "Help centre", "Contact support", "Notifications", 'href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"', 'aria-label={signedIn === true ? "Profile" : "Sign in"}']) {
     assert.ok(page.includes(text), `expected header control behavior or destination: ${text}`);
   }
+  assert.ok(page.includes("<MarketplaceMessagesLink authenticated={signedIn === true}"));
+  assert.ok(messagesLink.includes('authenticated ? "/messages" : "/account?returnTo=%2Fmessages"'));
   assert.match(page, /document\.addEventListener\("pointerdown", closeOutside\)/);
   assert.match(page, /document\.addEventListener\("keydown", closeOnEscape\)/);
   assert.match(css, /\.jobs-header-popover/);

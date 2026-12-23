@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
 const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
 const storefront = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+const sharedResponsive = await readFile(new URL("../src/app/marketplace-header-frame.css", import.meta.url), "utf8");
 
 test("Jobs header reuses the storefront announcement components and official wordmark", () => {
   assert.match(storefront, /<MarketplaceAnnouncementMarquee\s+label="Marketplace announcements"/);
@@ -36,4 +37,41 @@ test("Jobs header preserves compact desktop and stacked mobile layouts with redu
   assert.match(css, /@media \(max-width: 640px\)[\s\S]*?\.jobs-mall-header\.header-main[\s\S]*?grid-template-columns: 32px minmax\(0, 1fr\)/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css, /\.jobs-announcement \.market-announcement-lane-services/);
+});
+
+test("mobile Mall header allocates space for all six controls while Jobs keeps five", () => {
+  assert.match(sharedResponsive, /\.header-main\.container > \.header-actions:has\(> \.saved-wrap\) \{ grid-template-columns:repeat\(6,minmax\(0,1fr\)\) !important; \}/);
+  assert.match(sharedResponsive, /:is\(\.marketplace-header-main,\.header-main\.container\) > \.header-actions \{ display:grid !important; grid-template-columns:repeat\(5,minmax\(0,1fr\)\) !important;/);
+});
+
+test("Jobs and storefront use one shared header component and one session source", async () => {
+  const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const header = await readFile(new URL("../src/components/MarketplaceHeader.tsx", import.meta.url), "utf8");
+  const session = await readFile(new URL("../src/hooks/useMarketplaceSession.ts", import.meta.url), "utf8");
+  const responsive = await readFile(new URL("../src/app/marketplace-header-frame.css", import.meta.url), "utf8");
+  assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
+  assert.match(home, /<MarketplaceHeader>/);
+  assert.doesNotMatch(jobs, /MarketplaceHeaderFrame/);
+  assert.doesNotMatch(home, /MarketplaceHeaderFrame/);
+  assert.match(header, /export default function MarketplaceHeader/);
+  assert.match(session, /fetch\("\/api\/auth\/me"/);
+  assert.match(jobs, /useMarketplaceSession/);
+  assert.match(home, /useMarketplaceSession/);
+  assert.match(responsive, /@media\s*\(max-width:\s*760px\)/);
+  assert.match(responsive, /@media\s*\(max-width:\s*360px\)/);
+  assert.match(responsive, /@media\s*\(min-width:\s*761px\)\s*and\s*\(max-width:\s*1099px\)/);
+  assert.match(jobs, /Filter jobs/);
+  assert.match(home, /Product filters/);
+});
+
+
+test("Mall and Jobs use the same messages control and signed-out return destination", async () => {
+  const shared = await readFile(new URL("../src/components/MarketplaceMessagesLink.tsx", import.meta.url), "utf8");
+  assert.match(jobs, /<MarketplaceMessagesLink authenticated=\{signedIn === true\}/);
+  assert.match(storefront, /<MarketplaceMessagesLink[\s\S]*?authenticated=\{isAuthenticated\}/);
+  assert.match(shared, /authenticated \? "\/messages" : "\/account\?returnTo=%2Fmessages"/);
+  assert.match(shared, /children: ReactNode/);
+  assert.match(jobs, /<MessageCircle size=\{19\} aria-hidden="true"\/><span>Messages<\/span><\/MarketplaceMessagesLink>/);
+  assert.match(storefront, /messages-head-icon/);
 });
