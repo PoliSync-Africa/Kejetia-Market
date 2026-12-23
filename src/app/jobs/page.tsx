@@ -524,7 +524,7 @@ export default function JobsPage() {
 
   return <main className="jobs-page">
     <div className="jobs-shell">
-      <MarketplaceHeaderFrame className="jobs-header-shell">
+      <header className="header jobs-header-shell">\n      <MarketplaceHeaderFrame>
       <div className="jobs-announcement market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
         <MarketplaceAnnouncementMarquee
           label="Marketplace announcements"
@@ -601,7 +601,7 @@ export default function JobsPage() {
           <Link href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile" className="jobs-profile-action header-action account-header-action" aria-label={signedIn === true ? "Profile" : "Sign in"} title={signedIn === true ? "Profile" : "Sign in"}><UserRound size={17} aria-hidden="true"/><span>{signedIn === true ? "Profile" : "Sign in"}</span><ChevronDown size={13} aria-hidden="true"/></Link>
         </nav>
       </div>
-      </MarketplaceHeaderFrame>
+      </MarketplaceHeaderFrame>\n      </header>
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <span className="jobs-eyebrow">KEJETIA CAREERS</span>
