@@ -355,3 +355,14 @@ test("Jobs page buttons and content cards use white text with high-contrast dark
   assert.ok(css.includes("background: #9a3412"), "orange action buttons use a darker high-contrast fill");
   assert.ok(css.includes("color: #ffb17e"), "links on dark cards use a readable light-orange accent");
 });
+
+
+test("secondary Jobs cards and dialogs keep white text on dark fills", () => {
+  const css = read("src/app/jobs/jobs.css");
+  for (const selector of [
+    ".jobs-no-results", ".jobs-my-record-card", ".jobs-draft",
+    ".jobs-application-form", ".jobs-payment-result", ".jobs-post-dialog"
+  ]) assert.ok(css.includes(selector), "missing high-contrast styling for " + selector);
+  assert.ok(css.includes("background: #202124"), "secondary cards use a dark background");
+  assert.ok(css.includes("color: #ffb17e"), "links on dark cards use a light-orange accent");
+});
