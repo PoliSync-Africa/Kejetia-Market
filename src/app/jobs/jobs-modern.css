@@ -430,3 +430,7 @@
 /* The Jobs header has one compact brand lockup; the duplicate hamburger is intentionally removed. */
 .jobs-header-brand-group{gap:0!important}
 .jobs-menu-button{display:none!important}
+
+@media(max-width:760px){
+ .jobs-mall-header-links > a.jobs-header-icon-action[aria-label="Messages"]{display:inline-flex!important}
+}
