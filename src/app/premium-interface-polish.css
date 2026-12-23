@@ -8683,3 +8683,24 @@ html body main.storefront-rebuild-v1 .kj-christmas-santa {
     transform: none !important;
   }
 }
+
+
+/* Homepage hero: give the product photography 60% of each desktop card. */
+@media (min-width: 761px) {
+  html body main.storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card .fresh-home-card-image {
+    width: 60% !important;
+    right: 0 !important;
+    left: auto !important;
+    object-fit: cover !important;
+    object-position: center !important;
+  }
+  html body main.storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card .fresh-home-card-shade {
+    inset: 0 60% 0 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .fresh-home-pair > .fresh-home-card .fresh-home-card-copy {
+    width: 40% !important;
+    max-width: 40% !important;
+    padding: clamp(16px, 1.8vw, 28px) !important;
+    box-sizing: border-box !important;
+  }
+}
