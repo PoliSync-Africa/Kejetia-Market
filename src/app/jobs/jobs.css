@@ -723,3 +723,20 @@
 @media(max-width:1000px){.jobs-advanced-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.jobs-vacancy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.jobs-mall-header{align-items:flex-start;flex-wrap:wrap}.jobs-mall-header-search{order:3;flex:1 1 100%;width:100%}.jobs-ai-assistant{padding:15px}.jobs-ai-form{display:grid;grid-template-columns:minmax(0,1fr)}.jobs-ai-form button{width:100%;justify-content:center}.jobs-listing-tabs{margin-right:-2px;scrollbar-width:thin}.jobs-listing-tabs button{padding:11px 12px;font-size:12px}.jobs-advanced-filters{grid-template-columns:minmax(0,1fr)}.jobs-listings{padding:16px}.jobs-listings-heading{gap:10px;flex-wrap:wrap}.jobs-results-count{white-space:normal}.jobs-vacancy-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:390px){.jobs-page{padding-left:10px;padding-right:10px}.jobs-hero{padding:18px 14px}.jobs-hero h1{font-size:28px}.jobs-listing-tabs button{padding:10px 10px;font-size:11px}.jobs-ai-heading{align-items:flex-start}.jobs-ai-heading h2{font-size:20px}}
+
+
+/* Jobs front-page contrast and keyboard-accessible control baseline. */
+.jobs-page{background:#f3f6fb;color:#202124}
+.jobs-page{--jobs-navy:#102a4c;--jobs-green: #168447}
+.jobs-page .jobs-hero{background:var(--jobs-navy);color:#fff}
+.jobs-page .jobs-button-primary{background:#F36F21;color:#fff}
+.jobs-page .jobs-button-primary:hover:not(:disabled){background:#d9560c;color:#fff}
+.jobs-page .jobs-button-secondary{background:var(--jobs-navy);border-color:var(--jobs-navy);color:#fff}
+.jobs-page .jobs-vacancy-card{background:#fff;color:#202124}
+.jobs-page .jobs-no-results,.jobs-page .jobs-my-record-card,.jobs-page .jobs-draft,.jobs-page .jobs-application-form,.jobs-page .jobs-payment-result,.jobs-page .jobs-post-dialog{background:#fff;color:#202124}
+.jobs-page .jobs-mall-header{background:var(--jobs-navy);color:#fff}
+.jobs-page .jobs-mall-brand,.jobs-page .jobs-mall-header-links a,.jobs-page .jobs-mall-header-links button{color:#fff}
+.jobs-page .jobs-mall-header-search button,.jobs-page .jobs-search button{background:var(--jobs-navy);color:#fff}
+.jobs-page .jobs-mall-header-search button:hover,.jobs-page .jobs-search button:hover{background:#173d6c;color:#fff}
+.jobs-page .jobs-mall-header button:focus-visible,.jobs-page .jobs-mall-header a:focus-visible{outline:3px solid #0f9f9a;outline-offset:3px}
+@media (max-width: 560px){.jobs-page .jobs-mall-header{grid-template-columns:minmax(0,1fr);gap:10px}.jobs-page .jobs-mall-header-search{grid-column:1;grid-row:auto}.jobs-page .jobs-mall-header-links{grid-column:1;grid-row:auto;justify-content:flex-start;flex-wrap:wrap}}
