@@ -52,6 +52,15 @@ test("homepage SEO title, description, canonical and social preview are branded 
   assert.match(homepage, /twitter:[\s\S]*?card: "summary_large_image"[\s\S]*?title: homeTitle[\s\S]*?description: homeDescription/);
 });
 
+test("Jobs in Ghana page metadata targets job seekers with a dedicated title and canonical", () => {
+  const jobsLayout = read("../src/app/jobs/layout.tsx");
+  assert.ok(jobsLayout.includes('const title = "Jobs in Ghana | Find Jobs on Kejetia Online Mall";'));
+  assert.ok(jobsLayout.includes('const description = "Find jobs in Ghana on Kejetia Online Mall. Explore vacancies by location, salary, employment type and work arrangement, or create a free job-seeker profile."'));
+  assert.match(jobsLayout, /alternates:\s*\{\s*canonical: new URL\("\/jobs", siteUrl\)\s*\}/);
+  assert.match(jobsLayout, /openGraph:[\s\S]*?title,[\s\S]*?description,[\s\S]*?url: new URL\("\/jobs", siteUrl\)/);
+  assert.match(jobsLayout, /twitter:[\s\S]*?title,[\s\S]*?description/);
+});
+
 test("public static sitemap pages define title, description, canonical, Open Graph and Twitter metadata", () => {
   const publicPages = [
     "../src/app/page.tsx",
