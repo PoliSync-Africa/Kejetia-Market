@@ -6,6 +6,7 @@ import JobSearchAssistant from "./JobSearchAssistant";
 import JobCandidateSearch from "./JobCandidateSearch";
 import WorkspaceMenuContent from "@/components/WorkspaceMenuContent";
 import WorkspaceMenuHeader from "@/components/WorkspaceMenuHeader";
+import MarketplaceAnnouncementMarquee from "@/components/MarketplaceAnnouncementMarquee";
 import Link from "next/link";
 import Image from "next/image";
 import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, LifeBuoy, MapPin, Menu, MessageCircle, Search, ShieldCheck, SlidersHorizontal, Trash2, UserRound } from "lucide-react";
@@ -499,8 +500,11 @@ export default function JobsPage() {
   return <main className="jobs-page">
     <div className="jobs-shell">
       <div className="jobs-announcement" aria-label="Career announcements">
-        <div className="jobs-announcement-orange"><span aria-hidden="true">⚑</span> Find great opportunities across Ghana <span className="jobs-announcement-divider">|</span> Grow your career with Kejetia Online Mall</div>
-        <div className="jobs-announcement-ink"><span aria-hidden="true">★</span> Join thousands of professionals today!</div>
+        <MarketplaceAnnouncementMarquee
+          label="Jobs and Careers announcements"
+          items={[<span key="jobs-career-announcement">Find great opportunities across Ghana | Grow your career with Kejetia Online Mall Join thousands of professionals today!</span>]}
+          secondsPerItem={11}
+        />
       </div>
       <header className="jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
         <div className="jobs-header-menu-wrap jobs-header-action-wrap">
