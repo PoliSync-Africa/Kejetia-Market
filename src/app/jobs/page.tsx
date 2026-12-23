@@ -524,7 +524,8 @@ export default function JobsPage() {
 
   return <main className="jobs-page">
     <div className="jobs-shell">
-      <header className="header jobs-header-shell">\n      <MarketplaceHeaderFrame>
+      <header className="header jobs-header-shell">
+      <MarketplaceHeaderFrame>
       <div className="jobs-announcement market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
         <MarketplaceAnnouncementMarquee
           label="Marketplace announcements"
@@ -556,9 +557,11 @@ export default function JobsPage() {
             <WorkspaceMenuContent onNavigate={() => setHeaderPopover(null)} />
           </div>}
         </div>
-        <Link href="/" className="brand brand-logo-link brand-lockup-motion jobs-mall-brand" aria-label="Kejetia Online Mall home">
+        <div className="jobs-header-brand-group jobs-header-identity">
+          <Link href="/" className="brand brand-logo-link brand-lockup-motion jobs-mall-brand" aria-label="Kejetia Online Mall home">
             <Image src="/kejetia-market-logo-1140.webp" alt="KEJETIA MARKET ONLINE SHOPPING MALL" width={1140} height={380} sizes="(max-width: 380px) 120px, (max-width: 760px) 145px, 150px" priority unoptimized/>
           </Link>
+        </div>
         <form className="jobs-mall-header-search search-bar kejetia-ai-search-bar" onSubmit={searchJobs}>
           <Search size={19} aria-hidden="true"/>
           <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs by title, skills, company..." aria-label="Search jobs by title, skills or company"/>
@@ -601,7 +604,8 @@ export default function JobsPage() {
           <Link href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile" className="jobs-profile-action header-action account-header-action" aria-label={signedIn === true ? "Profile" : "Sign in"} title={signedIn === true ? "Profile" : "Sign in"}><UserRound size={17} aria-hidden="true"/><span>{signedIn === true ? "Profile" : "Sign in"}</span><ChevronDown size={13} aria-hidden="true"/></Link>
         </nav>
       </div>
-      </MarketplaceHeaderFrame>\n      </header>
+      </MarketplaceHeaderFrame>
+      </header>
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <span className="jobs-eyebrow">KEJETIA CAREERS</span>
