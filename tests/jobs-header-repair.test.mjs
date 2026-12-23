@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFileSync(resolve(root, path), "utf8");
 
-test("Jobs header groups its menu and single-line Kejetia Online Mall brand", () => {
+test("Jobs header has one single-line Kejetia Online Mall brand and no duplicate hamburger", () => {
   const page = read("src/app/jobs/page.tsx");
   const css = read("src/app/jobs/jobs-modern.css");
   assert.match(page, /className="jobs-header-brand-group"/);
@@ -20,7 +20,7 @@ test("Jobs header groups its menu and single-line Kejetia Online Mall brand", ()
 test("Jobs header language, support, notifications, messages and profile controls have real destinations or actions", () => {
   const page = read("src/app/jobs/page.tsx");
   const css = read("src/app/jobs/jobs-modern.css");
-  for (const text of ["Choose language", "Choose language", "kejetia:language-change", "Help centre", "Contact support", "Notifications", 'href="/messages"', "Account &amp; profile", "Sign in / Create account"]) {
+  for (const text of ["Choose language", "kejetia:language-change", "Help centre", "Contact support", "Notifications", 'href="/messages"', "Account &amp; profile", "Sign in / Create account"]) {
     assert.ok(page.includes(text), `expected header control behavior or destination: ${text}`);
   }
   assert.match(page, /document\.addEventListener\("pointerdown", closeOutside\)/);
