@@ -729,8 +729,8 @@
 .jobs-page{background:#f3f6fb;color:#202124}
 .jobs-page{--jobs-navy:#102a4c;--jobs-green: #168447}
 .jobs-page .jobs-hero{background:var(--jobs-navy);color:#fff}
-.jobs-page .jobs-button-primary{background:#F36F21;color:#fff}
-.jobs-page .jobs-button-primary:hover:not(:disabled){background:#d9560c;color:#fff}
+.jobs-page .jobs-button-primary{background:var(--jobs-navy);color:#fff}
+.jobs-page .jobs-button-primary:hover:not(:disabled){background:#173d6c;color:#fff}
 .jobs-page .jobs-button-secondary{background:var(--jobs-navy);border-color:var(--jobs-navy);color:#fff}
 .jobs-page .jobs-vacancy-card{background:#fff;color:#202124}
 .jobs-page .jobs-no-results,.jobs-page .jobs-my-record-card,.jobs-page .jobs-draft,.jobs-page .jobs-application-form,.jobs-page .jobs-payment-result,.jobs-page .jobs-post-dialog{background:#fff;color:#202124}
@@ -745,3 +745,9 @@
 .jobs-page { background: #f3f6fb; }
 .jobs-vacancy-card{background:#fff;color:#202124}
 @media (max-width: 560px) { .jobs-page .jobs-mall-header { gap: 10px; } }
+
+/* Blue is the primary action colour; Kejetia orange remains the deliberate accent. */
+.jobs-page .jobs-button-primary{background:var(--jobs-navy);color:#fff}
+.jobs-page .jobs-button-primary:hover:not(:disabled){background:#173d6c;color:#fff}
+.jobs-page .jobs-eyebrow,.jobs-page .jobs-section-label{color:#F36F21}
+.jobs-page .jobs-results-count,.jobs-page .jobs-job-type{border-left:3px solid #F36F21}
