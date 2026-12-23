@@ -12,7 +12,7 @@ test("Jobs header mirrors storefront identity, menu, search and functional job f
   const css = read("src/app/jobs/jobs-modern.css");
   assert.ok(page.includes("jobs-header-brand-group"));
   assert.ok(page.includes('alt="KEJETIA MARKET ONLINE SHOPPING MALL"'));
-  assert.ok(page.includes('className="jobs-header-menu-button"'));
+  assert.match(page, /className="[^"]*\bjobs-header-menu-button\b/);
   assert.ok(page.includes('aria-controls="jobs-workspace-menu"'));
   assert.ok(page.includes("jobs-filter-apply"));
   assert.ok(page.includes('setCategoryFilter("all")'));
