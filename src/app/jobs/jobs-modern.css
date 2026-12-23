@@ -426,3 +426,7 @@
  .jobs-header-icon-action{width:31px!important}
 }
 @media(prefers-reduced-motion:reduce){.jobs-header-popover{animation:none!important}.jobs-menu-button,.jobs-header-action,.jobs-header-icon-action,.jobs-profile-action{transition:none!important}}
+
+/* The Jobs header has one compact brand lockup; the duplicate hamburger is intentionally removed. */
+.jobs-header-brand-group{gap:0!important}
+.jobs-menu-button{display:none!important}
