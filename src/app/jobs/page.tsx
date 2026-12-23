@@ -27,13 +27,30 @@ function displayDate(value?: string | null) {
   return Number.isNaN(date.getTime()) ? "Not available" : new Intl.DateTimeFormat("en-GH", { dateStyle: "medium" }).format(date);
 }
 
+const JOB_CATEGORIES = ["Healthcare & Nursing", "IT & Technology", "Education & Training", "Finance & Accounting", "Sales & Marketing", "Engineering & Construction", "Hospitality & Tourism", "Administration & HR", "NGO & Community", "Other"] as const;
+function inferJobCategory(job: Vacancy): string {
+  const text = [job.title, job.description, job.employerName, ...(job.skills || [])].filter(Boolean).join(" ").toLowerCase();
+  const groups: Array<[string, RegExp]> = [
+    ["Healthcare & Nursing", /\b(nurs|doctor|health|clinic|hospital|medical|pharmac|midwi|caregiver|dentist|laboratory)\w*/],
+    ["IT & Technology", /\b(software|developer|programmer|technology|it|data analyst|cybersecurity|cloud|network engineer|web design|ux|ui)\w*/],
+    ["Education & Training", /\b(teacher|education|tutor|lecturer|school|training|academic|instructor)\w*/],
+    ["Finance & Accounting", /\b(accountant|accounting|finance|banking|audit|auditor|bookkeep|investment|payroll)\w*/],
+    ["Sales & Marketing", /\b(sales|marketing|social media|customer service|business development|brand|communications|public relations)\w*/],
+    ["Engineering & Construction", /\b(engineer|engineering|construction|civil works|electrician|mechanic|technician|architect|plumb)\w*/],
+    ["Hospitality & Tourism", /\b(hotel|tourism|chef|restaurant|hospitality|travel|catering|housekeep)\w*/],
+    ["Administration & HR", /\b(administrator|administration|human resources|hr|office manager|secretary|operations|receptionist)\w*/],
+    ["NGO & Community", /\b(ngo|nonprofit|non-profit|community|social work|development officer|humanitarian|outreach)\w*/]
+  ];
+  return groups.find(([, pattern]) => pattern.test(text))?.[0] || "Other";
+}
+
 export default function JobsPage() {
   const [mode, setMode] = useState<Mode>("seeker_profile");
   const [workflowStarted, setWorkflowStarted] = useState(false);
   const [formStep, setFormStep] = useState(0);
   const [postChooserOpen, setPostChooserOpen] = useState(false);
   const [activeWorkspace, setActiveWorkspace] = useState<"none" | "work" | "account">("none");
-  const [listingTab, setListingTab] = useState<"all" | "latest" | "remote" | "full-time">("all");
+  const [listingTab, setListingTab] = useState<"all" | "full-time" | "part-time" | "remote" | "internship" | "contract" | "freelance">("all");
   const [content, setContent] = useState<Record<string, unknown>>(emptyContent("seeker_profile"));
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [jobs, setJobs] = useState<Vacancy[]>([]);
@@ -45,32 +62,35 @@ export default function JobsPage() {
   const [query, setQuery] = useState("");
   const [locationFilter, setLocationFilter] = useState("");
   const [regionFilter, setRegionFilter] = useState("all");
+  const [districtFilter, setDistrictFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [salaryMinFilter, setSalaryMinFilter] = useState("");
   const [salaryMaxFilter, setSalaryMaxFilter] = useState("");
   const [employmentTypeFilter, setEmploymentTypeFilter] = useState("all");
   const [workplaceFilter, setWorkplaceFilter] = useState("all");
 
+  const districtOptions = useMemo(() => {
+    const locations = jobs.filter(job => regionFilter === "all" || String(job.location || "").toLowerCase().includes(regionFilter.toLowerCase()))
+      .map(job => String(job.location || "").split(",")[0].trim()).filter(Boolean);
+    return [...new Set(locations)].sort((a, b) => a.localeCompare(b));
+  }, [jobs, regionFilter]);
+
   const visibleJobs = useMemo(() => {
     let results = [...jobs];
-    if (listingTab === "remote") {
-      results = results.filter(job => {
-        const arrangement = String(job.workplaceArrangement || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
-        return arrangement === "remote" || arrangement === "fully-remote";
-      });
-    } else if (listingTab === "full-time") {
-      results = results.filter(job => {
-        const type = String(job.employmentType || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
-        return type === "full-time" || type === "fulltime";
-      });
-    }
     const normalizeFilterValue = (value: unknown) => String(value || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
+    if (listingTab === "remote") {
+      results = results.filter(job => ["remote", "fully-remote"].includes(normalizeFilterValue(job.workplaceArrangement)));
+    } else if (listingTab !== "all") {
+      results = results.filter(job => {
+        const type = normalizeFilterValue(job.employmentType);
+        return listingTab === "full-time" ? type === "full-time" || type === "fulltime" : type === listingTab;
+      });
+    }
     const normalizedLocation = locationFilter.trim().toLowerCase();
-    if (normalizedLocation) {
-      results = results.filter(job => String(job.location || "").toLowerCase().includes(normalizedLocation));
-    }
-    if (regionFilter !== "all") {
-      results = results.filter(job => String(job.location || "").toLowerCase().includes(regionFilter.toLowerCase()));
-    }
+    if (normalizedLocation) results = results.filter(job => String(job.location || "").toLowerCase().includes(normalizedLocation));
+    if (regionFilter !== "all") results = results.filter(job => String(job.location || "").toLowerCase().includes(regionFilter.toLowerCase()));
+    if (districtFilter !== "all") results = results.filter(job => String(job.location || "").split(",")[0].trim().toLowerCase() === districtFilter.toLowerCase());
+    if (categoryFilter !== "all") results = results.filter(job => inferJobCategory(job) === categoryFilter);
     const minimumSalary = salaryMinFilter.trim() === "" ? null : Number(salaryMinFilter);
     const maximumSalary = salaryMaxFilter.trim() === "" ? null : Number(salaryMaxFilter);
     if (minimumSalary !== null) results = results.filter(job => job.salaryDisclosure !== "not_disclosed" && Number.isFinite(Number(job.salaryMax ?? job.salaryMin)) && Number(job.salaryMax ?? job.salaryMin) >= minimumSalary);
@@ -90,17 +110,8 @@ export default function JobsPage() {
         return arrangement === workplaceFilter;
       });
     }
-    if (listingTab === "latest") {
-      results.sort((a, b) => {
-        const aTime = a.publishedAt ? Date.parse(a.publishedAt) : Number.NaN;
-        const bTime = b.publishedAt ? Date.parse(b.publishedAt) : Number.NaN;
-        if (!Number.isFinite(aTime)) return Number.isFinite(bTime) ? 1 : 0;
-        if (!Number.isFinite(bTime)) return -1;
-        return bTime - aTime;
-      });
-    }
     return results;
-  }, [jobs, listingTab, locationFilter, regionFilter, salaryMinFilter, salaryMaxFilter, employmentTypeFilter, workplaceFilter]);
+  }, [jobs, listingTab, locationFilter, regionFilter, districtFilter, categoryFilter, salaryMinFilter, salaryMaxFilter, employmentTypeFilter, workplaceFilter]);
 
   useEffect(() => {
     if (!postChooserOpen) return;
@@ -510,28 +521,34 @@ export default function JobsPage() {
       </div>}
 
       <section className="jobs-listings" id="jobs-listings">
-        <div className="jobs-listings-heading"><div><span className="jobs-section-label">FIND YOUR NEXT ROLE</span><h2>{listingTab === "latest" ? "Latest jobs" : listingTab === "remote" ? "Remote jobs" : listingTab === "full-time" ? "Full-time jobs" : "Explore published jobs"}</h2><p>Browse current vacancies and narrow the results to the opportunity you want.</p></div><span className="jobs-results-count">{visibleJobs.length} {visibleJobs.length === 1 ? "job" : "jobs"}</span></div>
+        <div className="jobs-listings-heading"><div><span className="jobs-section-label">FIND YOUR NEXT ROLE</span><h2>{listingTab === "all" ? "Explore published jobs" : listingTab === "remote" ? "Remote jobs" : listingTab === "full-time" ? "Full-time jobs" : listingTab === "part-time" ? "Part-time jobs" : listingTab === "internship" ? "Internship jobs" : listingTab === "contract" ? "Contract jobs" : "Freelance jobs"}</h2><p>Browse current vacancies and narrow the results to the opportunity you want.</p></div><span className="jobs-results-count">{visibleJobs.length} {visibleJobs.length === 1 ? "job" : "jobs"}</span></div>
         <div className="jobs-listing-tabs" role="group" aria-label="Filter job listings">
-          <button type="button" className={listingTab === "all" ? "active" : ""} aria-pressed={listingTab === "all"} onClick={() => setListingTab("all")}>All jobs</button>
-          <button type="button" className={listingTab === "latest" ? "active" : ""} aria-pressed={listingTab === "latest"} onClick={() => setListingTab("latest")}>Latest jobs</button>
-          <button type="button" className={listingTab === "remote" ? "active" : ""} aria-pressed={listingTab === "remote"} onClick={() => setListingTab("remote")}>Remote</button>
-          <button type="button" className={listingTab === "full-time" ? "active" : ""} aria-pressed={listingTab === "full-time"} onClick={() => setListingTab("full-time")}>Full-time</button>
+          {(["all", "full-time", "part-time", "remote", "internship", "contract", "freelance"] as const).map(tab => {
+            const labels = { all: "All Jobs", "full-time": "Full-time", "part-time": "Part-time", remote: "Remote", internship: "Internship", contract: "Contract", freelance: "Freelance" };
+            return <button key={tab} type="button" className={listingTab === tab ? "active" : ""} aria-pressed={listingTab === tab} onClick={() => setListingTab(tab)}>{labels[tab]}</button>;
+          })}
         </div>
         <form className="jobs-search jobs-listing-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search job titles, skills or locations" aria-label="Search published jobs"/><button type="submit">Search jobs</button></form>
         <div className="jobs-advanced-filters" role="group" aria-label="Advanced job filters">
-          <label>Location<input value={locationFilter} onChange={event => setLocationFilter(event.target.value)} placeholder="e.g. Kumasi, Accra" aria-label="Filter by location"/></label>
-          <label>Ghana region<select value={regionFilter} onChange={event => setRegionFilter(event.target.value)} aria-label="Filter by Ghana region">
-            <option value="all">All regions</option><option>Ahafo</option><option>Ashanti</option><option>Bono</option><option>Bono East</option><option>Central</option><option>Eastern</option><option>Greater Accra</option><option>North East</option><option>Northern</option><option>Oti</option><option>Savannah</option><option>Upper East</option><option>Upper West</option><option>Volta</option><option>Western</option><option>Western North</option>
+          <label>Categories<select value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)} aria-label="Filter by job category">
+            <option value="all">All categories</option>{JOB_CATEGORIES.map(category => <option key={category} value={category}>{category}</option>)}
+          </select></label>
+          <label>Location<input value={locationFilter} onChange={event => setLocationFilter(event.target.value)} placeholder="City, town or keyword" aria-label="Filter by location"/></label>
+          <label>All Regions<select value={regionFilter} onChange={event => { setRegionFilter(event.target.value); setDistrictFilter("all"); }} aria-label="Filter by Ghana region">
+            <option value="all">All Regions</option><option>Ahafo</option><option>Ashanti</option><option>Bono</option><option>Bono East</option><option>Central</option><option>Eastern</option><option>Greater Accra</option><option>North East</option><option>Northern</option><option>Oti</option><option>Savannah</option><option>Upper East</option><option>Upper West</option><option>Volta</option><option>Western</option><option>Western North</option>
+          </select></label>
+          <label>All Districts<select value={districtFilter} onChange={event => setDistrictFilter(event.target.value)} aria-label="Filter by district or town">
+            <option value="all">All Districts</option>{districtOptions.map(district => <option key={district} value={district}>{district}</option>)}
           </select></label>
           <label>Minimum salary (GH₵/month)<input type="number" min="0" max="1000000" inputMode="numeric" value={salaryMinFilter} onChange={event => setSalaryMinFilter(event.target.value)} placeholder="No minimum" aria-label="Filter by minimum monthly salary"/></label>
           <label>Maximum salary (GH₵/month)<input type="number" min="0" max="1000000" inputMode="numeric" value={salaryMaxFilter} onChange={event => setSalaryMaxFilter(event.target.value)} placeholder="No maximum" aria-label="Filter by maximum monthly salary"/></label>
           <label>Employment type<select value={employmentTypeFilter} onChange={event => setEmploymentTypeFilter(event.target.value)} aria-label="Filter by employment type">
-            <option value="all">All employment types</option><option value="full-time">Full-time</option><option value="part-time">Part-time</option><option value="contract">Contract</option><option value="temporary">Temporary</option><option value="internship">Internship</option><option value="volunteer">Volunteer</option>
+            <option value="all">All employment types</option><option value="full-time">Full-time</option><option value="part-time">Part-time</option><option value="internship">Internship</option><option value="contract">Contract</option><option value="freelance">Freelance</option><option value="temporary">Temporary</option><option value="volunteer">Volunteer</option>
           </select></label>
           <label>Work arrangement<select value={workplaceFilter} onChange={event => setWorkplaceFilter(event.target.value)} aria-label="Filter by work arrangement">
             <option value="all">All arrangements</option><option value="on-site">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option>
           </select></label>
-          <button type="button" className="jobs-clear-filters" onClick={() => { setLocationFilter(""); setRegionFilter("all"); setSalaryMinFilter(""); setSalaryMaxFilter(""); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setListingTab("all"); setQuery(""); void loadJobs("").catch(reason => setError(reason instanceof Error ? reason.message : "Filters could not be cleared.")); }}>Clear filters</button>
+          <button type="button" className="jobs-clear-filters" onClick={() => { setLocationFilter(""); setRegionFilter("all"); setDistrictFilter("all"); setCategoryFilter("all"); setSalaryMinFilter(""); setSalaryMaxFilter(""); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setListingTab("all"); setQuery(""); void loadJobs("").catch(reason => setError(reason instanceof Error ? reason.message : "Filters could not be cleared.")); }}>Clear Filters</button>
         </div>
         {visibleJobs.length === 0 ? <div className="jobs-no-results"><BriefcaseBusiness size={25}/><strong>No published vacancies found</strong><p>Try another search, or save a vacancy draft if you are hiring.</p></div> : <div className="jobs-vacancy-grid">{visibleJobs.map(job => {
           const methods = Array.isArray(job.applicationMethods) ? job.applicationMethods : [];
