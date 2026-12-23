@@ -6,7 +6,7 @@ import JobSearchAssistant from "./JobSearchAssistant";
 import JobCandidateSearch from "./JobCandidateSearch";
 import Link from "next/link";
 import Image from "next/image";
-import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, LifeBuoy, Mail, MapPin, Menu, Search, ShieldCheck, Trash2, UserRound } from "lucide-react";
+import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, LifeBuoy, Mail, MapPin, Search, ShieldCheck, Trash2, UserRound } from "lucide-react";
 import { GHANA_DISTRICTS_BY_REGION } from "../../lib/ghana-districts";
 import "./jobs.css";
 import "./jobs-modern.css";
@@ -502,7 +502,6 @@ export default function JobsPage() {
       </div>
       <header className="jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
         <div className="jobs-header-brand-group">
-          <button className="jobs-menu-button" type="button" aria-label={activeWorkspace === "work" ? "Close Jobs workspace" : "Open Jobs workspace"} aria-expanded={activeWorkspace === "work"} onClick={() => { setHeaderPopover(null); const next = activeWorkspace === "work" ? "none" : "work"; setActiveWorkspace(next); if (next === "work") window.setTimeout(() => document.getElementById("jobs-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}><Menu size={21} strokeWidth={2}/></button>
           <Link href="/" className="jobs-mall-brand" aria-label="Kejetia Online Mall home"><Image src="/kejetia-logo-square-512.png" alt="" width={34} height={34} priority/><span>Kejetia Online Mall</span></Link>
         </div>
         <form className="jobs-mall-header-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs by title, skills, company..." aria-label="Search jobs by title, skills or company"/><button type="submit" aria-label="Search jobs with AI">AI</button></form>
