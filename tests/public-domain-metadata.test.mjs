@@ -31,6 +31,7 @@ test("global and public-profile metadata share the canonical-origin helper", () 
   assert.doesNotMatch(rootLayout, /alternates: \{ canonical: siteUrl \}/, "Homepage canonical must not be inherited by every route");
   const homepage = read("../src/app/page.tsx");
   assert.match(homepage, /alternates: \{ canonical: getPublicSiteUrl\(\) \}/);
+  assert.match(homepage, /url: new URL\("\/", getPublicSiteUrl\(\)\)\.toString\(\)/, "homepage Open Graph URL must match the slash-terminated canonical URL");
 
   assert.match(profileLayout, /import \{ getPublicSiteUrl \} from "@\/lib\/site-url"/);
   assert.match(profileLayout, /const siteUrl = getPublicSiteUrl\(\)/);
