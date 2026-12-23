@@ -3,12 +3,17 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
 const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
-const shared = await readFile(new URL("../src/components/MarketplaceHeaderFrame.tsx", import.meta.url), "utf8");
+const shared = await readFile(new URL("../src/components/MarketplaceHeader.tsx", import.meta.url), "utf8");
 const css = await readFile(new URL("../src/app/marketplace-header-frame.css", import.meta.url), "utf8");
-test("storefront and Jobs use the same shared header frame and responsive layout slots", () => {
- assert.match(home, /<MarketplaceHeaderFrame>/);
- assert.match(jobs, /<header className="header jobs-header-shell">[\s\S]*?<MarketplaceHeaderFrame>/);
+test("storefront and Jobs render the same shared header component and responsive layout slots", () => {
+ assert.match(home, /<MarketplaceHeader>/);
+ assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
+ assert.match(home, /import MarketplaceHeader from "@\/components\/MarketplaceHeader"/);
+ assert.match(jobs, /import MarketplaceHeader from "@\/components\/MarketplaceHeader"/);
+ assert.match(shared, /<header className={classes}>/);
  assert.match(shared, /marketplace-header-frame/);
+ assert.doesNotMatch(home, /MarketplaceHeaderFrame/);
+ assert.doesNotMatch(jobs, /MarketplaceHeaderFrame/);
  for (const slot of ["workspace-menu-row", "brand-logo-link", "search-bar kejetia-ai-search-bar", "header-filter-wrap", "header-actions"]) {
    assert.ok(home.includes(slot), `Storefront is missing ${slot}`);
    assert.ok(jobs.includes(slot), `Jobs is missing ${slot}`);
