@@ -315,7 +315,9 @@ test("Jobs & Careers header uses a single-line wordmark and working storefront-s
   assert.ok(page.includes("jobs-header-identity"), "menu and one-line brand are grouped to prevent grid misalignment");
   assert.ok(page.includes('alt="KEJETIA MARKET ONLINE SHOPPING MALL"'), "brand uses the official horizontal mall logo");
   assert.ok(!page.includes("<b>Kejetia</b><strong>Online Mall</strong>"), "stacked duplicate brand text is removed");
-  assert.ok(page.includes('href={signedIn === true ? "/messages" : "/account?returnTo=%2Fmessages"}'), "Messages must route to the real messages experience");
+  assert.ok(page.includes('<MarketplaceMessagesLink authenticated={signedIn === true}'), "Jobs header uses the shared messages control");
+  const messagesLink = read("src/components/MarketplaceMessagesLink.tsx");
+  assert.ok(messagesLink.includes('authenticated ? "/messages" : "/account?returnTo=%2Fmessages"'), "Messages must route to the real messages experience");
   assert.ok(page.includes('href="/contact"'), "Support opens the real support page");
   assert.ok(page.includes('href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"'), "Profile opens the real account/profile flow");
   assert.ok(page.includes('href={signedIn === true ? "/?notifications=1" : "/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"}'), "Notifications open the storefront notification panel or its sign-in flow");
