@@ -97,7 +97,7 @@ async function getPublicProductSlugs(): Promise<Array<{ slug: string; updatedAt?
         status: "active",
         sellerId: { $in: approvedSellerIds },
         slug: { $type: "string", $regex: PUBLIC_SLUG_PATTERN },
-        name: { $type: "string", $regex: /\\S/ },
+        name: { $type: "string", $regex: /\S/ },
       },
       { projection: { slug: 1, name: 1, updatedAt: 1 } },
     ).toArray();
@@ -140,7 +140,7 @@ async function getLiveCategorySlugs(): Promise<string[]> {
       status: "active",
       sellerId: { $in: sellerIds },
       slug: { $type: "string", $regex: PUBLIC_SLUG_PATTERN },
-      name: { $type: "string", $regex: /\\S/ },
+      name: { $type: "string", $regex: /\S/ },
     });
     const normalized = new Set(liveCategories.filter((value): value is string => typeof value === "string").map((value) => value.trim().toLowerCase()));
     const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
