@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
 const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
 const storefront = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+const sharedResponsive = await readFile(new URL("../src/app/marketplace-header-frame.css", import.meta.url), "utf8");
 
 test("Jobs header reuses the storefront announcement components and official wordmark", () => {
   assert.match(storefront, /<MarketplaceAnnouncementMarquee\s+label="Marketplace announcements"/);
@@ -36,6 +37,11 @@ test("Jobs header preserves compact desktop and stacked mobile layouts with redu
   assert.match(css, /@media \(max-width: 640px\)[\s\S]*?\.jobs-mall-header\.header-main[\s\S]*?grid-template-columns: 32px minmax\(0, 1fr\)/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css, /\.jobs-announcement \.market-announcement-lane-services/);
+});
+
+test("mobile Mall header allocates space for all six controls while Jobs keeps five", () => {
+  assert.match(sharedResponsive, /\.header-main\.container > \.header-actions:has\(> \.saved-wrap\) \{ grid-template-columns:repeat\(6,minmax\(0,1fr\)\) !important; \}/);
+  assert.match(sharedResponsive, /:is\(\.marketplace-header-main,\.header-main\.container\) > \.header-actions \{ display:grid !important; grid-template-columns:repeat\(5,minmax\(0,1fr\)\) !important;/);
 });
 
 test("Jobs and storefront use one shared header component and one session source", async () => {
