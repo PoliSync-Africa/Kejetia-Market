@@ -473,3 +473,171 @@
   .jobs-page .jobs-mall-header { border-top-width: 3px; }
   .jobs-page .jobs-vacancy-card { border-top-width: 3px; }
 }
+
+
+/* White typography on every action and content card, with dark enough fills for legibility. */
+.jobs-page button,
+.jobs-page .jobs-button,
+.jobs-page .jobs-mall-header-search button,
+.jobs-page .jobs-hero-search button,
+.jobs-page .jobs-search button,
+.jobs-page .jobs-ai-form button {
+  color: #fff !important;
+}
+.jobs-page button {
+  background-color: var(--jobs-blue-dark);
+  border-color: var(--jobs-blue-dark);
+}
+.jobs-page button:hover:not(:disabled) {
+  background-color: #172554;
+  border-color: #172554;
+}
+.jobs-page .jobs-button-primary,
+.jobs-page .jobs-shortcuts .jobs-shortcut-primary,
+.jobs-page .jobs-mall-header-search button,
+.jobs-page .jobs-hero-search button {
+  background: #9a3412;
+  border-color: #9a3412;
+  color: #fff !important;
+}
+.jobs-page .jobs-button-primary:hover:not(:disabled),
+.jobs-page .jobs-shortcuts .jobs-shortcut-primary:hover,
+.jobs-page .jobs-mall-header-search button:hover,
+.jobs-page .jobs-hero-search button:hover {
+  background: #7c2d12;
+  border-color: #7c2d12;
+  color: #fff !important;
+}
+.jobs-page .jobs-button-secondary,
+.jobs-page .jobs-hero .jobs-button-secondary {
+  background: var(--jobs-blue-dark);
+  border-color: #fff;
+  color: #fff !important;
+}
+.jobs-page .jobs-button-secondary:hover:not(:disabled),
+.jobs-page .jobs-hero .jobs-button-secondary:hover:not(:disabled) {
+  background: #172554;
+  border-color: #fff;
+  color: #fff !important;
+}
+.jobs-page .jobs-shortcuts button,
+.jobs-page .jobs-listing-tabs button {
+  background: var(--jobs-blue-dark);
+  border-color: #64748b;
+  color: #fff !important;
+}
+.jobs-page .jobs-listing-tabs button.active {
+  background: #172554;
+  border-bottom-color: #F36F21;
+  color: #fff !important;
+}
+.jobs-page .jobs-listings,
+.jobs-page .jobs-panel,
+.jobs-page .jobs-my-records,
+.jobs-page .jobs-vacancy-card,
+.jobs-page .jobs-ai-assistant,
+.jobs-page .jobs-application-review,
+.jobs-page .jobs-pricing {
+  background: #202124;
+  border-color: #4b5563;
+  color: #fff;
+}
+.jobs-page .jobs-listings :is(h1,h2,h3,h4,strong,label,legend,p,span,li,small),
+.jobs-page .jobs-panel :is(h1,h2,h3,h4,strong,label,legend,p,span,li,small),
+.jobs-page .jobs-my-records :is(h1,h2,h3,h4,strong,label,legend,p,span,li,small),
+.jobs-page .jobs-vacancy-card :is(h1,h2,h3,h4,strong,label,legend,p,span,li,small),
+.jobs-page .jobs-ai-assistant :is(h1,h2,h3,h4,strong,label,legend,p,span,li,small),
+.jobs-page .jobs-application-review :is(strong,label,legend,p,span,li,small),
+.jobs-page .jobs-pricing :is(h1,h2,h3,h4,strong,label,legend,p,span,li,small) {
+  color: #fff;
+}
+.jobs-page .jobs-listings a,
+.jobs-page .jobs-panel a,
+.jobs-page .jobs-my-records a,
+.jobs-page .jobs-vacancy-card a,
+.jobs-page .jobs-ai-assistant a,
+.jobs-page .jobs-application-review a,
+.jobs-page .jobs-pricing a {
+  color: #ffb17e;
+}
+.jobs-page .jobs-listings :is(.jobs-listings-heading p,.jobs-empty),
+.jobs-page .jobs-panel :is(.jobs-panel-heading p,.jobs-small-note),
+.jobs-page .jobs-vacancy-card :is(.jobs-employer,.jobs-location,.jobs-description),
+.jobs-page .jobs-ai-assistant .jobs-ai-heading p,
+.jobs-page .jobs-application-review p,
+.jobs-page .jobs-pricing article :is(span,p) {
+  color: #e5e7eb;
+}
+.jobs-page .jobs-job-type,
+.jobs-page .jobs-workplace {
+  background: #1e3a8a;
+  color: #fff;
+  border: 1px solid #93c5fd;
+}
+.jobs-page .jobs-salary { color: #86efac; }
+.jobs-page .jobs-candidate-note,
+.jobs-page .jobs-ai-reply {
+  background: #292c30;
+  border-color: #64748b;
+  color: #fff;
+}
+.jobs-page .jobs-ai-reply p,
+.jobs-page .jobs-candidate-note :is(p,span,strong) { color: #fff; }
+.jobs-page .jobs-mode-switch button {
+  background: #343a40;
+  color: #fff;
+  border-color: #64748b;
+}
+.jobs-page .jobs-mode-switch button.active {
+  background: #1e3a8a;
+  color: #fff;
+  box-shadow: inset 0 -3px #F36F21;
+}
+.jobs-page .jobs-post-choice {
+  background: #202124;
+  color: #fff;
+  border-color: #64748b;
+}
+.jobs-page .jobs-post-choice :is(h2,h3,p,span,strong) { color: #fff; }
+.jobs-page .jobs-post-choice:hover { background: #1e3a8a; }
+.jobs-page .jobs-pricing article { border-color: #4b5563; }
+.jobs-page .jobs-pricing-note { background: #343a40; border-color: #4b5563; color: #fff; }
+.jobs-page .jobs-alert-success {
+  background: #14532d;
+  border-color: #4ade80;
+  color: #fff;
+}
+.jobs-page .jobs-alert-error {
+  background: #7f1d1d;
+  border-color: #fca5a5;
+  color: #fff;
+}
+.jobs-page .jobs-renewal-settings {
+  background: #14532d;
+  color: #fff;
+}
+.jobs-page .jobs-renewal-settings strong { color: #fff; }
+.jobs-page .jobs-section-label { color: #ffb17e; }
+.jobs-page .jobs-pagination { color: #fff; }
+.jobs-page .jobs-advanced-filters {
+  background: #292c30;
+  border-color: #64748b;
+  color: #fff;
+}
+.jobs-page .jobs-advanced-filters :is(label,span,strong,p) { color: #fff; }
+.jobs-page .jobs-advanced-filters input,
+.jobs-page .jobs-advanced-filters select,
+.jobs-page .jobs-editor input:not([type=checkbox]),
+.jobs-page .jobs-editor textarea,
+.jobs-page .jobs-editor select,
+.jobs-page .jobs-ai-form input {
+  background: #fff;
+  color: #202124;
+}
+.jobs-page .jobs-advanced-filters input::placeholder,
+.jobs-page .jobs-editor input::placeholder,
+.jobs-page .jobs-editor textarea::placeholder,
+.jobs-page .jobs-ai-form input::placeholder { color: #4b5563; opacity: 1; }
+.jobs-page .jobs-hero-search button,
+.jobs-page .jobs-search button,
+.jobs-page .jobs-ai-form button { color: #fff !important; }
