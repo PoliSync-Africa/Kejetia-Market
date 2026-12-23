@@ -511,7 +511,7 @@ export default function JobsPage() {
           <button type="submit" aria-label="Search jobs with AI">AI</button>
         </form>
         <nav className="jobs-mall-header-links" aria-label="Jobs navigation">
-          <div className="jobs-header-action-wrap">
+          <div className="jobs-header-action-wrap jobs-language-menu">
             <button type="button" className="jobs-header-action" aria-label="Choose language" aria-haspopup="menu" aria-expanded={headerPopover === "language"} onClick={() => toggleHeaderPopover("language")}>
               <Globe2 size={18} aria-hidden="true"/><span>{headerLanguage === "tw" ? "Twi" : headerLanguage === "fr" ? "Français" : "English"}</span><ChevronDown size={13} aria-hidden="true"/>
             </button>
