@@ -62,7 +62,7 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   const advertise = read("../src/app/advertise/AdvertiseClient.tsx");
   const account = read("../src/app/account/page.tsx");
   const orders = read("../src/app/orders/page.tsx");
-  assert.ok(layout.includes('default: "The Best Place to Buy and Sell and find Jobs in Ghana | Kejetia Online Mall"'));
+  assert.ok(layout.includes('default: "The Best Place to Buy and Sell in Ghana | Find Jobs in Ghana | Kejetia Online Mall"'));
   assert.match(layout, /applicationName: "Kejetia Online Mall"/);
   assert.match(manifest, /"name": "Kejetia Online Mall"/);
   assert.match(manifest, /"theme_color": "#F36F21"/);
