@@ -12,7 +12,7 @@
 .marketplace-header-frame .marketplace-header-main > .brand-logo-link { grid-area:logo !important; display:flex !important; align-items:center !important; width:100% !important; max-width:150px !important; min-width:0 !important; }
 .marketplace-header-frame .marketplace-header-main > .brand-logo-link img { display:block !important; width:100% !important; max-width:150px !important; height:auto !important; max-height:42px !important; object-fit:contain !important; }
 .marketplace-header-frame .marketplace-header-main > .search-bar.kejetia-ai-search-bar { grid-area:search !important; width:100% !important; max-width:none !important; min-width:0 !important; }
-.marketplace-header-frame .marketplace-header-main > .header-filter-wrap { grid-area:filter !important; display:flex !important; align-items:center !important; justify-content:center !important; min-width:0 !important; position:relative !important; }
+.marketplace-header-frame .marketplace-header-main > .header-filter-wrap { grid-area:filter !important; grid-row:1 !important; grid-column:4 !important; display:flex !important; align-items:center !important; justify-content:center !important; min-width:0 !important; position:relative !important; }
 .marketplace-header-frame .marketplace-header-main > .header-actions { grid-area:actions !important; display:flex !important; align-items:center !important; justify-content:flex-end !important; gap:clamp(6px,1vw,14px) !important; min-width:0 !important; }
 .marketplace-header-frame .workspace-menu-panel, .marketplace-header-frame .header-filter-panel, .marketplace-header-frame .jobs-header-popover { z-index:1400 !important; }
 .marketplace-header-frame .header-filter-panel, .marketplace-header-frame .jobs-filter-popover { max-width:min(92vw,380px) !important; max-height:min(70vh,620px) !important; overflow:auto !important; }
@@ -27,7 +27,7 @@
  .marketplace-header-frame .marketplace-header-main { grid-template-columns:44px minmax(0,1fr) 44px !important; grid-template-areas:"menu logo filter" "search search search" "actions actions actions" !important; gap:8px !important; padding:8px 12px !important; }
  .marketplace-header-frame .marketplace-header-main > .brand-logo-link { max-width:150px !important; }
  .marketplace-header-frame .marketplace-header-main > .brand-logo-link img { max-width:150px !important; max-height:38px !important; }
- .marketplace-header-frame .marketplace-header-main > .header-filter-wrap { width:44px !important; min-width:44px !important; max-width:44px !important; justify-self:end !important; }
+ .marketplace-header-frame .marketplace-header-main > .header-filter-wrap { grid-area:filter !important; grid-row:1 !important; grid-column:3 !important; width:44px !important; min-width:44px !important; max-width:44px !important; justify-self:end !important; }
  .marketplace-header-frame .marketplace-header-main > .header-actions { display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr)) !important; width:100% !important; gap:4px !important; }
  .marketplace-header-frame .marketplace-header-main > .header-actions > * { min-width:0 !important; width:100% !important; }
  .marketplace-header-frame .marketplace-header-main > .header-actions :is(.header-action,.jobs-header-action,.jobs-header-icon-action,.jobs-profile-action) { display:flex !important; align-items:center !important; justify-content:center !important; gap:4px !important; min-width:0 !important; width:100% !important; padding:5px 2px !important; font-size:clamp(9px,2.7vw,11px) !important; white-space:normal !important; text-align:center !important; }
@@ -38,7 +38,7 @@
 }
 @media (max-width:360px) {
  .marketplace-header-frame .marketplace-header-main { grid-template-columns:40px minmax(0,1fr) 40px !important; gap:6px !important; padding-inline:8px !important; }
- .marketplace-header-frame .marketplace-header-main > .header-filter-wrap { width:40px !important; min-width:40px !important; max-width:40px !important; }
+ .marketplace-header-frame .marketplace-header-main > .header-filter-wrap { grid-area:filter !important; grid-row:1 !important; grid-column:3 !important; width:40px !important; min-width:40px !important; max-width:40px !important; }
  .marketplace-header-frame .marketplace-header-main > .header-actions { grid-template-columns:repeat(5,minmax(0,1fr)) !important; }
  .marketplace-header-frame .marketplace-header-main > .header-actions :is(.header-action,.jobs-header-action,.jobs-header-icon-action,.jobs-profile-action) { font-size:9px !important; }
 }
