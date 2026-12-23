@@ -518,7 +518,7 @@ export default function JobsPage() {
   return <main className="jobs-page">
     <div className="jobs-shell">
       <MarketplaceHeader>
-      <div className="market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
+      <div className="jobs-announcement market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
         <MarketplaceAnnouncementMarquee
           label="Marketplace announcements"
           items={[
