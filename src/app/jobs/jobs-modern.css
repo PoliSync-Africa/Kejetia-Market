@@ -1681,3 +1681,20 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcem
     display: none !important;
   }
 }
+
+
+/* Last-mile parity override: the announcement marquee must remain orange even
+   when shared header and legacy Jobs selectors load later in the cascade. */
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-carousel > .kj-announcement-marquee,
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-carousel > .market-announcement-lane-primary {
+  background-color: #F36F21 !important;
+  background-image: none !important;
+  color: #fff !important;
+}
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-carousel > .kj-announcement-marquee .kj-marquee-viewport,
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-carousel > .kj-announcement-marquee .kj-marquee-track,
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-carousel > .kj-announcement-marquee .kj-marquee-group,
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-carousel > .kj-announcement-marquee .kj-marquee-item {
+  background-color: transparent !important;
+  color: #fff !important;
+}
