@@ -213,3 +213,11 @@ test("Jobs header container is normalized at tablet and mobile breakpoints", () 
   assert.match(finalCss, /@media\s*\(min-width:\s*761px\) and \(max-width:\s*1199px\)[\s\S]*?max-width:\s*none !important;[\s\S]*?grid-template-areas:\s*"menu logo search filter" "actions actions actions actions"/);
   assert.match(finalCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?max-width:\s*none !important;[\s\S]*?jobs-mall-header-links/);
 });
+
+
+test("Jobs secondary rail stays within desktop viewport and preserves mobile scrolling", () => {
+  const finalCss = css.slice(css.lastIndexOf("/* Keep the Jobs secondary rail aligned to the viewport"));
+  assert.match(finalCss, /@media\s*\(min-width:\s*761px\)[\s\S]*?\.jobs-page \.jobs-secondary-nav[\s\S]*?width:\s*100vw !important;[\s\S]*?max-width:\s*100vw !important/);
+  assert.match(finalCss, /grid-template-columns:\s*minmax\(190px, 214px\) repeat\(5, minmax\(0, 1fr\)\) minmax\(150px, 180px\)/);
+  assert.match(finalCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.jobs-page \.jobs-secondary-nav[\s\S]*?width:\s*100% !important;[\s\S]*?margin-left:\s*0 !important/);
+});
