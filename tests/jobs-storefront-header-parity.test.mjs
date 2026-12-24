@@ -151,3 +151,16 @@ test("Jobs top announcement marquee explicitly preserves the Mall orange brand r
   assert.match(cssTail, /market-announcement-carousel > \.market-announcement-lane-primary[\s\S]*?background-color: #F36F21 !important/);
   assert.match(cssTail, /kj-marquee-item \{[\s\S]*?background-color: transparent !important;[\s\S]*?color: #fff !important/);
 });
+
+
+test("Jobs tablet header keeps a compact 100px nav and Mall-order utility actions", () => {
+  const cssTail = css.slice(css.lastIndexOf("/* Desktop-width tablet parity"));
+  assert.match(cssTail, /grid-template-rows: 44px 40px !important/);
+  assert.match(cssTail, /height: 100px !important;[\s\S]*?min-height: 100px !important/);
+  assert.match(cssTail, /\.jobs-mall-header-links \{[\s\S]*?direction: ltr !important;[\s\S]*?flex-wrap: nowrap !important/);
+  assert.match(cssTail, /jobs-language-menu \{ order: 1 !important/);
+  assert.match(cssTail, /header-support-menu-wrap \{ order: 2 !important/);
+  assert.match(cssTail, /messages-header-action \{ order: 3 !important/);
+  assert.match(cssTail, /notification-trigger \{ order: 4 !important/);
+  assert.match(cssTail, /account-header-action \{ order: 5 !important/);
+});
