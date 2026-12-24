@@ -168,7 +168,8 @@ test("Jobs tablet header keeps a compact 100px nav and Mall-order utility action
 
 test("Jobs mirrors the Mall header with a compact secondary jobs navigation rail", () => {
   assert.match(jobs, /className="jobs-secondary-nav"/);
-  for (const label of ["All Jobs", "Full-time", "Part-time", "Remote", "Internship", "Contract", "Search Jobs"]) {
+  assert.match(jobs, /className="jobs-secondary-nav__primary"/);
+  for (const label of ["Job Categories", "Full-time", "Part-time", "Remote", "Internship", "Contract", "Search Jobs"]) {
     assert.ok(jobs.includes(label), `Expected Jobs secondary navigation to include ${label}`);
   }
   assert.match(css, /\.jobs-secondary-nav\s*\{[\s\S]*?background:\s*#66717b/i);
