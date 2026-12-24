@@ -143,3 +143,11 @@ test("Jobs announcement carousel positions active slides inside the fixed-height
   assert.match(cssTail, /market-announcement-panel \{[\s\S]*?height: 50px !important/);
   assert.match(cssTail, /market-announcement-control:focus-visible \{[\s\S]*?outline: 2px solid #F36F21 !important/);
 });
+
+
+test("Jobs top announcement marquee explicitly preserves the Mall orange brand rail", () => {
+  const cssTail = css.slice(css.lastIndexOf("/* Last-mile parity override"));
+  assert.match(cssTail, /market-announcement-carousel > \.kj-announcement-marquee[\s\S]*?background-color: #F36F21 !important/);
+  assert.match(cssTail, /market-announcement-carousel > \.market-announcement-lane-primary[\s\S]*?background-color: #F36F21 !important/);
+  assert.match(cssTail, /kj-marquee-item \{[\s\S]*?background-color: transparent !important;[\s\S]*?color: #fff !important/);
+});
