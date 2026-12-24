@@ -80,7 +80,7 @@ test("Mall and Jobs use the same messages control and signed-out return destinat
 test("Jobs hides only Mall category-rail variants and retains the shared header controls", async () => {
   assert.match(css, /body:has\(main\.jobs-page\)\s+:is\(\.trust-strip\.kejetia-benefits-strip,\s*\.kejetia-benefits-strip,\s*\.category-rail\)\s*\{\s*display:\s*none\s*!important;/);
   assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
-  assert.match(jobs, /className="market-announcement-carousel"/);
+  assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
   assert.match(jobs, /className="container header-main marketplace-header-main jobs-mall-header"/);
   assert.match(jobs, /className="header-actions jobs-mall-header-links"/);
   assert.doesNotMatch(jobs, /className="[^"]*\btrust-strip\b[^"]*"/, "Jobs must not render the Mall-only category strip itself");
@@ -90,10 +90,10 @@ test("Jobs hides only Mall category-rail variants and retains the shared header 
 
 test("Jobs uses the exact shared two-lane announcement header, without a duplicate AI row", () => {
   assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
-  assert.match(jobs, /className="market-announcement-carousel"/);
+  assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
   assert.match(jobs, /className="market-announcement-lane-services"/);
   assert.doesNotMatch(jobs, /className="jobs-ai-strip"/, "Jobs must not add a third, oversized AI strip");
-  assert.match(css, /\.marketplace-header-frame > \.market-announcement-carousel\s*\{[\s\S]*?flex-direction:\s*column !important/);
+  assert.match(css, /jobs-announcement\.market-announcement-carousel[\s\S]*?grid-template-rows:\s*48px 50px\s*!important/);
   assert.match(jobs, /className="container header-main marketplace-header-main jobs-mall-header"/);
   assert.match(jobs, /className="search-bar kejetia-ai-search-bar jobs-mall-header-search"/);
   assert.match(jobs, /search-add-button/);
@@ -108,18 +108,14 @@ test("Jobs uses the exact shared two-lane announcement header, without a duplica
 
 
 test("Jobs header geometry matches the Mall rails and remains scoped away from the Mall", () => {
-  assert.match(jobs, /className="market-announcement-carousel"/);
-  assert.doesNotMatch(jobs, /className="jobs-announcement market-announcement-carousel"/);
+  assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
   assert.doesNotMatch(jobs, /className="jobs-ai-strip"/);
-  assert.match(css, /html body main\.jobs-page \.jobs-shell \.marketplace-header-frame > \.market-announcement-carousel/);
-  assert.match(css, /height: 98px !important/);
-  assert.match(css, /flex: 0 0 48px !important/);
-  assert.match(css, /flex: 0 0 50px !important/);
-  assert.match(css, /grid-template-columns: 64px 250px minmax\(220px, 1fr\) 130px minmax\(620px, max-content\)/);
-  assert.match(css, /height: 100px !important/);
-  assert.match(css, /padding: 0 24px 0 26px !important/);
-  assert.match(css, /@media \(max-width: 760px\)[\s\S]*grid-template-columns: 44px minmax\(0,1fr\) 44px/);
-  assert.doesNotMatch(css.slice(css.indexOf("/* Jobs-only header geometry")), /^\.marketplace-header-frame/m, "New geometry rules must stay scoped to the Jobs page");
+  const finalCss = css.slice(css.lastIndexOf("/* Jobs header geometry is owned by the shared MarketplaceHeader frame."));
+  assert.match(finalCss, /jobs-announcement\.market-announcement-carousel[\s\S]*?grid-template-rows:48px 50px!important/);
+  assert.match(finalCss, /grid-template-columns:40px 165px minmax\(220px,1fr\) 112px max-content!important/);
+  assert.match(finalCss, /grid-template-rows:98px!important;[\s\S]*?height:98px!important/);
+  assert.match(finalCss, /@media \(max-width:760px\)[\s\S]*?grid-template-columns:40px minmax\(0,1fr\) 44px!important/);
+  assert.doesNotMatch(finalCss, /^\.marketplace-header-frame/m, "New geometry rules must stay scoped to the Jobs page");
   assert.match(storefront, /<MarketplaceHeader>/, "The Mall implementation remains unchanged");
 });
 
@@ -201,7 +197,7 @@ test("Jobs announcement rail opts into shared frame styling without changing Mal
   const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
-  assert.match(jobs, /className="market-announcement-carousel"/);
+  assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
   assert.match(css, /\.market-announcement-carousel[\s\S]*?background:\s*#F36F21 !important/);
   assert.match(css, /\.market-announcement-carousel > \.market-announcement-lane-services[\s\S]*?background:\s*#202124 !important/);
   assert.match(home, /MarketplaceHeader/);
@@ -220,4 +216,17 @@ test("Jobs secondary rail stays within desktop viewport and preserves mobile scr
   assert.match(finalCss, /@media\s*\(min-width:\s*761px\)[\s\S]*?\.jobs-page \.jobs-secondary-nav[\s\S]*?width:\s*100vw !important;[\s\S]*?max-width:\s*100vw !important/);
   assert.match(finalCss, /grid-template-columns:\s*minmax\(190px, 214px\) repeat\(5, minmax\(0, 1fr\)\) minmax\(150px, 180px\)/);
   assert.match(finalCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.jobs-page \.jobs-secondary-nav[\s\S]*?width:\s*100% !important;[\s\S]*?margin-left:\s*0 !important/);
+});
+
+
+test("Jobs header uses Mall-sized announcement bands and keeps the job rail inside the shared sticky header", async () => {
+  const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
+  assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
+  assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">[\s\S]*?<nav className="jobs-secondary-nav"/);
+  assert.match(jobs, /<nav className="jobs-secondary-nav"[\s\S]*?<\/nav>\s*<\/MarketplaceHeader>/);
+  const finalCss = css.slice(css.lastIndexOf("/* Jobs header geometry is owned by the shared MarketplaceHeader frame."));
+  assert.match(finalCss, /grid-template-rows:\s*48px 50px\s*!important;[\s\S]*?height:\s*98px\s*!important/);
+  assert.match(finalCss, /grid-template-rows:\s*98px\s*!important;[\s\S]*?height:\s*98px\s*!important/);
+  assert.match(finalCss, /@media \(max-width:\s*760px\)[\s\S]*?grid-template-rows:\s*60px 48px 46px/);
 });
