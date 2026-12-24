@@ -2854,3 +2854,80 @@ html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-secon
     grid-template-columns: max-content !important;
   }
 }
+
+/* Follow-up desktop Jobs header polish:
+   1. Keep the top orange announcement text clear of the pause button on a solid background.
+   2. Prevent the Notifications label from truncating and lock the utility action order at all desktop widths.
+   3. Give the search input usable room at 1280px by balancing the search and utility action columns. */
+html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .kj-announcement-marquee {
+  position: relative !important;
+  overflow: hidden !important;
+}
+html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .kj-announcement-marquee .kj-marquee-viewport {
+  padding-right: 46px !important;
+  box-sizing: border-box !important;
+}
+html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .kj-announcement-marquee .kj-marquee-playback {
+  position: absolute !important;
+  z-index: 3 !important;
+  top: 0 !important;
+  right: 0 !important;
+  left: auto !important;
+  transform: none !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 0 !important;
+  background: #D95E16 !important;
+  color: #fff !important;
+}
+@media (min-width: 761px) {
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-mall-header-links > .jobs-language-menu {
+    order: 1 !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-mall-header-links > .header-support-menu-wrap {
+    order: 2 !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-mall-header-links > .messages-header-action {
+    order: 3 !important;
+    max-width: none !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-mall-header-links > .notification-trigger {
+    order: 4 !important;
+    min-width: 76px !important;
+    max-width: none !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-mall-header-links > .account-header-action {
+    order: 5 !important;
+    max-width: none !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-mall-header-links :is(.messages-header-action, .notification-trigger, .account-header-action) > span {
+    max-width: none !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+}
+@media (min-width: 1280px) {
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header {
+    grid-template-columns: 44px 176px minmax(260px, 1fr) 120px minmax(430px, 472px) !important;
+    padding: 8px 20px !important;
+    gap: 12px !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-header-identity {
+    width: 176px !important;
+    max-width: 176px !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-header-filter-wrap {
+    width: 120px !important;
+    min-width: 120px !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-mall-header-links {
+    gap: 12px !important;
+  }
+}
