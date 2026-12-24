@@ -274,3 +274,16 @@ test("Jobs live-header repair gives search flexible space and keeps all five act
   assert.match(repair, /\.jobs-secondary-nav[\s\S]*?grid-template-columns: minmax\(210px, 1\.25fr\) repeat\(5, minmax\(105px, 1fr\)\) minmax\(150px, 1\.1fr\) !important/);
   assert.match(repair, /@media \(max-width: 760px\)[\s\S]*?grid-template-areas: "menu logo" "search search" "filter actions" !important/);
 });
+
+test("Jobs desktop header keeps pause button opaque, Notifications untruncated, and action order locked", async () => {
+  const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
+  const polish = css.slice(css.lastIndexOf("/* All-devices Jobs header polish (follow-up to #1231 and #1232):"));
+  assert.match(polish, /\.kj-marquee-viewport\s*\{[\s\S]*?padding-right:\s*46px !important/);
+  assert.match(polish, /\.kj-marquee-playback\s*\{[\s\S]*?background:\s*#D95E16 !important/);
+  assert.match(polish, /\.notification-trigger\s*\{[\s\S]*?order:\s*4 !important;[\s\S]*?min-width:\s*76px !important;[\s\S]*?max-width:\s*none !important/);
+  assert.match(polish, /\.jobs-language-menu\s*\{[\s\S]*?order:\s*1 !important/);
+  assert.match(polish, /\.header-support-menu-wrap\s*\{[\s\S]*?order:\s*2 !important/);
+  assert.match(polish, /\.messages-header-action\s*\{[\s\S]*?order:\s*3 !important/);
+  assert.match(polish, /\.account-header-action\s*\{[\s\S]*?order:\s*5 !important/);
+  assert.match(polish, /@media \(min-width: 1280px\)[\s\S]*?minmax\(260px, 1fr\) 120px minmax\(430px, 472px\) !important/);
+});
