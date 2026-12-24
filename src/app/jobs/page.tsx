@@ -518,7 +518,7 @@ export default function JobsPage() {
   return <main className="jobs-page">
     <div className="jobs-shell">
       <MarketplaceHeader className="jobs-header-shell">
-      <div className="market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
+      <div className="jobs-announcement market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
         <MarketplaceAnnouncementMarquee
           label="Marketplace announcements"
           items={[
@@ -616,7 +616,6 @@ export default function JobsPage() {
           <Link href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile" className="jobs-profile-action header-action account-header-action" aria-label={signedIn === true ? "Profile" : "Sign in"} title={signedIn === true ? "Profile" : "Sign in"}><UserRound size={17} aria-hidden="true"/><span>{signedIn === true ? "Profile" : "Sign in"}</span></Link>
         </nav>
       </div>
-      </MarketplaceHeader>
       <nav className="jobs-secondary-nav" aria-label="Quick job navigation">
         <button type="button" className="jobs-secondary-nav__primary" onClick={() => toggleHeaderPopover("filter")} aria-label="Browse job categories and filters" aria-expanded={headerPopover === "filter"}>
           <BriefcaseBusiness size={18} aria-hidden="true" />
@@ -642,6 +641,7 @@ export default function JobsPage() {
           <Search size={17} aria-hidden="true" /><span>Search Jobs</span>
         </button>
       </nav>
+      </MarketplaceHeader>
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <span className="jobs-eyebrow">KEJETIA CAREERS</span>
