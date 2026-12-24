@@ -33,10 +33,10 @@ test("Jobs header exposes the storefront control labels, symbols, and menu inter
 });
 
 test("Jobs header preserves compact desktop and stacked mobile layouts with reduced-motion support", () => {
-  assert.match(css, /\.jobs-mall-header\.header-main[\s\S]*?grid-template-columns: 40px 130px minmax\(220px, 1fr\) auto auto/);
-  assert.match(css, /@media \(max-width: 640px\)[\s\S]*?\.jobs-mall-header\.header-main[\s\S]*?grid-template-columns: 32px minmax\(0, 1fr\)/);
+  assert.match(css, /grid-template-columns: 64px 250px minmax\(220px, 1fr\) 130px minmax\(620px, max-content\)/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?grid-template-columns: 44px minmax\(0,1fr\) 44px/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
-  assert.match(css, /\.jobs-announcement \.market-announcement-lane-services/);
+  assert.match(css, /\.marketplace-header-frame > \.market-announcement-carousel > \.market-announcement-lane-services/);
 });
 
 test("mobile Mall header allocates space for all six controls while Jobs keeps five", () => {
@@ -80,7 +80,7 @@ test("Mall and Jobs use the same messages control and signed-out return destinat
 test("Jobs hides only Mall category-rail variants and retains the shared header controls", async () => {
   assert.match(css, /body:has\(main\.jobs-page\)\s+:is\(\.trust-strip\.kejetia-benefits-strip,\s*\.kejetia-benefits-strip,\s*\.category-rail\)\s*\{\s*display:\s*none\s*!important;/);
   assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
-  assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
+  assert.match(jobs, /className="market-announcement-carousel"/);
   assert.match(jobs, /className="container header-main marketplace-header-main jobs-mall-header"/);
   assert.match(jobs, /className="header-actions jobs-mall-header-links"/);
   assert.doesNotMatch(jobs, /className="[^"]*\btrust-strip\b[^"]*"/, "Jobs must not render the Mall-only category strip itself");
