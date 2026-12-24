@@ -2321,3 +2321,52 @@ html body main.jobs-page .jobs-shell > .marketplace-header-frame > .market-annou
   background: #202124 !important;
   color: #fff !important;
 }
+
+
+/* Container normalization for the Jobs-only shared header at every breakpoint.
+   The global .container utility must not add a second inset around Mall-style controls. */
+@media (min-width: 761px) and (max-width: 1199px) {
+  html body main.jobs-page .marketplace-header-frame .marketplace-header-main.jobs-mall-header {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    grid-template-columns: 48px 150px minmax(180px, 1fr) 112px !important;
+    grid-template-areas: "menu logo search filter" "actions actions actions actions" !important;
+    grid-template-rows: 58px 48px !important;
+    height: 122px !important;
+    min-height: 122px !important;
+    max-height: 122px !important;
+    padding: 6px 14px !important;
+    gap: 6px 10px !important;
+  }
+  html body main.jobs-page .marketplace-header-frame .marketplace-header-main.jobs-mall-header > .jobs-mall-header-links {
+    grid-area: actions !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    justify-content: space-around !important;
+    flex-wrap: nowrap !important;
+    overflow: visible !important;
+  }
+}
+@media (max-width: 760px) {
+  html body main.jobs-page .marketplace-header-frame .marketplace-header-main.jobs-mall-header {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html body main.jobs-page .marketplace-header-frame .marketplace-header-main.jobs-mall-header > .jobs-mall-header-links {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+}
