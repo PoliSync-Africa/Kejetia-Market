@@ -251,3 +251,14 @@ test("Jobs header applies the Mall-matched desktop geometry without touching Mal
   assert.match(applied, /grid-template-rows:\s*98px !important/);
   assert.match(applied, /@media \(min-width: 761px\) and \(max-width: 1099px\)[\s\S]*?grid-template-areas: "menu logo search filter" "actions actions actions actions" !important/);
 });
+
+
+test("Jobs header reference match keeps both announcement bars full width and the Mall-style action order", async () => {
+  const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
+  const finalCss = css.slice(css.lastIndexOf("/* FINAL reference-match pass: Jobs header only."));
+  assert.match(finalCss, /grid-template-rows:\s*48px 50px !important/);
+  assert.match(finalCss, /\.market-announcement-lane-services[\s\S]*?grid-column:\s*1 \/ -1 !important[\s\S]*?width:\s*100% !important/);
+  assert.match(finalCss, /grid-template-areas:\s*"menu logo search filter actions" !important/);
+  assert.match(finalCss, /grid-template-columns:\s*44px 180px minmax\(220px, 1fr\) 130px minmax\(500px, 620px\) !important/);
+  assert.match(finalCss, /\.jobs-secondary-nav[\s\S]*?background:\s*#66727C !important/);
+});
