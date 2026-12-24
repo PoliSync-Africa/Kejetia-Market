@@ -90,7 +90,7 @@ test("Jobs hides only Mall category-rail variants and retains the shared header 
 
 test("Jobs uses the exact shared two-lane announcement header, without a duplicate AI row", () => {
   assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
-  assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
+  assert.match(jobs, /className="market-announcement-carousel"/);
   assert.match(jobs, /className="market-announcement-lane-services"/);
   assert.doesNotMatch(jobs, /className="jobs-ai-strip"/, "Jobs must not add a third, oversized AI strip");
   assert.match(css, /\.marketplace-header-frame > \.market-announcement-carousel\s*\{[\s\S]*?flex-direction:column !important/);
