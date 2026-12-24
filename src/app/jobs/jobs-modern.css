@@ -1732,3 +1732,109 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcem
   html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header-links > .notification-trigger { order: 4 !important; }
   html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header-links > .account-header-action { order: 5 !important; }
 }
+
+
+/* Mall-reference secondary rail, translated into useful Jobs destinations.
+   Keep this scoped to Jobs so the shopping storefront remains unchanged. */
+.jobs-secondary-nav {
+  display: grid !important;
+  grid-template-columns: 214px repeat(5, minmax(0, 1fr)) 180px !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  width: 100% !important;
+  height: 62px !important;
+  min-height: 62px !important;
+  max-height: 62px !important;
+  margin: 0 !important;
+  padding: 0 22px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  background: #66717b !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.jobs-secondary-nav > button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 9px !important;
+  min-width: 0 !important;
+  height: 62px !important;
+  min-height: 62px !important;
+  max-height: 62px !important;
+  margin: 0 !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #fff !important;
+  font: inherit !important;
+  font-size: 16px !important;
+  font-weight: 750 !important;
+  line-height: 1.15 !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+}
+.jobs-secondary-nav > button > svg {
+  flex: 0 0 auto !important;
+  color: #ffbd83 !important;
+  stroke-width: 2.3 !important;
+}
+.jobs-secondary-nav > button:hover,
+.jobs-secondary-nav > button:focus-visible,
+.jobs-secondary-nav > button.is-active {
+  background: #59636d !important;
+  outline-offset: -3px !important;
+}
+.jobs-secondary-nav > .jobs-secondary-nav__primary {
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding-inline: 24px !important;
+  background: #f36f21 !important;
+  color: #fff !important;
+  text-align: left !important;
+}
+.jobs-secondary-nav > .jobs-secondary-nav__primary > svg {
+  color: #fff !important;
+}
+.jobs-secondary-nav > .jobs-secondary-nav__primary:hover,
+.jobs-secondary-nav > .jobs-secondary-nav__primary:focus-visible {
+  background: #df5f16 !important;
+}
+.jobs-secondary-nav > .jobs-secondary-nav__search {
+  justify-content: flex-end !important;
+  padding-right: 18px !important;
+}
+@media (max-width: 760px) {
+  .jobs-secondary-nav {
+    grid-template-columns: 214px repeat(5, 150px) 170px !important;
+    height: 54px !important;
+    min-height: 54px !important;
+    max-height: 54px !important;
+    padding: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    overscroll-behavior-x: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .jobs-secondary-nav > button {
+    height: 54px !important;
+    min-height: 54px !important;
+    max-height: 54px !important;
+    padding: 0 14px !important;
+    font-size: 14px !important;
+  }
+  .jobs-secondary-nav > .jobs-secondary-nav__primary {
+    padding-inline: 18px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jobs-secondary-nav,
+  .jobs-secondary-nav > button {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
