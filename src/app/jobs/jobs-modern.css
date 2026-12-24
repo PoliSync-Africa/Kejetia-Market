@@ -1571,3 +1571,113 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame > .marketplace-he
   html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-next { right: 34px !important; }
   html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-playback { right: 2px !important; }
 }
+
+
+/* Carousel slide positioning parity: every announcement occupies one fixed-height stage.
+   Without absolute slide positioning, inactive slides participate in layout and clip the active copy. */
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-service-viewport {
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  position: relative !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  overflow: hidden !important;
+}
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-service-track {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+}
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-panel {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  padding: 0 92px !important;
+  overflow: hidden !important;
+  background: #202124 !important;
+  color: #fff !important;
+}
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-stage {
+  position: relative !important;
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  overflow: hidden !important;
+  touch-action: pan-y !important;
+}
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-frame {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  overflow: hidden !important;
+}
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-frame.is-active {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-frame.is-leaving {
+  visibility: visible !important;
+}
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-service-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+}
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-control {
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-control:focus-visible {
+  outline: 2px solid #F36F21 !important;
+  outline-offset: -3px !important;
+  border-radius: 4px !important;
+}
+@media (max-width: 760px) {
+  html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-panel {
+    padding: 0 50px !important;
+  }
+  html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-service-detail {
+    display: none !important;
+  }
+}
