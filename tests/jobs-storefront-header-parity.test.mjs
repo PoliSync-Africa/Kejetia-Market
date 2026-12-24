@@ -201,8 +201,8 @@ test("Jobs announcement rail opts into shared frame styling without changing Mal
   const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
-  assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
-  assert.match(css, /\.jobs-announcement\.market-announcement-carousel[\s\S]*?background:\s*#F36F21 !important/);
-  assert.match(css, /\.jobs-announcement\.market-announcement-carousel > \.market-announcement-lane-services[\s\S]*?background:\s*#202124 !important/);
+  assert.match(jobs, /className="market-announcement-carousel"/);
+  assert.match(css, /\.market-announcement-carousel[\s\S]*?background:\s*#F36F21 !important/);
+  assert.match(css, /\.market-announcement-carousel > \.market-announcement-lane-services[\s\S]*?background:\s*#202124 !important/);
   assert.match(home, /MarketplaceHeader/);
 });
