@@ -277,7 +277,7 @@ test("Jobs live-header repair gives search flexible space and keeps all five act
 
 test("Jobs desktop header keeps pause button opaque, Notifications untruncated, and action order locked", async () => {
   const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
-  const polish = css.slice(css.lastIndexOf("/* Follow-up desktop Jobs header polish:"));
+  const polish = css.slice(css.lastIndexOf("/* All-devices Jobs header polish (follow-up to #1231 and #1232):"));
   assert.match(polish, /\.kj-marquee-viewport\s*\{[\s\S]*?padding-right:\s*46px !important/);
   assert.match(polish, /\.kj-marquee-playback\s*\{[\s\S]*?background:\s*#D95E16 !important/);
   assert.match(polish, /\.notification-trigger\s*\{[\s\S]*?order:\s*4 !important;[\s\S]*?min-width:\s*76px !important;[\s\S]*?max-width:\s*none !important/);
