@@ -195,3 +195,14 @@ test("Jobs mobile utility actions use four equal-width slots below the language 
   assert.match(finalCss, /grid-template-columns:\s*repeat\(4, minmax\(0, 1fr\)\) !important/);
   assert.match(finalCss, /jobs-mall-header-links > \.jobs-language-menu\s*\{[\s\S]*?grid-column:\s*1 \/ -1 !important/);
 });
+
+
+test("Jobs announcement rail opts into shared frame styling without changing Mall markup", async () => {
+  const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
+  assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
+  assert.match(css, /\.jobs-announcement\.market-announcement-carousel[\s\S]*?background:\s*#F36F21 !important/);
+  assert.match(css, /\.jobs-announcement\.market-announcement-carousel > \.market-announcement-lane-services[\s\S]*?background:\s*#202124 !important/);
+  assert.match(home, /MarketplaceHeader/);
+});
