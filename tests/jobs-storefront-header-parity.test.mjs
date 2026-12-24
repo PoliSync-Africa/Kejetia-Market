@@ -230,3 +230,13 @@ test("Jobs header uses Mall-sized announcement bands and keeps the job rail insi
   assert.match(finalCss, /grid-template-rows:\s*98px\s*!important;[\s\S]*?height:\s*98px\s*!important/);
   assert.match(finalCss, /@media \(max-width:\s*760px\)[\s\S]*?grid-template-rows:\s*60px 48px 46px/);
 });
+
+
+test("Jobs announcement lanes span the viewport and medium-desktop controls retain usable width", async () => {
+  const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
+  const fix = css.slice(css.lastIndexOf("/* Follow-up: prevent the announcement grid"));
+  assert.match(fix, /jobs-announcement\.market-announcement-carousel\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\) !important/);
+  assert.match(fix, /market-announcement-lane-services[\s\S]*?grid-column:\s*1 \/ -1 !important/);
+  assert.match(fix, /@media \(min-width: 1000px\) and \(max-width: 1499px\)[\s\S]*?grid-template-columns: 40px 130px minmax\(180px, 1fr\) 96px minmax\(300px, 340px\) !important/);
+  assert.match(fix, /@media \(min-width: 761px\) and \(max-width: 999px\)[\s\S]*?grid-template-areas: "menu logo search filter" "actions actions actions actions" !important/);
+});
