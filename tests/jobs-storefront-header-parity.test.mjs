@@ -230,7 +230,7 @@ test("Jobs header uses Mall-sized announcement bands and keeps the job rail insi
   assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">[\s\S]*?<nav className="jobs-secondary-nav"/);
   assert.match(jobs, /<nav className="jobs-secondary-nav"[\s\S]*?<\/nav>\s*<\/MarketplaceHeader>/);
   const finalCss = css.slice(css.lastIndexOf("/* Jobs header geometry is owned by the shared MarketplaceHeader frame."));
-  assert.match(finalCss, /grid-template-rows:\s*48px !important;[\s\S]*?height:\s*48px !important/);
+  assert.match(finalCss, /grid-template-rows:\s*48px 50px !important;[\s\S]*?height:\s*98px !important/);
   assert.match(finalCss, /grid-template-rows:\s*98px !important;[\s\S]*?height:\s*98px !important/);
   assert.match(finalCss, /@media \(max-width: 760px\)[\s\S]*?grid-template-rows:\s*60px 48px 46px/);
 });
