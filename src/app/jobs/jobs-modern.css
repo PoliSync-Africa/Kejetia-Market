@@ -2855,10 +2855,11 @@ html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-secon
   }
 }
 
-/* Follow-up desktop Jobs header polish:
-   1. Keep the top orange announcement text clear of the pause button on a solid background.
-   2. Prevent the Notifications label from truncating and lock the utility action order at all desktop widths.
-   3. Give the search input usable room at 1280px by balancing the search and utility action columns. */
+/* All-devices Jobs header polish (follow-up to #1231 and #1232):
+   1. Keep the top orange announcement text clear of the pause button on a solid background at every screen size.
+   2. Keep the mobile Filter button fully inside the left viewport edge (fixes -13px left clipping).
+   3. Prevent "Job Categories" from overlapping "Full-time" on tablet/small-laptop widths and group utility icons cleanly.
+   4. Prevent Notifications label clipping, lock utility action order at all desktop/tablet widths, and widen the 1280px search bar. */
 html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .kj-announcement-marquee {
   position: relative !important;
   overflow: hidden !important;
@@ -2887,6 +2888,31 @@ html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-annou
   background: #D95E16 !important;
   color: #fff !important;
 }
+@media (max-width: 760px) {
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .kj-announcement-marquee .kj-marquee-viewport {
+    padding-right: 40px !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .kj-announcement-marquee .kj-marquee-playback {
+    width: 36px !important;
+    min-width: 36px !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-header-filter-wrap {
+    justify-self: start !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    margin: 0 !important;
+    justify-content: flex-start !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header .jobs-header-filter-button {
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+  }
+}
 @media (min-width: 761px) {
   html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-mall-header-links > .jobs-language-menu {
     order: 1 !important;
@@ -2911,6 +2937,40 @@ html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-annou
     max-width: none !important;
     overflow: visible !important;
     text-overflow: clip !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1279px) {
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-mall-header-links {
+    justify-content: center !important;
+    gap: 24px !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-secondary-nav {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-secondary-nav::-webkit-scrollbar {
+    display: none !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-secondary-nav > * {
+    flex: 1 0 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    white-space: nowrap !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    min-width: max-content !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-secondary-nav > .jobs-secondary-nav__primary {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: max-content !important;
+    padding-left: 18px !important;
+    padding-right: 18px !important;
   }
 }
 @media (min-width: 1280px) {
