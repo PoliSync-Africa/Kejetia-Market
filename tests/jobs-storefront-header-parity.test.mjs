@@ -105,3 +105,20 @@ test("Jobs uses the exact shared two-lane announcement header, without a duplica
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*grid-template-areas:\s*"menu logo filter" "search search search" "actions actions actions"/);
   assert.match(storefront, /<MarketplaceHeader>/, "The Mall source remains unchanged");
 });
+
+
+test("Jobs header geometry matches the Mall rails and remains scoped away from the Mall", () => {
+  assert.match(jobs, /className="market-announcement-carousel"/);
+  assert.doesNotMatch(jobs, /className="jobs-announcement market-announcement-carousel"/);
+  assert.doesNotMatch(jobs, /className="jobs-ai-strip"/);
+  assert.match(css, /html body main\.jobs-page \.jobs-shell \.marketplace-header-frame > \.market-announcement-carousel/);
+  assert.match(css, /height: 98px !important/);
+  assert.match(css, /flex: 0 0 48px !important/);
+  assert.match(css, /flex: 0 0 50px !important/);
+  assert.match(css, /grid-template-columns: 64px 250px minmax\(220px, 1fr\) 130px minmax\(620px, max-content\)/);
+  assert.match(css, /height: 100px !important/);
+  assert.match(css, /padding: 0 24px 0 26px !important/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*grid-template-columns: 44px minmax\(0,1fr\) 44px/);
+  assert.doesNotMatch(css.slice(css.indexOf("/* Jobs-only header geometry")), /^\.marketplace-header-frame/m, "New geometry rules must stay scoped to the Jobs page");
+  assert.match(storefront, /<MarketplaceHeader>/, "The Mall implementation remains unchanged");
+});
