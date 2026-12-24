@@ -617,6 +617,31 @@ export default function JobsPage() {
         </nav>
       </div>
       </MarketplaceHeader>
+      <nav className="jobs-secondary-nav" aria-label="Quick job navigation">
+        <button type="button" className="jobs-secondary-nav__primary" onClick={() => toggleHeaderPopover("filter")} aria-label="Browse job categories and filters" aria-expanded={headerPopover === "filter"}>
+          <BriefcaseBusiness size={18} aria-hidden="true" />
+          <span>Job Categories</span>
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
+        <button type="button" className={`jobs-secondary-nav__item ${listingTab === "full-time" ? "is-active" : ""}`} onClick={() => { setListingTab("full-time"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+          <BriefcaseBusiness size={17} aria-hidden="true" /><span>Full-time</span>
+        </button>
+        <button type="button" className={`jobs-secondary-nav__item ${listingTab === "part-time" ? "is-active" : ""}`} onClick={() => { setListingTab("part-time"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+          <BriefcaseBusiness size={17} aria-hidden="true" /><span>Part-time</span>
+        </button>
+        <button type="button" className={`jobs-secondary-nav__item ${listingTab === "remote" ? "is-active" : ""}`} onClick={() => { setListingTab("remote"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+          <MapPin size={17} aria-hidden="true" /><span>Remote</span>
+        </button>
+        <button type="button" className={`jobs-secondary-nav__item ${listingTab === "internship" ? "is-active" : ""}`} onClick={() => { setListingTab("internship"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+          <ShieldCheck size={17} aria-hidden="true" /><span>Internship</span>
+        </button>
+        <button type="button" className={`jobs-secondary-nav__item ${listingTab === "contract" ? "is-active" : ""}`} onClick={() => { setListingTab("contract"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+          <FileText size={17} aria-hidden="true" /><span>Contract</span>
+        </button>
+        <button type="button" className="jobs-secondary-nav__search" onClick={() => { document.querySelector<HTMLInputElement>(".jobs-mall-header-search input")?.focus(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+          <Search size={17} aria-hidden="true" /><span>Search Jobs</span>
+        </button>
+      </nav>
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <span className="jobs-eyebrow">KEJETIA CAREERS</span>

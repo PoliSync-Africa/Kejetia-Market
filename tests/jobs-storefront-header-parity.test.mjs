@@ -164,3 +164,60 @@ test("Jobs tablet header keeps a compact 100px nav and Mall-order utility action
   assert.match(cssTail, /notification-trigger \{ order: 4 !important/);
   assert.match(cssTail, /account-header-action \{ order: 5 !important/);
 });
+
+
+test("Jobs mirrors the Mall header with a compact secondary jobs navigation rail", () => {
+  assert.match(jobs, /className="jobs-secondary-nav"/);
+  assert.match(jobs, /className="jobs-secondary-nav__primary"/);
+  for (const label of ["Job Categories", "Full-time", "Part-time", "Remote", "Internship", "Contract", "Search Jobs"]) {
+    assert.ok(jobs.includes(label), `Expected Jobs secondary navigation to include ${label}`);
+  }
+  assert.match(css, /\.jobs-secondary-nav\s*\{[\s\S]*?background:\s*#66717b/i);
+  assert.match(css, /\.jobs-secondary-nav__primary\s*\{[\s\S]*?background:\s*#f36f21/i);
+  assert.match(css, /\.jobs-secondary-nav\s*\{[\s\S]*?height:\s*62px/i);
+  assert.match(css, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.jobs-secondary-nav/);
+});
+
+
+test("Jobs desktop header matches Mall dimensions, search treatment and action order", () => {
+  const finalCss = css.slice(css.lastIndexOf("/* Mall-reference secondary rail"));
+  assert.match(finalCss, /grid-template-columns:\s*64px 200px minmax\(280px, 1fr\) 130px minmax\(480px, auto\)/);
+  assert.match(finalCss, /height:\s*100px !important/);
+  assert.match(finalCss, /\.jobs-mall-header-search\s*\{[\s\S]*?height:\s*72px !important;[\s\S]*?border-radius:\s*40px !important/);
+  assert.match(finalCss, /\.jobs-mall-header-search \.search-submit-icon\s*\{[\s\S]*?width:\s*56px !important;[\s\S]*?border-radius:\s*50% !important;[\s\S]*?background:\s*#F36F21 !important/);
+  assert.match(finalCss, /\.jobs-mall-header-links \.jobs-profile-action\s*\{[\s\S]*?background:\s*transparent !important/);
+  assert.match(finalCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?grid-template-areas:\s*"menu logo filter" "search search search" "actions actions actions"/);
+});
+
+
+test("Jobs mobile utility actions use four equal-width slots below the language row", () => {
+  const finalCss = css.slice(css.lastIndexOf("/* Final Mall-reference header parity"));
+  assert.match(finalCss, /grid-template-columns:\s*repeat\(4, minmax\(0, 1fr\)\) !important/);
+  assert.match(finalCss, /jobs-mall-header-links > \.jobs-language-menu\s*\{[\s\S]*?grid-column:\s*1 \/ -1 !important/);
+});
+
+
+test("Jobs announcement rail opts into shared frame styling without changing Mall markup", async () => {
+  const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
+  assert.match(jobs, /className="market-announcement-carousel"/);
+  assert.match(css, /\.market-announcement-carousel[\s\S]*?background:\s*#F36F21 !important/);
+  assert.match(css, /\.market-announcement-carousel > \.market-announcement-lane-services[\s\S]*?background:\s*#202124 !important/);
+  assert.match(home, /MarketplaceHeader/);
+});
+
+
+test("Jobs header container is normalized at tablet and mobile breakpoints", () => {
+  const finalCss = css.slice(css.lastIndexOf("/* Container normalization for the Jobs-only shared header"));
+  assert.match(finalCss, /@media\s*\(min-width:\s*761px\) and \(max-width:\s*1199px\)[\s\S]*?max-width:\s*none !important;[\s\S]*?grid-template-areas:\s*"menu logo search filter" "actions actions actions actions"/);
+  assert.match(finalCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?max-width:\s*none !important;[\s\S]*?jobs-mall-header-links/);
+});
+
+
+test("Jobs secondary rail stays within desktop viewport and preserves mobile scrolling", () => {
+  const finalCss = css.slice(css.lastIndexOf("/* Keep the Jobs secondary rail aligned to the viewport"));
+  assert.match(finalCss, /@media\s*\(min-width:\s*761px\)[\s\S]*?\.jobs-page \.jobs-secondary-nav[\s\S]*?width:\s*100vw !important;[\s\S]*?max-width:\s*100vw !important/);
+  assert.match(finalCss, /grid-template-columns:\s*minmax\(190px, 214px\) repeat\(5, minmax\(0, 1fr\)\) minmax\(150px, 180px\)/);
+  assert.match(finalCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.jobs-page \.jobs-secondary-nav[\s\S]*?width:\s*100% !important;[\s\S]*?margin-left:\s*0 !important/);
+});
