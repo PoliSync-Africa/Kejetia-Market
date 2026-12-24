@@ -537,7 +537,7 @@
 
 
 /* Storefront parity repair: keep the Jobs header on the same visual rails and shared announcement components. */
-.jobs-announcement.market-announcement-carousel {
+.market-announcement-carousel {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) !important;
   gap: 0 !important;
@@ -2308,16 +2308,16 @@ html body main.jobs-page .jobs-shell > .marketplace-header-frame > .market-annou
 
 /* Explicit Jobs-only strip colors; the jobs-announcement class opts into the
    shared frame's semantic announcement styling. */
-html body main.jobs-page .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel {
+html body main.jobs-page .jobs-shell > .marketplace-header-frame > .market-announcement-carousel {
   background: #F36F21 !important;
   color: #fff !important;
 }
-html body main.jobs-page .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .kj-announcement-marquee,
-html body main.jobs-page .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .market-announcement-lane-primary {
+html body main.jobs-page .jobs-shell > .marketplace-header-frame > .market-announcement-carousel > .kj-announcement-marquee,
+html body main.jobs-page .jobs-shell > .marketplace-header-frame > .market-announcement-carousel > .market-announcement-lane-primary {
   background: #F36F21 !important;
   color: #fff !important;
 }
-html body main.jobs-page .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .market-announcement-lane-services {
+html body main.jobs-page .jobs-shell > .marketplace-header-frame > .market-announcement-carousel > .market-announcement-lane-services {
   background: #202124 !important;
   color: #fff !important;
 }
