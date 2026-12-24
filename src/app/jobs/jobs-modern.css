@@ -1413,3 +1413,11 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header
     scroll-behavior: auto !important;
   }
 }
+
+
+/* In the desktop Mall reference, Filter has a slightly wider visual gutter than the grid gap. */
+@media (min-width: 1400px) {
+  html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-header-filter-wrap {
+    transform: translateX(8px) !important;
+  }
+}
