@@ -2288,3 +2288,36 @@ html body main.jobs-page .jobs-shell > .marketplace-header-frame > .market-annou
   min-height: 50px !important;
   max-height: 50px !important;
 }
+
+
+/* Correct the shared header container sizing without affecting the Mall page.
+   The Jobs page has its own .container class; remove its max-width and doubled
+   horizontal padding so the controls align to the same viewport grid as the Mall. */
+@media (min-width: 1200px) {
+  html body main.jobs-page .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header {
+    max-width: none !important;
+    margin: 0 !important;
+    width: 100% !important;
+    padding: 10px 22px !important;
+    height: 100px !important;
+    min-height: 100px !important;
+    max-height: 100px !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* Explicit Jobs-only strip colors; the jobs-announcement class opts into the
+   shared frame's semantic announcement styling. */
+html body main.jobs-page .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel {
+  background: #F36F21 !important;
+  color: #fff !important;
+}
+html body main.jobs-page .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .kj-announcement-marquee,
+html body main.jobs-page .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .market-announcement-lane-primary {
+  background: #F36F21 !important;
+  color: #fff !important;
+}
+html body main.jobs-page .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .market-announcement-lane-services {
+  background: #202124 !important;
+  color: #fff !important;
+}
