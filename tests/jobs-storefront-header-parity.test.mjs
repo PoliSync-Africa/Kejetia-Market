@@ -122,3 +122,14 @@ test("Jobs header geometry matches the Mall rails and remains scoped away from t
   assert.doesNotMatch(css.slice(css.indexOf("/* Jobs-only header geometry")), /^\.marketplace-header-frame/m, "New geometry rules must stay scoped to the Jobs page");
   assert.match(storefront, /<MarketplaceHeader>/, "The Mall implementation remains unchanged");
 });
+
+
+test("Jobs announcement controls stay inside the compact dark service rail", () => {
+  const guard = css.slice(css.lastIndexOf("/* Final parity guard"));
+  assert.match(guard, /market-announcement-panel \{[\s\S]*?height: 50px !important/);
+  assert.match(guard, /market-announcement-previous \{[\s\S]*?left: 18px !important/);
+  assert.match(guard, /market-announcement-next \{[\s\S]*?right: 54px !important/);
+  assert.match(guard, /market-announcement-playback \{[\s\S]*?right: 12px !important/);
+  assert.match(guard, /marketplace-header-main\.jobs-mall-header \{[\s\S]*?height: 100px !important/);
+  assert.match(guard, /@media \(max-width: 760px\)[\s\S]*?market-announcement-panel \{[\s\S]*?padding: 0 50px !important/);
+});
