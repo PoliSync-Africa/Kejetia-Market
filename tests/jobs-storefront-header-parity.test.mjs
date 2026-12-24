@@ -188,3 +188,10 @@ test("Jobs desktop header matches Mall dimensions, search treatment and action o
   assert.match(finalCss, /\.jobs-mall-header-links \.jobs-profile-action\s*\{[\s\S]*?background:\s*transparent !important/);
   assert.match(finalCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.jobs-mall-header\.header-main/);
 });
+
+
+test("Jobs mobile utility actions use four equal-width slots below the language row", () => {
+  const finalCss = css.slice(css.lastIndexOf("/* Final Mall-reference header parity"));
+  assert.match(finalCss, /grid-template-columns:\s*repeat\(4, minmax\(0, 1fr\)\) !important/);
+  assert.match(finalCss, /jobs-mall-header-links > \.jobs-language-menu\s*\{[\s\S]*?grid-column:\s*1 \/ -1 !important/);
+});
