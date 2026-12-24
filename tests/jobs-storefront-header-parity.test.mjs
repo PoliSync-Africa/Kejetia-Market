@@ -206,3 +206,10 @@ test("Jobs announcement rail opts into shared frame styling without changing Mal
   assert.match(css, /\.market-announcement-carousel > \.market-announcement-lane-services[\s\S]*?background:\s*#202124 !important/);
   assert.match(home, /MarketplaceHeader/);
 });
+
+
+test("Jobs header container is normalized at tablet and mobile breakpoints", () => {
+  const finalCss = css.slice(css.lastIndexOf("/* Container normalization for the Jobs-only shared header"));
+  assert.match(finalCss, /@media\s*\(min-width:\s*761px\) and \(max-width:\s*1199px\)[\s\S]*?max-width:\s*none !important;[\s\S]*?grid-template-areas:\s*"menu logo search filter" "actions actions actions actions"/);
+  assert.match(finalCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?max-width:\s*none !important;[\s\S]*?jobs-mall-header-links/);
+});
