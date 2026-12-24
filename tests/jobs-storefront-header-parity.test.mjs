@@ -93,7 +93,7 @@ test("Jobs uses the exact shared two-lane announcement header, without a duplica
   assert.match(jobs, /className="market-announcement-carousel"/);
   assert.match(jobs, /className="market-announcement-lane-services"/);
   assert.doesNotMatch(jobs, /className="jobs-ai-strip"/, "Jobs must not add a third, oversized AI strip");
-  assert.match(css, /\.marketplace-header-frame > \.market-announcement-carousel\s*\{[\s\S]*?flex-direction:column !important/);
+  assert.match(css, /\.marketplace-header-frame > \.market-announcement-carousel\s*\{[\s\S]*?flex-direction:\s*column !important/);
   assert.match(jobs, /className="container header-main marketplace-header-main jobs-mall-header"/);
   assert.match(jobs, /className="search-bar kejetia-ai-search-bar jobs-mall-header-search"/);
   assert.match(jobs, /search-add-button/);
