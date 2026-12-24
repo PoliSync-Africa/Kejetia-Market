@@ -2408,16 +2408,16 @@ html body main.jobs-page > .jobs-shell > .marketplace-header-frame {
   display:block!important; width:100%!important; min-width:0!important; margin:0!important; padding:0!important; overflow:visible!important; box-sizing:border-box!important;
 }
 html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel {
-  display:grid!important; grid-template-columns:minmax(0,2fr) minmax(300px,1fr)!important; grid-template-rows:48px!important;
-  align-items:stretch!important; width:100%!important; height:48px!important; min-height:48px!important; max-height:48px!important;
+  display:grid!important; grid-template-columns:minmax(0,1fr)!important; grid-template-rows:48px 50px!important;
+  align-items:stretch!important; width:100%!important; height:98px!important; min-height:98px!important; max-height:98px!important;
   margin:0!important; padding:0!important; overflow:hidden!important; background:#F36F21!important; color:#fff!important;
 }
 html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .kj-announcement-marquee,
 html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .market-announcement-lane-primary {
-  height:48px!important; min-height:48px!important; max-height:48px!important; margin:0!important; padding-block:0!important;
+  grid-column:1!important; grid-row:1!important; height:48px!important; min-height:48px!important; max-height:48px!important; margin:0!important; padding-block:0!important;
 }
 html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .market-announcement-lane-services {
-  height:48px!important; min-height:48px!important; max-height:48px!important; margin:0!important; padding:0!important; overflow:hidden!important; background:#202124!important; color:#fff!important;
+  grid-column:1!important; grid-row:2!important; height:50px!important; min-height:50px!important; max-height:50px!important; margin:0!important; padding:0!important; overflow:hidden!important; background:#202124!important; color:#fff!important;
 }
 html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header {
   display:grid!important; grid-template-columns:40px 165px minmax(220px,1fr) 112px max-content!important;
