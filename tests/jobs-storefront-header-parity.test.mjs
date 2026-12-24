@@ -133,3 +133,13 @@ test("Jobs announcement controls stay inside the compact dark service rail", () 
   assert.match(guard, /marketplace-header-main\.jobs-mall-header \{[\s\S]*?height: 100px !important/);
   assert.match(guard, /@media \(max-width: 760px\)[\s\S]*?market-announcement-panel \{[\s\S]*?padding: 0 50px !important/);
 });
+
+
+test("Jobs announcement carousel positions active slides inside the fixed-height service rail", () => {
+  const cssTail = css.slice(css.lastIndexOf("/* Carousel slide positioning parity"));
+  assert.match(cssTail, /market-announcement-stage \{[\s\S]*?position: relative !important/);
+  assert.match(cssTail, /market-announcement-frame \{[\s\S]*?position: absolute !important;[\s\S]*?inset: 0 !important/);
+  assert.match(cssTail, /market-announcement-frame\.is-active \{[\s\S]*?visibility: visible !important;[\s\S]*?opacity: 1 !important/);
+  assert.match(cssTail, /market-announcement-panel \{[\s\S]*?height: 50px !important/);
+  assert.match(cssTail, /market-announcement-control:focus-visible \{[\s\S]*?outline: 2px solid #F36F21 !important/);
+});
