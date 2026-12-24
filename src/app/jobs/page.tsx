@@ -13,7 +13,7 @@ import MarketplaceAnnouncementMarquee from "@/components/MarketplaceAnnouncement
 import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
 import Link from "next/link";
 import Image from "next/image";
-import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, Headphones, MapPin, Menu, MessageCircle, Search, ShieldCheck, SlidersHorizontal, Sparkles, Trash2, UserRound, Volume2 } from "lucide-react";
+import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, Headphones, MapPin, Menu, MessageCircle, Mic, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkles, Trash2, UserRound, Volume2 } from "lucide-react";
 import { GHANA_DISTRICTS_BY_REGION } from "../../lib/ghana-districts";
 import "./jobs.css";
 import "./jobs-modern.css";
@@ -22,6 +22,19 @@ import "../marketplace-header-frame.css";
 type Draft = { id: string; type: "seeker_profile" | "vacancy"; content: Record<string, unknown>; version: number; lastSavedAt: string; createdAt: string };
 type Vacancy = { id: string; title: string; employerName?: string; location?: string; employmentType?: string; workplaceArrangement?: string; salaryMin?: number; salaryMax?: number; salaryDisclosure?: string; description?: string; skills?: string[]; applicationMethods?: string[]; applicationEmail?: string; applicationPhone?: string; applicationUrl?: string; publishedAt?: string; expiresAt?: string };
 type Mode = "seeker_profile" | "vacancy";
+type SpeechResultEvent = { results: ArrayLike<ArrayLike<{ transcript: string }>> };
+type BrowserSpeechRecognition = {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((event: SpeechResultEvent) => void) | null;
+  onerror: (() => void) | null;
+  start: () => void;
+};
+type SpeechWindow = Window & {
+  SpeechRecognition?: new () => BrowserSpeechRecognition;
+  webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
+};
 type MyProfile = { id: string; content: Record<string, unknown>; status: string; paymentStatus: string; discoverable: boolean; expiresAt: string | null };
 type MyVacancy = { id: string; title: string; employerName: string; location: string; description: string; skills: string[]; qualifications: string; experience: string; applicationMethods: string[]; applicationEmail: string; applicationPhone: string; applicationUrl: string; employmentType: string; workplaceArrangement: string; salaryMin?: number; salaryMax?: number; salaryDisclosure?: string; status: string; paymentStatus: string; official: boolean; publishedAt: string | null; expiresAt: string | null; applicationsCount: number };
 type MyApplication = { id: string; status: string; coverLetter: string; applicantContact?: { name?: string; email?: string | null; phone?: string | null }; applicantProfile: Record<string, unknown>; createdAt: string | null };
@@ -523,19 +536,13 @@ export default function JobsPage() {
           trackClassName="market-announcement-service-track"
           interval={6800}
           items={[
-            <div className="market-announcement-service-item" key="jobs-careers"><BriefcaseBusiness size={14} strokeWidth={2} aria-hidden="true" /><strong>Find jobs in Ghana</strong><span className="market-announcement-service-detail">Explore vacancies across all 16 regions.</span><Link href="/jobs" className="market-announcement-service-action">Explore jobs <span aria-hidden="true">›</span></Link></div>,
-            <div className="market-announcement-service-item" key="sell-on-kejetia"><Building2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Grow your business</strong><span className="market-announcement-service-detail">Reach shoppers across Ghana.</span><Link href="/seller/register" className="market-announcement-service-action">Register as a vendor <span aria-hidden="true">›</span></Link></div>,
-            <div className="market-announcement-service-item" key="kejetia-support"><Headphones size={14} strokeWidth={2} aria-hidden="true" /><strong>Need help?</strong><span className="market-announcement-service-detail">Get support for your account or listings.</span><Link href="/help" className="market-announcement-service-action">Visit support <span aria-hidden="true">›</span></Link></div>,
-            <div className="market-announcement-service-item" key="advertise-with-us"><Building2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Advertise with us</strong><span className="market-announcement-service-detail">Promote your business on Kejetia Online Mall.</span><Link href="/advertise" className="market-announcement-service-action">Explore advertising <span aria-hidden="true">›</span></Link></div>
+            <div className="market-announcement-service-item" key="jobs-careers"><BriefcaseBusiness size={14} strokeWidth={2} aria-hidden="true" /><strong>Find jobs in Ghana</strong><span className="market-announcement-service-detail">Explore vacancies across all 16 regions.</span><Link href="/jobs#jobs-listings" className="market-announcement-service-action">Explore jobs <span aria-hidden="true">›</span></Link></div>,
+            <div className="market-announcement-service-item" key="kejetia-ai-jobs"><Volume2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Kejetia AI</strong><span className="market-announcement-service-detail">Ask in Twi or get help finding the right job.</span><Link href="/support/ai" className="market-announcement-service-action">Try Kejetia AI <span aria-hidden="true">→</span></Link></div>,
+            <div className="market-announcement-service-item" key="grow-career"><Building2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Grow your career</strong><span className="market-announcement-service-detail">Create your profile and discover opportunities.</span><button type="button" className="market-announcement-service-action" onClick={() => setPostChooserOpen(true)}>Get started <span aria-hidden="true">›</span></button></div>,
+            <div className="market-announcement-service-item" key="jobs-support"><Headphones size={14} strokeWidth={2} aria-hidden="true" /><strong>Need help?</strong><span className="market-announcement-service-detail">Get support for your account or applications.</span><Link href="/help" className="market-announcement-service-action">Visit support <span aria-hidden="true">›</span></Link></div>
+
           ]}
         />
-      </div>
-      <div className="jobs-ai-strip" role="region" aria-label="Kejetia AI and job search tools">
-        <Volume2 size={19} aria-hidden="true" />
-        <strong>Kejetia AI</strong>
-        <span>Ask in Twi or get help finding the right job.</span>
-        <Link href="/support/ai" className="jobs-ai-strip-link">Try Kejetia AI <span aria-hidden="true">→</span></Link>
-        <Link href="#jobs-listings" className="jobs-ai-strip-link jobs-ai-strip-secondary">Browse jobs <span aria-hidden="true">→</span></Link>
       </div>
       <div className="container header-main marketplace-header-main jobs-mall-header" aria-label="Kejetia Jobs and Careers header">
         <div className="workspace-menu-row jobs-header-menu-wrap jobs-header-action-wrap" onMouseEnter={() => setHeaderPopover("workspace")} onMouseLeave={() => setHeaderPopover(current => current === "workspace" ? null : current)}>
@@ -552,9 +559,24 @@ export default function JobsPage() {
             <Image src="/kejetia-market-logo-1140.webp" alt="KEJETIA MARKET ONLINE SHOPPING MALL" width={1140} height={380} sizes="(max-width: 380px) 120px, (max-width: 760px) 145px, 150px" priority unoptimized/>
           </Link>
         </div>
-        <form className="jobs-mall-header-search search-bar kejetia-ai-search-bar" onSubmit={searchJobs}>
-          <Search size={19} aria-hidden="true"/>
+        <form className="search-bar kejetia-ai-search-bar jobs-mall-header-search" onSubmit={searchJobs}>
+          <button type="button" className="search-tool-button search-add-button" aria-label="Create a job profile or vacancy" title="Create a job profile or vacancy" onClick={() => setPostChooserOpen(true)}><Plus size={22} strokeWidth={1.8} aria-hidden="true"/></button>
           <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs by title, skills, company..." aria-label="Search jobs by title, skills or company"/>
+          <button type="button" className="search-tool-button search-microphone-button" aria-label="Voice search jobs" title="Voice search jobs" onClick={() => {
+            const speechWindow = window as SpeechWindow;
+            const Recognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+            if (!Recognition) { setError("Voice search is not supported by this browser. You can type your job search instead."); return; }
+            const recognition = new Recognition();
+            recognition.lang = headerLanguage === "tw" ? "ak-GH" : headerLanguage === "fr" ? "fr-FR" : "en-GH";
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            recognition.onresult = event => {
+              const transcript = event.results[0]?.[0]?.transcript?.trim();
+              if (transcript) { setQuery(transcript); void loadJobs(transcript); }
+            };
+            recognition.onerror = () => setError("Voice search could not start. Please type your search instead.");
+            recognition.start();
+          }}><Mic size={19} aria-hidden="true"/></button>
           <button type="submit" className="search-submit-icon kejetia-ai-submit" aria-label="Search jobs" title="Search jobs"><Sparkles size={18} strokeWidth={1.9} aria-hidden="true"/></button>
         </form>
         <div className="jobs-header-filter-wrap header-filter-wrap jobs-header-action-wrap" onMouseEnter={() => setHeaderPopover("filter")} onMouseLeave={() => setHeaderPopover(current => current === "filter" ? null : current)}>
