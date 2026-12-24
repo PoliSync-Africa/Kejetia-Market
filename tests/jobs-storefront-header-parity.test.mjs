@@ -228,5 +228,5 @@ test("Jobs header uses Mall-sized announcement bands and keeps the job rail insi
   const finalCss = css.slice(css.lastIndexOf("/* Jobs header geometry is owned by the shared MarketplaceHeader frame."));
   assert.match(finalCss, /grid-template-rows:\s*48px 50px\s*!important;[\s\S]*?height:\s*98px\s*!important/);
   assert.match(finalCss, /grid-template-rows:\s*98px\s*!important;[\s\S]*?height:\s*98px\s*!important/);
-  assert.match(finalCss, /@media \(max-width: 760px\)[\s\S]*?grid-template-rows:\s*60px 48px 46px/);
+  assert.match(finalCss, /@media \(max-width:\s*760px\)[\s\S]*?grid-template-rows:\s*60px 48px 46px/);
 });
