@@ -2493,3 +2493,65 @@ html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-secon
  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-mall-header-links > * { min-width:0!important; width:100%!important; }
  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-secondary-nav { display:flex!important; overflow-x:auto!important; width:100%!important; max-width:100%!important; min-height:54px!important; }
 }
+
+
+/* Follow-up: prevent the announcement grid and header actions from overflowing
+   at browser zoom / medium desktop widths. Jobs route only. */
+html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .kj-announcement-marquee,
+html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .market-announcement-lane-primary,
+html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .market-announcement-lane-services {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+@media (min-width: 1000px) and (max-width: 1499px) {
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header {
+    grid-template-columns: 40px 130px minmax(180px, 1fr) 96px minmax(300px, 340px) !important;
+    grid-template-areas: "menu logo search filter actions" !important;
+    grid-template-rows: 98px !important;
+    height: 98px !important;
+    min-height: 98px !important;
+    max-height: 98px !important;
+    gap: 8px !important;
+    padding: 6px 14px !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-header-identity {
+    width: 130px !important;
+    max-width: 130px !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-header-identity img {
+    max-width: 130px !important;
+    max-height: 46px !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-mall-header-links {
+    width: 100% !important;
+    max-width: 340px !important;
+    min-width: 0 !important;
+    gap: 8px !important;
+    justify-content: space-between !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 999px) {
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header {
+    grid-template-columns: 40px 120px minmax(160px, 1fr) 88px !important;
+    grid-template-areas: "menu logo search filter" "actions actions actions actions" !important;
+    grid-template-rows: 58px 40px !important;
+    height: 108px !important;
+    min-height: 108px !important;
+    max-height: 108px !important;
+    gap: 4px 8px !important;
+    padding: 4px 10px !important;
+  }
+  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-mall-header-links {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    max-width: none !important;
+    justify-content: space-around !important;
+    gap: 4px !important;
+  }
+}
