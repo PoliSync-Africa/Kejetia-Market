@@ -2467,6 +2467,13 @@ html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-secon
  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-header-filter-wrap { width:96px!important; }
 }
 @media (max-width:760px) {
+ html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .kj-announcement-marquee,
+ html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .market-announcement-lane-primary {
+  grid-row:1!important; height:40px!important; min-height:40px!important; max-height:40px!important;
+ }
+ html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel > .market-announcement-lane-services {
+  grid-row:2!important; height:40px!important; min-height:40px!important; max-height:40px!important;
+ }
  html body main.jobs-page { padding:0!important; }
  html body main.jobs-page > .jobs-shell { padding:0!important; }
  html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-announcement.market-announcement-carousel {
