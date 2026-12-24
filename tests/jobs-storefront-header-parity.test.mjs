@@ -240,3 +240,14 @@ test("Jobs announcement lanes span the viewport and medium-desktop controls reta
   assert.match(fix, /@media \(min-width: 1000px\) and \(max-width: 1499px\)[\s\S]*?grid-template-columns: 40px 130px minmax\(180px, 1fr\) 96px minmax\(300px, 340px\) !important/);
   assert.match(fix, /@media \(min-width: 761px\) and \(max-width: 999px\)[\s\S]*?grid-template-areas: "menu logo search filter" "actions actions actions actions" !important/);
 });
+
+
+test("Jobs header applies the Mall-matched desktop geometry without touching Mall styles", async () => {
+  const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
+  const applied = css.slice(css.lastIndexOf("/* Apply the approved Mall-matched header geometry"));
+  assert.match(applied, /marketplace-header-frame,[\s\S]*?width:\s*100% !important/);
+  assert.match(applied, /grid-template-columns:\s*minmax\(0, 1fr\) !important/);
+  assert.match(applied, /@media \(min-width: 1100px\)[\s\S]*?grid-template-areas: "menu logo search filter actions" !important/);
+  assert.match(applied, /grid-template-rows:\s*98px !important/);
+  assert.match(applied, /@media \(min-width: 761px\) and \(max-width: 1099px\)[\s\S]*?grid-template-areas: "menu logo search filter" "actions actions actions actions" !important/);
+});
