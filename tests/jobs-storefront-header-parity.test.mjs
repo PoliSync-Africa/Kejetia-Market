@@ -105,3 +105,15 @@ test("Jobs uses the exact shared two-lane announcement header, without a duplica
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*grid-template-areas:\s*"menu logo filter" "search search search" "actions actions actions"/);
   assert.match(storefront, /<MarketplaceHeader>/, "The Mall source remains unchanged");
 });
+
+
+test("Jobs header has no extra AI row and uses compact storefront-sized rails", () => {
+  assert.doesNotMatch(jobs, /className="jobs-ai-strip"/, "A separate AI strip creates an extra row the Mall does not have");
+  assert.match(jobs, /className="market-announcement-carousel"/);
+  assert.match(css, /max-height:\s*42px\s*!important/);
+  assert.match(css, /grid-template-areas:\s*"menu logo search filter actions"/);
+  assert.match(css, /grid-template-columns:\s*40px 150px minmax\(160px,1fr\) 82px max-content/);
+  assert.match(css, /grid-template-areas:\s*"menu logo filter" "search search search" "actions actions actions"/);
+  assert.match(jobs, /search-microphone-button/);
+  assert.match(jobs, /search-submit-icon kejetia-ai-submit/);
+});
