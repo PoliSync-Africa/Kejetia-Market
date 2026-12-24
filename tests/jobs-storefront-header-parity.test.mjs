@@ -177,3 +177,14 @@ test("Jobs mirrors the Mall header with a compact secondary jobs navigation rail
   assert.match(css, /\.jobs-secondary-nav\s*\{[\s\S]*?height:\s*62px/i);
   assert.match(css, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.jobs-secondary-nav/);
 });
+
+
+test("Jobs desktop header matches Mall dimensions, search treatment and action order", () => {
+  const finalCss = css.slice(css.lastIndexOf("/* Mall-reference secondary rail"));
+  assert.match(finalCss, /grid-template-columns:\s*64px 200px minmax\(280px, 1fr\) 130px minmax\(480px, auto\)/);
+  assert.match(finalCss, /height:\s*100px !important/);
+  assert.match(finalCss, /\.jobs-mall-header-search\.search-bar\.kejetia-ai-search-bar\s*\{[\s\S]*?height:\s*72px !important;[\s\S]*?border-radius:\s*40px !important/);
+  assert.match(finalCss, /\.jobs-mall-header-search \.search-submit-icon\s*\{[\s\S]*?width:\s*56px !important;[\s\S]*?border-radius:\s*50% !important;[\s\S]*?background:\s*#F36F21 !important/);
+  assert.match(finalCss, /\.jobs-mall-header-links \.jobs-profile-action\s*\{[\s\S]*?background:\s*transparent !important/);
+  assert.match(finalCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.jobs-mall-header\.header-main/);
+});
