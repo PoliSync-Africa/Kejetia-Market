@@ -264,6 +264,17 @@ test("Jobs header reference match keeps both announcement bars full width and th
 });
 
 
+test("Jobs live-header repair gives search flexible space and keeps all five action groups visible", async () => {
+  const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
+  const repair = css.slice(css.lastIndexOf("/* Jobs-only repair based on live DOM measurements"));
+  assert.match(repair, /grid-template-areas: "menu logo search filter actions" !important/);
+  assert.match(repair, /grid-template-columns: 40px minmax\(0, 1fr\) 36px 48px !important/);
+  assert.match(repair, /\.jobs-mall-header-search > input[\s\S]*?width: 100% !important[\s\S]*?min-width: 0 !important/);
+  assert.match(repair, /\.jobs-mall-header-links[\s\S]*?display: flex !important[\s\S]*?justify-content: space-between !important/);
+  assert.match(repair, /\.jobs-secondary-nav[\s\S]*?grid-template-columns: minmax\(210px, 1\.25fr\) repeat\(5, minmax\(105px, 1fr\)\) minmax\(150px, 1\.1fr\) !important/);
+  assert.match(repair, /@media \(max-width: 760px\)[\s\S]*?grid-template-areas: "menu logo" "search search" "filter actions" !important/);
+});
+
 test("Jobs desktop header keeps pause button opaque, Notifications untruncated, and action order locked", async () => {
   const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
   const polish = css.slice(css.lastIndexOf("/* Follow-up desktop Jobs header polish:"));
