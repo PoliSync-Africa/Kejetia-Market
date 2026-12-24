@@ -287,3 +287,14 @@ test("Jobs desktop header keeps pause button opaque, Notifications untruncated, 
   assert.match(polish, /\.account-header-action\s*\{[\s\S]*?order:\s*5 !important/);
   assert.match(polish, /@media \(min-width: 1280px\)[\s\S]*?minmax\(260px, 1fr\) 120px minmax\(430px, 472px\) !important/);
 });
+
+
+test("Jobs header uses the Mall reference dimensions instead of oversized page-specific geometry", () => {
+  const tail = css.slice(css.lastIndexOf("/* Exact Mall reference geometry"));
+  assert.match(tail, /grid-template-rows:52px 50px!important/);
+  assert.match(tail, /height:102px!important/);
+  assert.match(tail, /grid-template-rows:100px!important/);
+  assert.match(tail, /height:100px!important/);
+  assert.match(tail, /\.jobs-secondary-nav \{[\s\S]*?height:63px!important/);
+  assert.match(tail, /@media \(max-width:760px\)[\s\S]*?grid-template-rows:38px 38px!important/);
+});
