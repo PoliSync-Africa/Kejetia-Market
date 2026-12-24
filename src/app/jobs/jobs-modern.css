@@ -1144,7 +1144,6 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header
   width: 100% !important;
   flex-wrap: nowrap !important;
   margin: 0 !important;
-  padding: 0 !important;
   overflow: visible !important;
 }
 html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header-links > * {
@@ -1184,7 +1183,7 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header
   height: 21px !important;
   color: #202124 !important;
 }
-.marketplace-header-frame .jobs-mall-header-links .storefront-language-button > svg:last-child {
+html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header-links .storefront-language-button > svg:last-child {
   width: 14px !important;
   height: 14px !important;
 }
