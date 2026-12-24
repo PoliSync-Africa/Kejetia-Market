@@ -740,6 +740,11 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame {
   margin: -22px 0 24px calc(50% - 50vw) !important;
   padding: 0 !important;
   overflow: visible !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   background: #fff !important;
   color: #202124 !important;
 }
@@ -754,9 +759,9 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame > .market-announc
   box-sizing: border-box !important;
   width: 100% !important;
   min-width: 0 !important;
-  height: 100px !important;
-  min-height: 100px !important;
-  max-height: 100px !important;
+  height: 98px !important;
+  min-height: 98px !important;
+  max-height: 98px !important;
   margin: 0 !important;
   padding: 0 !important;
   overflow: hidden !important;
@@ -769,14 +774,14 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame > .market-announc
 html body main.jobs-page .jobs-shell .marketplace-header-frame > .market-announcement-carousel > .market-announcement-lane-primary {
   display: flex !important;
   position: relative !important;
-  flex: 0 0 50px !important;
+  flex: 0 0 48px !important;
   align-items: center !important;
   box-sizing: border-box !important;
   width: 100% !important;
   min-width: 0 !important;
-  height: 50px !important;
-  min-height: 50px !important;
-  max-height: 50px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
   overflow: hidden !important;
   padding: 0 !important;
   border: 0 !important;
@@ -805,8 +810,8 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame .kj-marquee-item 
   display: inline-flex !important;
   align-items: center !important;
   gap: 10px !important;
-  height: 50px !important;
-  min-height: 50px !important;
+  height: 48px !important;
+  min-height: 48px !important;
   padding: 0 28px !important;
   color: #fff !important;
   font-size: 15px !important;
@@ -848,8 +853,8 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame .kj-marquee-playb
   justify-content: center !important;
   width: 42px !important;
   min-width: 42px !important;
-  height: 50px !important;
-  min-height: 50px !important;
+  height: 48px !important;
+  min-height: 48px !important;
   padding: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -1134,6 +1139,8 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header
   align-items: center !important;
   justify-content: space-between !important;
   gap: 9px !important;
+  box-sizing: border-box !important;
+  padding: 0 24px 0 26px !important;
   min-width: 0 !important;
   width: 100% !important;
   flex-wrap: nowrap !important;
@@ -1177,6 +1184,10 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header
   width: 21px !important;
   height: 21px !important;
   color: #202124 !important;
+}
+.marketplace-header-frame .jobs-mall-header-links .storefront-language-button > svg:last-child {
+  width: 14px !important;
+  height: 14px !important;
 }
 html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header-links .jobs-header-action,
 html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header-links .jobs-header-icon-action,
@@ -1280,6 +1291,7 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header
     grid-row: 2 !important;
     display: flex !important;
     justify-content: space-between !important;
+    padding: 0 !important;
     gap: 6px !important;
     width: 100% !important;
     overflow: visible !important;
@@ -1364,6 +1376,7 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header
     grid-template-columns: repeat(5,minmax(0,1fr)) !important;
     justify-content: stretch !important;
     gap: 2px !important;
+    padding: 0 !important;
     width: 100% !important;
     min-width: 0 !important;
     overflow: visible !important;
@@ -1372,6 +1385,7 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header
   html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header-links .storefront-language-button {
     flex-direction: column !important;
     gap: 2px !important;
+    width: 100% !important;
     min-width: 0 !important;
     height: 54px !important;
     padding: 2px !important;
