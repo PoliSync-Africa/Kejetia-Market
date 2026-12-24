@@ -732,7 +732,6 @@ body:has(main.jobs-page) :is(.trust-strip.kejetia-benefits-strip, .kejetia-benef
 /* Jobs-only header geometry: mirror the Mall rails without touching storefront styles. */
 html body main.jobs-page .jobs-shell .marketplace-header-frame {
   display: block !important;
-  position: relative !important;
   box-sizing: border-box !important;
   width: 100vw !important;
   max-width: 100vw !important;
