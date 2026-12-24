@@ -1698,3 +1698,37 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcem
   background-color: transparent !important;
   color: #fff !important;
 }
+
+
+/* Desktop-width tablet parity: keep the utility row in the same left-to-right
+   sequence as the Mall and prevent the secondary row from inflating the header. */
+@media (min-width: 761px) and (max-width: 1399px) {
+  html body main.jobs-page .jobs-shell .marketplace-header-frame > .marketplace-header-main.jobs-mall-header {
+    box-sizing: border-box !important;
+    grid-template-rows: 44px 40px !important;
+    height: 100px !important;
+    min-height: 100px !important;
+    max-height: 100px !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    align-content: center !important;
+    overflow: visible !important;
+  }
+  html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header-links {
+    direction: ltr !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    grid-row: 2 !important;
+    min-width: 0 !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+  }
+  html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header-links > .jobs-language-menu { order: 1 !important; }
+  html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header-links > .header-support-menu-wrap { order: 2 !important; }
+  html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header-links > .messages-header-action { order: 3 !important; }
+  html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header-links > .notification-trigger { order: 4 !important; }
+  html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header-links > .account-header-action { order: 5 !important; }
+}
