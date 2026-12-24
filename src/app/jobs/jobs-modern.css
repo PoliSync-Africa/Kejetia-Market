@@ -745,7 +745,7 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame {
 }
 
 /* Two full-width announcement rails: orange marquee above the dark service carousel. */
-.marketplace-header-frame > .market-announcement-carousel {
+html body main.jobs-page .jobs-shell .marketplace-header-frame > .market-announcement-carousel {
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
@@ -765,8 +765,8 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame {
   box-shadow: none !important;
   background: #F36F21 !important;
 }
-.marketplace-header-frame > .market-announcement-carousel > .kj-announcement-marquee,
-.marketplace-header-frame > .market-announcement-carousel > .market-announcement-lane-primary {
+html body main.jobs-page .jobs-shell .marketplace-header-frame > .market-announcement-carousel > .kj-announcement-marquee,
+html body main.jobs-page .jobs-shell .marketplace-header-frame > .market-announcement-carousel > .market-announcement-lane-primary {
   display: flex !important;
   position: relative !important;
   flex: 0 0 50px !important;
@@ -784,7 +784,7 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame {
   background: #F36F21 !important;
   color: #fff !important;
 }
-.marketplace-header-frame .kj-marquee-viewport {
+html body main.jobs-page .jobs-shell .marketplace-header-frame .kj-marquee-viewport {
   display: flex !important;
   align-items: center !important;
   width: 100% !important;
@@ -794,14 +794,14 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame {
   max-height: 50px !important;
   overflow: hidden !important;
 }
-.marketplace-header-frame .kj-marquee-track,
-.marketplace-header-frame .kj-marquee-group {
+html body main.jobs-page .jobs-shell .marketplace-header-frame .kj-marquee-track,
+html body main.jobs-page .jobs-shell .marketplace-header-frame .kj-marquee-group {
   display: flex !important;
   align-items: center !important;
   height: 50px !important;
   min-height: 50px !important;
 }
-.marketplace-header-frame .kj-marquee-item {
+html body main.jobs-page .jobs-shell .marketplace-header-frame .kj-marquee-item {
   display: inline-flex !important;
   align-items: center !important;
   gap: 10px !important;
@@ -814,23 +814,23 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame {
   line-height: 1.2 !important;
   white-space: nowrap !important;
 }
-.marketplace-header-frame .jobs-announcement-item {
+html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-announcement-item {
   display: inline-flex !important;
   align-items: center !important;
   gap: 10px !important;
   min-width: 0 !important;
   color: #fff !important;
 }
-.marketplace-header-frame .jobs-announcement-item > svg {
+html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-announcement-item > svg {
   flex: 0 0 auto !important;
   color: #fff !important;
 }
-.marketplace-header-frame .jobs-announcement-item strong {
+html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-announcement-item strong {
   color: #fff !important;
   font-size: 15px !important;
   font-weight: 800 !important;
 }
-.marketplace-header-frame .jobs-announcement-item > span {
+html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-announcement-item > span {
   min-width: 0 !important;
   overflow: hidden !important;
   color: #fff !important;
@@ -838,7 +838,7 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame {
   font-weight: 600 !important;
   text-overflow: ellipsis !important;
 }
-.marketplace-header-frame .kj-marquee-playback {
+html body main.jobs-page .jobs-shell .marketplace-header-frame .kj-marquee-playback {
   position: absolute !important;
   z-index: 2 !important;
   top: 0 !important;
@@ -856,7 +856,7 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame {
   background: #D95E16 !important;
   color: #fff !important;
 }
-.marketplace-header-frame > .market-announcement-carousel > .market-announcement-lane-services {
+html body main.jobs-page .jobs-shell .marketplace-header-frame > .market-announcement-carousel > .market-announcement-lane-services {
   display: flex !important;
   position: relative !important;
   flex: 0 0 50px !important;
@@ -874,22 +874,22 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame {
   background: #202124 !important;
   color: #fff !important;
 }
-.marketplace-header-frame .market-announcement-service-viewport,
-.marketplace-header-frame .market-announcement-service-track,
-.marketplace-header-frame .market-announcement-panel,
-.marketplace-header-frame .market-announcement-stage,
-.marketplace-header-frame .market-announcement-frame {
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-service-viewport,
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-service-track,
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-panel,
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-stage,
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-frame {
   box-sizing: border-box !important;
   min-width: 0 !important;
   height: 50px !important;
   min-height: 50px !important;
   max-height: 50px !important;
 }
-.marketplace-header-frame .market-announcement-service-viewport,
-.marketplace-header-frame .market-announcement-service-track {
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-service-viewport,
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-service-track {
   width: 100% !important;
 }
-.marketplace-header-frame .market-announcement-service-item {
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-service-item {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -905,11 +905,11 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame {
   background: #202124 !important;
   color: #fff !important;
 }
-.marketplace-header-frame .market-announcement-service-item > svg {
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-service-item > svg {
   flex: 0 0 auto !important;
   color: #F36F21 !important;
 }
-.marketplace-header-frame .market-announcement-service-item strong {
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-service-item strong {
   flex: 0 1 auto !important;
   max-width: 300px !important;
   overflow: hidden !important;
@@ -919,7 +919,7 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame {
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
 }
-.marketplace-header-frame .market-announcement-service-detail {
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-service-detail {
   flex: 0 1 650px !important;
   min-width: 0 !important;
   overflow: hidden !important;
@@ -928,7 +928,7 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame {
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
 }
-.marketplace-header-frame .market-announcement-service-action {
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-service-action {
   display: inline-flex !important;
   flex: 0 0 auto !important;
   align-items: center !important;
@@ -942,7 +942,7 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame {
   text-decoration: none !important;
   white-space: nowrap !important;
 }
-.marketplace-header-frame .market-announcement-service-action:hover {
+html body main.jobs-page .jobs-shell .marketplace-header-frame .market-announcement-service-action:hover {
   color: #F36F21 !important;
 }
 
