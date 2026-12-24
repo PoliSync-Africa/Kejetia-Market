@@ -3297,3 +3297,24 @@ html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .jobs-secon
     overflow-x:auto!important;overflow-y:hidden!important;padding:0!important;
   }
 }
+
+
+/* Full-bleed header and Mall control colors: prevent the old navy variant leaking through. */
+html body main.jobs-page { padding:0 0 76px!important; }
+html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-mall-header-links :is(.jobs-header-action,.jobs-header-icon-action,.jobs-profile-action,.storefront-language-button,.messages-header-action,.notification-trigger,.account-header-action) {
+  color:#202124!important;
+  background:transparent!important;
+  border-color:transparent!important;
+  border-radius:0!important;
+  font-size:12px!important;
+}
+html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-mall-header-links :is(.jobs-header-action,.jobs-header-icon-action,.jobs-profile-action,.storefront-language-button,.messages-header-action,.notification-trigger,.account-header-action) svg {
+  color:#F36F21!important;
+  stroke:#F36F21!important;
+}
+html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplace-header-main.jobs-mall-header > .jobs-mall-header-links :is(.jobs-header-action,.jobs-header-icon-action,.jobs-profile-action,.storefront-language-button,.messages-header-action,.notification-trigger,.account-header-action):hover {
+  color:#F36F21!important;background:#F5F6F7!important;
+}
+@media (max-width:760px) {
+  html body main.jobs-page { padding:0 0 48px!important; }
+}
