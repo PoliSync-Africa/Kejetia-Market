@@ -33,10 +33,10 @@ test("Jobs header exposes the storefront control labels, symbols, and menu inter
 });
 
 test("Jobs header preserves compact desktop and stacked mobile layouts with reduced-motion support", () => {
-  assert.match(css, /\.jobs-mall-header\.header-main[\s\S]*?grid-template-columns: 40px 130px minmax\(220px, 1fr\) auto auto/);
-  assert.match(css, /@media \(max-width: 640px\)[\s\S]*?\.jobs-mall-header\.header-main[\s\S]*?grid-template-columns: 32px minmax\(0, 1fr\)/);
+  assert.match(css, /grid-template-columns: 64px 250px minmax\(220px, 1fr\) 130px minmax\(620px, max-content\)/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?grid-template-columns: 44px minmax\(0,1fr\) 44px/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
-  assert.match(css, /\.jobs-announcement \.market-announcement-lane-services/);
+  assert.match(css, /\.marketplace-header-frame > \.market-announcement-carousel > \.market-announcement-lane-services/);
 });
 
 test("mobile Mall header allocates space for all six controls while Jobs keeps five", () => {
@@ -80,7 +80,7 @@ test("Mall and Jobs use the same messages control and signed-out return destinat
 test("Jobs hides only Mall category-rail variants and retains the shared header controls", async () => {
   assert.match(css, /body:has\(main\.jobs-page\)\s+:is\(\.trust-strip\.kejetia-benefits-strip,\s*\.kejetia-benefits-strip,\s*\.category-rail\)\s*\{\s*display:\s*none\s*!important;/);
   assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
-  assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
+  assert.match(jobs, /className="market-announcement-carousel"/);
   assert.match(jobs, /className="container header-main marketplace-header-main jobs-mall-header"/);
   assert.match(jobs, /className="header-actions jobs-mall-header-links"/);
   assert.doesNotMatch(jobs, /className="[^"]*\btrust-strip\b[^"]*"/, "Jobs must not render the Mall-only category strip itself");
@@ -90,10 +90,10 @@ test("Jobs hides only Mall category-rail variants and retains the shared header 
 
 test("Jobs uses the exact shared two-lane announcement header, without a duplicate AI row", () => {
   assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
-  assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
+  assert.match(jobs, /className="market-announcement-carousel"/);
   assert.match(jobs, /className="market-announcement-lane-services"/);
   assert.doesNotMatch(jobs, /className="jobs-ai-strip"/, "Jobs must not add a third, oversized AI strip");
-  assert.match(css, /\.marketplace-header-frame > \.market-announcement-carousel\s*\{[\s\S]*?flex-direction:column !important/);
+  assert.match(css, /\.marketplace-header-frame > \.market-announcement-carousel\s*\{[\s\S]*?flex-direction:\s*column !important/);
   assert.match(jobs, /className="container header-main marketplace-header-main jobs-mall-header"/);
   assert.match(jobs, /className="search-bar kejetia-ai-search-bar jobs-mall-header-search"/);
   assert.match(jobs, /search-add-button/);
@@ -104,4 +104,63 @@ test("Jobs uses the exact shared two-lane announcement header, without a duplica
   assert.match(css, /\.marketplace-header-frame/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*grid-template-areas:\s*"menu logo filter" "search search search" "actions actions actions"/);
   assert.match(storefront, /<MarketplaceHeader>/, "The Mall source remains unchanged");
+});
+
+
+test("Jobs header geometry matches the Mall rails and remains scoped away from the Mall", () => {
+  assert.match(jobs, /className="market-announcement-carousel"/);
+  assert.doesNotMatch(jobs, /className="jobs-announcement market-announcement-carousel"/);
+  assert.doesNotMatch(jobs, /className="jobs-ai-strip"/);
+  assert.match(css, /html body main\.jobs-page \.jobs-shell \.marketplace-header-frame > \.market-announcement-carousel/);
+  assert.match(css, /height: 98px !important/);
+  assert.match(css, /flex: 0 0 48px !important/);
+  assert.match(css, /flex: 0 0 50px !important/);
+  assert.match(css, /grid-template-columns: 64px 250px minmax\(220px, 1fr\) 130px minmax\(620px, max-content\)/);
+  assert.match(css, /height: 100px !important/);
+  assert.match(css, /padding: 0 24px 0 26px !important/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*grid-template-columns: 44px minmax\(0,1fr\) 44px/);
+  assert.doesNotMatch(css.slice(css.indexOf("/* Jobs-only header geometry")), /^\.marketplace-header-frame/m, "New geometry rules must stay scoped to the Jobs page");
+  assert.match(storefront, /<MarketplaceHeader>/, "The Mall implementation remains unchanged");
+});
+
+
+test("Jobs announcement controls stay inside the compact dark service rail", () => {
+  const guard = css.slice(css.lastIndexOf("/* Final parity guard"));
+  assert.match(guard, /market-announcement-panel \{[\s\S]*?height: 50px !important/);
+  assert.match(guard, /market-announcement-previous \{[\s\S]*?left: 18px !important/);
+  assert.match(guard, /market-announcement-next \{[\s\S]*?right: 54px !important/);
+  assert.match(guard, /market-announcement-playback \{[\s\S]*?right: 12px !important/);
+  assert.match(guard, /marketplace-header-main\.jobs-mall-header \{[\s\S]*?height: 100px !important/);
+  assert.match(guard, /@media \(max-width: 760px\)[\s\S]*?market-announcement-panel \{[\s\S]*?padding: 0 50px !important/);
+});
+
+
+test("Jobs announcement carousel positions active slides inside the fixed-height service rail", () => {
+  const cssTail = css.slice(css.lastIndexOf("/* Carousel slide positioning parity"));
+  assert.match(cssTail, /market-announcement-stage \{[\s\S]*?position: relative !important/);
+  assert.match(cssTail, /market-announcement-frame \{[\s\S]*?position: absolute !important;[\s\S]*?inset: 0 !important/);
+  assert.match(cssTail, /market-announcement-frame\.is-active \{[\s\S]*?visibility: visible !important;[\s\S]*?opacity: 1 !important/);
+  assert.match(cssTail, /market-announcement-panel \{[\s\S]*?height: 50px !important/);
+  assert.match(cssTail, /market-announcement-control:focus-visible \{[\s\S]*?outline: 2px solid #F36F21 !important/);
+});
+
+
+test("Jobs top announcement marquee explicitly preserves the Mall orange brand rail", () => {
+  const cssTail = css.slice(css.lastIndexOf("/* Last-mile parity override"));
+  assert.match(cssTail, /market-announcement-carousel > \.kj-announcement-marquee[\s\S]*?background-color: #F36F21 !important/);
+  assert.match(cssTail, /market-announcement-carousel > \.market-announcement-lane-primary[\s\S]*?background-color: #F36F21 !important/);
+  assert.match(cssTail, /kj-marquee-item \{[\s\S]*?background-color: transparent !important;[\s\S]*?color: #fff !important/);
+});
+
+
+test("Jobs tablet header keeps a compact 100px nav and Mall-order utility actions", () => {
+  const cssTail = css.slice(css.lastIndexOf("/* Desktop-width tablet parity"));
+  assert.match(cssTail, /grid-template-rows: 44px 40px !important/);
+  assert.match(cssTail, /height: 100px !important;[\s\S]*?min-height: 100px !important/);
+  assert.match(cssTail, /\.jobs-mall-header-links \{[\s\S]*?direction: ltr !important;[\s\S]*?flex-wrap: nowrap !important/);
+  assert.match(cssTail, /jobs-language-menu \{ order: 1 !important/);
+  assert.match(cssTail, /header-support-menu-wrap \{ order: 2 !important/);
+  assert.match(cssTail, /messages-header-action \{ order: 3 !important/);
+  assert.match(cssTail, /notification-trigger \{ order: 4 !important/);
+  assert.match(cssTail, /account-header-action \{ order: 5 !important/);
 });
