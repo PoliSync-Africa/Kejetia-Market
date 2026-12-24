@@ -32,6 +32,7 @@ svg {
 /* Typography should remain legible and consistent across every workspace. */
 body {
   font-kerning: normal;
+  font-optical-sizing: auto;
   text-rendering: optimizeLegibility;
 }
 
@@ -63,3 +64,9 @@ html body main.storefront-rebuild-v1 .header {
   background-color: #fff !important;
 }
 
+
+/* An opaque category surface keeps the page beneath its sticky position sharp. */
+html body main.storefront-rebuild-v1 .category-rail {
+  backdrop-filter: none !important;
+  background-color: #fff !important;
+}
