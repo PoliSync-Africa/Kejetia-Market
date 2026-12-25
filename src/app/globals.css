@@ -14891,6 +14891,7 @@ html body main:has(#products.product-section) .marketplace-browse-main .product-
 .marketplace-filter-group[open] > summary::after { content:"−"; }
 .marketplace-filter-group > summary h3 { margin:0 0 10px; }
 .marketplace-filter-group:not([open]) { padding-bottom:12px !important; }
+.marketplace-filter-group:not([open]) > :not(summary) { display:none !important; }
 .category-rail-track { touch-action:pan-x pan-y; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; }
 .fresh-home-pair { touch-action:pan-y; cursor:grab; }
 .fresh-home-pair:active { cursor:grabbing; }
