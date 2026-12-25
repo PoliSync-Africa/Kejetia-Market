@@ -289,12 +289,14 @@ test("Jobs desktop header keeps pause button opaque, Notifications untruncated, 
 });
 
 
-test("Jobs header uses the Mall reference dimensions instead of oversized page-specific geometry", () => {
-  const tail = css.slice(css.lastIndexOf("/* Exact Mall reference geometry"));
-  assert.match(tail, /grid-template-rows:52px 50px!important/);
-  assert.match(tail, /height:102px!important/);
-  assert.match(tail, /grid-template-rows:100px!important/);
-  assert.match(tail, /height:100px!important/);
-  assert.match(tail, /\.jobs-secondary-nav \{[\s\S]*?height:63px!important/);
-  assert.match(tail, /@media \(max-width:760px\)[\s\S]*?grid-template-rows:38px 38px!important/);
+test("Jobs header uses the live-measured Mall dimensions and single-row layout", () => {
+  const tail = css.slice(css.lastIndexOf("/* Exact live-measured Shopping Mall header parity"));
+  assert.match(tail, /height:\s*64px !important/);
+  assert.match(tail, /height:\s*32px !important/);
+  assert.match(tail, /grid-template-areas:\s*"menu logo search filter actions" !important/);
+  assert.match(tail, /grid-template-rows:\s*46px !important/);
+  assert.match(tail, /\.jobs-secondary-nav \{[\s\S]*?height:\s*40px !important/);
+  assert.match(tail, /@media \(max-width:\s*760px\)[\s\S]*?height:\s*116px !important/);
+  assert.match(tail, /@media \(max-width:\s*760px\)[\s\S]*?\.jobs-secondary-nav \{[\s\S]*?display:\s*none !important/);
+  assert.match(tail, /width:\s*120px !important;[\s\S]*?height:\s*40px !important/);
 });
