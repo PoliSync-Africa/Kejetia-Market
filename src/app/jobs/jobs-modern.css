@@ -4558,7 +4558,7 @@ html body main.jobs-page .jobs-right-rail { grid-column:2!important; grid-row:2!
 .jobs-category-rail-inner button { flex:0 0 auto !important; min-height:34px !important; padding:7px 13px !important; border:1px solid transparent !important; border-radius:6px !important; background:transparent !important; color:#475467 !important; font-size:12px !important; font-weight:650 !important; white-space:nowrap !important; cursor:pointer !important; touch-action:manipulation !important; }
 .jobs-category-rail-inner button:hover,.jobs-category-rail-inner button.active { background:#fff !important; border-color:#D0D5DD !important; color:#172033 !important; }
 /* Hide only the redundant header filter trigger; the expandable sidebar is canonical. */
-.marketplace-header-frame .jobs-header-filter-wrap { display:none !important; }
+html body main.jobs-page .marketplace-header-frame .jobs-header-filter-wrap { display:none !important; }
 .jobs-filter-group { display:block !important; min-width:0 !important; padding:0 0 12px !important; border-bottom:1px solid var(--jobs-line) !important; }
 .jobs-filter-group > summary { display:flex !important; align-items:center !important; justify-content:space-between !important; min-height:42px !important; padding:8px 0 !important; cursor:pointer !important; list-style:none !important; color:var(--jobs-ink) !important; font-size:14px !important; font-weight:750 !important; touch-action:manipulation !important; }
 .jobs-filter-group > summary::-webkit-details-marker { display:none !important; }
