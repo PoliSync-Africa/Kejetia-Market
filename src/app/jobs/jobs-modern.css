@@ -4622,3 +4622,83 @@ html body main.jobs-page .marketplace-header-frame .jobs-header-filter-wrap { di
   border-radius: 2px;
   background: #F36F21;
 }
+
+
+/* Approved Jobs page visual match: orange filter title bar, teal filter label,
+   orange active category, and orange accent on the results heading.
+   Scoped to Jobs; shared MarketplaceHeader geometry and interactions stay intact. */
+html body main.jobs-page .jobs-filter-sidebar-heading {
+  min-height:76px !important;
+  margin:-18px -16px 14px !important;
+  padding:0 20px !important;
+  border:0 !important;
+  border-radius:11px 11px 0 0 !important;
+  background:#F36F21 !important;
+}
+html body main.jobs-page .jobs-filter-sidebar-heading h2,
+html body main.jobs-page .jobs-filter-sidebar-heading h2 svg {
+  color:#FFFFFF !important;
+}
+html body main.jobs-page .jobs-filter-sidebar-heading h2 {
+  font-size:25px !important;
+  line-height:1.2 !important;
+}
+html body main.jobs-page .jobs-filter-sidebar-heading > button {
+  color:#FFFFFF !important;
+}
+html body main.jobs-page .jobs-filter-group > summary strong {
+  color:#008C87 !important;
+  font-size:17px !important;
+}
+html body main.jobs-page .jobs-category-rail-inner button.active,
+html body main.jobs-page .jobs-category-rail-inner button[aria-pressed="true"] {
+  background:#F36F21 !important;
+  border-color:#F36F21 !important;
+  color:#FFFFFF !important;
+}
+html body main.jobs-page .jobs-category-rail-inner button:hover:not(.active) {
+  background:#FFFFFF !important;
+  border-color:#E4E7EC !important;
+  color:#102A43 !important;
+}
+html body main.jobs-page .jobs-listings-heading h2 {
+  color:#102A43 !important;
+}
+html body main.jobs-page .jobs-listings-heading h2 .jobs-heading-accent {
+  color:#F36F21 !important;
+}
+html body main.jobs-page .jobs-listings-heading .jobs-section-label {
+  color:#008C87 !important;
+  font-weight:800 !important;
+  letter-spacing:1px !important;
+}
+html body main.jobs-page .jobs-listings-heading .jobs-section-label::after {
+  content:"";
+  display:block;
+  width:48px;
+  height:3px;
+  margin-top:8px;
+  background:#F36F21;
+}
+html body main.jobs-page .jobs-results-count {
+  border-left:3px solid #F36F21 !important;
+  padding-left:7px !important;
+}
+html body main.jobs-page .jobs-filter-sidebar-heading > button:focus-visible,
+html body main.jobs-page .jobs-category-rail-inner button:focus-visible {
+  outline:3px solid #008C87 !important;
+  outline-offset:2px !important;
+}
+@media (max-width:760px) {
+  html body main.jobs-page .jobs-filter-sidebar-heading {
+    min-height:62px !important;
+    margin:-13px -12px 12px !important;
+    padding:0 14px !important;
+  }
+  html body main.jobs-page .jobs-filter-sidebar-heading h2 {
+    font-size:21px !important;
+  }
+  html body main.jobs-page .jobs-listings-heading h2 {
+    font-size:22px !important;
+  }
+}
