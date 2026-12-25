@@ -13,14 +13,14 @@
 }
 html body main.storefront-rebuild-v1,
 html body main.jobs-page {
-  font-family: Arial, Helvetica, "Segoe UI", sans-serif !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 html body main.storefront-rebuild-v1 #products .product-title-button,
 html body main.storefront-rebuild-v1 #products .product-info h3,
 html body main.jobs-page .jobs-vacancy-card h3 {
-  font-family: Arial, Helvetica, "Segoe UI", sans-serif !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   font-size: var(--km-listing-title-size) !important;
   font-weight: 600 !important;
   line-height: 1.4 !important;
@@ -31,14 +31,14 @@ html body main.storefront-rebuild-v1 #products .product-card .product-category,
 html body main.storefront-rebuild-v1 #products .product-card .seller-name,
 html body main.jobs-page .jobs-vacancy-card .jobs-employer,
 html body main.jobs-page .jobs-vacancy-card .jobs-location {
-  font-family: Arial, Helvetica, "Segoe UI", sans-serif !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   font-size: var(--km-listing-meta-size) !important;
   line-height: 1.5 !important;
   letter-spacing: 0 !important;
 }
 html body main.storefront-rebuild-v1 #products .product-card .product-price b,
 html body main.jobs-page .jobs-vacancy-card .jobs-salary {
-  font-family: Arial, Helvetica, "Segoe UI", sans-serif !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   font-size: var(--km-listing-price-size) !important;
   font-weight: 700 !important;
   line-height: 1.3 !important;
@@ -47,7 +47,7 @@ html body main.jobs-page .jobs-vacancy-card .jobs-salary {
 html body main.jobs-page .jobs-vacancy-card .jobs-description,
 html body main.storefront-rebuild-v1 #products .product-card .product-description,
 html body main.storefront-rebuild-v1 #products .product-card .product-info p {
-  font-family: Arial, Helvetica, "Segoe UI", sans-serif !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   font-size: var(--km-listing-body-size) !important;
   line-height: 1.5 !important;
   letter-spacing: 0 !important;
@@ -56,7 +56,7 @@ html body main.jobs-page .jobs-vacancy-card .jobs-job-type,
 html body main.jobs-page .jobs-vacancy-card .jobs-workplace,
 html body main.storefront-rebuild-v1 #products .product-card .product-badge,
 html body main.storefront-rebuild-v1 #products .product-card .product-card-actions button {
-  font-family: Arial, Helvetica, "Segoe UI", sans-serif !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   font-size: var(--km-listing-badge-size) !important;
   line-height: 1.35 !important;
   letter-spacing: 0 !important;
@@ -65,9 +65,9 @@ html body main.storefront-rebuild-v1 .marketplace-filter-group > summary,
 html body main.storefront-rebuild-v1 .marketplace-filter-group > summary h3,
 html body main.jobs-page .jobs-filter-group > summary,
 html body main.jobs-page .jobs-filter-group > summary strong {
-  font-family: Arial, Helvetica, "Segoe UI", sans-serif !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   font-size: var(--km-filter-section-size) !important;
-  font-weight: 600 !important;
+  font-weight: 400 !important;
   line-height: 1.4 !important;
   letter-spacing: 0 !important;
 }
@@ -76,7 +76,7 @@ html body main.jobs-page .jobs-filter-group,
 html body main.storefront-rebuild-v1 .marketplace-filter-options,
 html body main.jobs-page .jobs-filter-group :is(input, select, label),
 html body main.storefront-rebuild-v1 .marketplace-filter-group :is(input, select, label) {
-  font-family: Arial, Helvetica, "Segoe UI", sans-serif !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   font-size: var(--km-listing-body-size) !important;
   line-height: 1.5 !important;
 }
@@ -84,7 +84,7 @@ html body main.storefront-rebuild-v1 #products .section-head h2,
 html body main.jobs-page .jobs-listings-heading h2,
 html body main.jobs-page .jobs-panel-heading h2,
 html body main.jobs-page .jobs-my-records h2 {
-  font-family: Arial, Helvetica, "Segoe UI", sans-serif !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   font-size: 1.5rem !important;
   font-weight: 700 !important;
   line-height: 1.25 !important;
@@ -94,13 +94,13 @@ html body main.storefront-rebuild-v1 #products .section-head p,
 html body main.jobs-page .jobs-listings-heading p,
 html body main.jobs-page .jobs-panel-heading p,
 html body main.jobs-page .jobs-card-footer {
-  font-family: Arial, Helvetica, "Segoe UI", sans-serif !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   font-size: var(--km-listing-meta-size) !important;
   line-height: 1.5 !important;
 }
 html body main.storefront-rebuild-v1 #products .product-card,
 html body main.jobs-page .jobs-vacancy-card {
-  font-family: Arial, Helvetica, "Segoe UI", sans-serif !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
 }
 @media (max-width: 760px) {
   :root {
@@ -114,4 +114,37 @@ html body main.jobs-page .jobs-vacancy-card {
   html body main.jobs-page .jobs-listings-heading h2,
   html body main.jobs-page .jobs-panel-heading h2,
   html body main.jobs-page .jobs-my-records h2 { font-size: 1.25rem !important; }
+}
+
+
+/* Use the real Mall filter components and keep filter typography deliberately unbolded. */
+html body main.storefront-rebuild-v1 .marketplace-filter-heading h2,
+html body main.jobs-page .jobs-filter-sidebar-heading h2 {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 1rem !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0 !important;
+}
+html body main.storefront-rebuild-v1 .marketplace-filter-group > summary,
+html body main.storefront-rebuild-v1 .marketplace-filter-group > summary h3,
+html body main.storefront-rebuild-v1 .marketplace-filter-select-label,
+html body main.jobs-page .jobs-filter-group > summary,
+html body main.jobs-page .jobs-filter-group > summary strong,
+html body main.jobs-page .jobs-filter-group label {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 0.875rem !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0 !important;
+}
+html body main.storefront-rebuild-v1 .marketplace-filter-group > summary h3,
+html body main.jobs-page .jobs-filter-group > summary strong {
+  margin: 0 !important;
+}
+html body main.storefront-rebuild-v1 .marketplace-filter-group :is(input, select),
+html body main.jobs-page .jobs-filter-group :is(input, select) {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 0.875rem !important;
+  font-weight: 400 !important;
 }
