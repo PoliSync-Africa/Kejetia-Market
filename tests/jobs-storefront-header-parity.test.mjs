@@ -165,7 +165,7 @@ test("Jobs tablet header keeps a compact 100px nav and Mall-order utility action
 test("Jobs mirrors the Mall header with a compact secondary jobs navigation rail", () => {
   assert.match(jobs, /className="jobs-secondary-nav"/);
   assert.match(jobs, /className="jobs-secondary-nav__primary"/);
-  for (const label of ["Job Categories", "Full-time", "Part-time", "Remote", "Internship", "Contract", "Search Jobs"]) {
+  for (const label of ["Job Categories", "Full-time", "Part-time", "Remote", "Internship", "Contract", "Shopping Mall"]) {
     assert.ok(jobs.includes(label), `Expected Jobs secondary navigation to include ${label}`);
   }
   assert.match(css, /\.jobs-secondary-nav\s*\{[\s\S]*?background:\s*#66717b/i);
@@ -299,4 +299,14 @@ test("Jobs header uses the live-measured Mall dimensions and single-row layout",
   assert.match(tail, /@media \(max-width:\s*760px\)[\s\S]*?height:\s*116px !important/);
   assert.match(tail, /@media \(max-width:\s*760px\)[\s\S]*?\.jobs-secondary-nav \{[\s\S]*?display:\s*none !important/);
   assert.match(tail, /width:\s*120px !important;[\s\S]*?height:\s*40px !important/);
+});
+
+test("Jobs shows header labels from 1152px, links to Shopping Mall, and matches Mall mobile actions and footer", async () => {
+  const globals = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.match(jobs, /<Link href="\/" className="jobs-secondary-nav__search" aria-label="Go to Shopping Mall">/);
+  assert.match(css, /@media \(min-width: 1152px\) and \(max-width: 1279px\)/);
+  assert.match(css, /content: "EN";/);
+  assert.match(css, /header-support-menu-wrap \{\s*order: 3 !important;/);
+  assert.match(globals, /\* Exact Shopping Mall footer parity for Jobs/);
+  assert.match(globals, /\.kejetia-payment-mtn \{\s*background: #ffcb05 !important;/);
 });
