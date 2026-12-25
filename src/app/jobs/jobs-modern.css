@@ -4477,3 +4477,82 @@ html body main.jobs-page .jobs-filter-panel .jobs-clear-filters:hover { backgrou
 @media (max-width:380px) {
  html body main.jobs-page .jobs-filter-panel .jobs-advanced-filters { grid-template-columns:minmax(0,1fr)!important; }
 }
+
+
+/* Jiji-inspired Jobs storefront: left filter rail, right results grid, shared Kejetia header unchanged. */
+html body main.jobs-page .jobs-hero,
+html body main.jobs-page .jobs-shortcuts { display:none!important; }
+html body main.jobs-page .jobs-marketplace-browse-layout {
+  display:grid!important; grid-template-columns:320px minmax(0,1fr)!important; align-items:start!important;
+  gap:20px!important; width:min(100% - 72px,1540px)!important; max-width:none!important; margin:22px auto 36px!important;
+}
+html body main.jobs-page .jobs-filter-sidebar {
+  display:flex!important; flex-direction:column!important; min-width:0!important; align-self:start!important;
+  padding:18px 16px 16px!important; border:1px solid #e0e5eb!important; border-radius:12px!important;
+  background:#fff!important; color:#142544!important; box-shadow:0 2px 10px rgba(20,37,68,.035)!important;
+}
+.jobs-filter-sidebar-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 0 14px; border-bottom:1px solid #e4e8ee; }
+.jobs-filter-sidebar-heading h2 { display:flex; align-items:center; gap:8px; margin:0; color:#101c31; font-size:21px; line-height:1.2; font-weight:800; }
+.jobs-filter-sidebar-heading h2 svg { color:#142544; }
+.jobs-filter-sidebar-heading>button { border:0; background:transparent; color:#f36f21; font-size:13px; font-weight:750; cursor:pointer; }
+html body main.jobs-page .jobs-filter-sidebar .jobs-advanced-filters {
+  display:grid!important; grid-template-columns:minmax(0,1fr)!important; gap:0!important; width:100%!important;
+  margin:0!important; padding:0!important; border:0!important; border-radius:0!important; background:#fff!important;
+  box-sizing:border-box!important;
+}
+html body main.jobs-page .jobs-filter-sidebar .jobs-advanced-filters label {
+  display:grid!important; gap:6px!important; min-width:0!important; padding:12px 0!important;
+  border-bottom:1px solid #e6eaf0!important; color:#142544!important; font-size:13px!important; font-weight:750!important;
+}
+html body main.jobs-page .jobs-filter-sidebar .jobs-advanced-filters input,
+html body main.jobs-page .jobs-filter-sidebar .jobs-advanced-filters select {
+  width:100%!important; min-width:0!important; max-width:100%!important; min-height:42px!important; padding:0 10px!important;
+  border:1px solid #cbd4df!important; border-radius:7px!important; background:#fff!important; color:#263345!important;
+  font-size:13px!important; font-weight:400!important; box-sizing:border-box!important;
+}
+html body main.jobs-page .jobs-filter-sidebar .jobs-filter-salary { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:8px!important; }
+html body main.jobs-page .jobs-filter-sidebar .jobs-filter-salary label { min-width:0!important; }
+html body main.jobs-page .jobs-filter-sidebar .jobs-clear-filters { display:none!important; }
+html body main.jobs-page .jobs-filter-sidebar .jobs-sidebar-apply { width:100%!important; min-height:44px!important; margin-top:15px!important; border:0!important; border-radius:8px!important; background:#f36f21!important; color:#fff!important; font-size:14px!important; font-weight:800!important; }
+html body main.jobs-page .jobs-filter-sidebar .jobs-sidebar-apply:hover { background:#dc5d12!important; }
+html body main.jobs-page .jobs-main-column { grid-column:2!important; grid-row:1!important; min-width:0!important; }
+html body main.jobs-page .jobs-listings { min-width:0!important; padding:18px!important; border:1px solid #e1e6ed!important; border-radius:12px!important; background:#fff!important; box-shadow:0 2px 10px rgba(20,37,68,.025)!important; }
+html body main.jobs-page .jobs-listings-heading { display:flex!important; align-items:center!important; justify-content:space-between!important; gap:12px!important; margin:0 0 18px!important; }
+html body main.jobs-page .jobs-listings-heading h2 { margin:0!important; color:#142544!important; font-size:26px!important; line-height:1.2!important; letter-spacing:-.5px!important; }
+html body main.jobs-page .jobs-listings-heading p { margin:6px 0 0!important; color:#586578!important; font-size:13px!important; }
+html body main.jobs-page .jobs-vacancy-grid { display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:14px!important; }
+html body main.jobs-page .jobs-vacancy-card { display:flex!important; flex-direction:column!important; min-width:0!important; height:100%!important; padding:16px!important; border:1px solid #dfe4eb!important; border-radius:10px!important; background:#fff!important; box-shadow:0 2px 8px rgba(20,37,68,.04)!important; }
+html body main.jobs-page .jobs-job-type { align-self:flex-start!important; border-radius:6px!important; background:#d8f5e6!important; color:#166534!important; padding:5px 8px!important; font-size:11px!important; font-weight:800!important; text-transform:capitalize!important; }
+html body main.jobs-page .jobs-vacancy-card h3 { margin:10px 0 6px!important; color:#142544!important; font-size:16px!important; line-height:1.35!important; overflow-wrap:anywhere!important; }
+html body main.jobs-page .jobs-vacancy-card .jobs-employer { margin:0 0 7px!important; color:#263345!important; font-size:13px!important; }
+html body main.jobs-page .jobs-vacancy-card .jobs-description { color:#586578!important; font-size:12px!important; line-height:1.55!important; }
+html body main.jobs-page .jobs-vacancy-card .jobs-location { color:#586578!important; font-size:12px!important; }
+html body main.jobs-page .jobs-vacancy-card .jobs-apply-actions { margin-top:auto!important; padding-top:12px!important; }
+html body main.jobs-page .jobs-right-rail { grid-column:2!important; grid-row:2!important; display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:12px!important; min-width:0!important; }
+@media (min-width:1500px) {
+ html body main.jobs-page .jobs-marketplace-browse-layout { grid-template-columns:340px minmax(0,1fr)!important; gap:22px!important; width:min(100% - 88px,1600px)!important; }
+ html body main.jobs-page .jobs-vacancy-grid { gap:16px!important; }
+}
+@media (max-width:1199px) {
+ html body main.jobs-page .jobs-marketplace-browse-layout { width:calc(100% - 40px)!important; grid-template-columns:270px minmax(0,1fr)!important; gap:14px!important; }
+ html body main.jobs-page .jobs-vacancy-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+}
+@media (max-width:760px) {
+ html body main.jobs-page .jobs-marketplace-browse-layout { width:calc(100% - 24px)!important; margin:12px auto 22px!important; grid-template-columns:minmax(0,1fr)!important; gap:12px!important; }
+ html body main.jobs-page .jobs-filter-sidebar { padding:13px 12px!important; }
+ .jobs-filter-sidebar-heading h2 { font-size:18px; }
+ html body main.jobs-page .jobs-filter-sidebar .jobs-advanced-filters { grid-template-columns:repeat(2,minmax(0,1fr))!important; column-gap:12px!important; }
+ html body main.jobs-page .jobs-filter-sidebar .jobs-advanced-filters label { padding:10px 0!important; }
+ html body main.jobs-page .jobs-main-column { grid-column:1!important; grid-row:2!important; }
+ html body main.jobs-page .jobs-listings { padding:12px!important; }
+ html body main.jobs-page .jobs-listings-heading { align-items:flex-start!important; flex-direction:column!important; }
+ html body main.jobs-page .jobs-listings-heading h2 { font-size:22px!important; }
+ html body main.jobs-page .jobs-vacancy-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:10px!important; }
+ html body main.jobs-page .jobs-vacancy-card { padding:11px!important; }
+ html body main.jobs-page .jobs-vacancy-card h3 { font-size:14px!important; }
+ html body main.jobs-page .jobs-right-rail { grid-column:1!important; grid-row:3!important; grid-template-columns:minmax(0,1fr)!important; }
+}
+@media (max-width:380px) {
+ html body main.jobs-page .jobs-filter-sidebar .jobs-advanced-filters { grid-template-columns:minmax(0,1fr)!important; }
+ html body main.jobs-page .jobs-vacancy-grid { grid-template-columns:minmax(0,1fr)!important; }
+}

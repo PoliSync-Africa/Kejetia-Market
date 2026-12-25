@@ -2361,6 +2361,48 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
 
 
       <section id="products" className="section container product-section">
+        <div className="marketplace-browse-layout">
+          <aside className="marketplace-filter-sidebar" aria-label="Filter products">
+            <div className="marketplace-filter-heading"><h2>Filter Products</h2><button type="button" onClick={resetFilters}>Clear All</button></div>
+            <section className="marketplace-filter-group" aria-labelledby="mall-filter-category-heading">
+              <h3 id="mall-filter-category-heading">Product Category</h3>
+              <div className="marketplace-filter-options">
+                <label><input type="radio" name="mall-category-filter" checked={activeCategory === "All"} onChange={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); }}/><span>All categories</span></label>
+                {categories.slice(0, 8).map(category => <label key={category.name}><input type="radio" name="mall-category-filter" checked={activeCategory === category.name} onChange={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); }}/><span>{categoryName(category.name)}</span></label>)}
+              </div>
+              <button type="button" className="marketplace-filter-show-all" onClick={openMegaCategoryMenu}>Show all categories <span aria-hidden="true">⌄</span></button>
+            </section>
+            <section className="marketplace-filter-group" aria-labelledby="mall-filter-price-heading">
+              <h3 id="mall-filter-price-heading">Price, GH₵</h3>
+              <div className="marketplace-price-range">
+                <label><span className="visually-hidden">Minimum price in Ghana cedis</span><input type="number" min="0" max="1000000000" inputMode="numeric" value={minPrice} onChange={event => setMinPrice(event.target.value)} placeholder="min"/></label>
+                <span aria-hidden="true">—</span>
+                <label><span className="visually-hidden">Maximum price in Ghana cedis</span><input type="number" min="0" max="1000000000" inputMode="numeric" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} placeholder="max"/></label>
+              </div>
+              <div className="marketplace-filter-options marketplace-price-presets">
+                {[{label:"Under GH₵ 500",min:"",max:"500"},{label:"GH₵ 500 – 2,000",min:"500",max:"2000"},{label:"GH₵ 2,000 – 10,000",min:"2000",max:"10000"},{label:"More than GH₵ 10,000",min:"10000",max:""}].map(preset => <label key={preset.label}><input type="radio" name="mall-price-preset" checked={minPrice===preset.min && maxPrice===preset.max} onChange={() => { setMinPrice(preset.min); setMaxPrice(preset.max); refreshCatalogueWithFilters({minPrice:preset.min,maxPrice:preset.max}); }}/><span>{preset.label}</span></label>)}
+              </div>
+            </section>
+            <section className="marketplace-filter-group" aria-labelledby="mall-filter-popular-heading">
+              <h3 id="mall-filter-popular-heading">Popular Filters</h3>
+              <label className="marketplace-filter-select-label">Brand
+                <select value={activeBrand} onChange={event => { setActiveBrand(event.target.value); refreshCatalogueWithFilters({brand:event.target.value}); }}>
+                  <option value="">All brands</option>{availableBrands.map(brand => <option key={brand} value={brand}>{brand}</option>)}
+                </select>
+              </label>
+              <label className="marketplace-filter-select-label">Minimum rating
+                <select value={minRating} onChange={event => { setMinRating(event.target.value); refreshCatalogueWithFilters({minRating:event.target.value}); }}>
+                  <option value="">Any rating</option><option value="4">4 stars &amp; up</option><option value="3">3 stars &amp; up</option><option value="2">2 stars &amp; up</option>
+                </select>
+              </label>
+              <div className="marketplace-filter-options">
+                <label><input type="checkbox" checked={stockStatus === "in-stock"} onChange={event => { const value=event.target.checked?"in-stock":""; setStockStatus(value); refreshCatalogueWithFilters({stockStatus:value}); }}/><span>In stock</span></label>
+                <label><input type="checkbox" checked={dealsOnly} onChange={event => { setDealsOnly(event.target.checked); refreshCatalogueWithFilters({dealsOnly:event.target.checked}); }}/><span>Deals and discounts</span></label>
+              </div>
+            </section>
+            <button type="button" className="marketplace-filter-apply" onClick={() => { refreshCatalogueWithFilters(); document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"}); }}>Apply Filters</button>
+          </aside>
+          <div className="marketplace-browse-main">
         <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{language === "fr" ? <>Produits <em className="kj-featured-word">à la une</em></> : language === "tw" ? <em className="kj-featured-word">Nneɛma a yɛapaw</em> : <><em className="kj-featured-word">Featured</em> Products</>}</h2><p>{spotlightCollection === "featured" && displayedProducts !== filtered ? (language === "fr" ? "Classés selon ce que vous enregistrez et consultez" : language === "tw" ? "Yɛahyehyɛ no sɛnea wokora na wohwɛ" : "Ordered by what you save and view") : (language === "fr" ? "Sélectionnés pour vous" : language === "tw" ? "Wɔapaw ama wo" : "Handpicked for you")}</p>{activeCollectionStatus === "error" && <small className="catalogue-note" role="status">{spotlightCollection === "featured" ? "We couldn’t load products right now. Please try again shortly." : "This collection couldn’t be loaded. Please try again shortly."}</small>}</div><div className="product-controls"><span>{activeCollectionStatus === "loading" ? t("loadingProducts") : `${spotlightCollection === "featured" ? (visualMatches !== null ? filtered.length : catalogueTotal) : spotlightTotal} ${t("items")}`}</span></div></div>
         {seoProductLinks.length > 0 && <nav className="seo-listing-links" aria-label="Browse current product listings"><span>Browse current listings: </span>{seoProductLinks.map((item, index) => <span key={item.slug}>{index > 0 ? " · " : ""}<a href={`/product/${encodeURIComponent(item.slug)}`}>{item.name}</a></span>)}</nav>}
         <div className="spotlight-collection-tabs" role="tablist" aria-label="Featured product collections">
@@ -2452,6 +2494,8 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
             <button className="button button-primary" onClick={resetFilters}>{t("showAll")}</button>
           </>}
         </div>}
+          </div>
+        </div>
       </section>
 
 
