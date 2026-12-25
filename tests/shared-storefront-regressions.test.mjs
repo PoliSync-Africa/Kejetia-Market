@@ -12,8 +12,11 @@ test("Mall homepage hero and category carousels remain visible above the listing
 });
 
 test("Jobs restores the grey category rail without hiding it route-wide", async () => {
-  const css = await read("../src/app/jobs/jobs-modern.css");
+  const [css, jobs] = await Promise.all([read("../src/app/jobs/jobs-modern.css"), read("../src/app/jobs/page.tsx")]);
   assert.doesNotMatch(css, /body:has\(main\.jobs-page\) :is\([^)]*\.category-rail\)\s*\{\s*display:\s*none\s*!important;?\s*\}/);
+  assert.match(jobs, /className="jobs-category-rail" aria-label="Browse jobs by category"/);
+  assert.match(jobs, /JOB_CATEGORIES\.map\(category => <button/);
+  assert.match(css, /\.jobs-category-rail-inner[^}]*touch-action:pan-x pan-y/s);
 });
 
 test("Filtering is available only in the persistent sidebars, not duplicated in the top header", async () => {
