@@ -4564,6 +4564,7 @@ body:has(main.jobs-page) .category-rail-inner { min-height:56px !important; }
 .jobs-filter-group > summary::after { content:"＋"; color:#F36F21; font-size:18px; }
 .jobs-filter-group[open] > summary::after { content:"−"; }
 .jobs-filter-group .jobs-advanced-filters { margin-top:8px !important; }
+.jobs-filter-group:not([open]) > .jobs-advanced-filters { display:none !important; }
 .jobs-page .jobs-header-popover { top:calc(100% + 2px) !important; }
 .jobs-page .jobs-header-action-wrap { touch-action:manipulation; }
 .jobs-page .jobs-header-action-wrap > button { min-height:40px; }
