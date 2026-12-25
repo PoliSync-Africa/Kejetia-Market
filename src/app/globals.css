@@ -14544,3 +14544,263 @@ html body main.jobs-page > footer.kejetia-approved-footer *::after {
 @media (max-width: 640px) {
   html body main.jobs-page > footer.kejetia-approved-footer { margin-top: 34px !important; }
 }
+
+/* Exact Shopping Mall footer parity for Jobs (mirrors main.storefront-rebuild-v1 rules in 3tbi5gq9e_onc.css). */
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-main {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 0.9fr)) minmax(0, 1.2fr) minmax(248px, 1.35fr) !important;
+  align-items: start !important;
+  gap: 28px !important;
+  width: min(1240px, 100% - 32px) !important;
+  max-width: none !important;
+  margin: 0 auto !important;
+  padding: 32px 0 26px !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-main > section {
+  display: block !important;
+  grid-area: auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #f8fafc !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-main h2 {
+  margin: 0 0 10px !important;
+  color: #fff !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  line-height: 16px !important;
+  text-transform: uppercase !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-main > section > p,
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-main > section > small {
+  display: block !important;
+  margin: 0 0 8px !important;
+  color: #bdc1c6 !important;
+  font-size: 13px !important;
+  line-height: 19px !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-main > section > small {
+  font-size: 11px !important;
+  line-height: 16px !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-column > a {
+  display: block !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 4px 0 !important;
+  color: #dadce0 !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 19px !important;
+  text-decoration: none !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-column > a:hover {
+  color: #fff !important;
+  text-decoration: underline !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-brand .footer-brand-name {
+  display: flex !important;
+  align-items: baseline !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  margin: 0 0 8px !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.055em !important;
+  line-height: 26px !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .footer-brand-kejetia { color: #F36F21 !important; }
+html body main.jobs-page > footer.kejetia-approved-footer .footer-brand-market { color: #fff !important; }
+html body main.jobs-page > footer.kejetia-approved-footer .footer-brand-tagline {
+  color: #cbd5e1 !important;
+  font-size: 0.62em !important;
+  letter-spacing: 0.12em !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-brand > p {
+  max-width: 300px !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-social {
+  margin: 14px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-social-icons {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-social-icons > * {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  border: 1px solid #3c4043 !important;
+  border-radius: 8px !important;
+  background: #2a2b2f !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-social-icons img {
+  width: 16px !important;
+  height: 16px !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-payments {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  width: 100% !important;
+  max-width: 264px !important;
+  margin: 0 0 10px !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-payments > .kejetia-payment-logo {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 4px !important;
+  border-radius: 6px !important;
+  overflow: hidden !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-payments > .kejetia-payment-logo b {
+  margin: 0 !important;
+  color: inherit !important;
+  font-size: 9.5px !important;
+  line-height: 1 !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-payments > .kejetia-payment-logo small {
+  margin: 0 !important;
+  color: inherit !important;
+  font-size: 8px !important;
+  line-height: 1 !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-payments > .kejetia-payment-logo .kj-payment-mark {
+  display: block !important;
+  flex: 0 0 auto !important;
+  height: auto !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-payments > .kejetia-payment-logo .kj-payment-mark--mtn { width: 30px !important; }
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-payments > .kejetia-payment-logo .kj-payment-mark--visa { width: 42px !important; }
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-payments > .kejetia-payment-logo .kj-payment-mark--mastercard { width: 34px !important; }
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-payments > .kejetia-payment-mtn {
+  background: #ffcb05 !important;
+  border-color: #ffcb05 !important;
+  color: #000 !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-payments > .kejetia-payment-mtn small {
+  color: #000 !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-payments > .kejetia-payment-mastercard i {
+  position: static !important;
+  flex: 0 0 12px !important;
+  width: 12px !important;
+  height: 12px !important;
+  margin: 0 !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-payments > .kejetia-payment-mastercard i + i {
+  margin-left: -5px !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-payments > .kejetia-payment-mastercard b {
+  display: none !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-main > section.kejetia-footer-newsletter {
+  grid-column: auto !important;
+  padding: 14px !important;
+  border: 1px solid #3c4043 !important;
+  border-radius: 10px !important;
+  background: #2a2b2f !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-newsletter-email-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 36px !important;
+  margin: 2px 0 8px !important;
+  padding: 8px 12px !important;
+  line-height: 1.25 !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: #F36F21 !important;
+  color: #fff !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-newsletter-email-link:hover {
+  background: #9a430c !important;
+  color: #fff !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-bottom {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  width: min(1240px, 100% - 32px) !important;
+  max-width: none !important;
+  margin: 0 auto !important;
+  padding: 14px 0 18px !important;
+  border-top: 1px solid #3c4043 !important;
+  color: #bdc1c6 !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-bottom nav {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 16px !important;
+  padding-right: 64px !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-bottom a {
+  color: #dadce0 !important;
+  font-size: 12px !important;
+  text-decoration: none !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-bottom a:hover {
+  color: #fff !important;
+  text-decoration: underline !important;
+}
+@media (max-width: 1199px) {
+  html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-main {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 640px) {
+  html body main.jobs-page > footer.kejetia-approved-footer {
+    margin-top: 34px !important;
+  }
+  html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 22px 16px !important;
+    width: calc(100% - 24px) !important;
+    padding: 24px 0 20px !important;
+  }
+  html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-main > .kejetia-footer-brand,
+  html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-main > section.kejetia-footer-newsletter,
+  html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-main > section.kejetia-footer-payment-column {
+    grid-column: 1 / -1 !important;
+  }
+  html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-column > a {
+    padding: 6px 0 !important;
+  }
+  html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-bottom {
+    width: calc(100% - 24px) !important;
+    align-items: flex-start !important;
+    flex-direction: column !important;
+    padding-bottom: 88px !important;
+  }
+}

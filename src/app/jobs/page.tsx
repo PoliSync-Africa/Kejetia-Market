@@ -17,7 +17,7 @@ import MarketplaceAnnouncementMarquee from "@/components/MarketplaceAnnouncement
 import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
 import Link from "next/link";
 import Image from "next/image";
-import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, Headphones, MapPin, Menu, MessageCircle, Mic, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkles, Trash2, UserRound, Volume2 } from "lucide-react";
+import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, Headphones, MapPin, Menu, MessageCircle, Mic, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkles, Store, Trash2, UserRound, Volume2 } from "lucide-react";
 import { GHANA_DISTRICTS_BY_REGION } from "../../lib/ghana-districts";
 import "./jobs.css";
 import "./jobs-modern.css";
@@ -649,9 +649,9 @@ export default function JobsPage() {
         <button type="button" className={`jobs-secondary-nav__item ${listingTab === "contract" ? "is-active" : ""}`} onClick={() => { setListingTab("contract"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
           <FileText size={17} aria-hidden="true" /><span>Contract</span>
         </button>
-        <button type="button" className="jobs-secondary-nav__search" onClick={() => { document.querySelector<HTMLInputElement>(".jobs-mall-header-search input")?.focus(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
-          <Search size={17} aria-hidden="true" /><span>Search Jobs</span>
-        </button>
+        <Link href="/" className="jobs-secondary-nav__search" aria-label="Go to Shopping Mall">
+          <Store size={17} aria-hidden="true" /><span>Shopping Mall</span>
+        </Link>
       </nav>
       </MarketplaceHeader>
       <header className="jobs-hero">
