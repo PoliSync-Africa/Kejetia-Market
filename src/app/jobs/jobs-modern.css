@@ -4574,3 +4574,11 @@ html body main.jobs-page .jobs-right-rail { grid-column:2!important; grid-row:2!
  body:has(main.jobs-page) .jobs-category-rail-inner { touch-action:pan-x pan-y !important; -webkit-overflow-scrolling:touch !important; }
  .jobs-filter-group .jobs-advanced-filters { grid-template-columns:minmax(0,1fr) !important; }
 }
+
+/* Keep hover-open menus contiguous with their trigger; click/tap remains the toggle on touch screens. */
+.jobs-page .jobs-header-action-wrap > :is(.jobs-header-popover,.jobs-workspace-popover,.jobs-language-popover,.jobs-support-popover,.jobs-notification-popover) { top:calc(100% + 2px) !important; }
+.jobs-page .jobs-header-action-wrap:focus-within { z-index:1400 !important; }
+.jobs-page .jobs-header-action-wrap > button:focus-visible { outline:3px solid #F36F21 !important; outline-offset:2px !important; }
+@media (hover:none) {
+ .jobs-page .jobs-header-action-wrap:hover > :is(.jobs-header-popover,.jobs-workspace-popover,.jobs-language-popover,.jobs-support-popover,.jobs-notification-popover) { pointer-events:auto !important; }
+}
