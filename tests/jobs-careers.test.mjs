@@ -396,3 +396,12 @@ test("Jobs location filters use the maintained 261-assembly Ghana region dataset
   assert.equal(counts.length, 16, "all 16 regions are represented");
   assert.equal(counts.reduce((total, count) => total + count, 0), 261, "all 261 assemblies are represented");
 });
+
+test("workspace menu switches between Find Jobs and Shopping Mall based on the active route", () => {
+  const menu = read("src/components/WorkspaceMenuContent.tsx");
+  assert.ok(menu.includes("usePathname"), "workspace menu detects the active route");
+  assert.ok(menu.includes('pathname === "/jobs" || pathname.startsWith("/jobs/")'), "Jobs routes, including nested pages, are recognized");
+  assert.ok(menu.includes('label: "Shopping Mall", href: "/"'), "Jobs pages offer a Shopping Mall destination");
+  assert.ok(menu.includes('label: "Find Jobs", href: "/jobs#jobs-listings"'), "Mall pages offer a Find Jobs destination");
+  assert.ok(menu.includes("onNavigate={onNavigate}") || menu.includes("onClick={onNavigate}"), "navigation callback remains wired to close the menu");
+});
