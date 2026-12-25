@@ -657,7 +657,9 @@ export default function JobsPage() {
       <div className="jobs-results-layout jobs-marketplace-browse-layout">
         <aside className="jobs-filter-sidebar" aria-label="Filter jobs">
           <div className="jobs-filter-sidebar-heading"><h2><SlidersHorizontal size={20} aria-hidden="true"/> Filter Jobs</h2><button type="button" onClick={() => { setLocationFilter(""); setRegionFilter("all"); setDistrictFilter("all"); setCategoryFilter("all"); setSalaryMinFilter(""); setSalaryMaxFilter(""); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setQuery(""); void loadJobs("").catch(reason => setError(reason instanceof Error ? reason.message : "Filters could not be cleared.")); }}>Clear All</button></div>
-    <div className="jobs-advanced-filters" role="group" aria-label="Advanced job filters">
+    <details open className="jobs-filter-group">
+      <summary><strong>Job filters</strong></summary>
+      <div className="jobs-advanced-filters" role="group" aria-label="Advanced job filters">
       <label>Job Category<select value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)} aria-label="Filter by job category">
         <option value="all">All categories</option>{JOB_CATEGORIES.map(category => <option key={category} value={category}>{category}</option>)}
       </select></label>
@@ -678,6 +680,7 @@ export default function JobsPage() {
       </select></label>
       <button type="button" className="jobs-clear-filters" onClick={() => { setLocationFilter(""); setRegionFilter("all"); setDistrictFilter("all"); setCategoryFilter("all"); setSalaryMinFilter(""); setSalaryMaxFilter(""); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setQuery(""); void loadJobs("").catch(reason => setError(reason instanceof Error ? reason.message : "Filters could not be cleared.")); }}>Clear Filters</button>
     </div>
+    </details>
           <button type="button" className="jobs-filter-apply jobs-sidebar-apply" onClick={() => document.getElementById("jobs-listings")?.scrollIntoView({behavior:"smooth",block:"start"})}>Apply Filters</button>
         </aside>
         <div className="jobs-main-column">
