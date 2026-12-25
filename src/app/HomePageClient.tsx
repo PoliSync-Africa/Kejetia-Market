@@ -2063,8 +2063,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
               aria-expanded={megaMenuOpen}
               aria-controls="kejetia-category-mega-menu"
               onClick={() => {
-                // Hover may already have opened the panel without pinning it.
-                // The first click should pin the open panel, not immediately close it.
+                // Clicking toggles the category menu whether it was opened by hover or click.
                 const nextOpen = !megaMenuOpen;
 
                 if (nextOpen) {
