@@ -104,7 +104,7 @@ test("Jobs uses the exact shared two-lane announcement header, without a duplica
   assert.match(jobs, /className="header-actions jobs-mall-header-links"/);
   assert.match(jobs, /className="storefront-country-flag" role="img" aria-label="Ghana flag"/);
   assert.match(css, /\.marketplace-header-frame/);
-  assert.match(css, /@media \(max-width: 760px\)[\s\S]*grid-template-areas:\s*"menu logo filter" "search search search" "actions actions actions"/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*grid-template-areas:\s*"menu logo" "search search" "actions actions"/);
   assert.match(storefront, /<MarketplaceHeader>/, "The Mall source remains unchanged");
 });
 
