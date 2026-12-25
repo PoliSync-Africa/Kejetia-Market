@@ -4582,3 +4582,29 @@ html body main.jobs-page .marketplace-header-frame .jobs-header-filter-wrap { di
 @media (hover:none) {
  .jobs-page .jobs-header-action-wrap:hover > :is(.jobs-header-popover,.jobs-workspace-popover,.jobs-language-popover,.jobs-support-popover,.jobs-notification-popover) { pointer-events:auto !important; }
 }
+
+
+/* Force the Jobs category navigation rail to remain visibly grey against competing nav rules. */
+html body main.jobs-page nav.jobs-category-rail {
+  display:block !important;
+  background:#E5E7EB !important;
+  background-color:#E5E7EB !important;
+  border-top:1px solid #D1D5DB !important;
+  border-bottom:1px solid #C5CBD3 !important;
+  box-shadow:none !important;
+}
+html body main.jobs-page nav.jobs-category-rail > .jobs-category-rail-inner {
+  background:transparent !important;
+  background-color:transparent !important;
+}
+html body main.jobs-page nav.jobs-category-rail .jobs-category-rail-inner > button {
+  background:transparent !important;
+  color:#344054 !important;
+}
+html body main.jobs-page nav.jobs-category-rail .jobs-category-rail-inner > button:hover,
+html body main.jobs-page nav.jobs-category-rail .jobs-category-rail-inner > button.active,
+html body main.jobs-page nav.jobs-category-rail .jobs-category-rail-inner > button[aria-pressed="true"] {
+  background:#FFFFFF !important;
+  border-color:#C5CBD3 !important;
+  color:#172033 !important;
+}
