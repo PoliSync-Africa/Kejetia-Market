@@ -4612,7 +4612,6 @@ html body main.jobs-page .marketplace-header-frame .jobs-header-filter-wrap { di
   border-left-color: #F36F21 !important;
 }
 .jobs-page .jobs-panel-heading h2::after,
-.jobs-page .jobs-listings-heading h2::after,
 .jobs-page .jobs-my-records h2::after {
   content: "";
   display: block;
