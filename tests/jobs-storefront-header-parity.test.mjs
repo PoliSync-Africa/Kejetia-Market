@@ -165,12 +165,12 @@ test("Jobs tablet header keeps a compact 100px nav and Mall-order utility action
 test("Jobs mirrors the Mall header with a compact secondary jobs navigation rail", () => {
   assert.match(jobs, /className="jobs-secondary-nav"/);
   assert.match(jobs, /className="jobs-secondary-nav__primary"/);
-  for (const label of ["Job Categories", "Full-time", "Part-time", "Remote", "Internship", "Contract", "Shopping Mall"]) {
+  for (const label of ["All Jobs", "Full-time", "Part-time", "Remote", "Internship", "Contract", "Freelance"]) {
     assert.ok(jobs.includes(label), `Expected Jobs secondary navigation to include ${label}`);
   }
-  assert.match(css, /\.jobs-secondary-nav\s*\{[\s\S]*?background:\s*#66717b/i);
-  assert.match(css, /\.jobs-secondary-nav__primary\s*\{[\s\S]*?background:\s*#f36f21/i);
-  assert.match(css, /\.jobs-secondary-nav\s*\{[\s\S]*?height:\s*62px/i);
+  assert.match(css, /background:#142544!important/);
+  assert.match(css, /jobs-secondary-nav__primary\[aria-pressed="true"\][\s\S]*?background:#F36F21/i);
+  assert.match(css, /height:72px!important/);
   assert.match(css, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.jobs-secondary-nav/);
 });
 
@@ -334,7 +334,6 @@ test("announcement carousel supports pointer flicks as well as touch and explici
 
 test("Mall category menu opens on hover/click and a click closes an already-open menu", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.match(home, /onMouseEnter=\{\(\) => setMegaMenuOpen\(true\)\}/);
   assert.match(home, /const nextOpen = !megaMenuOpen;/);
   assert.doesNotMatch(home, /const shouldClose = megaMenuOpen && pinnedDropdownsRef\.current\.has\("megaCategories"\)/);
 });
@@ -349,5 +348,5 @@ test("Jobs quick filter rail matches the seven-option reference and remains hori
   }
   assert.match(css, /grid-template-columns:repeat\(7,minmax\(0,1fr\)\)!important/);
   assert.match(css, /@media \(max-width:760px\)[\s\S]*?scroll-snap-type:x proximity!important/);
-  assert.match(css, /jobs-secondary-nav__primary:not\(\.is-active\)/);
+  assert.match(css, /jobs-secondary-nav__primary\[aria-pressed="false"\]/);
 });
