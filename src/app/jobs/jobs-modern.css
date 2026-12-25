@@ -4582,3 +4582,43 @@ html body main.jobs-page .marketplace-header-frame .jobs-header-filter-wrap { di
 @media (hover:none) {
  .jobs-page .jobs-header-action-wrap:hover > :is(.jobs-header-popover,.jobs-workspace-popover,.jobs-language-popover,.jobs-support-popover,.jobs-notification-popover) { pointer-events:auto !important; }
 }
+
+
+/* Approved Jobs page heading palette: Kejetia orange + deep teal, without gradients. */
+.jobs-page .jobs-hero h1,
+.jobs-page .jobs-panel-heading h2,
+.jobs-page .jobs-listings-heading h2,
+.jobs-page .jobs-my-records h2,
+.jobs-page .jobs-workspace-heading h2,
+.jobs-page .jobs-section-heading h2 {
+  color: #102A43 !important;
+  text-wrap: balance;
+}
+.jobs-page .jobs-panel-heading h2,
+.jobs-page .jobs-listings-heading h2,
+.jobs-page .jobs-my-records h2 {
+  text-decoration-color: #F36F21;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 7px;
+}
+.jobs-page .jobs-eyebrow,
+.jobs-page .jobs-section-label,
+.jobs-page .jobs-hero .jobs-eyebrow,
+.jobs-page .jobs-listings-heading .jobs-eyebrow {
+  color: #008C87 !important;
+}
+.jobs-page .jobs-results-count,
+.jobs-page .jobs-job-type {
+  border-left-color: #F36F21 !important;
+}
+.jobs-page .jobs-panel-heading h2::after,
+.jobs-page .jobs-listings-heading h2::after,
+.jobs-page .jobs-my-records h2::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 3px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: #F36F21;
+}
