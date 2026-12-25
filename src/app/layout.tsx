@@ -24,6 +24,7 @@ import "./mobile-storefront.css";
 import "./kejetia-updates-20261220.css";
 import "./platform-visual-sharpness.css";
 import "./approved-brand-orange.css";
+import "./shared-mall-jobs-typography.css";
 import PwaRegister from "@/components/PwaRegister";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import PwaPushNotifications from "@/components/PwaPushNotifications";
