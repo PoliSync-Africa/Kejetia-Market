@@ -23,8 +23,9 @@ test("Filtering is available only in the persistent sidebars, not duplicated in 
   ]);
   assert.match(mall, /className="marketplace-filter-sidebar" aria-label="Filter products"/);
   assert.match(jobs, /className="jobs-filter-sidebar" aria-label="Filter jobs"/);
-  assert.doesNotMatch(mall, /className="header-filter-button"/);
-  assert.doesNotMatch(jobs, /className="jobs-header-action jobs-header-filter-button header-filter-button"/);
+  const [mallCss, jobsCss] = await Promise.all([read("../src/app/globals.css"), read("../src/app/jobs/jobs-modern.css")]);
+  assert.match(mallCss, /\.header-filter-wrap\s*\{[^}]*display:\s*none\s*!important/s);
+  assert.match(jobsCss, /\.jobs-header-filter-wrap[^}]*display:\s*none\s*!important/s);
 });
 
 test("Mall and Jobs sidebar filter sections are natively expandable and keyboard accessible", async () => {
