@@ -620,7 +620,7 @@ export default function JobsPage() {
         </nav>
       </div>
       <nav className="jobs-secondary-nav" aria-label="Quick job filters">
-        <button type="button" className={`jobs-secondary-nav__primary ${employmentTypeFilter === "all" && workplaceFilter === "all" ? "is-active" : ""}`} aria-pressed={employmentTypeFilter === "all" && workplaceFilter === "all"} onClick={() => { setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+        <button type="button" className="jobs-secondary-nav__primary" aria-pressed={employmentTypeFilter === "all" && workplaceFilter === "all"} onClick={() => { setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
           <BriefcaseBusiness size={18} aria-hidden="true" /><span>All Jobs</span>
         </button>
         <button type="button" className={`jobs-secondary-nav__item ${employmentTypeFilter === "full-time" ? "is-active" : ""}`} aria-pressed={employmentTypeFilter === "full-time"} onClick={() => { setEmploymentTypeFilter("full-time"); setWorkplaceFilter("all"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
