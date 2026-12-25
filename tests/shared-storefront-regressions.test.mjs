@@ -1,0 +1,50 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+
+test("Mall homepage hero and category carousels remain visible above the listings", async () => {
+  const css = await read("../src/app/globals.css");
+  assert.doesNotMatch(css, /\.fresh-home-hero,\s*html body main:has\(#products\.product-section\) \.category-rail[\s\S]{0,200}display:none!important/);
+  assert.match(css, /\.fresh-home-hero/);
+  assert.match(css, /\.category-rail/);
+});
+
+test("Jobs restores the grey category rail without hiding it route-wide", async () => {
+  const css = await read("../src/app/jobs/jobs-modern.css");
+  assert.doesNotMatch(css, /body:has\(main\.jobs-page\) :is\([^)]*\.category-rail\)\s*\{\s*display:\s*none\s*!important;?\s*\}/);
+});
+
+test("Filtering is available only in the persistent sidebars, not duplicated in the top header", async () => {
+  const [mall, jobs] = await Promise.all([
+    read("../src/app/HomePageClient.tsx"),
+    read("../src/app/jobs/page.tsx"),
+  ]);
+  assert.match(mall, /className="marketplace-filter-sidebar" aria-label="Filter products"/);
+  assert.match(jobs, /className="jobs-filter-sidebar" aria-label="Filter jobs"/);
+  assert.doesNotMatch(mall, /className="header-filter-button"/);
+  assert.doesNotMatch(jobs, /className="jobs-header-action jobs-header-filter-button header-filter-button"/);
+});
+
+test("Mall and Jobs sidebar filter sections are natively expandable and keyboard accessible", async () => {
+  const [mall, jobs] = await Promise.all([
+    read("../src/app/HomePageClient.tsx"),
+    read("../src/app/jobs/page.tsx"),
+  ]);
+  assert.match(mall, /<details[^>]*className="marketplace-filter-group"/);
+  assert.match(jobs, /<details[^>]*className="jobs-filter-group"/);
+  assert.match(mall, /<summary/);
+  assert.match(jobs, /<summary/);
+});
+
+test("touch carousels retain horizontal gestures and explicit accessible controls", async () => {
+  const [mall, css] = await Promise.all([
+    read("../src/app/HomePageClient.tsx"),
+    read("../src/app/globals.css"),
+  ]);
+  assert.match(mall, /className="fresh-home-pair"/);
+  assert.match(mall, /onPointerDown=/);
+  assert.match(mall, /onPointerUp=/);
+  assert.match(css, /\.category-rail-track[^}]*touch-action:\s*pan-x\s+pan-y/);
+});
