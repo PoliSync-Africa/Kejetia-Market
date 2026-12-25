@@ -14507,3 +14507,40 @@ textarea:focus-visible,
     text-shadow: none !important;
   }
 }
+
+/* Shared approved footer styling when rendered outside the Shopping Mall main element (e.g. Jobs). */
+html body main.jobs-page > footer.kejetia-approved-footer {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  float: none !important;
+  clear: both !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 56px 0 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  clip: auto !important;
+  clip-path: none !important;
+  content-visibility: visible !important;
+  contain: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  animation: none !important;
+  background: #171b22 !important;
+  color: #f8fafc !important;
+  border-top: 4px solid #F36F21 !important;
+  z-index: auto !important;
+}
+html body main.jobs-page > footer.kejetia-approved-footer *,
+html body main.jobs-page > footer.kejetia-approved-footer *::before,
+html body main.jobs-page > footer.kejetia-approved-footer *::after {
+  box-sizing: border-box;
+}
+@media (max-width: 640px) {
+  html body main.jobs-page > footer.kejetia-approved-footer { margin-top: 34px !important; }
+}

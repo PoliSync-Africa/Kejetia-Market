@@ -72,7 +72,7 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   assert.match(home, /Vendor Account/);
   assert.match(llms, /# Kejetia Online Mall/);
   assert.doesNotMatch(home, /Discover great finds at Kejetia Market/);
-  assert.match(home, /footer-brand-market">ONLINE<\/span><span className="footer-brand-tagline">MALL/);
+  assert.match(home + "\n" + read("../src/components/MarketplaceFooter.tsx"), /footer-brand-market">ONLINE<\/span><span className="footer-brand-tagline">MALL/);
   assert.match(guide, /<h1>Vendor Guide<\/h1>/);
   assert.match(guide, /VENDOR CENTRE/);
   assert.doesNotMatch(guide, /<h1>Seller Guide<\/h1>|SELLER CENTRE|seller account|Kejetia Market Online Shopping Mall/i);

@@ -48,7 +48,7 @@ test("phone storefront: announcements first with no arrows, Wishlist and Message
   const home = read("src/app/HomePageClient.tsx");
   assert.match(home, /counts=\{\{ wishlist: wishlist\.length, messages: messagesUnreadCount \}\}/);
   assert.match(home, /kj-header-bell-badge/, "unread notifications are counted on the header bell");
-  assert.match(home, /\{mobileLayout && <MobileServicesFooter \/>\}\n<footer id="help"/);
+  assert.match(home, /\{mobileLayout && <MobileServicesFooter \/>\}\n<MarketplaceFooter\b/);
 });
 test("seasonal promotions that are not running are left out instead of shown disabled", () => {
   const home = read("src/app/HomePageClient.tsx");

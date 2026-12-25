@@ -318,7 +318,7 @@ test("Jobs & Careers header uses a single-line wordmark and working storefront-s
   assert.ok(page.includes('<MarketplaceMessagesLink authenticated={signedIn === true}'), "Jobs header uses the shared messages control");
   const messagesLink = read("src/components/MarketplaceMessagesLink.tsx");
   assert.ok(messagesLink.includes('authenticated ? "/messages" : "/account?returnTo=%2Fmessages"'), "Messages must route to the real messages experience");
-  assert.ok(page.includes('href="/contact"'), "Support opens the real support page");
+  assert.ok(page.includes("<MarketplaceSupportMenu"), "Support uses the shared Shopping Mall support menu");
   assert.ok(page.includes('href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"'), "Profile opens the real account/profile flow");
   assert.ok(page.includes('href={signedIn === true ? "/?notifications=1" : "/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"}'), "Notifications open the storefront notification panel or its sign-in flow");
   assert.ok(page.includes("jobs-language-menu"), "language control must expose selectable languages rather than static text");

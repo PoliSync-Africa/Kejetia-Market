@@ -3318,3 +3318,14 @@ html body main.jobs-page > .jobs-shell > .marketplace-header-frame > .marketplac
 @media (max-width:760px) {
   html body main.jobs-page { padding:0 0 48px!important; }
 }
+
+/* Shared Shopping Mall footer & support menu integration on Jobs. */
+html body main.jobs-page {
+  padding-bottom: 0 !important;
+}
+html body main.jobs-page > section.kj-mobile-services {
+  margin-top: 28px !important;
+}
+html body main.jobs-page .jobs-header-action-wrap .kejetia-support-dropdown a {
+  text-decoration: none !important;
+}

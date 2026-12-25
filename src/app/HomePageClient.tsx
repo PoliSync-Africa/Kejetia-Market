@@ -4,6 +4,8 @@ import { getResponsiveHeroImageSrcSet, getResponsiveHeroImageUrl } from "@/lib/h
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import MarketplaceHeader from "@/components/MarketplaceHeader";
+import MarketplaceFooter from "@/components/MarketplaceFooter";
+import MarketplaceSupportMenu from "@/components/MarketplaceSupportMenu";
 import MarketplaceMessagesLink from "@/components/MarketplaceMessagesLink";
 import { useMarketplaceSession } from "@/hooks/useMarketplaceSession";
 import "./marketplace-header-frame.css";
@@ -33,7 +35,6 @@ import MobileBottomNav from "@/components/mobile/MobileBottomNav";
 import MobileCategoryRail from "@/components/mobile/MobileCategoryRail";
 import { MOBILE_MENU_EVENT } from "@/lib/mobile-navigation.mjs";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
-import { PaymentBrandLogo, SocialBrandIcon } from "@/components/BrandIcons";
 import { isHomeHeroSwipe } from "@/lib/carousel-swipe.mjs";
 import { SAVED_ITEM_LIFESPAN_MS, SAVED_PRODUCT_TIMES_KEY, SAVED_PRODUCTS_KEY, pruneSavedItems, restoreSavedItems, toggleSavedItem } from "@/lib/saved-items.mjs";
 import { PREFERENCE_STORAGE_KEY, emptyPreferences, parsePreferences, rankProductsByPreference, recordProductView } from "@/lib/storefront-preferences.mjs";
@@ -1995,24 +1996,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
               <Headphones size={18} strokeWidth={2} aria-hidden="true" />
               <span>Support</span>
             </button>
-            {supportMenuOpen && <div role="menu" aria-label="Kejetia customer support" className="kejetia-support-dropdown" style={{ position: "absolute", zIndex: 1200, top: "calc(100% + 8px)", right: 0, width: "min(292px, calc(100vw - 24px))", padding: "0 6px 6px", border: "1px solid #e5e7eb", borderRadius: "7px", background: "#fff", color: "#252525", boxShadow: "0 10px 28px rgba(0,0,0,.16)", overflow: "hidden" }}>
-              <div style={{ margin: "0 -6px 5px", padding: "8px 11px", background: "#F36F21", color: "#202124", fontSize: "12px", fontWeight: 500, lineHeight: 1.3 }}>Customer support</div>
-              {[
-                { label: "Support centre", detail: "Account and shopping help", href: "/help", icon: <Headphones size={16} /> },
-                { label: "Kejetia AI Chat Bot", detail: "Ask questions and get guided help", href: "/support/ai", icon: <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><linearGradient id="kejetia-ai-sparkle-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#4285F4" /><stop offset="42%" stopColor="#A142F4" /><stop offset="72%" stopColor="#EA4335" /><stop offset="100%" stopColor="#FBBC04" /></linearGradient></defs><path d="M12 1.5C13.7 7.2 16.8 10.3 22.5 12C16.8 13.7 13.7 16.8 12 22.5C10.3 16.8 7.2 13.7 1.5 12C7.2 10.3 10.3 7.2 12 1.5Z" fill="url(#kejetia-ai-sparkle-gradient)" /></svg> },
-                { label: "Chat on WhatsApp", detail: "Get help through WhatsApp", href: "https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support", external: true, icon: <WhatsAppIcon size={16} /> },
-                { label: "Email support", detail: "Email our customer care team", href: "mailto:support@kejetiaonlinemall.com", external: true, icon: <Headphones size={16} /> },
-                { label: "Safety centre", detail: "Shop safely and avoid scams", href: "/legal/support-policy", icon: <ShieldCheck size={16} /> },
-                { label: "Purchase guidance", detail: "Learn about buying, returns, and dispute resolution", href: "/legal/support-policy", icon: <PackageCheck size={16} /> }
-              ].map((item) => {
-                const style = { display: "flex", alignItems: "center", gap: "9px", width: "100%", minHeight: "38px", padding: "6px 8px", borderRadius: "5px", color: "#30343a", textDecoration: "none" as const, fontWeight: 400 };
-                const copy = <span style={{ display: "flex", flexDirection: "column", gap: "2px", textAlign: "left", minWidth: 0 }}><span style={{ fontSize: "12px", fontWeight: 400, lineHeight: 1.25 }}>{item.label}</span><small style={{ fontSize: "10px", fontWeight: 400, lineHeight: 1.25, color: "#737b85" }}>{item.detail}</small></span>;
-                if ("external" in item && item.external) return <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</a>;
-                return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</Link>;
-                if ("external" in item && item.external) return <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => closeDropdownByUser("supportMenu", setSupportMenuOpen)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</a>;
-                return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => closeDropdownByUser("supportMenu", setSupportMenuOpen)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</Link>;
-              })}
-            </div>}
+            {supportMenuOpen && <MarketplaceSupportMenu onSelect={() => closeDropdownByUser("supportMenu", setSupportMenuOpen)} />}
           </div>
             <MarketplaceMessagesLink
               authenticated={isAuthenticated}
@@ -2670,64 +2654,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
 
       
 {mobileLayout && <MobileServicesFooter />}
-<footer id="help" className="footer footer-premium kejetia-approved-footer">
-  <div className="container kejetia-footer-main">
-    <section className="kejetia-footer-brand" aria-label="Kejetia Online Mall">
-      <div className="footer-brand-name" role="img" aria-label="Kejetia Online Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">ONLINE</span><span className="footer-brand-tagline">MALL</span></div>
-      <p>Discover quality finds from Ghanaian businesses and connect directly with vendors.</p>
-      <div className="kejetia-footer-social">
-        <h2>{t("socialMedia")}</h2>
-        <div className="kejetia-footer-social-icons" role="group" aria-label={t("socialMedia")}>
-          <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support" title="WhatsApp"><SocialBrandIcon brand="whatsapp" size={20} /><span className="kejetia-visually-hidden">WhatsApp support</span></a>
-          <span role="img" aria-label="Facebook" title="Facebook"><SocialBrandIcon brand="facebook" size={20} /></span>
-          <span role="img" aria-label="X" title="X"><SocialBrandIcon brand="x" size={18} /></span>
-          <a href="https://www.tiktok.com/@kejetia.online.ma?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><SocialBrandIcon brand="tiktok" size={20} /><span className="kejetia-visually-hidden">Kejetia Online Mall on TikTok</span></a>
-          <span role="img" aria-label="Instagram" title="Instagram"><SocialBrandIcon brand="instagram" size={20} /></span>
-          <span role="img" aria-label="LinkedIn" title="LinkedIn"><SocialBrandIcon brand="linkedin" size={20} /></span>
-        </div>
-      </div>
-    </section>
-    <section className="kejetia-footer-column" aria-labelledby="kejetia-footer-customer">
-      <h2 id="kejetia-footer-customer">Customer support</h2>
-      <Link href="/help">Help centre</Link>
-      <Link href="/legal/support-policy">Customer support</Link>
-      <Link href="/orders">Track an order</Link>
-      <Link href="/legal/returns">Returns &amp; refunds</Link>
-      <Link href="mailto:support@kejetiaonlinemall.com">Contact us</Link>
-    </section>
-    <section className="kejetia-footer-column" aria-labelledby="kejetia-footer-vendors">
-      <h2 id="kejetia-footer-vendors">Vendor resources</h2>
-      <Link href="/seller/register">Become a vendor</Link>
-      <Link href="/seller-guide">Vendor guide</Link>
-      <Link href="/seller-policies">Vendor policies</Link>
-      <Link href="/advertise">Promotion services</Link>
-      <Link href="/seller">Vendor workspace</Link>
-    </section>
-    <section className="kejetia-footer-column kejetia-footer-payment-column" aria-labelledby="kejetia-footer-payment">
-      <h2 id="kejetia-footer-payment">We accept</h2>
-      <p className="kejetia-footer-payment-copy">Mobile money and card payment options</p>
-      <div className="kejetia-footer-payments" aria-label="Payment methods">
-        <span className="kejetia-payment-logo kejetia-payment-mtn" role="img" aria-label="MTN Mobile Money"><PaymentBrandLogo brand="mtn" /><small>MoMo</small></span>
-        <span className="kejetia-payment-logo kejetia-payment-telecel" role="img" aria-label="Telecel Cash"><PaymentBrandLogo brand="telecel" /></span>
-        <span className="kejetia-payment-logo kejetia-payment-at" role="img" aria-label="AT Money"><PaymentBrandLogo brand="at" /></span>
-        <span className="kejetia-payment-logo kejetia-payment-visa" role="img" aria-label="Visa"><PaymentBrandLogo brand="visa" /></span>
-        <span className="kejetia-payment-logo kejetia-payment-mastercard" role="img" aria-label="Mastercard"><PaymentBrandLogo brand="mastercard" /></span>
-      </div>
-      <Link href="/policies">Payment and platform policies</Link>
-    </section>
-    <section className="kejetia-footer-newsletter" aria-labelledby="kejetia-footer-newsletter-title">
-      <h2 id="kejetia-footer-newsletter-title">Stay in the loop</h2>
-      <p>Get marketplace news, new features and promotional updates.</p>
-      <p className="kejetia-newsletter-contact">Newsletter sign-up is not available yet. Contact support for marketplace updates.</p>
-      <a className="kejetia-newsletter-email-link" href="mailto:support@kejetiaonlinemall.com?subject=Newsletter%20updates">Contact support about updates</a>
-      <small>No subscription is created by clicking this link.</small>
-    </section>
-  </div>
-  <div className="container kejetia-footer-bottom">
-    <span>© {new Date().getFullYear()} Kejetia Online Mall. {t("allRightsReserved")}</span>
-    <nav aria-label="Legal links"><Link href="/policies">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/cookies">Cookie preferences</Link></nav>
-  </div>
-</footer>
+<MarketplaceFooter socialMediaLabel={t("socialMedia")} allRightsReservedLabel={t("allRightsReserved")} />
 
 
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label={t("closeMessage")} onClick={() => setNotice("")}><X size={16} /></button></div>}

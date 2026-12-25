@@ -282,22 +282,25 @@ test("header contains continuous announcements, black service ticker, support, a
   assert.match(home, /className="header-support-menu-wrap"/);
   assert.match(home, /className="header-action header-support-action"/);
   assert.match(home, /aria-haspopup="menu"/);
-  assert.match(home, /aria-label="Kejetia customer support"/);
-  assert.match(home, /Support centre/);
-  assert.match(home, /Safety centre/);
-  assert.match(home, /Kejetia AI Chat Bot/);
-  assert.ok(home.includes('href: "/support/ai"'));
+  const supportMenu = await readFile(new URL("../src/components/MarketplaceSupportMenu.tsx", import.meta.url), "utf8");
+  assert.match(home, /<MarketplaceSupportMenu\b/);
+  assert.match(supportMenu, /aria-label="Kejetia customer support"/);
+  assert.match(supportMenu, /Support centre/);
+  assert.match(supportMenu, /Safety centre/);
+  assert.match(supportMenu, /Kejetia AI Chat Bot/);
+  assert.ok(supportMenu.includes('href: "/support/ai"'));
   assert.doesNotMatch(home, /In-app messages/);
-  assert.match(home, /Chat on WhatsApp/);
-  assert.match(home, /wa\.me\/233540992581/);
-  assert.match(home, /Email support/);
-  assert.match(home, /mailto:support@kejetiaonlinemall\.com/);
-  assert.doesNotMatch(home, /label: "Message support"/);
-  assert.doesNotMatch(home, /label: "Privacy policy"|label: "Terms of use"|label: "Message support"/);
-  assert.equal((home.match(/label: "(?:Support centre|Kejetia AI Chat Bot|Chat on WhatsApp|Email support|Safety centre|Purchase guidance)"/g) || []).length, 6);
-  assert.equal((home.match(/label: "Kejetia AI Chat Bot"/g) || []).length, 1);
-  assert.match(home, /label: "Kejetia AI Chat Bot".*kejetia-ai-sparkle-gradient/);
-  assert.ok(home.includes('label: "Purchase guidance", detail: "Learn about buying, returns, and dispute resolution", href: "/legal/support-policy", icon: <PackageCheck size={16} />'));
+  assert.match(supportMenu, /Chat on WhatsApp/);
+  assert.match(supportMenu, /wa\.me\/233540992581/);
+  assert.match(supportMenu, /Email support/);
+  assert.match(supportMenu, /mailto:support@kejetiaonlinemall\.com/);
+  assert.doesNotMatch(supportMenu, /label: "Message support"/);
+  assert.doesNotMatch(supportMenu, /label: "Privacy policy"|label: "Terms of use"|label: "Message support"/);
+  assert.equal((supportMenu.match(/label: "(?:Support centre|Kejetia AI Chat Bot|Chat on WhatsApp|Email support|Safety centre|Purchase guidance)"/g) || []).length, 6);
+  assert.equal((supportMenu.match(/label: "Kejetia AI Chat Bot"/g) || []).length, 1);
+  assert.match(supportMenu, /label: "Kejetia AI Chat Bot"/);
+  assert.match(supportMenu, /kejetia-ai-sparkle-gradient/);
+  assert.ok(supportMenu.includes('label: "Purchase guidance", detail: "Learn about buying, returns, and dispute resolution", href: "/legal/support-policy"'));
   assert.match(home, /Support and help centre/);
   assert.match(home, /className="trust-strip kejetia-benefits-strip"/);
   assert.doesNotMatch(home, /aria-label="Browse product categories"/);
@@ -491,7 +494,7 @@ test("dismissed wishlist clears saved URL flag while preserving unrelated URL st
 
 
 test("support menu omits Message support while internal options retain Next.js navigation", async () => {
-  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const home = await readFile(new URL("../src/components/MarketplaceSupportMenu.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(
     home,
     /label:\s*"Message support"/,
@@ -499,7 +502,7 @@ test("support menu omits Message support while internal options retain Next.js n
   );
   assert.match(
     home,
-    /return <Link key=\{item\.label\} role="menuitem" href=\{item\.href\}/,
+    /return \(\s*<Link key=\{item\.label\} role="menuitem" href=\{item\.href\}/,
     "internal support menu destinations should be passed to Next.js Link"
   );
 });
@@ -538,7 +541,7 @@ test("in-panel dismissals clear the matching dropdown pin", async () => {
   assert.match(home, /className="workspace-menu-panel workspace-menu-panel-grouped"[\s\S]*?closeDropdownByUser\("workspace", setMobileMenu\)/);
   assert.match(home, /function closeDropdownByUser\(key: string, setOpen: \(open: boolean\) => void\)[\s\S]*?pinnedDropdownsRef\.current\.delete\(key\);[\s\S]*?setOpen\(false\)/);
   assert.ok(home.includes('onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}'));
-  assert.ok(home.includes('onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}'));
+  assert.ok(home.includes('onSelect={() => closeDropdownByUser("supportMenu", setSupportMenuOpen)}'));
   assert.ok(home.includes('pinnedDropdownsRef.current.delete("wishlistMenu")'));
   assert.ok(home.includes('pinnedDropdownsRef.current.delete("filters")'));
 });
@@ -587,7 +590,7 @@ test("dropdown pointer leave uses a short grace period and preserves pinned menu
 test("menu click-close paths clear their pin and category trigger sits above backdrop", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
-  assert.match(home, /onClick=\{\(\) => closeDropdownByUser\("supportMenu", setSupportMenuOpen\)\}/);
+  assert.match(home, /onSelect=\{\(\) => closeDropdownByUser\("supportMenu", setSupportMenuOpen\)\}/);
   assert.match(home, /onClick=\{\(\) => closeDropdownByUser\("accountMenu", setAccountSwitcherOpen\)\}/);
   assert.match(css, /html body main\.storefront-rebuild-v1 \.kejetia-category-mega-trigger\s*\{[\s\S]*?z-index: 10042 !important/);
 });
