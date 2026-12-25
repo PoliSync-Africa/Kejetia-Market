@@ -619,29 +619,7 @@ export default function JobsPage() {
           <Link href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile" className="jobs-profile-action header-action account-header-action" aria-label={signedIn === true ? "Profile" : "Sign in"} title={signedIn === true ? "Profile" : "Sign in"}><UserRound size={17} aria-hidden="true"/><span>{signedIn === true ? "Profile" : "Sign in"}</span></Link>
         </nav>
       </div>
-      <nav className="jobs-secondary-nav" aria-label="Quick job filters">
-        <button type="button" className="jobs-secondary-nav__primary" aria-pressed={employmentTypeFilter === "all" && workplaceFilter === "all"} onClick={() => { setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-          <BriefcaseBusiness size={18} aria-hidden="true" /><span>All Jobs</span>
-        </button>
-        <button type="button" className={`jobs-secondary-nav__item ${employmentTypeFilter === "full-time" ? "is-active" : ""}`} aria-pressed={employmentTypeFilter === "full-time"} onClick={() => { setEmploymentTypeFilter("full-time"); setWorkplaceFilter("all"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-          <BriefcaseBusiness size={17} aria-hidden="true" /><span>Full-time</span>
-        </button>
-        <button type="button" className={`jobs-secondary-nav__item ${employmentTypeFilter === "part-time" ? "is-active" : ""}`} aria-pressed={employmentTypeFilter === "part-time"} onClick={() => { setEmploymentTypeFilter("part-time"); setWorkplaceFilter("all"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-          <Clock3 size={17} aria-hidden="true" /><span>Part-time</span>
-        </button>
-        <button type="button" className={`jobs-secondary-nav__item ${workplaceFilter === "remote" ? "is-active" : ""}`} aria-pressed={workplaceFilter === "remote"} onClick={() => { setEmploymentTypeFilter("all"); setWorkplaceFilter("remote"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-          <MapPin size={17} aria-hidden="true" /><span>Remote</span>
-        </button>
-        <button type="button" className={`jobs-secondary-nav__item ${employmentTypeFilter === "internship" ? "is-active" : ""}`} aria-pressed={employmentTypeFilter === "internship"} onClick={() => { setEmploymentTypeFilter("internship"); setWorkplaceFilter("all"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-          <ShieldCheck size={17} aria-hidden="true" /><span>Internship</span>
-        </button>
-        <button type="button" className={`jobs-secondary-nav__item ${employmentTypeFilter === "contract" ? "is-active" : ""}`} aria-pressed={employmentTypeFilter === "contract"} onClick={() => { setEmploymentTypeFilter("contract"); setWorkplaceFilter("all"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-          <FileText size={17} aria-hidden="true" /><span>Contract</span>
-        </button>
-        <button type="button" className={`jobs-secondary-nav__item ${employmentTypeFilter === "freelance" ? "is-active" : ""}`} aria-pressed={employmentTypeFilter === "freelance"} onClick={() => { setEmploymentTypeFilter("freelance"); setWorkplaceFilter("all"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-          <UserRound size={17} aria-hidden="true" /><span>Freelance</span>
-        </button>
-      </nav>
+
       </MarketplaceHeader>
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
@@ -676,31 +654,35 @@ export default function JobsPage() {
         </section>
       </div>}
 
+      <section className="jobs-filter-panel" aria-label="Search and filter job listings">
+    <form className="jobs-search jobs-listing-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search job titles, skills or locations" aria-label="Search published jobs"/><button type="submit">Search jobs</button></form>
+    <div className="jobs-advanced-filters" role="group" aria-label="Advanced job filters">
+      <label>Categories<select value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)} aria-label="Filter by job category">
+        <option value="all">All categories</option>{JOB_CATEGORIES.map(category => <option key={category} value={category}>{category}</option>)}
+      </select></label>
+      <label>Location<input value={locationFilter} onChange={event => setLocationFilter(event.target.value)} placeholder="City, town or keyword" aria-label="Filter by location"/></label>
+      <label>All Regions<select value={regionFilter} onChange={event => { setRegionFilter(event.target.value); setDistrictFilter("all"); }} aria-label="Filter by Ghana region">
+        <option value="all">All Regions</option><option>Ahafo</option><option>Ashanti</option><option>Bono</option><option>Bono East</option><option>Central</option><option>Eastern</option><option>Greater Accra</option><option>North East</option><option>Northern</option><option>Oti</option><option>Savannah</option><option>Upper East</option><option>Upper West</option><option>Volta</option><option>Western</option><option>Western North</option>
+      </select></label>
+      <label>All Districts<select value={districtFilter} onChange={event => setDistrictFilter(event.target.value)} aria-label="Filter by district or town">
+        <option value="all">All Districts</option>{districtOptions.map(district => <option key={district} value={district}>{district}</option>)}
+      </select></label>
+      <label>Minimum salary (GH₵/month)<input type="number" min="0" max="1000000" inputMode="numeric" value={salaryMinFilter} onChange={event => setSalaryMinFilter(event.target.value)} placeholder="No minimum" aria-label="Filter by minimum monthly salary"/></label>
+      <label>Maximum salary (GH₵/month)<input type="number" min="0" max="1000000" inputMode="numeric" value={salaryMaxFilter} onChange={event => setSalaryMaxFilter(event.target.value)} placeholder="No maximum" aria-label="Filter by maximum monthly salary"/></label>
+      <label>Employment type<select value={employmentTypeFilter} onChange={event => setEmploymentTypeFilter(event.target.value)} aria-label="Filter by employment type">
+        <option value="all">All employment types</option><option value="full-time">Full-time</option><option value="part-time">Part-time</option><option value="internship">Internship</option><option value="contract">Contract</option><option value="freelance">Freelance</option><option value="temporary">Temporary</option><option value="volunteer">Volunteer</option>
+      </select></label>
+      <label>Work arrangement<select value={workplaceFilter} onChange={event => setWorkplaceFilter(event.target.value)} aria-label="Filter by work arrangement">
+        <option value="all">All arrangements</option><option value="on-site">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option>
+      </select></label>
+      <button type="button" className="jobs-clear-filters" onClick={() => { setLocationFilter(""); setRegionFilter("all"); setDistrictFilter("all"); setCategoryFilter("all"); setSalaryMinFilter(""); setSalaryMaxFilter(""); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setQuery(""); void loadJobs("").catch(reason => setError(reason instanceof Error ? reason.message : "Filters could not be cleared.")); }}>Clear Filters</button>
+    </div>
+      </section>
+
       <div className="jobs-results-layout"><div className="jobs-main-column">
       <section className="jobs-listings" id="jobs-listings">
         <div className="jobs-listings-heading"><div><span className="jobs-section-label">FIND YOUR NEXT ROLE</span><h2>Explore published jobs</h2><p>Browse current vacancies and narrow the results to the opportunity you want.</p></div><span className="jobs-results-count">{visibleJobs.length} {visibleJobs.length === 1 ? "job" : "jobs"}</span></div>
-        <form className="jobs-search jobs-listing-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search job titles, skills or locations" aria-label="Search published jobs"/><button type="submit">Search jobs</button></form>
-        <div className="jobs-advanced-filters" role="group" aria-label="Advanced job filters">
-          <label>Categories<select value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)} aria-label="Filter by job category">
-            <option value="all">All categories</option>{JOB_CATEGORIES.map(category => <option key={category} value={category}>{category}</option>)}
-          </select></label>
-          <label>Location<input value={locationFilter} onChange={event => setLocationFilter(event.target.value)} placeholder="City, town or keyword" aria-label="Filter by location"/></label>
-          <label>All Regions<select value={regionFilter} onChange={event => { setRegionFilter(event.target.value); setDistrictFilter("all"); }} aria-label="Filter by Ghana region">
-            <option value="all">All Regions</option><option>Ahafo</option><option>Ashanti</option><option>Bono</option><option>Bono East</option><option>Central</option><option>Eastern</option><option>Greater Accra</option><option>North East</option><option>Northern</option><option>Oti</option><option>Savannah</option><option>Upper East</option><option>Upper West</option><option>Volta</option><option>Western</option><option>Western North</option>
-          </select></label>
-          <label>All Districts<select value={districtFilter} onChange={event => setDistrictFilter(event.target.value)} aria-label="Filter by district or town">
-            <option value="all">All Districts</option>{districtOptions.map(district => <option key={district} value={district}>{district}</option>)}
-          </select></label>
-          <label>Minimum salary (GH₵/month)<input type="number" min="0" max="1000000" inputMode="numeric" value={salaryMinFilter} onChange={event => setSalaryMinFilter(event.target.value)} placeholder="No minimum" aria-label="Filter by minimum monthly salary"/></label>
-          <label>Maximum salary (GH₵/month)<input type="number" min="0" max="1000000" inputMode="numeric" value={salaryMaxFilter} onChange={event => setSalaryMaxFilter(event.target.value)} placeholder="No maximum" aria-label="Filter by maximum monthly salary"/></label>
-          <label>Employment type<select value={employmentTypeFilter} onChange={event => setEmploymentTypeFilter(event.target.value)} aria-label="Filter by employment type">
-            <option value="all">All employment types</option><option value="full-time">Full-time</option><option value="part-time">Part-time</option><option value="internship">Internship</option><option value="contract">Contract</option><option value="freelance">Freelance</option><option value="temporary">Temporary</option><option value="volunteer">Volunteer</option>
-          </select></label>
-          <label>Work arrangement<select value={workplaceFilter} onChange={event => setWorkplaceFilter(event.target.value)} aria-label="Filter by work arrangement">
-            <option value="all">All arrangements</option><option value="on-site">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option>
-          </select></label>
-          <button type="button" className="jobs-clear-filters" onClick={() => { setLocationFilter(""); setRegionFilter("all"); setDistrictFilter("all"); setCategoryFilter("all"); setSalaryMinFilter(""); setSalaryMaxFilter(""); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setQuery(""); void loadJobs("").catch(reason => setError(reason instanceof Error ? reason.message : "Filters could not be cleared.")); }}>Clear Filters</button>
-        </div>
+
         {visibleJobs.length === 0 ? <div className="jobs-no-results"><BriefcaseBusiness size={25}/><strong>No published vacancies found</strong><p>Try another search, or save a vacancy draft if you are hiring.</p></div> : <div className="jobs-vacancy-grid">{visibleJobs.map(job => {
           const methods = Array.isArray(job.applicationMethods) ? job.applicationMethods : [];
           return <article className="jobs-vacancy-card" key={job.id}><span className="jobs-job-type">{String(job.employmentType || "Opportunity").replaceAll("-", " ")}</span><h3>{job.title}</h3><p className="jobs-employer">{job.employerName || "Employer"}</p><p className="jobs-location"><MapPin size={15}/>{job.location || "Ghana"}</p>{(job.salaryMin != null || job.salaryMax != null) && job.salaryDisclosure !== "not_disclosed" && <p className="jobs-salary">{job.salaryMin != null && job.salaryMax != null ? `GH₵${Number(job.salaryMin).toLocaleString("en-GH")}–${Number(job.salaryMax).toLocaleString("en-GH")} / month` : job.salaryMin != null ? `From GH₵${Number(job.salaryMin).toLocaleString("en-GH")} / month` : `Up to GH₵${Number(job.salaryMax).toLocaleString("en-GH")} / month`}</p>}<p className="jobs-description">{job.description || "See the vacancy details for more information."}</p><div className="jobs-card-footer"><span>Published {displayDate(job.publishedAt)}</span><span>Expires {displayDate(job.expiresAt)}</span></div>{job.workplaceArrangement && <span className="jobs-workplace">{job.workplaceArrangement}</span>}
