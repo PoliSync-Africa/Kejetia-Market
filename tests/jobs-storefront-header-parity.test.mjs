@@ -162,16 +162,13 @@ test("Jobs tablet header keeps a compact 100px nav and Mall-order utility action
 });
 
 
-test("Jobs mirrors the Mall header with a compact secondary jobs navigation rail", () => {
-  assert.match(jobs, /className="jobs-secondary-nav"/);
-  assert.match(jobs, /className="jobs-secondary-nav__primary"/);
-  for (const label of ["All Jobs", "Full-time", "Part-time", "Remote", "Internship", "Contract", "Freelance"]) {
-    assert.ok(jobs.includes(label), `Expected Jobs secondary navigation to include ${label}`);
-  }
-  assert.match(css, /background:#142544!important/);
-  assert.match(css, /jobs-secondary-nav__primary\[aria-pressed="true"\][\s\S]*?background:#F36F21/i);
-  assert.match(css, /height:72px!important/);
-  assert.match(css, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.jobs-secondary-nav/);
+test("Jobs keeps the shared grey category bar and removes the duplicate employment-category rail", () => {
+  assert.doesNotMatch(jobs, /className="jobs-secondary-nav"/);
+  assert.match(jobs, /className="jobs-filter-panel" aria-label="Search and filter job listings"/);
+  assert.match(jobs, /className="jobs-advanced-filters" role="group" aria-label="Advanced job filters"/);
+  assert.match(css, /jobs-filter-panel[\s\S]*?background:#fff!important/);
+  assert.match(css, /jobs-filter-panel \.jobs-clear-filters \{ background:#F36F21!important; color:#fff!important/);
+  assert.match(css, /@media \(max-width:760px\)[\s\S]*?jobs-filter-panel \.jobs-advanced-filters \{ grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
 });
 
 
@@ -339,14 +336,12 @@ test("Mall category menu opens on hover/click and a click closes an already-open
 });
 
 
-test("Jobs quick filter rail matches the seven-option reference and remains horizontally touch-scrollable", async () => {
+test("Jobs filter panel is the single replacement for duplicated category buttons and fits narrow screens", async () => {
   const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
-  assert.match(jobs, /aria-label="Quick job filters"/);
-  for (const label of ["All Jobs", "Full-time", "Part-time", "Remote", "Internship", "Contract", "Freelance"]) {
-    assert.ok(jobs.includes(">" + label + "</span>"), "Missing quick filter " + label);
-  }
-  assert.match(css, /grid-template-columns:repeat\(7,minmax\(0,1fr\)\)!important/);
-  assert.match(css, /@media \(max-width:760px\)[\s\S]*?scroll-snap-type:x proximity!important/);
-  assert.match(css, /jobs-secondary-nav__primary\[aria-pressed="false"\]/);
+  assert.doesNotMatch(jobs, /className="jobs-secondary-nav"/);
+  assert.match(jobs, /className="jobs-filter-panel"/);
+  assert.match(css, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
+  assert.match(css, /@media \(max-width:760px\)[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
+  assert.match(css, /@media \(max-width:380px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/);
 });
