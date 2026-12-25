@@ -4420,12 +4420,17 @@ html body main.jobs-page .jobs-secondary-nav > button:focus-visible { outline:3p
  html body main.jobs-page .jobs-secondary-nav > button { min-width:126px!important; height:58px!important; padding:0 12px!important; font-size:13px!important; scroll-snap-align:start!important; }
 }
 
-html body main.jobs-page .jobs-secondary-nav > .jobs-secondary-nav__primary:not(.is-active) {
+html body main.jobs-page .jobs-secondary-nav > .jobs-secondary-nav__primary[aria-pressed="false"] {
   background:#142544!important;
   justify-content:center!important;
   padding-inline:10px!important;
 }
-html body main.jobs-page .jobs-secondary-nav > .jobs-secondary-nav__primary:not(.is-active):hover,
-html body main.jobs-page .jobs-secondary-nav > .jobs-secondary-nav__primary:not(.is-active):focus-visible {
+html body main.jobs-page .jobs-secondary-nav > .jobs-secondary-nav__primary[aria-pressed="false"]:hover,
+html body main.jobs-page .jobs-secondary-nav > .jobs-secondary-nav__primary[aria-pressed="false"]:focus-visible {
   background:#203653!important;
 }
+
+html body main.jobs-page .jobs-secondary-nav > .jobs-secondary-nav__primary[aria-pressed="true"] { background:#F36F21!important; color:#fff!important; }
+html body main.jobs-page .jobs-secondary-nav > .jobs-secondary-nav__primary[aria-pressed="false"] { background:#142544!important; color:#fff!important; }
+html body main.jobs-page .jobs-secondary-nav > .jobs-secondary-nav__primary[aria-pressed="false"]:hover,
+html body main.jobs-page .jobs-secondary-nav > .jobs-secondary-nav__primary[aria-pressed="false"]:focus-visible { background:#203653!important; }
