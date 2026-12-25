@@ -5,10 +5,10 @@ import { readFile } from "node:fs/promises";
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
 test("Mall homepage hero and category carousels remain visible above the listings", async () => {
-  const css = await read("../src/app/globals.css");
+  const [css, mall] = await Promise.all([read("../src/app/globals.css"), read("../src/app/HomePageClient.tsx")]);
   assert.doesNotMatch(css, /\.fresh-home-hero,\s*html body main:has\(#products\.product-section\) \.category-rail[\s\S]{0,200}display:none!important/);
-  assert.match(css, /\.fresh-home-hero/);
-  assert.match(css, /\.category-rail/);
+  assert.match(mall, /className="fresh-home-hero"/);
+  assert.match(mall, /className="category-rail"/);
 });
 
 test("Jobs restores the grey category rail without hiding it route-wide", async () => {
