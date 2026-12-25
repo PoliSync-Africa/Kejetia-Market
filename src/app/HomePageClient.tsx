@@ -2495,6 +2495,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
           </>}
         </div>}
           </div>
+        </div>
       </section>
 
 
