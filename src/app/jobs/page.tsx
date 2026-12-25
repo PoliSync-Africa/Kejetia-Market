@@ -100,7 +100,6 @@ export default function JobsPage() {
     document.addEventListener("keydown", closeOnEscape);
     return () => { document.removeEventListener("pointerdown", closeOutside); document.removeEventListener("keydown", closeOnEscape); };
   }, [headerPopover]);
-  const [listingTab, setListingTab] = useState<"all" | "full-time" | "part-time" | "remote" | "internship" | "contract" | "freelance">("all");
   const [content, setContent] = useState<Record<string, unknown>>(emptyContent("seeker_profile"));
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [jobs, setJobs] = useState<Vacancy[]>([]);
@@ -127,14 +126,6 @@ export default function JobsPage() {
   const visibleJobs = useMemo(() => {
     let results = [...jobs];
     const normalizeFilterValue = (value: unknown) => String(value || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
-    if (listingTab === "remote") {
-      results = results.filter(job => ["remote", "fully-remote"].includes(normalizeFilterValue(job.workplaceArrangement)));
-    } else if (listingTab !== "all") {
-      results = results.filter(job => {
-        const type = normalizeFilterValue(job.employmentType);
-        return listingTab === "full-time" ? type === "full-time" || type === "fulltime" : type === listingTab;
-      });
-    }
     const normalizedLocation = locationFilter.trim().toLowerCase();
     if (normalizedLocation) results = results.filter(job => String(job.location || "").toLowerCase().includes(normalizedLocation));
     if (regionFilter !== "all" && districtFilter === "all") results = results.filter(job => String(job.location || "").toLowerCase().includes(regionFilter.toLowerCase()));
@@ -160,7 +151,7 @@ export default function JobsPage() {
       });
     }
     return results;
-  }, [jobs, listingTab, locationFilter, regionFilter, districtFilter, categoryFilter, salaryMinFilter, salaryMaxFilter, employmentTypeFilter, workplaceFilter]);
+  }, [jobs, locationFilter, regionFilter, districtFilter, categoryFilter, salaryMinFilter, salaryMaxFilter, employmentTypeFilter, workplaceFilter]);
 
   useEffect(() => {
     if (!postChooserOpen) return;
@@ -689,13 +680,7 @@ export default function JobsPage() {
 
       <div className="jobs-results-layout"><div className="jobs-main-column">
       <section className="jobs-listings" id="jobs-listings">
-        <div className="jobs-listings-heading"><div><span className="jobs-section-label">FIND YOUR NEXT ROLE</span><h2>{listingTab === "all" ? "Explore published jobs" : listingTab === "remote" ? "Remote jobs" : listingTab === "full-time" ? "Full-time jobs" : listingTab === "part-time" ? "Part-time jobs" : listingTab === "internship" ? "Internship jobs" : listingTab === "contract" ? "Contract jobs" : "Freelance jobs"}</h2><p>Browse current vacancies and narrow the results to the opportunity you want.</p></div><span className="jobs-results-count">{visibleJobs.length} {visibleJobs.length === 1 ? "job" : "jobs"}</span></div>
-        <div className="jobs-listing-tabs" role="group" aria-label="Filter job listings">
-          {(["all", "full-time", "part-time", "remote", "internship", "contract", "freelance"] as const).map(tab => {
-            const labels = { all: "All Jobs", "full-time": "Full-time", "part-time": "Part-time", remote: "Remote", internship: "Internship", contract: "Contract", freelance: "Freelance" };
-            return <button key={tab} type="button" className={listingTab === tab ? "active" : ""} aria-pressed={listingTab === tab} onClick={() => setListingTab(tab)}>{labels[tab]}</button>;
-          })}
-        </div>
+        <div className="jobs-listings-heading"><div><span className="jobs-section-label">FIND YOUR NEXT ROLE</span><h2>Explore published jobs</h2><p>Browse current vacancies and narrow the results to the opportunity you want.</p></div><span className="jobs-results-count">{visibleJobs.length} {visibleJobs.length === 1 ? "job" : "jobs"}</span></div>
         <form className="jobs-search jobs-listing-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search job titles, skills or locations" aria-label="Search published jobs"/><button type="submit">Search jobs</button></form>
         <div className="jobs-advanced-filters" role="group" aria-label="Advanced job filters">
           <label>Categories<select value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)} aria-label="Filter by job category">
@@ -716,7 +701,7 @@ export default function JobsPage() {
           <label>Work arrangement<select value={workplaceFilter} onChange={event => setWorkplaceFilter(event.target.value)} aria-label="Filter by work arrangement">
             <option value="all">All arrangements</option><option value="on-site">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option>
           </select></label>
-          <button type="button" className="jobs-clear-filters" onClick={() => { setLocationFilter(""); setRegionFilter("all"); setDistrictFilter("all"); setCategoryFilter("all"); setSalaryMinFilter(""); setSalaryMaxFilter(""); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setListingTab("all"); setQuery(""); void loadJobs("").catch(reason => setError(reason instanceof Error ? reason.message : "Filters could not be cleared.")); }}>Clear Filters</button>
+          <button type="button" className="jobs-clear-filters" onClick={() => { setLocationFilter(""); setRegionFilter("all"); setDistrictFilter("all"); setCategoryFilter("all"); setSalaryMinFilter(""); setSalaryMaxFilter(""); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setQuery(""); void loadJobs("").catch(reason => setError(reason instanceof Error ? reason.message : "Filters could not be cleared.")); }}>Clear Filters</button>
         </div>
         {visibleJobs.length === 0 ? <div className="jobs-no-results"><BriefcaseBusiness size={25}/><strong>No published vacancies found</strong><p>Try another search, or save a vacancy draft if you are hiring.</p></div> : <div className="jobs-vacancy-grid">{visibleJobs.map(job => {
           const methods = Array.isArray(job.applicationMethods) ? job.applicationMethods : [];
