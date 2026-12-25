@@ -14896,3 +14896,34 @@ html body main:has(#products.product-section) .marketplace-browse-main .product-
 .fresh-home-pair { touch-action:pan-y; cursor:grab; }
 .fresh-home-pair:active { cursor:grabbing; }
 @media (prefers-reduced-motion:reduce) { .fresh-home-pair *, .category-rail-track * { scroll-behavior:auto !important; transition-duration:0.01ms !important; animation-duration:0.01ms !important; } }
+
+
+/* Reliable native expand/collapse behavior for Mall sidebar filters. */
+html body main:has(#products.product-section) details.marketplace-filter-group {
+  display:block !important;
+  min-width:0 !important;
+}
+html body main:has(#products.product-section) details.marketplace-filter-group > summary {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  width:100% !important;
+  min-height:44px !important;
+  padding:10px 0 !important;
+  cursor:pointer !important;
+  pointer-events:auto !important;
+  touch-action:manipulation !important;
+  list-style:none !important;
+}
+html body main:has(#products.product-section) details.marketplace-filter-group > summary::-webkit-details-marker { display:none !important; }
+html body main:has(#products.product-section) details.marketplace-filter-group > summary::after {
+  content:"＋" !important;
+  display:inline-block !important;
+  flex:0 0 auto !important;
+  margin-left:12px !important;
+  color:#F36F21 !important;
+  font-size:18px !important;
+  line-height:1 !important;
+}
+html body main:has(#products.product-section) details.marketplace-filter-group[open] > summary::after { content:"−" !important; }
+html body main:has(#products.product-section) details.marketplace-filter-group:not([open]) > :not(summary) { display:none !important; }
