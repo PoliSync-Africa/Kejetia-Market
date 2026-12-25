@@ -301,9 +301,9 @@ test("Jobs header uses the live-measured Mall dimensions and single-row layout",
   assert.match(tail, /width:\s*120px !important;[\s\S]*?height:\s*40px !important/);
 });
 
-test("Jobs shows header labels from 1152px, links to Shopping Mall, and matches Mall mobile actions and footer", async () => {
+test("Jobs shows header labels from 1152px, keeps a Shopping Mall home link, and matches Mall mobile actions and footer", async () => {
   const globals = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  assert.match(jobs, /<Link href="\/" className="jobs-secondary-nav__search" aria-label="Go to Shopping Mall">/);
+  assert.match(jobs, /className="brand brand-logo-link brand-lockup-motion jobs-mall-brand"/);
   assert.match(css, /@media \(min-width: 1152px\) and \(max-width: 1279px\)/);
   assert.match(css, /content: "EN";/);
   assert.match(css, /header-support-menu-wrap \{\s*order: 3 !important;/);
