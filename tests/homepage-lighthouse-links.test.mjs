@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const home = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+const home = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8") + "\n" + readFileSync(new URL("../src/components/MarketplaceFooter.tsx", import.meta.url), "utf8");
 
 test("homepage advertising link has descriptive text and hides its decorative icon", () => {
   assert.match(

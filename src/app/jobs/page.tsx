@@ -7,6 +7,10 @@ import JobCandidateSearch from "./JobCandidateSearch";
 import WorkspaceMenuContent from "@/components/WorkspaceMenuContent";
 import WorkspaceMenuHeader from "@/components/WorkspaceMenuHeader";
 import MarketplaceHeader from "@/components/MarketplaceHeader";
+import MarketplaceFooter from "@/components/MarketplaceFooter";
+import MarketplaceSupportMenu from "@/components/MarketplaceSupportMenu";
+import MobileServicesFooter from "@/components/mobile/MobileServicesFooter";
+import MobileBottomNav from "@/components/mobile/MobileBottomNav";
 import MarketplaceMessagesLink from "@/components/MarketplaceMessagesLink";
 import { useMarketplaceSession } from "@/hooks/useMarketplaceSession";
 import MarketplaceAnnouncementMarquee from "@/components/MarketplaceAnnouncementMarquee";
@@ -74,6 +78,14 @@ export default function JobsPage() {
   const [postChooserOpen, setPostChooserOpen] = useState(false);
   const [activeWorkspace, setActiveWorkspace] = useState<"none" | "work" | "account">("none");
   const [headerPopover, setHeaderPopover] = useState<"workspace" | "filter" | "language" | "support" | "notifications" | "messages" | "profile" | null>(null);
+  const [mobileLayout, setMobileLayout] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 760px)");
+    const sync = () => setMobileLayout(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
   const [headerLanguage, setHeaderLanguage] = useState<"en" | "tw" | "fr">("en");
   useEffect(() => { try { const saved = window.localStorage.getItem("kejetia-language"); if (saved === "en" || saved === "tw" || saved === "fr") setHeaderLanguage(saved); } catch {} }, []);
   function toggleHeaderPopover(name: NonNullable<typeof headerPopover>) { setHeaderPopover(current => current === name ? null : name); }
@@ -609,7 +621,7 @@ export default function JobsPage() {
           </div>
           <div className="jobs-header-action-wrap header-support-menu-wrap" onMouseEnter={() => setHeaderPopover("support")} onMouseLeave={() => setHeaderPopover(current => current === "support" ? null : current)}>
             <button type="button" className="jobs-header-action header-action header-support-action" aria-label="Support" aria-haspopup="menu" aria-expanded={headerPopover === "support"} onClick={() => toggleHeaderPopover("support")}><Headphones size={18} aria-hidden="true"/><span>Support</span></button>
-            {headerPopover === "support" && <div className="jobs-header-popover" role="menu" aria-label="Support options"><strong>How can we help?</strong><Link role="menuitem" href="/help">Help centre</Link><Link role="menuitem" href="/contact">Contact support</Link><Link role="menuitem" href="/support/ai">Kejetia AI assistant</Link></div>}
+            {headerPopover === "support" && <MarketplaceSupportMenu onSelect={() => setHeaderPopover(null)} />}
           </div>
           <MarketplaceMessagesLink authenticated={signedIn === true} className="jobs-header-icon-action header-action messages-header-action" ariaLabel="Messages" title="Messages"><MessageCircle size={19} aria-hidden="true"/><span>Messages</span></MarketplaceMessagesLink>
           <Link href={signedIn === true ? "/?notifications=1" : "/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"} className="jobs-header-icon-action header-action notification-trigger" aria-label="Notifications" title="Notifications"><Bell size={19} aria-hidden="true"/><span>Notifications</span></Link>
@@ -788,5 +800,8 @@ export default function JobsPage() {
 
 
     </div>
+    {mobileLayout && <MobileServicesFooter />}
+    <MarketplaceFooter />
+    {mobileLayout && <MobileBottomNav signedIn={signedIn === true} />}
   </main>;
 }
