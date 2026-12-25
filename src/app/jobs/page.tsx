@@ -17,7 +17,7 @@ import MarketplaceAnnouncementMarquee from "@/components/MarketplaceAnnouncement
 import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
 import Link from "next/link";
 import Image from "next/image";
-import { Bell, BriefcaseBusiness, Building2, ChevronDown, FileText, Globe2, Headphones, MapPin, Menu, MessageCircle, Mic, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkles, Store, Trash2, UserRound, Volume2 } from "lucide-react";
+import { Bell, BriefcaseBusiness, Building2, ChevronDown, Clock3, FileText, Globe2, Headphones, MapPin, Menu, MessageCircle, Mic, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkles, Store, Trash2, UserRound, Volume2 } from "lucide-react";
 import { GHANA_DISTRICTS_BY_REGION } from "../../lib/ghana-districts";
 import "./jobs.css";
 import "./jobs-modern.css";
@@ -619,30 +619,28 @@ export default function JobsPage() {
           <Link href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile" className="jobs-profile-action header-action account-header-action" aria-label={signedIn === true ? "Profile" : "Sign in"} title={signedIn === true ? "Profile" : "Sign in"}><UserRound size={17} aria-hidden="true"/><span>{signedIn === true ? "Profile" : "Sign in"}</span></Link>
         </nav>
       </div>
-      <nav className="jobs-secondary-nav" aria-label="Quick job navigation">
-        <button type="button" className="jobs-secondary-nav__primary" onClick={() => toggleHeaderPopover("filter")} aria-label="Browse job categories and filters" aria-expanded={headerPopover === "filter"}>
-          <BriefcaseBusiness size={18} aria-hidden="true" />
-          <span>Job Categories</span>
-          <ChevronDown size={16} aria-hidden="true" />
+      <nav className="jobs-secondary-nav" aria-label="Quick job filters">
+        <button type="button" className={`jobs-secondary-nav__primary ${employmentTypeFilter === "all" && workplaceFilter === "all" ? "is-active" : ""}`} aria-pressed={employmentTypeFilter === "all" && workplaceFilter === "all"} onClick={() => { setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+          <BriefcaseBusiness size={18} aria-hidden="true" /><span>All Jobs</span>
         </button>
-        <button type="button" className={`jobs-secondary-nav__item ${listingTab === "full-time" ? "is-active" : ""}`} onClick={() => { setListingTab("full-time"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+        <button type="button" className={`jobs-secondary-nav__item ${employmentTypeFilter === "full-time" ? "is-active" : ""}`} aria-pressed={employmentTypeFilter === "full-time"} onClick={() => { setEmploymentTypeFilter("full-time"); setWorkplaceFilter("all"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
           <BriefcaseBusiness size={17} aria-hidden="true" /><span>Full-time</span>
         </button>
-        <button type="button" className={`jobs-secondary-nav__item ${listingTab === "part-time" ? "is-active" : ""}`} onClick={() => { setListingTab("part-time"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-          <BriefcaseBusiness size={17} aria-hidden="true" /><span>Part-time</span>
+        <button type="button" className={`jobs-secondary-nav__item ${employmentTypeFilter === "part-time" ? "is-active" : ""}`} aria-pressed={employmentTypeFilter === "part-time"} onClick={() => { setEmploymentTypeFilter("part-time"); setWorkplaceFilter("all"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+          <Clock3 size={17} aria-hidden="true" /><span>Part-time</span>
         </button>
-        <button type="button" className={`jobs-secondary-nav__item ${listingTab === "remote" ? "is-active" : ""}`} onClick={() => { setListingTab("remote"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+        <button type="button" className={`jobs-secondary-nav__item ${workplaceFilter === "remote" ? "is-active" : ""}`} aria-pressed={workplaceFilter === "remote"} onClick={() => { setEmploymentTypeFilter("all"); setWorkplaceFilter("remote"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
           <MapPin size={17} aria-hidden="true" /><span>Remote</span>
         </button>
-        <button type="button" className={`jobs-secondary-nav__item ${listingTab === "internship" ? "is-active" : ""}`} onClick={() => { setListingTab("internship"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+        <button type="button" className={`jobs-secondary-nav__item ${employmentTypeFilter === "internship" ? "is-active" : ""}`} aria-pressed={employmentTypeFilter === "internship"} onClick={() => { setEmploymentTypeFilter("internship"); setWorkplaceFilter("all"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
           <ShieldCheck size={17} aria-hidden="true" /><span>Internship</span>
         </button>
-        <button type="button" className={`jobs-secondary-nav__item ${listingTab === "contract" ? "is-active" : ""}`} onClick={() => { setListingTab("contract"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+        <button type="button" className={`jobs-secondary-nav__item ${employmentTypeFilter === "contract" ? "is-active" : ""}`} aria-pressed={employmentTypeFilter === "contract"} onClick={() => { setEmploymentTypeFilter("contract"); setWorkplaceFilter("all"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
           <FileText size={17} aria-hidden="true" /><span>Contract</span>
         </button>
-        <Link href="/" className="jobs-secondary-nav__search" aria-label="Go to Shopping Mall">
-          <Store size={17} aria-hidden="true" /><span>Shopping Mall</span>
-        </Link>
+        <button type="button" className={`jobs-secondary-nav__item ${employmentTypeFilter === "freelance" ? "is-active" : ""}`} aria-pressed={employmentTypeFilter === "freelance"} onClick={() => { setEmploymentTypeFilter("freelance"); setWorkplaceFilter("all"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+          <UserRound size={17} aria-hidden="true" /><span>Freelance</span>
+        </button>
       </nav>
       </MarketplaceHeader>
       <header className="jobs-hero">
