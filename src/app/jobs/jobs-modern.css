@@ -720,13 +720,6 @@
 }
 .jobs-mall-header-search input::placeholder { color: #92958c !important; }
 
-/* Jobs must never show the Mall-only grey product-category rail.
-   The rail may be injected as a sibling by shared storefront styles, so scope by
-   the presence of the Jobs route root rather than requiring it to be a descendant.
-   This leaves the Mall route and its category navigation untouched. */
-body:has(main.jobs-page) :is(.trust-strip.kejetia-benefits-strip, .kejetia-benefits-strip, .category-rail) {
-  display: none !important;
-}
 
 
 /* Jobs-only header geometry: mirror the Mall rails without touching storefront styles. */
@@ -4555,4 +4548,26 @@ html body main.jobs-page .jobs-right-rail { grid-column:2!important; grid-row:2!
 @media (max-width:380px) {
  html body main.jobs-page .jobs-filter-sidebar .jobs-advanced-filters { grid-template-columns:minmax(0,1fr)!important; }
  html body main.jobs-page .jobs-vacancy-grid { grid-template-columns:minmax(0,1fr)!important; }
+}
+
+
+/* Restore the shared grey category navigation rail on Jobs as well as Mall. */
+body:has(main.jobs-page) :is(.trust-strip.kejetia-benefits-strip, .kejetia-benefits-strip, .category-rail) { display:flex !important; visibility:visible !important; }
+body:has(main.jobs-page) .category-rail { position:relative !important; top:auto !important; z-index:12 !important; background:#F3F4F6 !important; border-top:1px solid #E5E7EB !important; border-bottom:1px solid #D1D5DB !important; box-shadow:none !important; }
+body:has(main.jobs-page) .category-rail-inner { min-height:56px !important; }
+/* Hide only the redundant header filter trigger; the expandable sidebar is canonical. */
+.marketplace-header-frame .jobs-header-filter-wrap { display:none !important; }
+.jobs-filter-group { display:block !important; min-width:0 !important; padding:0 0 12px !important; border-bottom:1px solid var(--jobs-line) !important; }
+.jobs-filter-group > summary { display:flex !important; align-items:center !important; justify-content:space-between !important; min-height:42px !important; padding:8px 0 !important; cursor:pointer !important; list-style:none !important; color:var(--jobs-ink) !important; font-size:14px !important; font-weight:750 !important; touch-action:manipulation !important; }
+.jobs-filter-group > summary::-webkit-details-marker { display:none !important; }
+.jobs-filter-group > summary::after { content:"＋"; color:#F36F21; font-size:18px; }
+.jobs-filter-group[open] > summary::after { content:"−"; }
+.jobs-filter-group .jobs-advanced-filters { margin-top:8px !important; }
+.jobs-page .jobs-header-popover { top:calc(100% + 2px) !important; }
+.jobs-page .jobs-header-action-wrap { touch-action:manipulation; }
+.jobs-page .jobs-header-action-wrap > button { min-height:40px; }
+@media (max-width:760px) {
+ body:has(main.jobs-page) .category-rail-inner { width:calc(100% - 24px) !important; min-height:48px !important; }
+ body:has(main.jobs-page) .category-rail-track { touch-action:pan-x pan-y !important; -webkit-overflow-scrolling:touch !important; }
+ .jobs-filter-group .jobs-advanced-filters { grid-template-columns:minmax(0,1fr) !important; }
 }
