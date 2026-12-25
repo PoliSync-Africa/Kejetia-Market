@@ -14927,4 +14927,3 @@ html body main:has(#products.product-section) details.marketplace-filter-group >
 }
 html body main:has(#products.product-section) details.marketplace-filter-group[open] > summary::after { content:"−" !important; }
 html body main:has(#products.product-section) details.marketplace-filter-group:not([open]) > :not(summary) { display:none !important; }
-html body main:has(#products.product-section) details.marketplace-filter-group[open] > :not(summary) { display:block; }
