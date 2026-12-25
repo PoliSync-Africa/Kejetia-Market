@@ -621,6 +621,12 @@ export default function JobsPage() {
       </div>
 
       </MarketplaceHeader>
+      <nav className="jobs-category-rail" aria-label="Browse jobs by category">
+        <div className="jobs-category-rail-inner">
+          <button type="button" className={categoryFilter === "all" ? "active" : ""} aria-pressed={categoryFilter === "all"} onClick={() => { setCategoryFilter("all"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>All jobs</button>
+          {JOB_CATEGORIES.map(category => <button type="button" key={category} className={categoryFilter === category ? "active" : ""} aria-pressed={categoryFilter === category} onClick={() => { setCategoryFilter(category); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>{category}</button>)}
+        </div>
+      </nav>
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <span className="jobs-eyebrow">KEJETIA CAREERS</span>
