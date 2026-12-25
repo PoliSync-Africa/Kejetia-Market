@@ -310,3 +310,23 @@ test("Jobs shows header labels from 1152px, links to Shopping Mall, and matches 
   assert.match(globals, /\* Exact Shopping Mall footer parity for Jobs/);
   assert.match(globals, /\.kejetia-payment-mtn \{\s*background: #ffcb05 !important;/);
 });
+
+test("Jobs uses one filter surface instead of duplicated employment-category rails", async () => {
+  const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
+  assert.doesNotMatch(jobs, /className="jobs-listing-tabs"/, "Employment filters must not be duplicated as a second category rail");
+  assert.doesNotMatch(jobs, /const \[listingTab, setListingTab\]/, "The advanced employment filter controls must be the single source of truth");
+  assert.match(jobs, /value=\{employmentTypeFilter\}/);
+  assert.match(jobs, /value=\{workplaceFilter\}/);
+  assert.match(css, /\.jobs-advanced-filters[\s\S]*?min-width:\s*0/);
+  assert.match(css, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.jobs-advanced-filters/);
+});
+
+test("announcement carousel supports pointer flicks as well as touch and explicit controls", async () => {
+  const panel = await readFile(new URL("../src/components/MarketplaceAnnouncementPanel.tsx", import.meta.url), "utf8");
+  assert.match(panel, /onPointerDown=\{handlePointerDown\}/);
+  assert.match(panel, /onPointerUp=\{handlePointerUp\}/);
+  assert.match(panel, /aria-label=\{\`Previous:/);
+  assert.match(panel, /aria-label=\{\`Next:/);
+  assert.match(panel, /setPointerCapture/);
+});
