@@ -2367,6 +2367,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
             <section className="marketplace-filter-group" aria-labelledby="mall-filter-category-heading">
               <h3 id="mall-filter-category-heading">Product Category</h3>
               <div className="marketplace-filter-options">
+                <label><input type="radio" name="mall-category-filter" checked={activeCategory === "All"} onChange={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); }}/><span>All categories</span></label>
                 {categories.slice(0, 8).map(category => <label key={category.name}><input type="radio" name="mall-category-filter" checked={activeCategory === category.name} onChange={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); }}/><span>{categoryName(category.name)}</span></label>)}
               </div>
               <button type="button" className="marketplace-filter-show-all" onClick={openMegaCategoryMenu}>Show all categories <span aria-hidden="true">⌄</span></button>
