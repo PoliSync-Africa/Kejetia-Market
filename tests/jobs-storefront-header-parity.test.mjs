@@ -77,13 +77,15 @@ test("Mall and Jobs use the same messages control and signed-out return destinat
 });
 
 
-test("Jobs hides only Mall category-rail variants and retains the shared header controls", async () => {
-  assert.match(css, /body:has\(main\.jobs-page\)\s+:is\(\.trust-strip\.kejetia-benefits-strip,\s*\.kejetia-benefits-strip,\s*\.category-rail\)\s*\{\s*display:\s*none\s*!important;/);
+test("Jobs restores its own grey category bar while retaining shared header controls", async () => {
+  assert.doesNotMatch(css, /body:has\(main\.jobs-page\)\s+:is\(\.trust-strip\.kejetia-benefits-strip,\s*\.kejetia-benefits-strip,\s*\.category-rail\)\s*\{\s*display:\s*none\s*!important;/);
   assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
   assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
+  assert.match(jobs, /className="jobs-category-rail" aria-label="Browse jobs by category"/);
+  assert.match(jobs, /JOB_CATEGORIES\.map\(category => <button/);
   assert.match(jobs, /className="container header-main marketplace-header-main jobs-mall-header"/);
   assert.match(jobs, /className="header-actions jobs-mall-header-links"/);
-  assert.doesNotMatch(jobs, /className="[^"]*\btrust-strip\b[^"]*"/, "Jobs must not render the Mall-only category strip itself");
+  assert.doesNotMatch(jobs, /className="[^"]*\btrust-strip\b[^"]*"/, "Jobs uses its own job-category rail rather than the Mall product strip");
   assert.match(storefront, /className="trust-strip kejetia-benefits-strip"/, "Mall category navigation must remain rendered");
 });
 
@@ -102,7 +104,7 @@ test("Jobs uses the exact shared two-lane announcement header, without a duplica
   assert.match(jobs, /className="header-actions jobs-mall-header-links"/);
   assert.match(jobs, /className="storefront-country-flag" role="img" aria-label="Ghana flag"/);
   assert.match(css, /\.marketplace-header-frame/);
-  assert.match(css, /@media \(max-width: 760px\)[\s\S]*grid-template-areas:\s*"menu logo filter" "search search search" "actions actions actions"/);
+  assert.match(sharedResponsive, /@media \(max-width:760px\)[\s\S]*grid-template-areas:"menu logo" "search search" "actions actions"/);
   assert.match(storefront, /<MarketplaceHeader>/, "The Mall source remains unchanged");
 });
 

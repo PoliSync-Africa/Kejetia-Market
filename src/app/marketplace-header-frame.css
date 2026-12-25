@@ -293,3 +293,25 @@
   font-size:9px !important;
  }
 }
+
+
+/* Sidebar-only filtering: remove the now-hidden filter grid cell on Mall and Jobs. */
+.marketplace-header-frame :is(.marketplace-header-main,.header-main.container) {
+ grid-template-columns:40px 150px minmax(160px,1fr) max-content !important;
+ grid-template-areas:"menu logo search actions" !important;
+}
+.marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .header-actions { grid-area:actions !important; }
+html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header {
+ grid-template-columns:40px 165px minmax(220px,1fr) max-content !important;
+ grid-template-areas:"menu logo search actions" !important;
+}
+@media (max-width:760px) {
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) {
+  grid-template-columns:44px minmax(0,1fr) !important;
+  grid-template-areas:"menu logo" "search search" "actions actions" !important;
+ }
+ html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header {
+  grid-template-columns:44px minmax(0,1fr) !important;
+  grid-template-areas:"menu logo" "search search" "actions actions" !important;
+ }
+}

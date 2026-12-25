@@ -14807,10 +14807,6 @@ html body main.jobs-page > footer.kejetia-approved-footer .kejetia-footer-bottom
 
 
 /* Jiji-inspired browse layout: keep the shared Kejetia header, put filters left and listings right. */
-html body main:has(#products.product-section) .fresh-home-hero,
-html body main:has(#products.product-section) .category-rail,
-html body main:has(#products.product-section) .christmas-wishes-banner,
-html body main:has(#products.product-section) .homepage-campaign-layout { display:none!important; }
 html body main:has(#products.product-section) #products.product-section {
   width:min(100% - 72px, 1540px)!important; max-width:none!important; margin:22px auto 36px!important;
   padding:0!important; box-sizing:border-box!important;
@@ -14884,3 +14880,19 @@ html body main:has(#products.product-section) .marketplace-browse-main .product-
 @media (max-width:380px) {
  html body main:has(#products.product-section) .marketplace-filter-options { grid-template-columns:minmax(0,1fr); }
 }
+
+
+/* Shared storefront contract: filtering lives in the persistent sidebar, not the header row. */
+.marketplace-header-frame .header-filter-wrap { display:none !important; }
+/* Native expandable sidebar sections: preserve visible headings and keyboard/touch toggles. */
+.marketplace-filter-group > summary { display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; list-style:none; user-select:none; }
+.marketplace-filter-group > summary::-webkit-details-marker { display:none; }
+.marketplace-filter-group > summary::after { content:"＋"; flex:0 0 auto; color:#F36F21; font-size:17px; line-height:1; }
+.marketplace-filter-group[open] > summary::after { content:"−"; }
+.marketplace-filter-group > summary h3 { margin:0 0 10px; }
+.marketplace-filter-group:not([open]) { padding-bottom:12px !important; }
+.marketplace-filter-group:not([open]) > :not(summary) { display:none !important; }
+.category-rail-track { touch-action:pan-x pan-y; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; }
+.fresh-home-pair { touch-action:pan-y; cursor:grab; }
+.fresh-home-pair:active { cursor:grabbing; }
+@media (prefers-reduced-motion:reduce) { .fresh-home-pair *, .category-rail-track * { scroll-behavior:auto !important; transition-duration:0.01ms !important; animation-duration:0.01ms !important; } }

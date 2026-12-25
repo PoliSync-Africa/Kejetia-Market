@@ -720,13 +720,6 @@
 }
 .jobs-mall-header-search input::placeholder { color: #92958c !important; }
 
-/* Jobs must never show the Mall-only grey product-category rail.
-   The rail may be injected as a sibling by shared storefront styles, so scope by
-   the presence of the Jobs route root rather than requiring it to be a descendant.
-   This leaves the Mall route and its category navigation untouched. */
-body:has(main.jobs-page) :is(.trust-strip.kejetia-benefits-strip, .kejetia-benefits-strip, .category-rail) {
-  display: none !important;
-}
 
 
 /* Jobs-only header geometry: mirror the Mall rails without touching storefront styles. */
@@ -4555,4 +4548,37 @@ html body main.jobs-page .jobs-right-rail { grid-column:2!important; grid-row:2!
 @media (max-width:380px) {
  html body main.jobs-page .jobs-filter-sidebar .jobs-advanced-filters { grid-template-columns:minmax(0,1fr)!important; }
  html body main.jobs-page .jobs-vacancy-grid { grid-template-columns:minmax(0,1fr)!important; }
+}
+
+
+/* Grey Jobs category bar, directly beneath the shared header. */
+ .jobs-category-rail { display:block !important; position:relative !important; z-index:12 !important; width:100vw !important; max-width:100vw !important; margin-left:calc(50% - 50vw) !important; overflow:hidden !important; background:#F3F4F6 !important; border-top:1px solid #E5E7EB !important; border-bottom:1px solid #D1D5DB !important; box-shadow:none !important; }
+.jobs-category-rail-inner { display:flex !important; align-items:center !important; gap:8px !important; width:min(100% - 48px,1540px) !important; min-height:56px !important; margin:0 auto !important; overflow-x:auto !important; overflow-y:hidden !important; scrollbar-width:none !important; -webkit-overflow-scrolling:touch !important; overscroll-behavior-x:contain !important; touch-action:pan-x pan-y !important; }
+.jobs-category-rail-inner::-webkit-scrollbar { display:none !important; }
+.jobs-category-rail-inner button { flex:0 0 auto !important; min-height:34px !important; padding:7px 13px !important; border:1px solid transparent !important; border-radius:6px !important; background:transparent !important; color:#475467 !important; font-size:12px !important; font-weight:650 !important; white-space:nowrap !important; cursor:pointer !important; touch-action:manipulation !important; }
+.jobs-category-rail-inner button:hover,.jobs-category-rail-inner button.active { background:#fff !important; border-color:#D0D5DD !important; color:#172033 !important; }
+/* Hide only the redundant header filter trigger; the expandable sidebar is canonical. */
+html body main.jobs-page .marketplace-header-frame .jobs-header-filter-wrap { display:none !important; }
+.jobs-filter-group { display:block !important; min-width:0 !important; padding:0 0 12px !important; border-bottom:1px solid var(--jobs-line) !important; }
+.jobs-filter-group > summary { display:flex !important; align-items:center !important; justify-content:space-between !important; min-height:42px !important; padding:8px 0 !important; cursor:pointer !important; list-style:none !important; color:var(--jobs-ink) !important; font-size:14px !important; font-weight:750 !important; touch-action:manipulation !important; }
+.jobs-filter-group > summary::-webkit-details-marker { display:none !important; }
+.jobs-filter-group > summary::after { content:"＋"; color:#F36F21; font-size:18px; }
+.jobs-filter-group[open] > summary::after { content:"−"; }
+.jobs-filter-group .jobs-advanced-filters { margin-top:8px !important; }
+.jobs-filter-group:not([open]) > .jobs-advanced-filters { display:none !important; }
+.jobs-page .jobs-header-popover { top:calc(100% + 2px) !important; }
+.jobs-page .jobs-header-action-wrap { touch-action:manipulation; }
+.jobs-page .jobs-header-action-wrap > button { min-height:40px; }
+@media (max-width:760px) {
+ body:has(main.jobs-page) .jobs-category-rail-inner { width:calc(100% - 24px) !important; min-height:48px !important; }
+ body:has(main.jobs-page) .jobs-category-rail-inner { touch-action:pan-x pan-y !important; -webkit-overflow-scrolling:touch !important; }
+ .jobs-filter-group .jobs-advanced-filters { grid-template-columns:minmax(0,1fr) !important; }
+}
+
+/* Keep hover-open menus contiguous with their trigger; click/tap remains the toggle on touch screens. */
+.jobs-page .jobs-header-action-wrap > :is(.jobs-header-popover,.jobs-workspace-popover,.jobs-language-popover,.jobs-support-popover,.jobs-notification-popover) { top:calc(100% + 2px) !important; }
+.jobs-page .jobs-header-action-wrap:focus-within { z-index:1400 !important; }
+.jobs-page .jobs-header-action-wrap > button:focus-visible { outline:3px solid #F36F21 !important; outline-offset:2px !important; }
+@media (hover:none) {
+ .jobs-page .jobs-header-action-wrap:hover > :is(.jobs-header-popover,.jobs-workspace-popover,.jobs-language-popover,.jobs-support-popover,.jobs-notification-popover) { pointer-events:auto !important; }
 }
