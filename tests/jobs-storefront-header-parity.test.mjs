@@ -338,3 +338,16 @@ test("Mall category menu opens on hover/click and a click closes an already-open
   assert.match(home, /const nextOpen = !megaMenuOpen;/);
   assert.doesNotMatch(home, /const shouldClose = megaMenuOpen && pinnedDropdownsRef\.current\.has\("megaCategories"\)/);
 });
+
+
+test("Jobs quick filter rail matches the seven-option reference and remains horizontally touch-scrollable", async () => {
+  const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
+  assert.match(jobs, /aria-label="Quick job filters"/);
+  for (const label of ["All Jobs", "Full-time", "Part-time", "Remote", "Internship", "Contract", "Freelance"]) {
+    assert.ok(jobs.includes(">" + label + "</span>"), "Missing quick filter " + label);
+  }
+  assert.match(css, /grid-template-columns:repeat\(7,minmax\(0,1fr\)\)!important/);
+  assert.match(css, /@media \(max-width:760px\)[\s\S]*?scroll-snap-type:x proximity!important/);
+  assert.match(css, /jobs-secondary-nav__primary:not\(\.is-active\)/);
+});
