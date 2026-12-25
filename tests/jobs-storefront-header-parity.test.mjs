@@ -164,11 +164,11 @@ test("Jobs tablet header keeps a compact 100px nav and Mall-order utility action
 
 test("Jobs keeps the shared grey category bar and removes the duplicate employment-category rail", () => {
   assert.doesNotMatch(jobs, /className="jobs-secondary-nav"/);
-  assert.match(jobs, /className="jobs-filter-panel" aria-label="Search and filter job listings"/);
+  assert.match(jobs, /className="jobs-filter-sidebar" aria-label="Filter jobs"/);
   assert.match(jobs, /className="jobs-advanced-filters" role="group" aria-label="Advanced job filters"/);
-  assert.match(css, /jobs-filter-panel[\s\S]*?background:#fff!important/);
-  assert.match(css, /jobs-filter-panel \.jobs-clear-filters \{ background:#F36F21!important; color:#fff!important/);
-  assert.match(css, /@media \(max-width:760px\)[\s\S]*?jobs-filter-panel \.jobs-advanced-filters \{ grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
+  assert.match(css, /jobs-filter-sidebar[\s\S]*?background:#fff!important/);
+  assert.match(css, /jobs-filter-sidebar \.jobs-sidebar-apply \{ width:100%!important; min-height:44px!important/);
+  assert.match(css, /@media \(max-width:760px\)[\s\S]*?jobs-filter-sidebar \.jobs-advanced-filters \{ grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
 });
 
 
@@ -210,7 +210,7 @@ test("Jobs header container is normalized at tablet and mobile breakpoints", () 
 
 test("Jobs filter panel stays within desktop viewport and reflows on mobile", () => {
   const finalCss = css.slice(css.lastIndexOf("/* Single search/filter panel replaces the duplicate employment-category rail."));
-  assert.match(finalCss, /\.jobs-filter-panel[\s\S]*?width:\s*calc\(100% - 100px\)!important/);
+  assert.match(finalCss, /\.jobs-marketplace-browse-layout[\s\S]*?width:min\(100% - 72px,1540px\)!important/);
   assert.match(finalCss, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
   assert.match(finalCss, /@media \(max-width:760px\)[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
   assert.match(finalCss, /@media \(max-width:380px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/);
@@ -222,7 +222,7 @@ test("Jobs header keeps Mall-sized announcement bands without a duplicate catego
   const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
   assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
   assert.doesNotMatch(jobs, /className="jobs-secondary-nav"/);
-  assert.match(jobs, /className="jobs-filter-panel"/);
+  assert.match(jobs, /className="jobs-filter-sidebar"/);
   const finalCss = css.slice(css.lastIndexOf("/* Jobs header geometry is owned by the shared MarketplaceHeader frame."));
   assert.match(finalCss, /grid-template-rows:\s*48px 50px\s*!important;[\s\S]*?height:\s*98px\s*!important/);
   assert.match(finalCss, /grid-template-rows:\s*98px\s*!important;[\s\S]*?height:\s*98px\s*!important/);
