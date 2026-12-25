@@ -326,7 +326,7 @@ test("announcement carousel supports pointer flicks as well as touch and explici
   const panel = await readFile(new URL("../src/components/MarketplaceAnnouncementPanel.tsx", import.meta.url), "utf8");
   assert.match(panel, /onPointerDown=\{handlePointerDown\}/);
   assert.match(panel, /onPointerUp=\{handlePointerUp\}/);
-  assert.match(panel, /aria-label=\{\`Previous:/);
-  assert.match(panel, /aria-label=\{\`Next:/);
+  assert.ok(panel.includes("aria-label={`Previous: ${lowerLabel}`}"));
+  assert.ok(panel.includes("aria-label={`Next: ${lowerLabel}`}"));
   assert.match(panel, /setPointerCapture/);
 });
