@@ -220,7 +220,7 @@ test("Jobs storefront leads with public listings and opens a clear post-type cho
   assert.ok(page.includes('event.key === "Escape"'), "posting dialog closes on Escape");
   assert.ok(page.includes("previousFocus?.focus()"), "posting dialog restores focus on close");
   assert.ok(page.includes("event.shiftKey && document.activeElement === first"), "posting dialog traps reverse keyboard focus");
-  assert.ok(page.includes('listingTab === "all"'));
+  assert.ok(page.includes('employmentTypeFilter === "all" && workplaceFilter === "all"'));
   for (const tab of ['"full-time"', '"part-time"', '"remote"', '"internship"', '"contract"', '"freelance"']) assert.ok(page.includes(tab), "missing job-type tab " + tab);
   assert.ok(page.includes('arrangement === "fully-remote"'), "remote filter accepts the canonical fully-remote value");
   assert.ok(page.includes('aria-label="Filter by job category"'), "category filter is wired to state");
