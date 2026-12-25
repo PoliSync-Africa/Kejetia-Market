@@ -341,7 +341,7 @@ test("Jobs filter panel is the single replacement for duplicated category button
   const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
   assert.doesNotMatch(jobs, /className="jobs-secondary-nav"/);
-  assert.match(jobs, /className="jobs-filter-panel"/);
+  assert.match(jobs, /className="jobs-filter-sidebar"/);
   assert.match(css, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
   assert.match(css, /@media \(max-width:760px\)[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
   assert.match(css, /@media \(max-width:380px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/);
