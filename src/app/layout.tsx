@@ -17,6 +17,7 @@ import "./compact-storefront-header.css";
 import "./storefront-header-control-refinement.css";
 import "./square-header-rails.css";
 import "./workspace-menu-groups.css";
+import "./shared-mall-jobs-typography.css";
 import "./storefront-body-redesign.css";
 import "./auth-admin-redesign.css";
 import "./mobile/mobile.css";
