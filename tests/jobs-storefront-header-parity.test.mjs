@@ -330,3 +330,11 @@ test("announcement carousel supports pointer flicks as well as touch and explici
   assert.ok(panel.includes("aria-label={`Next: ${lowerLabel}`}"));
   assert.match(panel, /setPointerCapture/);
 });
+
+
+test("Mall category menu opens on hover/click and a click closes an already-open menu", async () => {
+  const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  assert.match(home, /onMouseEnter=\{\(\) => setMegaMenuOpen\(true\)\}/);
+  assert.match(home, /const nextOpen = !megaMenuOpen;/);
+  assert.doesNotMatch(home, /const shouldClose = megaMenuOpen && pinnedDropdownsRef\.current\.has\("megaCategories"\)/);
+});
