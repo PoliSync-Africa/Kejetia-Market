@@ -680,7 +680,7 @@ export default function JobsPage() {
     </div>
           <button type="button" className="jobs-filter-apply jobs-sidebar-apply" onClick={() => document.getElementById("jobs-listings")?.scrollIntoView({behavior:"smooth",block:"start"})}>Apply Filters</button>
         </aside>
-        <div className="jobs-main-column"><div className="jobs-main-column">
+        <div className="jobs-main-column">
       <section className="jobs-listings" id="jobs-listings">
         <div className="jobs-listings-heading"><div><span className="jobs-section-label">FIND YOUR NEXT ROLE</span><h2>Explore published jobs</h2><p>Browse current vacancies and narrow the results to the opportunity you want.</p></div><span className="jobs-results-count">{visibleJobs.length} {visibleJobs.length === 1 ? "job" : "jobs"}</span></div>
 
