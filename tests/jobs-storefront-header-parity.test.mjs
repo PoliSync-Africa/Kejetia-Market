@@ -208,20 +208,21 @@ test("Jobs header container is normalized at tablet and mobile breakpoints", () 
 });
 
 
-test("Jobs secondary rail stays within desktop viewport and preserves mobile scrolling", () => {
-  const finalCss = css.slice(css.lastIndexOf("/* Keep the Jobs secondary rail aligned to the viewport"));
-  assert.match(finalCss, /@media\s*\(min-width:\s*761px\)[\s\S]*?\.jobs-page \.jobs-secondary-nav[\s\S]*?width:\s*100vw !important;[\s\S]*?max-width:\s*100vw !important/);
-  assert.match(finalCss, /grid-template-columns:\s*minmax\(190px, 214px\) repeat\(5, minmax\(0, 1fr\)\) minmax\(150px, 180px\)/);
-  assert.match(finalCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.jobs-page \.jobs-secondary-nav[\s\S]*?width:\s*100% !important;[\s\S]*?margin-left:\s*0 !important/);
+test("Jobs filter panel stays within desktop viewport and reflows on mobile", () => {
+  const finalCss = css.slice(css.lastIndexOf("/* Single search/filter panel replaces the duplicate employment-category rail."));
+  assert.match(finalCss, /\.jobs-filter-panel[\s\S]*?width:\s*calc\(100% - 100px\)!important/);
+  assert.match(finalCss, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
+  assert.match(finalCss, /@media \(max-width:760px\)[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
+  assert.match(finalCss, /@media \(max-width:380px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/);
 });
 
 
-test("Jobs header uses Mall-sized announcement bands and keeps the job rail inside the shared sticky header", async () => {
+test("Jobs header keeps Mall-sized announcement bands without a duplicate category rail", async () => {
   const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
   assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
-  assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">[\s\S]*?<nav className="jobs-secondary-nav"/);
-  assert.match(jobs, /<nav className="jobs-secondary-nav"[\s\S]*?<\/nav>\s*<\/MarketplaceHeader>/);
+  assert.doesNotMatch(jobs, /className="jobs-secondary-nav"/);
+  assert.match(jobs, /className="jobs-filter-panel"/);
   const finalCss = css.slice(css.lastIndexOf("/* Jobs header geometry is owned by the shared MarketplaceHeader frame."));
   assert.match(finalCss, /grid-template-rows:\s*48px 50px\s*!important;[\s\S]*?height:\s*98px\s*!important/);
   assert.match(finalCss, /grid-template-rows:\s*98px\s*!important;[\s\S]*?height:\s*98px\s*!important/);
