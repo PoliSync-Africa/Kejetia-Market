@@ -12,7 +12,7 @@ export type ListingMetricEvent = keyof typeof LISTING_METRIC_EVENTS;
 export type ListingMetricCounter = typeof LISTING_METRIC_EVENTS[ListingMetricEvent];
 
 export function normalizeListingMetricEvent(value: unknown): ListingMetricCounter | null {
-  return typeof value === "string" && Object.hasOwn(LISTING_METRIC_EVENTS, value)
+  return typeof value === "string" && Object.prototype.hasOwnProperty.call(LISTING_METRIC_EVENTS, value)
     ? LISTING_METRIC_EVENTS[value as ListingMetricEvent]
     : null;
 }
