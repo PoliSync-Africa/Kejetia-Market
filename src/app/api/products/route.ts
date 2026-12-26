@@ -135,29 +135,8 @@ export async function GET(request: NextRequest) {
       : [];
     const approvedSellerIds = approvedUsers.map((user) => String(user._id));
 
-    // Personal listings use the same account identity but do not require a shop
-    // profile or vendor subscription. They must still be active and owned by a
-    // normal, non-suspended account; moderation controls publication via status.
-    const personalOwnerIds = await db.collection("products").distinct("sellerId", {
-      status: "active",
-      sellerMode: { $in: ["personal", "shop"] }
-    });
-    const personalOwnerObjectIds = personalOwnerIds
-      .filter((id): id is string => typeof id === "string" && /^[a-f0-9]{24}$/i.test(id))
-      .map((id) => new ObjectId(id));
-    const personalUsers = personalOwnerObjectIds.length
-      ? await db.collection("users").find({
-          _id: { $in: personalOwnerObjectIds },
-          $or: [{ role: "buyer" }, { role: "seller", sellerStatus: { $nin: ["approved", "suspended"] } }],
-          disabledAt: null,
-          "accountGovernance.status": { $ne: "suspended" }
-        }, { projection: { _id: 1 } }).toArray()
-      : [];
-    const personalSellerIds = personalUsers.map((user) => String(user._id));
-    const eligibleSellerIds = [...new Set([...approvedSellerIds, ...personalSellerIds])];
-
-    // Never expose active product records from ineligible accounts.
-    if (!eligibleSellerIds.length) {
+    // Never expose active product records from unapproved, suspended, or profile-less sellers.
+    if (!approvedSellerIds.length) {
       return NextResponse.json(
         {
           items: [],
@@ -169,7 +148,7 @@ export async function GET(request: NextRequest) {
         { headers: { "Cache-Control": "no-store" } },
       );
     }
-    baseFilter.sellerId = { $in: eligibleSellerIds };
+    baseFilter.sellerId = { $in: approvedSellerIds };
 
     const sellerStoreNames = new Map(profiles.map((profile) => [
       String(profile.userId),
@@ -413,12 +392,9 @@ export async function GET(request: NextRequest) {
       const promotionLabel = pricing.promotionWindowActive && typeof promotionType === "string"
         ? promotionLabels[promotionType] || null
         : null;
-      const profileStoreName = sellerStoreNames.get(String(item.sellerId)) || "";
-      const listingStoreName = typeof item.storeName === "string" ? item.storeName.trim() : "";
-      const storeName = profileStoreName || listingStoreName;
-      const sellerDisplayName = storeName || (typeof item.sellerName === "string" && item.sellerName.trim() ? item.sellerName.trim() : "Kejetia member");
+      const storeName = sellerStoreNames.get(String(item.sellerId)) || "";
       return toPublicProduct(item, {
-        seller: sellerDisplayName,
+        seller: storeName,
         price: displayPrice,
         previousPrice: displayPrice < listPrice ? listPrice : undefined,
         discountPercent,
