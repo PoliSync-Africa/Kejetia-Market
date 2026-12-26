@@ -113,7 +113,7 @@ test("seller onboarding uses six form pages and a separate Kejetia confirmation 
   assert.match(styles, /\.seller-stepper\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
   assert.match(styles, /\.seller-stepper\{grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
   assert.match(wizard, /setStep\(\(current\) => Math\.min\(STEPS\.length - 1, current \+ 1\)\)/);
-  assert.match(accountPage, /href="\/seller\/register"/);
+  assert.match(accountPage, /href="\/sell"/);
   assert.match(accountPage, /accountType: "buyer"/);
 });
 test("seller entry uses the shared account and routes new sellers to the one-screen Sell flow", () => {
