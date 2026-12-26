@@ -26,7 +26,9 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         db.collection("users").findOne({
           _id: sellerIdObject,
           $or: [{ role: "buyer" }, { role: "seller", sellerStatus: { $nin: ["approved", "suspended"] } }],
+          sellerStatus: { $ne: "suspended" },
           disabledAt: null,
+          suspendedAt: null,
           "accountGovernance.status": { $ne: "suspended" }
         }, { projection: { _id: 1, role: 1, phone: 1, sellerStatus: 1 } }),
         db.collection("marketplace_seller_profiles").findOne(
