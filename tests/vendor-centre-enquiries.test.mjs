@@ -39,6 +39,6 @@ test("Vendor Centre enquiries route into the existing secure messaging and direc
   const onboarding = await readFile(new URL("../src/app/seller/onboarding/page.tsx", import.meta.url), "utf8");
   assert.match(onboarding, /seller-email-verification/);
   assert.doesNotMatch(onboarding, /seller-phone-verification/);
-  assert.equal((onboarding.match(/onClick={() => void requestEmailCode()}/g) || []).length, 1);
-  assert.equal((onboarding.match(/onClick={() => void verifyEmailCode()}/g) || []).length, 1);
+  assert.equal(onboarding.split("onClick={() => void requestEmailCode()}").length - 1, 1);
+  assert.equal(onboarding.split("onClick={() => void verifyEmailCode()}").length - 1, 1);
 });
