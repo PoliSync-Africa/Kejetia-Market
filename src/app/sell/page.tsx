@@ -6,7 +6,7 @@ import { ArrowLeft, CheckCircle2, Store } from "lucide-react";
 import { MARKETPLACE_CATEGORY_NAMES } from "@/lib/category-taxonomy.mjs";
 
 type Listing = { _id?: string; name?: string; category?: string; price?: number; status?: string; sellerMode?: string };
-type Profile = { storeName?: string; description?: string; phone?: string; whatsappPhone?: string; region?: string; townCity?: string };
+type Profile = { storeName?: string; storeSlug?: string; description?: string; phone?: string; whatsappPhone?: string; region?: string; townCity?: string };
 type Leads = { periods: Record<"7d" | "30d" | "90d", { views: number; callClicks: number; whatsappClicks: number; messageClicks: number; totalContactClicks: number }>; note: string };
 type Draft = { name: string; description: string; category: string; price: string; phone: string; whatsappPhone: string; region: string; townCity: string; imageUrl: string; storeName: string; storeDescription: string };
 const REGIONS = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
@@ -91,6 +91,7 @@ export default function SellPage() {
         {profile?.storeName && <span className="account-role"><Store size={15} /> {profile.storeName}</span>}
       </header>
 
+      {profile?.storeSlug && <p><Link className="button button-soft" href={"/shop/" + profile.storeSlug}>View public shop</Link></p>}
       {message && <p className="form-message" role="status">{message}</p>}
       {authenticated && <section className="dashboard-card">
         <div className="card-heading"><Store aria-hidden="true" /><div><h2>Listing details</h2><p>Buyers contact you directly by phone, WhatsApp or Kejetia Messages. All new listings are reviewed before publication.</p></div></div>
