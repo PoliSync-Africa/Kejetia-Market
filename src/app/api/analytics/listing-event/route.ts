@@ -52,7 +52,6 @@ export async function POST(request: Request) {
   const productId = typeof body.productId === "string" && /^[a-f0-9]{24}$/i.test(body.productId) ? body.productId.toLowerCase() : null;
   const visitorId = typeof body.visitorId === "string" && /^[a-zA-Z0-9_-]{16,80}$/.test(body.visitorId) ? body.visitorId : null;
   const normalizedPath = normalizeAnalyticsPublicPath(body.path);
-  const pathParts = normalizedPath?.split("/").filter(Boolean) || [];
   const rawPathParts = typeof body.path === "string" ? body.path.split("/").filter(Boolean) : [];
   const isPublicProductPath = Boolean(normalizedPath) && rawPathParts.length >= 2 && ["product", "products", "item"].includes(rawPathParts[0].toLowerCase());
   if (!productId || !visitorId || !normalizedPath || (body.event === "view" && !isPublicProductPath)) {
