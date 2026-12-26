@@ -391,9 +391,9 @@ export default function SellerPage() {
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [activeWorkspaceSection, sellerStatus]);
 
-  // Keep seller onboarding in the dedicated guided flow. Approved and pending
-  // sellers remain in this workspace; unsubmitted or rejected applications use
-  // the same guided registration experience regardless of entry point.
+  // Approved and pending vendor applications remain in this workspace.
+  // Members without an approved shop use the one-screen Sell flow for personal
+  // listings or optional shop details; no second account is created.
   useEffect(() => {
     if (["not_applied", "not_seller", "rejected"].includes(sellerStatus)) {
       window.location.replace("/sell");
