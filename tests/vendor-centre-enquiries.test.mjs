@@ -29,7 +29,7 @@ test("Vendor Centre enquiries route into the existing secure messaging and direc
   const payoutsPage = await readFile(new URL("../src/app/seller/payouts/page.tsx", import.meta.url), "utf8");
   assert.match(payoutsPage, /historical platform-recorded order payouts only/);
   assert.match(payoutsPage, /Kejetia does not collect or distribute payment for direct marketplace sales/);
-  assert.match(payoutsPage, /New deals agreed through Call, WhatsApp, or Messages are paid directly between you and the customer/);
+  assert.match(payoutsPage, /Kejetia does not hold buyer money for new direct-deal sales agreed through Call, WhatsApp, or Messages/);
   const subscriptionPage = await readFile(new URL("../src/app/seller/subscription/page.tsx", import.meta.url), "utf8");
   assert.match(subscriptionPage, /VendorSubscriptionPanel/);
   const directDealsPage = await readFile(new URL("../src/app/seller/direct-deals/page.tsx", import.meta.url), "utf8");
