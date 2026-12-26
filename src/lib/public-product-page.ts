@@ -30,7 +30,7 @@ export async function getEligiblePublicProduct(slug: string): Promise<PublicProd
 
   const sellerId = new ObjectId(String(product.sellerId));
   const [seller, profile] = await Promise.all([
-    db.collection("users").findOne({ _id: sellerId, role: "seller", sellerStatus: "approved" }, { projection: { _id: 1, displayName: 1, firstName: 1, surname: 1, phone: 1, whatsappPhone: 1, businessVerified: 1 } }),
+    db.collection("users").findOne({ _id: sellerId, role: { $in: ["buyer", "seller"] }, sellerStatus: "approved" }, { projection: { _id: 1, displayName: 1, firstName: 1, surname: 1, phone: 1, whatsappPhone: 1, businessVerified: 1 } }),
     db.collection("seller_profiles").findOne(
       { $or: [{ userId: String(product.sellerId) }, { userId: sellerId }], businessType: { $in: ["retail", "wholesale", "suppliers", "manufacturers"] } },
       { projection: { _id: 1, status: 1, vendorSubscription: 1, storeName: 1, publishStoreName: 1, phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1, region: 1, townCity: 1 } },
