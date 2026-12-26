@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
+import { getVendorListingLeads } from "@/lib/vendor-listing-analytics";
 
 export const dynamic = "force-dynamic";
 
@@ -95,114 +96,13 @@ export async function GET() {
     .sort((a, b) => a.month.localeCompare(b.month))
     .map(({ orderIds, ...item }) => ({ ...item, orderCount: orderIds.size, grossSales: round(item.grossSales) }));
 
-  const metricNow = new Date();
-  const today = new Date(metricNow);
-  today.setUTCHours(0, 0, 0, 0);
-  const from7 = new Date(today); from7.setUTCDate(from7.getUTCDate() - 6);
-  const from30 = new Date(today); from30.setUTCDate(from30.getUTCDate() - 29);
-  const from90 = new Date(today); from90.setUTCDate(from90.getUTCDate() - 89);
-  const listingMetrics = db.collection("vendor_listing_daily_metrics");
-  type MetricTotals = { views: number; callClicks: number; whatsappClicks: number; messageClicks: number };
-  type MetricPeriod = MetricTotals & { totalContactClicks: number };
-  const zeroTotals = (): MetricTotals => ({ views: 0, callClicks: 0, whatsappClicks: 0, messageClicks: 0 });
-  const totalContactClicks = (value: MetricTotals) => value.callClicks + value.whatsappClicks + value.messageClicks;
-  const readPeriod = async (from: Date): Promise<MetricPeriod> => {
-    const rows = await listingMetrics.aggregate<MetricTotals & { _id: null }>([
-      { $match: { sellerId, day: { $gte: from, $lte: today } } },
-      { $group: {
-        _id: null,
-        views: { $sum: "$views" },
-        callClicks: { $sum: "$callClicks" },
-        whatsappClicks: { $sum: "$whatsappClicks" },
-        messageClicks: { $sum: "$messageClicks" },
-      } },
-    ]).toArray();
-    const row = rows[0] || zeroTotals();
-    const totals = {
-      views: Number(row.views) || 0,
-      callClicks: Number(row.callClicks) || 0,
-      whatsappClicks: Number(row.whatsappClicks) || 0,
-      messageClicks: Number(row.messageClicks) || 0,
-    };
-    return { ...totals, totalContactClicks: totalContactClicks(totals) };
-  };
-  const [leads7d, leads30d, leads90d, byProductRows, dailyRows] = await Promise.all([
-    readPeriod(from7),
-    readPeriod(from30),
-    readPeriod(from90),
-    listingMetrics.aggregate<MetricTotals & { _id: string }>([
-      { $match: { sellerId, day: { $gte: from30, $lte: today } } },
-      { $group: {
-        _id: "$productId",
-        views: { $sum: "$views" },
-        callClicks: { $sum: "$callClicks" },
-        whatsappClicks: { $sum: "$whatsappClicks" },
-        messageClicks: { $sum: "$messageClicks" },
-      } },
-      { $sort: { views: -1, _id: 1 } },
-      { $limit: 20 },
-    ]).toArray(),
-    listingMetrics.aggregate<MetricTotals & { _id: Date }>([
-      { $match: { sellerId, day: { $gte: from90, $lte: today } } },
-      { $group: {
-        _id: "$day",
-        views: { $sum: "$views" },
-        callClicks: { $sum: "$callClicks" },
-        whatsappClicks: { $sum: "$whatsappClicks" },
-        messageClicks: { $sum: "$messageClicks" },
-      } },
-      { $sort: { _id: 1 } },
-    ]).toArray(),
-  ]);
-  const metricProductIds = byProductRows.map(row => row._id).filter(id => ObjectId.isValid(id));
-  const metricProducts = metricProductIds.length
-    ? await db.collection("products").find(
-      { _id: { $in: metricProductIds.map(id => new ObjectId(id)) }, sellerId: { $in: sellerIds } },
-      { projection: { _id: 1, name: 1 } },
-    ).toArray()
-    : [];
-  const metricProductNames = new Map(metricProducts.map(product => [product._id.toString(), String(product.name || "Listing")]));
-  const byProduct = byProductRows.map(row => {
-    const totals = {
-      views: Number(row.views) || 0,
-      callClicks: Number(row.callClicks) || 0,
-      whatsappClicks: Number(row.whatsappClicks) || 0,
-      messageClicks: Number(row.messageClicks) || 0,
-    };
-    const contacts = totalContactClicks(totals);
-    return {
-      productId: row._id,
-      productName: metricProductNames.get(row._id) || "Listing no longer available",
-      ...totals,
-      totalContactClicks: contacts,
-      contactRate: totals.views > 0 ? Math.round((contacts / totals.views) * 10000) / 10000 : 0,
-    };
-  });
-  const dailyByDate = new Map(dailyRows.map(row => [new Date(row._id).toISOString().slice(0, 10), {
-    views: Number(row.views) || 0,
-    callClicks: Number(row.callClicks) || 0,
-    whatsappClicks: Number(row.whatsappClicks) || 0,
-    messageClicks: Number(row.messageClicks) || 0,
-  }]));
-  const daily: Array<{ day: string; views: number; callClicks: number; whatsappClicks: number; messageClicks: number; totalContactClicks: number }> = [];
-  for (let offset = 89; offset >= 0; offset--) {
-    const day = new Date(today);
-    day.setUTCDate(day.getUTCDate() - offset);
-    const key = day.toISOString().slice(0, 10);
-    const totals = dailyByDate.get(key) || zeroTotals();
-    daily.push({ day: key, ...totals, totalContactClicks: totalContactClicks(totals) });
-  }
+  const leads = await getVendorListingLeads(db, sellerId, sellerIds);
 
   return NextResponse.json({
     currency: "GHS",
     period: { from: since.toISOString(), to: new Date().toISOString() },
     summary: { grossSales: round(grossSales), unitsSold, paidOrders: allOrders.size },
-    leads: {
-      note: "Consented views and contact actions only. Visitors who decline analytics cookies are not counted; contact actions may exceed views because a visitor can use more than one channel.",
-      periods: { "7d": leads7d, "30d": leads30d, "90d": leads90d },
-      byProduct,
-      daily,
-    },
+    leads,
     topProducts: products,
     monthly,
     note: "Sales are based on verified paid orders for your products only, for the most recent 12-month period. Gross sales are not seller net proceeds or payout amounts."
