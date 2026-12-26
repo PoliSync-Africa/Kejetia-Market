@@ -83,7 +83,7 @@ export default function MarketplaceAnalyticsTracker() {
       if (channel && /^[a-f0-9]{24}$/i.test(productId)) {
         void trackVendorListingEvent(productId, channel);
       }
-      if (explicitEvent || isPhone || isWhatsApp || isProductMessage) {
+      if (explicitEvent || isPhone || isWhatsApp || isProductMessage || channel) {
         void trackMarketplaceEvent("contact_click");
       }
     };
