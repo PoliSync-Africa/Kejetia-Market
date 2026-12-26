@@ -391,9 +391,9 @@ export default function SellerPage() {
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [activeWorkspaceSection, sellerStatus]);
 
-  // Approved and pending vendor applications remain in this workspace.
-  // Members without an approved shop use the one-screen Sell flow for personal
-  // listings or optional shop details; no second account is created.
+  // Keep seller onboarding in the dedicated guided flow. Approved and pending
+  // sellers remain in this workspace; unsubmitted or rejected applications use
+  // the same six-step registration experience regardless of entry point.
   useEffect(() => {
     if (["not_applied", "not_seller", "rejected"].includes(sellerStatus)) {
       window.location.replace("/seller/onboarding");
@@ -1406,7 +1406,7 @@ export default function SellerPage() {
             <div className="form-grid">
               <button type="button" className="button button-soft" onClick={() => setActiveWorkspaceSection("enquiries")}>View enquiries &amp; orders</button>
               <button type="button" className="button button-soft" onClick={() => setActiveWorkspaceSection("listings")}>Manage inventory</button>
-              <Link href="/seller/payouts" className="button button-soft">Past order payouts</Link>
+              <Link href="/seller/payouts" className="button button-soft">View past order payouts</Link>
             </div>
           </section>
           <div hidden={activeWorkspaceSection !== "insights"}><VendorListingInsights id="vendor-listing-insights-insights-title" enabled={sellerStatus === "approved" && activeWorkspaceSection === "insights"} /></div>
