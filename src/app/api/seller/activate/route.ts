@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 import { getDatabase } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
@@ -14,6 +15,15 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: NO_STORE });
   if (user.role === "staff" || user.sellerStatus === "suspended") {
     return NextResponse.json({ error: "This account is not eligible to sell. Contact support if you believe this is a mistake." }, { status: 403, headers: NO_STORE });
+  }
+  const origin = request.headers.get("origin");
+  const expectedOrigin = process.env.NEXT_PUBLIC_APP_URL;
+  if (origin && expectedOrigin) {
+    try {
+      if (new URL(origin).origin !== new URL(expectedOrigin).origin) return NextResponse.json({ error: "Origin not allowed." }, { status: 403, headers: NO_STORE });
+    } catch {
+      return NextResponse.json({ error: "Selling setup is not configured for this origin." }, { status: 403, headers: NO_STORE });
+    }
   }
 
   const parsed = await readJsonObjectLimited(request, 8 * 1024);
@@ -47,6 +57,8 @@ export async function POST(request: Request) {
   }
 
   const db = await getDatabase();
+  const rateLimit = await consumeAuthRateLimit(db, `seller-activate:${user._id.toString()}`, 10, 60 * 60 * 1000);
+  if (!rateLimit.allowed) return NextResponse.json({ error: "Too many selling setup attempts. Try again later." }, { status: 429, headers: NO_STORE });
   const storeNameNormalized = mode === "shop" ? normalizeStoreName(shopName) : "";
   if (mode === "shop") {
     try {
