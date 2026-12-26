@@ -48,7 +48,8 @@ export async function POST(request: Request) {
   const phone = normalizeGhanaMobilePhone(typeof body.phone === "string" ? body.phone : user.phone || "");
   const whatsappInput = typeof body.whatsappPhone === "string" ? body.whatsappPhone.trim() : "";
   const whatsappPhone = whatsappInput ? normalizeGhanaMobilePhone(whatsappInput) : "";
-  const region = typeof body.region === "string" ? GHANA_REGIONS.find(value => value.toLowerCase() === body.region.trim().toLowerCase()) || "" : "";
+  const regionInput = typeof body.region === "string" ? body.region.trim() : "";
+  const region = GHANA_REGIONS.find(value => value.toLowerCase() === regionInput.toLowerCase()) || "";
   const townCity = typeof body.townCity === "string" ? body.townCity.trim().slice(0, 120) : "";
   const useShopProfile = body.useShopProfile === true;
   const ageConfirmed = body.ageConfirmed === true;
