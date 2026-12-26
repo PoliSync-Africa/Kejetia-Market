@@ -15,7 +15,7 @@ test("signed-in members can manage their own listings without a seller-role gate
   assert.doesNotMatch(productApi, /user\.role !== "seller"/);
   assert.match(productsApi, /ensurePersonalSellerProfile/);
   const personalSelling = read("../src/lib/personal-selling.ts");
-  assert.match(personalSelling, /vendorSubscription.status.*pending_first_listing/);
+  assert.match(personalSelling, /vendorSubscription: \{[\s\S]*status: "pending_first_listing"/);
   assert.match(personalSelling, /status: "approved"/);
   assert.match(personalSelling, /profile.status !== "approved"/);
   assert.doesNotMatch(personalSelling, /role: "seller"/);
