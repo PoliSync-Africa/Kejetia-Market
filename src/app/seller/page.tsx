@@ -384,6 +384,12 @@ export default function SellerPage() {
     void load();
   }, [load]);
 
+  useEffect(() => {
+    if (sellerStatus !== "approved") return;
+    const target = document.getElementById(`vendor-section-${activeWorkspaceSection}`);
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [activeWorkspaceSection, sellerStatus]);
+
   // Keep seller onboarding in the dedicated guided flow. Approved and pending
   // sellers remain in this workspace; unsubmitted or rejected applications use
   // the same five-step registration experience regardless of entry point.
@@ -1094,10 +1100,7 @@ export default function SellerPage() {
                 type="button"
                 className={activeWorkspaceSection === section ? "is-active" : ""}
                 aria-current={activeWorkspaceSection === section ? "page" : undefined}
-                onClick={() => {
-                  setActiveWorkspaceSection(section);
-                  document.getElementById(`vendor-section-${section}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
+                onClick={() => setActiveWorkspaceSection(section)}
               >
                 {label}
               </button>
@@ -1105,7 +1108,7 @@ export default function SellerPage() {
           </nav>
         )}
 
-        {sellerStatus === "approved" && <VendorSubscriptionPanel />}
+        {sellerStatus === "approved" && activeWorkspaceSection === "home" && <VendorSubscriptionPanel />}
 
         {sellerStatus === "pending" && (
           <section className="seller-review-panel">
@@ -1307,7 +1310,7 @@ export default function SellerPage() {
           </section>
         )}
         {sellerStatus === "approved" && (
-          <section className="dashboard-card certificate-verification-card">
+          <section className="dashboard-card certificate-verification-card" hidden={activeWorkspaceSection !== "shop"}>
           <div className="card-heading">
             <Store />
             <div>
@@ -1327,7 +1330,7 @@ export default function SellerPage() {
 
         {sellerStatus === "approved" && (
           <>
-          <details className="dashboard-card seller-explore-card">
+          <details className="dashboard-card seller-explore-card" hidden={activeWorkspaceSection !== "home"}>
             <summary className="card-heading">
               <Compass aria-hidden="true" />
               <div>
@@ -1356,10 +1359,10 @@ export default function SellerPage() {
             <article className="seller-overview-card">
               <span>Stock alerts</span><strong>{lowStockProducts.length + outOfStockProducts.length}</strong><small>Low or out-of-stock listings, using each listing’s alert threshold</small>
             </article>
-            <nav className="seller-quick-links" aria-label="Vendor Centre shortcuts">
-              <a href="#seller-orders">Orders &amp; fulfilment</a>
-              <a href="#seller-add-product">Add product</a>
-              <a href="#seller-inventory">Inventory</a>
+            <nav className="seller-quick-links" aria-label="Vendor Centre shortcuts" hidden={activeWorkspaceSection !== "home"}>
+              <button type="button" onClick={() => setActiveWorkspaceSection("enquiries")}>Orders &amp; fulfilment</button>
+              <button type="button" onClick={() => setActiveWorkspaceSection("listings")}>Add product</button>
+              <button type="button" onClick={() => setActiveWorkspaceSection("listings")}>Inventory</button>
               <Link href="/seller/payouts">Earnings &amp; payouts</Link>
             </nav>
           </section>
@@ -1399,8 +1402,8 @@ export default function SellerPage() {
               <small>Order status counts cover only the currently loaded page, not your full order history. Sales and payout totals are not estimated from this limited view.</small>
             </div>
             <div className="form-grid">
-              <Link href="#seller-orders" className="button button-soft">View orders</Link>
-              <Link href="#seller-inventory" className="button button-soft">Manage inventory</Link>
+              <button type="button" className="button button-soft" onClick={() => setActiveWorkspaceSection("enquiries")}>View orders</button>
+              <button type="button" className="button button-soft" onClick={() => setActiveWorkspaceSection("listings")}>Manage inventory</button>
               <Link href="/seller/payouts" className="button button-soft">View earnings &amp; payouts</Link>
             </div>
           </section>
@@ -1870,7 +1873,6 @@ export default function SellerPage() {
               <Link href="/advertise" className="button button-primary">Ads &amp; promotions</Link>
               <button type="button" className="button button-soft" onClick={() => {
                 setActiveWorkspaceSection("listings");
-                document.getElementById("vendor-section-listings")?.scrollIntoView({ behavior: "smooth", block: "start" });
               }}>Choose a listing to boost</button>
             </div>
           </section>
