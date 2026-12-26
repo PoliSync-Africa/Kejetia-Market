@@ -12,12 +12,14 @@ test("one-account Sell route accepts normal members and queues listings for mode
   assert.match(page, /Post an ad/);
   assert.match(page, /Set up a shop \(optional\)/);
   assert.match(page, /Use my shop profile on this listing/);
+  assert.match(page, /I confirm that I am at least 21 years old/);
   assert.match(page, /Call number/);
   assert.match(page, /WhatsApp number \(optional\)/);
   assert.match(page, /Your listings/);
   assert.match(api, /user\.role === "seller" && user\.sellerStatus === "approved"/);
   assert.match(api, /sellerMode: storeName \? "shop" : "personal"/);
   assert.match(api, /useShopProfile && !storeName/);
+  assert.match(api, /!ageConfirmed/);
   assert.match(api, /status: "pending_review"/);
   assert.match(api, /personal-listing-create:/);
   assert.match(api, /getVendorListingLeads/);
@@ -60,7 +62,8 @@ test("one account can create and retrieve direct deals with ownership checks", (
 test("Sell shortcut does not replace the approved mobile bottom bar", () => {
   const home = read("../src/app/HomePageClient.tsx");
   const nav = read("../src/lib/mobile-navigation.mjs");
-  assert.match(home, /href=\{isAuthenticated \? "\/sell" : "\/account\?returnTo=%2Fsell&authReason=sell"\}/);
+  assert.match(home, /sell-header-action/);
+  assert.match(home, /returnTo=%2Fsell&authReason=sell/);
   assert.match(home, /<Link href="\/sell" className="button button-primary">\{t\("startSelling"\)\}<\/Link>/);
   assert.deepEqual(nav.MOBILE_DESTINATIONS.map(item => item.label), ["Home", "Categories", "Wishlist", "Messages", "Account"]);
 });
