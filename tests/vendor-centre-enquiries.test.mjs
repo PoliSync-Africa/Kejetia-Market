@@ -28,7 +28,7 @@ test("Vendor Centre enquiries route into the existing secure messaging and direc
   assert.ok(vendorPage.includes('href="/seller/subscription" className="button button-soft">Subscription</Link>'));
   assert.match(vendorPage, /No past orders recorded/);
   const payoutsPage = await readFile(new URL("../src/app/seller/payouts/page.tsx", import.meta.url), "utf8");
-  assert.match(payoutsPage, /historical platform-recorded order payouts only/);
+  assert.match(payoutsPage, /This page applies only to past recorded orders/);
   assert.match(payoutsPage, /Kejetia does not collect or distribute payment for direct marketplace sales/);
   assert.match(payoutsPage, /Kejetia does not hold buyer money for new direct-deal sales agreed through Call, WhatsApp, or Messages/);
   const subscriptionPage = await readFile(new URL("../src/app/seller/subscription/page.tsx", import.meta.url), "utf8");
