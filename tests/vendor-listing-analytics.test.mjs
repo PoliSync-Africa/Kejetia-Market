@@ -44,6 +44,11 @@ test("listing event endpoint validates consent, active product ownership, privat
   assert.match(route, /vendor_listing_metric_dedup/);
   assert.doesNotMatch(route, /body\.sellerId/);
   assert.doesNotMatch(route, /phoneNumber|whatsappUrl|messageText|buyerId/);
+  const metrics = await source("../src/lib/vendor-listing-analytics.ts");
+  assert.match(metrics, /vendor_listing_metrics_seller_day/);
+  assert.match(metrics, /vendor_listing_metrics_product_day_unique/);
+  assert.match(metrics, /ttl_vendor_listing_metrics_400d/);
+  assert.match(metrics, /ttl_vendor_listing_metric_dedup_10m/);
 });
 
 test("public product and homepage contact controls identify listing and channel without sending destinations", async () => {
