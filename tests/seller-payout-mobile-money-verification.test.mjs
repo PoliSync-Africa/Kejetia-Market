@@ -34,7 +34,9 @@ test("successful SMS verification never marks wallet ownership as verified", () 
   assert.match(verifyRoute, /status: "phone_control_verified_pending_ownership"/);
   assert.match(verifyRoute, /phone_control_verified_wallet_ownership_unconfirmed/);
   assert.doesNotMatch(verifyRoute, /status: "verified"/);
-  assert.match(payoutPage, /Wallet ownership is not yet confirmed/);
+  assert.match(payoutPage, /Customers pay you directly/);
+  assert.match(payoutPage, /Customer sales proceeds go directly between you and the customer/);
+  assert.doesNotMatch(payoutPage, /Wallet ownership is not yet confirmed|Verify bank account ownership|payout destination/);
 });
 
 test("replacing a payout destination clears previous phone-control verification", () => {
