@@ -39,7 +39,7 @@ export async function getHomepageProductLinksResult(): Promise<HomepageProductLi
     if (!sellerIds.length) return { status: "empty", links: [] };
 
     const approvedUsers = await db.collection("users").find(
-      { _id: { $in: sellerIds.map((id) => new ObjectId(id)) }, role: "seller", sellerStatus: "approved" },
+      { _id: { $in: sellerIds.map((id) => new ObjectId(id)) }, role: { $in: ["buyer", "seller"] }, sellerStatus: "approved" },
       { projection: { _id: 1 } },
     ).toArray();
     const approvedSellerIds = approvedUsers.flatMap((user) => [String(user._id), user._id]);

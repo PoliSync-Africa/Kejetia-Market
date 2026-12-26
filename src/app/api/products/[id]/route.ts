@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getDatabase } from "@/lib/mongodb";
 import { toPublicProduct } from "@/lib/public-product";
+import { resolveVendorListingDisplay } from "@/lib/vendor-listing-display";
 
 export const dynamic = "force-dynamic";
 
@@ -24,11 +25,11 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     const [sellerProfile, sellerUser] = await Promise.all([
       db.collection("seller_profiles").findOne(
         { status: "approved", $or: [{ userId: rawSellerId }, { userId: sellerIdObject }] },
-        { projection: { status: 1, storeName: 1, publishStoreName: 1, userId: 1, businessType: 1, phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1, vendorSubscription: 1 } },
+        { projection: { status: 1, storeName: 1, publishStoreName: 1, userId: 1, businessType: 1, phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1, region: 1, townCity: 1, vendorSubscription: 1 } },
       ),
       db.collection("users").findOne(
-        { _id: sellerIdObject, role: "seller", sellerStatus: "approved" },
-        { projection: { _id: 1, businessVerified: 1, phone: 1 } },
+        { _id: sellerIdObject, role: { $in: ["buyer", "seller"] }, sellerStatus: "approved" },
+        { projection: { _id: 1, businessVerified: 1, displayName: 1, firstName: 1, surname: 1, phone: 1, whatsappPhone: 1 } },
       ),
     ]);
 
@@ -42,24 +43,32 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     if (!periodEnd || periodEnd <= new Date() || !["trial", "active"].includes(String(subscription?.status || ""))) {
       return NextResponse.json({ error: "Product not found." }, { status: 404 });
     }
-    const publishStoreName = sellerProfile.publishStoreName === true && typeof sellerProfile.storeName === "string";
-    const storeName = publishStoreName ? sellerProfile.storeName.trim() : "";
+    const publicShop = sellerProfile.publishStoreName === true;
+    const display = resolveVendorListingDisplay({
+      shopName: publicShop ? sellerProfile.storeName : "",
+      displayName: sellerUser.displayName,
+      firstName: sellerUser.firstName,
+      surname: sellerUser.surname,
+      shopPhone: publicShop ? sellerProfile.phone : "",
+      personalPhone: sellerUser.phone,
+      shopWhatsapp: publicShop ? (sellerProfile.whatsappSameAsPhone !== false ? (sellerProfile.phone || sellerProfile.whatsappPhone) : sellerProfile.whatsappPhone) : "",
+      personalWhatsapp: sellerUser.whatsappPhone,
+      shopRegion: publicShop ? sellerProfile.region : "",
+      shopTown: publicShop ? sellerProfile.townCity : "",
+      listingRegion: product.region,
+      listingTown: product.town,
+    });
+    const storeName = publicShop && typeof sellerProfile.storeName === "string" ? sellerProfile.storeName.trim() : "";
     const publicItem = toPublicProduct(product, {
-      seller: storeName,
+      seller: display.sellerName,
       storeName,
-      sellerStoreName: storeName,
+      sellerStoreName: display.sellerName,
+      sellerLocation: display.location,
       sellerBusinessVerified: sellerUser.businessVerified === true,
     });
-    const phone = typeof sellerProfile.phone === "string" && sellerProfile.phone.trim()
-      ? sellerProfile.phone.trim()
-      : (typeof sellerUser.phone === "string" ? sellerUser.phone.trim() : "");
-    const whatsappSameAsPhone = sellerProfile.whatsappSameAsPhone !== false;
-    const whatsappPhone = typeof sellerProfile.whatsappPhone === "string" && sellerProfile.whatsappPhone.trim()
-      ? sellerProfile.whatsappPhone.trim()
-      : (whatsappSameAsPhone ? phone : "");
     return NextResponse.json({
       item: publicItem,
-      vendorContact: { phone, whatsappPhone, whatsappSameAsPhone }
+      vendorContact: { phone: display.phone, whatsappPhone: display.whatsappPhone, whatsappSameAsPhone: sellerProfile.whatsappSameAsPhone !== false, storeName: display.sellerName, location: display.location }
     }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "The product catalogue is temporarily unavailable." }, { status: 503 });

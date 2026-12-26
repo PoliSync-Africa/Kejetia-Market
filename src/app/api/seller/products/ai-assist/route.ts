@@ -14,7 +14,7 @@ const clean = (value: unknown, max: number) => typeof value === "string" ? value
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to use Kejetia AI Assist." }, { status: 401, headers: NO_STORE });
-  if (user.role !== "seller" || user.sellerStatus !== "approved") return NextResponse.json({ error: "Kejetia AI Assist for listings is for approved vendors." }, { status: 403, headers: NO_STORE });
+  if (user.role === "staff" || user.sellerStatus === "suspended") return NextResponse.json({ error: "Kejetia AI Assist is not available for this account." }, { status: 403, headers: NO_STORE });
   const parsed = await readJsonObjectLimited(request, 4 * 1024);
   if (parsed.kind !== "ok") return NextResponse.json({ error: parsed.kind === "too_large" ? "Shorten your notes and try again." : "Tell Kejetia AI Assist what you are selling." }, { status: parsed.kind === "too_large" ? 413 : 400, headers: NO_STORE });
   const body = parsed.value as Record<string, unknown>;

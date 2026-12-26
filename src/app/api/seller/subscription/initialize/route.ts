@@ -12,7 +12,7 @@ const NO_STORE = { "Cache-Control": "no-store" };
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to manage your vendor subscription." }, { status: 401, headers: NO_STORE });
-  if (user.role !== "seller" || user.sellerStatus !== "approved") return NextResponse.json({ error: "Only approved Vendor Accounts can subscribe." }, { status: 403, headers: NO_STORE });
+  if (user.role === "staff" || user.sellerStatus !== "approved") return NextResponse.json({ error: "Selling access is required to subscribe." }, { status: 403, headers: NO_STORE });
   if (!user.email) return NextResponse.json({ error: "A verified account email is required for subscription payment." }, { status: 400, headers: NO_STORE });
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) return NextResponse.json({ error: "Paystack checkout is not configured." }, { status: 503, headers: NO_STORE });
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
 
   const db = await getDatabase();
   const profiles = db.collection("seller_profiles");
-  const profile = await profiles.findOne({ userId: user._id, status: "approved" }, { projection: { vendorSubscription: 1 } });
+  const profile = await profiles.findOne({ status: "approved", $or: [{ userId: user._id }, { userId: user._id.toString() }] }, { projection: { vendorSubscription: 1 } });
   if (!profile) return NextResponse.json({ error: "An approved vendor profile is required." }, { status: 403, headers: NO_STORE });
   const now = new Date();
   if (isAwaitingFirstListing(profile.vendorSubscription)) {

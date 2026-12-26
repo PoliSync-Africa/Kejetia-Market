@@ -18,40 +18,35 @@ const attributionApi = read("../src/app/api/super-admin/attribution/route.ts");
 const attributionPage = read("../src/app/super-admin/attribution/page.tsx");
 const migration = read("../scripts/grant-existing-vendor-trials.mjs");
 
-test("vendor registration requires referral attribution and an explanation when Other is selected", () => {
-  assert.match(onboarding, /Where did you hear about Kejetia Online Mall\? <strong>Required<\/strong>/);
-  assert.match(onboarding, /if \(!form\.referralSource\)/);
-  assert.match(onboarding, /<select value=\{form\.referralSource\} onChange=\{\(event\) => update\("referralSource", event\.target\.value as ReferralSource \| ""\)\} required>/);
+test("legacy vendor application retains referral attribution while personal selling avoids extra steps", () => {
+  assert.doesNotMatch(onboarding, /referralSource|Where did you hear about Kejetia Online Mall/);
+  assert.match(onboarding, /Post without a shop/);
+  assert.match(onboarding, /Set up a shop \(optional\)/);
   assert.match(signup, /if \(wantsSeller && !referralSource\)/);
   assert.match(signup, /if \(wantsSeller && !REFERRAL_SOURCES\.includes/);
   assert.match(onboardApi, /if \(!referralSource\)/);
   assert.match(onboardApi, /if \(!allowedReferralSources\.includes/);
-  assert.match(onboarding, /onChange=\{\(event\) => update\("referralSource", event\.target\.value as ReferralSource \| ""\)\}/);
-  assert.match(onboarding, /referralOther: form\.referralSource === "other" \? form\.referralOther\.trim\(\) : ""/);
-  assert.match(onboarding, /form\.referralSource === "other"/);
   assert.match(signup, /Please specify where you heard about Kejetia Online Mall/);
   assert.match(onboardApi, /Please specify where you heard about Kejetia Online Mall/);
 });
 
-test("vendor registration offers a same-number option and validates a separate WhatsApp number when selected", () => {
+test("optional shop contact fields keep WhatsApp separate by default and allow it to be blank", () => {
+  const activation = read("../src/app/api/seller/activate/route.ts");
   assert.match(onboarding, /Use one phone number for both calls and WhatsApp/);
-  assert.match(onboarding, /!form\.whatsappSameAsPhone && <label className="field-label">WhatsApp contact number/);
-  assert.match(onboarding, /placeholder="\+233xxxxxxxxx"[\s\S]*?required/);
-  assert.match(onboarding, /GhanaPostGPS digital address <span className="muted">\(optional\)<\/span>/);
-  assert.match(onboarding, /Stock \/ dispatch address <span className="muted">\(optional\)<\/span>/);
-  assert.doesNotMatch(onboarding, /ghanaPostGpsAddress[^\n]*required|dispatchLocation[^\n]*required/i);
-  assert.doesNotMatch(signup, /!sellerDetails\.ghanaPostGpsAddress \|\| !sellerDetails\.shopLocation \|\| !sellerDetails\.dispatchLocation/);
+  assert.match(onboarding, /checked=\{whatsappSameAsPhone\}/);
+  assert.match(onboarding, /disabled=\{whatsappSameAsPhone\}/);
+  assert.match(onboarding, /shopPhone/);
+  assert.match(onboarding, /shopWhatsapp/);
+  assert.doesNotMatch(onboarding, /GhanaPostGPS|dispatchLocation|referralSource/);
   assert.match(signup, /leave it blank to offer phone contact only/);
   assert.match(onboardApi, /leave it blank to offer phone contact only/);
   assert.doesNotMatch(onboardApi, /if \(!whatsappPhone\)/);
-  assert.match(onboarding, /whatsappSameAsPhone/);
-  assert.match(onboarding, /whatsappPhone/);
-  assert.match(signup, /whatsappPhone/);
-  assert.match(onboardApi, /whatsappPhone/);
-  assert.match(onboardApi, /if \(!whatsappSameAsPhone && submittedWhatsappPhone && !whatsappPhone\)/);
+  assert.match(activation, /const whatsappSameAsPhone = body\.whatsappSameAsPhone === true/);
+  assert.match(activation, /if \(!whatsappSameAsPhone && rawShopWhatsapp && !separateWhatsapp\)/);
+  assert.match(activation, /whatsappPhone: shopWhatsapp/);
   assert.match(onboardApi, /!shopLocation \|\| !storeName/);
   assert.doesNotMatch(onboardApi, /!ghanaPostGpsAddress \|\| !shopLocation \|\| !dispatchLocation/);
-  assert.match(productDetail, /https|vendorContact/);
+  assert.match(productDetail, /vendorContact/);
   assert.match(read("../src/app/HomePageClient.tsx"), /https:\/\/wa\.me\//);
   assert.match(read("../src/app/HomePageClient.tsx"), /tel:/);
 });

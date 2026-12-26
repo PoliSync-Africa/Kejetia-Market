@@ -3,6 +3,7 @@ import { isAwaitingFirstListing } from "@/lib/vendor-subscription-pricing.mjs";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
+import { ensurePersonalSellerProfile, PersonalSellingAccessError } from "@/lib/personal-selling";
 import { resolveActiveFeaturedPromotionKey, isProductPromotionAllowedByCalendar } from "@/lib/featured-promotion-calendar";
 import { MARKETPLACE_CATEGORY_NAMES, normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 
@@ -21,12 +22,8 @@ function normalizeImages(value: unknown) {
 
 export async function GET() {
   const user = await getCurrentUser();
-  if (!user || user.role !== "seller") {
-    return NextResponse.json({ error: "Seller access required." }, { status: 403 });
-  }
-  if (user.role === "seller" && user.sellerStatus !== "approved") {
-    return NextResponse.json({ error: "Seller approval is required to access the seller workspace." }, { status: 403 });
-  }
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  if (user.role === "staff" || user.sellerStatus === "suspended") return NextResponse.json({ error: "This account cannot manage listings." }, { status: 403 });
   const products = await (await getDatabase()).collection("products")
     .find({ sellerId: user._id.toString() }).sort({ updatedAt: -1 }).limit(200).toArray();
   return NextResponse.json({ items: products }, { headers: { "Cache-Control": "no-store" } });
@@ -34,8 +31,8 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!user || user.role !== "seller") return NextResponse.json({ error: "Seller access required." }, { status: 403 });
-  if (user.role === "seller" && user.sellerStatus !== "approved") return NextResponse.json({ error: "Seller approval is required before publishing inventory." }, { status: 403 });
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  if (user.role === "staff" || user.sellerStatus === "suspended") return NextResponse.json({ error: "This account cannot publish listings." }, { status: 403 });
 
   const parsedBody = await readJsonObjectLimited(request, 16 * 1024);
   if (parsedBody.kind === "too_large") {
@@ -67,6 +64,8 @@ export async function POST(request: Request) {
   const condition = typeof body?.condition === "string" ? body.condition.trim().slice(0, 40) : "New";
   const warranty = typeof body?.warranty === "string" ? body.warranty.trim().slice(0, 300) : "";
   const shippingInfo = typeof body?.shippingInfo === "string" ? body.shippingInfo.trim().slice(0, 300) : "";
+  const region = typeof body?.region === "string" ? body.region.trim().slice(0, 80) : "";
+  const town = typeof body?.town === "string" ? body.town.trim().slice(0, 80) : "";
 
   const roundedPrice = Math.round(price * 100) / 100;
   const roundedDiscountPercent = Math.round(discountPercent * 100) / 100;
@@ -91,7 +90,13 @@ export async function POST(request: Request) {
   }
 
   const db = await getDatabase();
-  const vendorProfile = await db.collection("seller_profiles").findOne({ userId: user._id, status: "approved" }, { projection: { vendorSubscription: 1 } });
+  try {
+    await ensurePersonalSellerProfile(db, user);
+  } catch (error) {
+    if (error instanceof PersonalSellingAccessError) return NextResponse.json({ error: error.message === "EMAIL_VERIFICATION_REQUIRED" ? "Verify the email on your Kejetia account before selling." : "This account cannot publish listings." }, { status: 403 });
+    return NextResponse.json({ error: "Selling access is temporarily unavailable. Please try again." }, { status: 503 });
+  }
+  const vendorProfile = await db.collection("seller_profiles").findOne({ status: "approved", $or: [{ userId: user._id }, { userId: user._id.toString() }] }, { projection: { vendorSubscription: 1, storeName: 1, publishStoreName: 1 } });
   const vendorSubscription = vendorProfile?.vendorSubscription;
   const subscriptionEnd = vendorSubscription?.currentPeriodEndAt instanceof Date ? vendorSubscription.currentPeriodEndAt : null;
   // Before the first listing is approved there is no trial yet: the vendor may still submit listings for review.
@@ -130,8 +135,9 @@ export async function POST(request: Request) {
   const result = await db.collection("products").insertOne({
     name, slug, description, category, price: roundedPrice, discountPercent: discountPromotion ? roundedDiscountPercent : 0, ...(promotion ? { promotion } : {}), currency: "GHS",
     images, image: images[0] || "", sizes, colors, brand, sku, condition, warranty, shippingInfo, stock, lowStockThreshold: defaultLowStockThreshold, status: "pending_review", sellerId: user._id.toString(),
-    sellerName: [user.firstName, user.surname].filter(Boolean).join(" "),
-    storeName: (await db.collection("seller_profiles").findOne({ userId: user._id }, { projection: { storeName: 1 } }))?.storeName || "", featured: false,
+    sellerName: [user.firstName, user.surname].filter(Boolean).join(" ") || "Kejetia member",
+    storeName: vendorProfile?.publishStoreName === true && typeof vendorProfile.storeName === "string" ? vendorProfile.storeName : "",
+    region, town, featured: false,
     rating: 0, reviews: 0, createdAt: now, updatedAt: now
   });
   return NextResponse.json({

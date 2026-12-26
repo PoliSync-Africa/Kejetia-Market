@@ -49,8 +49,8 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (!user) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
-  if (user.role !== "seller" || user.sellerStatus !== "approved") {
-    return NextResponse.json({ error: "Approved seller access required." }, { status: 403 });
+  if (user.role === "staff" || user.sellerStatus === "suspended") {
+    return NextResponse.json({ error: "This account cannot manage listings." }, { status: 403 });
   }
 
   const { id } = await context.params;
@@ -86,6 +86,8 @@ export async function PATCH(request: Request, context: RouteContext) {
   const hasCondition = Object.prototype.hasOwnProperty.call(body, "condition");
   const hasWarranty = Object.prototype.hasOwnProperty.call(body, "warranty");
   const hasShippingInfo = Object.prototype.hasOwnProperty.call(body, "shippingInfo");
+  const hasRegion = Object.prototype.hasOwnProperty.call(body, "region");
+  const hasTown = Object.prototype.hasOwnProperty.call(body, "town");
   const hasStatus = Object.prototype.hasOwnProperty.call(body, "status");
   const endPromotion = body.endPromotion === true;
 
@@ -154,6 +156,14 @@ export async function PATCH(request: Request, context: RouteContext) {
       }
       updates[field] = value.trim();
     }
+  }
+  if (hasRegion) {
+    if (typeof body.region !== "string" || body.region.trim().length > 80) return NextResponse.json({ error: "Region must be text of at most 80 characters." }, { status: 400 });
+    updates.region = body.region.trim();
+  }
+  if (hasTown) {
+    if (typeof body.town !== "string" || body.town.trim().length > 80) return NextResponse.json({ error: "Town or city must be text of at most 80 characters." }, { status: 400 });
+    updates.town = body.town.trim();
   }
   if (hasStatus) {
     if (body.status !== "active" && body.status !== "paused") {
@@ -345,8 +355,8 @@ export async function DELETE(_request: Request, context: RouteContext) {
   if (!user) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
-  if (user.role !== "seller" || user.sellerStatus !== "approved") {
-    return NextResponse.json({ error: "Approved seller access required." }, { status: 403 });
+  if (user.role === "staff" || user.sellerStatus === "suspended") {
+    return NextResponse.json({ error: "This account cannot manage listings." }, { status: 403 });
   }
 
   const { id } = await context.params;

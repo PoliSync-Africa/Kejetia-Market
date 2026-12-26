@@ -9,9 +9,9 @@ const NO_STORE = { "Cache-Control": "no-store" };
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: NO_STORE });
-  if (user.role !== "seller" || user.sellerStatus !== "approved") return NextResponse.json({ error: "An approved Vendor Account is required." }, { status: 403, headers: NO_STORE });
+  if (user.role === "staff" || user.sellerStatus !== "approved") return NextResponse.json({ error: "Selling access is required to view subscription details." }, { status: 403, headers: NO_STORE });
   const db = await getDatabase();
-  const profile = await db.collection("seller_profiles").findOne({ userId: user._id, status: "approved" }, {
+  const profile = await db.collection("seller_profiles").findOne({ status: "approved", $or: [{ userId: user._id }, { userId: user._id.toString() }] }, {
     projection: { vendorSubscription: 1 }
   });
   if (!profile) return NextResponse.json({ error: "Approved vendor profile not found." }, { status: 404, headers: NO_STORE });
