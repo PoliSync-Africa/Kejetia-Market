@@ -124,6 +124,8 @@ type ProductForm = {
   name: string;
   description: string;
   category: string;
+  region: string;
+  town: string;
   price: string;
   discountPercent: string;
   promotionType: string;
@@ -155,6 +157,8 @@ const initialProduct: ProductForm = {
   name: "",
   description: "",
   category: "",
+  region: "",
+  town: "",
   price: "",
   discountPercent: "",
   promotionType: "none",
@@ -1651,6 +1655,15 @@ export default function SellerPage() {
                     <option key={category} value={category}>{category}</option>
                   ))}
                 </select>
+                <label className="field-label">Region (optional)
+                  <select value={product.region} onChange={(event) => setProduct({ ...product, region: event.target.value })}>
+                    <option value="">Choose a region</option>
+                    {["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"].map((item) => <option key={item} value={item}>{item}</option>)}
+                  </select>
+                </label>
+                <label className="field-label">Town or city (optional)
+                  <input value={product.town} onChange={(event) => setProduct({ ...product, town: event.target.value })} maxLength={80} placeholder="e.g. Techiman" />
+                </label>
                 <input
                   placeholder="Price (GHS)"
                   type="number"
