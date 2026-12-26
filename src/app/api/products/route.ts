@@ -401,7 +401,7 @@ export async function GET(request: NextRequest) {
         surname: seller?.surname,
         shopPhone: publicShop ? profile?.phone : "",
         personalPhone: seller?.phone,
-        shopWhatsapp: publicShop ? (profile?.whatsappSameAsPhone === true ? (profile?.phone || profile?.whatsappPhone) : profile?.whatsappPhone) : "",
+        shopWhatsapp: publicShop ? (profile?.whatsappSameAsPhone !== false ? (profile?.phone || profile?.whatsappPhone) : profile?.whatsappPhone) : "",
         personalWhatsapp: seller?.whatsappPhone,
         shopRegion: publicShop ? profile?.region : "",
         shopTown: publicShop ? profile?.townCity : "",
