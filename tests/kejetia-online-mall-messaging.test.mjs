@@ -166,7 +166,8 @@ test("vendor-facing workspace and messages use the approved brand and vendor ter
   assert.doesNotMatch(vendorWorkspace, /Earnings &amp; payouts/);
   assert.match(vendorAnalytics, /VENDOR CENTRE \/ PERFORMANCE/);
   assert.match(vendorAnalytics, /Vendor account/);
-  assert.match(workspace, /Open a vendor shop/);
+  assert.match(workspace, /Start selling/);
+  assert.match(workspace, /Post an ad with your existing account or add an optional shop profile/);
   assert.match(workspace, /Vendor guide/);
   assert.match(workspace, /Vendor policies/);
   assert.match(onboardingApi, /Your vendor account is already approved\. Use the Vendor Centre/);
