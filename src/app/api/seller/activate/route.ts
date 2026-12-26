@@ -16,6 +16,7 @@ export async function POST(request: Request) {
   if (user.role === "staff" || user.sellerStatus === "suspended") {
     return NextResponse.json({ error: "This account is not eligible to sell. Contact support if you believe this is a mistake." }, { status: 403, headers: NO_STORE });
   }
+  if (!user.verified) return NextResponse.json({ error: "Verify the email on your Kejetia account before enabling selling. This setup does not send a second verification code." }, { status: 403, headers: NO_STORE });
   const origin = request.headers.get("origin");
   const expectedOrigin = process.env.NEXT_PUBLIC_APP_URL;
   if (origin && expectedOrigin) {
