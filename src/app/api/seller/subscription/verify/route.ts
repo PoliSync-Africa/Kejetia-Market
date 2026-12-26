@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   const payment = await payments.findOne({ reference, userId: user._id, provider: "paystack" });
   if (!payment) return NextResponse.json({ error: "This payment reference does not belong to your Vendor Account." }, { status: 404, headers: NO_STORE });
   if (payment.status === "paid") {
-    const profile = await db.collection("seller_profiles").findOne({ status: "approved", $or: [{ $or: [{ userId: user._id }, { userId: user._id.toString() }] }, { userId: user._id.toString() }] }, { projection: { "vendorSubscription.currentPeriodEndAt": 1 } });
+    const profile = await db.collection("seller_profiles").findOne({ status: "approved", $or: [{ userId: user._id }, { userId: user._id.toString() }] }, { projection: { "vendorSubscription.currentPeriodEndAt": 1 } });
     await createVendorBillingNotification(db, { userId: user._id, reference, amountGhs: Number(payment.amountSubunit) / 100, plan: payment.plan === "yearly" ? "yearly" : "monthly", periodEndAt: profile?.vendorSubscription?.currentPeriodEndAt });
     return NextResponse.json({ paid: true, message: "Subscription payment is already verified." }, { headers: NO_STORE });
   }
@@ -103,7 +103,7 @@ export async function POST(request: Request) {
       if (current.status === "paid") { result = { paid: true }; return; }
       if (!["pending", "initializing", "initialization_unknown"].includes(String(current.status))) throw new Error("SUBSCRIPTION_PAYMENT_NOT_PAYABLE");
       const profiles = db.collection("seller_profiles");
-      const profile = await profiles.findOne({ status: "approved", $or: [{ $or: [{ userId: user._id }, { userId: user._id.toString() }] }, { userId: user._id.toString() }] }, { session, projection: { vendorSubscription: 1 } });
+      const profile = await profiles.findOne({ status: "approved", $or: [{ userId: user._id }, { userId: user._id.toString() }] }, { session, projection: { vendorSubscription: 1 } });
       if (!profile) throw new Error("APPROVED_VENDOR_PROFILE_NOT_FOUND");
       const applied = applyVerifiedVendorPayment(profile.vendorSubscription, { plan, pricingTier: current.pricingTier, reference }, now);
       if (!applied.ok) throw new Error("INTRODUCTORY_ENTITLEMENT_UNAVAILABLE");
@@ -112,7 +112,7 @@ export async function POST(request: Request) {
         $set: { status: "paid", paidAt: now, providerTransactionId: String(data.id || ""), verifiedAmountSubunit: expectedAmountSubunit, verifiedCurrency: "GHS", updatedAt: now }
       }, { session });
       if (paymentUpdate.modifiedCount !== 1) throw new Error("SUBSCRIPTION_PAYMENT_CONFLICT");
-      const profileUpdate = await profiles.updateOne({ status: "approved", $or: [{ $or: [{ userId: user._id }, { userId: user._id.toString() }] }, { userId: user._id.toString() }] }, {
+      const profileUpdate = await profiles.updateOne({ status: "approved", $or: [{ userId: user._id }, { userId: user._id.toString() }] }, {
         $set: applied.set,
         $unset: { "vendorSubscription.transitionPeriod": "", "vendorSubscription.transitionStartedAt": "", "vendorSubscription.transitionIssuedBy": "" }
       }, { session });
