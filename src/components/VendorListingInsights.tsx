@@ -15,7 +15,7 @@ type ListingLeads = {
   }>;
 };
 
-export default function VendorListingInsights({ enabled = true }: { enabled?: boolean }) {
+export default function VendorListingInsights({ enabled = true, id = "vendor-listing-insights-title" }: { enabled?: boolean; id?: string }) {
   const [data, setData] = useState<ListingLeads | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -37,11 +37,11 @@ export default function VendorListingInsights({ enabled = true }: { enabled?: bo
   }, [enabled]);
 
   return (
-    <section className="dashboard-card" aria-labelledby="vendor-listing-insights-title">
+    <section className="dashboard-card" aria-labelledby={id}>
       <div className="card-heading">
         <BarChart3 aria-hidden="true" />
         <div>
-          <h2 id="vendor-listing-insights-title">Consented views &amp; contacts</h2>
+          <h2 id={id}>Consented views &amp; contacts</h2>
           <p>Listing activity for the last 30 days. Only visitors who consent to analytics are counted.</p>
         </div>
       </div>
