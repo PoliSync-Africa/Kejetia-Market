@@ -396,7 +396,7 @@ export default function SellerPage() {
   // the same guided registration experience regardless of entry point.
   useEffect(() => {
     if (["not_applied", "not_seller", "rejected"].includes(sellerStatus)) {
-      window.location.replace("/seller/onboarding");
+      window.location.replace("/sell");
     }
   }, [sellerStatus]);
 
