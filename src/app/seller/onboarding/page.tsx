@@ -47,7 +47,7 @@ export default function SellerOnboardingPage() {
         setWhatsappSameAsPhone(data.whatsappSameAsPhone === true);
         setRegion(typeof data.shopRegion === "string" ? data.shopRegion : "");
         setTown(typeof data.shopTown === "string" ? data.shopTown : "");
-        if (status === "approved" && typeof data.storeName === "string" && data.storeName.trim()) {
+        if (status === "approved" && data.publishStoreName === true && typeof data.storeName === "string" && data.storeName.trim()) {
           router.replace("/seller");
           return;
         }
