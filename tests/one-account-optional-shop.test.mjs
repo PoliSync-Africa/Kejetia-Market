@@ -30,11 +30,37 @@ test("personal listing contact details fall back without merging phone and Whats
   assert.match(displayHelper, /displayName|firstName/);
   assert.match(displayHelper, /shopPhone/);
   assert.match(displayHelper, /shopWhatsapp/);
+  assert.match(displayHelper, /personalWhatsapp/);
   assert.match(displayHelper, /listingRegion/);
   assert.match(displayHelper, /listingTown/);
   assert.match(productsApi, /resolveVendorListingDisplay/);
   assert.match(productApi, /resolveVendorListingDisplay/);
   assert.match(displayHelper, /Deliberately do not fall back to phone/);
+  const personal = resolveVendorListingDisplay({
+    displayName: "Ama Mensah",
+    personalPhone: "+233241234567",
+    personalWhatsapp: "",
+    listingRegion: "Ashanti",
+    listingTown: "Kumasi",
+  });
+  assert.deepEqual(personal, {
+    sellerName: "Ama Mensah",
+    phone: "+233241234567",
+    whatsappPhone: "",
+    region: "Ashanti",
+    town: "Kumasi",
+    location: "Kumasi, Ashanti",
+  });
+  const shop = resolveVendorListingDisplay({
+    shopName: "Ama's Shop",
+    shopPhone: "+233201234567",
+    shopWhatsapp: "",
+    personalPhone: "+233241234567",
+    personalWhatsapp: "",
+  });
+  assert.equal(shop.sellerName, "Ama's Shop");
+  assert.equal(shop.phone, "+233201234567");
+  assert.equal(shop.whatsappPhone, "", "a blank WhatsApp number must not fall back to the call number");
 });
 
 test("seller onboarding is one-screen optional shop setup with a skip path", () => {
@@ -46,6 +72,12 @@ test("seller onboarding is one-screen optional shop setup with a skip path", () 
   assert.match(onboarding, /shopName/);
   assert.match(onboarding, /shopPhone/);
   assert.match(onboarding, /shopWhatsapp/);
+  const activationApi = read("../src/app/api/seller/activate/route.ts");
+  assert.match(activationApi, /ensurePersonalSellerProfile/);
+  assert.doesNotMatch(activationApi, /payoutMethod|bankAccount|momoNumber|ghanaCardNumber/);
+  const statusApi = read("../src/app/api/seller/onboard/route.ts");
+  assert.match(statusApi, /shopPhone:profile/);
+  assert.match(statusApi, /shopWhatsapp:profile/);
 });
 
 test("Vendor Centre is available to signed-in personal sellers without changing approved-shop status", () => {
