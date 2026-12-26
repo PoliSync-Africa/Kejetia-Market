@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { calculateProductPricing } from "@/lib/product-pricing";
 import { getDatabase } from "@/lib/mongodb";
 import { toPublicProduct } from "@/lib/public-product";
+import { resolveVendorListingDisplay } from "@/lib/vendor-listing-display";
 import { FEATURED_SEASONAL_PROMOTIONS, resolveActiveFeaturedPromotionKey, isProductPromotionAllowedByCalendar } from "@/lib/featured-promotion-calendar";
 import { marketplaceCategoryAliases, normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 
@@ -107,7 +108,7 @@ export async function GET(request: NextRequest) {
         "vendorSubscription.currentPeriodEndAt": { $gt: catalogueNow },
         "vendorSubscription.status": { $in: ["trial", "active"] },
       },
-      { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1, vendorSubscription: 1, phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1 } },
+      { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1, vendorSubscription: 1, phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1, region: 1, townCity: 1 } },
     ).toArray();
     if (query) {
       const normalizedQuery = query.toLocaleLowerCase();
@@ -130,7 +131,7 @@ export async function GET(request: NextRequest) {
     const approvedUsers = validSellerObjectIds.length
       ? await db.collection("users").find(
           { _id: { $in: validSellerObjectIds }, role: "seller", sellerStatus: "approved" },
-          { projection: { _id: 1, businessVerified: 1 } },
+          { projection: { _id: 1, businessVerified: 1, displayName: 1, firstName: 1, surname: 1, phone: 1, whatsappPhone: 1 } },
         ).toArray()
       : [];
     const approvedSellerIds = approvedUsers.map((user) => String(user._id));
@@ -150,10 +151,7 @@ export async function GET(request: NextRequest) {
     }
     baseFilter.sellerId = { $in: approvedSellerIds };
 
-    const sellerStoreNames = new Map(profiles.map((profile) => [
-      String(profile.userId),
-      profile.publishStoreName === true && typeof profile.storeName === "string" ? profile.storeName.trim() : ""
-    ]));
+    const sellerUsers = new Map(approvedUsers.map((user) => [String(user._id), user]));
     const sellerBusinessVerified = new Map(approvedUsers.map((user) => [
       String(user._id),
       user.businessVerified === true
@@ -392,7 +390,25 @@ export async function GET(request: NextRequest) {
       const promotionLabel = pricing.promotionWindowActive && typeof promotionType === "string"
         ? promotionLabels[promotionType] || null
         : null;
-      const storeName = sellerStoreNames.get(String(item.sellerId)) || "";
+      const sellerId = String(item.sellerId);
+      const profile = sellerProfiles.get(sellerId);
+      const seller = sellerUsers.get(sellerId);
+      const publicShop = profile?.publishStoreName === true;
+      const display = resolveVendorListingDisplay({
+        shopName: publicShop ? profile?.storeName : "",
+        displayName: seller?.displayName,
+        firstName: seller?.firstName,
+        surname: seller?.surname,
+        shopPhone: publicShop ? profile?.phone : "",
+        personalPhone: seller?.phone,
+        shopWhatsapp: publicShop ? (profile?.whatsappSameAsPhone === true ? profile?.phone : profile?.whatsappPhone) : "",
+        personalWhatsapp: seller?.whatsappPhone,
+        shopRegion: publicShop ? profile?.region : "",
+        shopTown: publicShop ? profile?.townCity : "",
+        listingRegion: item.region,
+        listingTown: item.town,
+      });
+      const storeName = display.sellerName;
       return toPublicProduct(item, {
         seller: storeName,
         price: displayPrice,
@@ -402,7 +418,8 @@ export async function GET(request: NextRequest) {
         promotion,
         sellerStoreName: storeName,
         sellerBusinessType: sellerProfiles.get(String(item.sellerId))?.businessType,
-        sellerBusinessVerified: sellerBusinessVerified.get(String(item.sellerId)) === true
+        sellerBusinessVerified: sellerBusinessVerified.get(String(item.sellerId)) === true,
+        sellerLocation: display.location
       });
     });
 
