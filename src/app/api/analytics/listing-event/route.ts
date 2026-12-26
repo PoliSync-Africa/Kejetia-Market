@@ -94,7 +94,9 @@ export async function POST(request: Request) {
     db.collection("users").findOne({
       _id: new ObjectId(sellerId),
       $or: [{ role: "buyer" }, { role: "seller", sellerStatus: { $nin: ["approved", "suspended"] } }],
+      sellerStatus: { $ne: "suspended" },
       disabledAt: null,
+      suspendedAt: null,
       "accountGovernance.status": { $ne: "suspended" }
     }, { projection: { _id: 1 } }),
   ]);
