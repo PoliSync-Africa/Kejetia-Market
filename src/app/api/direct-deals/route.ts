@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   try {
     await ensurePersonalSellerProfile(db, user);
   } catch (error) {
-    if (error instanceof PersonalSellingAccessError) return NextResponse.json({ error: "This account is not eligible to record direct deals." }, { status: 403, headers: NO_STORE });
+    if (error instanceof PersonalSellingAccessError) return NextResponse.json({ error: error.message === "EMAIL_VERIFICATION_REQUIRED" ? "Verify the email on your Kejetia account before recording direct deals." : "This account is not eligible to record direct deals." }, { status: 403, headers: NO_STORE });
     return NextResponse.json({ error: "Selling access is temporarily unavailable. Please try again." }, { status: 503, headers: NO_STORE });
   }
 
