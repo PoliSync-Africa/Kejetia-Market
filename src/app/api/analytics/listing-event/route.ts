@@ -53,7 +53,8 @@ export async function POST(request: Request) {
   const visitorId = typeof body.visitorId === "string" && /^[a-zA-Z0-9_-]{16,80}$/.test(body.visitorId) ? body.visitorId : null;
   const normalizedPath = normalizeAnalyticsPublicPath(body.path);
   const pathParts = normalizedPath?.split("/").filter(Boolean) || [];
-  const isPublicProductPath = pathParts.length >= 2 && ["product", "products", "item"].includes(pathParts[0].toLowerCase());
+  const rawPathParts = typeof body.path === "string" ? body.path.split("/").filter(Boolean) : [];
+  const isPublicProductPath = Boolean(normalizedPath) && rawPathParts.length >= 2 && ["product", "products", "item"].includes(rawPathParts[0].toLowerCase());
   if (!productId || !visitorId || !normalizedPath || (body.event === "view" && !isPublicProductPath)) {
     return NextResponse.json({ accepted: false, reason: "invalid_or_private_listing_event" }, { status: 202, headers: PRIVATE_HEADERS });
   }
@@ -74,7 +75,7 @@ export async function POST(request: Request) {
   if (!product || !/^[a-f0-9]{24}$/i.test(sellerId)) {
     return NextResponse.json({ accepted: false, reason: "listing_not_eligible" }, { status: 202, headers: PRIVATE_HEADERS });
   }
-  if (body.event === "view" && (typeof product.slug !== "string" || (pathParts[1] !== product.slug && !(pathParts[1] === ":id" && /^[a-f0-9]{24}$/i.test(product.slug))))) {
+  if (body.event === "view" && (typeof product.slug !== "string" || rawPathParts[1] !== product.slug)) {
     return NextResponse.json({ accepted: false, reason: "listing_path_mismatch" }, { status: 202, headers: PRIVATE_HEADERS });
   }
   const seller = await db.collection("users").findOne(
