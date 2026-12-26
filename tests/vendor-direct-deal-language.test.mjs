@@ -23,7 +23,8 @@ test("Payouts page explains that direct deals do not create Kejetia payouts", ()
 test("approved mobile navigation remains unchanged and no Sell shortcut is added", () => {
   const home = read("../src/app/HomePageClient.tsx");
   const nav = read("../src/lib/mobile-navigation.mjs");
-  assert.doesNotMatch(home, /sell-header-action|href="\\/sell"/);
+  assert.doesNotMatch(home, /sell-header-action/);
+  assert.ok(!home.includes('href="/sell"'));
   assert.deepEqual(nav.MOBILE_DESTINATIONS.map(item => item.label), ["Home", "Categories", "Wishlist", "Messages", "Account"]);
 });
 
