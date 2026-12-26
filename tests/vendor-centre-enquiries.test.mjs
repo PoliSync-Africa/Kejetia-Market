@@ -24,6 +24,7 @@ test("Vendor Centre enquiries route into the existing secure messaging and direc
   assert.match(vendorPage, /Enquiries &amp; direct deals/);
   assert.match(vendorPage, /View enquiries &amp; orders/);
   assert.match(vendorPage, /Past order payouts/);
+  assert.match(vendorPage, /href="\\/seller\\/subscription"[^>]*>Subscription<\\/Link>/);
   assert.match(vendorPage, /No past orders recorded/);
   const payoutsPage = await readFile(new URL("../src/app/seller/payouts/page.tsx", import.meta.url), "utf8");
   assert.match(payoutsPage, /historical platform-recorded order payouts only/);
