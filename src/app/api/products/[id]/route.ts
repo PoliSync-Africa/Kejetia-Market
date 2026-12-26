@@ -27,7 +27,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         { projection: { status: 1, storeName: 1, publishStoreName: 1, userId: 1, businessType: 1, phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1, vendorSubscription: 1 } },
       ),
       db.collection("users").findOne(
-        { _id: sellerIdObject, role: "seller", sellerStatus: "approved" },
+        { _id: sellerIdObject, role: { $in: ["buyer", "seller"] }, sellerStatus: "approved" },
         { projection: { _id: 1, businessVerified: 1, phone: 1 } },
       ),
     ]);
