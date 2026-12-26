@@ -74,7 +74,7 @@ export async function POST(request: Request) {
   if (!product || !/^[a-f0-9]{24}$/i.test(sellerId)) {
     return NextResponse.json({ accepted: false, reason: "listing_not_eligible" }, { status: 202, headers: PRIVATE_HEADERS });
   }
-  if (body.event === "view" && (typeof product.slug !== "string" || (pathParts[1] !== product.slug && pathParts[1] !== ":id"))) {
+  if (body.event === "view" && (typeof product.slug !== "string" || (pathParts[1] !== product.slug && !(pathParts[1] === ":id" && /^[a-f0-9]{24}$/i.test(product.slug))))) {
     return NextResponse.json({ accepted: false, reason: "listing_path_mismatch" }, { status: 202, headers: PRIVATE_HEADERS });
   }
   const seller = await db.collection("users").findOne(
