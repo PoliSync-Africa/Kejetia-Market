@@ -1299,8 +1299,8 @@ export default function SellerPage() {
               </div>
             </summary>
             <div className="detail-form-note">
-              <b>Your vendor account can shop, too</b>
-              <small>Browse products, compare offers, add items to your cart and place orders using the regular marketplace. Your Vendor Centre and shop management remain available when you return.</small>
+              <b>Your vendor account can browse, too</b>
+              <small>Explore listings, save items to your Wishlist, and contact vendors directly to arrange purchases. Your Vendor Centre and shop management remain available when you return.</small>
             </div>
             <div className="form-grid">
               <Link href="/" className="button button-primary"><ShoppingCart size={17} aria-hidden="true" /> Explore products &amp; shop</Link>
