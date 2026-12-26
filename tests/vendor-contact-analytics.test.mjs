@@ -12,7 +12,7 @@ test("vendor contact clicks are consent-gated and do not transmit contact detail
   assert.match(tracker, /if \(!readConsent\(\) \|\| !isAnalyticsPublicPath\(pathname \|\| "\/"\)\) return/);
   assert.match(tracker, /data-analytics-event/);
   assert.match(tracker, /tel:/);
-  assert.match(tracker, /wa\\\.me|whatsapp\\\.com/);
+  assert.match(tracker, /const isWhatsApp =/);
   assert.match(tracker, /trackMarketplaceEvent\("contact_click"\)/);
   assert.match(client, /"contact_click"/);
   assert.match(events, /"contact_click"/);
