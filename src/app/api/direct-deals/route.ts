@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   const db = await getDatabase();
   const buyer = await db.collection("users").findOne({
     email: input.buyerEmail,
-    role: "buyer",
+    role: { $in: ["buyer", "seller"] },
     emailVerifiedAt: { $exists: true },
     disabledAt: { $exists: false },
     suspendedAt: { $exists: false }
