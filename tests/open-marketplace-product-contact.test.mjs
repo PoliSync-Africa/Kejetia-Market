@@ -83,13 +83,13 @@ test("public product detail pages display available seller phone, WhatsApp and i
 test("optional shop setup keeps phone and WhatsApp separate by default", () => {
   const onboarding = read("../src/app/seller/onboarding/page.tsx");
   const activationApi = read("../src/app/api/seller/activate/route.ts");
-  assert.match(onboarding, /aria-label="Customer contact options"/);
-  assert.match(onboarding, /Use one phone number for both calls and WhatsApp/);
-  assert.match(onboarding, /useState\\(false\\)/);
-  assert.match(onboarding, /checked=\\{whatsappSameAsPhone\\}/);
-  assert.match(onboarding, /disabled=\\{whatsappSameAsPhone\\}/);
-  assert.match(activationApi, /const whatsappSameAsPhone = body\\.whatsappSameAsPhone === true/);
-  assert.match(activationApi, /whatsappSameAsPhone \\? \\(shopPhone \\|\\| personalPhone\\) : separateWhatsapp/);
-  assert.match(activationApi, /if \\(!whatsappSameAsPhone && rawShopWhatsapp && !separateWhatsapp\\)/);
-  assert.match(activationApi, /shopWhatsapp: whatsappSameAsPhone/);
+  assert.ok(onboarding.includes('aria-label="Customer contact options"'));
+  assert.ok(onboarding.includes("Use one phone number for both calls and WhatsApp"));
+  assert.ok(onboarding.includes("useState(false)"));
+  assert.ok(onboarding.includes("checked={whatsappSameAsPhone}"));
+  assert.ok(onboarding.includes("disabled={whatsappSameAsPhone}"));
+  assert.ok(activationApi.includes("const whatsappSameAsPhone = body.whatsappSameAsPhone === true"));
+  assert.ok(activationApi.includes("const shopWhatsapp = whatsappSameAsPhone ? (shopPhone || personalPhone) : separateWhatsapp;"));
+  assert.ok(activationApi.includes("if (!whatsappSameAsPhone && rawShopWhatsapp && !separateWhatsapp)"));
+  assert.ok(activationApi.includes("whatsappPhone: shopWhatsapp"));
 });
