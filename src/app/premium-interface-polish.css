@@ -8776,3 +8776,75 @@ html body main.storefront-rebuild-v1 .kj-christmas-santa {
     height: auto !important;
   }
 }
+
+
+/* Vendor Centre workspace navigation: responsive, keyboard-accessible, Kejetia orange. */
+.vendor-centre-nav {
+  position: sticky;
+  top: 8px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 18px;
+  padding: 8px;
+  border: 1px solid #e7e9ed;
+  border-radius: 12px;
+  background: rgba(255,255,255,.97);
+  box-shadow: 0 3px 14px rgba(20,37,68,.06);
+}
+.vendor-centre-nav button {
+  min-height: 40px;
+  padding: 9px 15px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #293548;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.vendor-centre-nav button:hover { background: #fff4ec; color: #b94a0d; }
+.vendor-centre-nav button.is-active,
+.vendor-centre-nav button[aria-current="page"] {
+  background: #F36F21;
+  color: #fff;
+}
+.vendor-centre-nav button:focus-visible {
+  outline: 3px solid #172b4d;
+  outline-offset: 2px;
+}
+.vendor-centre-nav + * { scroll-margin-top: 74px; }
+#vendor-section-home,
+#vendor-section-listings,
+#vendor-section-enquiries,
+#vendor-section-promote,
+#vendor-section-insights,
+#vendor-section-shop { scroll-margin-top: 82px; }
+#vendor-section-home[hidden],
+#vendor-section-listings[hidden],
+#vendor-section-enquiries[hidden],
+#vendor-section-promote[hidden],
+#vendor-section-insights[hidden],
+#vendor-section-shop[hidden],
+#seller-inventory[hidden] { display: none !important; }
+@media (max-width: 640px) {
+  .vendor-centre-nav {
+    top: 4px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    margin: 10px 0 14px;
+    padding: 6px;
+  }
+  .vendor-centre-nav button {
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 4px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
