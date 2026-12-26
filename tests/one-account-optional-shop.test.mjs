@@ -14,6 +14,11 @@ test("signed-in members can manage their own listings without a seller-role gate
   assert.doesNotMatch(productsApi, /user\.role !== "seller"/);
   assert.doesNotMatch(productApi, /user\.role !== "seller"/);
   assert.match(productsApi, /ensurePersonalSellerProfile/);
+  const personalSelling = read("../src/lib/personal-selling.ts");
+  assert.match(personalSelling, /vendorSubscription.status.*pending_first_listing/);
+  assert.match(personalSelling, /status: "approved"/);
+  assert.match(personalSelling, /profile.status !== "approved"/);
+  assert.doesNotMatch(personalSelling, /role: "seller"/);
   assert.doesNotMatch(directDealsApi, /user\.role !== "seller" \|\| user\.sellerStatus !== "approved"/);
   assert.doesNotMatch(analyticsApi, /user\.role !== "seller" \|\| user\.sellerStatus !== "approved"/);
   assert.doesNotMatch(leadsApi, /user\.role !== "seller" \|\| user\.sellerStatus !== "approved"/);
