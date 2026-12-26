@@ -110,7 +110,7 @@ export default function MessagesClient() {
       <header style={{ marginBottom: 22 }}>
         <span className="section-kicker">OPEN MARKETPLACE</span>
         <h1 style={{ margin: "6px 0" }}>Messages</h1>
-        <p className="muted">Ask vendors about availability, product details and collection or delivery. Agree on payment directly with the seller; Kejetia does not process these purchases.</p>
+        <p className="muted">Ask vendors about availability, product details and collection or delivery. Agree on payment directly with the vendor; Kejetia does not process these purchases.</p>
         {conversationId ? <Link className="button button-soft" href="/messages" style={{ marginTop: 8 }}>Back to all conversations</Link> : null}
       </header>
       {authRequired ? (
