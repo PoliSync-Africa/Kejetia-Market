@@ -48,7 +48,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const applications = db.collection("advertiser_applications");
   let application = await applications.findOne({ userId: user._id, status: { $in: ["pending", "approved"] } }, { sort: { status: 1, createdAt: -1 } });
   if (!application) {
-    const profile = await db.collection("seller_profiles").findOne({ userId: user._id }, { projection: { storeName: 1, phone: 1 } });
+    const profile = await db.collection("seller_profiles").findOne({ $or: [{ userId: user._id }, { userId: user._id.toString() }] }, { projection: { storeName: 1, phone: 1 } });
     const businessName = (typeof profile?.storeName === "string" && profile.storeName.trim() ? profile.storeName.trim() : `${user.firstName} ${user.surname}`.trim()).slice(0, 160);
     const phone = (typeof profile?.phone === "string" && profile.phone.trim() ? profile.phone.trim() : user.phone || "").slice(0, 40);
     const email = (user.email || "").slice(0, 254);
