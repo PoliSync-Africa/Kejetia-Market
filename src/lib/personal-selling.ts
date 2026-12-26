@@ -16,6 +16,7 @@ export class PersonalSellingAccessError extends Error {
  * Existing approved shop fields and subscription history are preserved.
  */
 export async function ensurePersonalSellerProfile(db: Db, user: AuthUser) {
+  if (!user.verified) throw new PersonalSellingAccessError("EMAIL_VERIFICATION_REQUIRED");
   if (user.role === "staff" || user.sellerStatus === "suspended") {
     throw new PersonalSellingAccessError("SELLING_ACCESS_SUSPENDED");
   }
