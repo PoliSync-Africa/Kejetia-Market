@@ -37,7 +37,7 @@ test("listing event endpoint validates consent, active product ownership, privat
   assert.match(route, /body\.consent !== true/);
   assert.match(route, /normalizeAnalyticsPublicPath/);
   assert.match(route, /status: "active"/);
-  assert.match(route, /rawPathParts\\[1\\] !== product\\.slug/);
+  assert.match(route, /rawPathParts\[1\] !== product\.slug/);
   assert.match(route, /sellerId/);
   assert.match(route, /consumeAuthRateLimit/);
   assert.match(route, /makeListingDedupKey/);
@@ -57,13 +57,13 @@ test("listing event endpoint validates consent, active product ownership, privat
 test("public product and homepage contact controls identify listing and channel without sending destinations", async () => {
   const page = await source("../src/app/product/[slug]/page.tsx");
   const home = await source("../src/app/HomePageClient.tsx");
-  assert.match(page, /data-product-id=\\{product\\._id\\.toString\\(\\)\\}/);
+  assert.match(page, /data-product-id=\{product\._id\.toString\(\)\}/);
   assert.match(page, /data-contact-channel="call"/);
   assert.match(page, /data-contact-channel="whatsapp"/);
   assert.match(page, /data-contact-channel="message"/);
-  assert.match(home, /data-product-id=\\{detail\\.id\\} data-contact-channel="call"/);
-  assert.match(home, /data-product-id=\\{detail\\.id\\} data-contact-channel="whatsapp"/);
-  assert.match(home, /data-product-id=\\{detail\\.id\\} data-contact-channel="message"/);
+  assert.match(home, /data-product-id=\{detail\.id\} data-contact-channel="call"/);
+  assert.match(home, /data-product-id=\{detail\.id\} data-contact-channel="whatsapp"/);
+  assert.match(home, /data-product-id=\{detail\.id\} data-contact-channel="message"/);
 });
 
 test("vendor analytics returns seller-scoped lead periods and renders listing insights before past paid orders", async () => {
