@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { MOBILE_DESTINATIONS } from "../src/lib/mobile-navigation.mjs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -22,10 +23,9 @@ test("Payouts page explains that direct deals do not create Kejetia payouts", ()
 
 test("approved mobile navigation remains unchanged and no Sell shortcut is added", () => {
   const home = read("../src/app/HomePageClient.tsx");
-  const nav = read("../src/lib/mobile-navigation.mjs");
   assert.doesNotMatch(home, /sell-header-action/);
   assert.ok(!home.includes('href="/sell"'));
-  assert.deepEqual(nav.MOBILE_DESTINATIONS.map(item => item.label), ["Home", "Categories", "Wishlist", "Messages", "Account"]);
+  assert.deepEqual(MOBILE_DESTINATIONS.map(item => item.label), ["Home", "Categories", "Wishlist", "Messages", "Account"]);
 });
 
 test("onboarding keeps the six-step label accurate and phone verification copy remains contact-only", () => {
