@@ -143,10 +143,10 @@ export default function SellerOnboardingPage() {
                   <textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={2000} rows={3} />
                 </label>
                 <label className="field-label">Shop phone for calls (optional)
-                  <input type="tel" inputMode="tel" autoComplete="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233XXXXXXXXX" value={shopPhone} onChange={(event) => setShopPhone(formatGhanaMobileInput(event.target.value))} />
+                  <input type="tel" inputMode="tel" autoComplete="tel" pattern="[+]233[0-9]{9}" minLength={13} placeholder="+233XXXXXXXXX" value={shopPhone} onChange={(event) => setShopPhone(formatGhanaMobileInput(event.target.value))} />
                 </label>
                 <label className="field-label">Shop WhatsApp number (optional)
-                  <input type="tel" inputMode="tel" autoComplete="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233XXXXXXXXX" value={whatsappSameAsPhone ? shopPhone : shopWhatsapp} disabled={whatsappSameAsPhone} onChange={(event) => setShopWhatsapp(formatGhanaMobileInput(event.target.value))} />
+                  <input type="tel" inputMode="tel" autoComplete="tel" pattern="[+]233[0-9]{9}" minLength={13} placeholder="+233XXXXXXXXX" value={whatsappSameAsPhone ? shopPhone : shopWhatsapp} disabled={whatsappSameAsPhone} onChange={(event) => setShopWhatsapp(formatGhanaMobileInput(event.target.value))} />
                 </label>
                 <label className="checkbox-row">
                   <input type="checkbox" checked={whatsappSameAsPhone} onChange={(event) => setWhatsappSameAsPhone(event.target.checked)} />
