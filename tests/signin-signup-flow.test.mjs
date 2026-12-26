@@ -9,10 +9,10 @@ const sellerRegisterPage = read("../src/app/seller/register/page.tsx");
 const sellerOnboardingPage = read("../src/app/seller/onboarding/page.tsx");
 const signupRoute = read("../src/app/api/auth/signup/route.ts");
 
-test("customer signup is natural and vendor registration uses the six-step seller onboarding flow", () => {
+test("customer signup stays natural and new seller entry uses the one-screen Sell flow", () => {
   assert.ok(accountPage.includes('href={signupContinuation || "/signup"}'));
   assert.match(accountPage, /params\.get\("accountType"\) === "seller"/);
-  assert.match(accountPage, /window\.location\.replace\("\/seller\/onboarding"\)/);
+  assert.match(accountPage, /window\.location\.replace\("\/sell"\)/);
   assert.doesNotMatch(accountPage, /className="auth-switch"/);
   assert.doesNotMatch(accountPage, /Buyer account|Create buyer account/);
   assert.match(accountPage, /Don&apos;t have an account\?/);
@@ -22,8 +22,8 @@ test("customer signup is natural and vendor registration uses the six-step selle
   assert.match(accountPage, /params\.get\("mode"\) === "signup"/);
   assert.match(accountPage, /setMode\("signin"\); setMessage\(""/);
   assert.match(accountPage, /Want to sell on Kejetia Online Mall\?/);
-  assert.match(accountPage, /href="\/seller\/onboarding"/);
-  assert.match(sellerRegisterPage, /redirect\("\/seller\/onboarding"\)/);
+  assert.match(accountPage, /href="\/sell"/);
+  assert.match(sellerRegisterPage, /redirect\("\/sell"\)/);
   assert.match(sellerOnboardingPage, /const STEPS = \[/);
   assert.match(sellerOnboardingPage, /title: "Personal Details"/);
   assert.match(sellerOnboardingPage, /title: "Verify Contact"/);
