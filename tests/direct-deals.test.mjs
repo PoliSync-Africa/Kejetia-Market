@@ -50,8 +50,9 @@ test("direct-deal APIs scope history and code retrieval to the authenticated own
   assert.match(retrieve, /codeExpiresAt: \{ \$gt: now \}/);
   assert.match(retrieve, /We could not retrieve that order/);
   assert.match(retrieve, /_id: deal\._id, \.\.\.ownerFilter/);
-  assert.match(retrieve, /isVendor = user\.role === "seller"/);
+  assert.match(retrieve, /isNormalAccount = \["buyer", "seller"\]\.includes\(user\.role\)/);
   assert.match(retrieve, /sellerId: user\._id/);
+  assert.match(retrieve, /const ownerFilter = \{ \$or: \[\{ buyerId: user\._id \}, \{ sellerId: user\._id \}\] \}/);
   assert.match(api, /codeHash: candidateHash/);
   assert.doesNotMatch(api, /buyerId: buyer\._id,\s*codeHash: candidateHash/);
 });

@@ -42,7 +42,7 @@ export default function MarketplaceFooter({
         </section>
         <section className="kejetia-footer-column" aria-labelledby="kejetia-footer-vendors">
           <h2 id="kejetia-footer-vendors">Vendor resources</h2>
-          <Link href="/seller/register">Become a vendor</Link>
+          <Link href="/sell">Start selling</Link>
           <Link href="/seller-guide">Vendor guide</Link>
           <Link href="/seller-policies">Vendor policies</Link>
           <Link href="/advertise">Promotion services</Link>

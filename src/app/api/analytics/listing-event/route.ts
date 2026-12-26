@@ -68,7 +68,7 @@ export async function POST(request: Request) {
 
   const product = await db.collection("products").findOne(
     { _id: new ObjectId(productId), status: "active" },
-    { projection: { _id: 1, sellerId: 1, slug: 1 } },
+    { projection: { _id: 1, sellerId: 1, slug: 1, sellerMode: 1 } },
   );
   const sellerId = product?.sellerId ? String(product.sellerId) : "";
   if (!product || !/^[a-f0-9]{24}$/i.test(sellerId)) {
@@ -77,7 +77,8 @@ export async function POST(request: Request) {
   if (body.event === "view" && (typeof product.slug !== "string" || rawPathParts[1] !== product.slug)) {
     return NextResponse.json({ accepted: false, reason: "listing_path_mismatch" }, { status: 202, headers: PRIVATE_HEADERS });
   }
-  const [seller, profile] = await Promise.all([
+  const isPersonalListing = product.sellerMode === "personal" || product.sellerMode === "shop";
+  const [seller, profile, personalOwner] = await Promise.all([
     db.collection("users").findOne(
       { _id: new ObjectId(sellerId), role: "seller", sellerStatus: "approved" },
       { projection: { _id: 1 } },
@@ -90,6 +91,14 @@ export async function POST(request: Request) {
       },
       { projection: { _id: 1, vendorSubscription: 1 } },
     ),
+    db.collection("users").findOne({
+      _id: new ObjectId(sellerId),
+      $or: [{ role: "buyer" }, { role: "seller", sellerStatus: { $nin: ["approved", "suspended"] } }],
+      sellerStatus: { $ne: "suspended" },
+      disabledAt: null,
+      suspendedAt: null,
+      "accountGovernance.status": { $ne: "suspended" }
+    }, { projection: { _id: 1 } }),
   ]);
   const subscription = profile?.vendorSubscription;
   const periodEnd = subscription?.currentPeriodEndAt instanceof Date ? subscription.currentPeriodEndAt : null;
@@ -99,7 +108,8 @@ export async function POST(request: Request) {
     periodEnd > new Date() &&
     ["trial", "active"].includes(String(subscription?.status || "")),
   );
-  if (!seller || !profileEligible) {
+  const personalEligible = isPersonalListing && Boolean(personalOwner);
+  if (!personalEligible && (!seller || !profileEligible)) {
     return NextResponse.json({ accepted: false, reason: "listing_not_eligible" }, { status: 202, headers: PRIVATE_HEADERS });
   }
 

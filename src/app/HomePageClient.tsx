@@ -257,10 +257,10 @@ const HOME_HERO_SLIDES = [
   { eyebrow: "GREAT VALUE, EVERY DAY", title: "Make Every Cedi Count", copy: "Compare finds and discover value from trusted marketplace sellers.", cta: "Shop Value Finds", href: "#products", image: "https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=1200&h=760&q=85", theme: "warm" },
   { eyebrow: "WELCOME TO KEJETIA", title: "Shopping Starts Here", copy: "Discover products, contact sellers and arrange your purchase.", cta: "Discover More", href: "#products", image: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" },
   { eyebrow: "EVERYTHING IN ONE PLACE", title: "Everything You Need, in One Mall", copy: "Explore a wide range of finds from businesses and vendors in one convenient marketplace.", cta: "Explore the Mall", href: "#products", image: "https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=1200&h=760&q=85", theme: "charcoal" },
-  { eyebrow: "GROW YOUR BUSINESS", title: "Grow Your Business Online", copy: "Put your business in front of more shoppers with a vendor store on Kejetia.", cta: "Become a Vendor", href: "/seller/onboarding", image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&h=760&q=85", theme: "white" },
+  { eyebrow: "GROW YOUR BUSINESS", title: "Grow Your Business Online", copy: "Post a personal ad with your existing account, or add an optional shop profile.", cta: "Start Selling", href: "/sell", image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&h=760&q=85", theme: "white" },
   { eyebrow: "FRESH FINDS FOR YOU", title: "Discover Your Next Favourite", copy: "Browse fashion, electronics, home essentials and more from marketplace vendors.", cta: "Explore Categories", href: "#categories", image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" },
   { eyebrow: "SHOP WITH CONFIDENCE", title: "Find More. Compare More.", copy: "Explore your options, ask vendors questions and arrange purchases directly.", cta: "Explore Products", href: "#products", image: "https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=1200&h=760&q=85", theme: "charcoal" },
-  { eyebrow: "YOUR BUSINESS BELONGS HERE", title: "Your Shop Deserves to Be Seen", copy: "Create your vendor presence and showcase your approved listings to shoppers.", cta: "Open a Vendor Store", href: "/seller/onboarding", image: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1200&h=760&q=85", theme: "white" }
+  { eyebrow: "YOUR BUSINESS BELONGS HERE", title: "Your Shop Deserves to Be Seen", copy: "List your item, add your contact details and agree sales directly with buyers.", cta: "Post an Ad", href: "/sell", image: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1200&h=760&q=85", theme: "white" }
 
 ] as const;
 
@@ -1870,7 +1870,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
                 <Store size={14} strokeWidth={2} aria-hidden="true" />
                 <strong>Sell on Kejetia</strong>
                 <span className="market-announcement-service-detail">List products · 1-month free trial</span>
-                <Link href="/seller/register" className="market-announcement-service-action">Register as a vendor <ArrowRight size={11} aria-hidden="true" /></Link>
+                <Link href="/sell" className="market-announcement-service-action">Post an ad <ArrowRight size={11} aria-hidden="true" /></Link>
               </div>,
               <div className="market-announcement-service-item" key="trusted-business-partners">
                 <Building2 size={14} strokeWidth={2} aria-hidden="true" />
@@ -2016,6 +2016,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
                 {wishlist.length > 0 && <div className="saved-panel-footer"><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("continueShopping")} <ArrowRight size={14}/></button></div>}
               </div>}
             </div>
+            <Link href={isAuthenticated ? "/sell" : "/account?returnTo=%2Fsell&authReason=sell"} className="header-action sell-header-action" aria-label="Sell on Kejetia" title="Sell on Kejetia"><Plus size={17} strokeWidth={2.5} aria-hidden="true" /><span>Sell</span></Link>
             <div className="account-switcher-wrap">
               <button type="button" className={`header-action account-header-action account-avatar-only ${isAuthenticated ? "account-avatar-authenticated" : "account-avatar-signed-out"}`} aria-label={accountAuthLoading ? "Checking account" : "Open account menu"} title={isAuthenticated ? fullName || "Account" : "Sign in or create an account"} aria-expanded={accountSwitcherOpen} onClick={() => { if (!isAuthenticated) { router.push("/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"); return; } toggleDropdownByUser("accountMenu", accountSwitcherOpen, setAccountSwitcherOpen); setNotificationsOpen(false); }}>
                 {isAuthenticated && profilePhotoUrl ? <Image className="header-profile-photo" src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback"><UserRound size={22} strokeWidth={2} /></span>}
@@ -2484,7 +2485,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
             <Store size={30} />
             <h3>{t("emptyCatalogueTitle")}</h3>
             <p>{t("emptyCatalogueDescription")}</p>
-            <Link href="/seller/onboarding" className="button button-primary">{t("startSelling")}</Link>
+            <Link href="/sell" className="button button-primary">{t("startSelling")}</Link>
           </> : <>
             <Search size={30} />
             <h3>{t("noMatches")}</h3>

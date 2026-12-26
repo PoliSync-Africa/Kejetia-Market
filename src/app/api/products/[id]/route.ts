@@ -21,6 +21,45 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     const sellerIdObject = ObjectId.isValid(rawSellerId) ? new ObjectId(rawSellerId) : null;
     if (!sellerIdObject) return NextResponse.json({ error: "Product not found." }, { status: 404 });
 
+    if (product.sellerMode === "personal" || product.sellerMode === "shop") {
+      const [owner, shopProfile] = await Promise.all([
+        db.collection("users").findOne({
+          _id: sellerIdObject,
+          $or: [{ role: "buyer" }, { role: "seller", sellerStatus: { $nin: ["approved", "suspended"] } }],
+          sellerStatus: { $ne: "suspended" },
+          disabledAt: null,
+          suspendedAt: null,
+          "accountGovernance.status": { $ne: "suspended" }
+        }, { projection: { _id: 1, role: 1, phone: 1, sellerStatus: 1 } }),
+        db.collection("marketplace_seller_profiles").findOne(
+          { userId: sellerIdObject },
+          { projection: { storeName: 1, phone: 1, whatsappPhone: 1, region: 1, townCity: 1 } }
+        )
+      ]);
+      if (!owner) return NextResponse.json({ error: "Product not found." }, { status: 404 });
+      const storeName = product.sellerMode === "shop"
+        ? (typeof product.storeName === "string" && product.storeName.trim()
+          ? product.storeName.trim()
+          : (typeof shopProfile?.storeName === "string" ? shopProfile.storeName.trim() : ""))
+        : "";
+      const sellerDisplayName = storeName || (typeof product.sellerName === "string" && product.sellerName.trim() ? product.sellerName.trim() : "Kejetia member");
+      const publicItem = toPublicProduct(product, { seller: sellerDisplayName, storeName, sellerStoreName: storeName, sellerBusinessVerified: false });
+      const phone = typeof product.sellerPhone === "string" && product.sellerPhone.trim()
+        ? product.sellerPhone.trim()
+        : (typeof shopProfile?.phone === "string" && shopProfile.phone.trim() ? shopProfile.phone.trim() : (typeof owner.phone === "string" ? owner.phone.trim() : ""));
+      const whatsappPhone = typeof product.sellerWhatsappPhone === "string" && product.sellerWhatsappPhone.trim()
+        ? product.sellerWhatsappPhone.trim()
+        : (product.sellerMode === "shop" && typeof shopProfile?.whatsappPhone === "string" ? shopProfile.whatsappPhone.trim() : "");
+      return NextResponse.json({
+        item: publicItem,
+        vendorContact: { phone, whatsappPhone, whatsappSameAsPhone: false },
+        sellerLocation: {
+          region: typeof product.sellerRegion === "string" ? product.sellerRegion : shopProfile?.region || "",
+          townCity: typeof product.sellerTownCity === "string" ? product.sellerTownCity : shopProfile?.townCity || ""
+        }
+      }, { headers: { "Cache-Control": "no-store" } });
+    }
+
     const [sellerProfile, sellerUser] = await Promise.all([
       db.collection("seller_profiles").findOne(
         { status: "approved", $or: [{ userId: rawSellerId }, { userId: sellerIdObject }] },

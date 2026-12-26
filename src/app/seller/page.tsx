@@ -391,12 +391,12 @@ export default function SellerPage() {
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [activeWorkspaceSection, sellerStatus]);
 
-  // Keep seller onboarding in the dedicated guided flow. Approved and pending
-  // sellers remain in this workspace; unsubmitted or rejected applications use
-  // the same five-step registration experience regardless of entry point.
+  // Approved and pending vendor applications remain in this workspace.
+  // Members without an approved shop use the one-screen Sell flow for personal
+  // listings or optional shop details; no second account is created.
   useEffect(() => {
     if (["not_applied", "not_seller", "rejected"].includes(sellerStatus)) {
-      window.location.replace("/seller/onboarding");
+      window.location.replace("/sell");
     }
   }, [sellerStatus]);
 
@@ -1074,7 +1074,7 @@ export default function SellerPage() {
           {sellerStatus === "approved" && (
             <>
               <Link href="/seller/payouts" className="button button-soft">
-                Customer payments
+                Past order payouts
               </Link>
               <Link href="/seller/analytics" className="button button-soft">
                 Sales analytics
@@ -1355,16 +1355,16 @@ export default function SellerPage() {
               <span>Products</span><strong>{products.length}</strong><small>Items in your catalogue</small>
             </article>
             <article className="seller-overview-card">
-              <span>Orders</span><strong>{sellerOrdersPagination?.totalItems ?? sellerOrders.length}</strong><small>Orders containing your products</small>
+              <span>Past orders</span><strong>{sellerOrdersPagination?.totalItems ?? sellerOrders.length}</strong><small>Existing recorded orders for your products</small>
             </article>
             <article className="seller-overview-card">
               <span>Stock alerts</span><strong>{lowStockProducts.length + outOfStockProducts.length}</strong><small>Low or out-of-stock listings, using each listing’s alert threshold</small>
             </article>
             <nav className="seller-quick-links" aria-label="Vendor Centre shortcuts" hidden={activeWorkspaceSection !== "home"}>
-              <button type="button" onClick={() => setActiveWorkspaceSection("enquiries")}>Orders &amp; fulfilment</button>
+              <button type="button" onClick={() => setActiveWorkspaceSection("enquiries")}>Enquiries &amp; direct deals</button>
               <button type="button" onClick={() => setActiveWorkspaceSection("listings")}>Add product</button>
               <button type="button" onClick={() => setActiveWorkspaceSection("listings")}>Inventory</button>
-              <Link href="/seller/payouts">Customer payments</Link>
+              <Link href="/seller/payouts">Past order payouts</Link>
             </nav>
           </section>
           <div hidden={activeWorkspaceSection !== "home"}><VendorListingInsights id="vendor-listing-insights-home-title" enabled={sellerStatus === "approved" && activeWorkspaceSection === "home"} /></div>
@@ -1404,9 +1404,9 @@ export default function SellerPage() {
               <small>Order status counts cover only the currently loaded page, not your full order history. Sales and payout totals are not estimated from this limited view.</small>
             </div>
             <div className="form-grid">
-              <button type="button" className="button button-soft" onClick={() => setActiveWorkspaceSection("enquiries")}>View orders</button>
+              <button type="button" className="button button-soft" onClick={() => setActiveWorkspaceSection("enquiries")}>View enquiries &amp; orders</button>
               <button type="button" className="button button-soft" onClick={() => setActiveWorkspaceSection("listings")}>Manage inventory</button>
-              <Link href="/seller/payouts" className="button button-soft">Customer payments</Link>
+              <Link href="/seller/payouts" className="button button-soft">Past order payouts</Link>
             </div>
           </section>
           <div hidden={activeWorkspaceSection !== "insights"}><VendorListingInsights id="vendor-listing-insights-insights-title" enabled={sellerStatus === "approved" && activeWorkspaceSection === "insights"} /></div>
@@ -1443,7 +1443,7 @@ export default function SellerPage() {
               </div>
             ) : sellerOrders.length === 0 ? (
               <div className="loading-card">
-                No vendor orders yet. Orders containing your products will appear here after customers place them.
+                No past orders recorded. New buyer deals happen directly via Call, WhatsApp, or Messages and can be logged in Direct Deals.
               </div>
             ) : (
               <>

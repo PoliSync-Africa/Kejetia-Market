@@ -29,14 +29,14 @@ test("buyer signup is a dedicated buyer-only page, separate from sign-in and sel
   assert.match(buyerSignup, /Verify your email \(required\)/);
   assert.match(buyerSignup, /Date of birth/);
   assert.match(buyerSignup, /Terms and privacy/);
-  assert.match(buyerSignup, /\/seller\/onboarding/);
+  assert.match(buyerSignup, /\/sell/);
   assert.doesNotMatch(buyerSignup, /accountType: "seller"/);
   assert.doesNotMatch(buyerSignup, /Ghana Card number|passport-size photo|business certificate document/i);
 });
 
-test("legacy signup URLs route to the standalone buyer page while seller signup URLs route to onboarding", () => {
+test("legacy signup URLs route ordinary signup to the buyer page and selling intent to the shared Sell flow", () => {
   assert.match(account, /params\.get\("accountType"\) === "seller" \|\| params\.get\("continue"\) === "seller"/);
-  assert.match(account, /window\.location\.replace\("\/seller\/onboarding"\)/);
+  assert.match(account, /window\.location\.replace\("\/sell"\)/);
   assert.match(account, /params\.get\("mode"\) === "signup"/);
   assert.ok(account.includes("setSignupContinuation(safeReturnToForSignup ? `/signup?returnTo="));
   assert.match(account, /window\.location\.replace\(`\/signup\$\{signupParams\.size/);

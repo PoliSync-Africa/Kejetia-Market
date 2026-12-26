@@ -57,6 +57,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const vendorContact = product.vendorContact;
   const vendorPhone = typeof vendorContact?.phone === "string" ? vendorContact.phone : "";
   const vendorWhatsApp = typeof vendorContact?.whatsappPhone === "string" ? vendorContact.whatsappPhone : "";
+  const vendorRegion = typeof vendorContact?.region === "string" ? vendorContact.region : "";
+  const vendorTownCity = typeof vendorContact?.townCity === "string" ? vendorContact.townCity : "";
+  const vendorLocation = [vendorTownCity, vendorRegion].filter(Boolean).join(", ");
   const vendorWhatsAppDigits = vendorWhatsApp.replace(/\D/g, "");
   const title = typeof publicProduct.name === "string" && publicProduct.name.trim() ? publicProduct.name.trim() : "Product";
   const rawDescription = typeof publicProduct.description === "string" ? publicProduct.description.trim() : "";
@@ -125,8 +128,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           <p style={{ marginTop: 20, color: "#444" }}>{typeof publicProduct.stock === "number" && publicProduct.stock > 0 ? "In stock" : "Availability confirmed by seller"}</p>
           <section aria-label="Contact seller" style={{ marginTop: 24, padding: 20, border: "1px solid #e5e5e5", borderRadius: 12 }}>
             <h2 style={{ fontSize: "1.2rem", margin: "0 0 8px" }}>Contact the seller directly</h2>
-            <p style={{ margin: "0 0 16px", color: "#555" }}>Agree on availability, payment and delivery directly with the vendor. Kejetia does not collect payment for marketplace purchases.</p>
-            {vendorContact?.storeName ? <p style={{ margin: "0 0 12px" }}>Seller: <strong>{vendorContact.storeName}</strong></p> : null}
+            <p style={{ margin: "0 0 16px", color: "#555" }}>Agree on availability, payment and delivery directly with the seller. Kejetia does not collect payment for marketplace purchases.</p>
+            {vendorContact?.sellerName ? <p style={{ margin: "0 0 12px" }}>Seller: <strong>{vendorContact.sellerName}</strong></p> : null}
+            {vendorLocation ? <p style={{ margin: "0 0 12px", color: "#555" }}>Location: <strong>{vendorLocation}</strong></p> : null}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
               {vendorPhone ? <a href={"tel:" + vendorPhone} data-product-id={product._id.toString()} data-contact-channel="call" style={{ display: "inline-block", background: "#F36F21", color: "#202124", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>Call {vendorPhone}</a> : null}
               {vendorWhatsAppDigits ? <a href={"https://wa.me/" + vendorWhatsAppDigits} data-product-id={product._id.toString()} data-contact-channel="whatsapp" target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", border: "1px solid #16834a", color: "#16834a", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>WhatsApp seller</a> : null}

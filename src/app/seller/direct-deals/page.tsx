@@ -31,11 +31,6 @@ export default function SellerDirectDealsPage() {
         window.location.replace("/account?returnTo=%2Fseller%2Fdirect-deals&authReason=orders");
         return;
       }
-      if (authData.user?.role !== "seller" || authData.user?.sellerStatus !== "approved") {
-        setMessage("Only approved vendors can create and manage direct deals.");
-        setItems([]);
-        return;
-      }
       const response = await fetch("/api/direct-deals", { cache: "no-store" });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Unable to load your deals.");
@@ -94,7 +89,7 @@ export default function SellerDirectDealsPage() {
       if (!response.ok) throw new Error(data.error || "We could not retrieve that deal.");
       setRetrievedDeal(data.item as Deal);
       setLookupCode("");
-      setLookupMessage("Deal retrieved. Only records belonging to your vendor account can be displayed.");
+      setLookupMessage("Deal retrieved. Only records belonging to your Kejetia account can be displayed.");
     } catch (error) {
       setLookupMessage(error instanceof Error ? error.message : "We could not retrieve that deal.");
     } finally {
@@ -128,16 +123,16 @@ export default function SellerDirectDealsPage() {
 
   return <main className="app-page direct-deals-page">
     <div className="app-shell">
-      <Link className="back-link" href="/seller"><ArrowLeft size={16} /> Vendor workspace</Link>
+      <Link className="back-link" href="/sell"><ArrowLeft size={16} /> Sell workspace</Link>
       <header className="direct-deals-hero">
-        <span className="section-kicker">APPROVED VENDOR WORKSPACE</span>
+        <span className="section-kicker">KEJETIA MEMBER WORKSPACE</span>
         <h1>Record a direct deal.</h1>
         <p>Record the terms agreed directly with a buyer. Kejetia does not collect payment, hold funds, or create a checkout order.</p>
         <div className="direct-deals-assurances"><span><ShieldCheck size={16} /> Vendor ownership checks</span><span><KeyRound size={16} /> Code shown once</span></div>
       </header>
 
       <section className="direct-deals-panel" aria-labelledby="vendor-retrieve-deal-heading">
-        <div className="direct-deals-panel-heading"><KeyRound size={20} /><div><h2 id="vendor-retrieve-deal-heading">Retrieve an existing deal</h2><p>Enter the six-digit code to retrieve a deal recorded under your approved vendor account. The code is not a substitute for account ownership.</p></div></div>
+        <div className="direct-deals-panel-heading"><KeyRound size={20} /><div><h2 id="vendor-retrieve-deal-heading">Retrieve an existing deal</h2><p>Enter the six-digit code to retrieve a deal recorded under your Kejetia account. The code is not a substitute for account ownership.</p></div></div>
         <form className="direct-deal-create-form" onSubmit={retrieveDeal}>
           <label htmlFor="vendor-direct-deal-code">Six-digit retrieval code<input id="vendor-direct-deal-code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} required value={lookupCode} onChange={event => setLookupCode(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" /></label>
           <button className="button button-primary" type="submit" disabled={lookupBusy || lookupCode.length !== 6}>{lookupBusy ? "Retrieving…" : "Retrieve deal"}</button>
@@ -159,9 +154,9 @@ export default function SellerDirectDealsPage() {
       </section>
 
       <section className="direct-deals-panel">
-        <div className="direct-deals-panel-heading"><PlusCircle size={20} /><div><h2>Create a deal</h2><p>Use the email on the buyer’s verified Kejetia account. All delivery fields are private to the buyer and this vendor.</p></div></div>
+        <div className="direct-deals-panel-heading"><PlusCircle size={20} /><div><h2>Create a deal</h2><p>Use the email on the other member’s verified Kejetia account. All delivery fields are private to the buyer and this vendor.</p></div></div>
         <form className="direct-deal-create-form" onSubmit={createDeal}>
-          <label>Buyer’s verified account email<input type="email" autoComplete="email" required maxLength={254} value={draft.buyerEmail} onChange={e => change("buyerEmail", e.target.value)} /></label>
+          <label>Other member’s verified account email<input type="email" autoComplete="email" required maxLength={254} value={draft.buyerEmail} onChange={e => change("buyerEmail", e.target.value)} /></label>
           <label>Product or deal description<input required maxLength={240} value={draft.productDescription} onChange={e => change("productDescription", e.target.value)} /></label>
           <div className="direct-deal-form-grid">
             <label>Quantity<input type="number" min="1" max="100000" step="1" required value={draft.quantity} onChange={e => change("quantity", e.target.value)} /></label>
