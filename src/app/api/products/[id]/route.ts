@@ -35,9 +35,11 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         )
       ]);
       if (!owner) return NextResponse.json({ error: "Product not found." }, { status: 404 });
-      const storeName = typeof product.storeName === "string" && product.storeName.trim()
-        ? product.storeName.trim()
-        : (typeof shopProfile?.storeName === "string" ? shopProfile.storeName.trim() : "");
+      const storeName = product.sellerMode === "shop"
+        ? (typeof product.storeName === "string" && product.storeName.trim()
+          ? product.storeName.trim()
+          : (typeof shopProfile?.storeName === "string" ? shopProfile.storeName.trim() : ""))
+        : "";
       const sellerDisplayName = storeName || (typeof product.sellerName === "string" && product.sellerName.trim() ? product.sellerName.trim() : "Kejetia member");
       const publicItem = toPublicProduct(product, {
         seller: sellerDisplayName,
@@ -50,7 +52,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         : (typeof shopProfile?.phone === "string" && shopProfile.phone.trim() ? shopProfile.phone.trim() : (typeof owner.phone === "string" ? owner.phone.trim() : ""));
       const whatsappPhone = typeof product.sellerWhatsappPhone === "string" && product.sellerWhatsappPhone.trim()
         ? product.sellerWhatsappPhone.trim()
-        : (typeof shopProfile?.whatsappPhone === "string" ? shopProfile.whatsappPhone.trim() : "");
+        : (product.sellerMode === "shop" && typeof shopProfile?.whatsappPhone === "string" ? shopProfile.whatsappPhone.trim() : "");
       return NextResponse.json({
         item: publicItem,
         vendorContact: { phone, whatsappPhone, whatsappSameAsPhone: false },
