@@ -16,6 +16,7 @@ export default function SellPage() {
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [items, setItems] = useState<Listing[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [useShopProfile, setUseShopProfile] = useState(false);
   const [leads, setLeads] = useState<Leads | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -73,7 +74,7 @@ export default function SellPage() {
       const response = await fetch("/api/listings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...draft, price: Number(draft.price) })
+        body: JSON.stringify({ ...draft, storeName: useShopProfile ? draft.storeName : "", storeDescription: useShopProfile ? draft.storeDescription : "", price: Number(draft.price) })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Unable to submit this listing.");
@@ -112,7 +113,8 @@ export default function SellPage() {
           <label>Town or city<input required maxLength={120} value={draft.townCity} onChange={e => change("townCity", e.target.value)} /></label>
           <details className="detail-form-note">
             <summary>Set up a shop (optional)</summary>
-            <p>Use a shop name and description for your public shop identity. Leave these fields empty to post as an individual.</p>
+            <p>Use a shop name and description for your public shop identity. Leave this option off to post as an individual, even if you have a saved shop profile.</p>
+            <label><input type="checkbox" checked={useShopProfile} onChange={e => setUseShopProfile(e.target.checked)} /> Use my shop profile on this listing</label>
             <label>Shop name<input maxLength={120} value={draft.storeName} onChange={e => change("storeName", e.target.value)} /></label>
             <label>Shop description<textarea rows={3} maxLength={1000} value={draft.storeDescription} onChange={e => change("storeDescription", e.target.value)} /></label>
           </details>
