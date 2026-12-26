@@ -5,14 +5,15 @@ import { existsSync, readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 test("signed-in members can manage their own listings without a seller-role gate", () => {
-  const productsApi = read("../src/app/api/products/route.ts");
-  const productApi = read("../src/app/api/products/[id]/route.ts");
+  const productsApi = read("../src/app/api/seller/products/route.ts");
+  const productApi = read("../src/app/api/seller/products/[id]/route.ts");
   const directDealsApi = read("../src/app/api/direct-deals/route.ts");
   const analyticsApi = read("../src/app/api/seller/analytics/route.ts");
   const leadsApi = read("../src/app/api/seller/analytics/leads/route.ts");
 
   assert.doesNotMatch(productsApi, /user\.role !== "seller"/);
-  assert.doesNotMatch(productApi, /role: "seller", sellerStatus: "approved"/);
+  assert.doesNotMatch(productApi, /user\.role !== "seller"/);
+  assert.match(productsApi, /ensurePersonalSellerProfile/);
   assert.doesNotMatch(directDealsApi, /user\.role !== "seller" \|\| user\.sellerStatus !== "approved"/);
   assert.doesNotMatch(analyticsApi, /user\.role !== "seller" \|\| user\.sellerStatus !== "approved"/);
   assert.doesNotMatch(leadsApi, /user\.role !== "seller" \|\| user\.sellerStatus !== "approved"/);
@@ -20,7 +21,7 @@ test("signed-in members can manage their own listings without a seller-role gate
 
 test("personal listing contact details fall back without merging phone and WhatsApp", () => {
   const productsApi = read("../src/app/api/products/route.ts");
-  const productApi = read("../src/app/api/products/[id]/route.ts");
+  const productApi = read("../src/lib/public-product-page.ts");
   const displayPath = new URL("../src/lib/vendor-listing-display.ts", import.meta.url);
   assert.ok(existsSync(displayPath), "the shared personal/shop display fallback helper must exist");
   const displayHelper = readFileSync(displayPath, "utf8");
@@ -33,7 +34,7 @@ test("personal listing contact details fall back without merging phone and Whats
   assert.match(displayHelper, /listingTown/);
   assert.match(productsApi, /resolveVendorListingDisplay/);
   assert.match(productApi, /resolveVendorListingDisplay/);
-  assert.match(displayHelper, /whatsappPhone[\s\S]*never|whatsappPhone[\s\S]*phone/i);
+  assert.match(displayHelper, /Deliberately do not fall back to phone/);
 });
 
 test("seller onboarding is one-screen optional shop setup with a skip path", () => {
