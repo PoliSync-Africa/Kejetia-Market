@@ -69,7 +69,7 @@
 .seller-wizard-form,
 .seller-wizard-form section,
 .seller-wizard-form label,
-.seller-phone-verification,
+.seller-email-verification,
 .seller-onboarding-kyc-panel {
   min-width: 0;
 }
@@ -120,7 +120,7 @@
   min-width: 0;
   width: 100%;
 }
-.seller-phone-verification > .button,
+.seller-email-verification > .button,
 .seller-wizard-footer .button {
   min-height: 44px;
 }
@@ -208,10 +208,10 @@
   .seller-type-card.is-selected {
     padding: 13px;
   }
-  .seller-phone-verification {
+  .seller-email-verification {
     padding: 12px;
   }
-  .seller-phone-verification > .button,
+  .seller-email-verification > .button,
   .seller-wizard-footer > .button,
   .seller-wizard-footer-right > .button {
     width: 100%;
@@ -801,7 +801,7 @@
   background: linear-gradient(90deg, #ff8a24 0%, #ed5b00 100%) !important;
 }
 
-.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-phone-verification,
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-email-verification,
 .app-page.account-auth-wallpaper.seller-registration-wallpaper .contact-verification-panel,
 .app-page.account-auth-wallpaper.seller-registration-wallpaper .password-requirements,
 .app-page.account-auth-wallpaper.seller-registration-wallpaper .legal-consent-panel,
@@ -820,7 +820,7 @@
   overflow-wrap: anywhere !important;
 }
 
-.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-phone-verification h3,
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-email-verification h3,
 .app-page.account-auth-wallpaper.seller-registration-wallpaper .form-section-title,
 .buyer-signup-page .legal-consent-panel h2,
 .buyer-signup-page .password-requirements > strong {
