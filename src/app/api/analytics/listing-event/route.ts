@@ -68,11 +68,14 @@ export async function POST(request: Request) {
 
   const product = await db.collection("products").findOne(
     { _id: new ObjectId(productId), status: "active" },
-    { projection: { _id: 1, sellerId: 1 } },
+    { projection: { _id: 1, sellerId: 1, slug: 1 } },
   );
   const sellerId = product?.sellerId ? String(product.sellerId) : "";
   if (!product || !/^[a-f0-9]{24}$/i.test(sellerId)) {
     return NextResponse.json({ accepted: false, reason: "listing_not_eligible" }, { status: 202, headers: PRIVATE_HEADERS });
+  }
+  if (body.event === "view" && (typeof product.slug !== "string" || (pathParts[1] !== product.slug && pathParts[1] !== ":id"))) {
+    return NextResponse.json({ accepted: false, reason: "listing_path_mismatch" }, { status: 202, headers: PRIVATE_HEADERS });
   }
   const seller = await db.collection("users").findOne(
     { _id: new ObjectId(sellerId), role: "seller", sellerStatus: "approved" },
