@@ -127,6 +127,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <h2 style={{ fontSize: "1.2rem", margin: "0 0 8px" }}>Contact the seller directly</h2>
             <p style={{ margin: "0 0 16px", color: "#555" }}>Agree on availability, payment and delivery directly with the vendor. Kejetia does not collect payment for marketplace purchases.</p>
             {vendorContact?.storeName ? <p style={{ margin: "0 0 12px" }}>Seller: <strong>{vendorContact.storeName}</strong></p> : null}
+            {vendorContact?.location ? <p style={{ margin: "0 0 12px" }}>Location: <strong>{vendorContact.location}</strong></p> : null}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
               {vendorPhone ? <a href={"tel:" + vendorPhone} data-product-id={product._id.toString()} data-contact-channel="call" style={{ display: "inline-block", background: "#F36F21", color: "#202124", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>Call {vendorPhone}</a> : null}
               {vendorWhatsAppDigits ? <a href={"https://wa.me/" + vendorWhatsAppDigits} data-product-id={product._id.toString()} data-contact-channel="whatsapp" target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", border: "1px solid #16834a", color: "#16834a", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>WhatsApp seller</a> : null}
