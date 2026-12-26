@@ -13,6 +13,8 @@ export default function SellerDirectDealsPage() {
   const [items, setItems] = useState<Deal[]>([]);
   const [code, setCode] = useState("");
   const [codeExpiry, setCodeExpiry] = useState("");
+  const [codeDealId, setCodeDealId] = useState("");
+  const [reissuingDealId, setReissuingDealId] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -59,6 +61,7 @@ export default function SellerDirectDealsPage() {
     setMessage("");
     setCode("");
     setCodeExpiry("");
+    setCodeDealId("");
     try {
       const response = await fetch("/api/direct-deals", {
         method: "POST",
@@ -69,8 +72,9 @@ export default function SellerDirectDealsPage() {
       if (!response.ok) throw new Error(data.error || "Unable to create the direct deal.");
       setCode(data.retrievalCode);
       setCodeExpiry(data.codeExpiresAt);
+      setCodeDealId(String(data.item?.id || ""));
       setDraft(EMPTY);
-      setMessage("Deal saved. Share the code privately with the buyer; it will not be shown again.");
+      setMessage("Deal saved. Share the code privately. If you lose it, generate a replacement from deal history.");
       await load();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to create the direct deal.");
@@ -99,6 +103,33 @@ export default function SellerDirectDealsPage() {
       setLookupMessage(error instanceof Error ? error.message : "We could not retrieve that deal.");
     } finally {
       setLookupBusy(false);
+    }
+  }
+
+  async function reissueCode(id: string) {
+    setReissuingDealId(id);
+    setMessage("");
+    setCopyMessage("");
+    try {
+      const response = await fetch("/api/direct-deals/reissue-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || typeof data.retrievalCode !== "string") {
+        throw new Error(data.error || "Unable to generate a replacement code.");
+      }
+      setCode(data.retrievalCode);
+      setCodeExpiry(data.codeExpiresAt);
+      setCodeDealId(id);
+      setMessage("Replacement code generated. The previous code is no longer valid; share this new code privately.");
+      await load();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to generate a replacement code.");
+    } finally {
+      setReissuingDealId("");
     }
   }
 
@@ -133,7 +164,7 @@ export default function SellerDirectDealsPage() {
         <span className="section-kicker">APPROVED VENDOR WORKSPACE</span>
         <h1>Record a direct deal.</h1>
         <p>Record the terms agreed directly with a buyer. Kejetia does not collect payment, hold funds, or create a checkout order.</p>
-        <div className="direct-deals-assurances"><span><ShieldCheck size={16} /> Vendor ownership checks</span><span><KeyRound size={16} /> Code shown once</span></div>
+        <div className="direct-deals-assurances"><span><ShieldCheck size={16} /> Vendor ownership checks</span><span><KeyRound size={16} /> Secure code recovery</span></div>
       </header>
 
       <section className="direct-deals-panel" aria-labelledby="vendor-retrieve-deal-heading">
@@ -159,9 +190,9 @@ export default function SellerDirectDealsPage() {
       </section>
 
       <section className="direct-deals-panel">
-        <div className="direct-deals-panel-heading"><PlusCircle size={20} /><div><h2>Create a deal</h2><p>Use the email on the buyer’s verified Kejetia account. All delivery fields are private to the buyer and this vendor.</p></div></div>
+        <div className="direct-deals-panel-heading"><PlusCircle size={20} /><div><h2>Create a deal</h2><p>Buyer email is optional. Add it only if you know the buyer’s verified Kejetia account email; otherwise, save the deal without linking an account.</p></div></div>
         <form className="direct-deal-create-form" onSubmit={createDeal}>
-          <label>Buyer’s verified account email<input type="email" autoComplete="email" required maxLength={254} value={draft.buyerEmail} onChange={e => change("buyerEmail", e.target.value)} /></label>
+          <label>Buyer’s verified account email (optional)<input type="email" autoComplete="email" maxLength={254} value={draft.buyerEmail} onChange={e => change("buyerEmail", e.target.value)} /><small>Leave blank if you do not know it. The deal will still be saved under your vendor account.</small></label>
           <label>Product or deal description<input required maxLength={240} value={draft.productDescription} onChange={e => change("productDescription", e.target.value)} /></label>
           <div className="direct-deal-form-grid">
             <label>Quantity<input type="number" min="1" max="100000" step="1" required value={draft.quantity} onChange={e => change("quantity", e.target.value)} /></label>
@@ -179,13 +210,13 @@ export default function SellerDirectDealsPage() {
           <label>Delivery notes (optional)<textarea maxLength={500} rows={3} value={draft.deliveryNotes} onChange={e => change("deliveryNotes", e.target.value)} /></label>
           <button className="button button-primary" type="submit" disabled={busy}>{busy ? "Saving deal…" : "Save deal and generate code"}</button>
         </form>
-        {code && <div className="direct-deal-code-once" role="status"><CheckCircle2 size={22} /><div><h3>Share this code with the buyer now</h3><p>The code is shown only once. It expires {codeExpiry ? new Date(codeExpiry).toLocaleString() : "in 30 days"}.</p><div className="direct-deal-code-display"><code>{code}</code><button className="button button-secondary" type="button" onClick={() => void copyCode()}><Copy size={15} /> Copy code</button></div><small>{copyMessage || "Share this code privately. Never post it publicly or include it in listing descriptions."}</small></div></div>}
+        {code && <div className="direct-deal-code-once" role="status"><CheckCircle2 size={22} /><div><h3>Share this code with the buyer now</h3><p>The code is shown only once. It expires {codeExpiry ? new Date(codeExpiry).toLocaleString() : "in 30 days"}.</p><div className="direct-deal-code-display"><code>{code}</code><button className="button button-secondary" type="button" onClick={() => void copyCode()}><Copy size={15} /> Copy code</button></div><small>Deal reference: {codeDealId || "New deal"}</small><small>{copyMessage || "Share this code privately. Never post it publicly or include it in listing descriptions."}</small></div></div>}
         {message && <p className="form-message" role="status">{message}</p>}
       </section>
 
       <section className="direct-deals-history">
         <div className="direct-deals-history-heading"><div><span className="section-kicker">YOUR BUSINESS</span><h2>Direct-deal records</h2></div><button className="button button-secondary" type="button" onClick={() => void load()} disabled={loading}><RefreshCw size={15} /> Refresh</button></div>
-        {loading ? <p role="status">Loading deals…</p> : items.length === 0 ? <div className="direct-deals-empty"><h3>No deals recorded</h3><p>Create a deal after you and the buyer agree on the terms directly.</p></div> : <div className="direct-deals-list">{items.map(item => <article className="direct-deal-card" key={item._id}><div className="direct-deal-card-top"><div><h3>{item.productDescription}</h3><p>Destination: {item.destinationTown || "Not provided"}</p></div><span className={"direct-deal-status status-" + item.status}>{statusLabel(item.status)}</span></div><div className="direct-deal-card-details"><span><small>Agreed amount</small><strong>{money(item.agreedPrice, item.currency)}</strong></span><span><small>Quantity</small><strong>{item.quantity}</strong></span><span><small>Last updated</small><strong>{item.updatedAt ? new Date(item.updatedAt).toLocaleDateString() : "—"}</strong></span></div><div className="direct-deal-actions">{item.status === "outstanding" && <button className="button button-secondary" type="button" onClick={() => void updateStatus(item._id, "in_transit")}>Mark in transit</button>}{["outstanding", "in_transit"].includes(item.status) && <button className="button button-primary" type="button" onClick={() => void updateStatus(item._id, "completed")}>Mark completed</button>}{["outstanding", "in_transit"].includes(item.status) && <button className="button button-secondary" type="button" onClick={() => void updateStatus(item._id, "cancelled")}>Cancel deal</button>}</div></article>)}</div>}
+        {loading ? <p role="status">Loading deals…</p> : items.length === 0 ? <div className="direct-deals-empty"><h3>No deals recorded</h3><p>Create a deal after you and the buyer agree on the terms directly.</p></div> : <div className="direct-deals-list">{items.map(item => <article className="direct-deal-card" key={item._id}><div className="direct-deal-card-top"><div><h3>{item.productDescription}</h3><p>Destination: {item.destinationTown || "Not provided"}</p></div><span className={"direct-deal-status status-" + item.status}>{statusLabel(item.status)}</span></div><div className="direct-deal-card-details"><span><small>Agreed amount</small><strong>{money(item.agreedPrice, item.currency)}</strong></span><span><small>Quantity</small><strong>{item.quantity}</strong></span><span><small>Last updated</small><strong>{item.updatedAt ? new Date(item.updatedAt).toLocaleDateString() : "—"}</strong></span></div><div className="direct-deal-actions"><button className="button button-secondary" type="button" onClick={() => void reissueCode(item._id)} disabled={reissuingDealId === item._id}>{reissuingDealId === item._id ? "Generating…" : "Generate replacement code"}</button>{item.status === "outstanding" && <button className="button button-secondary" type="button" onClick={() => void updateStatus(item._id, "in_transit")}>Mark in transit</button>}{["outstanding", "in_transit"].includes(item.status) && <button className="button button-primary" type="button" onClick={() => void updateStatus(item._id, "completed")}>Mark completed</button>}{["outstanding", "in_transit"].includes(item.status) && <button className="button button-secondary" type="button" onClick={() => void updateStatus(item._id, "cancelled")}>Cancel deal</button>}</div></article>)}</div>}
       </section>
     </div>
   </main>;

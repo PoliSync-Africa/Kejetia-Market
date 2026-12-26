@@ -75,7 +75,7 @@ test("seller onboarding uses six form pages and a separate Kejetia confirmation 
   assert.match(wizard, /step === 0 && <section className="form-stack" aria-label="Personal details">/);
   assert.match(wizard, /Only applicants aged 21 or older/);
   assert.match(wizard, /step === 1 && <section className="form-stack" aria-label="Email and phone details">/);
-  assert.match(wizard, /seller-phone-verification/);
+  assert.match(wizard, /seller-email-verification/);
   assert.match(wizard, /requestEmailCode/);
   assert.match(wizard, /verifyEmailCode/);
   assert.match(wizard, /emailVerificationToken/);
