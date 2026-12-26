@@ -134,7 +134,7 @@ export default function SellerOnboardingPage() {
             </fieldset>
 
             {mode === "shop" ? (
-              <section className="form-stack" aria-label="Optional shop details">
+              <section className="form-stack" aria-label="Customer contact options">
                 <h2 className="section-heading">Shop details</h2>
                 <label className="field-label">Shop name
                   <input value={shopName} onChange={(event) => setShopName(event.target.value)} maxLength={80} autoComplete="organization" required />
