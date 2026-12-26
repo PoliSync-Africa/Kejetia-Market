@@ -25,7 +25,7 @@ export async function POST(request: Request) {
 
   const db = await getDatabase();
   const profiles = db.collection("seller_profiles");
-  const profile = await profiles.findOne({ userId: user._id, status: "approved" }, { projection: { vendorSubscription: 1 } });
+  const profile = await profiles.findOne({ status: "approved", $or: [{ $or: [{ userId: user._id }, { userId: user._id.toString() }] }, { userId: user._id.toString() }] }, { projection: { vendorSubscription: 1 } });
   if (!profile) return NextResponse.json({ error: "An approved vendor profile is required." }, { status: 403, headers: NO_STORE });
   const now = new Date();
   if (isAwaitingFirstListing(profile.vendorSubscription)) {
