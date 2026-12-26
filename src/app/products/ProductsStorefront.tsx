@@ -113,7 +113,7 @@ export default function ProductsStorefront({ seoProductLinks = [], initialCatalo
 
   return (
     <main className={styles.page}>
-      <header className={styles.siteNav}><Link href="/" className={styles.brand}><MarketplaceImage src="/kejetia-market-logo-380.webp" alt="Kejetia Online Mall" width={44} height={44} priority /><span>Kejetia <strong>Online Mall</strong><small>DISCOVER MORE. SHOP WITH CONFIDENCE.</small></span></Link><nav aria-label="Storefront navigation"><Link href="/">Home</Link><a href="#product-catalogue" aria-current="page">Products</a><Link href="/sell">Sell on Kejetia</Link></nav><Link href="/account" className={styles.navAction}>My account <ArrowRight size={15}/></Link></header>
+      <header className={styles.siteNav}><Link href="/" className={styles.brand}><MarketplaceImage src="/kejetia-market-logo-380.webp" alt="Kejetia Online Mall" width={44} height={44} priority /><span>Kejetia <strong>Online Mall</strong><small>DISCOVER MORE. SHOP WITH CONFIDENCE.</small></span></Link><nav aria-label="Storefront navigation"><Link href="/">Home</Link><a href="#product-catalogue" aria-current="page">Products</a><Link href="/seller/onboarding">Become a vendor</Link></nav><Link href="/account" className={styles.navAction}>My account <ArrowRight size={15}/></Link></header>
       <section className={styles.hero}>
         <div className={styles.heroCopy}>
           <span className={styles.eyebrow}>KEJETIA ONLINE MALL · GHANA</span>
