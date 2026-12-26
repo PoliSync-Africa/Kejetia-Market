@@ -130,7 +130,7 @@ export async function GET(request: NextRequest) {
 
     const approvedUsers = validSellerObjectIds.length
       ? await db.collection("users").find(
-          { _id: { $in: validSellerObjectIds }, role: "seller", sellerStatus: "approved" },
+          { _id: { $in: validSellerObjectIds }, role: { $in: ["buyer", "seller"] }, sellerStatus: "approved" },
           { projection: { _id: 1, businessVerified: 1, displayName: 1, firstName: 1, surname: 1, phone: 1, whatsappPhone: 1 } },
         ).toArray()
       : [];
