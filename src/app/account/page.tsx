@@ -579,7 +579,7 @@ export default function AccountPage() {
               {mode === "signup" && <section className="seller-invitation" aria-labelledby="seller-invitation-heading" style={{ marginTop: 20, padding: 20, border: "2px solid var(--brand-orange-contrast)", borderRadius: 16, textAlign: "center" }}>
                 <h3 id="seller-invitation-heading">Want to sell on Kejetia Online Mall?</h3>
                 <p className="muted">Use your existing Kejetia account to post a personal ad or set up an optional shop.</p>
-                <Link className="button button-primary" href="/sell" style={{ background: "var(--brand-orange-contrast)", border: "2px solid var(--brand-orange-contrast)", color: "#ffffff", justifyContent: "center" }}><Store size={16} /> Sign up as a vendor</Link>
+                <Link className="button button-primary" href="/sell" style={{ background: "var(--brand-orange-contrast)", border: "2px solid var(--brand-orange-contrast)", color: "#ffffff", justifyContent: "center" }}><Store size={16} /> Post an ad</Link>
               </section>}
             </form>
           </>}
