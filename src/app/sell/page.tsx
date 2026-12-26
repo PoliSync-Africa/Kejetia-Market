@@ -7,6 +7,7 @@ import { MARKETPLACE_CATEGORY_NAMES } from "@/lib/category-taxonomy.mjs";
 
 type Listing = { _id?: string; name?: string; category?: string; price?: number; status?: string; sellerMode?: string };
 type Profile = { storeName?: string; description?: string; phone?: string; whatsappPhone?: string; region?: string; townCity?: string };
+type Leads = { periods: Record<"7d" | "30d" | "90d", { views: number; callClicks: number; whatsappClicks: number; messageClicks: number; totalContactClicks: number }>; note: string };
 type Draft = { name: string; description: string; category: string; price: string; phone: string; whatsappPhone: string; region: string; townCity: string; imageUrl: string; storeName: string; storeDescription: string };
 const REGIONS = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
 const EMPTY: Draft = { name: "", description: "", category: "", price: "", phone: "", whatsappPhone: "", region: "", townCity: "", imageUrl: "", storeName: "", storeDescription: "" };
@@ -15,6 +16,7 @@ export default function SellPage() {
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [items, setItems] = useState<Listing[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [leads, setLeads] = useState<Leads | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -34,6 +36,7 @@ export default function SellPage() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Unable to load your listings.");
       setItems(Array.isArray(data.items) ? data.items : []);
+      setLeads(data.leads && data.leads.periods ? data.leads as Leads : null);
       const saved = data.profile as Profile | null;
       setProfile(saved);
       setDraft(current => ({
@@ -111,6 +114,16 @@ export default function SellPage() {
           <button className="button button-primary" type="submit" disabled={busy}>{busy ? "Submitting…" : "Submit listing for review"}</button>
         </form>
       </section>}
+
+      <section className="dashboard-card" aria-labelledby="personal-listing-insights">
+        <div className="card-heading"><CheckCircle2 aria-hidden="true" /><div><h2 id="personal-listing-insights">Listing views &amp; contacts</h2><p>Account-scoped activity for listings you own, over the last 30 days.</p></div></div>
+        {leads ? <><div className="form-grid">
+          <article className="loading-card"><small>Listing views</small><h3>{leads.periods["30d"].views.toLocaleString("en-GH")}</h3></article>
+          <article className="loading-card"><small>Call clicks</small><h3>{leads.periods["30d"].callClicks.toLocaleString("en-GH")}</h3></article>
+          <article className="loading-card"><small>WhatsApp taps</small><h3>{leads.periods["30d"].whatsappClicks.toLocaleString("en-GH")}</h3></article>
+          <article className="loading-card"><small>Message enquiries</small><h3>{leads.periods["30d"].messageClicks.toLocaleString("en-GH")}</h3></article>
+        </div><p className="form-message" role="note">{leads.note}</p></> : <p className="muted">Listing metrics are not available yet.</p>}
+      </section>
 
       <section className="dashboard-card">
         <div className="card-heading"><CheckCircle2 aria-hidden="true" /><div><h2>Your listings</h2><p>Review status is shown here. Only approved listings appear on the public marketplace.</p></div></div>
