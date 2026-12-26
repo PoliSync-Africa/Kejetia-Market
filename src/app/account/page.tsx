@@ -451,7 +451,7 @@ export default function AccountPage() {
             <div className="account-actions">
               <Link className="button button-primary" href="/?saved=1">View saved items</Link>
               <Link className="button button-soft" href="/orders">My orders</Link>
-              {user.role === "buyer" && <Link className="button button-soft" href="/seller/register"><Store size={16} /> Apply to become a seller</Link>}
+              {user.role === "buyer" && <Link className="button button-soft" href="/sell"><Store size={16} /> Start selling</Link>}
               <Link className="button button-soft" href="/settings">Settings</Link>
               {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/account/complaints"><ShieldCheck size={16} /> Complaints &amp; reports</Link>}
               {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/advertise"><Megaphone size={16} /> Ads &amp; promotions</Link>}
