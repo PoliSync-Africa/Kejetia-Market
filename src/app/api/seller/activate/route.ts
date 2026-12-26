@@ -59,8 +59,8 @@ export async function POST(request: Request) {
   }
 
   const db = await getDatabase();
-  const rateLimit = await consumeAuthRateLimit(db, `seller-activate:${user._id.toString()}`, 10, 60 * 60 * 1000);
-  if (!rateLimit.allowed) return NextResponse.json({ error: "Too many selling setup attempts. Try again later." }, { status: 429, headers: NO_STORE });
+  const rateLimitAllowed = await consumeAuthRateLimit(db, `seller-activate:${user._id.toString()}`, 10, 60 * 60 * 1000);
+  if (!rateLimitAllowed) return NextResponse.json({ error: "Too many selling setup attempts. Try again later." }, { status: 429, headers: NO_STORE });
   const storeNameNormalized = mode === "shop" ? normalizeStoreName(shopName) : "";
   if (mode === "shop") {
     try {
