@@ -1867,6 +1867,7 @@ export default function SellerPage() {
         )}
 
         {sellerStatus === "approved" && (
+          <>
           <section id="vendor-section-promote" className="dashboard-card" hidden={activeWorkspaceSection !== "promote"}>
             <div className="card-heading"><Tag /><div><h2>Promote your listings</h2><p>Manage paid campaigns and sponsored placements using the existing promotions workflow.</p></div></div>
             <div className="form-grid">
@@ -2078,6 +2079,7 @@ export default function SellerPage() {
             </>
           )}
           </section>
+          </>
         )}
 
         {message && <div className="form-message">{message}</div>}
