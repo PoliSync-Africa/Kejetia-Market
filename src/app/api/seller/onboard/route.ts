@@ -90,6 +90,7 @@ export async function GET() {
   personalPhone:user.phone||"",
   shopRegion:profile?.region||"",
   shopTown:profile?.townCity||"",
+  publishStoreName:profile?.publishStoreName===true,
   // Unticked until the vendor chooses it; a saved profile keeps what it stored.
   whatsappSameAsPhone:profile ? profile.whatsappSameAsPhone !== false : false,
   businessCertificateNumber:profile?.businessCertificateNumber||"",
