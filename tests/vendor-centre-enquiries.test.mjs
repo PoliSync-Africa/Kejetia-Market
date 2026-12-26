@@ -12,4 +12,11 @@ test("Vendor Centre enquiries route into the existing secure messaging and direc
   assert.match(messagesPage, /<MessagesClient\s*\/>/);
   assert.match(messagesApi, /getCurrentUser\(\)/);
   assert.match(messagesApi, /Sign in to view messages/);
+
+  const messagesClient = await readFile(new URL("../src/components/MessagesClient.tsx", import.meta.url), "utf8");
+  assert.match(messagesClient, /params\.get\("productId"\)/);
+  assert.match(messagesClient, /params\.get\("conversationId"\)/);
+  assert.match(messagesClient, /const body = conversationId \? \{ conversationId, text \} : \{ productId, text \}/);
+  assert.match(messagesClient, /item\.unreadCount/);
+  assert.match(messagesClient, /setDraft\(suggestion\.slice\(0, 2000\)\)/);
 });
