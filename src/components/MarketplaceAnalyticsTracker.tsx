@@ -41,6 +41,7 @@ export default function MarketplaceAnalyticsTracker() {
 
       if (isProductPath) {
         await trackMarketplaceEvent("product_view");
+        if (!active) return;
         const listingRoot = document.querySelector<HTMLElement>("[data-listing-product-id]");
         const productId = listingRoot?.dataset.listingProductId || "";
         if (/^[a-f0-9]{24}$/i.test(productId)) {
