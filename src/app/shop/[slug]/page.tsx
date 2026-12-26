@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getDatabase } from "@/lib/mongodb";
 import { getPublicSiteUrl } from "@/lib/site-url";
@@ -51,7 +52,7 @@ export default async function PublicShopPage({ params }: ShopParams) {
           const image = Array.isArray(product.images) ? product.images.find(value => typeof value === "string" && /^https?:\/\//i.test(value)) : null;
           const price = Number(product.price);
           return <article className="loading-card" key={product._id.toString()}>
-            {image || (typeof product.image === "string" && /^https?:\/\//i.test(product.image)) ? <img src={String(image || product.image)} alt="" loading="lazy" style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", borderRadius: 8 }} /> : null}
+            {image || (typeof product.image === "string" && /^https?:\/\//i.test(product.image)) ? <Image src={String(image || product.image)} alt="" width={720} height={540} unoptimized loading="lazy" style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", borderRadius: 8 }} /> : null}
             <small>{typeof product.category === "string" ? product.category : "Marketplace listing"}</small>
             <h3>{String(product.name || "Listing")}</h3>
             <p>{Number.isFinite(price) ? new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS" }).format(price) : "Contact for price"}</p>
