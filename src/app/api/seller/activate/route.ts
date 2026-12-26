@@ -32,7 +32,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid selling setup request." }, { status: parsed.kind === "too_large" ? 413 : 400, headers: NO_STORE });
   }
   const body = parsed.value;
-  const mode = body.mode === "shop" ? "shop" : "personal";
+  if (body.mode !== "personal" && body.mode !== "shop") return NextResponse.json({ error: "Choose Post without a shop or Set up a shop." }, { status: 400, headers: NO_STORE });
+  const mode = body.mode;
   const shopName = typeof body.shopName === "string" ? body.shopName.trim().slice(0, 80) : "";
   const description = typeof body.description === "string" ? body.description.trim().slice(0, 2000) : "";
   const region = typeof body.region === "string" ? body.region.trim().slice(0, 80) : "";
@@ -85,7 +86,7 @@ export async function POST(request: Request) {
     const now = new Date();
     const shopWhatsapp = whatsappSameAsPhone ? (shopPhone || personalPhone) : separateWhatsapp;
     try {
-      await db.collection("seller_profiles").updateOne(
+      const saved = await db.collection("seller_profiles").updateOne(
         { userId: user._id, status: "approved" },
         { $set: {
           storeName: shopName,
@@ -101,6 +102,7 @@ export async function POST(request: Request) {
           updatedAt: now,
         } },
       );
+      if (saved.matchedCount !== 1) return NextResponse.json({ error: "Selling access changed. Refresh the page and try again." }, { status: 403, headers: NO_STORE });
     } catch (error) {
       if (isSellerStoreNameDuplicateError(error)) {
         return NextResponse.json({ error: "This shop name is already taken. Choose another name or post without a shop." }, { status: 409, headers: NO_STORE });
