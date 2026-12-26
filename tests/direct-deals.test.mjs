@@ -35,6 +35,8 @@ test("deal payload validation normalizes email and bounds price, quantity, and r
   assert.equal(normalizeDirectDealInput({ ...valid, agreedPrice: -10 }), null);
   assert.equal(normalizeDirectDealInput({ ...valid, destinationAddress: " " }), null);
   assert.equal(normalizeDirectDealInput({ ...valid, currency: "USD" }), null);
+  assert.ok(normalizeDirectDealInput({ ...valid, buyerEmail: "" }), "buyer email can be omitted for an unlinked direct deal");
+  assert.equal(normalizeDirectDealInput({ ...valid, buyerEmail: "not-an-email" }), null);
 });
 
 test("direct-deal APIs scope history and code retrieval to the authenticated owner", () => {
@@ -65,6 +67,19 @@ test("direct-deal creation persists the deal, code reservation, and audit entry 
   assert.match(api, /expireAfterSeconds: 0/);
   assert.match(api, /direct_deal_audit/);
   assert.match(api, /status: "outstanding"/);
+});
+
+test("vendor code recovery is owner-scoped, rotates the stored hash, and never persists plaintext", () => {
+  const route = readFileSync(new URL("../src/app/api/direct-deals/reissue-code/route.ts", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../src/app/seller/direct-deals/page.tsx", import.meta.url), "utf8");
+  assert.match(route, /sellerId: user\._id/);
+  assert.match(route, /codeHash: candidateHash/);
+  assert.match(route, /codeExpiresAt: expiry/);
+  assert.match(route, /action: "code_reissued"/);
+  assert.match(route, /retrievalCode, codeExpiresAt/);
+  assert.doesNotMatch(route, /retrievalCode:\s*candidateHash|code:\s*candidate/);
+  assert.match(page, /Generate replacement code/);
+  assert.match(page, /Leave blank if you do not know it/);
 });
 
 test("direct-deal status transitions cannot move backwards or change a terminal state", () => {
