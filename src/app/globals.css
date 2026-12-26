@@ -14927,3 +14927,151 @@ html body main:has(#products.product-section) details.marketplace-filter-group >
 }
 html body main:has(#products.product-section) details.marketplace-filter-group[open] > summary::after { content:"−" !important; }
 html body main:has(#products.product-section) details.marketplace-filter-group:not([open]) > :not(summary) { display:none !important; }
+
+
+/* Vendor subscription panel: prevent inherited dashboard/form styles from collapsing plan content. */
+.vendor-subscription-panel {
+  display: block !important;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.vendor-subscription-panel *,
+.vendor-subscription-panel *::before,
+.vendor-subscription-panel *::after {
+  box-sizing: border-box;
+}
+.vendor-subscription-panel .page-title {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+}
+.vendor-subscription-panel .page-title > div {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.vendor-subscription-panel .page-title h2,
+.vendor-subscription-panel .page-title p {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.vendor-subscription-panel .page-title h2 {
+  margin: 9px 0 10px;
+}
+.vendor-subscription-panel .form-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+.vendor-subscription-panel .form-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.vendor-subscription-panel .subscription-plan-option {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 16px;
+  border: 1px solid #e4e7eb;
+  border-radius: 12px;
+  background: #fff;
+  color: #293548;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.vendor-subscription-panel .subscription-plan-option > input[type="radio"] {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  flex: 0 0 18px;
+  accent-color: #f36f21;
+}
+.vendor-subscription-panel .form-grid[role="group"] .subscription-plan-option > strong,
+.vendor-subscription-panel .form-grid[role="group"] .subscription-plan-option > span {
+  grid-column: 2;
+  min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.vendor-subscription-panel .form-grid[role="group"] .subscription-plan-option > strong {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.vendor-subscription-panel .form-grid[role="group"] .subscription-plan-option > span {
+  color: #596579;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.vendor-subscription-panel > .subscription-plan-option[style] {
+  display: flex !important;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 14px 16px;
+  gap: 10px;
+}
+.vendor-subscription-panel > .subscription-plan-option[style] > input[type="checkbox"] {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  accent-color: #f36f21;
+}
+.vendor-subscription-panel > .subscription-plan-option[style] > span {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.vendor-subscription-panel .button {
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.vendor-subscription-panel > button {
+  margin: 8px 10px 0 0;
+}
+@media (max-width: 700px) {
+  .vendor-subscription-panel .page-title {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .vendor-subscription-panel .page-title > svg {
+    display: none;
+  }
+  .vendor-subscription-panel .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vendor-subscription-panel .subscription-plan-option {
+    padding: 13px;
+  }
+  .vendor-subscription-panel > button {
+    width: 100%;
+    margin: 8px 0 0;
+  }
+}
