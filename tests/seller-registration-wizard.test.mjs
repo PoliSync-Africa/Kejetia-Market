@@ -57,7 +57,7 @@ test("seller onboarding is one screen with an optional shop and no payout or KYC
   assert.match(wizard, /Post without a shop/);
   assert.ok(wizard.includes("Set up a shop (optional)"));
   assert.match(wizard, /Use one phone number for both calls and WhatsApp/);
-  assert.match(wizard, /fetch\\("\\/api\\/seller\\/activate"/);
+  assert.ok(wizard.includes('fetch("/api/seller/activate"'));
   assert.doesNotMatch(wizard, /payoutMethod|ghanaCardNumber|passportPhoto|identityVerificationStatus|trainingCourse/);
   assert.match(sellerPage, /canManageListings/);
   assert.match(sellerPage, /Post without a shop/);
@@ -70,8 +70,8 @@ test("seller entry uses the shared Kejetia account page and keeps the optional s
   assert.match(accountPage, /Create an account to shop and manage orders/);
   assert.match(accountPage, /continueToSeller/);
   assert.ok(accountPage.includes('router.push(data.user?.role === "seller" ? "/seller" : "/seller/onboarding")'));
-  assert.match(wizard, /fetch\\("\\/api\\/seller\\/onboard"/);
-  assert.match(wizard, /fetch\\("\\/api\\/seller\\/activate"/);
+  assert.ok(wizard.includes('fetch("/api/seller/onboard"'));
+  assert.ok(wizard.includes('fetch("/api/seller/activate"'));
 });
 
 test("account registration keeps Ghana phone validation and email OTP policy without onboarding OTP controls", () => {
