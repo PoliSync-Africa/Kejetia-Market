@@ -94,7 +94,7 @@ export async function ensurePersonalSellerProfile(db: Db, user: AuthUser) {
       );
       const updatedUser = await db.collection("users").updateOne(
         { _id: user._id, role: { $in: ["buyer", "seller"] }, sellerStatus: { $ne: "suspended" } },
-        { $set: { role: "seller", sellerStatus: "approved", updatedAt: now } },
+        { $set: { sellerStatus: "approved", updatedAt: now } },
         { session },
       );
       if (updatedUser.matchedCount !== 1) throw new PersonalSellingAccessError("SELLING_ACCESS_SUSPENDED");
