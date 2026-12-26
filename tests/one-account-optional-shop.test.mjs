@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -21,7 +21,9 @@ test("signed-in members can manage their own listings without a seller-role gate
 test("personal listing contact details fall back without merging phone and WhatsApp", () => {
   const productsApi = read("../src/app/api/products/route.ts");
   const productApi = read("../src/app/api/products/[id]/route.ts");
-  const displayHelper = read("../src/lib/vendor-listing-display.ts");
+  const displayPath = new URL("../src/lib/vendor-listing-display.ts", import.meta.url);
+  assert.ok(existsSync(displayPath), "the shared personal/shop display fallback helper must exist");
+  const displayHelper = readFileSync(displayPath, "utf8");
 
   assert.match(displayHelper, /shopName/);
   assert.match(displayHelper, /displayName|firstName/);
