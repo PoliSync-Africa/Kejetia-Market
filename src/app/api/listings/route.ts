@@ -21,7 +21,7 @@ export async function GET() {
   if (!["buyer", "seller"].includes(user.role) || user.sellerStatus === "suspended") return NextResponse.json({ error: "This account cannot manage marketplace listings." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const db = await getDatabase();
   const [profile, items] = await Promise.all([
-    db.collection("marketplace_seller_profiles").findOne({ userId: user._id }, { projection: { storeName: 1, description: 1, phone: 1, whatsappPhone: 1, region: 1, townCity: 1, updatedAt: 1 } }),
+    db.collection("marketplace_seller_profiles").findOne({ userId: user._id }, { projection: { storeName: 1, storeSlug: 1, description: 1, phone: 1, whatsappPhone: 1, region: 1, townCity: 1, updatedAt: 1 } }),
     db.collection("products").find({ sellerId: user._id.toString() }, { projection: { name: 1, category: 1, price: 1, status: 1, createdAt: 1, updatedAt: 1, sellerMode: 1 } }).sort({ updatedAt: -1 }).limit(100).toArray()
   ]);
   const sellerId = user._id.toString();
@@ -65,9 +65,17 @@ export async function POST(request: Request) {
   const now = new Date();
   const displayName = [user.firstName, user.surname].filter(Boolean).join(" ").trim() || (user.email ? user.email.split("@")[0] : "Kejetia member");
   if (storeName) {
+    const shopSlugBase = slugify(storeName) || "shop";
+    let storeSlug = "";
+    for (let suffix = 1; suffix <= 100; suffix++) {
+      const candidate = suffix === 1 ? shopSlugBase : shopSlugBase + "-" + suffix;
+      const collision = await db.collection("marketplace_seller_profiles").findOne({ storeSlug: candidate, userId: { $ne: user._id } }, { projection: { _id: 1 } });
+      if (!collision) { storeSlug = candidate; break; }
+    }
+    if (!storeSlug) return NextResponse.json({ error: "Unable to create a public shop URL. Try a different shop name." }, { status: 409, headers: { "Cache-Control": "no-store" } });
     await db.collection("marketplace_seller_profiles").updateOne(
       { userId: user._id },
-      { $set: { userId: user._id, storeName, description: storeDescription, phone, whatsappPhone, region, townCity, updatedAt: now }, $setOnInsert: { createdAt: now } },
+      { $set: { userId: user._id, storeName, storeSlug, description: storeDescription, phone, whatsappPhone, region, townCity, updatedAt: now }, $setOnInsert: { createdAt: now } },
       { upsert: true }
     );
   }
