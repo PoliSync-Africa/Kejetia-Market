@@ -7,7 +7,7 @@ import { Activity, BarChart3, CalendarDays, Download, Eye, FileText, RefreshCw, 
 type AnalyticsData = {
   period: string;
   range: { from: string; to: string };
-  analytics: { visitors: number; sessions: number; pageViews: number; productViews: number; searches: number; addToCart: number; checkouts: number; trackedPurchases: number; signUps: number; conversionRate: number; available: boolean };
+  analytics: { visitors: number; sessions: number; pageViews: number; productViews: number; searches: number; contactClicks: number; addToCart: number; checkouts: number; trackedPurchases: number; signUps: number; conversionRate: number; available: boolean };
   topPages: { path: string; views: number; uniqueVisitors: number }[];
   trafficSources: { source: string; visits: number }[];
   devices: { device: string; views: number }[];
@@ -113,7 +113,7 @@ export default function SuperAdminAnalyticsCentre() {
     const rows: (string | number)[][] = [
       ["Kejetia Market Analytics Report", period], ["From", data.range.from], ["To", data.range.to], [],
       ["Metric", "Value"], ["Consented unique visitors", data.analytics.visitors], ["Sessions", data.analytics.sessions],
-      ["Page views", data.analytics.pageViews], ["Product views", data.analytics.productViews], ["Internal searches", data.analytics.searches],
+      ["Page views", data.analytics.pageViews], ["Product views", data.analytics.productViews], ["Internal searches", data.analytics.searches], ["Vendor contact clicks", data.analytics.contactClicks],
       ["Legacy cart events", data.analytics.addToCart], ["Legacy checkout starts", data.analytics.checkouts], ["Tracked purchases", data.analytics.trackedPurchases],
       ["Sign ups", data.analytics.signUps], ["Paid orders", data.marketplace.paidOrders], ["Active listings", data.marketplace.activeListings],
       ["Approved sellers", data.marketplace.approvedSellers], ["Gross sales (GHS)", data.marketplace.grossSalesGhs], ["Platform fees (GHS)", data.marketplace.platformFeesGhs],
@@ -170,6 +170,7 @@ export default function SuperAdminAnalyticsCentre() {
           { label: "Page views", value: fmt(data.analytics.pageViews), note: "URL query strings excluded", icon: Eye },
           { label: "Product views", value: fmt(data.analytics.productViews), note: "Tracked product detail events", icon: BarChart3 },
           { label: "Internal searches", value: fmt(data.analytics.searches), note: "Search events collected", icon: Search },
+          { label: "Vendor contact clicks", value: fmt(data.analytics.contactClicks), note: "Phone, WhatsApp and product-message actions", icon: Activity },
           { label: "Paid orders", value: fmt(data.marketplace.paidOrders), note: "Marketplace order records", icon: FileText },
           { label: "Gross sales", value: money(data.marketplace.grossSalesGhs), note: "GHS · financial ledger", icon: BarChart3 },
           { label: "Platform fees", value: money(data.marketplace.platformFeesGhs), note: "GHS · financial ledger", icon: Activity }

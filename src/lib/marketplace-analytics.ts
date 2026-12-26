@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { Db } from "mongodb";
 import { normalizeAnalyticsPublicPath } from "@/lib/analytics-path-policy";
 
-export const ANALYTICS_EVENTS = ["page_view", "product_view", "search", "add_to_cart", "begin_checkout", "purchase", "sign_up"] as const;
+export const ANALYTICS_EVENTS = ["page_view", "product_view", "search", "contact_click", "add_to_cart", "begin_checkout", "purchase", "sign_up"] as const;
 export type AnalyticsEventName = typeof ANALYTICS_EVENTS[number];
 
 export const ANALYTICS_PERIODS = ["daily", "weekly", "monthly", "quarterly", "annual", "30days"] as const;
