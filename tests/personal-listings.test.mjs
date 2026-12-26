@@ -16,6 +16,8 @@ test("one-account Sell route accepts normal members and queues listings for mode
   assert.match(page, /Call number/);
   assert.match(page, /WhatsApp number \(optional\)/);
   assert.match(page, /Your listings/);
+  assert.match(page, /leads\?\.byProduct/);
+  assert.match(page, /Last 30 days: .*views/);
   assert.match(api, /user\.role === "seller" && user\.sellerStatus === "approved"/);
   assert.match(api, /sellerMode: storeName \? "shop" : "personal"/);
   assert.match(api, /useShopProfile && !storeName/);
