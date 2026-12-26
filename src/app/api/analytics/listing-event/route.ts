@@ -90,9 +90,17 @@ export async function POST(request: Request) {
     await db.collection("vendor_listing_metric_dedup").insertOne({ eventKey, createdAt: now });
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && Number(error.code) === 11000) {
-      return NextResponse.json({ accepted: true, deduplicated: true }, { status: 202, headers: PRIVATE_HEADERS });
+      const cutoff = new Date(now.getTime() - 10 * 60 * 1000);
+      const refreshed = await db.collection("vendor_listing_metric_dedup").updateOne(
+        { eventKey, createdAt: { $lte: cutoff } },
+        { $set: { createdAt: now } },
+      );
+      if (refreshed.modifiedCount !== 1) {
+        return NextResponse.json({ accepted: true, deduplicated: true }, { status: 202, headers: PRIVATE_HEADERS });
+      }
+    } else {
+      throw error;
     }
-    throw error;
   }
 
   const day = utcDayStart(now);
