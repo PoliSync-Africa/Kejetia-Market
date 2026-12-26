@@ -84,7 +84,12 @@ export async function GET() {
   ownershipType:profile?.ownershipType||"individual",
   referralSource:profile?.referralSource||"",
   referralOther:profile?.referralOther||"",
-  whatsappPhone:profile?.whatsappPhone||profile?.phone||user.phone||"",
+  whatsappPhone:profile?.whatsappSameAsPhone===true?(profile?.phone||user.phone||""):(profile?.whatsappPhone||""),
+  shopPhone:profile?.phone||"",
+  shopWhatsapp:profile?.whatsappPhone||"",
+  personalPhone:user.phone||"",
+  shopRegion:profile?.region||"",
+  shopTown:profile?.townCity||"",
   // Unticked until the vendor chooses it; a saved profile keeps what it stored.
   whatsappSameAsPhone:profile ? profile.whatsappSameAsPhone !== false : false,
   businessCertificateNumber:profile?.businessCertificateNumber||"",
