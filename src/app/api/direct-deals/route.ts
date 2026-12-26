@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   if (parsed.kind === "too_large") return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: NO_STORE });
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: NO_STORE });
   const input = normalizeDirectDealInput(parsed.value);
-  if (!input) return NextResponse.json({ error: "Check the deal, buyer email, price, quantity, and delivery details." }, { status: 400, headers: NO_STORE });
+  if (!input) return NextResponse.json({ error: "Check the deal details, optional buyer email, price, quantity, and delivery details." }, { status: 400, headers: NO_STORE });
 
   const db = await getDatabase();
   const buyer = input.buyerEmail ? await db.collection("users").findOne({
