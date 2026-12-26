@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { normalizeGhanaMobilePhone } from "@/lib/seller-phone-verification";
 import { MARKETPLACE_CATEGORY_NAMES, normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
+import { getVendorListingLeads } from "@/lib/vendor-listing-analytics";
 
 export const dynamic = "force-dynamic";
 const GHANA_REGIONS = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
@@ -22,7 +24,10 @@ export async function GET() {
     db.collection("marketplace_seller_profiles").findOne({ userId: user._id }, { projection: { storeName: 1, description: 1, phone: 1, whatsappPhone: 1, region: 1, townCity: 1, updatedAt: 1 } }),
     db.collection("products").find({ sellerId: user._id.toString() }, { projection: { name: 1, category: 1, price: 1, status: 1, createdAt: 1, updatedAt: 1, sellerMode: 1 } }).sort({ updatedAt: -1 }).limit(100).toArray()
   ]);
-  return NextResponse.json({ profile: profile ? { ...profile, _id: undefined } : null, items }, { headers: { "Cache-Control": "no-store" } });
+  const sellerId = user._id.toString();
+  const sellerIds = ObjectId.isValid(sellerId) ? [sellerId, new ObjectId(sellerId)] : [sellerId];
+  const leads = await getVendorListingLeads(db, sellerId, sellerIds);
+  return NextResponse.json({ profile: profile ? { ...profile, _id: undefined } : null, items, leads }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
