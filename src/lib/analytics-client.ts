@@ -2,7 +2,7 @@
 
 import { normalizeAnalyticsPublicPath } from "@/lib/analytics-path-policy";
 
-export type MarketplaceAnalyticsEvent = "page_view" | "product_view" | "search" | "add_to_cart" | "begin_checkout" | "purchase" | "sign_up";
+export type MarketplaceAnalyticsEvent = "page_view" | "product_view" | "search" | "contact_click" | "add_to_cart" | "begin_checkout" | "purchase" | "sign_up";
 
 const PREFERENCES_KEY = "kejetia-cookie-preferences";
 const VISITOR_KEY = "kejetia-analytics-visitor";
