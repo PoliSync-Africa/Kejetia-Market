@@ -113,6 +113,7 @@ type SellerProfile = {
   shopLocation: string;
   townCity: string;
   storeName: string;
+  publishStoreName?: boolean;
   description: string;
   country: string;
   region: string;
@@ -209,6 +210,7 @@ export default function SellerPage() {
     shopLocation: "",
     townCity: "",
     storeName: "",
+    publishStoreName: false,
     description: "",
     country: "Ghana",
     region: "",
@@ -1014,7 +1016,7 @@ export default function SellerPage() {
               <Link href="/seller/analytics" className="button button-soft">
                 Sales analytics
               </Link>
-              {!profile.storeName.trim() && <Link href="/seller/onboarding?mode=shop" className="button button-soft">Set up a shop (optional)</Link>}
+              {(!profile.storeName.trim() || profile.publishStoreName !== true) && <Link href="/seller/onboarding?mode=shop" className="button button-soft">Set up a shop (optional)</Link>}
               <Link href="/seller/direct-deals" className="button button-soft">Direct deals</Link>
               <Link href="/advertise" className="button button-soft">Ads &amp; promotions</Link>
               {products[0]?.sellerId && /^[a-f\d]{24}$/i.test(products[0].sellerId) && <Link href={`/profile/${products[0].sellerId}`} className="button button-soft">View public profile</Link>}
