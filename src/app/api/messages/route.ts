@@ -116,8 +116,8 @@ async function loadInboxItems(
       messages.countDocuments({ conversationId: conversation._id, recipientId: userId, readAt: { $exists: false } })
     ]);
     const displayName = conversation.buyerId.equals(userId)
-      ? String((await db.collection("seller_profiles").findOne({ $or: [{ userId: otherId.toString() }, { userId: otherId }] }, { projection: { storeName: 1 } }))?.storeName || other?.firstName || "Seller")
-      : [other?.firstName, other?.surname].filter(Boolean).join(" ") || "Buyer";
+      ? String((await db.collection("seller_profiles").findOne({ $or: [{ userId: otherId.toString() }, { userId: otherId }] }, { projection: { storeName: 1 } }))?.storeName || other?.firstName || "Vendor")
+      : [other?.firstName, other?.surname].filter(Boolean).join(" ") || "User";
     return {
       id: conversation._id.toString(),
       productId: conversation.productId.toString(),
@@ -217,7 +217,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Sign in to message a seller." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+  if (!user) return NextResponse.json({ error: "Sign in to message a vendor." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   const parsed = await readJsonObjectLimited(request, 8 * 1024);
   if (parsed.kind === "too_large") return NextResponse.json({ error: "Message request is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
   if (parsed.kind !== "ok" || !parsed.value || typeof parsed.value !== "object" || Array.isArray(parsed.value)) return NextResponse.json({ error: "Provide a valid message." }, { status: 400, headers: { "Cache-Control": "no-store" } });
