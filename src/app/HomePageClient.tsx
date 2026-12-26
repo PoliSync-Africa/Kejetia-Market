@@ -2016,6 +2016,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
                 {wishlist.length > 0 && <div className="saved-panel-footer"><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("continueShopping")} <ArrowRight size={14}/></button></div>}
               </div>}
             </div>
+            <Link href={isAuthenticated ? "/sell" : "/account?returnTo=%2Fsell&authReason=sell"} className="header-action sell-header-action" aria-label="Sell on Kejetia" title="Sell on Kejetia"><Plus size={17} strokeWidth={2.5} aria-hidden="true" /><span>Sell</span></Link>
             <div className="account-switcher-wrap">
               <button type="button" className={`header-action account-header-action account-avatar-only ${isAuthenticated ? "account-avatar-authenticated" : "account-avatar-signed-out"}`} aria-label={accountAuthLoading ? "Checking account" : "Open account menu"} title={isAuthenticated ? fullName || "Account" : "Sign in or create an account"} aria-expanded={accountSwitcherOpen} onClick={() => { if (!isAuthenticated) { router.push("/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"); return; } toggleDropdownByUser("accountMenu", accountSwitcherOpen, setAccountSwitcherOpen); setNotificationsOpen(false); }}>
                 {isAuthenticated && profilePhotoUrl ? <Image className="header-profile-photo" src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback"><UserRound size={22} strokeWidth={2} /></span>}
@@ -2484,7 +2485,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
             <Store size={30} />
             <h3>{t("emptyCatalogueTitle")}</h3>
             <p>{t("emptyCatalogueDescription")}</p>
-            <Link href="/seller/onboarding" className="button button-primary">{t("startSelling")}</Link>
+            <Link href="/sell" className="button button-primary">{t("startSelling")}</Link>
           </> : <>
             <Search size={30} />
             <h3>{t("noMatches")}</h3>
