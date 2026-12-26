@@ -1,0 +1,79 @@
+name: Production Super Admin Bootstrap (disabled pending protection review)
+
+on:
+  workflow_dispatch:
+    inputs:
+      first_name:
+        description: "Production Super Admin first name"
+        required: true
+        type: string
+      surname:
+        description: "Production Super Admin surname"
+        required: true
+        type: string
+      email:
+        description: "Production Super Admin email address"
+        required: true
+        type: string
+      confirm_production_bootstrap:
+        description: "Explicitly authorize creating the production Super Admin account"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kejetia-production-super-admin-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    name: Provision production Super Admin (intentionally disabled)
+    # FAIL-CLOSED: do not remove this false condition until the production
+    # GitHub Environment has required reviewers configured and independently
+    # verified. Activate only in a separate reviewed change.
+    if: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: super-admin-production
+    env:
+      SUPER_ADMIN_BOOTSTRAP_TARGET: production
+      SUPER_ADMIN_BOOTSTRAP_FIRST_NAME: ${{ inputs.first_name }}
+      SUPER_ADMIN_BOOTSTRAP_SURNAME: ${{ inputs.surname }}
+      SUPER_ADMIN_BOOTSTRAP_EMAIL: ${{ inputs.email }}
+      SUPER_ADMIN_BOOTSTRAP_CONFIRM_PRODUCTION: ${{ inputs.confirm_production_bootstrap }}
+      SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME: KejetiaMarket
+      SUPER_ADMIN_BOOTSTRAP_ALLOW_PRODUCTION: "true"
+    steps:
+      - name: Checkout reviewed commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Validate explicit production authorization
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$SUPER_ADMIN_BOOTSTRAP_CONFIRM_PRODUCTION" = "true"
+          test "$SUPER_ADMIN_BOOTSTRAP_TARGET" = "production"
+          test "$SUPER_ADMIN_BOOTSTRAP_DATABASE_NAME" = "KejetiaMarket"
+          test "$SUPER_ADMIN_BOOTSTRAP_ALLOW_PRODUCTION" = "true"
+          test -n "$SUPER_ADMIN_BOOTSTRAP_FIRST_NAME"
+          test -n "$SUPER_ADMIN_BOOTSTRAP_SURNAME"
+          test -n "$SUPER_ADMIN_BOOTSTRAP_EMAIL"
+          echo "Non-secret production configuration is valid."
+      # Expose credentials only to the final step, after third-party actions and npm ci.
+      - name: Run production bootstrap
+        env:
+          SUPER_ADMIN_BOOTSTRAP_SECRET: ${{ secrets.SUPER_ADMIN_BOOTSTRAP_SECRET }}
+          SUPER_ADMIN_BOOTSTRAP_AUTHORIZATION_KEY: ${{ secrets.SUPER_ADMIN_BOOTSTRAP_SECRET }}
+          SUPER_ADMIN_BOOTSTRAP_PASSWORD: ${{ secrets.SUPER_ADMIN_BOOTSTRAP_PASSWORD }}
+          SUPER_ADMIN_MFA_ENCRYPTION_KEY: ${{ secrets.SUPER_ADMIN_MFA_ENCRYPTION_KEY }}
+          SUPER_ADMIN_BOOTSTRAP_MONGODB_URI: ${{ secrets.SUPER_ADMIN_BOOTSTRAP_MONGODB_URI }}
+        run: npm run super-admin:bootstrap -- --github-actions
