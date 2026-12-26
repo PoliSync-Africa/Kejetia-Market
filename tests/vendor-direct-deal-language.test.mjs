@@ -20,14 +20,19 @@ test("Payouts page explains that direct deals do not create Kejetia payouts", ()
   assert.match(page, /do not create a Kejetia payout/);
 });
 
-test("shared Mall header provides a compact Sell shortcut without replacing the approved mobile bottom bar", () => {
+test("approved mobile navigation remains unchanged and no Sell shortcut is added", () => {
   const home = read("../src/app/HomePageClient.tsx");
-  const frame = read("../src/app/marketplace-header-frame.css");
-  const polish = read("../src/app/premium-interface-polish.css");
   const nav = read("../src/lib/mobile-navigation.mjs");
-  assert.match(home, /className="header-action sell-header-action" aria-label="Sell on Kejetia"/);
-  assert.match(home, /isAuthenticated \? "\/seller" : "\/account\?returnTo=%2Fseller&authReason=sell"/);
-  assert.match(frame, /grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
-  assert.match(polish, /\.sell-header-action[\s\S]*background:#F36F21/);
+  assert.doesNotMatch(home, /sell-header-action|href="\\/sell"/);
   assert.deepEqual(nav.MOBILE_DESTINATIONS.map(item => item.label), ["Home", "Categories", "Wishlist", "Messages", "Account"]);
+});
+
+test("onboarding keeps the six-step label accurate and phone verification copy remains contact-only", () => {
+  const vendor = read("../src/app/seller/page.tsx");
+  const onboarding = read("../src/app/seller/onboarding/page.tsx");
+  assert.match(vendor, /same six-step registration experience/);
+  assert.doesNotMatch(vendor, /same five-step registration experience/);
+  assert.match(onboarding, /phone OTP is not required during registration/);
+  assert.match(onboarding, /no SMS verification is needed during registration/);
+  assert.doesNotMatch(onboarding, /Verify your phone|Send phone verification code|Phone verification code/);
 });
