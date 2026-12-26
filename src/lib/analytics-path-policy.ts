@@ -4,6 +4,7 @@ const PRIVATE_ROUTE_PREFIXES = [
   "/admin",
   "/super-admin",
   "/orders",
+  "/messages",
   "/workspace",
   "/seller",
   "/advertiser",
