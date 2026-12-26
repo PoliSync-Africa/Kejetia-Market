@@ -1090,7 +1090,7 @@ export default function SellerPage() {
             {([
               ["home", "Home"],
               ["listings", "Listings"],
-              ["enquiries", "Enquiries"],
+              ["enquiries", "Direct Deals"],
               ["promote", "Promote"],
               ["insights", "Insights"],
               ["shop", "My Shop"],
