@@ -23,10 +23,9 @@ export function utcDayStart(value = new Date()): Date {
   return day;
 }
 
-/** Five-minute buckets cap refresh/tap inflation without storing visitor-level history. */
-export function makeListingDedupKey(visitorKey: string, productId: string, event: ListingMetricEvent, nowMs = Date.now()): string {
-  const bucket = Math.floor(nowMs / (5 * 60 * 1000));
-  return createHash("sha256").update([visitorKey, productId, event, bucket].join(":")).digest("hex");
+/** Stable opaque key; the dedup collection TTL limits repeat actions without storing visitor history. */
+export function makeListingDedupKey(visitorKey: string, productId: string, event: ListingMetricEvent): string {
+  return createHash("sha256").update([visitorKey, productId, event].join(":")).digest("hex");
 }
 
 const indexPromises = new WeakMap<object, Map<string, Promise<void>>>();
