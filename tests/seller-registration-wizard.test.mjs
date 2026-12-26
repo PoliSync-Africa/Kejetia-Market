@@ -116,11 +116,11 @@ test("seller onboarding uses six form pages and a separate Kejetia confirmation 
   assert.match(accountPage, /href="\/seller\/register"/);
   assert.match(accountPage, /accountType: "buyer"/);
 });
-test("seller entry uses the shared Kejetia account page and keeps seller onboarding separate", () => {
-  assert.match(authPage, /redirect\("\/seller\/onboarding"\)/);
+test("seller entry uses the shared account and routes new sellers to the one-screen Sell flow", () => {
+  assert.match(authPage, /redirect\("\/sell"\)/);
   assert.match(accountPage, /Create an account to shop and manage orders/);
   assert.match(accountPage, /continueToSeller/);
-  assert.match(accountPage, /router\.push\(data\.user\?\.role === "seller" \? "\/seller" : "\/seller\/onboarding"\)/);
+  assert.match(accountPage, /router\.push\(data\.user\?\.role === "seller" \? "\/seller" : "\/sell"\)/);
   assert.match(wizard, /fetch\("\/api\/auth\/me"/);
   assert.match(wizard, /fetch\("\/api\/seller\/onboard"/);
 });
