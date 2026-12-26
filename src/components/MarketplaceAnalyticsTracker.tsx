@@ -74,8 +74,8 @@ export default function MarketplaceAnalyticsTracker() {
       const href = control instanceof HTMLAnchorElement ? control.getAttribute("href") || "" : "";
       const explicitEvent = control.getAttribute("data-analytics-event") === "contact_click";
       const isPhone = /^tel:/i.test(href);
-      const isWhatsApp = /(?:wa\\.me\\/|whatsapp\\.com\\/)/i.test(href);
-      const isProductMessage = /(?:^|\\/)messages(?:\\?|$)/i.test(href) && /[?&]productId=/i.test(href);
+      const isWhatsApp = /(?:wa\.me\/|whatsapp\.com\/)/i.test(href);
+      const isProductMessage = /(?:^|\/)messages(?:\?|$)/i.test(href) && /[?&]productId=/i.test(href);
       const rawChannel = control.getAttribute("data-contact-channel");
       const productId = control.getAttribute("data-product-id") || "";
       const channel = rawChannel === "call" || rawChannel === "whatsapp" || rawChannel === "message" ? rawChannel : null;
