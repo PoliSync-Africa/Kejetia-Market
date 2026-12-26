@@ -61,7 +61,7 @@ test("seller onboarding is one screen with an optional shop and no payout or KYC
   assert.doesNotMatch(wizard, /payoutMethod|ghanaCardNumber|passportPhoto|identityVerificationStatus|trainingCourse/);
   assert.match(sellerPage, /canManageListings/);
   assert.match(sellerPage, /Post without a shop/);
-  assert.match(sellerPage, /Set up a shop \\(optional\\)/);
+  assert.ok(sellerPage.includes("Set up a shop (optional)"));
   assert.match(sellerPage, /Optional identity verification/);
 });
 
