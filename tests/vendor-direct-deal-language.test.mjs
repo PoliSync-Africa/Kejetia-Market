@@ -16,7 +16,7 @@ test("Vendor Centre uses direct-deal language and separates historical order rec
 test("Payouts page explains that direct deals do not create Kejetia payouts", () => {
   const page = read("../src/app/seller/payouts/page.tsx");
   assert.match(page, /historical platform-recorded order payouts only/);
-  assert.match(page, /New deals agreed through Call, WhatsApp, or Messages are paid directly between you and the customer/);
+  assert.match(page, /Kejetia does not hold buyer money for new direct-deal sales agreed through Call, WhatsApp, or Messages/);
   assert.match(page, /do not create a Kejetia payout/);
 });
 
