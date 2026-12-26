@@ -42,6 +42,8 @@ test("listing event endpoint validates consent, active product ownership, privat
   assert.match(route, /makeListingDedupKey/);
   assert.match(route, /vendor_listing_daily_metrics/);
   assert.match(route, /vendor_listing_metric_dedup/);
+  assert.match(route, /role: "seller", sellerStatus: "approved"/);
+  assert.doesNotMatch(route, /marketplace_analytics_events/);
   assert.doesNotMatch(route, /body\.sellerId/);
   assert.doesNotMatch(route, /phoneNumber|whatsappUrl|messageText|buyerId/);
   const metrics = await source("../src/lib/vendor-listing-analytics.ts");
