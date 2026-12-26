@@ -17,6 +17,9 @@ test("vendor contact clicks are consent-gated and do not transmit contact detail
   assert.match(client, /"contact_click"/);
   assert.match(events, /"contact_click"/);
   assert.match(route, /safeEventName\(body\.event\)/);
+  assert.match(route, /body\.consent !== true/);
+  assert.match(route, /!normalizedPath && \(event === "page_view" \|\| event === "contact_click"\)/);
+  assert.match(route, /reason: "private_or_invalid_path"/);
   assert.doesNotMatch(tracker, /phoneNumber|messageText|destinationPhone/);
 });
 
