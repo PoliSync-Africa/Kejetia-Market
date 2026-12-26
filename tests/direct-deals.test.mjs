@@ -73,6 +73,7 @@ test("vendor code recovery is owner-scoped, rotates the stored hash, and never p
   const route = readFileSync(new URL("../src/app/api/direct-deals/reissue-code/route.ts", import.meta.url), "utf8");
   const page = readFileSync(new URL("../src/app/seller/direct-deals/page.tsx", import.meta.url), "utf8");
   assert.match(route, /sellerId: user\._id/);
+  assert.match(route, /consumeAuthRateLimit/);
   assert.match(route, /codeHash: candidateHash/);
   assert.match(route, /codeExpiresAt: expiry/);
   assert.match(route, /action: "code_reissued"/);
