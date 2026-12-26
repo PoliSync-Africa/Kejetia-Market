@@ -1073,7 +1073,7 @@ export default function SellerPage() {
           {sellerStatus === "approved" && (
             <>
               <Link href="/seller/payouts" className="button button-soft">
-                Earnings &amp; payouts
+                Customer payments
               </Link>
               <Link href="/seller/analytics" className="button button-soft">
                 Sales analytics
@@ -1363,7 +1363,7 @@ export default function SellerPage() {
               <button type="button" onClick={() => setActiveWorkspaceSection("enquiries")}>Orders &amp; fulfilment</button>
               <button type="button" onClick={() => setActiveWorkspaceSection("listings")}>Add product</button>
               <button type="button" onClick={() => setActiveWorkspaceSection("listings")}>Inventory</button>
-              <Link href="/seller/payouts">Earnings &amp; payouts</Link>
+              <Link href="/seller/payouts">Customer payments</Link>
             </nav>
           </section>
           <section id="vendor-section-insights" className="dashboard-card seller-overview-card" hidden={activeWorkspaceSection !== "insights"}>
