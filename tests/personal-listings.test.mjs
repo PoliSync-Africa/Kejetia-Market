@@ -38,7 +38,7 @@ test("public catalogue and product details include moderated personal listings s
   assert.match(shopPage, /marketplace_seller_profiles/);
   assert.match(shopPage, /storeSlug/);
   assert.match(shopPage, /status: "active"/);
-  assert.match(productPage, /vendorContact\.sellerName/);
+  assert.match(productPage, /vendorContact\?\.sellerName/);
   assert.match(metrics, /const personalEligible = isPersonalListing && Boolean\(personalOwner\)/);
   assert.match(metrics, /body\.consent !== true/);
 });
