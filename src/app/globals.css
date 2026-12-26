@@ -15075,3 +15075,42 @@ html body main:has(#products.product-section) details.marketplace-filter-group:n
     margin: 8px 0 0;
   }
 }
+
+
+/* Plan-card content is wrapped explicitly so the radio and text occupy separate columns. */
+.vendor-subscription-panel .form-grid[role="group"] .subscription-plan-option {
+  display: grid !important;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+.vendor-subscription-panel .form-grid[role="group"] .subscription-plan-option > .subscription-plan-copy {
+  display: grid;
+  grid-column: 2;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #596579;
+  overflow-wrap: anywhere;
+}
+.vendor-subscription-panel .subscription-plan-copy > strong {
+  display: block;
+  min-width: 0;
+  color: #293548;
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.vendor-subscription-panel .subscription-plan-copy > span {
+  display: block !important;
+  width: auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #596579;
+  overflow-wrap: anywhere;
+}
