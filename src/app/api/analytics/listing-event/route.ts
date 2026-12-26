@@ -49,12 +49,12 @@ export async function POST(request: Request) {
   const counter = normalizeListingMetricEvent(body.event);
   if (!counter) return NextResponse.json({ error: "Unsupported listing event." }, { status: 400, headers: PRIVATE_HEADERS });
 
-  const productId = typeof body.productId === "string" && ObjectId.isValid(body.productId) ? body.productId.toLowerCase() : null;
+  const productId = typeof body.productId === "string" && /^[a-f0-9]{24}$/i.test(body.productId) ? body.productId.toLowerCase() : null;
   const visitorId = typeof body.visitorId === "string" && /^[a-zA-Z0-9_-]{16,80}$/.test(body.visitorId) ? body.visitorId : null;
   const normalizedPath = normalizeAnalyticsPublicPath(body.path);
   const pathParts = normalizedPath?.split("/").filter(Boolean) || [];
   const isPublicProductPath = pathParts.length >= 2 && ["product", "products", "item"].includes(pathParts[0].toLowerCase());
-  if (!productId || !visitorId || !isPublicProductPath) {
+  if (!productId || !visitorId || !normalizedPath || (body.event === "view" && !isPublicProductPath)) {
     return NextResponse.json({ accepted: false, reason: "invalid_or_private_listing_event" }, { status: 202, headers: PRIVATE_HEADERS });
   }
 
