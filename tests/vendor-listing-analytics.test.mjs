@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import {
+  normalizeListingMetricEvent,
+  utcDayStart,
+  makeListingDedupKey,
+} from "../src/lib/vendor-listing-analytics.ts";
+
+const source = async path => readFile(new URL(path, import.meta.url), "utf8");
+
+test("listing metric events accept only the four supported channels", () => {
+  assert.deepEqual(
+    ["view", "call", "whatsapp", "message"].map(normalizeListingMetricEvent),
+    ["views", "callClicks", "whatsappClicks", "messageClicks"],
+  );
+  for (const invalid of ["page_view", "contact_click", "purchase", "VIEW", "", null, 3]) {
+    assert.equal(normalizeListingMetricEvent(invalid), null);
+  }
+});
+
+test("listing metric days are UTC midnight boundaries", () => {
+  assert.equal(utcDayStart(new Date("2026-12-26T23:59:59.999Z")).toISOString(), "2026-12-26T00:00:00.000Z");
+  assert.equal(utcDayStart(new Date("2026-12-27T00:00:00.000Z")).toISOString(), "2026-12-27T00:00:00.000Z");
+});
+
+test("deduplication key is stable for the same visitor, listing, action and window without exposing inputs", () => {
+  const first = makeListingDedupKey("visitor-hash", "507f1f77bcf86cd799439011", "call", 1000);
+  assert.equal(first, makeListingDedupKey("visitor-hash", "507f1f77bcf86cd799439011", "call", 1001));
+  assert.notEqual(first, makeListingDedupKey("visitor-hash", "507f1f77bcf86cd799439011", "whatsapp", 1000));
+  assert.notEqual(first, makeListingDedupKey("other-visitor-hash", "507f1f77bcf86cd799439011", "call", 1000));
+  assert.doesNotMatch(first, /visitor-hash|507f1f77bcf86cd799439011|call/);
+});
+
+test("listing event endpoint validates consent, active product ownership, private paths and never stores contact details", async () => {
+  const route = await source("../src/app/api/analytics/listing-event/route.ts");
+  assert.match(route, /body\.consent !== true/);
+  assert.match(route, /normalizeAnalyticsPublicPath/);
+  assert.match(route, /status: "active"/);
+  assert.match(route, /sellerId/);
+  assert.match(route, /consumeAuthRateLimit/);
+  assert.match(route, /makeListingDedupKey/);
+  assert.match(route, /vendor_listing_daily_metrics/);
+  assert.match(route, /vendor_listing_metric_dedup/);
+  assert.doesNotMatch(route, /body\.sellerId/);
+  assert.doesNotMatch(route, /phoneNumber|whatsappUrl|messageText|buyerId/);
+});
+
+test("public product contact controls identify listing and channel without sending destinations", async () => {
+  const page = await source("../src/app/product/[slug]/page.tsx");
+  assert.match(page, /data-product-id=\{product\._id\.toString\(\)\}/);
+  assert.match(page, /data-contact-channel="call"/);
+  assert.match(page, /data-contact-channel="whatsapp"/);
+  assert.match(page, /data-contact-channel="message"/);
+});
