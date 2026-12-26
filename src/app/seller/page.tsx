@@ -20,6 +20,8 @@ type Product = {
   lowStockThreshold?: number;
   status: string;
   category: string;
+  region?: string;
+  town?: string;
   images?: string[];
   image?: string;
   sizes?: string[];
@@ -143,7 +145,7 @@ type ProductForm = {
 };
 
 type PromotionEdit = { type: string; startsAt: string; endsAt: string; discountPercent: string };
-type ProductDetailsEdit = { name: string; description: string; price: string; images: string };
+type ProductDetailsEdit = { name: string; description: string; price: string; images: string; region: string; town: string };
 
 function toLocalDateTime(value: string | Date | undefined) {
   if (!value) return "";
@@ -651,6 +653,8 @@ export default function SellerPage() {
         name: item.name || "",
         description: item.description || "",
         price: String(item.price ?? ""),
+        region: item.region || "",
+        town: item.town || "",
         images: (Array.isArray(item.images) && item.images.length ? item.images : item.image ? [item.image] : []).join("\n"),
       },
     }));
@@ -683,7 +687,7 @@ export default function SellerPage() {
       const response = await fetch(`/api/seller/products/${encodeURIComponent(item._id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, description, price, images }),
+        body: JSON.stringify({ name, description, price, images, region: draft.region, town: draft.town }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -692,7 +696,7 @@ export default function SellerPage() {
       }
       setProducts((current) => current.map((productItem) =>
         productItem._id === item._id
-          ? { ...productItem, name, description, price: Math.round(price * 100) / 100, images, image: images[0] || "" }
+          ? { ...productItem, name, description, price: Math.round(price * 100) / 100, region: draft.region, town: draft.town, images, image: images[0] || "" }
           : productItem
       ));
       setProductDetailsEditId(null);
@@ -1806,6 +1810,17 @@ export default function SellerPage() {
                       <label className="field-label">Description
                         <textarea rows={4} maxLength={4000} value={productDetailsEdits[item._id].description} onChange={(event) => setProductDetailsEdits((current) => ({ ...current, [item._id]: { ...current[item._id], description: event.target.value } }))} />
                       </label>
+                      <div className="form-grid">
+                        <label className="field-label">Region (optional)
+                          <select value={productDetailsEdits[item._id].region} onChange={(event) => setProductDetailsEdits((current) => ({ ...current, [item._id]: { ...current[item._id], region: event.target.value } }))}>
+                            <option value="">Choose a region</option>
+                            {["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"].map((regionName) => <option key={regionName} value={regionName}>{regionName}</option>)}
+                          </select>
+                        </label>
+                        <label className="field-label">Town or city (optional)
+                          <input value={productDetailsEdits[item._id].town} onChange={(event) => setProductDetailsEdits((current) => ({ ...current, [item._id]: { ...current[item._id], town: event.target.value } }))} maxLength={80} />
+                        </label>
+                      </div>
                       <label className="field-label">Price (GHS)
                         <input type="number" min="0.01" step="0.01" value={productDetailsEdits[item._id].price} onChange={(event) => setProductDetailsEdits((current) => ({ ...current, [item._id]: { ...current[item._id], price: event.target.value } }))} />
                       </label>
