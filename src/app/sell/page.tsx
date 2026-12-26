@@ -17,6 +17,7 @@ export default function SellPage() {
   const [items, setItems] = useState<Listing[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [useShopProfile, setUseShopProfile] = useState(false);
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [leads, setLeads] = useState<Leads | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -74,7 +75,7 @@ export default function SellPage() {
       const response = await fetch("/api/listings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...draft, useShopProfile, storeName: useShopProfile ? draft.storeName : "", storeDescription: useShopProfile ? draft.storeDescription : "", price: Number(draft.price) })
+        body: JSON.stringify({ ...draft, ageConfirmed, useShopProfile, storeName: useShopProfile ? draft.storeName : "", storeDescription: useShopProfile ? draft.storeDescription : "", price: Number(draft.price) })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Unable to submit this listing.");
@@ -118,6 +119,7 @@ export default function SellPage() {
             <label>Shop name<input maxLength={120} value={draft.storeName} onChange={e => change("storeName", e.target.value)} /></label>
             <label>Shop description<textarea rows={3} maxLength={1000} value={draft.storeDescription} onChange={e => change("storeDescription", e.target.value)} /></label>
           </details>
+          <label><input type="checkbox" required checked={ageConfirmed} onChange={e => setAgeConfirmed(e.target.checked)} /> I confirm that I am at least 21 years old.</label>
           <button className="button button-primary" type="submit" disabled={busy}>{busy ? "Submitting…" : "Submit listing for review"}</button>
         </form>
       </section>}
