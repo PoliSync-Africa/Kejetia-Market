@@ -48,7 +48,7 @@ test("registration pages do not render a standalone authentication logo", () => 
 
 test("seller registration does not repeat the global header logo", () => {
   assert.doesNotMatch(wizard, /className="seller-brand-lockup"/);
-  assert.doesNotMatch(wizard, /src="\\/icon-192\\.png"/);
+  assert.ok(!wizard.includes('src="/icon-192.png"'));
   assert.match(wizard, /Sell with your Kejetia account/);
 });
 
