@@ -28,7 +28,9 @@ export default async function PublicShopPage({ params }: ShopParams) {
   const owner = await db.collection("users").findOne({
     _id: profile.userId,
     $or: [{ role: "buyer" }, { role: "seller", sellerStatus: { $nin: ["approved", "suspended"] } }],
+    sellerStatus: { $ne: "suspended" },
     disabledAt: null,
+    suspendedAt: null,
     "accountGovernance.status": { $ne: "suspended" }
   }, { projection: { _id: 1 } });
   if (!owner) notFound();
