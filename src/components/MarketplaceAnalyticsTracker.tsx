@@ -58,12 +58,32 @@ export default function MarketplaceAnalyticsTracker() {
       void track();
     };
 
+    // Measure only explicit contact actions from public listing pages. Never send
+    // phone numbers, WhatsApp destinations, message text, or product identifiers.
+    const onContactClick = (event: MouseEvent) => {
+      if (!readConsent() || !isAnalyticsPublicPath(pathname || "/")) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const control = target.closest("a, button, [data-analytics-event]");
+      if (!(control instanceof HTMLElement)) return;
+      const href = control instanceof HTMLAnchorElement ? control.getAttribute("href") || "" : "";
+      const explicitEvent = control.getAttribute("data-analytics-event") === "contact_click";
+      const isPhone = /^tel:/i.test(href);
+      const isWhatsApp = /(?:wa\.me\/|whatsapp\.com\/)/i.test(href);
+      const isProductMessage = /(?:^|\/)messages(?:\?|$)/i.test(href) && /[?&]productId=/i.test(href);
+      if (explicitEvent || isPhone || isWhatsApp || isProductMessage) {
+        void trackMarketplaceEvent("contact_click");
+      }
+    };
+
     window.addEventListener("kejetia-cookie-preferences-updated", onConsent);
+    document.addEventListener("click", onContactClick, true);
     void track();
 
     return () => {
       active = false;
       window.removeEventListener("kejetia-cookie-preferences-updated", onConsent);
+      document.removeEventListener("click", onContactClick, true);
     };
   }, [pathname]);
 
