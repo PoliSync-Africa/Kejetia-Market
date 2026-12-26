@@ -74,7 +74,7 @@ export default function SellPage() {
       const response = await fetch("/api/listings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...draft, storeName: useShopProfile ? draft.storeName : "", storeDescription: useShopProfile ? draft.storeDescription : "", price: Number(draft.price) })
+        body: JSON.stringify({ ...draft, useShopProfile, storeName: useShopProfile ? draft.storeName : "", storeDescription: useShopProfile ? draft.storeDescription : "", price: Number(draft.price) })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Unable to submit this listing.");
