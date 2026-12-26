@@ -40,7 +40,7 @@ export async function ensurePersonalSellerProfile(db: Db, user: AuthUser) {
       const profile = await profiles.findOne({ $or: [{ userId: user._id }, { userId: user._id.toString() }] }, {
         session,
         projection: {
-          status: 1, approvedAt: 1, approvalMethod: 1, storeName: 1,
+          status: 1, approvedAt: 1, approvalMethod: 1, storeName: 1, businessType: 1,
           vendorSubscription: 1,
         },
       });
@@ -57,6 +57,8 @@ export async function ensurePersonalSellerProfile(db: Db, user: AuthUser) {
         approvalMethod: profile?.approvalMethod || "automatic_personal_selling",
         updatedAt: now,
       };
+
+      if (!profile?.businessType) set.businessType = currentUser.businessType || "retail";
 
       if (!profile) {
         Object.assign(set, {
