@@ -45,6 +45,8 @@ test("listing event endpoint validates consent, active product ownership, privat
   assert.match(route, /vendor_listing_daily_metrics/);
   assert.match(route, /vendor_listing_metric_dedup/);
   assert.match(route, /role: "seller", sellerStatus: "approved"/);
+  assert.match(route, /seller_profiles/);
+  assert.match(route, /vendorSubscription/);
   assert.doesNotMatch(route, /marketplace_analytics_events/);
   assert.doesNotMatch(route, /body\.sellerId/);
   assert.doesNotMatch(route, /phoneNumber|whatsappUrl|messageText|buyerId/);
