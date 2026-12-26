@@ -19,12 +19,12 @@ test("Vendor Centre enquiries route into the existing secure messaging and direc
   assert.match(messagesClient, /const body = conversationId \? \{ conversationId, text \} : \{ productId, text \}/);
   assert.match(messagesClient, /item\.unreadCount/);
   assert.match(messagesClient, /setDraft\(suggestion\.slice\(0, 2000\)\)/);
-  assert.match(vendorPage, /<span>Past orders<\\/span>/);
+  assert.ok(vendorPage.includes("<span>Past orders</span>"));
   assert.match(vendorPage, /Existing recorded orders for your products/);
   assert.match(vendorPage, /Enquiries &amp; direct deals/);
   assert.match(vendorPage, /View enquiries &amp; orders/);
   assert.match(vendorPage, /Past order payouts/);
-  assert.match(vendorPage, /href="\\/seller\\/subscription"[^>]*>Subscription<\\/Link>/);
+  assert.ok(vendorPage.includes('href="/seller/subscription" className="button button-soft">Subscription</Link>'));
   assert.match(vendorPage, /No past orders recorded/);
   const payoutsPage = await readFile(new URL("../src/app/seller/payouts/page.tsx", import.meta.url), "utf8");
   assert.match(payoutsPage, /historical platform-recorded order payouts only/);
