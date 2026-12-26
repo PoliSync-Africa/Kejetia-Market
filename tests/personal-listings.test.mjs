@@ -37,7 +37,7 @@ test("one account can create and retrieve direct deals without a separate approv
   const api = read("../src/app/api/direct-deals/route.ts");
   const retrieve = read("../src/app/api/direct-deals/retrieve/route.ts");
   const page = read("../src/app/seller/direct-deals/page.tsx");
-  assert.match(api, /!\\["buyer", "seller"\\]\.includes\(user\.role\)/);
+  assert.match(api, /!\["buyer", "seller"\]\.includes\(user\.role\)/);
   assert.match(api, /role: \{ \$in: \["buyer", "seller"\] \}/);
   assert.match(api, /buyer\._id\.toString\(\) === user\._id\.toString\(\)/);
   assert.match(retrieve, /const ownerFilter = \{ \$or: \[\{ buyerId: user\._id \}, \{ sellerId: user\._id \}\] \}/);
