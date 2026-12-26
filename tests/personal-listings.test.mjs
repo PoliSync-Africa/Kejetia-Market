@@ -24,7 +24,7 @@ test("public catalogue includes moderated personal listings only for eligible ac
   const catalogue = read("../src/app/api/products/route.ts");
   const details = read("../src/app/api/products/[id]/route.ts");
   assert.match(catalogue, /sellerMode: { \$in: ["personal", "shop"] }/);
-  assert.match(catalogue, /disabledAt: { \$exists: false }/);
+  assert.match(catalogue, /disabledAt: null/);
   assert.match(catalogue, /accountGovernance.status/);
   assert.match(catalogue, /sellerDisplayName/);
   assert.match(details, /product.sellerMode === "personal" \|\| product.sellerMode === "shop"/);
