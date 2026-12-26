@@ -75,7 +75,7 @@ export async function GET() {
  if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
  if(!canAccessSellerOnboarding(user.role)) return NextResponse.json({error:"Vendor onboarding is available to buyer and vendor accounts only."},{status:403,headers:{"Cache-Control":"no-store"}});
  const db=await getDatabase();
- const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{publishStoreName:1,status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,identityVerificationStatus:1,phone:1,ghanaPostGpsAddress:1,shopLocation:1,dispatchLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,ownershipType:1,companyName:1,referralSource:1,referralOther:1,whatsappPhone:1,whatsappSameAsPhone:1,businessDocumentKeys:1,ghanaCardFrontKey:1,ghanaCardBackKey:1,passportPhotoKey:1,updatedAt:1}});
+ const profile=await db.collection("seller_profiles").findOne({$or:[{userId:user._id},{userId:user._id.toString()}]},{projection:{publishStoreName:1,status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,identityVerificationStatus:1,phone:1,ghanaPostGpsAddress:1,shopLocation:1,dispatchLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,ownershipType:1,companyName:1,referralSource:1,referralOther:1,whatsappPhone:1,whatsappSameAsPhone:1,businessDocumentKeys:1,ghanaCardFrontKey:1,ghanaCardBackKey:1,passportPhotoKey:1,updatedAt:1}});
  const personalAccount=await db.collection("users").findOne({_id:user._id},{projection:{whatsappPhone:1}});
  return NextResponse.json({
   status:user.sellerStatus||profile?.status||"not_applied",
