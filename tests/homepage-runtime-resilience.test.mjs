@@ -22,7 +22,7 @@ test("storefront distinguishes loading, catalogue failure, empty approved catalo
   assert.match(homePage, /spotlightCollection === "featured" && catalogue.length === 0 \?/);
   assert.match(homePage, /emptyCatalogueTitle:/);
   assert.match(homePage, /emptyCatalogueDescription:/);
-  assert.ok(homePage.includes('href="/sell"'));
+  assert.ok(homePage.includes('href="/seller/onboarding"'));
 });
 
 test("official homepage header logo bypasses the failing Next.js image optimizer", () => {
