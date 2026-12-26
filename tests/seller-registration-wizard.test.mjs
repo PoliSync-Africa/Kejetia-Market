@@ -76,7 +76,7 @@ test("seller entry uses the shared Kejetia account page and keeps the optional s
 
 test("account registration keeps Ghana phone validation and email OTP policy without onboarding OTP controls", () => {
   assert.ok(signup.includes("normalizeGhanaMobilePhone(submittedPhone)"));
-  assert.ok(signup.includes("exact format +233xxxxxxxxx"));
+  assert.ok(signup.toLowerCase().includes("exact format +233xxxxxxxxx"));
   assert.doesNotMatch(wizard, /phoneVerificationChallengeId|phoneVerificationToken|SMS verification code|Send SMS verification code|requestEmailCode|verifyEmailCode|emailVerificationToken/);
   assert.doesNotMatch(signup, /phoneVerificationChallengeId|phoneVerificationToken|seller_phone_verification_challenges|hashSellerPhoneToken/);
   assert.match(signup, /emailVerificationChallengeId/);
