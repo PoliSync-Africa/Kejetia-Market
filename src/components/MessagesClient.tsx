@@ -161,7 +161,7 @@ export default function MessagesClient() {
           </section>
         </div>
       )}
-      <p className="muted" style={{ marginTop: 18, fontSize: 13 }}>For your safety, confirm seller details and agree on payment and delivery directly. Kejetia cannot verify or reverse direct payments.</p>
+      <p className="muted" style={{ marginTop: 18, fontSize: 13 }}>For your safety, confirm vendor details and agree on payment and delivery directly. Kejetia cannot verify or reverse direct payments.</p>
     </main>
   );
 }
