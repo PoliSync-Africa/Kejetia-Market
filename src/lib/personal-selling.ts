@@ -58,7 +58,7 @@ export async function ensurePersonalSellerProfile(db: Db, user: AuthUser) {
         updatedAt: now,
       };
 
-      if (!profile?.businessType) set.businessType = currentUser.businessType || "retail";
+      if (!profile?.businessType && profile?.status !== "approved") set.businessType = currentUser.businessType || "retail";
 
       if (!profile) {
         Object.assign(set, {
