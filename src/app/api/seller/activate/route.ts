@@ -87,7 +87,7 @@ export async function POST(request: Request) {
     const shopWhatsapp = whatsappSameAsPhone ? (shopPhone || personalPhone) : separateWhatsapp;
     try {
       const saved = await db.collection("seller_profiles").updateOne(
-        { userId: user._id, status: "approved" },
+        { status: "approved", $or: [{ userId: user._id }, { userId: user._id.toString() }] },
         { $set: {
           storeName: shopName,
           storeNameNormalized,
