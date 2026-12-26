@@ -148,7 +148,9 @@ export async function GET(request: NextRequest) {
       ? await db.collection("users").find({
           _id: { $in: personalOwnerObjectIds },
           $or: [{ role: "buyer" }, { role: "seller", sellerStatus: { $nin: ["approved", "suspended"] } }],
+          sellerStatus: { $ne: "suspended" },
           disabledAt: null,
+          suspendedAt: null,
           "accountGovernance.status": { $ne: "suspended" }
         }, { projection: { _id: 1 } }).toArray()
       : [];
