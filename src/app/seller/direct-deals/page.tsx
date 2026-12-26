@@ -154,9 +154,9 @@ export default function SellerDirectDealsPage() {
       </section>
 
       <section className="direct-deals-panel">
-        <div className="direct-deals-panel-heading"><PlusCircle size={20} /><div><h2>Create a deal</h2><p>Use the email on the buyer’s verified Kejetia account. All delivery fields are private to the buyer and this vendor.</p></div></div>
+        <div className="direct-deals-panel-heading"><PlusCircle size={20} /><div><h2>Create a deal</h2><p>Use the email on the other member’s verified Kejetia account. All delivery fields are private to the buyer and this vendor.</p></div></div>
         <form className="direct-deal-create-form" onSubmit={createDeal}>
-          <label>Buyer’s verified account email<input type="email" autoComplete="email" required maxLength={254} value={draft.buyerEmail} onChange={e => change("buyerEmail", e.target.value)} /></label>
+          <label>Other member’s verified account email<input type="email" autoComplete="email" required maxLength={254} value={draft.buyerEmail} onChange={e => change("buyerEmail", e.target.value)} /></label>
           <label>Product or deal description<input required maxLength={240} value={draft.productDescription} onChange={e => change("productDescription", e.target.value)} /></label>
           <div className="direct-deal-form-grid">
             <label>Quantity<input type="number" min="1" max="100000" step="1" required value={draft.quantity} onChange={e => change("quantity", e.target.value)} /></label>
