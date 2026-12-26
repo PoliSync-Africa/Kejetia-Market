@@ -157,7 +157,10 @@ test("vendor-facing workspace and messages use the approved brand and vendor ter
   assert.match(vendorWorkspace, /Your vendor application has been received/);
   assert.doesNotMatch(vendorWorkspace, /Kejetia Market Online Shopping Mall/);
   assert.match(vendorPayouts, /Vendor Centre/);
-  assert.match(vendorPayouts, /VENDOR CENTRE \/ FINANCE/);
+  assert.match(vendorPayouts, /VENDOR CENTRE \/ DIRECT SALES/);
+  assert.match(vendorPayouts, /Customers pay you directly/);
+  assert.match(vendorPayouts, /Kejetia does not collect or distribute payment for direct marketplace sales/);
+  assert.doesNotMatch(vendorPayouts, /Eligible for settlement review|Held pending delivery \/ review|Previously settled|Your vendor balance/);
   assert.match(vendorPayouts, /Vendor account/);
   assert.match(vendorAnalytics, /VENDOR CENTRE \/ PERFORMANCE/);
   assert.match(vendorAnalytics, /Vendor account/);
