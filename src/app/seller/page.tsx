@@ -7,6 +7,7 @@ import { prepareImageFileForUpload } from "@/lib/image-client";
 import { formatGhanaMobileInput } from "@/lib/ghana-mobile";
 import { MARKETPLACE_CATEGORY_NAMES, normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 import VendorSubscriptionPanel from "@/components/VendorSubscriptionPanel";
+import VendorListingInsights from "@/components/VendorListingInsights";
 
 type Product = {
   _id: string;
@@ -1366,6 +1367,7 @@ export default function SellerPage() {
               <Link href="/seller/payouts">Customer payments</Link>
             </nav>
           </section>
+          <div hidden={activeWorkspaceSection !== "home"}><VendorListingInsights id="vendor-listing-insights-home-title" enabled={sellerStatus === "approved" && activeWorkspaceSection === "home"} /></div>
           <section id="vendor-section-insights" className="dashboard-card seller-overview-card" hidden={activeWorkspaceSection !== "insights"}>
             <div className="card-heading">
               <Store />
@@ -1404,9 +1406,10 @@ export default function SellerPage() {
             <div className="form-grid">
               <button type="button" className="button button-soft" onClick={() => setActiveWorkspaceSection("enquiries")}>View orders</button>
               <button type="button" className="button button-soft" onClick={() => setActiveWorkspaceSection("listings")}>Manage inventory</button>
-              <Link href="/seller/payouts" className="button button-soft">View earnings &amp; payouts</Link>
+              <Link href="/seller/payouts" className="button button-soft">Customer payments</Link>
             </div>
           </section>
+          <div hidden={activeWorkspaceSection !== "insights"}><VendorListingInsights id="vendor-listing-insights-insights-title" enabled={sellerStatus === "approved" && activeWorkspaceSection === "insights"} /></div>
           </>
         )}
 

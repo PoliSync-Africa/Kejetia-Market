@@ -102,7 +102,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   };
 
   return (
-    <main className="container" style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 20px 64px" }}>
+    <main className="container" data-listing-product-id={product._id.toString()} style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 20px 64px" }}>
       <Script id="product-structured-data" type="application/ld+json">
         {JSON.stringify(structuredData).replace(/</g, "\\u003c")}
       </Script>
@@ -128,9 +128,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <p style={{ margin: "0 0 16px", color: "#555" }}>Agree on availability, payment and delivery directly with the vendor. Kejetia does not collect payment for marketplace purchases.</p>
             {vendorContact?.storeName ? <p style={{ margin: "0 0 12px" }}>Seller: <strong>{vendorContact.storeName}</strong></p> : null}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-              {vendorPhone ? <a href={"tel:" + vendorPhone} style={{ display: "inline-block", background: "#F36F21", color: "#202124", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>Call {vendorPhone}</a> : null}
-              {vendorWhatsAppDigits ? <a href={"https://wa.me/" + vendorWhatsAppDigits} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", border: "1px solid #16834a", color: "#16834a", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>WhatsApp seller</a> : null}
-              <Link href={"/messages?productId=" + encodeURIComponent(product._id.toString())} style={{ display: "inline-block", border: "1px solid #ddd", color: "#222", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>Message seller</Link>
+              {vendorPhone ? <a href={"tel:" + vendorPhone} data-product-id={product._id.toString()} data-contact-channel="call" style={{ display: "inline-block", background: "#F36F21", color: "#202124", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>Call {vendorPhone}</a> : null}
+              {vendorWhatsAppDigits ? <a href={"https://wa.me/" + vendorWhatsAppDigits} data-product-id={product._id.toString()} data-contact-channel="whatsapp" target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", border: "1px solid #16834a", color: "#16834a", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>WhatsApp seller</a> : null}
+              <Link href={"/messages?productId=" + encodeURIComponent(product._id.toString())} data-product-id={product._id.toString()} data-contact-channel="message" style={{ display: "inline-block", border: "1px solid #ddd", color: "#222", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>Message seller</Link>
             </div>
             {!vendorPhone && !vendorWhatsAppDigits ? <p role="status" style={{ margin: "12px 0 0", color: "#666" }}>Seller contact details are not available for this listing yet. You can still message the seller.</p> : null}
           </section>
