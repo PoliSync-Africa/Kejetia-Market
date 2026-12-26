@@ -31,6 +31,10 @@ export default function SellPage() {
         window.location.replace("/account?returnTo=%2Fsell&authReason=sell");
         return;
       }
+      if (authData.user?.role === "seller" && authData.user?.sellerStatus === "approved") {
+        window.location.replace("/seller");
+        return;
+      }
       setAuthenticated(true);
       const response = await fetch("/api/listings", { cache: "no-store" });
       const data = await response.json().catch(() => ({}));
