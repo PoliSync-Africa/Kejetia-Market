@@ -8848,3 +8848,9 @@ html body main.storefront-rebuild-v1 .kj-christmas-santa {
     white-space: nowrap;
   }
 }
+
+
+/* Compact Sell shortcut in the shared Mall header. */
+html body main.storefront-rebuild-v1 .header-actions .sell-header-action { display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:6px !important; border:1px solid #F36F21 !important; border-radius:999px !important; padding:7px 12px !important; background:#F36F21 !important; color:#fff !important; font-weight:650 !important; white-space:nowrap !important; text-decoration:none !important; }
+html body main.storefront-rebuild-v1 .header-actions .sell-header-action:hover { background:#d95710 !important; color:#fff !important; border-color:#d95710 !important; }
+@media (max-width:650px) { html body main.storefront-rebuild-v1 .header-actions .sell-header-action { flex:0 0 100% !important; width:100% !important; min-width:0 !important; padding:5px 0 !important; border-radius:10px !important; } html body main.storefront-rebuild-v1 .header-actions .sell-header-action > span { display:none !important; } }
