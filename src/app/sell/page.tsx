@@ -7,7 +7,7 @@ import { MARKETPLACE_CATEGORY_NAMES } from "@/lib/category-taxonomy.mjs";
 
 type Listing = { _id?: string; name?: string; category?: string; price?: number; status?: string; sellerMode?: string };
 type Profile = { storeName?: string; storeSlug?: string; description?: string; phone?: string; whatsappPhone?: string; region?: string; townCity?: string };
-type Leads = { periods: Record<"7d" | "30d" | "90d", { views: number; callClicks: number; whatsappClicks: number; messageClicks: number; totalContactClicks: number }>; note: string };
+type Leads = { periods: Record<"7d" | "30d" | "90d", { views: number; callClicks: number; whatsappClicks: number; messageClicks: number; totalContactClicks: number }>; byProduct: Array<{ productId: string; productName: string; views: number; callClicks: number; whatsappClicks: number; messageClicks: number; totalContactClicks: number; contactRate: number }>; note: string };
 type Draft = { name: string; description: string; category: string; price: string; phone: string; whatsappPhone: string; region: string; townCity: string; imageUrl: string; storeName: string; storeDescription: string };
 const REGIONS = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
 const EMPTY: Draft = { name: "", description: "", category: "", price: "", phone: "", whatsappPhone: "", region: "", townCity: "", imageUrl: "", storeName: "", storeDescription: "" };
@@ -136,7 +136,15 @@ export default function SellPage() {
 
       <section className="dashboard-card">
         <div className="card-heading"><CheckCircle2 aria-hidden="true" /><div><h2>Your listings</h2><p>Review status is shown here. Only approved listings appear on the public marketplace.</p></div></div>
-        {loading ? <p className="muted" role="status">Loading your listings…</p> : items.length === 0 ? <p className="muted">You have not submitted any listings yet.</p> : <div className="inventory-table">{items.map((item, index) => <article className="seller-order-row" key={item._id || index}><strong>{item.name || "Untitled listing"}</strong><small>{item.category || "Category pending"} · GH₵ {Number(item.price || 0).toLocaleString("en-GH")}</small><span className="seller-order-status">{String(item.status || "unknown").replaceAll("_", " ")}</span></article>)}</div>}
+        {loading ? <p className="muted" role="status">Loading your listings…</p> : items.length === 0 ? <p className="muted">You have not submitted any listings yet.</p> : <div className="inventory-table">{items.map((item, index) => {
+          const metric = leads?.byProduct?.find(row => row.productId === item._id);
+          return <article className="seller-order-row" key={item._id || index}>
+            <strong>{item.name || "Untitled listing"}</strong>
+            <small>{item.category || "Category pending"} · GH₵ {Number(item.price || 0).toLocaleString("en-GH")}</small>
+            <small>Last 30 days: {metric?.views ?? 0} views · {metric?.callClicks ?? 0} calls · {metric?.whatsappClicks ?? 0} WhatsApp taps · {metric?.messageClicks ?? 0} messages</small>
+            <span className="seller-order-status">{String(item.status || "unknown").replaceAll("_", " ")}</span>
+          </article>;
+        })}</div>}
       </section>
       <div className="form-actions" style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
         <Link href="/seller/direct-deals" className="button button-soft">Open Direct Deals</Link>
