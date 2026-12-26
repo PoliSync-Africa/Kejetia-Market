@@ -19,7 +19,7 @@ const NO_STORE = { "Cache-Control": "no-store" };
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to boost a listing." }, { status: 401, headers: NO_STORE });
-  if (user.role !== "seller" || user.sellerStatus !== "approved") return NextResponse.json({ error: "Boost is for approved vendors." }, { status: 403, headers: NO_STORE });
+  if (user.role === "staff" || user.sellerStatus === "suspended") return NextResponse.json({ error: "This account cannot promote listings." }, { status: 403, headers: NO_STORE });
   const { id } = await context.params;
   if (!ObjectId.isValid(id)) return NextResponse.json({ error: "This listing is not in your shop." }, { status: 400, headers: NO_STORE });
   const parsed = await readJsonObjectLimited(request, 1024);
