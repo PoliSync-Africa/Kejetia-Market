@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
+import { consumeAuthRateLimit } from "@/lib/auth-rate-limits";
 import { DIRECT_DEAL_CODE_TTL_MS, generateDirectDealCode, hashDirectDealCode } from "@/lib/direct-deals";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +25,8 @@ export async function POST(request: Request) {
   if (!ObjectId.isValid(id)) return NextResponse.json({ error: "Deal not found." }, { status: 404, headers: NO_STORE });
 
   const db = await getDatabase();
+  const allowed = await consumeAuthRateLimit(db, "direct-deal-code-reissue:" + user._id.toString(), 10, 60 * 60 * 1000);
+  if (!allowed) return NextResponse.json({ error: "Too many replacement-code requests. Try again later." }, { status: 429, headers: { ...NO_STORE, "Retry-After": "3600" } });
   const deals = db.collection("direct_deals");
   const dealId = new ObjectId(id);
   const ownedDeal = await deals.findOne({ _id: dealId, sellerId: user._id }, { projection: { _id: 1 } });
