@@ -31,6 +31,7 @@ export default function SellerOnboardingPage() {
   const [isError, setIsError] = useState(false);
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("mode") === "shop") setMode("shop");
     let active = true;
     async function load() {
       try {
