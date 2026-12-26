@@ -1870,7 +1870,7 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
                 <Store size={14} strokeWidth={2} aria-hidden="true" />
                 <strong>Sell on Kejetia</strong>
                 <span className="market-announcement-service-detail">List products · 1-month free trial</span>
-                <Link href="/seller/register" className="market-announcement-service-action">Register as a vendor <ArrowRight size={11} aria-hidden="true" /></Link>
+                <Link href="/sell" className="market-announcement-service-action">Post an ad <ArrowRight size={11} aria-hidden="true" /></Link>
               </div>,
               <div className="market-announcement-service-item" key="trusted-business-partners">
                 <Building2 size={14} strokeWidth={2} aria-hidden="true" />
