@@ -46,10 +46,14 @@ test("listing event endpoint validates consent, active product ownership, privat
   assert.doesNotMatch(route, /phoneNumber|whatsappUrl|messageText|buyerId/);
 });
 
-test("public product contact controls identify listing and channel without sending destinations", async () => {
+test("public product and homepage contact controls identify listing and channel without sending destinations", async () => {
   const page = await source("../src/app/product/[slug]/page.tsx");
-  assert.match(page, /data-product-id=\{product\._id\.toString\(\)\}/);
+  const home = await source("../src/app/HomePageClient.tsx");
+  assert.match(page, /data-product-id=\\{product\\._id\\.toString\\(\\)\\}/);
   assert.match(page, /data-contact-channel="call"/);
   assert.match(page, /data-contact-channel="whatsapp"/);
   assert.match(page, /data-contact-channel="message"/);
+  assert.match(home, /data-product-id=\\{detail\\.id\\} data-contact-channel="call"/);
+  assert.match(home, /data-product-id=\\{detail\\.id\\} data-contact-channel="whatsapp"/);
+  assert.match(home, /data-product-id=\\{detail\\.id\\} data-contact-channel="message"/);
 });
