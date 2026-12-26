@@ -64,7 +64,7 @@ test("catalogue responses include approved seller type without leaking private s
   assert.match(publicProduct, /"sellerBusinessType"/);
   assert.match(catalogueRoute, /sellerBusinessType:\s*sellerProfiles\.get\(String\(item\.sellerId\)\)\?\.businessType/);
   assert.match(catalogueRoute, /profile\.publishStoreName === true/);
-  assert.match(catalogueRoute, /seller: storeName/);
+  assert.match(catalogueRoute, /seller: sellerDisplayName/);
 });
 
 test("storefront trusts the server-calculated effective price and never applies a second seller discount", () => {
