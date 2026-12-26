@@ -136,7 +136,7 @@ export async function getVendorListingLeads(db: Db, sellerId: string, sellerIds:
       { projection: { _id: 1, name: 1 } },
     ).toArray()
     : [];
-  const productNames = new Map(metricProducts.map(product => [product._id.toString(), String(product.name || "Listing")]));
+  const productNames = new Map<string, string>(metricProducts.map(product => [product._id.toString(), String(product.name || "Listing")] as const));
   const byProduct = byProductRows.map(row => {
     const totals = {
       views: Number(row.views) || 0,
@@ -153,12 +153,12 @@ export async function getVendorListingLeads(db: Db, sellerId: string, sellerIds:
       contactRate: totals.views > 0 ? Math.round((totalContactClicks / totals.views) * 10000) / 10000 : 0,
     };
   });
-  const dailyByDate = new Map(dailyRows.map(row => [new Date(row._id).toISOString().slice(0, 10), {
+  const dailyByDate = new Map<string, Totals>(dailyRows.map(row => [new Date(row._id).toISOString().slice(0, 10), {
     views: Number(row.views) || 0,
     callClicks: Number(row.callClicks) || 0,
     whatsappClicks: Number(row.whatsappClicks) || 0,
     messageClicks: Number(row.messageClicks) || 0,
-  }]));
+  }] as const));
   const daily: Array<{ day: string; views: number; callClicks: number; whatsappClicks: number; messageClicks: number; totalContactClicks: number }> = [];
   for (let offset = 89; offset >= 0; offset--) {
     const day = new Date(today);
