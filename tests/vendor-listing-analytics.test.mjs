@@ -37,6 +37,7 @@ test("listing event endpoint validates consent, active product ownership, privat
   assert.match(route, /body\.consent !== true/);
   assert.match(route, /normalizeAnalyticsPublicPath/);
   assert.match(route, /status: "active"/);
+  assert.match(route, /rawPathParts\\[1\\] !== product\\.slug/);
   assert.match(route, /sellerId/);
   assert.match(route, /consumeAuthRateLimit/);
   assert.match(route, /makeListingDedupKey/);
