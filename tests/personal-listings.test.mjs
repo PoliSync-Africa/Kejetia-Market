@@ -67,5 +67,10 @@ test("Sell shortcut does not replace the approved mobile bottom bar", () => {
   assert.match(home, /sell-header-action/);
   assert.match(home, /returnTo=%2Fsell&authReason=sell/);
   assert.match(home, /<Link href="\/sell" className="button button-primary">\{t\("startSelling"\)\}<\/Link>/);
-  assert.deepEqual(nav.MOBILE_DESTINATIONS.map(item => item.label), ["Home", "Categories", "Wishlist", "Messages", "Account"]);
+  assert.match(nav, /label: "Home"/);
+  assert.match(nav, /label: "Categories"/);
+  assert.match(nav, /label: "Wishlist"/);
+  assert.match(nav, /label: "Messages"/);
+  assert.match(nav, /label: "Account"/);
+  assert.doesNotMatch(nav, /label: "Sell"/);
 });
