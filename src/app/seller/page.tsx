@@ -32,6 +32,20 @@ type Product = {
 };
 
 
+/** Keep vendor stock-alert semantics identical in Home, filters and inventory rows. */
+function getLowStockThreshold(product: Pick<Product, "lowStockThreshold">): number {
+  const saved = Number(product.lowStockThreshold);
+  return Number.isFinite(saved) && saved >= 1 ? saved : 20;
+}
+
+function isLowStock(product: Pick<Product, "stock" | "lowStockThreshold">): boolean {
+  return product.stock > 0 && product.stock <= getLowStockThreshold(product);
+}
+
+function isOutOfStock(product: Pick<Product, "stock">): boolean {
+  return product.stock <= 0;
+}
+
 type SellerOrderTracking = {
   status?: string;
   senderName?: string;
@@ -204,6 +218,7 @@ export default function SellerPage() {
   const [aiBusy, setAiBusy] = useState(false);
   const [aiMessage, setAiMessage] = useState("");
   const [aiDraftApplied, setAiDraftApplied] = useState(false);
+  const [activeWorkspaceSection, setActiveWorkspaceSection] = useState<"home" | "listings" | "enquiries" | "promote" | "insights" | "shop">("home");
   const [inventorySearch, setInventorySearch] = useState("");
   const [inventoryFilter, setInventoryFilter] = useState<"all" | "active" | "low" | "paused" | "archived">("all");
   const [boostOpenId, setBoostOpenId] = useState<string | null>(null);
@@ -340,16 +355,12 @@ export default function SellerPage() {
     lucky_day_sales: "Lucky Day Sales",
   };
 
-  const lowStockProducts = products.filter((item) => {
-    const savedThreshold = Number(item.lowStockThreshold);
-    const threshold = Number.isFinite(savedThreshold) && savedThreshold >= 0 ? savedThreshold : 20;
-    return item.stock > 0 && item.stock <= threshold;
-  });
-  const outOfStockProducts = products.filter((item) => item.stock <= 0);
+  const lowStockProducts = products.filter(isLowStock);
+  const outOfStockProducts = products.filter(isOutOfStock);
   const inventoryTabs: Array<{ id: "all" | "active" | "low" | "paused" | "archived"; label: string; count: number }> = [
     { id: "all", label: "All", count: products.length },
     { id: "active", label: "Live", count: products.filter((item) => item.status === "active").length },
-    { id: "low", label: "Low or out of stock", count: products.filter((item) => item.status !== "archived" && item.stock <= (item.lowStockThreshold ?? 20)).length },
+    { id: "low", label: "Low or out of stock", count: products.filter((item) => item.status !== "archived" && (isLowStock(item) || isOutOfStock(item))).length },
     { id: "paused", label: "Paused", count: products.filter((item) => item.status === "paused").length },
     { id: "archived", label: "Archived", count: products.filter((item) => item.status === "archived").length },
   ];
@@ -359,7 +370,7 @@ export default function SellerPage() {
     if (inventoryFilter === "active") return item.status === "active";
     if (inventoryFilter === "paused") return item.status === "paused";
     if (inventoryFilter === "archived") return item.status === "archived";
-    if (inventoryFilter === "low") return item.status !== "archived" && item.stock <= (item.lowStockThreshold ?? 20);
+    if (inventoryFilter === "low") return item.status !== "archived" && (isLowStock(item) || isOutOfStock(item));
     return true;
   });
   const activeProducts = products.filter((item) => item.status === "active");
@@ -567,7 +578,7 @@ export default function SellerPage() {
   async function saveInventory(item: Product) {
     const edit = inventoryEdits[item._id] || {
       stock: String(item.stock),
-      threshold: String(item.lowStockThreshold ?? 20),
+      threshold: String(getLowStockThreshold(item)),
     };
     if (edit.stock.trim() === "" || edit.threshold.trim() === "") {
       setMessage("Enter both stock quantity and low-stock alert threshold.");
@@ -1068,6 +1079,32 @@ export default function SellerPage() {
           )}
         </div>
 
+        {sellerStatus === "approved" && (
+          <nav className="vendor-centre-nav" aria-label="Vendor Centre sections">
+            {([
+              ["home", "Home"],
+              ["listings", "Listings"],
+              ["enquiries", "Enquiries"],
+              ["promote", "Promote"],
+              ["insights", "Insights"],
+              ["shop", "My Shop"],
+            ] as const).map(([section, label]) => (
+              <button
+                key={section}
+                type="button"
+                className={activeWorkspaceSection === section ? "is-active" : ""}
+                aria-current={activeWorkspaceSection === section ? "page" : undefined}
+                onClick={() => {
+                  setActiveWorkspaceSection(section);
+                  document.getElementById(`vendor-section-${section}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        )}
+
         {sellerStatus === "approved" && <VendorSubscriptionPanel />}
 
         {sellerStatus === "pending" && (
@@ -1235,7 +1272,7 @@ export default function SellerPage() {
         )}
 
         {sellerStatus === "approved" && (
-          <section className="dashboard-card certificate-verification-card">
+          <section id="vendor-section-shop" className="dashboard-card certificate-verification-card" hidden={activeWorkspaceSection !== "shop"}>
             <div className="card-heading">
               <Store />
               <div>
@@ -1306,7 +1343,7 @@ export default function SellerPage() {
               <Link href="/" className="button button-primary"><ShoppingCart size={17} aria-hidden="true" /> Explore products &amp; shop</Link>
             </div>
           </details>
-          <section className="seller-overview-grid" aria-label="Vendor overview">
+          <section id="vendor-section-home" className="seller-overview-grid" aria-label="Vendor overview" hidden={activeWorkspaceSection !== "home"}>
             <article className="seller-overview-card seller-overview-primary">
               <span>Store status</span><strong>Approved</strong><small>Your shop is active on Kejetia Online Mall</small>
             </article>
@@ -1317,7 +1354,7 @@ export default function SellerPage() {
               <span>Orders</span><strong>{sellerOrdersPagination?.totalItems ?? sellerOrders.length}</strong><small>Orders containing your products</small>
             </article>
             <article className="seller-overview-card">
-              <span>Stock alerts</span><strong>{products.filter((item) => item.stock <= 20).length}</strong><small>Products at or below your 20-unit alert level</small>
+              <span>Stock alerts</span><strong>{lowStockProducts.length + outOfStockProducts.length}</strong><small>Low or out-of-stock listings, using each listing’s alert threshold</small>
             </article>
             <nav className="seller-quick-links" aria-label="Vendor Centre shortcuts">
               <a href="#seller-orders">Orders &amp; fulfilment</a>
@@ -1326,7 +1363,7 @@ export default function SellerPage() {
               <Link href="/seller/payouts">Earnings &amp; payouts</Link>
             </nav>
           </section>
-          <section className="dashboard-card seller-overview-card">
+          <section id="vendor-section-insights" className="dashboard-card seller-overview-card" hidden={activeWorkspaceSection !== "insights"}>
             <div className="card-heading">
               <Store />
               <div>
@@ -1371,7 +1408,7 @@ export default function SellerPage() {
         )}
 
         {sellerStatus === "approved" && (
-          <section id="seller-orders" className="dashboard-card seller-orders-card">
+          <section id="vendor-section-enquiries" className="dashboard-card seller-orders-card" hidden={activeWorkspaceSection !== "enquiries"}>
             <div className="card-heading">
               <Store />
               <div>
@@ -1515,7 +1552,7 @@ export default function SellerPage() {
 
         {sellerStatus === "approved" && (
           <div className="seller-dashboard">
-          <section className="dashboard-card" id="seller-add-product">
+          <section id="vendor-section-listings" className="dashboard-card" hidden={activeWorkspaceSection !== "listings"}>
             <div className="card-heading">
               <PackagePlus />
               <div>
@@ -1827,7 +1864,17 @@ export default function SellerPage() {
         )}
 
         {sellerStatus === "approved" && (
-          <section id="seller-inventory" className="dashboard-card inventory-card">
+          <section id="vendor-section-promote" className="dashboard-card" hidden={activeWorkspaceSection !== "promote"}>
+            <div className="card-heading"><Tag /><div><h2>Promote your listings</h2><p>Manage paid campaigns and sponsored placements using the existing promotions workflow.</p></div></div>
+            <div className="form-grid">
+              <Link href="/advertise" className="button button-primary">Ads &amp; promotions</Link>
+              <button type="button" className="button button-soft" onClick={() => {
+                setActiveWorkspaceSection("listings");
+                document.getElementById("vendor-section-listings")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}>Choose a listing to boost</button>
+            </div>
+          </section>
+          <section id="seller-inventory" className="dashboard-card inventory-card" hidden={activeWorkspaceSection !== "listings"}>
           <div className="card-heading">
             <Store />
             <div>
@@ -1863,7 +1910,7 @@ export default function SellerPage() {
                     <span>
                       <b>{item.name}</b>
                       <small>{item.category} · {item.status}</small>
-                      <small>{item.stock <= 0 ? "Out of stock" : item.stock <= (item.lowStockThreshold ?? 20) ? "Low stock" : "Stock healthy"}</small>
+                      <small>{isOutOfStock(item) ? "Out of stock" : isLowStock(item) ? "Low stock" : "Stock healthy"}</small>
                     </span>
                   </span>
                   <b>GHS {item.price.toFixed(2)}</b>
@@ -1950,7 +1997,7 @@ export default function SellerPage() {
                           ...current,
                           [item._id]: {
                             stock: event.target.value,
-                            threshold: current[item._id]?.threshold ?? String(item.lowStockThreshold ?? 20),
+                            threshold: current[item._id]?.threshold ?? String(getLowStockThreshold(item)),
                           },
                         }))}
                       />
@@ -1960,7 +2007,7 @@ export default function SellerPage() {
                         type="number"
                         min="1"
                         step="1"
-                        value={inventoryEdits[item._id]?.threshold ?? String(item.lowStockThreshold ?? 20)}
+                        value={inventoryEdits[item._id]?.threshold ?? String(getLowStockThreshold(item))}
                         onChange={(event) => setInventoryEdits((current) => ({
                           ...current,
                           [item._id]: {
