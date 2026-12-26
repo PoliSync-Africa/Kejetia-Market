@@ -396,7 +396,7 @@ export default function SellerPage() {
   // listings or optional shop details; no second account is created.
   useEffect(() => {
     if (["not_applied", "not_seller", "rejected"].includes(sellerStatus)) {
-      window.location.replace("/sell");
+      window.location.replace("/seller/onboarding");
     }
   }, [sellerStatus]);
 
@@ -1074,7 +1074,7 @@ export default function SellerPage() {
           {sellerStatus === "approved" && (
             <>
               <Link href="/seller/payouts" className="button button-soft">
-                Customer payments
+                Past order payouts
               </Link>
               <Link href="/seller/analytics" className="button button-soft">
                 Sales analytics
@@ -1364,7 +1364,7 @@ export default function SellerPage() {
               <button type="button" onClick={() => setActiveWorkspaceSection("enquiries")}>Enquiries &amp; direct deals</button>
               <button type="button" onClick={() => setActiveWorkspaceSection("listings")}>Add product</button>
               <button type="button" onClick={() => setActiveWorkspaceSection("listings")}>Inventory</button>
-              <Link href="/seller/payouts">Customer payments</Link>
+              <Link href="/seller/payouts">Past order payouts</Link>
             </nav>
           </section>
           <div hidden={activeWorkspaceSection !== "home"}><VendorListingInsights id="vendor-listing-insights-home-title" enabled={sellerStatus === "approved" && activeWorkspaceSection === "home"} /></div>
@@ -1406,7 +1406,7 @@ export default function SellerPage() {
             <div className="form-grid">
               <button type="button" className="button button-soft" onClick={() => setActiveWorkspaceSection("enquiries")}>View enquiries &amp; orders</button>
               <button type="button" className="button button-soft" onClick={() => setActiveWorkspaceSection("listings")}>Manage inventory</button>
-              <Link href="/seller/payouts" className="button button-soft">Customer payments</Link>
+              <Link href="/seller/payouts" className="button button-soft">Past order payouts</Link>
             </div>
           </section>
           <div hidden={activeWorkspaceSection !== "insights"}><VendorListingInsights id="vendor-listing-insights-insights-title" enabled={sellerStatus === "approved" && activeWorkspaceSection === "insights"} /></div>
