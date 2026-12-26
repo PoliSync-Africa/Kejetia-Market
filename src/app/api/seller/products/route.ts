@@ -96,7 +96,7 @@ export async function POST(request: Request) {
     if (error instanceof PersonalSellingAccessError) return NextResponse.json({ error: error.message === "EMAIL_VERIFICATION_REQUIRED" ? "Verify the email on your Kejetia account before selling." : "This account cannot publish listings." }, { status: 403 });
     return NextResponse.json({ error: "Selling access is temporarily unavailable. Please try again." }, { status: 503 });
   }
-  const vendorProfile = await db.collection("seller_profiles").findOne({ userId: user._id, status: "approved" }, { projection: { vendorSubscription: 1, storeName: 1, publishStoreName: 1 } });
+  const vendorProfile = await db.collection("seller_profiles").findOne({ status: "approved", $or: [{ $or: [{ userId: user._id }, { userId: user._id.toString() }] }, { userId: user._id.toString() }] }, { projection: { vendorSubscription: 1, storeName: 1, publishStoreName: 1 } });
   const vendorSubscription = vendorProfile?.vendorSubscription;
   const subscriptionEnd = vendorSubscription?.currentPeriodEndAt instanceof Date ? vendorSubscription.currentPeriodEndAt : null;
   // Before the first listing is approved there is no trial yet: the vendor may still submit listings for review.
