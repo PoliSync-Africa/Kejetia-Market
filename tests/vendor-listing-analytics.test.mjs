@@ -83,8 +83,8 @@ test("vendor analytics returns seller-scoped lead periods and renders listing in
   assert.match(analyticsPage, /Consented views &amp; contacts/);
   assert.match(analyticsPage, /Past paid orders/);
   assert.match(analyticsPage, /Views, no contacts yet/);
-  assert.match(vendorCentre, /VendorListingInsights enabled=\{sellerStatus === "approved" && activeWorkspaceSection === "home"\}/);
-  assert.match(vendorCentre, /VendorListingInsights enabled=\{sellerStatus === "approved" && activeWorkspaceSection === "insights"\}/);
+  assert.match(vendorCentre, /VendorListingInsights id="vendor-listing-insights-home-title" enabled=\{sellerStatus === "approved" && activeWorkspaceSection === "home"\}/);
+  assert.match(vendorCentre, /VendorListingInsights id="vendor-listing-insights-insights-title" enabled=\{sellerStatus === "approved" && activeWorkspaceSection === "insights"\}/);
   assert.match(cards, /Only visitors who consent to analytics are counted/);
   assert.match(cards, /api\/seller\/analytics\/leads/);
 });
