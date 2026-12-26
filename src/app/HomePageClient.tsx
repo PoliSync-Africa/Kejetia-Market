@@ -2659,11 +2659,11 @@ export default function HomePage({ seoProductLinks = [], initialCatalogueStatus 
                       ))}
                     </div>
                   </div>
-                  {vendorContact?.phone && <p className="vendor-contact-phone"><Phone size={15}/> <a href={"tel:" + (vendorContact?.phone ?? "")}>{vendorContact?.phone}</a></p>}
+                  {vendorContact?.phone && <p className="vendor-contact-phone"><Phone size={15}/> <a href={"tel:" + (vendorContact?.phone ?? "")} data-product-id={detail.id} data-contact-channel="call">{vendorContact?.phone}</a></p>}
                   <div className="vendor-contact-actions">
-                    {vendorContact?.phone && <button type="button" className="button button-primary" onClick={() => void callSeller(detail)}><Phone size={16}/> {t("callSeller")}</button>}
-                    {vendorContact?.whatsappPhone && <button type="button" className="button button-soft" onClick={() => void contactSellerOnWhatsApp(detail)}><WhatsAppIcon size={17}/> {t("whatsappSeller")}</button>}
-                    <a className="button button-soft" href={"/messages?productId=" + encodeURIComponent(detail.id)}><MessageCircle size={16}/> {t("messageSeller")}</a>
+                    {vendorContact?.phone && <button type="button" className="button button-primary" data-product-id={detail.id} data-contact-channel="call" onClick={() => void callSeller(detail)}><Phone size={16}/> {t("callSeller")}</button>}
+                    {vendorContact?.whatsappPhone && <button type="button" className="button button-soft" data-product-id={detail.id} data-contact-channel="whatsapp" onClick={() => void contactSellerOnWhatsApp(detail)}><WhatsAppIcon size={17}/> {t("whatsappSeller")}</button>}
+                    <a className="button button-soft" data-product-id={detail.id} data-contact-channel="message" href={"/messages?productId=" + encodeURIComponent(detail.id)}><MessageCircle size={16}/> {t("messageSeller")}</a>
                     {!vendorContact?.phone && !vendorContact?.whatsappPhone && <p role="status">Seller contact details are not available for this listing yet.</p>}
                   </div>
                 </section>
