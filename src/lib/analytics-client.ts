@@ -53,6 +53,31 @@ export async function trackMarketplaceEvent(event: MarketplaceAnalyticsEvent) {
 }
 
 
+export type VendorListingMetricEvent = "view" | "call" | "whatsapp" | "message";
+
+export async function trackVendorListingEvent(productId: string, event: VendorListingMetricEvent) {
+  if (typeof window === "undefined" || !/^[a-f0-9]{24}$/i.test(productId)) return;
+  if (!consented()) {
+    clearAnalyticsIdentifiers();
+    return;
+  }
+  try {
+    let visitorId = localStorage.getItem(VISITOR_KEY);
+    if (!visitorId) { visitorId = makeId(); localStorage.setItem(VISITOR_KEY, visitorId); }
+    const path = normalizeAnalyticsPublicPath(window.location.pathname || "/");
+    if (!path) return;
+    await fetch("/api/analytics/listing-event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      credentials: "same-origin",
+      keepalive: true,
+      body: JSON.stringify({ consent: true, productId, event, visitorId, path })
+    });
+  } catch {
+    // Listing analytics must never interrupt browsing or contact actions.
+  }
+}
+
 export async function trackAdvertisingEvent(campaignId: string, event: "impression" | "click") {
   if (typeof window === "undefined" || !/^[a-f0-9]{24}$/i.test(campaignId)) return;
   if (!consented()) return;
