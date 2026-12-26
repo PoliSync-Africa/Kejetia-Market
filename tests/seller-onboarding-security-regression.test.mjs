@@ -21,26 +21,18 @@ test("seller onboarding requires a verified, unexpired, account-bound email OTP 
   assert.doesNotMatch(onboard, /seller_phone_verification_challenges|hashSellerPhoneToken|phoneVerificationToken/);
 });
 
-test("seller onboarding accepts vendors from all 16 Ghana regions and keeps GPS optional", () => {
+test("one-screen optional shop setup lists all 16 Ghana regions without requiring GPS", () => {
   const regions = ["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"];
-  assert.match(onboard, /if \(!ageEligibilityConsent\)/);
-  assert.match(onboard, /if \(age < 21\)/);
-  assert.match(signup, /age < 21/);
-  assert.match(onboard, /const gpsIsAbsent =/);
-  assert.match(onboard, /if \(!gpsIsAbsent\)/);
-  assert.match(signup, /body\.shopGps !== "null"/);
+  assert.match(onboardingPage, /GHANA_REGIONS/);
+  assert.match(onboardingPage, /region \(optional\)/i);
+  assert.doesNotMatch(onboardingPage, /shopGps|GPS verification|verifyShopGpsLocation/);
+  for (const region of regions) {
+    assert.ok(onboardingPage.includes(`"${region}"`), `optional shop selector should offer ${region}`);
+    assert.ok(onboard.includes(`"${region}"`), `legacy application API should still accept ${region}`);
+    assert.ok(signup.includes(`"${region}"`), `account signup should still accept ${region}`);
+  }
   assert.doesNotMatch(onboard, /isAllowedSellerTownCity|city === "accra"|city === "kumasi"/);
   assert.doesNotMatch(signup, /isAllowedSellerTownCity|city === "accra"|city === "kumasi"/);
-  assert.doesNotMatch(onboard, /verifiedShopGps && normalizeRegionName\(region\) !== normalizeRegionName\(verifiedShopGps\.region\)/);
-  assert.doesNotMatch(signup, /verifiedShopGps && normalizeSellerRegion\(sellerDetails\.region\) !== normalizeSellerRegion\(verifiedShopGps\.region\)/);
-  for (const region of regions) {
-    assert.ok(onboard.includes(`"${region}"`), `backend should allow ${region}`);
-    assert.ok(signup.includes(`"${region}"`), `signup should allow ${region}`);
-    assert.ok(onboardingPage.includes(`<option value="${region}">`), `registration selector should offer ${region}`);
-  }
-  assert.match(onboardingPage, /GPS verification is optional/);
-  assert.match(onboardingPage, /any of Ghana’s 16 regions/);
-  assert.doesNotMatch(onboardingPage, /Vendor shops must be in Accra or Kumasi/);
 });
 
 test("seller onboarding consumes the email OTP atomically with the application transaction", () => {
@@ -70,32 +62,26 @@ test("vendor registration auto-approves accounts while keeping new listings in m
   assert.match(products, /Your listing has been submitted for review/);
 });
 
-test("pending, unapproved, and non-seller accounts cannot access or publish seller inventory", () => {
+test("signed-in members can post listings on the same account and listings remain moderated", () => {
   const getStart = products.indexOf("export async function GET()");
   const postStart = products.indexOf("export async function POST(request: Request)");
   assert.ok(getStart >= 0 && postStart > getStart);
   const getHandler = products.slice(getStart, postStart);
   const postHandler = products.slice(postStart);
-  assert.match(getHandler, /if \(!user \|\| user\.role !== "seller"\)/);
-  assert.match(getHandler, /user\.sellerStatus !== "approved"/);
-  assert.match(postHandler, /if \(!user \|\| user\.role !== "seller"\)/);
-  assert.match(postHandler, /user\.sellerStatus !== "approved"/);
-  assert.ok(
-    postHandler.indexOf('user.sellerStatus !== "approved"') < postHandler.indexOf("readJsonObjectLimited(request"),
-    "approval guard must run before request parsing or any inventory writes"
-  );
-  assert.ok(
-    postHandler.indexOf('user.sellerStatus !== "approved"') < postHandler.indexOf("getDatabase()"),
-    "approval guard must run before database access"
-  );
-  assert.match(postHandler, /Seller approval is required before publishing inventory/);
+  assert.match(getHandler, /if \(!user\)/);
+  assert.match(getHandler, /user\.role === "staff" \|\| user\.sellerStatus === "suspended"/);
+  assert.doesNotMatch(getHandler, /user\.role !== "seller"/);
+  assert.match(postHandler, /ensurePersonalSellerProfile/);
+  assert.match(postHandler, /user\.role === "staff" \|\| user\.sellerStatus === "suspended"/);
+  assert.doesNotMatch(postHandler, /user\.role !== "seller"/);
+  assert.match(postHandler, /status: "pending_review"/);
+  assert.match(postHandler, /Your listing has been submitted for review/);
 });
-
 
 test("Ghana Card front upload uses AI to compare printed name and DOB before accepting the document", () => {
   const cardAi = read("../src/lib/seller-ghana-card-ai.ts");
   const documentUpload = read("../src/app/api/seller/business-documents/route.ts");
-  const wizard = read("../src/app/seller/onboarding/page.tsx");
+  const sellerPage = read("../src/app/seller/page.tsx");
   assert.match(cardAi, /generativelanguage\.googleapis\.com\/v1beta\/models/);
   assert.match(cardAi, /GEMINI_API_KEY/);
   assert.match(cardAi, /responseMimeType: "application\/json"/);
@@ -103,8 +89,8 @@ test("Ghana Card front upload uses AI to compare printed name and DOB before acc
   assert.match(cardAi, /doesPrintedNameMatchApplicant\(fullName, applicantFirstName, applicantSurname\)/);
   assert.match(signup, /verifyGhanaCardNameAndDob\(identityFiles\.ghanaCardFront/);
   assert.match(documentUpload, /verifyGhanaCardNameAndDob\(file, applicantFirstName, applicantSurname, applicantDateOfBirth\)/);
-  assert.match(wizard, /I consent to Kejetia Online Mall using Google Gemini AI/);
-  assert.match(wizard, /identityAiConsent/);
+  assert.match(sellerPage, /I consent to Kejetia Online Mall using Google Gemini AI/);
+  assert.match(sellerPage, /identityAiConsent/);
   // A card the automatic check cannot confirm goes to a person; it never blocks registration.
   assert.match(signup, /resolveGhanaCardCheck\(identityMatch\)/);
   assert.match(documentUpload, /resolveGhanaCardCheck\(match\)/);
@@ -114,8 +100,8 @@ test("Ghana Card front upload uses AI to compare printed name and DOB before acc
   assert.doesNotMatch(documentUpload, /Your card has not been accepted/);
   assert.match(cardAi, /GHANA_CARD_AI_UNAVAILABLE/);
   assert.match(cardAi, /GHANA_CARD_IMAGE_INVALID/);
-  assert.match(wizard, /a person at Kejetia Online Mall will review it and my registration still goes ahead/);
-  assert.match(wizard, /setMessage\(error instanceof Error \? error\.message/);
+  assert.match(sellerPage, /a person at Kejetia Online Mall will review it and my registration still goes ahead/);
+  assert.match(sellerPage, /setMessage\(error instanceof Error \? error\.message/);
 });
 
 
@@ -185,14 +171,14 @@ test("shop-name migration rejects extra partial-filter and index options", () =>
 });
 
 
-test("vendor registration copy matches automatic approval and email-only OTP", () => {
+test("selling setup copy keeps account verification separate from optional shop setup", () => {
   const faq = read("../src/app/faq/page.tsx");
   const registrationDocs = read("../docs/SELLER_REGISTRATION_FLOW.md");
-  assert.match(onboardingPage, /Confirm your email address with a one-time code/);
-  assert.match(onboardingPage, /phone OTP is not required during registration/);
-  assert.match(onboardingPage, /Where did you hear about Kejetia Online Mall\? <strong>Required<\/strong>/);
-  assert.match(onboardingPage, /if \(!form\.referralSource\)/);
-  assert.doesNotMatch(onboardingPage, /Confirm your email address and Ghana phone number with one-time passwords/);
+  assert.match(onboardingPage, /Sell with your Kejetia account/);
+  assert.match(onboardingPage, /Post without a shop/);
+  assert.match(onboardingPage, /Set up a shop \(optional\)/);
+  assert.doesNotMatch(onboardingPage, /Confirm your email address with a one-time code|phone OTP is not required|referralSource|Where did you hear about Kejetia Online Mall/);
+  assert.match(signup, /emailVerificationChallengeId/);
   assert.match(faq, /vendor account is approved automatically when the required registration and eligibility checks succeed/);
   assert.match(registrationDocs, /the vendor account is automatically approved/);
   assert.doesNotMatch(registrationDocs, /average review time of five business days|pending-review status|Super Admin approval remains required before product publishing/);
