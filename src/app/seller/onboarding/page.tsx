@@ -678,7 +678,7 @@ export default function SellerRegistrationPage() {
         <label className="field-label">Account email address
           <input type="email" value={form.email} autoComplete="email" readOnly required />
         </label>
-        <div className="seller-phone-verification">
+        <div className="seller-email-verification">
           <h3>Verify your account email</h3>
           <p className="muted">Email verification is required before a pending vendor account can pass the approval checks.</p>
           <button type="button" className="button button-soft" onClick={() => void requestEmailCode()} disabled={otpBusy || !form.email || Boolean(emailVerificationToken)}>{otpBusy ? "Sending…" : emailVerificationToken ? "Email verified" : emailChallengeId ? "Resend email code" : "Send email verification code"}</button>
@@ -744,7 +744,7 @@ export default function SellerRegistrationPage() {
               <input type="email" value={form.email} onChange={(event) => changeEmail(event.target.value)} autoComplete="email" maxLength={254} required readOnly={isExistingAccount || Boolean(emailVerificationToken)} />
               <small className="muted">Every account needs a unique email address. Once verified, the email cannot be changed for this registration.</small>
             </label>
-            <div className="seller-phone-verification">
+            <div className="seller-email-verification">
               <div><h3>Verify your email address</h3><p className="muted">Enter the six-digit code sent to your email. It expires in 10 minutes.</p></div>
               <button type="button" className="button button-soft" onClick={() => void requestEmailCode()} disabled={otpBusy || !form.email || Boolean(emailVerificationToken)}>{otpBusy ? "Sending…" : emailVerificationToken ? "Email verified" : emailChallengeId ? "Resend email code" : "Send email verification code"}</button>
               {emailChallengeId && !emailVerificationToken && <div className="form-grid">
