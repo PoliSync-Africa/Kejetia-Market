@@ -22,6 +22,7 @@ export default function VendorListingInsights({ enabled = true, id = "vendor-lis
   useEffect(() => {
     if (!enabled) return;
     let active = true;
+    setFailed(false);
     fetch("/api/seller/analytics/leads", { cache: "no-store" })
       .then(async response => {
         const result = await response.json().catch(() => ({}));
