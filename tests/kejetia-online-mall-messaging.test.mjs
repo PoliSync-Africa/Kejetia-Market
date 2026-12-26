@@ -162,7 +162,7 @@ test("vendor-facing workspace and messages use the approved brand and vendor ter
   assert.match(vendorPayouts, /Kejetia does not collect or distribute payment for direct marketplace sales/);
   assert.doesNotMatch(vendorPayouts, /Eligible for settlement review|Held pending delivery \/ review|Previously settled|Your vendor balance/);
   assert.match(vendorPayouts, /Open marketplace/);
-  assert.match(vendorWorkspace, /Customer payments/);
+  assert.match(vendorWorkspace, /Past order payouts/);
   assert.doesNotMatch(vendorWorkspace, /Earnings &amp; payouts/);
   assert.match(vendorAnalytics, /VENDOR CENTRE \/ PERFORMANCE/);
   assert.match(vendorAnalytics, /Vendor account/);
