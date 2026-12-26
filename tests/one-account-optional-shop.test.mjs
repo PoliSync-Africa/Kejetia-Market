@@ -20,6 +20,9 @@ test("signed-in members can manage their own listings without a seller-role gate
   assert.match(personalSelling, /profile.status !== "approved"/);
   assert.doesNotMatch(personalSelling, /role: "seller"/);
   assert.doesNotMatch(directDealsApi, /user\.role !== "seller" \|\| user\.sellerStatus !== "approved"/);
+  const dealsPage = read("../src/app/seller/direct-deals/page.tsx");
+  assert.doesNotMatch(dealsPage, /authData\.user\?\.role !== "seller"/);
+  assert.match(dealsPage, /item\.viewerIsVendor/);
   assert.doesNotMatch(analyticsApi, /user\.role !== "seller" \|\| user\.sellerStatus !== "approved"/);
   assert.doesNotMatch(leadsApi, /user\.role !== "seller" \|\| user\.sellerStatus !== "approved"/);
 });
