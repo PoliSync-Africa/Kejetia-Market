@@ -64,3 +64,20 @@ test("public product and homepage contact controls identify listing and channel 
   assert.match(home, /data-product-id=\\{detail\\.id\\} data-contact-channel="whatsapp"/);
   assert.match(home, /data-product-id=\\{detail\\.id\\} data-contact-channel="message"/);
 });
+
+test("vendor analytics returns seller-scoped lead periods and renders listing insights before past paid orders", async () => {
+  const route = await source("../src/app/api/seller/analytics/route.ts");
+  const analyticsPage = await source("../src/app/seller/analytics/page.tsx");
+  const vendorCentre = await source("../src/app/seller/page.tsx");
+  const cards = await source("../src/components/VendorListingInsights.tsx");
+  assert.match(route, /user\.role !== "seller" \|\| user\.sellerStatus !== "approved"/);
+  assert.match(route, /sellerId, day: \{ \$gte: from, \$lte: today \}/);
+  assert.match(route, /periods: \{ "7d": leads7d, "30d": leads30d, "90d": leads90d \}/);
+  assert.match(route, /contactRate:/);
+  assert.match(analyticsPage, /Consented views &amp; contacts/);
+  assert.match(analyticsPage, /Past paid orders/);
+  assert.match(analyticsPage, /Views, no contacts yet/);
+  assert.match(vendorCentre, /VendorListingInsights enabled=\{sellerStatus === "approved" && activeWorkspaceSection === "home"\}/);
+  assert.match(vendorCentre, /VendorListingInsights enabled=\{sellerStatus === "approved" && activeWorkspaceSection === "insights"\}/);
+  assert.match(cards, /Only visitors who consent to analytics are counted/);
+});
