@@ -231,7 +231,6 @@ export default function SellerPage() {
   const [boostNotes, setBoostNotes] = useState<Record<string, string>>({});
   const [uploadingPhoto, setUploadingPhoto] = useState<number | null>(null);
   const [certificateBusy, setCertificateBusy] = useState(false);
-  const [businessDocumentBusy, setBusinessDocumentBusy] = useState(false);
 
   const loadSellerOrders = useCallback(async (page = 1) => {
     setSellerOrdersLoading(true);
@@ -492,38 +491,6 @@ export default function SellerPage() {
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Identity document upload failed.");
-    }
-  }
-
-  async function uploadBusinessDocuments(files: File[]) {
-    if (!files.length) return;
-    setBusinessDocumentBusy(true); setMessage("");
-    try {
-      const keys: string[] = [];
-      for (const file of files) {
-        async function sendDocument(source: File) {
-          const body = new FormData();
-          body.append("file", source);
-          const response = await fetch("/api/seller/business-documents", { method: "POST", body });
-          const data = await response.json().catch(() => ({}));
-          return { response, data };
-        }
-
-        let result = await sendDocument(file);
-        const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-        if (!result.response.ok && result.response.status === 415 && !isPdf) {
-          const convertedFile = await prepareImageFileForUpload(file, "document");
-          result = await sendDocument(convertedFile);
-        }
-        if (!result.response.ok) throw new Error(result.data.error || ("Could not upload " + file.name + "."));
-        keys.push(String(result.data.key));
-      }
-      setProfile((current) => ({ ...current, businessDocumentKeys: [...current.businessDocumentKeys, ...keys] }));
-      setMessage(keys.length + " optional business document(s) uploaded. Photo images were optimized automatically; PDFs remain unchanged.");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to upload business documents.");
-    } finally {
-      setBusinessDocumentBusy(false);
     }
   }
 
@@ -1043,7 +1010,7 @@ export default function SellerPage() {
               <Link href="/seller/analytics" className="button button-soft">
                 Sales analytics
               </Link>
-              {!profile.storeName.trim() && <Link href="/seller/onboarding" className="button button-soft">Set up a shop (optional)</Link>}
+              {!profile.storeName.trim() && <Link href="/seller/onboarding?mode=shop" className="button button-soft">Set up a shop (optional)</Link>}
               <Link href="/seller/direct-deals" className="button button-soft">Direct deals</Link>
               <Link href="/advertise" className="button button-soft">Ads &amp; promotions</Link>
               {products[0]?.sellerId && /^[a-f\d]{24}$/i.test(products[0].sellerId) && <Link href={`/profile/${products[0].sellerId}`} className="button button-soft">View public profile</Link>}
