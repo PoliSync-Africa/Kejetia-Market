@@ -50,11 +50,12 @@ export async function POST(request: Request) {
   const whatsappPhone = whatsappInput ? normalizeGhanaMobilePhone(whatsappInput) : "";
   const region = typeof body.region === "string" ? GHANA_REGIONS.find(value => value.toLowerCase() === body.region.trim().toLowerCase()) || "" : "";
   const townCity = typeof body.townCity === "string" ? body.townCity.trim().slice(0, 120) : "";
-  const storeName = typeof body.storeName === "string" ? body.storeName.trim().slice(0, 120) : "";
+  const useShopProfile = body.useShopProfile === true;
+  const storeName = useShopProfile && typeof body.storeName === "string" ? body.storeName.trim().slice(0, 120) : "";
   const storeDescription = typeof body.storeDescription === "string" ? body.storeDescription.trim().slice(0, 1000) : "";
   const imageInput = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";
   const imageUrl = imageInput && /^https:\/\//i.test(imageInput) && imageInput.length <= 2048 ? imageInput : "";
-  if (!name || !description || !MARKETPLACE_CATEGORY_NAMES.includes(category) || !Number.isFinite(price) || price <= 0 || price > 1000000000 || !phone || (whatsappInput && !whatsappPhone) || !region || !townCity || (imageInput && !imageUrl)) {
+  if (!name || !description || !MARKETPLACE_CATEGORY_NAMES.includes(category) || !Number.isFinite(price) || price <= 0 || price > 1000000000 || !phone || (whatsappInput && !whatsappPhone) || !region || !townCity || (useShopProfile && !storeName) || (imageInput && !imageUrl)) {
     return NextResponse.json({ error: "Enter a title, description, valid category and price, valid Ghana phone number, region and town. WhatsApp and shop details are optional." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
 
