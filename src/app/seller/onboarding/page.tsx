@@ -402,7 +402,7 @@ export default function SellerRegistrationPage() {
         <button type="button" className="button button-soft" onClick={() => void requestEmailCode()} disabled={otpBusy || !form.email || Boolean(emailVerificationToken)}>{otpBusy ? "Sending…" : emailVerificationToken ? "Email verified" : emailChallengeId ? "Resend email code" : "Send email verification code"}</button>
         {emailChallengeId && !emailVerificationToken && <div className="form-grid">
           <label className="field-label">Email verification code
-            <input value={emailCode} onChange={(event) => setEmailCode(event.target.value.replace(/\\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" required />
+            <input value={emailCode} onChange={(event) => setEmailCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" required />
           </label>
           <div className="seller-code-actions"><button type="button" className="button button-primary" onClick={() => void verifyEmailCode()} disabled={otpBusy}>{otpBusy ? "Checking…" : "Verify email"}</button></div>
         </div>}
