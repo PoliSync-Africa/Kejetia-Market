@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import "../../seller-registration-responsive.css";
 import { ArrowLeft, CheckCircle2, Store, UserRound } from "lucide-react";
 import { formatGhanaMobileInput } from "@/lib/ghana-mobile";
 
@@ -120,12 +121,12 @@ export default function SellerOnboardingPage() {
           <form className="form-stack" onSubmit={submit}>
             <fieldset className="form-stack" style={{ border: 0, padding: 0, margin: 0 }}>
               <legend className="section-heading">Choose how you want to start</legend>
-              <button type="button" className={mode === "personal" ? "choice-card is-selected" : "choice-card"} aria-pressed={mode === "personal"} onClick={() => setMode("personal")}>
+              <button type="button" className={mode === "personal" ? "seller-onboarding-choice is-selected" : "seller-onboarding-choice"} aria-pressed={mode === "personal"} onClick={() => setMode("personal")}>
                 <UserRound size={22} />
                 <span><strong>Post without a shop</strong><small>Quick path for personal items and one-off sales. Use your account name and personal contact details.</small></span>
                 {mode === "personal" ? <CheckCircle2 size={18} /> : null}
               </button>
-              <button type="button" className={mode === "shop" ? "choice-card is-selected" : "choice-card"} aria-pressed={mode === "shop"} onClick={() => setMode("shop")}>
+              <button type="button" className={mode === "shop" ? "seller-onboarding-choice is-selected" : "seller-onboarding-choice"} aria-pressed={mode === "shop"} onClick={() => setMode("shop")}>
                 <Store size={22} />
                 <span><strong>Set up a shop (optional)</strong><small>For regular traders who want a public shop name, description, contact details and location.</small></span>
                 {mode === "shop" ? <CheckCircle2 size={18} /> : null}
