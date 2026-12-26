@@ -12,6 +12,7 @@ export default function SellerPayoutsPage() {
             <span className="section-kicker">VENDOR CENTRE / DIRECT SALES</span>
             <h1>Customer payments</h1>
             <p>Connect with customers and arrange payment directly. Kejetia does not collect or distribute payment for direct marketplace sales.</p>
+            <p className="form-message" role="note">This page is for historical platform-recorded order payouts only. New deals agreed through Call, WhatsApp, or Messages are paid directly between you and the customer and do not create a Kejetia payout.</p>
           </div>
           <span className="account-role"><Wallet size={15} /> Open marketplace</span>
         </div>
