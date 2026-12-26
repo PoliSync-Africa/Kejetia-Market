@@ -37,7 +37,7 @@ export async function ensurePersonalSellerProfile(db: Db, user: AuthUser) {
       if (!currentUser) throw new PersonalSellingAccessError("SELLING_ACCESS_SUSPENDED");
 
       const profiles = db.collection("seller_profiles");
-      const profile = await profiles.findOne({ userId: user._id }, {
+      const profile = await profiles.findOne({ $or: [{ userId: user._id }, { userId: user._id.toString() }] }, {
         session,
         projection: {
           status: 1, approvedAt: 1, approvalMethod: 1, storeName: 1,
@@ -52,7 +52,6 @@ export async function ensurePersonalSellerProfile(db: Db, user: AuthUser) {
         !subscription.currentPeriodEndAt &&
         !["trial", "active"].includes(String(subscription.status || ""));
       const set: Record<string, unknown> = {
-        userId: user._id,
         status: "approved",
         approvedAt: profile?.approvedAt instanceof Date ? profile.approvedAt : now,
         approvalMethod: profile?.approvalMethod || "automatic_personal_selling",
@@ -90,9 +89,9 @@ export async function ensurePersonalSellerProfile(db: Db, user: AuthUser) {
       }
 
       await profiles.updateOne(
-        { userId: user._id },
-        { $set: set, $setOnInsert: { createdAt: now } },
-        { upsert: true, session },
+        profile ? { _id: profile._id } : { userId: user._id },
+        { $set: set, $setOnInsert: { createdAt: now, userId: user._id } },
+        { upsert: !profile, session },
       );
       const updatedUser = await db.collection("users").updateOne(
         { _id: user._id, role: { $in: ["buyer", "seller"] }, sellerStatus: { $ne: "suspended" } },
@@ -105,7 +104,7 @@ export async function ensurePersonalSellerProfile(db: Db, user: AuthUser) {
     await session.endSession();
   }
 
-  const profile = await db.collection("seller_profiles").findOne({ userId: user._id });
+  const profile = await db.collection("seller_profiles").findOne({ $or: [{ userId: user._id }, { userId: user._id.toString() }] });
   if (!profile) throw new Error("PERSONAL_SELLER_PROFILE_NOT_CREATED");
   return profile;
 }
