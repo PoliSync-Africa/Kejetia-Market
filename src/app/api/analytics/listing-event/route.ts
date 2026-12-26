@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     { projection: { _id: 1, sellerId: 1 } },
   );
   const sellerId = product?.sellerId ? String(product.sellerId) : "";
-  if (!product || !ObjectId.isValid(sellerId)) {
+  if (!product || !/^[a-f0-9]{24}$/i.test(sellerId)) {
     return NextResponse.json({ accepted: false, reason: "listing_not_eligible" }, { status: 202, headers: PRIVATE_HEADERS });
   }
   const seller = await db.collection("users").findOne(
