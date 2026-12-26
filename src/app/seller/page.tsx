@@ -1090,7 +1090,7 @@ export default function SellerPage() {
             {([
               ["home", "Home"],
               ["listings", "Listings"],
-              ["enquiries", "Direct Deals"],
+              ["enquiries", "Enquiries"],
               ["promote", "Promote"],
               ["insights", "Insights"],
               ["shop", "My Shop"],
@@ -1415,8 +1415,19 @@ export default function SellerPage() {
             <div className="card-heading">
               <Store />
               <div>
-                <h2>Orders &amp; fulfilment</h2>
-                <p>Orders containing your products, with your vendor-specific delivery updates.</p>
+                <h2>Enquiries &amp; direct deals</h2>
+                <p>Reply to interested customers in your secure inbox, or manage direct-deal conversations.</p>
+              </div>
+            </div>
+            <div className="form-grid" aria-label="Customer enquiries">
+              <Link href="/messages" className="button button-primary">Open messages inbox</Link>
+              <Link href="/seller/direct-deals" className="button button-soft">Manage direct deals</Link>
+            </div>
+            <div className="card-heading" style={{ marginTop: 24 }}>
+              <Store />
+              <div>
+                <h3>Existing order fulfilment records</h3>
+                <p>Previously recorded orders and their delivery updates, where applicable.</p>
               </div>
             </div>
 
