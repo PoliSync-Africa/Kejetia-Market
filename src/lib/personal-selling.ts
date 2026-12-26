@@ -78,14 +78,15 @@ export async function ensurePersonalSellerProfile(db: Db, user: AuthUser) {
       }
 
       if (needsFirstListingState) {
-        Object.assign(set, {
-          "vendorSubscription.status": "pending_first_listing",
-          "vendorSubscription.currency": VENDOR_SUBSCRIPTION_PRICING.currency,
-          "vendorSubscription.monthlyPriceGhs": VENDOR_SUBSCRIPTION_PRICING.standardMonthlyPriceGhs,
-          "vendorSubscription.introductoryMonthlyPriceGhs": VENDOR_SUBSCRIPTION_PRICING.introductoryMonthlyPriceGhs,
-          "vendorSubscription.yearlyPriceGhs": VENDOR_SUBSCRIPTION_PRICING.annualPriceGhs,
-          "vendorSubscription.updatedAt": now,
-        });
+        set.vendorSubscription = {
+          ...subscription,
+          status: "pending_first_listing",
+          currency: VENDOR_SUBSCRIPTION_PRICING.currency,
+          monthlyPriceGhs: VENDOR_SUBSCRIPTION_PRICING.standardMonthlyPriceGhs,
+          introductoryMonthlyPriceGhs: VENDOR_SUBSCRIPTION_PRICING.introductoryMonthlyPriceGhs,
+          yearlyPriceGhs: VENDOR_SUBSCRIPTION_PRICING.annualPriceGhs,
+          updatedAt: now,
+        };
       }
 
       await profiles.updateOne(
