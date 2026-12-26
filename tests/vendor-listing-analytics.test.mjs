@@ -24,11 +24,11 @@ test("listing metric days are UTC midnight boundaries", () => {
   assert.equal(utcDayStart(new Date("2026-12-27T00:00:00.000Z")).toISOString(), "2026-12-27T00:00:00.000Z");
 });
 
-test("deduplication key is stable for the same visitor, listing, action and window without exposing inputs", () => {
-  const first = makeListingDedupKey("visitor-hash", "507f1f77bcf86cd799439011", "call", 1000);
-  assert.equal(first, makeListingDedupKey("visitor-hash", "507f1f77bcf86cd799439011", "call", 1001));
-  assert.notEqual(first, makeListingDedupKey("visitor-hash", "507f1f77bcf86cd799439011", "whatsapp", 1000));
-  assert.notEqual(first, makeListingDedupKey("other-visitor-hash", "507f1f77bcf86cd799439011", "call", 1000));
+test("deduplication key is stable for the same visitor, listing and action without exposing inputs", () => {
+  const first = makeListingDedupKey("visitor-hash", "507f1f77bcf86cd799439011", "call");
+  assert.equal(first, makeListingDedupKey("visitor-hash", "507f1f77bcf86cd799439011", "call"));
+  assert.notEqual(first, makeListingDedupKey("visitor-hash", "507f1f77bcf86cd799439011", "whatsapp"));
+  assert.notEqual(first, makeListingDedupKey("other-visitor-hash", "507f1f77bcf86cd799439011", "call"));
   assert.doesNotMatch(first, /visitor-hash|507f1f77bcf86cd799439011|call/);
 });
 
@@ -41,6 +41,7 @@ test("listing event endpoint validates consent, active product ownership, privat
   assert.match(route, /sellerId/);
   assert.match(route, /consumeAuthRateLimit/);
   assert.match(route, /makeListingDedupKey/);
+  assert.match(route, /createdAt: \{ \$lte: cutoff \}/);
   assert.match(route, /vendor_listing_daily_metrics/);
   assert.match(route, /vendor_listing_metric_dedup/);
   assert.match(route, /role: "seller", sellerStatus: "approved"/);
