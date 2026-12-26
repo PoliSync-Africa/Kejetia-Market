@@ -84,7 +84,7 @@ export async function GET() {
   ownershipType:profile?.ownershipType||"individual",
   referralSource:profile?.referralSource||"",
   referralOther:profile?.referralOther||"",
-  whatsappPhone:profile?.whatsappSameAsPhone===true?(profile?.phone||user.phone||""):(profile?.whatsappPhone||""),
+  whatsappPhone:profile?(profile.whatsappSameAsPhone!==false?(profile.phone||user.phone||""):(profile.whatsappPhone||user.whatsappPhone||"")):(user.whatsappPhone||""),
   shopPhone:profile?.phone||"",
   shopWhatsapp:profile?.whatsappPhone||"",
   personalPhone:user.phone||"",
