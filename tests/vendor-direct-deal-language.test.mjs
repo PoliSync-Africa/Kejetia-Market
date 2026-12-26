@@ -22,6 +22,6 @@ test("Payouts page explains that direct deals do not create Kejetia payouts", ()
 test("Vendor guide reflects the one-account model and current shop subscription prices", () => {
   const guide = read("../src/app/seller-guide/page.tsx");
   assert.match(guide, /Personal listings can be submitted with one Kejetia account without a shop profile or vendor subscription/);
-  assert.match(guide, /GH₵100 monthly or GH₵1,050 yearly/);
+  assert.match(guide, /GH₵85 monthly or GH₵960 yearly/);
   assert.match(guide, /A Ghana Card, payout account and separate vendor login are not required/);
 });
