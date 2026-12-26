@@ -100,7 +100,7 @@ test("Ghana Card front upload uses AI to compare printed name and DOB before acc
   assert.doesNotMatch(documentUpload, /Your card has not been accepted/);
   assert.match(cardAi, /GHANA_CARD_AI_UNAVAILABLE/);
   assert.match(cardAi, /GHANA_CARD_IMAGE_INVALID/);
-  assert.match(sellerPage, /a person at Kejetia Online Mall will review it and my registration still goes ahead/);
+  assert.match(sellerPage, /[Aa] person at Kejetia Online Mall will review it and my registration still goes ahead/);
   assert.match(sellerPage, /setMessage\(error instanceof Error \? error\.message/);
 });
 
