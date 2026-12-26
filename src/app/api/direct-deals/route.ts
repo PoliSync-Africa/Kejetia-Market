@@ -48,7 +48,7 @@ export async function POST(request: Request) {
     disabledAt: { $exists: false },
     suspendedAt: { $exists: false }
   }, { projection: { _id: 1 } });
-  if (!buyer) return NextResponse.json({ error: "Unable to create this deal. Confirm the buyer email and try again." }, { status: 400, headers: NO_STORE });
+  if (!buyer || buyer._id.toString() === user._id.toString()) return NextResponse.json({ error: "Unable to create this deal. Confirm the buyer email and try again." }, { status: 400, headers: NO_STORE });
 
   let code = "";
   let dealId: ObjectId | null = null;
