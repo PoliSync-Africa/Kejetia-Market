@@ -75,7 +75,8 @@ export async function GET() {
  if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
  if(!canAccessSellerOnboarding(user.role)) return NextResponse.json({error:"Vendor onboarding is available to buyer and vendor accounts only."},{status:403,headers:{"Cache-Control":"no-store"}});
  const db=await getDatabase();
- const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,identityVerificationStatus:1,phone:1,ghanaPostGpsAddress:1,shopLocation:1,dispatchLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,ownershipType:1,companyName:1,referralSource:1,referralOther:1,whatsappPhone:1,whatsappSameAsPhone:1,businessDocumentKeys:1,ghanaCardFrontKey:1,ghanaCardBackKey:1,passportPhotoKey:1,updatedAt:1}});
+ const profile=await db.collection("seller_profiles").findOne({userId:user._id},{projection:{publishStoreName:1,status:1,legalFirstName:1,legalSurname:1,dateOfBirth:1,ghanaCardNumber:1,identityVerificationStatus:1,phone:1,ghanaPostGpsAddress:1,shopLocation:1,dispatchLocation:1,townCity:1,storeName:1,description:1,country:1,region:1,businessCertificateNumber:1,businessType:1,ownershipType:1,companyName:1,referralSource:1,referralOther:1,whatsappPhone:1,whatsappSameAsPhone:1,businessDocumentKeys:1,ghanaCardFrontKey:1,ghanaCardBackKey:1,passportPhotoKey:1,updatedAt:1}});
+ const personalAccount=await db.collection("users").findOne({_id:user._id},{projection:{whatsappPhone:1}});
  return NextResponse.json({
   status:user.sellerStatus||profile?.status||"not_applied",
   storeName:profile?.storeName||"",
@@ -84,7 +85,7 @@ export async function GET() {
   ownershipType:profile?.ownershipType||"individual",
   referralSource:profile?.referralSource||"",
   referralOther:profile?.referralOther||"",
-  whatsappPhone:profile?(profile.whatsappSameAsPhone!==false?(profile.phone||user.phone||""):(profile.whatsappPhone||user.whatsappPhone||"")):(user.whatsappPhone||""),
+  whatsappPhone:profile?(profile.whatsappSameAsPhone!==false?(profile.phone||user.phone||""):(profile.whatsappPhone||(typeof personalAccount?.whatsappPhone==="string"?personalAccount.whatsappPhone:""))):(typeof personalAccount?.whatsappPhone==="string"?personalAccount.whatsappPhone:""),
   shopPhone:profile?.phone||"",
   shopWhatsapp:profile?.whatsappPhone||"",
   personalPhone:user.phone||"",
