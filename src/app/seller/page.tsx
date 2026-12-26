@@ -393,7 +393,7 @@ export default function SellerPage() {
 
   // Keep seller onboarding in the dedicated guided flow. Approved and pending
   // sellers remain in this workspace; unsubmitted or rejected applications use
-  // the same five-step registration experience regardless of entry point.
+  // the same guided registration experience regardless of entry point.
   useEffect(() => {
     if (["not_applied", "not_seller", "rejected"].includes(sellerStatus)) {
       window.location.replace("/seller/onboarding");
@@ -1355,13 +1355,13 @@ export default function SellerPage() {
               <span>Products</span><strong>{products.length}</strong><small>Items in your catalogue</small>
             </article>
             <article className="seller-overview-card">
-              <span>Orders</span><strong>{sellerOrdersPagination?.totalItems ?? sellerOrders.length}</strong><small>Orders containing your products</small>
+              <span>Past orders</span><strong>{sellerOrdersPagination?.totalItems ?? sellerOrders.length}</strong><small>Existing recorded orders for your products</small>
             </article>
             <article className="seller-overview-card">
               <span>Stock alerts</span><strong>{lowStockProducts.length + outOfStockProducts.length}</strong><small>Low or out-of-stock listings, using each listing’s alert threshold</small>
             </article>
             <nav className="seller-quick-links" aria-label="Vendor Centre shortcuts" hidden={activeWorkspaceSection !== "home"}>
-              <button type="button" onClick={() => setActiveWorkspaceSection("enquiries")}>Orders &amp; fulfilment</button>
+              <button type="button" onClick={() => setActiveWorkspaceSection("enquiries")}>Enquiries &amp; direct deals</button>
               <button type="button" onClick={() => setActiveWorkspaceSection("listings")}>Add product</button>
               <button type="button" onClick={() => setActiveWorkspaceSection("listings")}>Inventory</button>
               <Link href="/seller/payouts">Customer payments</Link>
@@ -1404,7 +1404,7 @@ export default function SellerPage() {
               <small>Order status counts cover only the currently loaded page, not your full order history. Sales and payout totals are not estimated from this limited view.</small>
             </div>
             <div className="form-grid">
-              <button type="button" className="button button-soft" onClick={() => setActiveWorkspaceSection("enquiries")}>View orders</button>
+              <button type="button" className="button button-soft" onClick={() => setActiveWorkspaceSection("enquiries")}>View enquiries &amp; orders</button>
               <button type="button" className="button button-soft" onClick={() => setActiveWorkspaceSection("listings")}>Manage inventory</button>
               <Link href="/seller/payouts" className="button button-soft">Customer payments</Link>
             </div>
@@ -1443,7 +1443,7 @@ export default function SellerPage() {
               </div>
             ) : sellerOrders.length === 0 ? (
               <div className="loading-card">
-                No vendor orders yet. Orders containing your products will appear here after customers place them.
+                No past orders recorded. New buyer deals happen directly via Call, WhatsApp, or Messages and can be logged in Direct Deals.
               </div>
             ) : (
               <>
