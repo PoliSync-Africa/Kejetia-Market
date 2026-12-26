@@ -11,11 +11,13 @@ test("one-account Sell route accepts normal members and queues listings for mode
   assert.match(page, /\/api\/auth\/me/);
   assert.match(page, /Post an ad/);
   assert.match(page, /Set up a shop \(optional\)/);
+  assert.match(page, /Use my shop profile on this listing/);
   assert.match(page, /Call number/);
   assert.match(page, /WhatsApp number \(optional\)/);
   assert.match(page, /Your listings/);
   assert.match(api, /user\.role === "seller" && user\.sellerStatus === "approved"/);
   assert.match(api, /sellerMode: storeName \? "shop" : "personal"/);
+  assert.match(api, /useShopProfile && !storeName/);
   assert.match(api, /status: "pending_review"/);
   assert.match(api, /personal-listing-create:/);
   assert.match(api, /getVendorListingLeads/);
