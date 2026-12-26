@@ -88,7 +88,7 @@ test("marketplace service messages are integrated into the slim two-lane announc
   assert.match(home, /imageSearchInputRef\.current\?\.click\(\)/);
   assert.match(home, /Find trusted business partners/);
   assert.match(home, /Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall\./);
-  assert.match(home, /href="\/seller\/register"/);
+  assert.match(home, /href="\/sell"/);
   // Ads are managed from the ordinary account; nothing links to a separate business sign-up.
   assert.match(home, /href="\/advertise" className="market-announcement-service-action"/);
   assert.doesNotMatch(home, /href="\/advertiser\/signup"/);
