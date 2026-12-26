@@ -1309,3 +1309,38 @@
 .app-page.account-auth-wallpaper.buyer-signup-page .registration-footer svg {
   color: #b84300 !important;
 }
+
+
+/* Compact, high-contrast choices for one-screen personal/shop setup. */
+.seller-onboarding-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #d7d7d7;
+  border-radius: 12px;
+  background: #fff;
+  color: #202020;
+  text-align: left;
+  cursor: pointer;
+}
+.seller-onboarding-choice.is-selected {
+  border-color: #f26a21;
+  box-shadow: 0 0 0 1px #f26a21;
+  background: #fff8f2;
+}
+.seller-onboarding-choice > span {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+}
+.seller-onboarding-choice strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.seller-onboarding-choice small {
+  color: #555;
+  font-size: 12px;
+  line-height: 1.45;
+}
