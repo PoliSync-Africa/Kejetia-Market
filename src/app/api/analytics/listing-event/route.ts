@@ -77,11 +77,31 @@ export async function POST(request: Request) {
   if (body.event === "view" && (typeof product.slug !== "string" || rawPathParts[1] !== product.slug)) {
     return NextResponse.json({ accepted: false, reason: "listing_path_mismatch" }, { status: 202, headers: PRIVATE_HEADERS });
   }
-  const seller = await db.collection("users").findOne(
-    { _id: new ObjectId(sellerId), role: "seller", sellerStatus: "approved" },
-    { projection: { _id: 1 } },
+  const [seller, profile] = await Promise.all([
+    db.collection("users").findOne(
+      { _id: new ObjectId(sellerId), role: "seller", sellerStatus: "approved" },
+      { projection: { _id: 1 } },
+    ),
+    db.collection("seller_profiles").findOne(
+      {
+        $or: [{ userId: sellerId }, { userId: new ObjectId(sellerId) }],
+        status: "approved",
+        businessType: { $in: ["retail", "wholesale", "suppliers", "manufacturers"] },
+      },
+      { projection: { _id: 1, vendorSubscription: 1 } },
+    ),
+  ]);
+  const subscription = profile?.vendorSubscription;
+  const periodEnd = subscription?.currentPeriodEndAt instanceof Date ? subscription.currentPeriodEndAt : null;
+  const profileEligible = Boolean(
+    profile &&
+    periodEnd &&
+    periodEnd > new Date() &&
+    ["trial", "active"].includes(String(subscription?.status || "")),
   );
-  if (!seller) return NextResponse.json({ accepted: false, reason: "listing_not_eligible" }, { status: 202, headers: PRIVATE_HEADERS });
+  if (!seller || !profileEligible) {
+    return NextResponse.json({ accepted: false, reason: "listing_not_eligible" }, { status: 202, headers: PRIVATE_HEADERS });
+  }
 
   const event = body.event as ListingMetricEvent;
   const now = new Date();
