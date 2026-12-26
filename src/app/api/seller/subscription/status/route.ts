@@ -11,7 +11,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: NO_STORE });
   if (user.role === "staff" || user.sellerStatus !== "approved") return NextResponse.json({ error: "Selling access is required to view subscription details." }, { status: 403, headers: NO_STORE });
   const db = await getDatabase();
-  const profile = await db.collection("seller_profiles").findOne({ userId: user._id, status: "approved" }, {
+  const profile = await db.collection("seller_profiles").findOne({ status: "approved", $or: [{ $or: [{ userId: user._id }, { userId: user._id.toString() }] }, { userId: user._id.toString() }] }, {
     projection: { vendorSubscription: 1 }
   });
   if (!profile) return NextResponse.json({ error: "Approved vendor profile not found." }, { status: 404, headers: NO_STORE });
