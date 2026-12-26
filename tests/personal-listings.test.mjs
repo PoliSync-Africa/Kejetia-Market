@@ -25,6 +25,8 @@ test("public catalogue and product details include moderated personal listings s
   const catalogue = read("../src/app/api/products/route.ts");
   const details = read("../src/app/api/products/[id]/route.ts");
   const metrics = read("../src/app/api/analytics/listing-event/route.ts");
+  const shopPage = read("../src/app/shop/[slug]/page.tsx");
+  const productPage = read("../src/app/product/[slug]/page.tsx");
   assert.match(catalogue, /sellerMode: \{ \$in: \["personal", "shop"\] \}/);
   assert.match(catalogue, /disabledAt: null/);
   assert.match(catalogue, /accountGovernance\.status/);
@@ -33,6 +35,10 @@ test("public catalogue and product details include moderated personal listings s
   assert.match(details, /product\.sellerPhone/);
   assert.match(details, /product\.sellerWhatsappPhone/);
   assert.match(details, /sellerLocation/);
+  assert.match(shopPage, /marketplace_seller_profiles/);
+  assert.match(shopPage, /storeSlug/);
+  assert.match(shopPage, /status: "active"/);
+  assert.match(productPage, /vendorContact\.sellerName/);
   assert.match(metrics, /const personalEligible = isPersonalListing && Boolean\(personalOwner\)/);
   assert.match(metrics, /body\.consent !== true/);
 });
