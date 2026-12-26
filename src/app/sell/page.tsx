@@ -129,6 +129,10 @@ export default function SellPage() {
         <div className="card-heading"><CheckCircle2 aria-hidden="true" /><div><h2>Your listings</h2><p>Review status is shown here. Only approved listings appear on the public marketplace.</p></div></div>
         {loading ? <p className="muted" role="status">Loading your listings…</p> : items.length === 0 ? <p className="muted">You have not submitted any listings yet.</p> : <div className="inventory-table">{items.map((item, index) => <article className="seller-order-row" key={item._id || index}><strong>{item.name || "Untitled listing"}</strong><small>{item.category || "Category pending"} · GH₵ {Number(item.price || 0).toLocaleString("en-GH")}</small><span className="seller-order-status">{String(item.status || "unknown").replaceAll("_", " ")}</span></article>)}</div>}
       </section>
+      <div className="form-actions" style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+        <Link href="/seller/direct-deals" className="button button-soft">Open Direct Deals</Link>
+        <Link href="/messages" className="button button-soft">Open Messages</Link>
+      </div>
       <p className="form-message" role="note">No cart, checkout, payout account or mandatory Ghana Card verification is required to submit a personal listing. Do not share sensitive identity documents in listing descriptions.</p>
     </div>
   </main>;
