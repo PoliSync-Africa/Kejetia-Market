@@ -5,6 +5,8 @@ import { getDatabase } from "@/lib/mongodb";
 import { getPublicSiteUrl } from "@/lib/site-url";
 import type { Metadata } from "next";
 
+export const dynamic = "force-dynamic";
+
 type ShopParams = { params: Promise<{ slug: string }> };
 type ShopProfile = { userId: unknown; storeName?: string; storeSlug?: string; description?: string; region?: string; townCity?: string };
 
