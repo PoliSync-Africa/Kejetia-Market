@@ -74,14 +74,13 @@ test("personal listing contact details fall back without merging phone and Whats
 
 test("seller onboarding is one-screen optional shop setup with a skip path", () => {
   const onboarding = read("../src/app/seller/onboarding/page.tsx");
-  const sellPage = read("../src/app/sell/page.tsx");
   assert.doesNotMatch(onboarding, /const STEPS = \[/);
-  assert.match(onboarding, /redirect\("\/sell"\)/);
-  assert.match(sellPage, /Set up a shop \(optional\)/);
-  assert.match(sellPage, /Use my shop profile on this listing/);
-  assert.match(sellPage, /Call number/);
-  assert.match(sellPage, /WhatsApp number \(optional\)/);
-  assert.doesNotMatch(sellPage, /Payout Setup|Passport-size photo|Ghana Card front|Ghana Card back/);
+  assert.match(onboarding, /Post without a shop/);
+  assert.match(onboarding, /Set up a shop \(optional\)/);
+  assert.doesNotMatch(onboarding, /Payout Setup|Passport-size photo|Ghana Card front|Ghana Card back/);
+  assert.match(onboarding, /shopName/);
+  assert.match(onboarding, /shopPhone/);
+  assert.match(onboarding, /shopWhatsapp/);
   const activationApi = read("../src/app/api/seller/activate/route.ts");
   assert.match(activationApi, /ensurePersonalSellerProfile/);
   assert.doesNotMatch(activationApi, /payoutMethod|bankAccount|momoNumber|ghanaCardNumber/);
@@ -90,9 +89,9 @@ test("seller onboarding is one-screen optional shop setup with a skip path", () 
   assert.match(statusApi, /shopWhatsapp:profile/);
 });
 
-test("Vendor Centre is available to signed-in personal sellers without changing approved-shop status", () => {
+test("Vendor Centre remains available after same-account shop activation without creating a second login", () => {
   const page = read("../src/app/seller/page.tsx");
-  assert.doesNotMatch(page, /window\.location\.replace\("\/seller\/onboarding"\)/);
-  assert.match(page, /canManageListings/);
+  assert.match(page, /window\.location\.replace\("\/sell"\)/);
   assert.match(page, /sellerStatus === "approved"/);
+  assert.match(page, /Manage your shop, orders and inventory from one place/);
 });
