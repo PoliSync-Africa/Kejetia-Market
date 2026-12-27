@@ -153,7 +153,7 @@ export async function GET(request: NextRequest) {
           disabledAt: null,
           suspendedAt: null,
           "accountGovernance.status": { $ne: "suspended" }
-        }, { projection: { _id: 1 } }).toArray()
+        }, { projection: { _id: 1, displayName: 1, firstName: 1, surname: 1, phone: 1, whatsappPhone: 1 } }).toArray()
       : [];
     const personalSellerIds = personalUsers.map((user) => String(user._id));
     const eligibleSellerIds = [...new Set([...approvedSellerIds, ...personalSellerIds])];
@@ -172,7 +172,11 @@ export async function GET(request: NextRequest) {
     }
     baseFilter.sellerId = { $in: eligibleSellerIds };
 
-    const sellerUsers = new Map(approvedUsers.map((user) => [String(user._id), user]));
+    const sellerStoreNames = new Map(profiles.map((profile) => [
+      String(profile.userId),
+      profile.publishStoreName === true && typeof profile.storeName === "string" ? profile.storeName.trim() : ""
+    ]));
+    const sellerUsers = new Map([...approvedUsers, ...personalUsers].map((user) => [String(user._id), user]));
     const sellerBusinessVerified = new Map(approvedUsers.map((user) => [
       String(user._id),
       user.businessVerified === true
