@@ -89,9 +89,9 @@ test("seller onboarding is one-screen optional shop setup with a skip path", () 
   assert.match(statusApi, /shopWhatsapp:profile/);
 });
 
-test("Vendor Centre is available to signed-in personal sellers without changing approved-shop status", () => {
+test("Vendor Centre remains available after same-account shop activation without creating a second login", () => {
   const page = read("../src/app/seller/page.tsx");
-  assert.doesNotMatch(page, /window\.location\.replace\("\/seller\/onboarding"\)/);
-  assert.match(page, /canManageListings/);
+  assert.match(page, /window\.location\.replace\("\/sell"\)/);
   assert.match(page, /sellerStatus === "approved"/);
+  assert.match(page, /Manage your shop, orders and inventory from one place/);
 });
