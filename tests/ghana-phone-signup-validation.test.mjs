@@ -85,8 +85,11 @@ test("phone sign-in, staff creation, and seller profile use the same strict coun
   assert.ok(staffPage.includes("formatGhanaMobileInput"));
   assert.ok(staffRoute.includes("submittedPhone && !phone"));
   assert.ok(staffRoute.includes("exact format +233xxxxxxxxx"));
-  assert.ok(sellerPage.includes('pattern="[+]233[0-9]{9}"'));
-  assert.ok(sellerPage.includes("formatGhanaMobileInput"));
+  const personalSellPage = read("../src/app/sell/page.tsx");
+  assert.ok(sellerWorkspacePage.includes('href="/sell"'));
+  assert.match(personalSellPage, /Call number<input required type="tel"/);
+  assert.match(personalSellPage, /WhatsApp number \(optional\)/);
+  assert.ok(sellerOnboardRoute.includes("normalizeGhanaMobilePhone"));
 });
 
 test("personal listing submission does not require a payout destination", () => {
