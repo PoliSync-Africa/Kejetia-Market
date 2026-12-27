@@ -81,4 +81,37 @@ html.km-reduce-motion *, html.km-reduce-motion *::before, html.km-reduce-motion 
 }
 html.km-pause-autoplay [data-autoplay="true"],
 html.km-pause-autoplay .carousel-autoplay,
+html.km-pause-autoplay .kj-marquee-track,
 html.km-pause-autoplay video[autoplay] { animation-play-state: paused !important; }
+
+
+/* Strong, predictable keyboard focus for visitors who enable screen-reader support. */
+html.km-screen-reader :focus-visible {
+  outline: 3px solid #1d4ed8 !important;
+  outline-offset: 3px !important;
+}
+html.km-screen-reader a:not([class*="button"]) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* High contrast is a genuine contrast mode, not only a body text override. */
+html.km-high-contrast {
+  --muted: #333 !important;
+  --line: #555 !important;
+}
+html.km-high-contrast body,
+html.km-high-contrast :is(p, small, label, input, select, textarea, button, a) {
+  color: #111 !important;
+}
+html.km-high-contrast :is(button, input, select, textarea, a) {
+  border-color: currentColor !important;
+}
+html.km-high-contrast[data-km-display="dark"] {
+  --muted: #eee !important;
+  --line: #fff !important;
+}
+html.km-high-contrast[data-km-display="dark"] body,
+html.km-high-contrast[data-km-display="dark"] :is(p, small, label, input, select, textarea, button, a) {
+  color: #fff !important;
+}
