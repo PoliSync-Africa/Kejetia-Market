@@ -162,6 +162,6 @@ test("personal listings keep phone and WhatsApp as separate contact fields", () 
   const sell = read("../src/app/sell/page.tsx");
   assert.match(sell, /phone: string/);
   assert.match(sell, /whatsappPhone: string/);
-  assert.match(sell, /WhatsApp number \\(optional\\)/);
+  assert.match(sell, /WhatsApp number \(optional\)/);
   assert.doesNotMatch(sell, /whatsappSameAsPhone/);
 });
