@@ -5,25 +5,20 @@
 **Confirmation:** `/seller/registration-complete`  
 **Release status:** seller registration flow merged to `main`; verify the live registration journey and required provider configuration before treating every production step as validated.
 
-## Account access
+## One-account selling flow
 
-The `/seller/register` page separates sign-in from seller registration. Existing authenticated buyers, including Google-authenticated users, continue with their current account rather than creating a duplicate buyer account. New sellers complete the six-step registration wizard, followed by a distinct confirmation page.
+The public signup page creates one personal Kejetia account. Email verification is required; a Ghana mobile number is optional contact information and is not phone-OTP verified during registration. Ordinary account creation requires the applicant to be at least 18 and to accept the current Terms and Conditions and applicable policies.
 
-## Six registration steps and a separate confirmation page
+After signing in, the member can use the same account to:
+- Post and manage personal listings without creating a second account or setting up a shop.
+- Set up a shop optionally from the selling workspace.
+- Manage their own listings, Direct Deals and listing analytics, subject to account eligibility and ownership checks.
 
-The wizard shows one step at a time. The progress indicator reaches 100% on the sixth form step. After the server validates eligibility, email verification and required registration details, the vendor account is automatically approved and the separate confirmation page opens. Product listings are a separate workflow: each new listing remains hidden until it passes listing moderation.
+Personal listings use the member's own contact details and the location entered for each listing when no shop details are available. Phone-call and WhatsApp numbers remain separate; an empty WhatsApp number means phone calls only. New personal listings are submitted for moderation and remain unpublished until approved.
 
-1. **Page 1 — Personal Data:** legal first name, surname and date of birth. Seller applicants must be at least **21 years old**.
-2. **Step 2 — Verify Contact:** enter a unique email address and Ghana mobile contact number. Verify the email address with a one-time code before proceeding. The phone number is contact information only and is not OTP-verified during registration. Landline numbers are not accepted.
-3. **Step 3 — Business Details:** create and confirm a password for a new account, then provide the shop and business details. Passwords must be 8–128 characters and include uppercase and lowercase letters, a number and a special character. The create and confirm password fields have separate show/hide controls. An existing signed-in buyer keeps their current account password.
-Shop details include ownership type, shop name, applicable business details, shop address, GhanaPostGPS digital address and dispatch address. Applicants may enter any town or city in Ghana and select any of Ghana’s 16 regions. The business certificate number is optional; company applicants must provide the registered company name and applicable company registration document. Applicants must also select where they heard about Kejetia Online Mall; if they select “Other,” they must provide a short explanation.
-4. **Step 4 — Optional Identity Verification:** choose to submit a Ghana Card number and front/back images plus a passport-size photo for private identity review now, or skip this and request identity verification later from the Vendor Centre. Ghana Card verification is optional and does not block registration. Company applicants must still provide the applicable company registration document.
-5. **Step 5 — Eligibility Consent:** confirm that you meet the 21+ age requirement and accept the applicable vendor agreements and policies.
-6. **Step 6 — Review & Submit:** review the details and submit. The server revalidates eligibility, email verification and required documents before automatically approving the vendor account.
+Shop setup is optional. It must not force the member through the retired duplicate-account workflow, mandatory payout setup, mandatory Ghana Card upload, passport-photo upload or seller training. Existing approved shop profiles and account records must remain intact. Shop details may be added or updated later from the same account.
 
-**Separate confirmation page:** confirms that the shop has been created and vendor access is approved. Product listings still require separate moderation and remain hidden until approved; there is no five-business-day vendor-account approval queue.
-
-Seller registration remains Ghana-only, but shops may be located anywhere in Ghana across all 16 regions. The server validates the submitted region and does not trust a modified browser's age, consent or other protected values. Live GPS capture and reverse-geocoding are optional additional checks: applicants can submit using their declared address details if they do not grant location permission or the GPS service is unavailable. When GPS is supplied, it must resolve to Ghana and its region must match the declared region.
+Vendor/shop eligibility is distinct from ordinary personal-account signup. Where a separate vendor eligibility rule applies, the server—not the browser—must enforce it. The ordinary signup page must not imply that creating a personal account automatically approves a shop or that a second account is required.
 
 ## OTP and duplicate-account protections
 
