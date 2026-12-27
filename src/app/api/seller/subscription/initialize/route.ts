@@ -19,9 +19,9 @@ export async function POST(request: Request) {
 
   const parsed = await readJsonObjectLimited(request, 8 * 1024);
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Invalid subscription plan request." }, { status: parsed.kind === "too_large" ? 413 : 400, headers: NO_STORE });
-  const plan = parsed.value.plan === "yearly" ? "yearly" : parsed.value.plan === "monthly" || parsed.value.plan == null ? "monthly" : null;
+  const plan = parsed.value.plan === "yearly" ? "yearly" : parsed.value.plan === "business" ? "business" : parsed.value.plan === "monthly" || parsed.value.plan == null ? "monthly" : null;
   const autoRenewConsent = parsed.value.autoRenewConsent === true;
-  if (!plan) return NextResponse.json({ error: "Choose a monthly or yearly subscription plan." }, { status: 400, headers: NO_STORE });
+  if (!plan) return NextResponse.json({ error: "Choose an introductory, business or yearly subscription plan." }, { status: 400, headers: NO_STORE });
 
   const db = await getDatabase();
   const profiles = db.collection("seller_profiles");
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     ]
   }, { sort: { createdAt: -1 } });
   if (pending) {
-    const pendingPlan = pending.plan === "yearly" ? "yearly" : "monthly";
+    const pendingPlan = pending.plan === "yearly" ? "yearly" : pending.pricingTier === "standard" ? "business" : "monthly";
     // Do not expose a verification reference for a checkout that still has a
     // live provider URL. The seller can resume it by selecting its original plan.
     if (pendingPlan !== plan) return NextResponse.json({ error: "A checkout for the other subscription plan is already pending. Select its original plan to resume it, or verify/reconcile it before switching plans." }, { status: 409, headers: NO_STORE });
@@ -82,7 +82,7 @@ export async function POST(request: Request) {
   }, { sort: { createdAt: -1 } });
   if (pendingAfterLock) {
     await locks.deleteOne({ _id: user._id, leaseUntil: lockUntil });
-    const pendingPlan = pendingAfterLock.plan === "yearly" ? "yearly" : "monthly";
+    const pendingPlan = pendingAfterLock.plan === "yearly" ? "yearly" : pendingAfterLock.pricingTier === "standard" ? "business" : "monthly";
     if (pendingPlan !== plan) return NextResponse.json({ error: "A checkout for the other subscription plan is already pending. Select its original plan to resume it, or verify/reconcile it before switching plans." }, { status: 409, headers: NO_STORE });
     if (typeof pendingAfterLock.checkoutUrl === "string" && /^https:\/\/checkout\.paystack\.com\//.test(pendingAfterLock.checkoutUrl) && Number(pendingAfterLock.amountSubunit) === amountSubunit) {
       return NextResponse.json({ reference: pendingAfterLock.reference, authorizationUrl: pendingAfterLock.checkoutUrl, resumed: true }, { headers: NO_STORE });
