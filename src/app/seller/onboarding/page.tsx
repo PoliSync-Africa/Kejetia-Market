@@ -426,6 +426,7 @@ export default function SellerOnboardingPage() {
                 <span><strong>Set up a shop (optional)</strong><small>For regular traders who want a public shop name, description, contact details and location.</small></span>
                 {mode === "shop" ? <CheckCircle2 size={18} /> : null}
               </button>
+              </div>
             </fieldset>
 
             {mode === "shop" ? (
