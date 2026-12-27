@@ -12,20 +12,20 @@ const signupRoute = read("../src/app/api/auth/signup/route.ts");
 test("customer signup stays natural and new seller entry uses the one-screen Sell flow", () => {
   const sell = read("../src/app/sell/page.tsx");
   assert.ok(accountPage.includes('href={signupContinuation || "/signup"}'));
-  assert.match(accountPage, /params\\.get\\("accountType"\\) === "seller"/);
-  assert.match(accountPage, /window\\.location\\.replace\\("\\/sell"\\)/);
-  assert.match(sellerRegisterPage, /redirect\\("\\/sell"\\)/);
-  assert.match(sellerOnboardingPage, /redirect\\("\\/sell"\\)/);
-  assert.match(sell, /fetch\\("\\/api\\/auth\\/me"/);
+  assert.match(accountPage, /params\.get\("accountType"\) === "seller"/);
+  assert.match(accountPage, /window\.location\.replace\("\/sell"\)/);
+  assert.match(sellerRegisterPage, /redirect\("\/sell"\)/);
+  assert.match(sellerOnboardingPage, /redirect\("\/sell"\)/);
+  assert.match(sell, /fetch\("\/api\/auth\/me"/);
   assert.match(sell, /Submit listing for review/);
 });
 test("shared account signup uses email verification while personal selling uses the authenticated account", () => {
   assert.match(accountPage, /emailVerificationChallengeId|emailVerificationToken/);
-  assert.doesNotMatch(accountPage, /\\/api\\/seller\\/phone-verification/);
+  assert.doesNotMatch(accountPage, /\/api\/seller\/phone-verification/);
   assert.match(signupRoute, /emailVerificationChallengeId/);
   assert.match(signupRoute, /emailVerificationToken/);
   assert.doesNotMatch(signupRoute, /phoneVerificationChallengeId|phoneVerificationToken/);
-  assert.match(sellerOnboardingPage, /redirect\\("\\/sell"\\)/);
+  assert.match(sellerOnboardingPage, /redirect\("\/sell"\)/);
 });
 test("signup links use Kejetia brand orange and OTP buttons activate only for valid contact details", () => {
   assert.ok(accountPage.includes('href={signupContinuation || "/signup"} style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }}'));
