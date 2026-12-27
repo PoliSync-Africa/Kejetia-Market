@@ -15,6 +15,8 @@ type PublicProduct = Record<string, unknown> & {
   brand?: string;
   stock?: number;
   sellerId?: string | ObjectId;
+  sellerPhone?: string;
+  sellerWhatsappPhone?: string;
   vendorContact?: { phone: string; whatsappPhone: string; storeName: string; location: string; businessVerified: boolean };
 };
 
@@ -24,7 +26,7 @@ export async function getEligiblePublicProduct(slug: string): Promise<PublicProd
   const db = await getDatabase();
   const product = await db.collection<PublicProduct>("products").findOne(
     { slug, status: "active" },
-    { projection: { _id: 1, name: 1, slug: 1, description: 1, category: 1, price: 1, currency: 1, images: 1, image: 1, brand: 1, stock: 1, sellerId: 1, region: 1, town: 1 } },
+    { projection: { _id: 1, name: 1, slug: 1, description: 1, category: 1, price: 1, currency: 1, images: 1, image: 1, brand: 1, stock: 1, sellerId: 1, sellerPhone: 1, sellerWhatsappPhone: 1, region: 1, town: 1 } },
   );
   if (!product || !ObjectId.isValid(String(product.sellerId || ""))) return null;
 
@@ -53,9 +55,9 @@ export async function getEligiblePublicProduct(slug: string): Promise<PublicProd
     firstName: seller.firstName,
     surname: seller.surname,
     shopPhone: publicShop ? profile.phone : "",
-    personalPhone: seller.phone,
+    personalPhone: product.sellerPhone || seller.phone,
     shopWhatsapp: publicShop ? (profile.whatsappSameAsPhone !== false ? (profile.phone || profile.whatsappPhone) : profile.whatsappPhone) : "",
-    personalWhatsapp: seller.whatsappPhone,
+    personalWhatsapp: product.sellerWhatsappPhone || seller.whatsappPhone,
     shopRegion: publicShop ? profile.region : "",
     shopTown: publicShop ? profile.townCity : "",
     listingRegion: product.region,
