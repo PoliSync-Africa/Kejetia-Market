@@ -168,7 +168,7 @@ export async function getVendorListingLeads(db: Db, sellerId: string, sellerIds:
     daily.push({ day: key, ...totals, totalContactClicks: contacts(totals) });
   }
   return {
-    note: "Consented views and contact actions only. Visitors who decline analytics cookies are not counted; contact actions may exceed views because a visitor can use more than one channel.",
+    note: "Daily listing totals include consented and cookieless aggregate views and contact actions. No visitor or session identifiers are stored for cookieless events; contact actions may exceed views because a visitor can use more than one channel.",
     periods: { "7d": leads7d, "30d": leads30d, "90d": leads90d },
     byProduct,
     daily,
