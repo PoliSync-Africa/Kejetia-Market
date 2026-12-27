@@ -52,7 +52,7 @@ export default function WorkspacePage() {
    .then(async account => {
     if (!active) return;
     setUser(account);
-    // One member account owns buying, selling and advertising; no vendor status lookup is needed.
+    // One member account owns buying, selling and advertising.
    })
    .catch(() => { if (active) setMessage("Account details could not be loaded. Workspace tools remain available."); })
    .finally(() => { if (active) setLoading(false); });
