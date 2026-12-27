@@ -24,6 +24,7 @@ const groups = [
  ]},
  { title: "Sell & promote", subtitle: "Tools for vendors and advertisers.", links: [
   { title: "Start selling", description: "Post an ad with your existing account or add an optional shop profile.", href: "/sell", icon: Store },
+  { title: "Open a vendor shop", description: "Optionally create a public shop profile on the same account.", href: "/seller/onboarding?mode=shop", icon: Store },
   { title: "Vendor guide", description: "Learn how to list and manage products.", href: "/seller-guide", icon: FileText },
   { title: "Vendor policies", description: "Review marketplace rules for vendors.", href: "/seller-policies", icon: ShieldCheck },
   { title: "Seller agreement", description: "Review vendor terms and responsibilities.", href: "/legal#seller-agreement", icon: FileText },
