@@ -18,23 +18,39 @@ const attributionApi = read("../src/app/api/super-admin/attribution/route.ts");
 const attributionPage = read("../src/app/super-admin/attribution/page.tsx");
 const migration = read("../scripts/grant-existing-vendor-trials.mjs");
 
-test("personal listing submission does not require vendor referral attribution", () => {
-  const sell = read("../src/app/sell/page.tsx");
-  const listings = read("../src/app/api/listings/route.ts");
-  assert.match(sell, /Post an ad/);
-  assert.doesNotMatch(sell, /Where did you hear about Kejetia|referralSource|referralOther/);
-  assert.match(listings, /getCurrentUser/);
-  assert.match(listings, /status: "pending_review"/);
+test("legacy vendor application retains referral attribution while personal selling avoids extra steps", () => {
+  assert.doesNotMatch(onboarding, /referralSource|Where did you hear about Kejetia Online Mall/);
+  assert.match(onboarding, /Post without a shop/);
+  assert.match(onboarding, /Set up a shop \(optional\)/);
+  assert.match(signup, /if \(wantsSeller && !referralSource\)/);
+  assert.match(signup, /if \(wantsSeller && !REFERRAL_SOURCES\.includes/);
+  assert.match(onboardApi, /if \(!referralSource\)/);
+  assert.match(onboardApi, /if \(!allowedReferralSources\.includes/);
+  assert.match(signup, /Please specify where you heard about Kejetia Online Mall/);
+  assert.match(onboardApi, /Please specify where you heard about Kejetia Online Mall/);
 });
-test("personal listings support an optional separate WhatsApp contact", () => {
-  const sell = read("../src/app/sell/page.tsx");
-  const listings = read("../src/app/api/listings/route.ts");
-  assert.match(sell, /Call number/);
-  assert.match(sell, /WhatsApp number \(optional\)/);
-  assert.match(listings, /whatsappInput/);
-  assert.match(listings, /normalizeGhanaMobilePhone\(whatsappInput\)/);
-  assert.doesNotMatch(sell, /whatsappSameAsPhone/);
+
+test("optional shop contact fields keep WhatsApp separate by default and allow it to be blank", () => {
+  const activation = read("../src/app/api/seller/activate/route.ts");
+  assert.match(onboarding, /Use one phone number for both calls and WhatsApp/);
+  assert.match(onboarding, /checked=\{whatsappSameAsPhone\}/);
+  assert.match(onboarding, /disabled=\{whatsappSameAsPhone\}/);
+  assert.match(onboarding, /shopPhone/);
+  assert.match(onboarding, /shopWhatsapp/);
+  assert.doesNotMatch(onboarding, /GhanaPostGPS|dispatchLocation|referralSource/);
+  assert.match(signup, /leave it blank to offer phone contact only/);
+  assert.match(onboardApi, /leave it blank to offer phone contact only/);
+  assert.doesNotMatch(onboardApi, /if \(!whatsappPhone\)/);
+  assert.match(activation, /const whatsappSameAsPhone = body\.whatsappSameAsPhone === true/);
+  assert.match(activation, /if \(!whatsappSameAsPhone && rawShopWhatsapp && !separateWhatsapp\)/);
+  assert.match(activation, /whatsappPhone: shopWhatsapp/);
+  assert.match(onboardApi, /!shopLocation \|\| !storeName/);
+  assert.doesNotMatch(onboardApi, /!ghanaPostGpsAddress \|\| !shopLocation \|\| !dispatchLocation/);
+  assert.match(productDetail, /vendorContact/);
+  assert.match(read("../src/app/HomePageClient.tsx"), /https:\/\/wa\.me\//);
+  assert.match(read("../src/app/HomePageClient.tsx"), /tel:/);
 });
+
 test("approved vendor applications wait for their first approved listing before the 30-day trial", () => {
   assert.match(approval, /pending_first_listing/);
   assert.match(approval, /awaitingFirstListing/);
