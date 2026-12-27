@@ -1,4 +1,5 @@
 name: Kejetia Market CI
+# Node 24 matches the current Capacitor CLI engine requirement.
 
 on:
   push:
