@@ -89,12 +89,11 @@ test("phone sign-in, staff creation, and seller profile use the same strict coun
   assert.ok(sellerWorkspacePage.includes("formatGhanaMobileInput"));
 });
 
-test("vendor registration no longer collects a payout destination", () => {
-  // Buyers pay vendors directly, so registration must not ask for bank or mobile-money payout details.
-  assert.doesNotMatch(sellerPage, /payoutAccountNumber|payoutBankCode|payoutProvider|Payout Setup/);
-  assert.equal((sellerPage.match(/payoutMethod: "later"/g) || []).length, 2);
+test("personal listing submission does not require a payout destination", () => {
+  const sell = read("../src/app/sell/page.tsx");
+  assert.match(sell, /Submit listing for review/);
+  assert.doesNotMatch(sell, /payoutAccountNumber|payoutBankCode|payoutProvider|Payout Setup|payoutMethod/);
 });
-
 test("vendor registration phone input preserves overlong pasted numbers for validation", () => {
   const helperStart = sellerPage.indexOf("function formatGhanaMobileInput(value: string)");
   const helperEnd = sellerPage.indexOf("\n}\n", helperStart) + 2;
