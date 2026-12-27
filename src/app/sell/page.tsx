@@ -2,7 +2,7 @@
 
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, ImagePlus, Camera, Plus, Search, Store, Trash2 } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ImagePlus, Camera, Plus, Search, Store, Trash2 } from "lucide-react";
 import { prepareImageFileForUpload } from "@/lib/image-client";
 import { formatGhanaMobileInput } from "@/lib/ghana-mobile";
 import { MARKETPLACE_CATEGORY_NAMES } from "@/lib/category-taxonomy.mjs";
