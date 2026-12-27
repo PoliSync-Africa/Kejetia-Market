@@ -48,7 +48,6 @@ export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to post an ad." }, { status: 401, headers: NO_STORE });
   if (!canManageListings(user)) return NextResponse.json({ error: "This account cannot post marketplace listings." }, { status: 403, headers: NO_STORE });
-  if (user.role === "seller" && user.sellerStatus === "approved") return NextResponse.json({ error: "Use Vendor Centre to post under your approved shop and subscription." }, { status: 409, headers: NO_STORE });
 
   const parsed = await readJsonObjectLimited(request, 24 * 1024);
   if (parsed.kind === "too_large") return NextResponse.json({ error: "Ad details are too large." }, { status: 413, headers: NO_STORE });
@@ -103,7 +102,7 @@ export async function POST(request: Request) {
   const storeName = useShopProfile && typeof body.storeName === "string" ? body.storeName.trim().slice(0,120) : "";
   const storeDescription = typeof body.storeDescription === "string" ? body.storeDescription.trim().slice(0,1000) : "";
   if (!name || !description || !MARKETPLACE_CATEGORY_NAMES.includes(category) || !Number.isFinite(price) || price <= 0 || price > 1000000000 || !phone || (whatsappInput && !whatsappPhone) || !region || !townCity || !ageConfirmed || images.length === 0 || (useShopProfile && !storeName)) {
-    return NextResponse.json({ error: "Add at least one photo, confirm you are at least 21, and enter a title, description, valid category and price, valid Ghana phone number, region and town." }, { status: 400, headers: NO_STORE });
+    return NextResponse.json({ error: "Add at least one photo, confirm you are at least 18, and enter a title, description, valid category and price, valid Ghana phone number, region and town." }, { status: 400, headers: NO_STORE });
   }
 
   const allowed = await consumeAuthRateLimit(db, "personal-listing-create:" + user._id.toString(), 20, 60 * 60 * 1000);
@@ -161,7 +160,6 @@ export async function PATCH(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to manage your ads." }, { status: 401, headers: NO_STORE });
   if (!canManageListings(user)) return NextResponse.json({ error: "This account cannot manage marketplace listings." }, { status: 403, headers: NO_STORE });
-  if (user.role === "seller" && user.sellerStatus === "approved") return NextResponse.json({ error: "Use Vendor Centre to manage approved shop listings." }, { status: 409, headers: NO_STORE });
   const parsed = await readJsonObjectLimited(request, 2048);
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Provide valid ad status details." }, { status: 400, headers: NO_STORE });
   const listingId = typeof parsed.value.listingId === "string" ? parsed.value.listingId : "";
