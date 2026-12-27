@@ -37,5 +37,5 @@ test("account profile presents one member account with buying, selling and adver
   assert.match(account, /Kejetia member account · Buying · Selling · Advertising/);
   assert.match(account, /Post a listing/);
   assert.match(account, /Buying and selling/);
-  assert.doesNotMatch(account, /Role: \\{user\\.role\\}|Vendor status:|Seller tools|Vendor Centre/);
+  assert.doesNotMatch(account, /Role:|Vendor status:|Seller tools|Vendor Centre/);
 });
