@@ -79,7 +79,10 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   assert.match(vendorPolicies, /<h1>Vendor Policies<\/h1>/);
   assert.match(vendorPolicies, /VENDOR CENTRE/);
   assert.doesNotMatch(vendorPolicies, /<h1>Seller Policies<\/h1>|SELLER CENTRE|apply to sellers|Kejetia Market Online Shopping Mall|seller proceeds|seller payouts/i);
-  assert.match(onboarding, /VENDOR REGISTRATION · KEJETIA ONLINE MALL/);
+  assert.match(onboarding, /START SELLING/);
+  assert.match(onboarding, /Sell with your Kejetia account/);
+  assert.match(onboarding, /Set up a shop \(optional\)/);
+  assert.match(onboarding, /Post without a shop/);
   assert.doesNotMatch(onboarding, /SELL ON KEJETIA MARKET|eligible to register as sellers|Seller mobile number|existing Google sign-in|eligible seller earnings|A seller document could not|seller proceeds|seller account|Seller guide|Seller policies|Seller policies and guidelines/i);
   assert.doesNotMatch(help, /KEJETIA MARKET CUSTOMER CARE|connect with sellers|Sellers should keep|seller onboarding|Seller centre|Seller policies|seller&apos;s private information/i);
   assert.doesNotMatch(settings, /Kejetia Market Online Shopping Mall|Seller and shop updates|shop and seller activity|public seller\/shop profile/i);
@@ -150,11 +153,11 @@ test("vendor-facing workspace and messages use the approved brand and vendor ter
   const returnsPolicy = read("../src/app/legal/returns/page.tsx");
 
   assert.match(vendorWorkspace, /VENDOR CENTRE/);
-  assert.match(vendorWorkspace, /Vendor application status/);
-  assert.match(vendorWorkspace, /Apply to become a vendor/);
-  assert.match(vendorWorkspace, /Vendor account suspended/);
-  assert.match(vendorWorkspace, /Submit vendor application/);
-  assert.match(vendorWorkspace, /Your vendor application has been received/);
+  assert.match(vendorWorkspace, /Start selling on Kejetia/);
+  assert.match(vendorWorkspace, /Use your existing account/);
+  assert.match(vendorWorkspace, /Post without a shop/);
+  assert.match(vendorWorkspace, /Set up a shop \(optional\)/);
+  assert.match(vendorWorkspace, /Selling is unavailable for this account/);
   assert.doesNotMatch(vendorWorkspace, /Kejetia Market Online Shopping Mall/);
   assert.match(vendorPayouts, /Vendor Centre/);
   assert.match(vendorPayouts, /VENDOR CENTRE \/ DIRECT SALES/);
