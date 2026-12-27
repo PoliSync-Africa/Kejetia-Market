@@ -809,7 +809,6 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame .kj-marquee-item 
   font-size: 15px !important;
   font-weight: 750 !important;
   line-height: 1.2 !important;
-  white-space: nowrap !important;
 }
 html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-announcement-item {
   display: inline-flex !important;
@@ -960,7 +959,7 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame > .marketplace-he
   margin: 0 !important;
   padding: 10px 30px !important;
   border: 0 !important;
-  border-bottom: 1px solid #E5E7EB !important;
+  border-bottom: 1px solid #E2E7EF !important;
   background: #fff !important;
   color: #202124 !important;
   overflow: visible !important;
@@ -1196,7 +1195,7 @@ html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header
   border-radius: 0 !important;
   background: transparent !important;
   color: #202124 !important;
-  font-size: 11px !important;
+  font-size: 10px !important;
   font-weight: 650 !important;
   line-height: 1.1 !important;
   white-space: nowrap !important;
