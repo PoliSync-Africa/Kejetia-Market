@@ -90,7 +90,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       firstName: sellerUser.firstName,
       surname: sellerUser.surname,
       shopPhone: publicShop ? sellerProfile.phone : "",
-      personalPhone: sellerUser.phone,
+      personalPhone: product.sellerPhone || sellerUser.phone,
       shopWhatsapp: publicShop ? (whatsappSameAsPhone ? (sellerProfile.phone || sellerProfile.whatsappPhone) : sellerProfile.whatsappPhone) : "",
       personalWhatsapp: sellerUser.whatsappPhone,
       shopRegion: publicShop ? sellerProfile.region : "",
