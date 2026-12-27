@@ -80,33 +80,13 @@ test("pending, unapproved, and non-seller accounts cannot access or publish sell
 });
 
 
-test("Ghana Card front upload uses AI to compare printed name and DOB before accepting the document", () => {
-  const cardAi = read("../src/lib/seller-ghana-card-ai.ts");
-  const documentUpload = read("../src/app/api/seller/business-documents/route.ts");
-  const wizard = read("../src/app/seller/onboarding/page.tsx");
-  assert.match(cardAi, /generativelanguage\.googleapis\.com\/v1beta\/models/);
-  assert.match(cardAi, /GEMINI_API_KEY/);
-  assert.match(cardAi, /responseMimeType: "application\/json"/);
-  assert.match(cardAi, /dateOfBirthMatch: extractedDob === applicantDateOfBirth/);
-  assert.match(cardAi, /doesPrintedNameMatchApplicant\(fullName, applicantFirstName, applicantSurname\)/);
-  assert.match(signup, /verifyGhanaCardNameAndDob\(identityFiles\.ghanaCardFront/);
-  assert.match(documentUpload, /verifyGhanaCardNameAndDob\(file, applicantFirstName, applicantSurname, applicantDateOfBirth\)/);
-  assert.match(wizard, /I consent to Kejetia Online Mall using Google Gemini AI/);
-  assert.match(wizard, /identityAiConsent/);
-  // A card the automatic check cannot confirm goes to a person; it never blocks registration.
-  assert.match(signup, /resolveGhanaCardCheck\(identityMatch\)/);
-  assert.match(documentUpload, /resolveGhanaCardCheck\(match\)/);
-  assert.match(signup, /ghanaCardManualReview: \{ reason: ghanaCardManualReviewReason/);
-  assert.match(documentUpload, /ghanaCardManualReview: \{ reason: ghanaCardManualReviewReason/);
-  assert.doesNotMatch(signup, /Your application has not been submitted/);
-  assert.doesNotMatch(documentUpload, /Your card has not been accepted/);
-  assert.match(cardAi, /GHANA_CARD_AI_UNAVAILABLE/);
-  assert.match(cardAi, /GHANA_CARD_IMAGE_INVALID/);
-  assert.match(wizard, /a person at Kejetia Online Mall will review it and my registration still goes ahead/);
-  assert.match(wizard, /setMessage\(error instanceof Error \? error\.message/);
+test("personal listings do not require Ghana Card or AI identity uploads", () => {
+  const sell = read("../src/app/sell/page.tsx");
+  const listingApi = read("../src/app/api/listings/route.ts");
+  assert.doesNotMatch(sell, /Ghana Card|identity document|passport upload/i);
+  assert.doesNotMatch(listingApi, /ghanaCardNumber|identityFiles|businessDocuments/);
+  assert.match(sell, /I confirm that I am at least 21 years old/);
 });
-
-
 test("Ghana Card verification is bound to the account, current applicant details and exact card upload", () => {
   const documentUpload = read("../src/app/api/seller/business-documents/route.ts");
   const normalization = read("../src/lib/seller-ghana-card-normalization.ts");
