@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
   type TouchEvent,
 } from "react";
@@ -39,6 +40,8 @@ function AnnouncementPanel({ id, label, items, interval }: PanelProps) {
   const [focusWithin, setFocusWithin] = useState(false);
   const [touching, setTouching] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const mouseDragRef = useRef<{ x: number; y: number; pointerId: number } | null>(null);
+  const suppressClickRef = useRef(false);
   const itemCount = items.length;
   const active = Math.min(slide.active, Math.max(0, itemCount - 1));
   const lowerLabel = label.toLowerCase();
@@ -77,6 +80,26 @@ function AnnouncementPanel({ id, label, items, interval }: PanelProps) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === "ArrowLeft") { event.preventDefault(); move(-1); }
     else if (event.key === "ArrowRight") { event.preventDefault(); move(1); }
+  };
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    if (event.target instanceof Element && event.target.closest("a, button, input, select, textarea")) return;
+    mouseDragRef.current = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const start = mouseDragRef.current;
+    mouseDragRef.current = null;
+    if (!start || start.pointerId !== event.pointerId) return;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    const deltaX = event.clientX - start.x;
+    const deltaY = event.clientY - start.y;
+    if (Math.abs(deltaX) < 36 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    suppressClickRef.current = true;
+    window.setTimeout(() => { suppressClickRef.current = false; }, 0);
+    move(deltaX < 0 ? 1 : -1);
   };
 
   const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
@@ -121,6 +144,10 @@ function AnnouncementPanel({ id, label, items, interval }: PanelProps) {
       <div
         className="market-announcement-stage"
         data-direction={slide.direction}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={() => { mouseDragRef.current = null; }}
+        onClickCapture={(event) => { if (suppressClickRef.current) { event.preventDefault(); event.stopPropagation(); suppressClickRef.current = false; } }}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={() => { touchStartRef.current = null; setTouching(false); }}

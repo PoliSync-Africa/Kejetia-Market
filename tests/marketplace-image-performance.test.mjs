@@ -18,7 +18,7 @@ test("Unsplash image transformations stay at the source CDN with bounded dimensi
   assert.match(component, /Math\.min\(1600, Math\.max\(320,/);
   assert.match(component, /imageUrl\.searchParams\.set\("auto", "format"\)/);
   assert.match(component, /imageUrl\.searchParams\.set\("fit", "max"\)/);
-  assert.match(component, /imageUrl\.searchParams\.set\("q", "75"\)/);
+  assert.match(component, /imageUrl\.searchParams\.set\("q", "90"\)/);
 });
 
 test("failed or missing product media falls back to the local placeholder", () => {

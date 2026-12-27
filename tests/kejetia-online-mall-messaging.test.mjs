@@ -72,7 +72,7 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   assert.match(home, /Vendor Account/);
   assert.match(llms, /# Kejetia Online Mall/);
   assert.doesNotMatch(home, /Discover great finds at Kejetia Market/);
-  assert.match(home, /footer-brand-market">ONLINE<\/span><span className="footer-brand-tagline">MALL/);
+  assert.match(home + "\n" + read("../src/components/MarketplaceFooter.tsx"), /footer-brand-market">ONLINE<\/span><span className="footer-brand-tagline">MALL/);
   assert.match(guide, /<h1>Vendor Guide<\/h1>/);
   assert.match(guide, /VENDOR CENTRE/);
   assert.doesNotMatch(guide, /<h1>Seller Guide<\/h1>|SELLER CENTRE|seller account|Kejetia Market Online Shopping Mall/i);
@@ -157,8 +157,13 @@ test("vendor-facing workspace and messages use the approved brand and vendor ter
   assert.match(vendorWorkspace, /Your vendor application has been received/);
   assert.doesNotMatch(vendorWorkspace, /Kejetia Market Online Shopping Mall/);
   assert.match(vendorPayouts, /Vendor Centre/);
-  assert.match(vendorPayouts, /VENDOR CENTRE \/ FINANCE/);
-  assert.match(vendorPayouts, /Vendor account/);
+  assert.match(vendorPayouts, /VENDOR CENTRE \/ DIRECT SALES/);
+  assert.match(vendorPayouts, /Customers pay you directly/);
+  assert.match(vendorPayouts, /Kejetia does not collect or distribute payment for direct marketplace sales/);
+  assert.doesNotMatch(vendorPayouts, /Eligible for settlement review|Held pending delivery \/ review|Previously settled|Your vendor balance/);
+  assert.match(vendorPayouts, /Open marketplace/);
+  assert.match(vendorWorkspace, /Past order payouts/);
+  assert.doesNotMatch(vendorWorkspace, /Earnings &amp; payouts/);
   assert.match(vendorAnalytics, /VENDOR CENTRE \/ PERFORMANCE/);
   assert.match(vendorAnalytics, /Vendor account/);
   assert.match(workspace, /Open a vendor shop/);

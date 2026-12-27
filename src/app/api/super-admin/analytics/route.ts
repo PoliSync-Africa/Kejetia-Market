@@ -51,7 +51,7 @@ export async function GET(request: Request) {
   const purchases = eventMap.purchase || 0;
   return NextResponse.json({
     period, range: { from: from.toISOString(), to: to.toISOString() },
-    analytics: { available: pageViews > 0, visitors: visitors.length, sessions: sessions.length, pageViews, productViews: eventMap.product_view || 0, searches: eventMap.search || 0, addToCart: eventMap.add_to_cart || 0, checkouts, trackedPurchases: purchases, signUps: eventMap.sign_up || 0, conversionRate: visitors.length ? Number((purchases / visitors.length * 100).toFixed(2)) : 0, previousPeriodEvents: previousCount },
+    analytics: { available: pageViews > 0, visitors: visitors.length, sessions: sessions.length, pageViews, productViews: eventMap.product_view || 0, searches: eventMap.search || 0, contactClicks: eventMap.contact_click || 0, addToCart: eventMap.add_to_cart || 0, checkouts, trackedPurchases: purchases, signUps: eventMap.sign_up || 0, conversionRate: visitors.length ? Number((purchases / visitors.length * 100).toFixed(2)) : 0, previousPeriodEvents: previousCount },
     eventsByType: eventMap,
     trend: dailyTrend.map(row => ({ day: row._id.day, event: row._id.event, count: row.count })),
     topPages: topPages.map(row => ({ path: row.path, views: row.views, uniqueVisitors: row.uniqueVisitors })),

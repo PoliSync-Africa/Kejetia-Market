@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   const normalizedPath = normalizeAnalyticsPublicPath(body.path);
   // Private route views must never enter the analytics collection. Non-page events
   // from checkout/confirmation flows retain only a neutral path, not a private route.
-  if (!normalizedPath && event === "page_view") {
+  if (!normalizedPath && (event === "page_view" || event === "contact_click")) {
     return NextResponse.json({ accepted: false, reason: "private_or_invalid_path" }, { status: 202, headers: { "Cache-Control": "no-store" } });
   }
   const sessionId = typeof body.sessionId === "string" && /^[a-zA-Z0-9_-]{16,80}$/.test(body.sessionId) ? body.sessionId : null;

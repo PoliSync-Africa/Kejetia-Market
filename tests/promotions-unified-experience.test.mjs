@@ -43,7 +43,7 @@ test("premium campaign implementation remains preserved while the temporary home
   assert.match(home, /<MarketplaceHeader>[\s\S]*?<section className="fresh-home-hero" aria-label="Featured shopping collections">/, "the shared header and featured-collection carousel must remain visible in the temporary shell");
   assert.doesNotMatch(home, /\{false\s*&&\s*\(\s*<>\s*<h1 className="visually-hidden">Kejetia Market — Shop Smart, Save More<\/h1>/, "homepage campaign and listing content must not be hidden behind a false render guard");
   assert.match(home, /<section id="products" className="section container product-section">/, "the homepage product catalogue must remain rendered");
-  assert.match(home, /<footer id="help"/, "the homepage footer must remain present");
+  assert.match(home, /<MarketplaceFooter\b/, "the homepage footer must remain present");
   assert.match(home, /<nav className="mobile-bottom-nav"/, "mobile account navigation must remain available");
   assert.doesNotMatch(home, /campaign-feature-grid/);
   assert.match(home, /campaign-premium-slot/);

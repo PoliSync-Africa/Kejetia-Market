@@ -220,7 +220,7 @@ test("Jobs storefront leads with public listings and opens a clear post-type cho
   assert.ok(page.includes('event.key === "Escape"'), "posting dialog closes on Escape");
   assert.ok(page.includes("previousFocus?.focus()"), "posting dialog restores focus on close");
   assert.ok(page.includes("event.shiftKey && document.activeElement === first"), "posting dialog traps reverse keyboard focus");
-  assert.ok(page.includes('listingTab === "all"'));
+  assert.ok(page.includes('className="jobs-filter-sidebar"'));
   for (const tab of ['"full-time"', '"part-time"', '"remote"', '"internship"', '"contract"', '"freelance"']) assert.ok(page.includes(tab), "missing job-type tab " + tab);
   assert.ok(page.includes('arrangement === "fully-remote"'), "remote filter accepts the canonical fully-remote value");
   assert.ok(page.includes('aria-label="Filter by job category"'), "category filter is wired to state");
@@ -318,7 +318,7 @@ test("Jobs & Careers header uses a single-line wordmark and working storefront-s
   assert.ok(page.includes('<MarketplaceMessagesLink authenticated={signedIn === true}'), "Jobs header uses the shared messages control");
   const messagesLink = read("src/components/MarketplaceMessagesLink.tsx");
   assert.ok(messagesLink.includes('authenticated ? "/messages" : "/account?returnTo=%2Fmessages"'), "Messages must route to the real messages experience");
-  assert.ok(page.includes('href="/contact"'), "Support opens the real support page");
+  assert.ok(page.includes("<MarketplaceSupportMenu"), "Support uses the shared Shopping Mall support menu");
   assert.ok(page.includes('href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"'), "Profile opens the real account/profile flow");
   assert.ok(page.includes('href={signedIn === true ? "/?notifications=1" : "/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"}'), "Notifications open the storefront notification panel or its sign-in flow");
   assert.ok(page.includes("jobs-language-menu"), "language control must expose selectable languages rather than static text");
@@ -395,4 +395,13 @@ test("Jobs location filters use the maintained 261-assembly Ghana region dataset
   const counts = [...districts.matchAll(/^  "[^"]+": \[([\s\S]*?)^\s*\],/gm)].map(match => [...match[1].matchAll(/"[^"]+"/g)].length);
   assert.equal(counts.length, 16, "all 16 regions are represented");
   assert.equal(counts.reduce((total, count) => total + count, 0), 261, "all 261 assemblies are represented");
+});
+
+test("workspace menu switches between Find Jobs and Shopping Mall based on the active route", () => {
+  const menu = read("src/components/WorkspaceMenuContent.tsx");
+  assert.ok(menu.includes("usePathname"), "workspace menu detects the active route");
+  assert.ok(menu.includes('pathname === "/jobs" || pathname.startsWith("/jobs/")'), "Jobs routes, including nested pages, are recognized");
+  assert.ok(menu.includes('label: "Shopping Mall", href: "/"'), "Jobs pages offer a Shopping Mall destination");
+  assert.ok(menu.includes('label: "Find Jobs", href: "/jobs#jobs-listings"'), "Mall pages offer a Find Jobs destination");
+  assert.ok(menu.includes("onNavigate={onNavigate}") || menu.includes("onClick={onNavigate}"), "navigation callback remains wired to close the menu");
 });
