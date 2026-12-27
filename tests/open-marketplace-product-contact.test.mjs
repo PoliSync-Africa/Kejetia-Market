@@ -84,8 +84,8 @@ test("personal listings support separate phone-call and optional WhatsApp contac
   const sell = read("../src/app/sell/page.tsx");
   const listings = read("../src/app/api/listings/route.ts");
   assert.match(sell, /Call number/);
-  assert.match(sell, /WhatsApp number \\(optional\\)/);
+  assert.match(sell, /WhatsApp number \(optional\)/);
   assert.match(listings, /whatsappInput/);
-  assert.match(listings, /normalizeGhanaMobilePhone\\(whatsappInput\\)/);
+  assert.match(listings, /normalizeGhanaMobilePhone\(whatsappInput\)/);
   assert.doesNotMatch(sell, /whatsappSameAsPhone/);
 });
