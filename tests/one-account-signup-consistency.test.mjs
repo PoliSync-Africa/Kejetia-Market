@@ -33,11 +33,9 @@ test("ordinary account age requirement remains distinct from vendor eligibility"
 });
 
 
-test("account profile presents one member account with vendor status, not separate buyer/seller roles", () => {
-  assert.match(account, /Account: Member/);
-  assert.match(account, /Vendor status:/);
-  assert.match(account, /Business type:/);
+test("account profile presents one member account with buying, selling and advertising", () => {
+  assert.match(account, /Kejetia member account · Buying · Selling · Advertising/);
   assert.match(account, /Post a listing/);
-  assert.match(account, /Vendor tools/);
-  assert.doesNotMatch(account, /Role: \{user\.role\}|Seller tools|· Seller:/);
+  assert.match(account, /Buying and selling/);
+  assert.doesNotMatch(account, /Role: \\{user\\.role\\}|Vendor status:|Seller tools|Vendor Centre/);
 });
