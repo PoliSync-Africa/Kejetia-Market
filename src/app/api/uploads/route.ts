@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   }
   const purpose = purposeHeader;
   if (purpose === "product") {
-    const personalAccount = user.role === "buyer" && user.sellerStatus !== "suspended";
+    const personalAccount = ["buyer", "seller"].includes(user.role) && user.sellerStatus !== "suspended";
     const approvedShopAccount = user.role === "seller" && user.sellerStatus === "approved";
     if (!personalAccount && !approvedShopAccount) {
       return NextResponse.json({ error: "A signed-in personal account or approved shop account is required to upload ad photos." }, { status: 403 });
