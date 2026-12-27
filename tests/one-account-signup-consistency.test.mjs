@@ -22,7 +22,7 @@ test("signup and account registration use the same legal consent and phone verif
 test("signup selling invitation accurately describes the same-account personal listing path", () => {
   assert.match(signup, /Start selling with your account/);
   assert.match(signup, /Use this same account to post personal listings/);
-  assert.match(signup, /set up a shop later/);
+  assert.match(signup, /shop setup is optional/);
   assert.doesNotMatch(signup, /Vendor approval is a separate process/);
 });
 
