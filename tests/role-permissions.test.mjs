@@ -9,7 +9,7 @@ import {
   canManageStaff
 } from "../src/lib/role-permissions.mjs";
 
-test("advertiser self-service is limited to buyer and eligible seller accounts", () => {
+test("all ordinary member accounts can use advertiser self-service unless suspended", () => {
   assert.equal(canUseAdvertiserSelfService("buyer"), true);
   assert.equal(canUseAdvertiserSelfService("seller", "pending"), true);
   assert.equal(canUseAdvertiserSelfService("seller", "approved"), true);
@@ -19,10 +19,10 @@ test("advertiser self-service is limited to buyer and eligible seller accounts",
   assert.equal(canUseAdvertiserSelfService("legacy_admin"), false);
 });
 
-test("seller onboarding is limited to buyers and sellers who may apply", () => {
+test("optional shop setup is available to all ordinary member accounts", () => {
   assert.equal(canStartSellerOnboarding("buyer"), true);
   assert.equal(canStartSellerOnboarding("seller", "pending"), true);
-  assert.equal(canStartSellerOnboarding("seller", "approved"), false);
+  assert.equal(canStartSellerOnboarding("seller", "approved"), true);
   assert.equal(canStartSellerOnboarding("seller", "suspended"), false);
   assert.equal(canStartSellerOnboarding("staff"), false);
   assert.equal(canStartSellerOnboarding("super_admin"), false);
