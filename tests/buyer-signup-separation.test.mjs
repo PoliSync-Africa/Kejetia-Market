@@ -36,9 +36,9 @@ test("buyer signup is a dedicated buyer-only page, separate from sign-in and sel
 
 test("legacy signup URLs route selling intent to the shared Sell flow", () => {
   const sell = read("../src/app/sell/page.tsx");
-  assert.match(account, /params\\.get\\("accountType"\\) === "seller" \\|\\| params\\.get\\("continue"\\) === "seller"/);
-  assert.match(account, /window\\.location\\.replace\\("\\/sell"\\)/);
-  assert.match(sellerOnboarding, /redirect\\("\\/sell"\\)/);
+  assert.match(account, /params\.get\("accountType"\) === "seller" \|\| params\.get\("continue"\) === "seller"/);
+  assert.match(account, /window\.location\.replace\("\/sell"\)/);
+  assert.match(sellerOnboarding, /redirect\("\/sell"\)/);
   assert.match(sell, /Post an ad/);
   assert.match(sell, /Use my shop profile on this listing/);
 });
