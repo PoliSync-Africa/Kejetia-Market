@@ -1119,7 +1119,7 @@ export default function SellerPage() {
               </label>
               <label className="legal-consent">
                 <input type="checkbox" checked={identityAiConsent} onChange={(event) => setIdentityAiConsent(event.target.checked)} />
-                <span>I consent to Google Gemini AI comparing the printed name and date of birth on my Ghana Card with my account details. This is a text match, not an authenticity check.</span>
+                <span>I consent to Kejetia Online Mall using Google Gemini AI to compare the printed name and date of birth on my Ghana Card with my account details. This is a text match, not an authenticity check.</span>
               </label>
               <div className="form-grid">
                 <label className="field-label">Ghana Card front
