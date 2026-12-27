@@ -9,7 +9,7 @@ const displayPage = readFileSync(new URL("../src/app/settings/display-accessibil
 const themeStyles = readFileSync(new URL("../src/app/display-preferences.css", import.meta.url), "utf8");
 
 test("workspace Settings exposes the display and accessibility preferences clearly", () => {
-  assert.match(home, /label: "Display & accessibility", href: "\/settings\/display-accessibility"/);
+  assert.match(workspaceMenu, /label: "Display & accessibility", href: "\/settings\/display-accessibility"/);
   assert.match(displayPage, /value:"light",label:"Light"/);
   assert.match(displayPage, /value:"dark",label:"Dark"/);
   assert.match(displayPage, /value:"system",label:"System"/);
@@ -17,6 +17,8 @@ test("workspace Settings exposes the display and accessibility preferences clear
 
 test("saved dark display mode has site-wide styling and is loaded by the root layout", () => {
   assert.match(layout, /import "\.\/display-preferences\.css";/);
+  assert.match(layout, /<DisplayPreferencesBootstrap \/>/);
+  assert.match(bootstrap, /km-screen-reader/);
   assert.match(themeStyles, /html\[data-km-display="dark"\]/);
   assert.match(themeStyles, /body/);
 });
