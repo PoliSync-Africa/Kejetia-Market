@@ -112,7 +112,7 @@ export async function POST(request: Request) {
     images, image: images[0], stock: 1, lowStockThreshold: 0, condition: typeof body.condition === "string" ? body.condition.slice(0,32) : "Used",
     status: "pending_review", sellerId: user._id.toString(), sellerMode: "personal",
     sellerName: displayName, sellerPhone: phone, sellerWhatsappPhone: whatsappPhone,
-    sellerRegion: region, sellerTownCity: townCity, storeName: "", featured: false, rating: 0, reviews: 0,
+    region, town: townCity, sellerRegion: region, sellerTownCity: townCity, storeName: "", featured: false, rating: 0, reviews: 0,
     createdAt: now, updatedAt: now
   });
   if (typeof body.draftId === "string" && ObjectId.isValid(body.draftId)) {
