@@ -40,7 +40,9 @@ test("legacy signup URLs route to the standalone buyer page while seller entry r
   assert.match(account, /params\.get\("mode"\) === "signup"/);
   assert.ok(account.includes("setSignupContinuation(safeReturnToForSignup ? `/signup?returnTo="));
   assert.match(account, /window\.location\.replace\(`\/signup\$\{signupParams\.size/);
-  assert.match(sellerOnboarding, /fetch\("\/api\/seller\/activate"/);
+  assert.match(sellerOnboarding, /const STEPS = \["Photos", "Details", "Price", "Location & contact", "Review"\]/);
+  assert.match(sellerOnboarding, /fetch\("\/api\/listings"/);
+  assert.doesNotMatch(sellerOnboarding, /\/api\/auth\/signup/);
   assert.doesNotMatch(sellerOnboarding, /\/api\/auth\/signup/);
 });
 
