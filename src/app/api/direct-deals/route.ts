@@ -49,6 +49,7 @@ export async function POST(request: Request) {
     suspendedAt: { $exists: false }
   }, { projection: { _id: 1 } }) : null;
   if (input.buyerEmail && !buyer) return NextResponse.json({ error: "Unable to create this deal. Confirm the buyer email or leave it blank to save an unlinked deal record." }, { status: 400, headers: NO_STORE });
+  if (buyer && buyer._id.toString() === user._id.toString()) return NextResponse.json({ error: "You cannot record a direct deal with your own account." }, { status: 400, headers: NO_STORE });
 
   let code = "";
   let dealId: ObjectId | null = null;
