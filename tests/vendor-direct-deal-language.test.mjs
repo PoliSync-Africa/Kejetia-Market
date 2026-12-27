@@ -33,7 +33,7 @@ test("onboarding keeps the six-step label accurate and phone verification copy r
   const onboarding = read("../src/app/seller/onboarding/page.tsx");
   assert.match(vendor, /same six-step registration experience/);
   assert.doesNotMatch(vendor, /same five-step registration experience/);
-  assert.match(onboarding, /phone OTP is not required during registration/);
-  assert.match(onboarding, /no SMS verification is needed during registration/);
+  assert.match(onboarding, /Phone numbers here are optional contact details/);
+  assert.doesNotMatch(onboarding, /phone OTP is not required|no SMS verification is needed during registration/);
   assert.doesNotMatch(onboarding, /Verify your phone|Send phone verification code|Phone verification code/);
 });
