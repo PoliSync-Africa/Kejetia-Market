@@ -9,9 +9,9 @@ test("buyer and advertiser registration use the shared stylesheet while selling 
   const sell = read("../src/app/sell/page.tsx");
   const legacyVendor = read("../src/app/seller/onboarding/page.tsx");
   const advertiser = read("../src/app/advertiser/signup/page.tsx");
-  assert.match(buyer, /import "\\.\\.\\/seller-registration-responsive\\.css";/);
-  assert.match(advertiser, /import "\\.\\.\\/\\.\\.\\/seller-registration-responsive\\.css";/);
-  assert.match(legacyVendor, /redirect\\("\\/sell"\\)/);
+  assert.match(buyer, /import "\.\.\/seller-registration-responsive\.css";/);
+  assert.match(advertiser, /import "\.\.\/\.\.\/seller-registration-responsive\.css";/);
+  assert.match(legacyVendor, /redirect\("\/sell"\)/);
   assert.match(sell, /className="dashboard-card"/);
   assert.match(advertiser, /advertiser-signup-page/);
 });
