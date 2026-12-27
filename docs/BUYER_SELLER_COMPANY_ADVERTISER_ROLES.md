@@ -36,13 +36,15 @@ A buyer browses the marketplace, purchases products, pays for orders, and receiv
 - Own profile, saved addresses, preferences, reviews, and account security settings.
 
 ### Registration flow
-- The public registration page must offer two explicit choices: **Buyer** and **Seller**.
-- Buyer registration collects the required personal details, email address, password, date of birth, and legal acceptance. Email verification with a one-time code is mandatory before account creation. A Ghana mobile number and phone OTP verification are optional; buyers may skip phone verification and complete it later in account settings. Buyer registration creates a buyer account only and must not grant seller privileges.
-- Seller registration is one complete guided process: collect the account credentials and personal details, date of birth, phone, Ghana Card number, GhanaPostGPS address, town/city, region, shop location, store name, business type, store description, required Ghana Card front/back images, passport-size photo, and seller-verification consent. The business registration certificate is optional.
-- The seller account and seller profile must be created atomically in the same registration request. The user is created with role `seller` and seller status `pending`; the seller profile is also `pending`. Do not create a buyer account first and ask the user to repeat their details in a separate application.
-- Identity documents must be validated and stored in private document storage, never public product-image storage. Super Admin reviewers may view the three identity images only through an authenticated, application-scoped endpoint; never expose bucket keys or public URLs. If registration fails after temporary document upload, attempt cleanup and do not leave a partially created user/profile.
-- The server validates the date of birth and calculates age. Seller applicants must be at least 18. A client-submitted age is never trusted.
-- Seller functionality remains unavailable until Super Admin approval. An existing buyer may still start seller onboarding later through the Seller Centre; that separate upgrade path must validate the DOB already stored on their account.
+
+- Public signup creates one personal account with role `buyer` by default. The account can browse, contact vendors and post personal listings; selling does not require a second account.
+- Ordinary account registration requires first name, surname, email, password, date of birth, email verification and acceptance of the current legal policies. The minimum age for ordinary account creation is 18. A Ghana mobile number is optional contact information; phone OTP is not part of registration.
+- A signed-in member can post and manage personal listings with the same account. Shop setup is optional and can be completed later. Personal listings use personal contact details and listing location when shop details are absent.
+- Phone-call and WhatsApp contact values are independent. A blank WhatsApp value must not silently fall back to the phone-call number.
+- New listings are moderated separately from account creation and remain unpublished until approved. Creating an account or starting a listing does not guarantee publication.
+- Existing approved shop profiles and account records must remain unchanged when a member starts personal selling or optionally adds shop details.
+- All listing, Direct Deals and analytics operations must be scoped to the authenticated owner. A user must never gain access to another member's records by changing a client-supplied identifier.
+- Any separate vendor/shop eligibility requirements must be enforced server-side and must not be confused with the ordinary 18+ personal-account registration requirement.
 
 ### Access boundaries
 - Buyers can access and update only their own profile, saved items, eligible historical orders, and reviews.
