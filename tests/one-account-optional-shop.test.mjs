@@ -93,5 +93,5 @@ test("Vendor Centre remains available after same-account shop activation without
   const page = read("../src/app/seller/page.tsx");
   assert.match(page, /window\.location\.replace\("\/sell"\)/);
   assert.match(page, /sellerStatus === "approved"/);
-  assert.match(page, /Manage your shop, orders and inventory from one place/);
+  assert.match(page, /Manage your listings, direct deals and insights from one place/);
 });
