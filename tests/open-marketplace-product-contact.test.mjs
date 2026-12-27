@@ -41,8 +41,8 @@ test("direct seller contact comes only from an eligible public seller listing", 
   assert.match(productDetailRoute, /ALLOWED_BUSINESS_TYPES\.includes/);
   assert.match(productDetailRoute, /vendorSubscription/);
   assert.match(productDetailRoute, /resolveVendorListingDisplay/);
-  assert.match(productDetailRoute, /personalPhone: sellerUser\.phone/);
-  assert.match(productDetailRoute, /personalWhatsapp: sellerUser\.whatsappPhone/);
+  assert.match(productDetailRoute, /personalPhone: product.sellerPhone \|\| sellerUser\.phone/);
+  assert.match(productDetailRoute, /personalWhatsapp: product.sellerWhatsappPhone \|\| sellerUser\.whatsappPhone/);
   assert.match(productDetailRoute, /vendorContact: \{ phone: display\.phone, whatsappPhone: display\.whatsappPhone/);
   assert.doesNotMatch(productDetailRoute, /whatsappSameAsPhone \? phone : ""/);
   assert.match(productDetailRoute, /"Cache-Control":\s*"no-store"/);
