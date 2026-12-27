@@ -78,7 +78,7 @@ export default function SellerOnboardingPage() {
   return <main className="app-page">
     <div className="app-shell">
       <Link href="/sell" className="back-link"><ArrowLeft size={16}/> Back to My Ads</Link>
-      <header className="page-title"><div><span className="section-kicker">Sell with your Kejetia account</span><h1>Set up a shop <span className="optional-label">Optional</span></h1><p>Set up a shop (optional). Keep using your existing account. You can post personal ads without setting up a public shop.</p></div></header>
+      <header className="page-title"><div><span className="section-kicker">START SELLING · Sell with your Kejetia account</span><h1>Set up a shop <span className="optional-label">Optional</span></h1><p>Set up a shop (optional). Keep using your existing account. You can post personal ads without setting up a public shop.</p></div></header>
       {message && <p className="form-message" role="status">{message}</p>}
       {loading ? <p className="muted" role="status">Loading your account…</p> : <section className="dashboard-card">
         <div className="selling-mode-options">
@@ -94,7 +94,7 @@ export default function SellerOnboardingPage() {
             <label>Shop WhatsApp number (optional)<input type="tel" disabled={whatsappSameAsPhone} value={whatsappSameAsPhone ? shopPhone : shopWhatsapp} onChange={e => setShopWhatsapp(formatGhanaMobileInput(e.target.value))} placeholder="Leave blank if unavailable"/></label>
             <label>Shop region (optional)<select value={region} onChange={e => setRegion(e.target.value)}><option value="">Choose a region</option>{GHANA_REGIONS.map(value => <option key={value}>{value}</option>)}</select></label>
             <label>Town or city (optional)<input value={town} onChange={e => setTown(e.target.value)} maxLength={80}/></label>
-            <p className="muted">No bank or MoMo payout details, Ghana Card, identity documents or training are required here. Shop setup is optional.</p>
+            <p className="muted">No bank or MoMo payout details, Ghana Card, identity documents or training are required here. Shop setup is optional. Phone OTP is not required during registration; your account phone is used only as a contact number.</p>
           </> : <p className="muted">You can start posting ads now using your personal identity. Shop setup can be completed later from My Ads.</p>}
           <div className="selling-setup-actions">
             <button type="button" className="button button-soft" onClick={() => { if (mode === "shop") setMode("personal"); else router.push("/sell"); }}>Post without a shop</button>
