@@ -44,7 +44,7 @@ test("a local Ghana number typed with a leading 0 becomes +233", () => {
 
 test("Ghana Card verification is not required for personal listings", () => {
   const sell = read("../src/app/sell/page.tsx");
-  assert.doesNotMatch(sell, /Ghana Card|verifyIdentityNow|identityFiles/);
+  assert.doesNotMatch(sell, /type=["\x27]file["\x27]|verifyIdentityNow|identityFiles|ghanaCardNumber/i);
   assert.match(sell, /I confirm that I am at least 21 years old/);
 });
 test("personal listing review can proceed without identity-document verification", () => {
