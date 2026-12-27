@@ -9,7 +9,7 @@ export function canAccessSellerOnboarding(role) {
 
 export function canStartSellerOnboarding(role, sellerStatus) {
   return (role === "buyer" || role === "seller") &&
-    !(role === "seller" && (sellerStatus === "approved" || sellerStatus === "suspended"));
+    !(role === "seller" && sellerStatus === "suspended");
 }
 
 export function canReviewAdvertising(role, staffPermissions = []) {
