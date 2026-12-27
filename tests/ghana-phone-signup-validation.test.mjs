@@ -39,7 +39,7 @@ test("phone number must be exactly +233 followed by nine digits", () => {
 test("shared Ghana phone helper enforces only +233 and exactly nine following digits", () => {
   assert.ok(phoneUtility.includes('return /^\\+233\\d{9}$/.test(value) ? value : null;'));
   assert.ok(phoneUtility.includes('if (trimmed.startsWith("+") || digits.startsWith("233"))'));
-  assert.ok(phoneUtility.includes('return "+" + digits.slice(0, 12);'));
+  assert.ok(phoneUtility.includes('return "+" + digits;'));
 });
 
 test("buyer signup and account signup enforce the exact 13-character phone format", () => {
@@ -85,8 +85,11 @@ test("phone sign-in, staff creation, and seller profile use the same strict coun
   assert.ok(staffPage.includes("formatGhanaMobileInput"));
   assert.ok(staffRoute.includes("submittedPhone && !phone"));
   assert.ok(staffRoute.includes("exact format +233xxxxxxxxx"));
-  assert.ok(sellerWorkspacePage.includes('pattern="[+]233[0-9]{9}"'));
-  assert.ok(sellerWorkspacePage.includes("formatGhanaMobileInput"));
+  const personalSellPage = read("../src/app/sell/page.tsx");
+  assert.ok(sellerWorkspacePage.includes('href="/sell"'));
+  assert.match(personalSellPage, /Call number<input required type="tel"/);
+  assert.match(personalSellPage, /WhatsApp number \(optional\)/);
+  assert.ok(sellerOnboardRoute.includes("normalizeGhanaMobilePhone"));
 });
 
 test("personal listing submission does not require a payout destination", () => {

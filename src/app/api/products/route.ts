@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { calculateProductPricing } from "@/lib/product-pricing";
 import { getDatabase } from "@/lib/mongodb";
 import { toPublicProduct } from "@/lib/public-product";
+import { resolveVendorListingDisplay } from "@/lib/vendor-listing-display";
 import { FEATURED_SEASONAL_PROMOTIONS, resolveActiveFeaturedPromotionKey, isProductPromotionAllowedByCalendar } from "@/lib/featured-promotion-calendar";
 import { marketplaceCategoryAliases, normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 
@@ -107,7 +108,7 @@ export async function GET(request: NextRequest) {
         "vendorSubscription.currentPeriodEndAt": { $gt: catalogueNow },
         "vendorSubscription.status": { $in: ["trial", "active"] },
       },
-      { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1, vendorSubscription: 1, phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1 } },
+      { projection: { userId: 1, businessType: 1, storeName: 1, publishStoreName: 1, vendorSubscription: 1, phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1, region: 1, townCity: 1 } },
     ).toArray();
     if (query) {
       const normalizedQuery = query.toLocaleLowerCase();
@@ -129,8 +130,8 @@ export async function GET(request: NextRequest) {
 
     const approvedUsers = validSellerObjectIds.length
       ? await db.collection("users").find(
-          { _id: { $in: validSellerObjectIds }, role: "seller", sellerStatus: "approved" },
-          { projection: { _id: 1, businessVerified: 1 } },
+          { _id: { $in: validSellerObjectIds }, role: { $in: ["buyer", "seller"] }, sellerStatus: "approved" },
+          { projection: { _id: 1, businessVerified: 1, displayName: 1, firstName: 1, surname: 1, phone: 1, whatsappPhone: 1 } },
         ).toArray()
       : [];
     const approvedSellerIds = approvedUsers.map((user) => String(user._id));
@@ -152,7 +153,7 @@ export async function GET(request: NextRequest) {
           disabledAt: null,
           suspendedAt: null,
           "accountGovernance.status": { $ne: "suspended" }
-        }, { projection: { _id: 1 } }).toArray()
+        }, { projection: { _id: 1, displayName: 1, firstName: 1, surname: 1, phone: 1, whatsappPhone: 1 } }).toArray()
       : [];
     const personalSellerIds = personalUsers.map((user) => String(user._id));
     const eligibleSellerIds = [...new Set([...approvedSellerIds, ...personalSellerIds])];
@@ -175,6 +176,7 @@ export async function GET(request: NextRequest) {
       String(profile.userId),
       profile.publishStoreName === true && typeof profile.storeName === "string" ? profile.storeName.trim() : ""
     ]));
+    const sellerUsers = new Map([...approvedUsers, ...personalUsers].map((user) => [String(user._id), user]));
     const sellerBusinessVerified = new Map(approvedUsers.map((user) => [
       String(user._id),
       user.businessVerified === true
@@ -416,7 +418,24 @@ export async function GET(request: NextRequest) {
       const profileStoreName = sellerStoreNames.get(String(item.sellerId)) || "";
       const listingStoreName = typeof item.storeName === "string" ? item.storeName.trim() : "";
       const storeName = profileStoreName || listingStoreName;
-      const sellerDisplayName = storeName || (typeof item.sellerName === "string" && item.sellerName.trim() ? item.sellerName.trim() : "Kejetia member");
+      const sellerId = String(item.sellerId);
+      const sellerProfile = sellerProfiles.get(sellerId);
+      const sellerUser = sellerUsers.get(sellerId);
+      const display = resolveVendorListingDisplay({
+        shopName: storeName,
+        displayName: sellerUser?.displayName,
+        firstName: sellerUser?.firstName,
+        surname: sellerUser?.surname,
+        shopPhone: sellerProfile?.phone,
+        personalPhone: sellerUser?.phone,
+        shopWhatsapp: sellerProfile?.whatsappSameAsPhone === true ? sellerProfile?.phone : sellerProfile?.whatsappPhone,
+        personalWhatsapp: sellerUser?.whatsappPhone,
+        shopRegion: sellerProfile?.region,
+        shopTown: sellerProfile?.townCity,
+        listingRegion: item.region,
+        listingTown: item.town
+      });
+      const sellerDisplayName = display.sellerName;
       return toPublicProduct(item, {
         seller: sellerDisplayName,
         price: displayPrice,
@@ -425,8 +444,9 @@ export async function GET(request: NextRequest) {
         promotionLabel,
         promotion,
         sellerStoreName: storeName,
-        sellerBusinessType: sellerProfiles.get(String(item.sellerId))?.businessType,
-        sellerBusinessVerified: sellerBusinessVerified.get(String(item.sellerId)) === true
+        sellerBusinessType: sellerProfile?.businessType,
+        sellerBusinessVerified: sellerBusinessVerified.get(String(item.sellerId)) === true,
+        sellerLocation: display.location
       });
     });
 

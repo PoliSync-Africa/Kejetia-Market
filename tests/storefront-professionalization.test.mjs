@@ -62,7 +62,7 @@ test("advanced catalogue filters are validated and applied before pagination", (
 test("catalogue responses include approved seller type without leaking private store names or SKUs", () => {
   assert.doesNotMatch(publicProduct, /"sku"/);
   assert.match(publicProduct, /"sellerBusinessType"/);
-  assert.match(catalogueRoute, /sellerBusinessType:\s*sellerProfiles\.get\(String\(item\.sellerId\)\)\?\.businessType/);
+  assert.match(catalogueRoute, /sellerBusinessType:\s*sellerProfile\?\.businessType/);
   assert.match(catalogueRoute, /profile\.publishStoreName === true/);
   assert.match(catalogueRoute, /seller: sellerDisplayName/);
 });

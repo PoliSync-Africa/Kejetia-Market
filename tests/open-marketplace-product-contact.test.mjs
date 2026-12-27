@@ -35,15 +35,16 @@ test("product detail directs buyers to the seller instead of adding to cart", ()
 
 test("direct seller contact comes only from an eligible public seller listing", () => {
   assert.match(productDetailRoute, /status:\s*"active"/);
-  assert.match(productDetailRoute, /role:\s*"seller",\s*sellerStatus:\s*"approved"/);
+  assert.match(productDetailRoute, /role: \{ \$in: \["buyer", "seller"\] \}, sellerStatus: "approved"/);
   assert.match(productDetailRoute, /status:\s*"approved",\s*\$or:/);
   assert.match(productDetailRoute, /sellerProfile\.status !== "approved"/);
   assert.match(productDetailRoute, /ALLOWED_BUSINESS_TYPES\.includes/);
   assert.match(productDetailRoute, /vendorSubscription/);
-  assert.match(productDetailRoute, /const phone = typeof sellerProfile\.phone/);
-  assert.match(productDetailRoute, /const whatsappSameAsPhone = sellerProfile\.whatsappSameAsPhone !== false/);
-  assert.match(productDetailRoute, /const whatsappPhone = typeof sellerProfile\.whatsappPhone/);
-  assert.match(productDetailRoute, /\(whatsappSameAsPhone \? phone : ""\)/);
+  assert.match(productDetailRoute, /resolveVendorListingDisplay/);
+  assert.match(productDetailRoute, /personalPhone: sellerUser\.phone/);
+  assert.match(productDetailRoute, /personalWhatsapp: sellerUser\.whatsappPhone/);
+  assert.match(productDetailRoute, /vendorContact: \{ phone: display\.phone, whatsappPhone: display\.whatsappPhone/);
+  assert.doesNotMatch(productDetailRoute, /whatsappSameAsPhone \? phone : ""/);
   assert.match(productDetailRoute, /"Cache-Control":\s*"no-store"/);
 });
 

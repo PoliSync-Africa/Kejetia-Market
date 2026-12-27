@@ -4,14 +4,14 @@ export function normalizeGhanaMobilePhone(value: unknown): string | null {
   return /^\+233\d{9}$/.test(value) ? value : null;
 }
 
-/** Keep the international +233 prefix while typing; the final value is exactly 13 characters. */
+/** Keep the international +233 prefix while typing; preserve overlong input so validation can reject it visibly. */
 export function formatGhanaMobileInput(value: string): string {
   const trimmed = value.trim();
   const digits = trimmed.replace(/\D/g, "");
   if (trimmed.startsWith("+") || digits.startsWith("233")) {
-    return "+" + digits.slice(0, 12);
+    return "+" + digits;
   }
   // A complete local number (0 followed by 9 digits) becomes the international form.
   if (/^0\d{9}$/.test(digits)) return "+233" + digits.slice(1);
-  return digits.slice(0, 13);
+  return digits;
 }

@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { DIRECT_DEAL_CODE_TTL_MS, generateDirectDealCode, hashDirectDealCode, normalizeDirectDealInput } from "@/lib/direct-deals";
+import { ensurePersonalSellerProfile, PersonalSellingAccessError } from "@/lib/personal-selling";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -26,7 +27,7 @@ export async function GET() {
   const filter = { $or: [{ sellerId: user._id }, { buyerId: user._id }] };
   const items = await db.collection("direct_deals").find(filter, { projection: { codeHash: 0 } })
     .sort({ updatedAt: -1, _id: -1 }).limit(100).toArray();
-  return NextResponse.json({ items }, { headers: NO_STORE });
+  return NextResponse.json({ items: items.map((item) => ({ ...item, viewerIsVendor: String(item.sellerId) === user._id.toString() })) }, { headers: NO_STORE });
 }
 
 export async function POST(request: Request) {

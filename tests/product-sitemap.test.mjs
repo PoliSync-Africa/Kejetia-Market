@@ -25,7 +25,7 @@ test("sitemap includes only canonical product slugs from active products and app
   assert.ok(sitemap.includes("vendorSubscription: 1"));
   assert.ok(sitemap.includes("periodEnd > now"));
   assert.ok(sitemap.includes('["trial", "active"].includes(String(subscription?.status || ""))'));
-  assert.match(sitemap, /role: "seller", sellerStatus: "approved"/);
+  assert.match(sitemap, /role: \{ \$in: \["buyer", "seller"\] \}, sellerStatus: "approved"/);
   assert.match(sitemap, /PUBLIC_SLUG_PATTERN/);
   assert.match(sitemap, /new URL\(\`\/product\/\$\{encodeURIComponent\(slug\)\}\`, siteUrl\)/);
   assert.match(sitemap, /approvedSellerIds = approvedSellers\.flatMap\(\(seller\) => \[String\(seller\._id\), seller\._id\]\)/);
@@ -40,7 +40,7 @@ test("sitemap includes only canonical product slugs from active products and app
 test("product detail route validates slug and enforces public seller eligibility", () => {
   assert.ok(productLookup.includes("/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)"));
   assert.match(productLookup, /slug, status: "active"/);
-  assert.match(productLookup, /role: "seller", sellerStatus: "approved"/);
+  assert.match(productLookup, /role: \{ \$in: \["buyer", "seller"\] \}, sellerStatus: "approved"/);
   assert.match(productLookup, /businessType: \{ \$in: \["retail", "wholesale", "suppliers", "manufacturers"\] \}/);
   assert.match(productPage, /notFound\(\)/);
   assert.match(productPage, /alternates: \{ canonical \}/);
@@ -147,7 +147,7 @@ test("homepage emits crawlable links only for active products with approved subs
   assert.match(homepage, /getHomepageProductLinks/);
   assert.match(homepageSeo, /status: "approved", businessType: \{ \$in: allowedBusinessTypes \}/);
   assert.match(homepageSeo, /\["trial", "active"\]\.includes\(String\(subscription\?\.status \|\| ""\)\)/);
-  assert.match(homepageSeo, /role: "seller", sellerStatus: "approved"/);
+  assert.match(homepageSeo, /role: \{ \$in: \["buyer", "seller"\] \}, sellerStatus: "approved"/);
   assert.match(homepageSeo, /status: "active"/);
   assert.match(homepageSeo, /sellerId: \{ \$in: approvedSellerIds \}/);
   assert.match(homepageSeo, /limit\(12\)/);
@@ -182,7 +182,7 @@ test("regional landing pages cover all 16 regions and do not require GPS verific
   assert.doesNotMatch(locationPage, /GPS-verified vendors/);
   assert.match(locationPage, /status: "approved"/);
   assert.match(locationPage, /periodEnd > now/);
-  assert.match(locationPage, /role: "seller", sellerStatus: "approved"/);
+  assert.match(locationPage, /role: \{ \$in: \["buyer", "seller"\] \}, sellerStatus: "approved"/);
   assert.match(locationPage, /status: "active"/);
   assert.match(locationPage, /robots: \{ index: false, follow: true \}/);
   assert.match(locationPage, /"@type": "ItemList"/);

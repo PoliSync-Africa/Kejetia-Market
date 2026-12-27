@@ -34,9 +34,7 @@ export async function GET(request: Request) {
   if (!user) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
-  if (user.role !== "seller" || user.sellerStatus !== "approved") {
-    return NextResponse.json({ error: "Approved seller access required." }, { status: 403 });
-  }
+  if (user.role === "staff" || user.sellerStatus === "suspended") return NextResponse.json({ error: "Order history is not available for this account." }, { status: 403 });
 
   const searchParams = new URL(request.url).searchParams;
   const rawPage = searchParams.get("page");

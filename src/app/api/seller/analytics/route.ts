@@ -9,8 +9,8 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  if (user.role !== "seller" || user.sellerStatus !== "approved") {
-    return NextResponse.json({ error: "Approved seller access required." }, { status: 403 });
+  if (user.role === "staff" || user.sellerStatus === "suspended") {
+    return NextResponse.json({ error: "Analytics access is not available for this account." }, { status: 403 });
   }
 
   const sellerId = user._id.toString();

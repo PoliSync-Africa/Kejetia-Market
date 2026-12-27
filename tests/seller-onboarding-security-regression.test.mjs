@@ -58,25 +58,20 @@ test("vendor registration auto-approves accounts while keeping new listings in m
   assert.match(products, /Your listing has been submitted for review/);
 });
 
-test("pending, unapproved, and non-seller accounts cannot access or publish seller inventory", () => {
+test("signed-in members can post listings on the same account and listings remain moderated", () => {
   const getStart = products.indexOf("export async function GET()");
   const postStart = products.indexOf("export async function POST(request: Request)");
   assert.ok(getStart >= 0 && postStart > getStart);
   const getHandler = products.slice(getStart, postStart);
   const postHandler = products.slice(postStart);
-  assert.match(getHandler, /if \(!user \|\| user\.role !== "seller"\)/);
-  assert.match(getHandler, /user\.sellerStatus !== "approved"/);
-  assert.match(postHandler, /if \(!user \|\| user\.role !== "seller"\)/);
-  assert.match(postHandler, /user\.sellerStatus !== "approved"/);
-  assert.ok(
-    postHandler.indexOf('user.sellerStatus !== "approved"') < postHandler.indexOf("readJsonObjectLimited(request"),
-    "approval guard must run before request parsing or any inventory writes"
-  );
-  assert.ok(
-    postHandler.indexOf('user.sellerStatus !== "approved"') < postHandler.indexOf("getDatabase()"),
-    "approval guard must run before database access"
-  );
-  assert.match(postHandler, /Seller approval is required before publishing inventory/);
+  assert.match(getHandler, /if \(!user\)/);
+  assert.match(getHandler, /user\.role === "staff" \|\| user\.sellerStatus === "suspended"/);
+  assert.doesNotMatch(getHandler, /user\.role !== "seller"/);
+  assert.match(postHandler, /ensurePersonalSellerProfile/);
+  assert.match(postHandler, /user\.role === "staff" \|\| user\.sellerStatus === "suspended"/);
+  assert.doesNotMatch(postHandler, /user\.role !== "seller"/);
+  assert.match(postHandler, /status: "pending_review"/);
+  assert.match(postHandler, /Your listing has been submitted for review/);
 });
 
 
