@@ -64,7 +64,7 @@ test("catalogue responses include approved seller type without leaking private s
   assert.match(publicProduct, /"sellerBusinessType"/);
   assert.match(catalogueRoute, /sellerBusinessType:\s*sellerProfiles\.get\(String\(item\.sellerId\)\)\?\.businessType/);
   assert.match(catalogueRoute, /profile\.publishStoreName === true/);
-  assert.match(catalogueRoute, /seller: storeName/);
+  assert.match(catalogueRoute, /seller: sellerDisplayName/);
 });
 
 test("storefront trusts the server-calculated effective price and never applies a second seller discount", () => {
@@ -99,11 +99,11 @@ test("desktop and mobile filter panels submit filter values to the server", () =
   assert.match(storefront, /setSearch\(store\); refreshCatalogueWithFilters\(\{\}, store\)/);
 });
 
-test("header seller CTA reaches the dedicated onboarding workflow through its registration route", () => {
+test("header selling CTA reaches the one-account Sell flow", () => {
   const sellerRegisterRoute = read("../src/app/seller/register/page.tsx");
-  assert.match(storefront, /trackClassName="market-announcement-service-track"[\s\S]*?href="\/seller\/register" className="market-announcement-service-action">Register as a vendor/);
-  assert.doesNotMatch(storefront, /href="\/seller\/register" className="market-announcement-service-action">Start\s*<ArrowRight/, "homepage vendor registration link must use descriptive link text for search engines");
-  assert.match(sellerRegisterRoute, /redirect\("\/seller\/onboarding"\)/);
+  assert.match(storefront, /trackClassName="market-announcement-service-track"[\s\S]*?href="\/sell" className="market-announcement-service-action">Post an ad/);
+  assert.doesNotMatch(storefront, /href="\/seller\/register" className="market-announcement-service-action"/, "new selling entry points must not route through the legacy vendor registration screen");
+  assert.match(sellerRegisterRoute, /redirect\("\/sell"\)/);
 });
 
 

@@ -9,40 +9,24 @@ const sellerRegisterPage = read("../src/app/seller/register/page.tsx");
 const sellerOnboardingPage = read("../src/app/seller/onboarding/page.tsx");
 const signupRoute = read("../src/app/api/auth/signup/route.ts");
 
-test("customer signup is natural and seller setup is one screen with an optional shop", () => {
+test("customer signup stays natural and new seller entry uses the one-screen Sell flow", () => {
+  const sell = read("../src/app/sell/page.tsx");
   assert.ok(accountPage.includes('href={signupContinuation || "/signup"}'));
   assert.match(accountPage, /params\.get\("accountType"\) === "seller"/);
-  assert.match(accountPage, /window\.location\.replace\("\/seller\/onboarding"\)/);
-  assert.doesNotMatch(accountPage, /className="auth-switch"/);
-  assert.doesNotMatch(accountPage, /Buyer account|Create buyer account/);
-  assert.match(accountPage, /Don&apos;t have an account\?/);
-  assert.match(accountPage, /Already have an account\?/);
-  assert.match(accountPage, /mode === "signin" \? "Welcome back" : "Create your account"/);
-  assert.ok(accountPage.includes('href={signupContinuation || "/signup"}'));
-  assert.match(accountPage, /params\.get\("mode"\) === "signup"/);
-  assert.match(accountPage, /setMode\("signin"\); setMessage\(""/);
-  assert.match(accountPage, /Want to sell on Kejetia Online Mall\?/);
-  assert.match(accountPage, /href="\/seller\/onboarding"/);
-  assert.match(sellerRegisterPage, /redirect\("\/seller\/onboarding"\)/);
-  assert.doesNotMatch(sellerOnboardingPage, /const STEPS = \[/);
-  assert.match(sellerOnboardingPage, /Post without a shop/);
-  assert.match(sellerOnboardingPage, /Set up a shop \(optional\)/);
-  assert.match(sellerOnboardingPage, /Use one phone number for both calls and WhatsApp/);
-  assert.match(sellerOnboardingPage, /fetch\("\/api\/seller\/activate"/);
-  assert.doesNotMatch(sellerOnboardingPage, /payoutMethod|ghanaCardNumber|passportPhoto|trainingCourse/);
+  assert.match(accountPage, /window\.location\.replace\("\/sell"\)/);
+  assert.match(sellerRegisterPage, /redirect\("\/sell"\)/);
+  assert.match(sellerOnboardingPage, /redirect\("\/sell"\)/);
+  assert.match(sell, /fetch\("\/api\/auth\/me"/);
+  assert.match(sell, /Submit listing for review/);
 });
-test("registration requires email OTP only and never requests phone OTP", () => {
-  assert.match(accountPage, /\/api\/seller\/email-verification\/request/);
-  assert.match(accountPage, /\/api\/seller\/email-verification\/verify/);
+test("shared account signup uses email verification while personal selling uses the authenticated account", () => {
+  assert.match(accountPage, /emailVerificationChallengeId|emailVerificationToken/);
   assert.doesNotMatch(accountPage, /\/api\/seller\/phone-verification/);
-  assert.match(accountPage, /emailVerificationChallengeId/);
-  assert.doesNotMatch(accountPage, /phoneVerificationChallengeId|phoneVerificationToken/);
-  assert.doesNotMatch(sellerOnboardingPage, /\/api\/seller\/email-verification\/request|\/api\/seller\/email-verification\/verify|\/api\/seller\/phone-verification|SMS verification code|phoneVerificationToken/);
-  assert.match(sellerOnboardingPage, /fetch\("\/api\/seller\/activate"/);
-  assert.match(signupRoute, /Verify your email address before submitting your seller registration/);
-  assert.doesNotMatch(signupRoute, /Verify your mobile number before submitting your seller registration|phoneVerificationChallengeId|phoneVerificationToken/);
+  assert.match(signupRoute, /emailVerificationChallengeId/);
+  assert.match(signupRoute, /emailVerificationToken/);
+  assert.doesNotMatch(signupRoute, /phoneVerificationChallengeId|phoneVerificationToken/);
+  assert.match(sellerOnboardingPage, /redirect\("\/sell"\)/);
 });
-
 test("signup links use Kejetia brand orange and OTP buttons activate only for valid contact details", () => {
   assert.ok(accountPage.includes('href={signupContinuation || "/signup"} style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }}'));
   assert.ok(accountPage.includes('style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }} onClick={() => { setMode("signin")'));

@@ -71,7 +71,7 @@ export default function AccountPage() {
       return;
     }
     if (params.get("accountType") === "seller" || params.get("continue") === "seller") {
-      window.location.replace("/seller/onboarding");
+      window.location.replace("/sell");
       return;
     }
     if (params.get("mode") === "signup") {
@@ -99,7 +99,7 @@ export default function AccountPage() {
         const authenticatedUser = response.ok && data.authenticated === true && data.user ? data.user : null;
         setUser(authenticatedUser);
         if (authenticatedUser && new URLSearchParams(window.location.search).get("continue") === "seller") {
-          window.location.replace(authenticatedUser.role === "seller" ? "/seller" : "/seller/onboarding");
+          window.location.replace(authenticatedUser.role === "seller" ? "/seller" : "/sell");
         }
       } catch {
         if (active && requestId === latestRequest) setUser(null);
@@ -298,7 +298,7 @@ export default function AccountPage() {
 
       const continueToSeller = new URLSearchParams(window.location.search).get("continue") === "seller";
       if (continueToSeller && (mode === "signin" || mode === "signup")) {
-        router.push(data.user?.role === "seller" ? "/seller" : "/seller/onboarding");
+        router.push(data.user?.role === "seller" ? "/seller" : "/sell");
         return;
       }
       const redirectParams = new URLSearchParams(window.location.search);
@@ -451,7 +451,7 @@ export default function AccountPage() {
             <div className="account-actions">
               <Link className="button button-primary" href="/?saved=1">View saved items</Link>
               <Link className="button button-soft" href="/orders">My orders</Link>
-              {user.role === "buyer" && <Link className="button button-soft" href="/seller/register"><Store size={16} /> Apply to become a seller</Link>}
+              {user.role === "buyer" && <Link className="button button-soft" href="/sell"><Store size={16} /> Start selling</Link>}
               <Link className="button button-soft" href="/settings">Settings</Link>
               {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/account/complaints"><ShieldCheck size={16} /> Complaints &amp; reports</Link>}
               {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/advertise"><Megaphone size={16} /> Ads &amp; promotions</Link>}
@@ -578,8 +578,8 @@ export default function AccountPage() {
               </p>
               {mode === "signup" && <section className="seller-invitation" aria-labelledby="seller-invitation-heading" style={{ marginTop: 20, padding: 20, border: "2px solid var(--brand-orange-contrast)", borderRadius: 16, textAlign: "center" }}>
                 <h3 id="seller-invitation-heading">Want to sell on Kejetia Online Mall?</h3>
-                <p className="muted">Join our marketplace and start selling your products to customers.</p>
-                <Link className="button button-primary" href="/seller/onboarding" style={{ background: "var(--brand-orange-contrast)", border: "2px solid var(--brand-orange-contrast)", color: "#ffffff", justifyContent: "center" }}><Store size={16} /> Sign up as a vendor</Link>
+                <p className="muted">Use your existing Kejetia account to post a personal ad or set up an optional shop.</p>
+                <Link className="button button-primary" href="/sell" style={{ background: "var(--brand-orange-contrast)", border: "2px solid var(--brand-orange-contrast)", color: "#ffffff", justifyContent: "center" }}><Store size={16} /> Post an ad</Link>
               </section>}
             </form>
           </>}

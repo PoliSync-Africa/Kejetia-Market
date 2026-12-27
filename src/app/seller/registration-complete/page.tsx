@@ -92,7 +92,7 @@ export default function SellerRegistrationCompletePage() {
             <Link className="button button-primary" href="/seller">Vendor Centre</Link>
             <Link className="button button-soft" href="/">Return to marketplace</Link>
           </div>
-          <p className="muted" style={{ fontSize: 12, marginTop: 28 }}>© {new Date().getFullYear()} Kejetia Online Mall · <Link href="/seller/register">Vendor Centre</Link></p>
+          <p className="muted" style={{ fontSize: 12, marginTop: 28 }}>© {new Date().getFullYear()} Kejetia Online Mall · <Link href="/sell">Start selling</Link></p>
         </section>
       </div>
     </main>

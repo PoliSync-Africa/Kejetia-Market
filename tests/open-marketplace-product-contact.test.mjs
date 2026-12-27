@@ -81,16 +81,12 @@ test("public product detail pages display available seller phone, WhatsApp and i
 });
 
 
-test("optional shop setup keeps phone and WhatsApp separate by default", () => {
-  const onboarding = read("../src/app/seller/onboarding/page.tsx");
-  const activationApi = read("../src/app/api/seller/activate/route.ts");
-  assert.ok(onboarding.includes('aria-label="Customer contact options"'));
-  assert.ok(onboarding.includes("Use one phone number for both calls and WhatsApp"));
-  assert.ok(onboarding.includes("useState(false)"));
-  assert.ok(onboarding.includes("checked={whatsappSameAsPhone}"));
-  assert.ok(onboarding.includes("disabled={whatsappSameAsPhone}"));
-  assert.ok(activationApi.includes("const whatsappSameAsPhone = body.whatsappSameAsPhone === true"));
-  assert.ok(activationApi.includes("const shopWhatsapp = whatsappSameAsPhone ? (shopPhone || personalPhone) : separateWhatsapp;"));
-  assert.ok(activationApi.includes("if (!whatsappSameAsPhone && rawShopWhatsapp && !separateWhatsapp)"));
-  assert.ok(activationApi.includes("whatsappPhone: shopWhatsapp"));
+test("personal listings support separate phone-call and optional WhatsApp contacts", () => {
+  const sell = read("../src/app/sell/page.tsx");
+  const listings = read("../src/app/api/listings/route.ts");
+  assert.match(sell, /Call number/);
+  assert.match(sell, /WhatsApp number \(optional\)/);
+  assert.match(listings, /whatsappInput/);
+  assert.match(listings, /normalizeGhanaMobilePhone\(whatsappInput\)/);
+  assert.doesNotMatch(sell, /whatsappSameAsPhone/);
 });

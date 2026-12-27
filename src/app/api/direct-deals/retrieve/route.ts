@@ -10,7 +10,8 @@ const NO_STORE = { "Cache-Control": "no-store" };
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: NO_STORE });
-  if (user.role === "staff" || user.sellerStatus === "suspended") return NextResponse.json({ error: "This account cannot retrieve direct-deal records." }, { status: 403, headers: NO_STORE });
+  const isNormalAccount = ["buyer", "seller"].includes(user.role) && user.sellerStatus !== "suspended";
+  if (!isNormalAccount) return NextResponse.json({ error: "A normal Kejetia account is required." }, { status: 403, headers: NO_STORE });
   const parsed = await readJsonObjectLimited(request, 1024);
   const db = await getDatabase();
   const now = new Date();

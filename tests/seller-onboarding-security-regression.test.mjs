@@ -21,20 +21,16 @@ test("seller onboarding requires a verified, unexpired, account-bound email OTP 
   assert.doesNotMatch(onboard, /seller_phone_verification_challenges|hashSellerPhoneToken|phoneVerificationToken/);
 });
 
-test("one-screen optional shop setup lists all 16 Ghana regions without requiring GPS", () => {
+test("personal listings accept all 16 Ghana regions without requiring GPS", () => {
   const regions = ["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"];
-  assert.match(onboardingPage, /GHANA_REGIONS/);
-  assert.match(onboardingPage, /region \(optional\)/i);
-  assert.doesNotMatch(onboardingPage, /shopGps|GPS verification|verifyShopGpsLocation/);
-  for (const region of regions) {
-    assert.ok(onboardingPage.includes(`"${region}"`), `optional shop selector should offer ${region}`);
-    assert.ok(onboard.includes(`"${region}"`), `legacy application API should still accept ${region}`);
-    assert.ok(signup.includes(`"${region}"`), `account signup should still accept ${region}`);
-  }
-  assert.doesNotMatch(onboard, /isAllowedSellerTownCity|city === "accra"|city === "kumasi"/);
-  assert.doesNotMatch(signup, /isAllowedSellerTownCity|city === "accra"|city === "kumasi"/);
+  const sell = read("../src/app/sell/page.tsx");
+  const listings = read("../src/app/api/listings/route.ts");
+  const regionBlock = sell.match(/const REGIONS = \[([\s\S]*?)\];/)?.[1] || "";
+  for (const region of regions) assert.ok(regionBlock.includes(`"${region}"`), `Sell selector should offer ${region}`);
+  assert.match(sell, /REGIONS\.map\(region/);
+  assert.match(listings, /region/);
+  assert.doesNotMatch(sell, /GPS verification is required|GhanaPostGPS.*required/);
 });
-
 test("seller onboarding consumes the email OTP atomically with the application transaction", () => {
   const transaction = onboard.indexOf("await session.withTransaction(async () => {");
   const emailConsume = onboard.indexOf('collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").deleteOne({');
@@ -78,33 +74,15 @@ test("signed-in members can post listings on the same account and listings remai
   assert.match(postHandler, /Your listing has been submitted for review/);
 });
 
-test("Ghana Card front upload uses AI to compare printed name and DOB before accepting the document", () => {
-  const cardAi = read("../src/lib/seller-ghana-card-ai.ts");
-  const documentUpload = read("../src/app/api/seller/business-documents/route.ts");
-  const sellerPage = read("../src/app/seller/page.tsx");
-  assert.match(cardAi, /generativelanguage\.googleapis\.com\/v1beta\/models/);
-  assert.match(cardAi, /GEMINI_API_KEY/);
-  assert.match(cardAi, /responseMimeType: "application\/json"/);
-  assert.match(cardAi, /dateOfBirthMatch: extractedDob === applicantDateOfBirth/);
-  assert.match(cardAi, /doesPrintedNameMatchApplicant\(fullName, applicantFirstName, applicantSurname\)/);
-  assert.match(signup, /verifyGhanaCardNameAndDob\(identityFiles\.ghanaCardFront/);
-  assert.match(documentUpload, /verifyGhanaCardNameAndDob\(file, applicantFirstName, applicantSurname, applicantDateOfBirth\)/);
-  assert.match(sellerPage, /I consent to Kejetia Online Mall using Google Gemini AI/);
-  assert.match(sellerPage, /identityAiConsent/);
-  // A card the automatic check cannot confirm goes to a person; it never blocks registration.
-  assert.match(signup, /resolveGhanaCardCheck\(identityMatch\)/);
-  assert.match(documentUpload, /resolveGhanaCardCheck\(match\)/);
-  assert.match(signup, /ghanaCardManualReview: \{ reason: ghanaCardManualReviewReason/);
-  assert.match(documentUpload, /ghanaCardManualReview: \{ reason: ghanaCardManualReviewReason/);
-  assert.doesNotMatch(signup, /Your application has not been submitted/);
-  assert.doesNotMatch(documentUpload, /Your card has not been accepted/);
-  assert.match(cardAi, /GHANA_CARD_AI_UNAVAILABLE/);
-  assert.match(cardAi, /GHANA_CARD_IMAGE_INVALID/);
-  assert.match(sellerPage, /identity verification request is pending review/);
-  assert.match(sellerPage, /setMessage\(error instanceof Error \? error\.message/);
+
+test("personal listings do not require Ghana Card or AI identity uploads", () => {
+  const sell = read("../src/app/sell/page.tsx");
+  const listingApi = read("../src/app/api/listings/route.ts");
+  // The page may explain that identity documents are not needed; it must not collect them.
+  assert.doesNotMatch(sell, /type=["\x27]file["\x27]|identityFiles|ghanaCardNumber|passportUpload/i);
+  assert.doesNotMatch(listingApi, /ghanaCardNumber|identityFiles|businessDocuments/);
+  assert.match(sell, /I confirm that I am at least 21 years old/);
 });
-
-
 test("Ghana Card verification is bound to the account, current applicant details and exact card upload", () => {
   const documentUpload = read("../src/app/api/seller/business-documents/route.ts");
   const normalization = read("../src/lib/seller-ghana-card-normalization.ts");
@@ -171,15 +149,11 @@ test("shop-name migration rejects extra partial-filter and index options", () =>
 });
 
 
-test("selling setup copy keeps account verification separate from optional shop setup", () => {
-  const faq = read("../src/app/faq/page.tsx");
-  const registrationDocs = read("../docs/SELLER_REGISTRATION_FLOW.md");
-  assert.match(onboardingPage, /Sell with your Kejetia account/);
-  assert.match(onboardingPage, /Post without a shop/);
-  assert.match(onboardingPage, /Set up a shop \(optional\)/);
-  assert.doesNotMatch(onboardingPage, /Confirm your email address with a one-time code|phone OTP is not required|referralSource|Where did you hear about Kejetia Online Mall/);
-  assert.match(signup, /emailVerificationChallengeId/);
-  assert.match(faq, /vendor account is approved automatically when the required registration and eligibility checks succeed/);
-  assert.match(registrationDocs, /the vendor account is automatically approved/);
-  assert.doesNotMatch(registrationDocs, /average review time of five business days|pending-review status|Super Admin approval remains required before product publishing/);
+test("personal selling copy uses the existing account and does not promise vendor approval", () => {
+  const sell = read("../src/app/sell/page.tsx");
+  const legacy = read("../src/app/seller/onboarding/page.tsx");
+  assert.match(legacy, /redirect\("\/sell"\)/);
+  assert.match(sell, /Use your existing Kejetia account/);
+  assert.match(sell, /All new listings are reviewed before publication/);
+  assert.match(sell, /Listing submitted for review/);
 });
