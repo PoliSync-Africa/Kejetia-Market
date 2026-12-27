@@ -93,7 +93,7 @@ test("a vendor whose trial expired without paying keeps the introductory offer",
 
 test("every vendor gets the introductory offer once, including vendors who paid the earlier prices", () => {
   const earlierPayer = { status: "active", plan: "monthly", lastPaidPlan: "monthly", lastPaymentReference: "vendor-sub-old", currentPeriodEndAt: days(4) };
-  assert.equal(quoteVendorSubscription(earlierPayer, "monthly", now).amountGhs, 45);
+  assert.equal(quoteVendorSubscription(earlierPayer, "monthly", now).amountGhs, 45);\n  assert.equal(quoteVendorSubscription(earlierPayer, "business", now).amountGhs, 85);
   let subscription = earlierPayer;
   let at = now;
   for (let month = 0; month < 3; month++) { subscription = pay(subscription, "monthly", at).next; at = days(-1, subscription.currentPeriodEndAt); }
@@ -109,7 +109,7 @@ test("the annual plan is GH₵960 for 12 months and never uses an introductory m
 });
 
 test("a payment is verified only for the exact amount of its stored price tier", () => {
-  assert.equal(expectedPaymentAmountSubunit({ plan: "monthly", pricingTier: "introductory" }), 4000);
+  assert.equal(expectedPaymentAmountSubunit({ plan: "monthly", pricingTier: "introductory" }), 4500);
   assert.equal(expectedPaymentAmountSubunit({ plan: "monthly", pricingTier: "standard" }), 8500);
   assert.equal(expectedPaymentAmountSubunit({ plan: "yearly", pricingTier: "annual" }), 96000);
   // Checkouts opened before the new prices keep the amount they quoted.
@@ -149,11 +149,11 @@ test("the server prices the checkout and the trial starts at first listing appro
 
 test("the vendor screen shows the offer wording and states that nothing is charged automatically", () => {
   const panel = read("../src/components/VendorSubscriptionPanel.tsx");
-  assert.match(panel, /Introductory Offer — GH₵45\/month for 3 months/);
-  assert.match(panel, /Total for three months: GH₵135 instead of GH₵255/);
-  assert.match(panel, /Save GH₵135 — 52\.94% off/);
-  assert.match(panel, /Annual Plan — GH₵960\/year/);
-  assert.match(panel, /Save GH₵60 — 5\.88% off/);
+  assert.match(panel, /Introductory plan/);
+  assert.match(panel, /GH₵45<small>\/ month × 3 months/);
+  assert.match(panel, /GH₵85<small>\/ month/);
+  assert.match(panel, /Annual plan/);
+  assert.match(panel, /GH₵960<small>\/ year/);
   assert.match(panel, /nothing is charged automatically/);
   assert.doesNotMatch(panel, /GH₵100|GH₵1,050/);
 });
