@@ -18,6 +18,10 @@ function applyPreferences(prefs: DisplayPrefs) {
   root.classList.toggle("km-large-targets", prefs.largeTargets);
   root.classList.toggle("km-pause-autoplay", prefs.pauseAutoplay);
   root.classList.toggle("km-screen-reader", prefs.screenReader);
+  document.querySelectorAll<HTMLVideoElement>("video[autoplay]").forEach((video) => {
+    if (prefs.pauseAutoplay) video.pause();
+    else void video.play().catch(() => undefined);
+  });
 }
 
 export default function DisplayAccessibilityPage() {
@@ -121,7 +125,7 @@ export default function DisplayAccessibilityPage() {
     <section className="display-card">
       <div className="display-card-heading"><div><h2>Accessibility</h2><p>Tools to make shopping easier for everyone.</p></div></div>
       <div className="display-switch-card display-switch-card-inner">
-        <PreferenceSwitch title="Screen reader support" detail="Use clearer labels and focus cues on supported controls." checked={prefs.screenReader} onChange={value=>update({screenReader:value})} icon={<Accessibility size={24}/>}/>
+        <PreferenceSwitch title="Enhanced reading & focus cues" detail="Make keyboard focus and important links easier to identify." checked={prefs.screenReader} onChange={value=>update({screenReader:value})} icon={<Accessibility size={24}/>}/>
         <PreferenceSwitch title="Larger touch targets" detail="Make buttons and controls easier to tap." checked={prefs.largeTargets} onChange={value=>update({largeTargets:value})} icon={<Hand size={24}/>}/>
         <PreferenceSwitch title="Pause autoplaying media" detail="Reduce automatic movement in supported carousels and media." checked={prefs.pauseAutoplay} onChange={value=>update({pauseAutoplay:value})} icon={<PauseCircle size={24}/>}/>
       </div>
