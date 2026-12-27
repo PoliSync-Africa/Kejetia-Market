@@ -24,6 +24,8 @@ test("anonymous listing analytics accepts only aggregate events and never requir
   assert.match(route, /normalizeAnalyticsPublicPath/);
   assert.match(route, /vendor_listing_daily_metrics/);
   assert.match(route, /const counter = normalizeListingMetricEvent\(body\.event\);/);
+  const listingAnalytics = await read("../src/lib/vendor-listing-analytics.ts");
+  assert.match(listingAnalytics, /Daily listing totals include consented and cookieless aggregate views and contact actions/);
   assert.match(route, /\$inc/);
   assert.doesNotMatch(route, /visitorId|visitorKey|sessionId|hashIdentifier|makeListingDedupKey/);
   assert.doesNotMatch(route, /body\.consent/);
