@@ -50,6 +50,8 @@ export default function VendorSubscriptionPanel() {
         if (nextStatus.plan === "yearly") setPlan("yearly");
         else if (nextStatus.plan === "monthly" && nextStatus.monthlyPricingTier === "introductory") setPlan("introductory");
         else if (nextStatus.plan === "monthly") setPlan("business");
+        else if (nextStatus.status === "awaiting_first_listing" || nextStatus.status === "trial") setPlan("trial");
+        else setPlan("business");
       } else setError(data.error || "Subscription status is unavailable.");
     } catch { setError("Subscription status is temporarily unavailable."); }
   }, []);
@@ -134,7 +136,7 @@ export default function VendorSubscriptionPanel() {
     {status && status.daysRemaining > 0 && status.daysRemaining <= 7 && <p className="vendor-subscription-alert" role="status">Renewal reminder: your {status.status === "trial" ? "free trial" : "subscription"} ends in {status.daysRemaining} day(s). Renew before expiry to keep your shop and listings visible.</p>}
     <label className="vendor-subscription-consent"><input type="checkbox" checked={autoRenewConsent} onChange={(event) => setAutoRenewConsent(event.target.checked)} disabled={busy}/><span><strong>Optional: register interest in card auto-renewal</strong><small>Automatic charges are not enabled; nothing is charged automatically. You will not be charged again automatically unless this feature is fully activated and you provide the required consent.</small></span></label>
     <div className="vendor-subscription-actions">
-      {plan === "trial" ? <a className="button button-primary vendor-subscription-pay" href="/seller/listings">Start free trial · GH₵0</a> : <button type="button" className="button button-primary vendor-subscription-pay" onClick={() => void renew()} disabled={busy || !status?.canRenew}><CreditCard size={17}/>{busy ? "Opening secure checkout…" : `Pay ${money(selectedAmount)}`}</button>}
+      {status?.status === "awaiting_first_listing" ? <a className="button button-primary vendor-subscription-pay" href="/seller?section=listings">Add your first listing · GH₵0</a> : status?.status === "trial" && plan === "trial" ? <a className="button button-primary vendor-subscription-pay" href="/seller?section=listings">Manage listings</a> : plan !== "trial" && status ? <button type="button" className="button button-primary vendor-subscription-pay" onClick={() => void renew()} disabled={busy || !status.canRenew}><CreditCard size={17}/>{busy ? "Opening secure checkout…" : `Pay ${money(selectedAmount)}`}</button> : <button type="button" className="button button-primary vendor-subscription-pay" disabled>Subscription status unavailable</button>}
       <button type="button" className="button button-soft vendor-subscription-refresh" onClick={() => void load()} disabled={busy}><RefreshCw size={15}/> Refresh status</button>
     </div>
     {unresolvedReference && <div className="vendor-subscription-alert" role="status"><p>The previous checkout has no resumable payment link. Verify its provider status before attempting another charge.</p><button type="button" className="button button-primary" onClick={() => void verifyUnresolvedPayment()} disabled={busy}><ShieldCheck size={16}/>{busy ? "Verifying previous payment…" : "Verify previous payment"}</button></div>}
