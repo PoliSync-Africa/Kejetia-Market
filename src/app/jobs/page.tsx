@@ -17,7 +17,7 @@ import MarketplaceAnnouncementMarquee from "@/components/MarketplaceAnnouncement
 import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
 import Link from "next/link";
 import Image from "next/image";
-import { Bell, BriefcaseBusiness, Building2, ChevronDown, Clock3, FileText, Globe2, Headphones, MapPin, Menu, MessageCircle, Mic, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkles, Store, Trash2, UserRound, Volume2 } from "lucide-react";
+import { Bell, Bookmark, BriefcaseBusiness, Building2, ChevronDown, Clock3, FileText, Globe2, Headphones, MapPin, Menu, MessageCircle, Mic, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkles, Store, Trash2, UserRound, Volume2 } from "lucide-react";
 import { GHANA_DISTRICTS_BY_REGION } from "../../lib/ghana-districts";
 import "./jobs.css";
 import "./jobs-modern.css";
@@ -197,7 +197,7 @@ export default function JobsPage() {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Draft | null>(null);
-  const { isAuthenticated, loading: sessionLoading } = useMarketplaceSession();
+  const { isAuthenticated, loading: sessionLoading, profilePhotoUrl, fullName } = useMarketplaceSession();
   const signedIn: boolean | null = sessionLoading ? null : isAuthenticated;
   const [cvBusy, setCvBusy] = useState(false);
   const [renewalStatus, setRenewalStatus] = useState<{ profile: { exists: boolean; enabled: boolean; status: string; expiresAt: string | null }; vacancies: { count: number; enabledCount: number; expiresAt: string | null } } | null>(null);
@@ -615,8 +615,9 @@ export default function JobsPage() {
             {headerPopover === "support" && <MarketplaceSupportMenu onSelect={() => setHeaderPopover(null)} />}
           </div>
           <MarketplaceMessagesLink authenticated={signedIn === true} className="jobs-header-icon-action header-action messages-header-action" ariaLabel="Messages" title="Messages"><MessageCircle size={19} aria-hidden="true"/><span>Messages</span></MarketplaceMessagesLink>
+          <Link href={signedIn === true ? "/?saved=1" : "/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"} className="jobs-header-icon-action header-action jobs-saved-action" aria-label="Saved items" title="Saved items"><Bookmark size={19} aria-hidden="true"/><span>Saved</span></Link>
           <Link href={signedIn === true ? "/?notifications=1" : "/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"} className="jobs-header-icon-action header-action notification-trigger" aria-label="Notifications" title="Notifications"><Bell size={19} aria-hidden="true"/><span>Notifications</span></Link>
-          <Link href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile" className="jobs-profile-action header-action account-header-action" aria-label={signedIn === true ? "Profile" : "Sign in"} title={signedIn === true ? "Profile" : "Sign in"}><UserRound size={17} aria-hidden="true"/><span>{signedIn === true ? "Profile" : "Sign in"}</span></Link>
+          <Link href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile" className="jobs-profile-action header-action account-header-action" aria-label={signedIn === true ? (fullName || "Profile") : "Sign in"} title={signedIn === true ? (fullName || "Profile") : "Sign in"}>{signedIn === true && profilePhotoUrl ? <Image className="header-profile-photo" src={profilePhotoUrl} alt="" width={36} height={36} unoptimized /> : <span className="account-avatar-fallback"><UserRound size={19} aria-hidden="true"/></span>}<span>{signedIn === true ? "Profile" : "Sign in"}</span></Link>
         </nav>
       </div>
 

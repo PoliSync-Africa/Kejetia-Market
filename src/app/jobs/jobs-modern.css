@@ -4672,3 +4672,21 @@ html body main.jobs-page .jobs-category-rail-inner button:focus-visible { outlin
   color: #B94D0B;
   text-decoration: underline;
 }
+
+
+/* Keep the shared Mall account identity visible in the Jobs utility rail. */
+.jobs-page .jobs-mall-header-links .jobs-profile-action .header-profile-photo,
+.jobs-page .jobs-mall-header-links .jobs-profile-action .account-avatar-fallback {
+  display: inline-flex !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  overflow: hidden !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.jobs-page .jobs-mall-header-links .jobs-saved-action {
+  min-width: 54px !important;
+}

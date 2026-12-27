@@ -29,7 +29,7 @@ test("Jobs header language, support, notifications, messages and profile control
   const css = read("src/app/jobs/jobs-modern.css");
   const messagesLink = read("src/components/MarketplaceMessagesLink.tsx");
   const supportMenu = read("src/components/MarketplaceSupportMenu.tsx");
-  for (const text of ["Choose language", "kejetia:language-change", "Support centre", "Email support", "Notifications", 'href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"', 'aria-label={signedIn === true ? "Profile" : "Sign in"}']) {
+  for (const text of ["Choose language", "kejetia:language-change", "Support centre", "Email support", "Notifications", 'href="/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"', 'aria-label={signedIn === true ? (fullName || "Profile") : "Sign in"}']) {
     assert.ok(page.includes(text) || supportMenu.includes(text), `expected header control behavior or destination: ${text}`);
   }
   assert.ok(page.includes("<MarketplaceMessagesLink authenticated={signedIn === true}"));
