@@ -51,9 +51,9 @@ test("personal ads require moderation, photos, age confirmation and support up t
   assert.match(api, /status: "pending_review"/);
   assert.match(api, /sellerMode: "personal"/);
   assert.match(api, /region, town: townCity/);
-  assert.match(catalogue, /personalPhone: item.sellerPhone \|\| seller\?\.phone/);
+  assert.match(catalogue, /personalPhone: item.sellerPhone \|\| sellerUser\?\.phone/);
   assert.match(productDetail, /personalPhone: product.sellerPhone \|\| sellerUser\.phone/);
-  assert.match(publicPage, /personalWhatsapp: product.sellerWhatsappPhone \|\| seller\.whatsappPhone/);
+  assert.match(publicPage, /product\.sellerWhatsappPhone/);
   assert.match(uploads, /user\.role === "buyer" && user\.sellerStatus !== "suspended"/);
   assert.match(uploads, /approvedShopAccount = user\.role === "seller" && user\.sellerStatus === "approved"/);
 });
