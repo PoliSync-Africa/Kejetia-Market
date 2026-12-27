@@ -52,7 +52,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       surname: sellerUser.surname,
       shopPhone: publicShop ? sellerProfile.phone : "",
       personalPhone: sellerUser.phone,
-      shopWhatsapp: publicShop ? (sellerProfile.whatsappSameAsPhone !== false ? (sellerProfile.phone || sellerProfile.whatsappPhone) : sellerProfile.whatsappPhone) : "",
+      shopWhatsapp: publicShop ? (whatsappSameAsPhone ? (sellerProfile.phone || sellerProfile.whatsappPhone) : sellerProfile.whatsappPhone) : "",
       personalWhatsapp: sellerUser.whatsappPhone,
       shopRegion: publicShop ? sellerProfile.region : "",
       shopTown: publicShop ? sellerProfile.townCity : "",
