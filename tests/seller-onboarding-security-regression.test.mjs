@@ -179,7 +179,9 @@ test("selling setup copy keeps account verification separate from optional shop 
   assert.match(onboardingPage, /Set up a shop \(optional\)/);
   assert.doesNotMatch(onboardingPage, /Confirm your email address with a one-time code|phone OTP is not required|referralSource|Where did you hear about Kejetia Online Mall/);
   assert.match(signup, /emailVerificationChallengeId/);
-  assert.match(faq, /vendor account is approved automatically when the required registration and eligibility checks succeed/);
-  assert.match(registrationDocs, /the vendor account is automatically approved/);
+  assert.match(faq, /personal listings without setting up a shop/);
+  assert.match(faq, /shop setup is optional/);
+  assert.match(registrationDocs, /Shop setup is optional/);
+  assert.doesNotMatch(registrationDocs, /the vendor account is automatically approved/);
   assert.doesNotMatch(registrationDocs, /average review time of five business days|pending-review status|Super Admin approval remains required before product publishing/);
 });
