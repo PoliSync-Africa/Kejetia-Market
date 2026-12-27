@@ -23,6 +23,7 @@ test("signup selling invitation accurately describes the same-account personal l
   assert.match(signup, /Start selling with your account/);
   assert.match(signup, /Use this same account to post personal listings/);
   assert.match(signup, /shop setup is optional/);
+  assert.match(signup, /const wantsSeller = false;/);
   assert.doesNotMatch(signup, /Vendor approval is a separate process/);
 });
 
