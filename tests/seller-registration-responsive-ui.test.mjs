@@ -13,7 +13,7 @@ const signup = readFileSync(new URL("../src/app/api/auth/signup/route.ts", impor
 test("legacy onboarding redirects to the shared responsive Sell workspace", () => {
   const legacy = read("../src/app/seller/onboarding/page.tsx");
   const sell = read("../src/app/sell/page.tsx");
-  assert.match(legacy, /redirect\\("\\/sell"\\)/);
+  assert.match(legacy, /redirect\("\/sell"\)/);
   assert.match(sell, /className="app-page"/);
   assert.match(sell, /className="dashboard-card"/);
 });
