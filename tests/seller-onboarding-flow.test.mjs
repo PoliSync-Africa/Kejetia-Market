@@ -8,8 +8,8 @@ const completionPage = readFileSync(new URL("../src/app/seller/registration-comp
 test("legacy onboarding redirects to the single-screen Sell flow with guarded listing submission", () => {
   const sellPage = readFileSync(new URL("../src/app/sell/page.tsx", import.meta.url), "utf8");
   const listingsApi = readFileSync(new URL("../src/app/api/listings/route.ts", import.meta.url), "utf8");
-  assert.match(onboardingPage, /redirect\\("\\/sell"\\)/);
-  assert.match(sellPage, /fetch\\("\\/api\\/auth\\/me"/);
+  assert.match(onboardingPage, /redirect\("\/sell"\)/);
+  assert.match(sellPage, /fetch\("\/api\/auth\/me"/);
   assert.match(sellPage, /I confirm that I am at least 21 years old/);
   assert.match(sellPage, /Submit listing for review/);
   assert.match(listingsApi, /status: "pending_review"/);
