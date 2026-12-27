@@ -51,9 +51,9 @@ test("renewal restores only subscription-deactivated listings and clears their m
   }
 });
 
-test("trial starts at approval and legacy transition has a persistent one-time anchor", () => {
-  assert.match(approval, /trialStartedAt": reviewedAt/);
-  assert.match(approval, /trialEndAt = new Date\(reviewedAt\.getTime\(\) \+ 30 \* 24 \* 60 \* 60 \* 1000\)/);
+test("trial starts at first listing approval and legacy transition has a persistent one-time anchor", () => {
+  assert.match(approval, /"vendorSubscription\.status": "pending_first_listing"/);
+  assert.doesNotMatch(approval, /"vendorSubscription\.trialStartedAt"/);
   assert.match(cron, /_id: "vendor_subscription_transition"/);
   assert.match(cron, /transitionPeriodApplied": \{ \$ne: true \}/);
   assert.match(cron, /endsAt: new Date\(now\.getTime\(\) \+ 30 \* 86400000\)/);

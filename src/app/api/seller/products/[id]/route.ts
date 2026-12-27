@@ -4,6 +4,7 @@ import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { resolveActiveFeaturedPromotionKey, isProductPromotionAllowedByCalendar } from "@/lib/featured-promotion-calendar";
+import { MARKETPLACE_CATEGORY_NAMES, normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -37,12 +38,7 @@ function isAllowedProductImageUrl(value: string, publicUrl: string): boolean {
   }
 }
 
-const allowedCategories = [
-  "Electronics", "Phones & Tablets", "Computing", "Fashion", "Home & Living",
-  "Beauty & Personal Care", "Health", "Groceries", "Baby & Kids",
-  "Sports & Outdoors", "Automotive", "Books & Stationery", "Toys & Games",
-  "Jewellery & Accessories", "Tools & Hardware", "Other"
-];
+const allowedCategories = MARKETPLACE_CATEGORY_NAMES;
 
 function slugify(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 80);
@@ -53,8 +49,8 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (!user) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
-  if (user.role !== "seller" || user.sellerStatus !== "approved") {
-    return NextResponse.json({ error: "Approved seller access required." }, { status: 403 });
+  if (user.role === "staff" || user.sellerStatus === "suspended") {
+    return NextResponse.json({ error: "This account cannot manage listings." }, { status: 403 });
   }
 
   const { id } = await context.params;
@@ -90,6 +86,8 @@ export async function PATCH(request: Request, context: RouteContext) {
   const hasCondition = Object.prototype.hasOwnProperty.call(body, "condition");
   const hasWarranty = Object.prototype.hasOwnProperty.call(body, "warranty");
   const hasShippingInfo = Object.prototype.hasOwnProperty.call(body, "shippingInfo");
+  const hasRegion = Object.prototype.hasOwnProperty.call(body, "region");
+  const hasTown = Object.prototype.hasOwnProperty.call(body, "town");
   const hasStatus = Object.prototype.hasOwnProperty.call(body, "status");
   const endPromotion = body.endPromotion === true;
 
@@ -106,10 +104,11 @@ export async function PATCH(request: Request, context: RouteContext) {
     updates.description = body.description.trim();
   }
   if (hasCategory) {
-    if (typeof body.category !== "string" || !allowedCategories.includes(body.category.trim())) {
+    const category = normalizeMarketplaceCategory(body.category);
+    if (!category || !allowedCategories.includes(category)) {
       return NextResponse.json({ error: "Choose a valid system product category." }, { status: 400 });
     }
-    updates.category = body.category.trim();
+    updates.category = category;
   }
   if (hasPrice) {
     if (typeof body.price !== "number" || !Number.isFinite(body.price) || body.price <= 0) {
@@ -157,6 +156,14 @@ export async function PATCH(request: Request, context: RouteContext) {
       }
       updates[field] = value.trim();
     }
+  }
+  if (hasRegion) {
+    if (typeof body.region !== "string" || body.region.trim().length > 80) return NextResponse.json({ error: "Region must be text of at most 80 characters." }, { status: 400 });
+    updates.region = body.region.trim();
+  }
+  if (hasTown) {
+    if (typeof body.town !== "string" || body.town.trim().length > 80) return NextResponse.json({ error: "Town or city must be text of at most 80 characters." }, { status: 400 });
+    updates.town = body.town.trim();
   }
   if (hasStatus) {
     if (body.status !== "active" && body.status !== "paused") {
@@ -348,8 +355,8 @@ export async function DELETE(_request: Request, context: RouteContext) {
   if (!user) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
-  if (user.role !== "seller" || user.sellerStatus !== "approved") {
-    return NextResponse.json({ error: "Approved seller access required." }, { status: 403 });
+  if (user.role === "staff" || user.sellerStatus === "suspended") {
+    return NextResponse.json({ error: "This account cannot manage listings." }, { status: 403 });
   }
 
   const { id } = await context.params;

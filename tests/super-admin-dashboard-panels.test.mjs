@@ -12,14 +12,14 @@ const availableStatuses = new Set(
 
 test("Super Admin dashboard exposes the existing sensitive-action security control", () => {
   assert.ok(dashboard.includes('href: "/super-admin/step-up"') && dashboard.includes('status: "Security control"'));
-  for (const status of ["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access", "Campaign approval"]) {
+  for (const status of ["Existing panel", "Read-only", "Security control", "Manual review", "Read-only checks", "Limited write access", "Campaign approval", "Trust & safety"]) {
     assert.ok(availableStatuses.has(status), `Expected available panel status ${status}`);
   }
 });
 
 test("all four operational panels link to implemented pages and protected APIs", () => {
   const panels = [
-    { path: "/admin/orders", status: "Read-only", page: "../src/app/admin/orders/page.tsx", api: "../src/app/api/admin/orders/route.ts" },
+    { path: "/admin/orders", status: "Historical / read-only", page: "../src/app/admin/orders/page.tsx", api: "../src/app/api/admin/orders/route.ts" },
     { path: "/admin/products", status: "Existing panel", page: "../src/app/admin/products/page.tsx", api: "../src/app/api/admin/products/route.ts" },
     { path: "/admin/audit-logs", status: "Read-only", page: "../src/app/admin/audit-logs/page.tsx", api: "../src/app/api/admin/audit-logs/route.ts" },
     { path: "/admin/settings", status: "Limited write access", page: "../src/app/admin/settings/page.tsx", api: "../src/app/api/admin/settings/route.ts" }
@@ -52,7 +52,7 @@ test("platform settings safely update the supported low-stock threshold and audi
   assert.ok(route.includes("defaultLowStockThreshold"));
   assert.ok(route.includes("withTransaction"));
   assert.ok(route.includes('collection("admin_audit_log").insertOne'));
-  assert.ok(route.includes("Vendor subscription prices are GH₵100 monthly and GH₵1,050 yearly"));
+  assert.ok(route.includes("Vendor subscription prices are GH₵85 monthly and GH₵960 yearly"));
   assert.ok(sellerProducts.includes("platformSettings"));
   assert.ok(sellerProducts.includes("lowStockThreshold: defaultLowStockThreshold"));
 });
@@ -63,13 +63,13 @@ test("dashboard requires a valid Super Admin session on the server", () => {
 });
 
 
-test("Super Admin dashboard and workspace menu expose reconciliation and system health", () => {
+test("Super Admin dashboard and workspace menu expose system health without promoting legacy seller reconciliation", () => {
   const menu = read("../src/components/GlobalWorkspaceMenu.tsx");
   const healthPage = read("../src/app/super-admin/system-health/page.tsx");
   const healthClient = read("../src/app/super-admin/system-health/SystemHealthClient.tsx");
-  assert.ok(dashboard.includes('href: "/admin/reconciliation"'));
+  assert.ok(!dashboard.includes('href: "/admin/reconciliation"'));
   assert.ok(dashboard.includes('href: "/super-admin/system-health"'));
-  assert.ok(menu.includes('href: "/admin/reconciliation"'));
+  assert.ok(!menu.includes('href: "/admin/reconciliation"'));
   assert.ok(menu.includes('href: "/super-admin/system-health"'));
   assert.ok(healthPage.includes("await getCurrentSuperAdmin()"));
   assert.ok(healthPage.includes('redirect("/super-admin/login")'));
@@ -118,9 +118,11 @@ test("executive overview uses protected aggregate counts and ledger totals", () 
   assert.ok(route.includes('collection("order_disputes").countDocuments'));
   assert.ok(route.includes('collection("financial_ledger").aggregate'));
   assert.ok(route.includes('collection("seller_payouts").countDocuments'));
-  assert.ok(route.includes("commissionRatePercent: 5"));
+  assert.doesNotMatch(route, /commissionRatePercent\s*:\s*5/);
+  assert.doesNotMatch(component, /Platform fees · \{data\.finance\.commissionRatePercent\}%/);
+  assert.match(component, /Recorded platform fees \(historical ledger\)/);
   assert.ok(component.includes('fetch("/api/super-admin/overview"'));
-  assert.ok(component.includes("payout eligibility does not mean funds have been transferred"));
+  assert.ok(component.toLowerCase().includes("payout eligibility does not mean funds have been transferred"));
   assert.ok(dashboard.includes("<SuperAdminOverviewMetrics />"));
 });
 
@@ -129,13 +131,38 @@ test("Super Admin system health uses runtime provider variables and handles expi
   const route = read("../src/app/api/super-admin/system-health/route.ts");
   const client = read("../src/app/super-admin/system-health/SystemHealthClient.tsx");
   assert.ok(route.includes("getCurrentSuperAdmin({ requireRecentMfa: true })"));
-  assert.ok(route.includes("process.env.FLUTTERWAVE_SECRET_HASH"));
-  assert.ok(!route.includes("process.env.FLW_SECRET_HASH"));
+  assert.ok(route.includes("process.env.FLW_SECRET_HASH"));
+  assert.ok(!route.includes("process.env.FLUTTERWAVE_SECRET_HASH"));
   assert.ok(route.includes('process.env.BREVO_API_KEY || ""'));
   assert.ok(!route.includes("process.env.EMAIL_PROVIDER_API_KEY"));
   assert.ok(route.includes("process.env.ARKESEL_SENDER_ID"));
+  assert.ok(route.includes("EMAIL_VERIFICATION_CODE_PEPPER"));
+  assert.ok(route.includes("verificationPepperConfigured"));
+  assert.ok(route.includes("databaseLatencyMs"));
+  assert.ok(route.includes("timeoutMS: 3000"));
+  assert.ok(route.includes('code: "SUPER_ADMIN_AUTH_REQUIRED"'));
+  assert.ok(route.includes('code: "RECENT_MFA_REQUIRED"'));
+  assert.ok(route.includes("const timestamp = new Date().toISOString()"));
+  assert.ok(route.includes('process.env.SUPER_ADMIN_MFA_STAGING_MODE === "true"'));
+  assert.ok(route.includes("process.env.MFA_STAGING_MONGODB_URI"));
   assert.ok(route.includes("process.env.R2_PUBLIC_URL"));
-  assert.ok(client.includes("response.status === 403"));
+  assert.ok(client.includes('payload.code === "SUPER_ADMIN_AUTH_REQUIRED"'));
+  assert.ok(client.includes('payload.code === "RECENT_MFA_REQUIRED"'));
+  assert.ok(client.includes('state === "authentication-required"'));
   assert.ok(client.includes('state === "reauthentication-required"'));
+  assert.ok(client.includes('href="/super-admin/login"'));
   assert.ok(client.includes('href="/super-admin/step-up"'));
+});
+
+
+test("complaints panel is exposed when its existing Trust & safety feature is enabled", () => {
+  assert.ok(dashboard.includes('title: "Complaints & payment assistance"'));
+  assert.ok(dashboard.includes('href: "/super-admin/complaints"'));
+  assert.ok(dashboard.includes('status: "Trust & safety"'));
+  assert.ok(availableStatuses.has("Trust & safety"), "Trust & safety status must render an Open panel link");
+  const page = read("../src/app/super-admin/complaints/page.tsx");
+  const route = read("../src/app/api/super-admin/complaints/route.ts");
+  assert.ok(page.includes("ComplaintsQueueClient"));
+  assert.ok(route.includes('getCurrentSuperAdmin({ requireRecentMfa: true })'));
+  assert.ok(route.includes('action: "complaint_status_changed"'));
 });

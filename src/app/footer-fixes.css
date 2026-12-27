@@ -568,7 +568,7 @@
   padding: 22px 24px;
   border: 1px solid rgba(247, 245, 237, .16);
   border-radius: 18px;
-  background: linear-gradient(115deg, rgba(255, 90, 0, .13), rgba(255, 255, 255, .035) 62%);
+  background: linear-gradient(115deg, rgba(243, 111, 33, .13), rgba(255, 255, 255, .035) 62%);
 }
 .footer-premium .footer-help-band-copy { min-width: 0; }
 .footer-premium .footer-help-eyebrow {
@@ -620,7 +620,7 @@
 .footer-premium .footer-help-band-actions .footer-help-primary {
   border-color: var(--brand-orange);
   background: var(--brand-orange);
-  color: #fff;
+  color: #202124;
 }
 .footer-premium .footer-help-band-actions a:hover,
 .footer-premium .footer-help-band-actions a:focus-visible {
@@ -630,7 +630,8 @@
 }
 .footer-premium .footer-help-band-actions .footer-help-primary:hover,
 .footer-premium .footer-help-band-actions .footer-help-primary:focus-visible {
-  background: #FF5A00;
+  background: var(--brand-orange-hover);
+  color: #fff;
 }
 @media (max-width: 1100px) {
   .footer-premium .footer-premium-main {
@@ -698,12 +699,13 @@
 .kejetia-footer-payments>img{display:block;width:auto;max-width:42px;height:22px;object-fit:contain}
 .kejetia-footer-payments>span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:10px;line-height:1;font-weight:750}
 .kejetia-footer-payments>span small{font-size:9px;font-weight:650}
-.kejetia-payment-mtn{color:#ffcc00}.kejetia-payment-telecel{color:#ed1c24}.kejetia-payment-at{color:#ed1c24}
+.kejetia-payment-mtn{color:#ffcc00}.kejetia-payment-telecel{color:#ed1c24}.kejetia-payment-at{color:#003399}
+.kj-payment-mark--telecel,.kj-payment-mark--at{display:block;flex:0 0 auto;max-width:100%;height:auto}
 .kejetia-footer-newsletter{grid-column:2/-1;border-top:1px solid #303030;padding-top:20px}
 .kejetia-newsletter-form{display:flex;width:100%;max-width:460px;gap:8px;margin:2px 0 0}
 .kejetia-newsletter-form input{min-width:0;flex:1;height:38px;padding:0 11px;border:1px solid #494949;border-radius:3px;background:#181818;color:#fff;font-size:12px}
 .kejetia-newsletter-form input::placeholder{color:#bcbcbc}
-.kejetia-newsletter-form button{height:38px;padding:0 15px;border:0;border-radius:3px;background:var(--brand-orange);color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.kejetia-newsletter-form button{height:38px;padding:0 15px;border:0;border-radius:3px;background:var(--brand-orange);color:#202124;font-size:12px;font-weight:700;cursor:pointer}
 .kejetia-footer-newsletter>small{font-size:10px;line-height:1.5;color:#aaa}
 .kejetia-footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #303030;padding-top:16px;padding-bottom:16px;font-size:11px;color:#aaa}
 .kejetia-footer-bottom nav{display:flex;gap:16px;flex-wrap:wrap}
@@ -714,14 +716,10 @@
 /* Clear, self-contained payment marks: no fragile third-party logo image requests. */
 .kejetia-footer-payment-column{gap:10px}
 .kejetia-footer-payment-copy{max-width:240px;margin:0 0 2px}
-.kejetia-footer-payments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:320px;margin:2px 0 5px;align-items:stretch}
+.kejetia-footer-payments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:320px;margin:2px 0 5px;align-items:stretch}
 .kejetia-footer-payments>.kejetia-payment-logo{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:42px;padding:7px 8px;border:1px solid #e7e7e7;border-radius:4px;background:#fff;color:#1b1b1b;white-space:nowrap;box-shadow:0 1px 2px rgb(0 0 0 / 10%);font-size:11px;line-height:1;font-weight:750;letter-spacing:-.02em}
 .kejetia-footer-payments>.kejetia-payment-logo b{font-size:11px;line-height:1}
 .kejetia-footer-payments>.kejetia-payment-logo small{font-size:9px;font-weight:700}
-.kejetia-footer-payments>.kejetia-payment-paystack{color:#0ba4a5}
-.kejetia-footer-payments>.kejetia-payment-paystack b{font-size:12px;letter-spacing:-.06em}
-.kejetia-footer-payments>.kejetia-payment-flutterwave{color:#f36b3b}
-.kejetia-footer-payments>.kejetia-payment-flutterwave b{font-size:10px;letter-spacing:-.04em}
 .kejetia-footer-payments>.kejetia-payment-mtn{background:#ffcc00;color:#171717;border-color:#ffcc00}
 .kejetia-footer-payments>.kejetia-payment-telecel{background:#fff;color:#c92840}
 .kejetia-footer-payments>.kejetia-payment-at{background:#fff;color:#168448}
@@ -731,3 +729,9 @@
 .kejetia-footer-payments>.kejetia-payment-mastercard i+i{margin-left:-6px;background:#f79e1b;mix-blend-mode:multiply}
 .kejetia-footer-payments>.kejetia-payment-mastercard b{font-size:8px;margin-left:3px;color:#252525}
 @media(max-width:640px){.kejetia-footer-payments{max-width:340px;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.kejetia-footer-payments>.kejetia-payment-logo{min-height:40px;padding:6px}}
+
+/* Brand marks drawn in the page: payment logos and social icons never depend on another website. */
+.kejetia-footer-payments>.kejetia-payment-logo .kj-payment-mark{display:block;flex:0 0 auto;max-width:100%;height:auto}
+.kejetia-footer-payments>.kejetia-payment-mtn{background:#ffcb05;border-color:#ffcb05;color:#000}
+.kejetia-footer-payments>.kejetia-payment-mtn small{font-size:10px;font-weight:800;color:#000}
+.kejetia-footer-social-icons .kj-brand-icon{display:block;flex:0 0 auto}

@@ -1,4 +1,5 @@
 name: Kejetia Market CI
+# Node 24 matches the current Capacitor CLI engine requirement; this run verifies the one-account Sell regression updates.
 
 on:
   push:
@@ -27,7 +28,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - name: Restore Next.js build cache
         uses: actions/cache@v6
@@ -92,8 +93,19 @@ jobs:
             npm-audit-fix-dry-run.stderr
           if-no-files-found: warn
           retention-days: 7
-      - name: Role permission tests
-        run: npm test
+      - name: Role permission tests and skipped-test audit
+        shell: bash
+        run: |
+          set +e
+          node --experimental-strip-types --test --test-reporter=tap tests/*.test.mjs 2>&1 | tee test-results.tap
+          test_status=${PIPESTATUS[0]}
+          node scripts/report-skipped-tests.mjs test-results.tap
+          report_status=$?
+          set -e
+          if [ "$test_status" -ne 0 ]; then
+            exit "$test_status"
+          fi
+          exit "$report_status"
       - name: Type-check
         run: npm run typecheck
       - name: Lint
@@ -126,7 +138,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - name: Restore Next.js build cache
         uses: actions/cache@v6
@@ -137,12 +149,46 @@ jobs:
             nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       - name: Install committed dependencies
         run: npm ci
-      - name: Start isolated MongoDB replica set
-        uses: supercharge/mongodb-github-action@1.12.1
-        with:
-          mongodb-image: "public.ecr.aws/docker/library/mongo"
-          mongodb-version: "7.0"
-          mongodb-replica-set: rs0
+      - name: Start isolated MongoDB replica set container
+        shell: bash
+        run: |
+          set -euo pipefail
+          # ECR Public can temporarily reject pulls when its shared data quota is exhausted.
+          # Fall back to the official Docker Hub MongoDB image so integration tests
+          # fail only if both registries are unavailable.
+          mongo_image="public.ecr.aws/docker/library/mongo:7.0"
+          if ! docker pull "$mongo_image"; then
+            echo "ECR Public MongoDB pull failed; falling back to Docker Hub."
+            mongo_image="mongo:7.0"
+            docker pull "$mongo_image"
+          fi
+          docker run --detach --name kejetia-mongodb --publish 27017:27017 "$mongo_image" mongod --replSet rs0 --bind_ip_all
+      - name: Initialize isolated MongoDB replica set
+        shell: bash
+        run: |
+          set -euo pipefail
+          mongo_container="kejetia-mongodb"
+          for attempt in $(seq 1 30); do
+            if docker exec "$mongo_container" mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' >/dev/null 2>&1; then
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              docker logs "$mongo_container" || true
+              echo "MongoDB did not become ready" >&2
+              exit 1
+            fi
+            sleep 2
+          done
+          docker exec "$mongo_container" mongosh --quiet --eval 'rs.initiate({_id: "rs0", members: [{_id: 0, host: "127.0.0.1:27017"}]})'
+          for attempt in $(seq 1 30); do
+            if docker exec "$mongo_container" mongosh --quiet --eval 'db.hello().isWritablePrimary' 2>/dev/null | grep -q true; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker exec "$mongo_container" mongosh --quiet --eval 'rs.status()'
+          echo "MongoDB replica set did not become ready" >&2
+          exit 1
       - name: Build application
         run: npm run build
       - name: Start application against isolated database

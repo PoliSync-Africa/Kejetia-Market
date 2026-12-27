@@ -21,6 +21,7 @@ function isOwnedPrivateDocumentKey(value, ownerId) {
   const ownedPrefixes = [
     `seller-verification/${ownerId}/`,
     `business-documents/${ownerId}/`,
+    `complaint-evidence/${ownerId}/`,
   ];
   if (!ownedPrefixes.some((prefix) => value.startsWith(prefix))) return false;
 
@@ -64,4 +65,21 @@ export function collectPrivateSellerDocumentKeys(profile, ownerId) {
     keys: [...keys],
     unsafeKeys: [...unsafeKeys],
   };
+}
+
+/**
+ * Complaint photos are private files uploaded by the person who filed the
+ * complaint. Only keys under that person's own folder are returned, so a
+ * tampered record can never make account deletion remove someone else's file.
+ */
+export function collectComplaintEvidenceKeys(complaints, ownerId) {
+  const keys = new Set();
+  if (!Array.isArray(complaints)) return [];
+  for (const complaint of complaints) {
+    if (!isRecord(complaint) || !Array.isArray(complaint.evidenceKeys)) continue;
+    for (const value of complaint.evidenceKeys) {
+      if (isOwnedPrivateDocumentKey(value, ownerId) && value.startsWith(`complaint-evidence/${ownerId}/`)) keys.add(value);
+    }
+  }
+  return [...keys];
 }

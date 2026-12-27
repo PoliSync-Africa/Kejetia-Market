@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowDownUp, ArrowRight, BadgeCheck, ChevronRight, MessageCircle, Search, SlidersHorizontal, X } from "lucide-react";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import styles from "./ProductsStorefront.module.css";
+import { MARKETPLACE_CATEGORY_NAMES, normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 
 type Product = {
   _id: string;
@@ -30,13 +31,9 @@ type Product = {
 type VendorContact = { phone?: string; whatsappPhone?: string; whatsappSameAsPhone?: boolean };
 type ProductDetail = { item: Product; vendorContact?: VendorContact };
 type CatalogueResponse = { items?: Product[]; pagination?: { total?: number; hasMore?: boolean; nextOffset?: number | null }; error?: string };
+type SeoProductLink = { slug: string; name: string };
 
-const CATEGORIES = [
-  "Phones & tablets", "Fashion", "Home & living", "Computing", "Beauty", "Groceries",
-  "Appliances", "Sports & outdoors", "Baby & kids", "Automotive", "Books & stationery",
-  "Health & wellness", "Pet supplies", "Office supplies", "Jewelry & watches", "Furniture",
-  "Garden & outdoors", "Food & drinks"
-];
+const CATEGORIES = MARKETPLACE_CATEGORY_NAMES;
 const money = (value: number) => new Intl.NumberFormat("en-GH", {
   style: "currency", currency: "GHS", maximumFractionDigits: 2
 }).format(Number.isFinite(value) ? value : 0);
@@ -48,7 +45,7 @@ const cleanPhone = (phone?: string) => {
   return digits;
 };
 
-export default function ProductsStorefront() {
+export default function ProductsStorefront({ seoProductLinks = [], initialCatalogueStatus = "unavailable" }: { seoProductLinks?: SeoProductLink[]; initialCatalogueStatus?: "available" | "empty" | "unavailable" }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState("featured");
@@ -56,9 +53,9 @@ export default function ProductsStorefront() {
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initialCatalogueStatus === "available");
   const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialCatalogueStatus === "unavailable" ? "The catalogue could not be reached. Please try again." : "");
   const [selected, setSelected] = useState<Product | null>(null);
   const [detail, setDetail] = useState<ProductDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -73,7 +70,7 @@ export default function ProductsStorefront() {
       const response = await fetch("/api/products?" + params.toString(), { cache: "no-store" });
       const payload = await response.json() as CatalogueResponse;
       if (!response.ok) throw new Error(payload.error || "We couldn’t load products. Please try again.");
-      const nextItems = Array.isArray(payload.items) ? payload.items : [];
+      const nextItems = Array.isArray(payload.items) ? payload.items.map((item) => ({ ...item, category: normalizeMarketplaceCategory(item.category) || item.category || "Other" })) : [];
       setItems((current) => append ? [...current, ...nextItems] : nextItems);
       setTotal(Number(payload.pagination?.total || 0));
       setOffset(Number(payload.pagination?.nextOffset ?? nextOffset + nextItems.length));
@@ -116,7 +113,7 @@ export default function ProductsStorefront() {
 
   return (
     <main className={styles.page}>
-      <header className={styles.siteNav}><Link href="/" className={styles.brand}><MarketplaceImage src="/kejetia-market-logo-380.webp" alt="Kejetia Online Mall" width={44} height={44} priority /><span>Kejetia <strong>Online Mall</strong><small>DISCOVER MORE. SHOP WITH CONFIDENCE.</small></span></Link><nav aria-label="Storefront navigation"><Link href="/">Home</Link><a href="#product-catalogue" aria-current="page">Products</a><Link href="/seller/onboarding">Become a vendor</Link></nav><Link href="/account" className={styles.navAction}>My account <ArrowRight size={15}/></Link></header>
+      <header className={styles.siteNav}><Link href="/" className={styles.brand}><MarketplaceImage src="/kejetia-market-logo-380.webp" alt="Kejetia Online Mall" width={44} height={44} priority /><span>Kejetia <strong>Online Mall</strong><small>DISCOVER MORE. SHOP WITH CONFIDENCE.</small></span></Link><nav aria-label="Storefront navigation"><Link href="/">Home</Link><a href="#product-catalogue" aria-current="page">Products</a><Link href="/sell">Sell on Kejetia</Link></nav><Link href="/account" className={styles.navAction}>My account <ArrowRight size={15}/></Link></header>
       <section className={styles.hero}>
         <div className={styles.heroCopy}>
           <span className={styles.eyebrow}>KEJETIA ONLINE MALL · GHANA</span>
@@ -137,6 +134,17 @@ export default function ProductsStorefront() {
           <div><span className={styles.eyebrow}>DISCOVER YOUR NEXT FIND</span><h2>Shop products</h2><p>Browse current listings from eligible vendors across Ghana.</p></div>
           <div className={styles.resultCount}>{shownRange}</div>
         </div>
+        {seoProductLinks.length > 0 && (
+          <nav aria-label="Browse current product listings" style={{ margin: "0 0 18px", lineHeight: 1.8 }}>
+            <span>Browse current listings: </span>
+            {seoProductLinks.map((item, index) => (
+              <span key={item.slug}>
+                {index > 0 ? " · " : ""}
+                <Link href={"/product/" + encodeURIComponent(item.slug)}>{item.name}</Link>
+              </span>
+            ))}
+          </nav>
+        )}
         <form className={styles.toolbar} onSubmit={(event) => { event.preventDefault(); void load(0, false); }}>
           <label className={styles.searchBox}><Search size={19} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products, brands or categories" aria-label="Search products" /><button type="submit">Search</button></label>
           <label className={styles.selectBox}><SlidersHorizontal size={17} /><select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Filter by category"><option value="">All categories</option>{CATEGORIES.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>

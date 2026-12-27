@@ -23,13 +23,12 @@ test("campaign creative feed accepts GIFs and Text Carousel can render them", as
   assert.match(home, /gif/);
 });
 
-test("announcement carousel uses orange background and white hover text", async () => {
-  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  const start = css.indexOf("/* Kejetia orange announcement carousel");
-  const block = css.slice(start, start + 2600);
-  assert.match(block, /background:\s*#FF5A00/i);
-  assert.match(block, /color:\s*#ffffff/i);
-  assert.match(block, /market-announcement-slide a:hover \{ color: #ffffff/i);
+test("announcement carousel uses orange with contrast-safe charcoal text", async () => {
+  const css = await readFile(new URL("../src/app/square-header-rails.css", import.meta.url), "utf8");
+  assert.match(css, /--storefront-orange: #F36F21/);
+  assert.match(css, /--storefront-charcoal: #202124/);
+  assert.match(css, /market-announcement-lane-primary\s*\{[\s\S]*?background: var\(--storefront-orange\) !important;[\s\S]*?color: var\(--storefront-charcoal\) !important/);
+  assert.match(css, /market-announcement-promo-copy small[\s\S]*?color: var\(--storefront-charcoal\) !important/);
 });
 
 
@@ -41,10 +40,10 @@ test("premium campaign implementation remains preserved while the temporary home
   const savingsPosition = home.indexOf('campaign-savings-banner');
   const productsPosition = home.indexOf('className="campaign-content-grid"');
   assert.ok(premiumPosition >= 0 && savingsPosition > premiumPosition && productsPosition > savingsPosition, "premium deals, savings banner, and products should follow the reference order");
-  assert.match(home, /<header className="header">[\s\S]*?<section className="fresh-home-hero" aria-label="Featured shopping collections">/, "the header and featured-collection carousel must remain visible in the temporary shell");
+  assert.match(home, /<MarketplaceHeader>[\s\S]*?<section className="fresh-home-hero" aria-label="Featured shopping collections">/, "the shared header and featured-collection carousel must remain visible in the temporary shell");
   assert.doesNotMatch(home, /\{false\s*&&\s*\(\s*<>\s*<h1 className="visually-hidden">Kejetia Market — Shop Smart, Save More<\/h1>/, "homepage campaign and listing content must not be hidden behind a false render guard");
   assert.match(home, /<section id="products" className="section container product-section">/, "the homepage product catalogue must remain rendered");
-  assert.match(home, /<footer id="help"/, "the homepage footer must remain present");
+  assert.match(home, /<MarketplaceFooter\b/, "the homepage footer must remain present");
   assert.match(home, /<nav className="mobile-bottom-nav"/, "mobile account navigation must remain available");
   assert.doesNotMatch(home, /campaign-feature-grid/);
   assert.match(home, /campaign-premium-slot/);
@@ -68,7 +67,7 @@ test("premium campaign implementation remains preserved while the temporary home
   assert.match(home, /aria-label="Next spotlight promotion"/);
   assert.match(home, /setSponsoredAdIndex\(current => \(current \+ 1\) % sponsoredCount\), 6000\)/);
   assert.match(home, /aria-label="Next sponsored promotion"/);
-  assert.match(home, /campaign-announcement-track/);
+  assert.match(home, /kj-marquee-sponsored/);
   assert.match(home, /<video src=\{currentVideoAd\.creativeUrl\}/);
   assert.match(home, /\["lucky-day-sales", "Lucky Day Sales"\]/);
   assert.match(home, /\["bronya-akyedee", "Bronya Akyedeɛ"\]/);
@@ -217,18 +216,35 @@ test("approved homepage paid-promotion layout keeps content ordered and seller C
   const products = home.indexOf('id="products"');
   const paidZone = home.indexOf('className="homepage-paid-promotions');
   const category = home.indexOf('className="category-rail"');
-  const sellerRegisterCta = home.indexOf('href="/seller/register" className="market-announcement-service-action"');
-  const headerEnd = home.indexOf("</header>");
+  const sellerRegisterCta = home.indexOf('href="/sell" className="market-announcement-service-action"');
+  const headerEnd = home.indexOf("</MarketplaceHeader>");
   assert.ok(premium >= 0 && dealTiles > premium && campaignBanner > dealTiles && products > campaignBanner, "premium cards, deal tiles, sponsored campaign banner, and featured products should appear in order");
-  assert.ok(paidZone > products && category > paidZone, "additional paid placements and category navigation should follow featured products");
-  assert.ok(sellerRegisterCta >= 0 && sellerRegisterCta < headerEnd && home.includes('className="market-announcement-service-track"'), "seller CTA should remain available in the compact header service ticker");
+  const hero = home.indexOf('className="fresh-home-hero"');
+  assert.ok(paidZone > products, "additional paid placements should follow featured products");
+  assert.ok(hero >= 0 && category > hero && category < products, "the category row sits directly under the main carousel, before the products");
+  assert.ok(sellerRegisterCta >= 0 && sellerRegisterCta < headerEnd && home.includes('trackClassName="market-announcement-service-track"'), "seller CTA should remain available in the compact header service ticker");
   assert.equal((home.match(/className="category-rail"/g) || []).length, 1, "category rail must not be duplicated");
   const categoryStart = home.indexOf('className="category-rail"');
   const categoryEnd = home.indexOf("</section>", categoryStart);
   assert.ok(categoryEnd > categoryStart, "category rail section must have a closing boundary");
   const categoryMarkup = home.slice(categoryStart, categoryEnd);
   assert.doesNotMatch(categoryMarkup, /category-rail-title|All products/, "the category row should not repeat the heading or All Products chip");
-  for (const tile of ["campaign-deal-flash", "campaign-deal-black-friday", "campaign-deal-christmas", "campaign-deal-top", "campaign-deal-best", "campaign-deal-verified"]) assert.ok(home.includes(tile), `missing promotion tile: ${tile}`);
+  const dealSectionStart = home.indexOf('<section id="deals" className="campaign-deal-tiles container"');
+  const dealSectionEnd = home.indexOf("</section>", dealSectionStart);
+  const dealMarkup = home.slice(dealSectionStart, dealSectionEnd);
+  assert.doesNotMatch(dealMarkup, /campaign-deal-(?:flash|top|best|verified)/, "Flash Sale, Top Deals, Best Sellers, and Verified Stores must not be duplicated in the storefront promotion tiles");
+  const promoLinksStart = home.indexOf('<nav className="kejetia-category-promo-links"');
+  const promoLinksEnd = home.indexOf("</nav>", promoLinksStart);
+  assert.ok(promoLinksStart >= 0 && promoLinksEnd > promoLinksStart, "the grey category bar must contain its dedicated shopping-shortcuts navigation");
+  const promoLinksMarkup = home.slice(promoLinksStart, promoLinksEnd);
+  assert.doesNotMatch(promoLinksMarkup, /kejetia-category-promo-title/, "Christmas wishes must sit below the category carousel, not inside the grey bar");
+  for (const label of ["Flash Sale", "Top Deals", "Best Sellers", "Verified Stores"]) {
+    assert.ok(promoLinksMarkup.includes(label), `missing category-bar shortcut: ${label}`);
+  }
+  assert.equal((promoLinksMarkup.match(/className="kejetia-category-promo-link"/g) || []).length, 5, "the grey bar must expose four shopping shortcuts plus Search Jobs");
+  assert.match(promoLinksMarkup, /href="\/jobs"[\s\S]*?Search Jobs/, "Search Jobs must be directly reachable from the grey category bar");
+  assert.match(home, /activeFeaturedSeasonalKey === "black-friday"/, "seasonal Black Friday promotions should remain available");
+  assert.match(home, /activeFeaturedSeasonalKey === "christmas"/, "seasonal Christmas promotions should remain available");
   assert.match(home, /AKWAABA · \{t\("premiumPromotion"\)\}/, "premium promotion eyebrow should retain the Akwaaba branding while using the localized label");
   for (const [language, label] of [["en", "PREMIUM PROMOTION"], ["tw", "DAWURUBƆ TITIRIW"], ["fr", "PROMOTION PREMIUM"]]) assert.ok(home.includes(`"premiumPromotion":"${label}"`), `premium promotion label should be translated for ${language}`);
   assert.match(home, /campaign-brand-spotlight/);

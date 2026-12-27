@@ -57,6 +57,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const vendorContact = product.vendorContact;
   const vendorPhone = typeof vendorContact?.phone === "string" ? vendorContact.phone : "";
   const vendorWhatsApp = typeof vendorContact?.whatsappPhone === "string" ? vendorContact.whatsappPhone : "";
+  const vendorRegion = typeof vendorContact?.region === "string" ? vendorContact.region : "";
+  const vendorTownCity = typeof vendorContact?.townCity === "string" ? vendorContact.townCity : "";
+  const vendorLocation = [vendorTownCity, vendorRegion].filter(Boolean).join(", ");
   const vendorWhatsAppDigits = vendorWhatsApp.replace(/\D/g, "");
   const title = typeof publicProduct.name === "string" && publicProduct.name.trim() ? publicProduct.name.trim() : "Product";
   const rawDescription = typeof publicProduct.description === "string" ? publicProduct.description.trim() : "";
@@ -102,7 +105,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   };
 
   return (
-    <main className="container" style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 20px 64px" }}>
+    <main className="container" data-listing-product-id={product._id.toString()} style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 20px 64px" }}>
       <Script id="product-structured-data" type="application/ld+json">
         {JSON.stringify(structuredData).replace(/</g, "\\u003c")}
       </Script>
@@ -117,7 +120,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           {firstImage ? <Image src={firstImage} alt={title} width={1100} height={1100} unoptimized sizes="(max-width: 640px) 100vw, 50vw" style={{ width: "100%", height: "auto", maxHeight: 560, objectFit: "contain" }} /> : <span>No product image available</span>}
         </div>
         <section>
-          <p style={{ color: "#FF5A00", fontWeight: 700 }}>{String(publicProduct.category || "Product")}</p>
+          <p style={{ color: "#9A430C", fontWeight: 700 }}>{String(publicProduct.category || "Product")}</p>
           <h1 style={{ fontSize: "clamp(1.8rem, 4vw, 2.5rem)", lineHeight: 1.15 }}>{title}</h1>
           {brand && <p>Brand: {brand}</p>}
           {price !== null && <p style={{ fontSize: "1.8rem", fontWeight: 800, margin: "20px 0" }}>GH₵ {price.toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>}
@@ -125,16 +128,17 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           <p style={{ marginTop: 20, color: "#444" }}>{typeof publicProduct.stock === "number" && publicProduct.stock > 0 ? "In stock" : "Availability confirmed by seller"}</p>
           <section aria-label="Contact seller" style={{ marginTop: 24, padding: 20, border: "1px solid #e5e5e5", borderRadius: 12 }}>
             <h2 style={{ fontSize: "1.2rem", margin: "0 0 8px" }}>Contact the seller directly</h2>
-            <p style={{ margin: "0 0 16px", color: "#555" }}>Agree on availability, payment and delivery directly with the vendor. Kejetia does not collect payment for marketplace purchases.</p>
-            {vendorContact?.storeName ? <p style={{ margin: "0 0 12px" }}>Seller: <strong>{vendorContact.storeName}</strong></p> : null}
+            <p style={{ margin: "0 0 16px", color: "#555" }}>Agree on availability, payment and delivery directly with the seller. Kejetia does not collect payment for marketplace purchases.</p>
+            {vendorContact?.sellerName ? <p style={{ margin: "0 0 12px" }}>Seller: <strong>{vendorContact.sellerName}</strong></p> : null}
+            {vendorLocation ? <p style={{ margin: "0 0 12px", color: "#555" }}>Location: <strong>{vendorLocation}</strong></p> : null}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-              {vendorPhone ? <a href={"tel:" + vendorPhone} style={{ display: "inline-block", background: "#FF5A00", color: "#fff", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>Call {vendorPhone}</a> : null}
-              {vendorWhatsAppDigits ? <a href={"https://wa.me/" + vendorWhatsAppDigits} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", border: "1px solid #16834a", color: "#16834a", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>WhatsApp seller</a> : null}
-              <Link href={"/messages?productId=" + encodeURIComponent(product._id.toString())} style={{ display: "inline-block", border: "1px solid #ddd", color: "#222", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>Message seller</Link>
+              {vendorPhone ? <a href={"tel:" + vendorPhone} data-product-id={product._id.toString()} data-contact-channel="call" style={{ display: "inline-block", background: "#F36F21", color: "#202124", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>Call {vendorPhone}</a> : null}
+              {vendorWhatsAppDigits ? <a href={"https://wa.me/" + vendorWhatsAppDigits} data-product-id={product._id.toString()} data-contact-channel="whatsapp" target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", border: "1px solid #16834a", color: "#16834a", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>WhatsApp seller</a> : null}
+              <Link href={"/messages?productId=" + encodeURIComponent(product._id.toString())} data-product-id={product._id.toString()} data-contact-channel="message" style={{ display: "inline-block", border: "1px solid #ddd", color: "#222", padding: "10px 14px", fontWeight: 700, textDecoration: "none" }}>Message seller</Link>
             </div>
             {!vendorPhone && !vendorWhatsAppDigits ? <p role="status" style={{ margin: "12px 0 0", color: "#666" }}>Seller contact details are not available for this listing yet. You can still message the seller.</p> : null}
           </section>
-          <Link href="/#products" style={{ display: "inline-block", marginTop: 16, background: "#FF5A00", color: "#fff", padding: "12px 20px", borderRadius: 8, fontWeight: 700, textDecoration: "none" }}>Browse more products</Link>
+          <Link href="/#products" style={{ display: "inline-block", marginTop: 16, background: "#F36F21", color: "#202124", padding: "12px 20px", borderRadius: 8, fontWeight: 700, textDecoration: "none" }}>Browse more products</Link>
         </section>
       </article>
     </main>

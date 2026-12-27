@@ -19,7 +19,7 @@ test("header uses a slow horizontal announcement marquee and downward black-text
   const globalCss = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(home, /market-announcement-carousel/);
-  assert.match(home, /market-announcement-marquee-track/);
+  assert.match(home, /<MarketplaceAnnouncementMarquee/);
   assert.match(home, /market-announcement-service-track/);
   assert.match(home, /HEADER_ANNOUNCEMENT_GROUPS\.flatMap\(\(group\) => group\)/);
   assert.doesNotMatch(home, /announcementIndex|activeAnnouncementSet/);

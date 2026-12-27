@@ -18,10 +18,18 @@ import "./compact-storefront-header.css";
 import "./storefront-header-control-refinement.css";
 import "./square-header-rails.css";
 import "./workspace-menu-groups.css";
-import DisplayPreferencesBootstrap from "@/components/DisplayPreferencesBootstrap";
+import "./shared-mall-jobs-typography.css";
+import "./storefront-body-redesign.css";
+import "./auth-admin-redesign.css";
+import "./mobile/mobile.css";
+import "./mobile-storefront.css";
+import "./kejetia-updates-20261220.css";
+import "./platform-visual-sharpness.css";
+import "./approved-brand-orange.css";
 import PwaRegister from "@/components/PwaRegister";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import PwaPushNotifications from "@/components/PwaPushNotifications";
+import CookieConsentBanner from "@/components/CookieConsentBanner";
 import SupportButton from "@/components/SupportButton";
 import BackToTopButton from "@/components/BackToTopButton";
 import RouteAwareWorkspaceUi from "@/components/RouteAwareWorkspaceUi";
@@ -45,10 +53,10 @@ const shareImage = "/og-image.png";
 
 export const metadata: Metadata = {
   title: {
-    default: "Kejetia Online Mall Ghana | Online Shopping & Marketplace",
+    default: "Buy, Sell & Find Jobs in Ghana | Kejetia Online Mall",
     template: "%s | Kejetia Online Mall"
   },
-  description: "Explore online shopping in Ghana with Kejetia Online Mall. Discover current product listings from vendors and local businesses, browse categories, and contact vendors directly.",
+  description: "Shop products from Ghanaian vendors, discover local businesses and find jobs in Ghana with Kejetia Online Mall. Contact vendors directly to arrange purchases.",
   applicationName: "Kejetia Online Mall",
   icons: {
     icon: [
@@ -65,8 +73,8 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   metadataBase: new URL(siteUrl),
   openGraph: {
-    title: "Kejetia Online Mall",
-    description: "Online shopping in Ghana with Kejetia Online Mall: discover products, browse marketplace categories, and connect directly with vendors and businesses.",
+    title: "Buy, Sell & Find Jobs in Ghana | Kejetia Online Mall",
+    description: "Shop products from Ghanaian vendors, discover local businesses and find jobs in Ghana with Kejetia Online Mall. Contact vendors directly to arrange purchases.",
     type: "website",
     url: siteUrl,
     siteName: "Kejetia Online Mall",
@@ -75,20 +83,20 @@ export const metadata: Metadata = {
         url: shareImage,
         width: 1200,
         height: 630,
-        alt: "Kejetia Online Mall official logo"
+        alt: "Kejetia Online Mall — the best place to buy and sell in Ghana, with jobs in Ghana"
       }
     ]
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kejetia Online Mall",
-    description: "Discover products and local businesses on Kejetia Online Mall, a Ghana-focused online marketplace for browsing listings and contacting vendors directly.",
+    title: "Buy, Sell & Find Jobs in Ghana | Kejetia Online Mall",
+    description: "Shop products from Ghanaian vendors, discover local businesses and find jobs in Ghana with Kejetia Online Mall. Contact vendors directly to arrange purchases.",
     images: [
       {
         url: shareImage,
         width: 1200,
         height: 630,
-        alt: "Kejetia Online Mall official logo"
+        alt: "Kejetia Online Mall — the best place to buy and sell in Ghana, with jobs in Ghana"
       }
     ]
   }
@@ -97,7 +105,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#FF5A00"
+  themeColor: "#F36F21"
 };
 
 export default function RootLayout(props: { children: React.ReactNode }) {
@@ -108,7 +116,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
         <link rel="ard" href="/.well-known/ard.json" />
         {/* Use the system font stack to avoid a render-blocking third-party font stylesheet. */}
       </head>
-      <body><DisplayPreferencesBootstrap /><PwaRegister /><PwaInstallPrompt /><PwaPushNotifications /><RouteAwareWorkspaceUi /><AppLockGuard /><MarketplaceAnalyticsTracker /><MetaPixelTracker />{children}<SupportButton /><BackToTopButton /></body>
+      <body><PwaRegister /><PwaInstallPrompt /><PwaPushNotifications /><CookieConsentBanner /><RouteAwareWorkspaceUi /><AppLockGuard /><MarketplaceAnalyticsTracker /><MetaPixelTracker />{children}<SupportButton /><BackToTopButton /></body>
     </html>
   );
 }

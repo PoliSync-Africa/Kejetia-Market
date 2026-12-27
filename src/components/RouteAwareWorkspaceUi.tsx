@@ -95,7 +95,7 @@ export default function RouteAwareWorkspaceUi() {
     };
   }, [pathname]);
 
-  return pathname !== "/" ? (
+  return pathname !== "/" && pathname !== "/jobs" && !pathname.startsWith("/jobs/") ? (
     <GlobalWorkspaceMenu accessMode={accessMode} staffPermissions={staffPermissions} initialLanguage={language} />
   ) : null;
 }

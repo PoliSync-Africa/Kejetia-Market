@@ -69,7 +69,7 @@
 .seller-wizard-form,
 .seller-wizard-form section,
 .seller-wizard-form label,
-.seller-phone-verification,
+.seller-email-verification,
 .seller-onboarding-kyc-panel {
   min-width: 0;
 }
@@ -120,7 +120,7 @@
   min-width: 0;
   width: 100%;
 }
-.seller-phone-verification > .button,
+.seller-email-verification > .button,
 .seller-wizard-footer .button {
   min-height: 44px;
 }
@@ -208,10 +208,10 @@
   .seller-type-card.is-selected {
     padding: 13px;
   }
-  .seller-phone-verification {
+  .seller-email-verification {
     padding: 12px;
   }
-  .seller-phone-verification > .button,
+  .seller-email-verification > .button,
   .seller-wizard-footer > .button,
   .seller-wizard-footer-right > .button {
     width: 100%;
@@ -801,7 +801,7 @@
   background: linear-gradient(90deg, #ff8a24 0%, #ed5b00 100%) !important;
 }
 
-.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-phone-verification,
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-email-verification,
 .app-page.account-auth-wallpaper.seller-registration-wallpaper .contact-verification-panel,
 .app-page.account-auth-wallpaper.seller-registration-wallpaper .password-requirements,
 .app-page.account-auth-wallpaper.seller-registration-wallpaper .legal-consent-panel,
@@ -820,7 +820,7 @@
   overflow-wrap: anywhere !important;
 }
 
-.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-phone-verification h3,
+.app-page.account-auth-wallpaper.seller-registration-wallpaper .seller-email-verification h3,
 .app-page.account-auth-wallpaper.seller-registration-wallpaper .form-section-title,
 .buyer-signup-page .legal-consent-panel h2,
 .buyer-signup-page .password-requirements > strong {
@@ -1309,3 +1309,37 @@
 .app-page.account-auth-wallpaper.buyer-signup-page .registration-footer svg {
   color: #b84300 !important;
 }
+
+/* Same-account optional shop choice cards. */
+.seller-onboarding-choice{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-width:0;
+  padding:14px;
+  border:1px solid #D7DCE2;
+  border-radius:12px;
+  background:#fff;
+  color:#202124;
+  text-align:left;
+  cursor:pointer;
+}
+.seller-onboarding-choice.is-selected{
+  border-color:#F36F21;
+  box-shadow:0 0 0 1px #F36F21;
+  background:#FFF8F2;
+}
+.seller-onboarding-choice>span{display:grid;flex:1;gap:4px;min-width:0}
+.seller-onboarding-choice strong{font-size:14px;font-weight:600}
+.seller-onboarding-choice small{color:#555;font-size:12px;line-height:1.45}
+.seller-onboarding-choice:focus-visible{outline:2px solid #202124;outline-offset:3px}
+/* Same-account optional shop setup. */
+.optional-label{display:inline-block;margin-left:8px;padding:4px 9px;border:1px solid #F6C7A8;border-radius:999px;color:#B54708;font-size:12px;vertical-align:middle}
+.selling-mode-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.same-number-choice{display:flex!important;grid-template-columns:auto 1fr!important;align-items:flex-start;gap:10px!important}
+.same-number-choice input{margin-top:4px;accent-color:#F36F21}
+.same-number-choice span{display:grid;gap:4px}
+.selling-setup-actions{display:flex;gap:10px;flex-wrap:wrap}
+.selling-setup-actions .button{flex:1 1 180px}
+@media(max-width:600px){.selling-mode-options{grid-template-columns:1fr}.selling-setup-actions{flex-direction:column}.selling-setup-actions .button{width:100%}}

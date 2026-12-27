@@ -1,0 +1,542 @@
+/* 20 Dec 2026: top announcement drift, animated announcement text, simpler product
+   cards, sponsored listings in the grid, and Vendor Centre inventory tools. */
+
+/* Top orange announcement bar: slow drift to the left. */
+html body main.storefront-rebuild-v1 .market-announcement-carousel .kj-announcement-marquee { position: relative !important; gap: 0 !important; padding: 0 !important; overflow: hidden !important; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-viewport { width: 100%; min-width: 0; height: 100%; overflow: hidden; display: flex; align-items: center; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-viewport[data-still="true"] { overflow-x: auto; scrollbar-width: none; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-track { display: flex; flex: 0 0 auto; width: max-content; align-items: center; animation-name: kj-marquee-left; animation-timing-function: linear; animation-iteration-count: infinite; will-change: transform; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-group { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-around; min-width: 100vw; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-item { flex: 0 0 auto; padding: 0 22px; white-space: nowrap; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-item .market-announcement-promo { display: inline-flex !important; align-items: center !important; gap: 8px !important; width: auto !important; max-width: none !important; white-space: nowrap !important; color: #FFFFFF !important; text-decoration: none !important; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-item .market-announcement-promo-copy { display: inline-flex !important; align-items: baseline !important; gap: 8px !important; white-space: nowrap !important; overflow: visible !important; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-item .market-announcement-promo-copy strong,
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-item .market-announcement-promo-copy small { overflow: visible !important; text-overflow: clip !important; white-space: nowrap !important; max-width: none !important; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-playback { position: absolute !important; top: 50% !important; right: 6px !important; left: auto !important; transform: translateY(-50%) !important; z-index: 2; place-items: center; width: 26px !important; height: 26px !important; margin: 0 !important; padding: 0 !important; border: 1px solid rgba(255, 255, 255, .7) !important; border-radius: 4px !important; background: inherit !important; color: #FFFFFF !important; cursor: pointer; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-sponsored-tag { padding: 1px 6px; border: 1px solid rgba(255, 255, 255, .7); border-radius: 3px; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #FFFFFF; }
+@keyframes kj-marquee-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Animated announcement text: text only, white on the orange bar. */
+.kj-text-anim { font-size: inherit; font-weight: 800; color: #FFFFFF; }
+html body main.storefront-rebuild-v1 .kj-announcement-marquee .kj-marquee-sponsored .kj-text-anim { font-size: 13px !important; line-height: 1.2 !important; }
+.kj-text-anim-pulse { animation: kj-text-pulse 2.4s ease-in-out infinite; }
+.kj-text-anim-highlight { animation: kj-text-highlight 2.8s steps(1, end) infinite; }
+.kj-text-anim-wave > span { display: inline-block; animation: kj-text-wave 2.6s ease-in-out infinite; animation-delay: calc(var(--kj-i, 0) * 60ms); }
+@keyframes kj-text-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes kj-text-highlight { 0%, 100% { color: #FFFFFF; } 50% { color: #FFE8A3; } }
+@keyframes kj-text-wave { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-3px); } }
+.kj-text-anim-preview { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; background: #F36F21; border-radius: 4px; }
+
+/* Product cards: contact buttons live on the product view; the card keeps two small text links. */
+html body .product-card .product-card-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 4px; }
+html body .product-card .product-card-links button { min-height: 30px !important; height: auto !important; width: auto !important; padding: 6px 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; font-size: 11.5px !important; font-weight: 600 !important; line-height: 1.2 !important; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+html body .product-card .product-card-links .product-card-link-details { color: #202124; }
+html body .product-card .product-card-links .product-card-link-contact { color: #0F6B38; }
+html body .product-card .product-card-links button:focus-visible { outline: 2px solid #F36F21; outline-offset: 2px; }
+html body .product-card .product-image .kj-sponsored-badge { position: absolute; z-index: 4; display: inline-block !important; left: 8px; bottom: 8px; top: auto; right: auto; padding: 2px 7px; border-radius: 3px; background: #202124; color: #FFFFFF; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.kj-sponsored-card-wrap { display: contents; }
+
+/* Vendor Centre: inventory search, status tabs, quick stock and Boost. */
+.kj-inventory-tools { display: grid; gap: 10px; margin: 0 0 12px; }
+.kj-inventory-tools input[type="search"] { width: 100%; min-height: 44px; }
+.kj-inventory-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.kj-inventory-tabs button { min-height: 36px; padding: 0 12px; border: 1px solid #D1D5DB; border-radius: 4px; background: #FFFFFF; color: #202124; font-size: 12px; font-weight: 600; cursor: pointer; }
+.kj-inventory-tabs button[aria-pressed="true"] { border-color: #F36F21; background: #F36F21; color: #FFFFFF; }
+.kj-inventory-row-head { display: grid !important; grid-template-columns: 52px minmax(0, 1fr); gap: 10px !important; align-items: center; }
+.kj-inventory-thumb { width: 52px; height: 52px; border: 1px solid #E5E7EB; border-radius: 4px; object-fit: cover; background: #F3F4F6; }
+.kj-inventory-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; grid-column: 1 / -1; }
+.inventory-row .kj-stock-stepper { display: inline-flex !important; gap: 0 !important; align-items: center; border: 1px solid #D1D5DB; border-radius: 4px; overflow: hidden; }
+.kj-stock-stepper button { width: 40px; height: 40px; border: 0; background: #F3F4F6; color: #202124; font-size: 18px; font-weight: 700; cursor: pointer; }
+.kj-stock-stepper button:disabled { opacity: .45; cursor: not-allowed; }
+.kj-stock-stepper output { min-width: 54px; padding: 0 8px; text-align: center; font-size: 13px; font-weight: 700; }
+.kj-boost-button { min-height: 40px; padding: 0 14px; border: 1px solid #F36F21; border-radius: 4px; background: #FFFFFF; color: #B4480F; font-size: 12px; font-weight: 700; cursor: pointer; }
+.kj-boost-panel { grid-column: 1 / -1; display: grid; gap: 8px; padding: 12px; border: 1px solid #F36F21; border-radius: 6px; background: #FFF4ED; font-size: 12px; }
+.kj-boost-panel .kj-boost-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.kj-ai-assist-box { display: grid; gap: 8px; margin-top: 10px; }
+.kj-ai-assist-box textarea { width: 100%; min-height: 72px; }
+.kj-mode-toggle { display: inline-flex; border: 1px solid #D1D5DB; border-radius: 4px; overflow: hidden; }
+.kj-mode-toggle button { min-height: 40px; padding: 0 14px; border: 0; background: #FFFFFF; color: #202124; font-size: 13px; font-weight: 600; cursor: pointer; }
+.kj-mode-toggle button[aria-pressed="true"] { background: #F36F21; color: #FFFFFF; }
+.kj-evidence-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 12px; }
+.kj-evidence-list li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid #D1D5DB; border-radius: 4px; }
+.kj-business-events { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.kj-business-events article { padding: 12px; border: 1px solid #E5E7EB; border-radius: 6px; background: #FFFFFF; }
+.kj-business-events article strong { display: block; font-size: 22px; }
+.kj-business-events article small { display: block; color: #4B5563; }
+@media (max-width: 640px) {
+  .inventory-row { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+/* Product details: keep the contact section inside the sheet on narrow phones. */
+html body .product-modal .detail-grid > * { min-width: 0 !important; }
+html body .product-modal .vendor-contact-panel { max-width: 100%; }
+html body .product-modal .vendor-contact-panel .conversation-starters-rail { max-width: 100%; }
+
+/* Vendor listings: name and price on the first line, every tool below it at full width. */
+.inventory-row { grid-template-columns: minmax(0, 1fr) auto !important; }
+.inventory-row > :not(.kj-inventory-row-head):not(b) { grid-column: 1 / -1; min-width: 0; }
+.inventory-row > b { white-space: nowrap; font-size: 13px; }
+.inventory-row .kj-inventory-row-head b { font-size: 13px; }
+.inventory-row .kj-inventory-row-head small { font-size: 11px; }
+
+
+/* Desktop: keep the homepage discovery shortcuts inside the Shark-grey category rail. */
+@media (min-width: 761px) {
+  .kejetia-benefits-strip .trust-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .kejetia-benefits-strip .kejetia-category-mega-wrap {
+    flex: 0 0 auto;
+  }
+  .kejetia-category-promo-links {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(8px, 1.1vw, 18px);
+    flex: 1 1 auto;
+    min-width: 0;
+    color: #fff;
+  }
+  .kejetia-category-promo-title {
+    flex: 1 1 220px;
+    min-width: 0;
+    overflow: hidden;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kejetia-category-promo-link {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 36px;
+    padding: 0 5px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .kejetia-category-promo-link span {
+    color: #ffb36f;
+    font-size: 15px;
+    line-height: 1;
+  }
+  .kejetia-category-promo-link:hover,
+  .kejetia-category-promo-link:focus-visible {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .kejetia-category-promo-link:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  .campaign-deal-flash,
+  .campaign-deal-top,
+  .campaign-deal-best,
+  .campaign-deal-verified {
+    display: none !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1050px) {
+  .kejetia-category-promo-title {
+    display: none;
+  }
+  .kejetia-category-promo-links {
+    gap: 8px;
+  }
+  .kejetia-category-promo-link {
+    font-size: 11px;
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 760px) {
+  .kejetia-category-promo-links {
+    display: none;
+  }
+}
+
+
+/* Category mega-menu final cascade repair.
+   This file is imported after the legacy storefront stylesheets. Keep these
+   selectors scoped to the homepage category menu so unrelated dialogs are untouched. */
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-menu {
+  position: fixed !important;
+  inset: 112px auto auto clamp(8px, 2vw, 24px) !important;
+  width: min(1120px, calc(100vw - 32px)) !important;
+  max-width: calc(100vw - 32px) !important;
+  height: min(620px, calc(100dvh - 132px)) !important;
+  max-height: min(620px, calc(100dvh - 132px)) !important;
+  min-height: 0 !important;
+  grid-template-columns: 238px minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+  overflow: hidden !important;
+  z-index: 2147483003 !important;
+  box-sizing: border-box !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-sidebar,
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-content {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-option-label,
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-option-label *,
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-option > svg {
+  color: #303944 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-option.is-active .kejetia-category-option-label,
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-option.is-active .kejetia-category-option-label > svg {
+  color: #bd3c00 !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-tile {
+  color: #303944 !important;
+  font-size: 12px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-tile-label {
+  display: block !important;
+  max-width: 132px !important;
+  color: #303944 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  -webkit-line-clamp: unset !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-view-all {
+  color: #c74300 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-tile-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  align-items: start !important;
+  gap: 16px 12px !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-tile-image {
+  width: 64px !important;
+  height: 64px !important;
+}
+@media (max-width: 1120px) and (min-width: 761px) {
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-menu {
+    width: calc(100vw - 32px) !important;
+    max-width: calc(100vw - 32px) !important;
+    grid-template-columns: 220px minmax(0, 1fr) !important;
+  }
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-tile-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 760px) {
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-menu {
+    top: 104px !important;
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    max-width: none !important;
+    height: calc(100dvh - 112px) !important;
+    max-height: calc(100dvh - 112px) !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, min(38dvh, 280px)) minmax(0, 1fr) !important;
+  }
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-sidebar {
+    max-height: 38dvh !important;
+  }
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-tile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (min-width: 761px) {
+  html body main.storefront-rebuild-v1 .header-main {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    gap: clamp(4px, .45vw, 8px) !important;
+    padding-inline: 12px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > * {
+    min-width: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .brand-logo-link {
+    flex: 0 0 120px !important;
+    width: 120px !important;
+    max-width: 120px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .brand-logo-link .kejetia-official-logo {
+    width: 120px !important;
+    max-width: 120px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main > .search-bar.kejetia-ai-search-bar {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 180px !important;
+    max-width: 600px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main .header-filter-button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main .storefront-language-wrap {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1120px) {
+  html body main.storefront-rebuild-v1 .header-main .header-support-menu-wrap {
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main .header-support-action {
+    display: inline-flex !important;
+    justify-content: center !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    padding-inline: 0 !important;
+  }
+  html body main.storefront-rebuild-v1 .header-main .header-support-action > span {
+    display: none !important;
+  }
+}
+
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-tile-image-fallback {
+  display: grid !important;
+  width: 100% !important;
+  height: 100% !important;
+  place-items: center !important;
+  border-radius: 50% !important;
+  background: #f2f3f5 !important;
+  color: #697079 !important;
+}
+
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-view-all {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+}
+
+
+/* Category menu interaction polish: keep the trigger out of the open panel and
+   make the View all action persistently visible at narrow and wide widths. */
+html body main.storefront-rebuild-v1 .kejetia-category-mega-trigger[aria-expanded="true"] {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-heading {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-heading > div {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-view-all {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-width: max-content !important;
+  min-height: 36px !important;
+  margin: 0 !important;
+  padding: 7px 10px !important;
+  border: 1px solid #c74300 !important;
+  background: #ffffff !important;
+  color: #c74300 !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-view-all:focus-visible {
+  outline: 2px solid #c74300 !important;
+  outline-offset: 3px !important;
+}
+@media (max-width: 420px) {
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-mega-heading {
+    gap: 6px !important;
+  }
+  html body main.storefront-rebuild-v1 .trust-strip.kejetia-benefits-strip .kejetia-category-view-all {
+    min-height: 32px !important;
+    padding: 6px 7px !important;
+    font-size: 12px !important;
+  }
+}
+
+
+/* Christmas storefront accent: restrained, premium festive motion in Kejetia orange and champagne. */
+.kejetia-category-promo-title.kj-christmas-promo-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+}
+.kj-christmas-promo-tree,
+.kj-christmas-promo-star {
+  display: inline-block;
+  flex: 0 0 auto;
+  color: #F7D58A;
+  font-size: 16px;
+  line-height: 1;
+  transform-origin: center;
+  animation: kejetia-christmas-glint 3.2s ease-in-out infinite;
+}
+.kj-christmas-promo-star {
+  animation-delay: 1.6s;
+  font-size: 18px;
+}
+@keyframes kejetia-christmas-glint {
+  0%, 100% { opacity: 0.72; transform: translateY(0) rotate(0deg) scale(0.94); }
+  50% { opacity: 1; transform: translateY(-2px) rotate(18deg) scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kj-christmas-promo-title,
+  .kj-christmas-promo-tree,
+  .kj-christmas-promo-star {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* Christmas colour direction v2: festive red, evergreen and white.
+   Keep Kejetia's orange as the permanent brand colour outside the seasonal accents. */
+.kj-christmas-wish {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #FFFFFF;
+  font-weight: 650;
+  letter-spacing: .01em;
+  text-wrap: pretty;
+}
+.kj-christmas-wish .kj-christmas-santa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 27px;
+  height: 27px;
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: 50%;
+  background: #C62828;
+  box-shadow: 0 0 0 3px rgba(255,255,255,.08);
+}
+.kejetia-category-promo-title.kj-christmas-promo-title {
+  color: #FFFFFF;
+  text-shadow: 0 1px 1px rgba(0,0,0,.18);
+}
+.kj-christmas-promo-tree,
+.kj-christmas-promo-star {
+  color: #FFFFFF;
+  text-shadow: 0 0 8px rgba(255,255,255,.22);
+}
+.kj-christmas-promo-tree {
+  color: #E7F5EA;
+}
+.kj-christmas-promo-star {
+  color: #FCE8E8;
+}
+.kj-christmas-promo-title::before {
+  content: "";
+  align-self: stretch;
+  width: 3px;
+  flex: 0 0 3px;
+  background: #C62828;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kj-christmas-promo-tree {
+    animation: kejetia-christmas-glint 3.2s ease-in-out infinite;
+  }
+  .kj-christmas-promo-star {
+    animation: kejetia-christmas-glint 3.2s ease-in-out 1.6s infinite;
+  }
+}
+@media (max-width: 760px) {
+  .kj-christmas-wish {
+    gap: 7px;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .kj-christmas-wish .kj-christmas-santa {
+    width: 24px;
+    height: 24px;
+  }
+}
+/* Make all three requested festive colours visible in the desktop category rail. */
+.kejetia-category-promo-title.kj-christmas-promo-title {
+  padding: 6px 9px;
+  background: #146B3A;
+}
+
+
+/* Luxury Christmas motion: a small fish dives through a soft trail of bubbles.
+   Seasonal red, evergreen and white stay contained to the Christmas storefront accent. */
+.kj-christmas-promo-title {
+  position: relative;
+  overflow: visible;
+}
+.kj-christmas-promo-title::after {
+  content: "🐠";
+  display: inline-block;
+  flex: 0 0 auto;
+  margin-left: 5px;
+  color: #FFFFFF;
+  font-size: 17px;
+  line-height: 1;
+  filter: drop-shadow(0 0 5px rgba(255,255,255,.42));
+  transform-origin: 65% 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kj-christmas-promo-title::after {
+    animation: kejetia-fish-dive 4.8s cubic-bezier(.45,.05,.35,.95) infinite;
+  }
+}
+@keyframes kejetia-fish-dive {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: .96; }
+  22% { transform: translate3d(2px, 2px, 0) rotate(8deg) scale(1.02); }
+  44% { transform: translate3d(5px, 9px, 0) rotate(24deg) scale(.94); opacity: .82; }
+  58% { transform: translate3d(7px, 5px, 0) rotate(8deg) scale(.98); }
+  76% { transform: translate3d(3px, -1px, 0) rotate(-5deg) scale(1.03); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kj-christmas-promo-title::after {
+    animation: none !important;
+    transform: none !important;
+  }
+}

@@ -19,6 +19,7 @@ test("sitemap emits absolute canonical URLs for a deliberate public-page allowli
 
   const publicPaths = [
     'path: "/"',
+    'path: "/jobs"',
     'path: "/advertise"',
     'path: "/help"',
     'path: "/legal"',

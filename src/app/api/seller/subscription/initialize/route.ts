@@ -4,6 +4,7 @@ import { getDatabase } from "@/lib/mongodb";
 import { makeReference } from "@/lib/payments";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
+import { isAwaitingFirstListing, quoteVendorSubscription } from "@/lib/vendor-subscription-pricing.mjs";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -11,7 +12,7 @@ const NO_STORE = { "Cache-Control": "no-store" };
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to manage your vendor subscription." }, { status: 401, headers: NO_STORE });
-  if (user.role !== "seller" || user.sellerStatus !== "approved") return NextResponse.json({ error: "Only approved Vendor Accounts can subscribe." }, { status: 403, headers: NO_STORE });
+  if (user.role === "staff" || user.sellerStatus !== "approved") return NextResponse.json({ error: "Selling access is required to subscribe." }, { status: 403, headers: NO_STORE });
   if (!user.email) return NextResponse.json({ error: "A verified account email is required for subscription payment." }, { status: 400, headers: NO_STORE });
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) return NextResponse.json({ error: "Paystack checkout is not configured." }, { status: 503, headers: NO_STORE });
@@ -19,15 +20,21 @@ export async function POST(request: Request) {
   const parsed = await readJsonObjectLimited(request, 8 * 1024);
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Invalid subscription plan request." }, { status: parsed.kind === "too_large" ? 413 : 400, headers: NO_STORE });
   const plan = parsed.value.plan === "yearly" ? "yearly" : parsed.value.plan === "monthly" || parsed.value.plan == null ? "monthly" : null;
+  const autoRenewConsent = parsed.value.autoRenewConsent === true;
   if (!plan) return NextResponse.json({ error: "Choose a monthly or yearly subscription plan." }, { status: 400, headers: NO_STORE });
-  const amountGhs = plan === "yearly" ? 1050 : 100;
-  const amountSubunit = amountGhs * 100;
 
   const db = await getDatabase();
   const profiles = db.collection("seller_profiles");
-  const profile = await profiles.findOne({ userId: user._id, status: "approved" }, { projection: { vendorSubscription: 1 } });
+  const profile = await profiles.findOne({ status: "approved", $or: [{ userId: user._id }, { userId: user._id.toString() }] }, { projection: { vendorSubscription: 1 } });
   if (!profile) return NextResponse.json({ error: "An approved vendor profile is required." }, { status: 403, headers: NO_STORE });
   const now = new Date();
+  if (isAwaitingFirstListing(profile.vendorSubscription)) {
+    return NextResponse.json({ error: "Your 30-day free trial starts when your first listing is approved. No subscription payment is due yet." }, { status: 409, headers: NO_STORE });
+  }
+  // The server, not the browser, decides which price applies to this vendor.
+  const quote = quoteVendorSubscription(profile.vendorSubscription, plan, now);
+  const amountGhs = quote.amountGhs;
+  const amountSubunit = amountGhs * 100;
   const payments = db.collection("vendor_subscription_payments");
   const pending = await payments.findOne({
     userId: user._id,
@@ -42,7 +49,7 @@ export async function POST(request: Request) {
     // Do not expose a verification reference for a checkout that still has a
     // live provider URL. The seller can resume it by selecting its original plan.
     if (pendingPlan !== plan) return NextResponse.json({ error: "A checkout for the other subscription plan is already pending. Select its original plan to resume it, or verify/reconcile it before switching plans." }, { status: 409, headers: NO_STORE });
-    if (typeof pending.checkoutUrl === "string" && /^https:\/\/checkout\.paystack\.com\//.test(pending.checkoutUrl)) {
+    if (typeof pending.checkoutUrl === "string" && /^https:\/\/checkout\.paystack\.com\//.test(pending.checkoutUrl) && Number(pending.amountSubunit) === amountSubunit) {
       return NextResponse.json({ reference: pending.reference, authorizationUrl: pending.checkoutUrl, resumed: true }, { headers: NO_STORE });
     }
     return NextResponse.json({ error: "An earlier subscription payment is still unresolved. Verify this payment below before starting another checkout.", reference: pending.reference }, { status: 409, headers: NO_STORE });
@@ -77,7 +84,7 @@ export async function POST(request: Request) {
     await locks.deleteOne({ _id: user._id, leaseUntil: lockUntil });
     const pendingPlan = pendingAfterLock.plan === "yearly" ? "yearly" : "monthly";
     if (pendingPlan !== plan) return NextResponse.json({ error: "A checkout for the other subscription plan is already pending. Select its original plan to resume it, or verify/reconcile it before switching plans." }, { status: 409, headers: NO_STORE });
-    if (typeof pendingAfterLock.checkoutUrl === "string" && /^https:\/\/checkout\.paystack\.com\//.test(pendingAfterLock.checkoutUrl)) {
+    if (typeof pendingAfterLock.checkoutUrl === "string" && /^https:\/\/checkout\.paystack\.com\//.test(pendingAfterLock.checkoutUrl) && Number(pendingAfterLock.amountSubunit) === amountSubunit) {
       return NextResponse.json({ reference: pendingAfterLock.reference, authorizationUrl: pendingAfterLock.checkoutUrl, resumed: true }, { headers: NO_STORE });
     }
     return NextResponse.json({ error: "An earlier subscription payment is still unresolved. Verify this payment below before starting another checkout.", reference: pendingAfterLock.reference }, { status: 409, headers: NO_STORE });
@@ -86,7 +93,8 @@ export async function POST(request: Request) {
   const reference = makeReference("vendor-sub", user._id);
   try {
     await payments.insertOne({
-      reference, userId: user._id, provider: "paystack", plan, amountSubunit, amountGhs,
+      reference, userId: user._id, provider: "paystack", plan, pricingTier: quote.tier, introductorySlot: quote.introductorySlot, amountSubunit, amountGhs,
+      autoRenewConsent, autoRenewConsentAt: autoRenewConsent ? now : null, autoRenewConsentVersion: autoRenewConsent ? "vendor-card-auto-renewal-v1" : null,
       currency: "GHS", status: "initializing", createdAt: now, updatedAt: now
     });
   } finally {
@@ -115,7 +123,7 @@ export async function POST(request: Request) {
         currency: "GHS",
         reference,
         callback_url: callbackUrl,
-        metadata: { purpose: "vendor_subscription", plan, vendorUserId: user._id.toString(), amountGhs }
+        metadata: { purpose: "vendor_subscription", plan, pricingTier: quote.tier, vendorUserId: user._id.toString(), amountGhs }
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(10000)
@@ -133,5 +141,5 @@ export async function POST(request: Request) {
   await payments.updateOne({ reference, status: "initializing" }, {
     $set: { status: "pending", checkoutUrl: checkout, accessCode: payload.data?.access_code || null, initializedAt: new Date(), updatedAt: new Date() }
   });
-  return NextResponse.json({ reference, authorizationUrl: checkout }, { headers: NO_STORE });
+  return NextResponse.json({ reference, authorizationUrl: checkout, amountGhs, pricingTier: quote.tier }, { headers: NO_STORE });
 }

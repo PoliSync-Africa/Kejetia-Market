@@ -66,6 +66,8 @@ test("Super Admin dashboard includes consent-aware Meta Pixel diagnostics withou
   assert.match(statusCard, /kejetia-meta-pixel-status/);
   assert.doesNotMatch(statusCard, /kejetia-meta-pixel-retry/);
   assert.match(statusCard, /Open public storefront/);
+  assert.match(statusCard, /href="https:\/\/kejetiaonlinemall\.com\/" target="_blank" rel="noopener noreferrer"/);
+  assert.match(statusCard, /Enable advertising consent/);
   assert.match(statusCard, /advertising consent/);
   assert.match(statusCard, /Private admin page views and workspace URLs are excluded from Meta PageView tracking/);
 });

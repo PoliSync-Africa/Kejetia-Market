@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
+import { ObjectId } from "mongodb";
+import { LIVE_AD_STATUSES, adCtaHref, adCtaLabel, normalizeAdCta } from "@/lib/advertising-rules.mjs";
+import { isBoostCampaign, normalizeTextAnimation } from "@/lib/kejetia-assist-rules.mjs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -25,6 +28,10 @@ const PUBLIC_CAMPAIGN_FIELDS = {
   creativeUrl: 1,
   creativeText: 1,
   destinationUrl: 1,
+  ctaType: 1,
+  ctaTarget: 1,
+  textAnimation: 1,
+  boostProductId: 1,
   startAt: 1,
   endAt: 1,
   status: 1,
@@ -35,7 +42,8 @@ const PUBLIC_CAMPAIGN_FIELDS = {
 /**
  * Public homepage feed. Only campaigns that have passed human approval,
  * have completed payment or received an explicit audited Super Admin fee waiver, and are inside their approved flight window may render.
- * Never expose advertiser contact details, internal notes, or billing records.
+ * Only the action the advertiser chose for shoppers (website, message, call or WhatsApp) is exposed;
+ * never other advertiser contact details, internal notes, or billing records.
  */
 export async function GET() {
   try {
@@ -43,7 +51,8 @@ export async function GET() {
     const db = await getDatabase();
     const items = await db.collection("advertising_campaigns")
       .find({
-        status: "approved",
+        // Paid campaigns are stored as active or scheduled; free (waived) ones stay approved.
+        status: { $in: [...LIVE_AD_STATUSES] },
         billingStatus: { $in: ["paid", "admin_comped"] },
         pricingApprovedAt: { $exists: true, $ne: null },
         startAt: { $lte: now },
@@ -54,17 +63,30 @@ export async function GET() {
       .sort({ startAt: 1, createdAt: 1 })
       .toArray();
 
-    const campaigns = items.map((item) => ({
+    // A boost shows only while its listing is still live and in stock; the product card itself comes from the public catalogue.
+    const boostIds = items.filter(isBoostCampaign).map((item) => new ObjectId(String(item.boostProductId)));
+    const liveBoostProducts = boostIds.length
+      ? new Set((await db.collection("products").find({ _id: { $in: boostIds }, status: "active", stock: { $gt: 0 } }, { projection: { _id: 1 } }).toArray()).map((product) => product._id.toString()))
+      : new Set<string>();
+    const campaigns = items.filter((item) => !isBoostCampaign(item) || liveBoostProducts.has(String(item.boostProductId))).map((item) => {
+      const cta = normalizeAdCta(item);
+      return {
       id: item._id.toString(),
       name: typeof item.name === "string" ? item.name : "Sponsored campaign",
       placement: typeof item.placement === "string" ? item.placement : "",
       objective: typeof item.objective === "string" ? item.objective : "",
       creativeUrl: publicCreativeUrl(item.creativeUrl),
       creativeText: typeof item.creativeText === "string" ? item.creativeText : "",
+      textAnimation: item.placement === "top_strip" ? normalizeTextAnimation(item.textAnimation) : "none",
+      boostProductId: isBoostCampaign(item) ? String(item.boostProductId) : "",
       destinationUrl: typeof item.destinationUrl === "string" ? item.destinationUrl : "",
+      ctaType: cta.ok ? cta.ctaType : "website",
+      ctaLabel: adCtaLabel(cta.ok ? cta.ctaType : "website"),
+      ctaHref: adCtaHref(item),
       startAt: item.startAt instanceof Date ? item.startAt.toISOString() : "",
       endAt: item.endAt instanceof Date ? item.endAt.toISOString() : ""
-    }));
+      };
+    });
 
     return NextResponse.json({ campaigns }, {
       headers: { "Cache-Control": "public, max-age=30, stale-while-revalidate=60" }

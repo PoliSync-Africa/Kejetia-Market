@@ -43,10 +43,12 @@ test("verification attempts are throttled and sensitive account numbers are not 
   assert.doesNotMatch(payoutRoute, /accountNumber:\s*accountNumber\s*,\s*status:\s*"verified"/);
 });
 
-test("seller interface offers bank verification and explains Mobile Money remains pending", () => {
-  assert.match(payoutPage, /Verify bank account ownership/);
-  assert.match(payoutPage, /method: "POST"/);
-  assert.match(payoutPage, /it does not prove the wallet\\?\x27s registered owner|Wallet ownership is not yet confirmed/);
+test("seller interface explains direct customer payments and separates Kejetia platform charges", () => {
+  assert.match(payoutPage, /Customers pay you directly/);
+  assert.match(payoutPage, /confirm payment yourself/i);
+  assert.match(payoutPage, /Payments to Kejetia are separate/);
+  assert.match(payoutPage, /vendor subscriptions and paid promotions/i);
+  assert.doesNotMatch(payoutPage, /Verify bank account ownership|eligible for settlement review|held pending delivery/i);
 });
 
 test("bank verification derives expected identity from the approved seller profile", () => {

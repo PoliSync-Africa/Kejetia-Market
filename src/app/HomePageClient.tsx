@@ -1,29 +1,54 @@
 "use client";
+import { getResponsiveHeroImageSrcSet, getResponsiveHeroImageUrl } from "@/lib/hero-images.mjs";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import MarketplaceHeader from "@/components/MarketplaceHeader";
+import MarketplaceFooter from "@/components/MarketplaceFooter";
+import MarketplaceSupportMenu from "@/components/MarketplaceSupportMenu";
+import MarketplaceMessagesLink from "@/components/MarketplaceMessagesLink";
+import { useMarketplaceSession } from "@/hooks/useMarketplaceSession";
+import "./marketplace-header-frame.css";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bike, Building2, Crown, Megaphone, Globe,
   Clock3, ChevronDown, Headphones, Heart, Lamp, Laptop, Menu, Mic, ImagePlus, Plus, LoaderCircle, Volume2, Send, MessageCircle,
   PackageCheck, Phone, Search, SlidersHorizontal, ShieldCheck, Shirt, ShoppingBag, ShoppingBasket,
   Smartphone, Sparkles, Star, Store, Truck, UserRound, LogIn, X, Settings, CircleHelp, Flag, Accessibility, LogOut, LayoutGrid,
-  ChevronRight, CreditCard, FileText, Cookie, Mail, LockKeyhole
+  FileText
 } from "lucide-react";
 import { categories } from "@/data/products";
+import { getCategoryPhotography } from "@/data/category-photography";
+import { normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 import type { Product } from "@/data/products";
 import MarketplaceImage from "@/components/MarketplaceImage";
+import MarketplaceAnnouncementPanel from "@/components/MarketplaceAnnouncementPanel";
+import MarketplaceAnnouncementMarquee, { AnimatedAnnouncementText } from "@/components/MarketplaceAnnouncementMarquee";
+import SponsoredCardTracker from "@/components/SponsoredCardTracker";
+import { sponsoredSlotPositions } from "@/lib/kejetia-assist-rules.mjs";
 import AdvertisingTrackedLink from "@/components/AdvertisingTrackedLink";
 import VisitorSignInPrompt from "@/components/VisitorSignInPrompt";
+import MobileCollections from "@/components/mobile/MobileCollections";
+import MobileServicesFooter from "@/components/mobile/MobileServicesFooter";
+import MobileBottomNav from "@/components/mobile/MobileBottomNav";
+import MobileCategoryRail from "@/components/mobile/MobileCategoryRail";
+import { MOBILE_MENU_EVENT } from "@/lib/mobile-navigation.mjs";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
+import { isHomeHeroSwipe } from "@/lib/carousel-swipe.mjs";
+import { SAVED_ITEM_LIFESPAN_MS, SAVED_PRODUCT_TIMES_KEY, SAVED_PRODUCTS_KEY, pruneSavedItems, restoreSavedItems, toggleSavedItem } from "@/lib/saved-items.mjs";
+import { PREFERENCE_STORAGE_KEY, emptyPreferences, parsePreferences, rankProductsByPreference, recordProductView } from "@/lib/storefront-preferences.mjs";
+import WorkspaceMenuContent from "@/components/WorkspaceMenuContent";
+import WorkspaceMenuHeader from "@/components/WorkspaceMenuHeader";
 import { getPromotionLabel } from "@/lib/product-pricing";
 import { trackMarketplaceEvent } from "@/lib/analytics-client";
 
 const iconMap: Record<string, typeof Smartphone> = {
   smartphone: Smartphone, shirt: Shirt, lamp: Lamp, laptop: Laptop, sparkles: Sparkles,
   "shopping-basket": ShoppingBasket, refrigerator: PackageCheck, bike: Bike,
-  baby: Heart, car: Truck, book: PackageCheck, "health-beauty": Sparkles,
-  "pet-supplies": Heart, "office-supplies": Laptop, "jewelry-watches": Clock3,
-  "garden-outdoors": Bike, furniture: Lamp, "food-drinks": ShoppingBasket
+  baby: Heart, car: Truck, book: FileText, "health-beauty": ShieldCheck,
+  "pet-supplies": Star, "office-supplies": Building2, "jewelry-watches": Clock3,
+  "garden-outdoors": Flag, furniture: Store, "food-drinks": ShoppingBag
 };
 
 type Language = "en" | "tw" | "fr";
@@ -60,17 +85,27 @@ const translations: Record<Language, Record<string, string>> = {
     loadingProducts:"Chargement des produits…", loadingProductsDescription:"Veuillez patienter pendant le chargement des annonces actives des vendeurs approuvés.", catalogueUnavailable:"Produits temporairement indisponibles", catalogueUnavailableDescription:"Nous ne pouvons pas charger le catalogue pour le moment. Veuillez réessayer.", retry:"Réessayer", emptyCatalogueTitle:"Aucun produit publié pour le moment", emptyCatalogueDescription:"Il n’y a actuellement aucune annonce active de vendeurs approuvés. Revenez bientôt ou commencez à vendre sur Kejetia Online Mall.", noMatches:"Aucun résultat pour le moment", tryAnother:"Essayez une autre recherche ou explorez toutes les catégories.", showAll:"Afficher tous les produits"
   }
 };
-Object.assign(translations.en, {"premiumBrandDeal":"PREMIUM BRAND DEAL","discoverMore":"Discover more","premiumPromotion":"PREMIUM PROMOTION","shopSmartSaveMore":"Shop Smart, Save More","welcomeDeals":"Welcome Deals","favouriteMarketplace":"Your favourite marketplace","greatProductsSpecialPrices":"Great products at special prices","shopNow":"Shop now","filterProducts":"Filter products","allCategoriesOption":"All categories","allBrands":"All brands","vendorType":"Vendor type","allBusinessTypes":"All business types","retail":"Retail","wholesale":"Wholesale","suppliers":"Suppliers","manufacturers":"Manufacturers","priceRange":"Price range (GH₵)","minimumPrice":"Minimum price in Ghana cedis","maximumPrice":"Maximum price in Ghana cedis","minimumRating":"Minimum rating","anyRating":"Any rating","stars4":"4 stars & up","stars3":"3 stars & up","stars2":"2 stars & up","availability":"Availability","allAvailability":"All availability","inStock":"In stock","soldOut":"Sold out","discountedOnly":"Discounted products only","sortProducts":"Sort products","applyFilters":"Apply filters","clearFilters":"Clear all filters","caughtUp":"You’re all caught up. New order, account and platform updates will appear here.","loadingNotifications":"Loading notifications…","loadOlder":"Load older notifications","savedItems":"Saved items","noSaved":"No saved items yet","tapHeart":"Tap the heart on a product to keep it here.","exploreProducts":"Explore products","continueShopping":"Continue shopping","welcome":"Welcome to Kejetia Online Mall","signInToAccess":"Sign in to access your personal account.","createAccount":"Create account","joinMarketplace":"Join Kejetia Online Mall","switchAccount":"Switch Account","buyerAccount":"Buyer Account","manageOrders":"Shop and manage your orders","vendorAccount":"Vendor Account","openWorkspace":"Open vendor workspace","businessAccount":"Business Account","createBusiness":"Create a Business Account","settingsPrivacy":"Settings & privacy","helpSupport":"Help and support","reportProblem":"Report a problem","accessibility":"Display & Accessibility","logOut":"Log out","privacy":"Privacy","terms":"Terms","advertising":"Advertising","adChoices":"Ad Choices","cookies":"Cookies","more":"More","premiumDeals":"Premium Brand Deals","premiumSubtitle":"Top brands, exclusive offers and limited-time deals on Kejetia Market.","advertiseBrand":"Advertise your brand","savingsTitle":"Big Savings on Top Brands","savingsSubtitle":"Shop quality products from trusted brands on Kejetia Market.","shopDeals":"Shop Deals Now","promotedProducts":"Promoted Products","discoverProducts":"Discover Products","sponsoredPlacement":"Sponsored placement","promotedWillAppear":"Promoted products will appear here","approvedPlacements":"Approved sponsored placements appear here. Browse the marketplace for current listings.","videoAds":"Video Ads","dedicatedVideo":"Dedicated video ads","approvedVideos":"Approved video campaigns will appear here, separately from image placements.","promoteVideo":"Promote with video","examplePlacement":"EXAMPLE PLACEMENT","fashionStyle":"Fashion for Every Style","topElectronics":"Top Electronics","homeBeauty":"Home & Beauty Essentials","advertiseHere":"Advertise here","preview":"Preview","heroDescription":"Discover everyday essentials, new favourites and local brands — all in one place.","shopConfidence":"Shop with confidence","checkout":"Convenient checkout","moreChoice":"More choice, one place","nearbyVendors":"From vendors near you","availableProducts":"Discover products available from marketplace vendors.","dealTag":"THE EVERYDAY EDIT","dealHeadline1":"Little upgrades.","dealHeadline2":"Lovely prices.","dealDescription":"Find something useful, beautiful or just a little unexpected.","shopTheEdit":"Shop the edit","goodThings":"GOOD THINGS","betterShopping":"A better way to shop","vendorTransparency":"Vendor and product transparency","deliveryOptions":"Delivery options","checkoutDetails":"Details at checkout","flexiblePayments":"Flexible payments","paymentOptions":"Payment options as available","hereToHelp":"Here to help","supportWhenNeeded":"Support when you need it","loadingMore":"Loading products…","loadMoreProducts":"Load more products","loadMoreResults":"Load more results","saveProduct":"Save product","removeSaved":"Remove from saved items","newListing":"New listing","verifiedBusiness":"Verified business","addToCart":"Add to cart","addAnother":"Add another","inCart":"in cart","closeProductDetails":"Close product details","viewPhoto":"View product photo","productPhoto":"Photo","upToFivePhotos":"Up to 5 product photos","listedOnKejetia":"Listed on Kejetia Online Mall","ratingsReviews":"Ratings & reviews","noReviews":"No customer reviews yet","readReviews":"Read reviews","productDescriptionMissing":"Product description has not been provided by the vendor yet. Contact the vendor for more product specifications before ordering.","chooseSize":"Choose size","chooseColour":"Choose colour","availabilityLabel":"Availability","outOfStockNow":"Currently out of stock","checkAvailability":"Check availability with vendor","condition":"Condition","vendorSpecified":"Vendor specified","sku":"SKU","notProvided":"Not provided","warranty":"Warranty","asStatedVendor":"As stated by vendor","delivery":"Delivery","deliveryCheckout":"Options and fees shown at checkout","chooseSizeFirst":"Choose a size first.","chooseColourFirst":"Choose a colour first.","outOfStock":"Out of stock","saveWishlist":"Save to wishlist","savedWishlist":"Saved to wishlist","customerFeedback":"CUSTOMER FEEDBACK","similarProducts":"Similar products","moreFinds":"More finds from across the marketplace.","customerCare":"Customer care","helpCentre":"Help centre","customerSupport":"Customer support","trackOrder":"Track an order","returnsRefunds":"Returns & refunds","getInTouch":"Get in touch","enquiries":"Enquiries","disputes":"Disputes","support":"Support","forBusiness":"For business","becomeVendor":"Become a vendor on Kejetia Online Mall","vendorGuide":"Vendor guide","vendorPolicies":"Vendor policies","legal":"Legal","privacyPolicy":"Privacy policy","cookiePreferences":"Cookie preferences","allPolicies":"All policies","socialMedia":"Social media","whatsappSupport":"WhatsApp Support","allRightsReserved":"All rights reserved.","legalPolicies":"Legal & policies","viewCart":"View cart","cart":"Cart","filters":"Filters","closeMessage":"Dismiss message","quickNavigation":"Quick navigation","currentSpecialOffers":"SPECIAL OFFERS","currentNewArrivals":"NEW ARRIVALS","currentSavings":"BIG SAVINGS ON TOP BRANDS","shopToday":"SHOP TODAY!","discoverKejetia":"Discover great finds at Kejetia Online Mall","vendorsAcrossGhana":"Shop from vendors across Ghana","promoteBusiness":"Promote your business on Kejetia Online Mall","openWorkspaceMenu":"Open workspace menu","closeWorkspaceMenu":"Close workspace menu","workspaceOverview":"Workspace overview","settingsSecurity":"Settings & security","trackMyOrders":"Track my orders","exploreMarketplace":"Explore marketplace","termsConditions":"Terms & conditions","scrollCategoriesBack":"Scroll categories backward","scrollCategoriesForward":"Scroll categories forward","priceMinShort":"Min","priceMaxShort":"Max","unread":"unread","savedCount":"saved","mainNavigation":"Main navigation","chooseLanguage":"Choose language","allCategories":"All Categories","allProducts":"All products","home":"Home","shop":"Shop","category":"Category","brand":"Brand","marketplace":"Marketplace","browseProducts":"Browse products","noSponsoredPromotions":"No sponsored promotions currently available","notifications":"Notifications","sponsored":"Sponsored","sponsoredPromotions":"Sponsored promotions","spotlight":"KEJETIA SPOTLIGHT","worthLook":"Worth a closer look","viewMore":"View more","viewProducts":"View products","viewProductDetails":"View details for","clearProductDetails":"Clear product details","knowWhatYouBuy":"Know what you’re buying","startSelling":"Start selling","openBusinessWorkspace":"Open business workspace","vendorStatus":"Vendor status","outOfFive":"out of 5","ratingsReviewsCount":"ratings/reviews","listingRatingsOnly":"This listing reports existing ratings, but written customer reviews are not currently available to display.","noPublishedReviews":"No customer reviews have been published for this product yet.","contactSellerHeading":"Contact seller to arrange purchase","contactSellerInstruction":"Confirm availability, product options, delivery and payment directly with the seller before you agree to buy.","callSeller":"Call seller","whatsappSeller":"WhatsApp seller","messageSeller":"Message seller"});
-Object.assign(translations.tw, {"premiumBrandDeal":"BRAND AKƐSE HO DAWURUBƆ","discoverMore":"Hwe pii","premiumPromotion":"DAWURUBƆ TITIRIW","shopSmartSaveMore":"Tɔ wɔ nyansa mu, siesie sika pii","welcomeDeals":"Akwaaba mfaso","favouriteMarketplace":"Gua a w’ani gye ho","greatProductsSpecialPrices":"Nneɛma pa wɔ boɔ soronko mu","shopNow":"Tɔ seesei","filterProducts":"Paw nneɛma","allCategoriesOption":"Akuw nyinaa","allBrands":"Brand nyinaa","vendorType":"Adetɔnfoɔ su","allBusinessTypes":"Adwuma su nyinaa","retail":"Atɔnnee","wholesale":"Atɔn pii","suppliers":"Nneɛma a wɔde ma","manufacturers":"Nneɛma yɛfoɔ","priceRange":"Boɔ (GH₵)","minimumPrice":"Boɔ a ɛba fam wɔ Ghana sidi mu","maximumPrice":"Boɔ a ɛkorɔn wɔ Ghana sidi mu","minimumRating":"Nkyerɛkyerɛmu a ɛba fam","anyRating":"Nkyerɛkyerɛmu biara","stars4":"Nsoromma 4 anaa nea ɛboro so","stars3":"Nsoromma 3 anaa nea ɛboro so","stars2":"Nsoromma 2 anaa nea ɛboro so","availability":"Nea ɛwɔ hɔ","allAvailability":"Nea ɛwɔ hɔ nyinaa","inStock":"Ɛwɔ hɔ","soldOut":"Atɔn awie","discountedOnly":"Nneɛma a ne bo ate nko ara","sortProducts":"Hyehyɛ nneɛma","applyFilters":"Fa nea woapaw no di dwuma","clearFilters":"Pepa nea woapaw nyinaa","caughtUp":"Woawie amanneɛbɔ a ɛwɔ hɔ. Order ne account ho nsɛm foforo bɛda ha.","loadingNotifications":"Yɛrehwehwɛ amanneɛbɔ…","loadOlder":"Kyerɛ amanneɛbɔ dedaw","savedItems":"Nneɛma a woakora so","noSaved":"Wonnsiee nneɛma biara","tapHeart":"Mia koma no wɔ ade bi so na fa sie ha.","exploreProducts":"Hwe nneɛma","continueShopping":"Kɔ so tɔ nneɛma","welcome":"Akwaaba wɔ Kejetia Online Mall","signInToAccess":"Hyɛ mu na hwɛ w’ankasa account.","createAccount":"Bɔ account","joinMarketplace":"Bɛka Kejetia Online Mall ho","switchAccount":"Sesa account","buyerAccount":"Ɔtɔfoɔ account","manageOrders":"Tɔ nneɛma na hwɛ wo order","vendorAccount":"Adetɔnfoɔ account","openWorkspace":"Bue adetɔnfoɔ adwumayɛbea","businessAccount":"Adwuma account","createBusiness":"Bɔ adwuma account","settingsPrivacy":"Nhyehyɛe ne kokoamsɛm","helpSupport":"Mmoa ne wɔn a wɔboa","reportProblem":"Bɔ ɔhaw bi ho amanneɛ","accessibility":"Hwɛ ne sɛnea wobetumi de adi dwuma","logOut":"Fi mu","privacy":"Kokoamsɛm","terms":"Mmara","advertising":"Dawurubɔ","adChoices":"Dawurubɔ a wopaw","cookies":"Cookies","more":"Pii","premiumDeals":"Brand akɛse ho mfaso","premiumSubtitle":"Brand a agye din, mfaso soronko ne deal a bere sua wɔ Kejetia Market.","advertiseBrand":"Bɔ wo brand ho dawuru","savingsTitle":"Mfaso kɛse wɔ Brand Akɛse so","savingsSubtitle":"Tɔ nneɛma pa fi brand a wogye wɔn di wɔ Kejetia Market.","shopDeals":"Tɔ mfaso no seesei","promotedProducts":"Nneɛma a wɔahyɛ ho nkuran","discoverProducts":"Hwe nneɛma","sponsoredPlacement":"Dawurubɔ beae","promotedWillAppear":"Nneɛma a wɔahyɛ ho nkuran bɛda ha","approvedPlacements":"Dawurubɔ a wɔagye atom bɛda ha. Hwe gua no so nneɛma a ɛwɔ hɔ seesei.","videoAds":"Video dawurubɔ","dedicatedVideo":"Video dawurubɔ beae","approvedVideos":"Video dawurubɔ a wɔagye atom bɛda ha, a wɔayi afi mfonini dawurubɔ ho.","promoteVideo":"Fa video bɔ dawuru","examplePlacement":"BEA A WOBETUMI DE DAWURU","fashionStyle":"Ntade a ɛfata wo su","topElectronics":"Mfiri a ɛyɛ fɛ","homeBeauty":"Fie ne ahosiesie nneɛma","advertiseHere":"Bɔ dawuru ha","preview":"Hwɛ sɛnea ɛbɛyɛ","heroDescription":"Hwe da biara nneɛma, nea ɛyɛ foforo ne mpɔtam hɔ brand wɔ beae baako.","shopConfidence":"Tɔ wɔ ahotoso mu","checkout":"Tua ka wɔ ɔkwan a ɛyɛ mmerɛw so","moreChoice":"Nneɛma pii wɔ beae baako","nearbyVendors":"Fi adetɔnfoɔ a wɔbɛn wo","availableProducts":"Hwe nneɛma a adetɔnfoɔ wɔ wɔ gua yi so.","dealTag":"NNEƐMA A WƆAPAW AMA DA BIARA","dealHeadline1":"Nneɛma nketewa a ɛma wo ani gye.","dealHeadline2":"Boɔ a ɛyɛ fɛ.","dealDescription":"Hwe ade a ɛboa, ɛyɛ fɛ anaa ade foforo a w'ani bɛgye ho.","shopTheEdit":"Tɔ nneɛma a wɔapaw no","goodThings":"NNEƐMA PA","betterShopping":"Ɔkwan pa a wɔfa so tɔ nneɛma","vendorTransparency":"Adetɔnfoɔ ne nneɛma ho nsɛm pefee","deliveryOptions":"Akwan a wɔde nneɛma bɛba","checkoutDetails":"Hwɛ nsɛm no bere a worebɔ ka","flexiblePayments":"Akwan ahorow a wobɛtua ka","paymentOptions":"Akwan a ɛwɔ hɔ a wobɛtua ka","hereToHelp":"Yɛwɔ ha sɛ yɛbɛboa","supportWhenNeeded":"Mmoa bere a wuhia","loadingMore":"Yɛreyi nneɛma pii…","loadMoreProducts":"Kyerɛ nneɛma pii","loadMoreResults":"Kyerɛ nea wohwehwɛ no pii","saveProduct":"Fa ade yi sie","removeSaved":"Yi fi nneɛma a woakora so mu","newListing":"Ade foforo","verifiedBusiness":"Adwuma a wɔadi ho adanse","addToCart":"Fa gu kɛntɛn mu","addAnother":"Fa foforo ka ho","inCart":"wɔ kɛntɛn mu","closeProductDetails":"To ade no ho nsɛm mu","viewPhoto":"Hwɛ ade mfonini","productPhoto":"Mfonini","upToFivePhotos":"Wobetumi de mfonini 5 aka ho","listedOnKejetia":"Wɔtɔn no wɔ Kejetia Online Mall","ratingsReviews":"Nkyerɛkyerɛmu ne nsɛm a adetɔfo aka","noReviews":"Adetɔfo nnya nkaeɛ biara","readReviews":"Kenkan nsɛm a wɔaka","productDescriptionMissing":"Adetɔnfoɔ mmaa ade yi ho nsɛm. Bisa adetɔnfoɔ na woanya nneɛma ho nsɛm foforo ansa na woatɔ.","chooseSize":"Paw kɛse","chooseColour":"Paw kɔla","availabilityLabel":"Nea ɛwɔ hɔ","outOfStockNow":"Ɛnni hɔ seesei","checkAvailability":"Bisa adetɔnfoɔ sɛ ɛwɔ hɔ anaa","condition":"Tebea","vendorSpecified":"Adetɔnfoɔ na ɔkyerɛɛ","sku":"SKU","notProvided":"Wɔamfa amma","warranty":"Ahyɛde a ɛbɔ nneɛma ho ban","asStatedVendor":"Sɛnea adetɔnfoɔ aka","delivery":"Nneɛma a wɔde ba","deliveryCheckout":"Akwan ne ka bɛda adi bere a worebɔ ka","chooseSizeFirst":"Di kan paw kɛse bi.","chooseColourFirst":"Di kan paw kɔla bi.","outOfStock":"Ɛnni hɔ","saveWishlist":"Fa gu nneɛma a wopɛ mu","savedWishlist":"Wɔde akora nneɛma a wopɛ mu","customerFeedback":"ADETƆFO NSƐM","similarProducts":"Nneɛma a ɛte sɛ eyi","moreFinds":"Hwe nneɛma foforo wɔ gua no mu.","customerCare":"Adetɔfoɔ mmoa","helpCentre":"Mmoa beae","customerSupport":"Adetɔfoɔ mmoa","trackOrder":"Hwɛ wo order kwan","returnsRefunds":"San de ade kɔ na nya sika","getInTouch":"Wo ne yɛn nkasa","enquiries":"Nsɛm a wobisa","disputes":"Akasakasa","support":"Mmoa","forBusiness":"Ma nnwuma","becomeVendor":"Bɛyɛ adetɔnfoɔ wɔ Kejetia Online Mall","vendorGuide":"Adetɔnfoɔ akwankyerɛ","vendorPolicies":"Adetɔnfoɔ mmara","legal":"Mmara","privacyPolicy":"Kokoamsɛm ho nhyehyɛe","cookiePreferences":"Cookie nhyehyɛe","allPolicies":"Mmara nyinaa","socialMedia":"Nkitahodi sohyɛl media","whatsappSupport":"WhatsApp mmoa","allRightsReserved":"Wɔakora hokwan nyinaa so.","legalPolicies":"Mmara ne nhyehyɛe","viewCart":"Hwɛ kɛntɛn","cart":"Kɛntɛn","filters":"Nneɛma a wobɛpaw","closeMessage":"Pepa nkra no","quickNavigation":"Nkwantin ntɛm","currentSpecialOffers":"MFASO SORONKO","currentNewArrivals":"NNEƐMA FOFORO","currentSavings":"MFASO KƐSE WƆ BRAND AKƐSE SO","shopToday":"TƆ NNEƐMA NNƐ!","discoverKejetia":"Hwe nneɛma pa wɔ Kejetia Online Mall","vendorsAcrossGhana":"Tɔ fi adetɔnfoɔ a wɔwɔ Ghana nyinaa","promoteBusiness":"Bɔ wo adwuma ho dawuru wɔ Kejetia Online Mall","openWorkspaceMenu":"Bue workspace menu","closeWorkspaceMenu":"To workspace menu mu","workspaceOverview":"Workspace ho nsɛm","settingsSecurity":"Nhyehyɛe ne ahobammɔ","trackMyOrders":"Hwɛ me order","exploreMarketplace":"Hwe gua no","termsConditions":"Mmara ne nhyehyɛe","scrollCategoriesBack":"Fa akuw no kɔ n'akyiri","scrollCategoriesForward":"Fa akuw no kɔ anim","priceMinShort":"Boɔ a ɛba fam","priceMaxShort":"Boɔ a ɛkorɔn","unread":"a wɔnnkenkan","savedCount":"wɔakora so","mainNavigation":"Nkwantin ahorow titiriw","chooseLanguage":"Paw kasa","allCategories":"Akuw nyinaa","allProducts":"Nneɛma nyinaa","home":"Fie","shop":"Tɔ nneɛma","category":"Kuw","brand":"Brand","marketplace":"Guadibea","browseProducts":"Hwe nneɛma","noSponsoredPromotions":"Dawurubɔ a wɔatua ho ka nni hɔ seesei","notifications":"Amanneɛbɔ","sponsored":"Wɔatua ho ka","sponsoredPromotions":"Dawurubɔ a wɔatua ho ka","spotlight":"KEJETIA NNEƐMA A ƐDA NSOW","worthLook":"Hwe yiye","viewMore":"Hwe pii","viewProducts":"Hwe nneɛma","viewProductDetails":"Hwɛ ade yi ho nsɛm","clearProductDetails":"Ade ho nsɛm pefee","knowWhatYouBuy":"Hu nea worebɔ ka ama","startSelling":"Fi ase tɔn","openBusinessWorkspace":"Bue adwuma adwumayɛbea","vendorStatus":"Adetɔnfoɔ tebea","outOfFive":"wɔ 5 mu","ratingsReviewsCount":"nkyerɛkyerɛmu/nsɛm","listingRatingsOnly":"Nkyerɛkyerɛmu wɔ ade yi ho, nanso adetɔfo nsɛm a wɔakyerɛw nni hɔ seesei.","noPublishedReviews":"Wɔmmaa adetɔfo nsɛm biara ho kwan sɛ wɔbɛda no adi wɔ ade yi ho.","contactSellerHeading":"Wo ne adetɔnfoɔ kasa fa adetɔ ho","contactSellerInstruction":"Di kan hwɛ sɛ ade no wɔ hɔ, paw ade no su, na wo ne adetɔnfoɔ nyɛ nhyehyɛe wɔ sika tua ne sɛnea wobɛfa ade no.","callSeller":"Frɛ adetɔnfoɔ","whatsappSeller":"WhatsApp adetɔnfoɔ","messageSeller":"Kɔma adetɔnfoɔ nkra"});
-Object.assign(translations.fr, {"premiumBrandDeal":"PUBLICITÉ DE GRANDE MARQUE","discoverMore":"Découvrir davantage","premiumPromotion":"PROMOTION PREMIUM","shopSmartSaveMore":"Achetez malin, économisez plus","welcomeDeals":"Offres de bienvenue","favouriteMarketplace":"Votre marketplace préférée","greatProductsSpecialPrices":"De bons produits à prix spéciaux","shopNow":"Acheter maintenant","filterProducts":"Filtrer les produits","allCategoriesOption":"Toutes les catégories","allBrands":"Toutes les marques","vendorType":"Type de vendeur","allBusinessTypes":"Tous les types d’activité","retail":"Détail","wholesale":"Vente en gros","suppliers":"Fournisseurs","manufacturers":"Fabricants","priceRange":"Fourchette de prix (GH₵)","minimumPrice":"Prix minimum en cedis ghanéens","maximumPrice":"Prix maximum en cedis ghanéens","minimumRating":"Note minimale","anyRating":"Toutes les notes","stars4":"4 étoiles et plus","stars3":"3 étoiles et plus","stars2":"2 étoiles et plus","availability":"Disponibilité","allAvailability":"Toutes les disponibilités","inStock":"En stock","soldOut":"Épuisé","discountedOnly":"Produits remisés uniquement","sortProducts":"Trier les produits","applyFilters":"Appliquer les filtres","clearFilters":"Effacer tous les filtres","caughtUp":"Vous êtes à jour. Les nouvelles commandes et actualités du compte apparaîtront ici.","loadingNotifications":"Chargement des notifications…","loadOlder":"Charger les anciennes notifications","savedItems":"Articles enregistrés","noSaved":"Aucun article enregistré","tapHeart":"Touchez le cœur d’un produit pour l’enregistrer ici.","exploreProducts":"Découvrir les produits","continueShopping":"Continuer les achats","welcome":"Bienvenue sur Kejetia Online Mall","signInToAccess":"Connectez-vous pour accéder à votre compte personnel.","createAccount":"Créer un compte","joinMarketplace":"Rejoindre Kejetia Online Mall","switchAccount":"Changer de compte","buyerAccount":"Compte acheteur","manageOrders":"Acheter et gérer vos commandes","vendorAccount":"Compte vendeur","openWorkspace":"Ouvrir l’espace vendeur","businessAccount":"Compte entreprise","createBusiness":"Créer un compte entreprise","settingsPrivacy":"Paramètres et confidentialité","helpSupport":"Aide et assistance","reportProblem":"Signaler un problème","accessibility":"Affichage et accessibilité","logOut":"Se déconnecter","privacy":"Confidentialité","terms":"Conditions","advertising":"Publicité","adChoices":"Préférences publicitaires","cookies":"Cookies","more":"Plus","premiumDeals":"Offres des grandes marques","premiumSubtitle":"Grandes marques, offres exclusives et promotions à durée limitée sur Kejetia Market.","advertiseBrand":"Faites la publicité de votre marque","savingsTitle":"De grandes économies sur les grandes marques","savingsSubtitle":"Achetez des produits de qualité de marques fiables sur Kejetia Market.","shopDeals":"Découvrir les offres","promotedProducts":"Produits mis en avant","discoverProducts":"Découvrir les produits","sponsoredPlacement":"Emplacement sponsorisé","promotedWillAppear":"Les produits mis en avant apparaîtront ici","approvedPlacements":"Les annonces sponsorisées approuvées apparaîtront ici. Parcourez les produits actuellement disponibles.","videoAds":"Publicités vidéo","dedicatedVideo":"Publicités vidéo dédiées","approvedVideos":"Les campagnes vidéo approuvées apparaîtront ici, séparément des annonces illustrées.","promoteVideo":"Faites la promotion par vidéo","examplePlacement":"EXEMPLE D’EMPLACEMENT","fashionStyle":"La mode pour tous les styles","topElectronics":"Électronique de qualité","homeBeauty":"Maison et beauté","advertiseHere":"Annoncez ici","preview":"Aperçu","heroDescription":"Découvrez les essentiels du quotidien, de nouveaux coups de cœur et des marques locales au même endroit.","shopConfidence":"Achetez en confiance","checkout":"Paiement pratique","moreChoice":"Plus de choix, au même endroit","nearbyVendors":"Des vendeurs près de chez vous","availableProducts":"Découvrez les produits disponibles auprès des vendeurs de la marketplace.","dealTag":"LA SÉLECTION DU QUOTIDIEN","dealHeadline1":"De petites nouveautés.","dealHeadline2":"De jolis prix.","dealDescription":"Trouvez un article utile, beau ou simplement inattendu.","shopTheEdit":"Découvrir la sélection","goodThings":"DE BONNES CHOSES","betterShopping":"Une meilleure façon d’acheter","vendorTransparency":"Transparence des vendeurs et des produits","deliveryOptions":"Options de livraison","checkoutDetails":"Détails au paiement","flexiblePayments":"Paiements flexibles","paymentOptions":"Options de paiement disponibles","hereToHelp":"Nous sommes là pour vous aider","supportWhenNeeded":"De l’aide quand vous en avez besoin","loadingMore":"Chargement des produits…","loadMoreProducts":"Charger plus de produits","loadMoreResults":"Charger plus de résultats","saveProduct":"Enregistrer le produit","removeSaved":"Retirer des articles enregistrés","newListing":"Nouvelle annonce","verifiedBusiness":"Entreprise vérifiée","addToCart":"Ajouter au panier","addAnother":"Ajouter un autre","inCart":"dans le panier","closeProductDetails":"Fermer les détails du produit","viewPhoto":"Voir la photo du produit","productPhoto":"Photo","upToFivePhotos":"Jusqu’à 5 photos du produit","listedOnKejetia":"En vente sur Kejetia Online Mall","ratingsReviews":"Notes et avis","noReviews":"Aucun avis client pour le moment","readReviews":"Lire les avis","productDescriptionMissing":"Le vendeur n’a pas encore fourni de description. Contactez-le pour obtenir plus de détails sur le produit avant de commander.","chooseSize":"Choisir la taille","chooseColour":"Choisir la couleur","availabilityLabel":"Disponibilité","outOfStockNow":"Actuellement indisponible","checkAvailability":"Vérifier la disponibilité auprès du vendeur","condition":"État","vendorSpecified":"Indiqué par le vendeur","sku":"SKU","notProvided":"Non renseigné","warranty":"Garantie","asStatedVendor":"Selon les informations du vendeur","delivery":"Livraison","deliveryCheckout":"Les options et frais sont affichés au paiement","chooseSizeFirst":"Veuillez d’abord choisir une taille.","chooseColourFirst":"Veuillez d’abord choisir une couleur.","outOfStock":"Indisponible","saveWishlist":"Enregistrer dans les favoris","savedWishlist":"Enregistré dans les favoris","customerFeedback":"AVIS CLIENTS","similarProducts":"Produits similaires","moreFinds":"D’autres trouvailles sur la marketplace.","customerCare":"Service client","helpCentre":"Centre d’aide","customerSupport":"Assistance client","trackOrder":"Suivre une commande","returnsRefunds":"Retours et remboursements","getInTouch":"Nous contacter","enquiries":"Renseignements","disputes":"Litiges","support":"Assistance","forBusiness":"Pour les entreprises","becomeVendor":"Devenir vendeur sur Kejetia Online Mall","vendorGuide":"Guide du vendeur","vendorPolicies":"Politiques des vendeurs","legal":"Mentions légales","privacyPolicy":"Politique de confidentialité","cookiePreferences":"Préférences des cookies","allPolicies":"Toutes les politiques","socialMedia":"Réseaux sociaux","whatsappSupport":"Assistance WhatsApp","allRightsReserved":"Tous droits réservés.","legalPolicies":"Mentions légales et politiques","viewCart":"Voir le panier","cart":"Panier","filters":"Filtres","closeMessage":"Fermer le message","quickNavigation":"Navigation rapide","currentSpecialOffers":"OFFRES SPÉCIALES","currentNewArrivals":"NOUVEAUTÉS","currentSavings":"GRANDES ÉCONOMIES SUR LES GRANDES MARQUES","shopToday":"ACHETEZ AUJOURD’HUI !","discoverKejetia":"Découvrez de belles trouvailles sur Kejetia Online Mall","vendorsAcrossGhana":"Achetez auprès de vendeurs dans tout le Ghana","promoteBusiness":"Faites connaître votre entreprise sur Kejetia Online Mall","openWorkspaceMenu":"Ouvrir le menu de l’espace de travail","closeWorkspaceMenu":"Fermer le menu de l’espace de travail","workspaceOverview":"Vue d’ensemble de l’espace","settingsSecurity":"Paramètres et sécurité","trackMyOrders":"Suivre mes commandes","exploreMarketplace":"Explorer la marketplace","termsConditions":"Conditions générales","scrollCategoriesBack":"Faire défiler les catégories vers l’arrière","scrollCategoriesForward":"Faire défiler les catégories vers l’avant","priceMinShort":"Min","priceMaxShort":"Max","unread":"non lus","savedCount":"enregistrés","mainNavigation":"Navigation principale","chooseLanguage":"Choisir la langue","allCategories":"Toutes les catégories","allProducts":"Tous les produits","home":"Accueil","shop":"Boutique","category":"Catégorie","brand":"Marque","marketplace":"Marketplace","browseProducts":"Parcourir les produits","noSponsoredPromotions":"Aucune promotion sponsorisée n’est disponible pour le moment","notifications":"Notifications","sponsored":"Sponsorisé","sponsoredPromotions":"Promotions sponsorisées","spotlight":"SÉLECTION KEJETIA","worthLook":"À découvrir de plus près","viewMore":"Voir plus","viewProducts":"Voir les produits","viewProductDetails":"Voir les détails du produit","clearProductDetails":"Des détails clairs sur le produit","knowWhatYouBuy":"Sachez ce que vous achetez","startSelling":"Commencer à vendre","openBusinessWorkspace":"Ouvrir l’espace entreprise","vendorStatus":"Statut du vendeur","outOfFive":"sur 5","ratingsReviewsCount":"notes/avis","listingRatingsOnly":"Cette annonce comporte des notes, mais les avis écrits ne sont pas disponibles à l’affichage pour le moment.","noPublishedReviews":"Aucun avis client n’a encore été publié pour ce produit.","contactSellerHeading":"Contacter le vendeur pour organiser l’achat","contactSellerInstruction":"Confirmez la disponibilité, les options du produit, la livraison et le paiement directement avec le vendeur avant d’acheter.","callSeller":"Appeler le vendeur","whatsappSeller":"Contacter sur WhatsApp","messageSeller":"Envoyer un message"});
+Object.assign(translations.en, {"premiumBrandDeal":"PREMIUM BRAND DEAL","discoverMore":"Discover more","premiumPromotion":"PREMIUM PROMOTION","shopSmartSaveMore":"Shop Smart, Save More","welcomeDeals":"Welcome Deals","favouriteMarketplace":"Your favourite marketplace","greatProductsSpecialPrices":"Great products at special prices","shopNow":"Shop now","filterProducts":"Filter products","allCategoriesOption":"All categories","allBrands":"All brands","vendorType":"Vendor type","allBusinessTypes":"All business types","retail":"Retail","wholesale":"Wholesale","suppliers":"Suppliers","manufacturers":"Manufacturers","priceRange":"Price range (GH₵)","minimumPrice":"Minimum price in Ghana cedis","maximumPrice":"Maximum price in Ghana cedis","minimumRating":"Minimum rating","anyRating":"Any rating","stars4":"4 stars & up","stars3":"3 stars & up","stars2":"2 stars & up","availability":"Availability","allAvailability":"All availability","inStock":"In stock","soldOut":"Sold out","discountedOnly":"Discounted products only","sortProducts":"Sort products","applyFilters":"Apply filters","clearFilters":"Clear all filters","caughtUp":"You’re all caught up. New order, account and platform updates will appear here.","loadingNotifications":"Loading notifications…","loadOlder":"Load older notifications","savedItems":"Wishlist","noSaved":"No saved items yet","tapHeart":"Tap the heart on a product to keep it here.","exploreProducts":"Explore products","continueShopping":"Continue shopping","welcome":"Welcome to Kejetia Online Mall","signInToAccess":"Sign in to access your personal account.","createAccount":"Create account","joinMarketplace":"Join Kejetia Online Mall","switchAccount":"Switch Account","buyerAccount":"Buyer Account","manageOrders":"Shop and manage your orders","vendorAccount":"Vendor Account","openWorkspace":"Open vendor workspace","businessAccount":"Ads & promotions","createBusiness":"Create and manage your ads","settingsPrivacy":"Settings & privacy","helpSupport":"Help and support","reportProblem":"Report a problem","accessibility":"Display & Accessibility","logOut":"Log out","privacy":"Privacy","terms":"Terms","advertising":"Advertising","adChoices":"Ad Choices","cookies":"Cookies","more":"More","premiumDeals":"Premium Brand Deals","premiumSubtitle":"Top brands, exclusive offers and limited-time deals on Kejetia Market.","advertiseBrand":"Advertise your brand","savingsTitle":"Big Savings on Top Brands","savingsSubtitle":"Shop quality products from trusted brands on Kejetia Market.","shopDeals":"Shop Deals Now","promotedProducts":"Promoted Products","discoverProducts":"Discover Products","sponsoredPlacement":"Sponsored placement","promotedWillAppear":"Promoted products will appear here","approvedPlacements":"Approved sponsored placements appear here. Browse the marketplace for current listings.","videoAds":"Video Ads","dedicatedVideo":"Dedicated video ads","approvedVideos":"Approved video campaigns will appear here, separately from image placements.","promoteVideo":"Promote with video","examplePlacement":"EXAMPLE PLACEMENT","fashionStyle":"Fashion for Every Style","topElectronics":"Top Electronics","homeBeauty":"Home & Beauty Essentials","advertiseHere":"Advertise here","preview":"Preview","heroDescription":"Discover everyday essentials, new favourites and local brands — all in one place.","shopConfidence":"Shop with confidence","directSellerContact":"Contact vendors directly","moreChoice":"More choice, one place","nearbyVendors":"From vendors near you","availableProducts":"Discover products available from marketplace vendors.","dealTag":"THE EVERYDAY EDIT","dealHeadline1":"Little upgrades.","dealHeadline2":"Lovely prices.","dealDescription":"Find something useful, beautiful or just a little unexpected.","shopTheEdit":"Shop the edit","goodThings":"GOOD THINGS","betterShopping":"A better way to shop","vendorTransparency":"Vendor and product transparency","deliveryOptions":"Delivery options","checkoutDetails":"Agree on payment and delivery directly with the vendor","flexiblePayments":"Flexible payments","paymentOptions":"Payment options as available","hereToHelp":"Here to help","supportWhenNeeded":"Support when you need it","loadingMore":"Loading products…","loadMoreProducts":"Load more products","loadMoreResults":"Load more results","saveProduct":"Save product","removeSaved":"Remove from saved items","newListing":"New listing","verifiedBusiness":"Verified business","addAnother":"Add another","closeProductDetails":"Close product details","viewPhoto":"View product photo","productPhoto":"Photo","upToFivePhotos":"Up to 5 product photos","listedOnKejetia":"Listed on Kejetia Online Mall","ratingsReviews":"Ratings & reviews","noReviews":"No customer reviews yet","readReviews":"Read reviews","productDescriptionMissing":"Product description has not been provided by the vendor yet. Contact the vendor for more product specifications before ordering.","chooseSize":"Choose size","chooseColour":"Choose colour","availabilityLabel":"Availability","outOfStockNow":"Currently out of stock","checkAvailability":"Check availability with vendor","condition":"Condition","vendorSpecified":"Vendor specified","sku":"SKU","notProvided":"Not provided","warranty":"Warranty","asStatedVendor":"As stated by vendor","delivery":"Delivery","deliveryCheckout":"Confirm delivery arrangements and any fees directly with the vendor","chooseSizeFirst":"Choose a size first.","chooseColourFirst":"Choose a colour first.","outOfStock":"Out of stock","saveWishlist":"Save to wishlist","savedWishlist":"Saved to wishlist","customerFeedback":"CUSTOMER FEEDBACK","similarProducts":"Similar products","moreFinds":"More finds from across the marketplace.","customerCare":"Customer care","helpCentre":"Help centre","customerSupport":"Customer support","trackOrder":"Track an order","returnsRefunds":"Returns & refunds","getInTouch":"Get in touch","enquiries":"Enquiries","disputes":"Disputes","support":"Support","forBusiness":"For business","becomeVendor":"Become a vendor on Kejetia Online Mall","vendorGuide":"Vendor guide","vendorPolicies":"Vendor policies","legal":"Legal","privacyPolicy":"Privacy policy","cookiePreferences":"Cookie preferences","allPolicies":"All policies","socialMedia":"Social media","whatsappSupport":"WhatsApp Support","allRightsReserved":"All rights reserved.","legalPolicies":"Legal & policies","filters":"Filters","closeMessage":"Dismiss message","quickNavigation":"Quick navigation","currentSpecialOffers":"SPECIAL OFFERS","currentNewArrivals":"NEW ARRIVALS","currentSavings":"BIG SAVINGS ON TOP BRANDS","shopToday":"SHOP TODAY!","discoverKejetia":"Discover great finds at Kejetia Online Mall","vendorsAcrossGhana":"Shop from vendors across Ghana","promoteBusiness":"Promote your business on Kejetia Online Mall","openWorkspaceMenu":"Open workspace menu","closeWorkspaceMenu":"Close workspace menu","workspaceOverview":"Workspace overview","settingsSecurity":"Settings & security","trackMyOrders":"Track my orders","exploreMarketplace":"Explore marketplace","termsConditions":"Terms & conditions","scrollCategoriesBack":"Scroll categories backward","scrollCategoriesForward":"Scroll categories forward","priceMinShort":"Min","priceMaxShort":"Max","unread":"unread","savedCount":"saved","mainNavigation":"Main navigation","chooseLanguage":"Choose language","allCategories":"All Categories","allProducts":"All products","home":"Home","shop":"Shop","category":"Category","brand":"Brand","marketplace":"Marketplace","browseProducts":"Browse products","noSponsoredPromotions":"No sponsored promotions currently available","notifications":"Notifications","sponsored":"Sponsored","sponsoredPromotions":"Sponsored promotions","spotlight":"KEJETIA SPOTLIGHT","worthLook":"Worth a closer look","viewMore":"View more","viewProducts":"View products","viewProductDetails":"View details for","clearProductDetails":"Clear product details","knowWhatYouBuy":"Know what you’re buying","startSelling":"Start selling","openBusinessWorkspace":"Manage your ads","vendorStatus":"Vendor status","outOfFive":"out of 5","ratingsReviewsCount":"ratings/reviews","listingRatingsOnly":"This listing reports existing ratings, but written customer reviews are not currently available to display.","noPublishedReviews":"No customer reviews have been published for this product yet.","contactSellerHeading":"Contact seller to arrange purchase","contactSellerInstruction":"Confirm availability, product options, delivery and payment directly with the seller before you agree to buy.","callSeller":"Call seller","whatsappSeller":"WhatsApp seller","messageSeller":"Message seller"});
+Object.assign(translations.tw, {"premiumBrandDeal":"BRAND AKƐSE HO DAWURUBƆ","discoverMore":"Hwe pii","premiumPromotion":"DAWURUBƆ TITIRIW","shopSmartSaveMore":"Tɔ wɔ nyansa mu, siesie sika pii","welcomeDeals":"Akwaaba mfaso","favouriteMarketplace":"Gua a w’ani gye ho","greatProductsSpecialPrices":"Nneɛma pa wɔ boɔ soronko mu","shopNow":"Tɔ seesei","filterProducts":"Paw nneɛma","allCategoriesOption":"Akuw nyinaa","allBrands":"Brand nyinaa","vendorType":"Adetɔnfoɔ su","allBusinessTypes":"Adwuma su nyinaa","retail":"Atɔnnee","wholesale":"Atɔn pii","suppliers":"Nneɛma a wɔde ma","manufacturers":"Nneɛma yɛfoɔ","priceRange":"Boɔ (GH₵)","minimumPrice":"Boɔ a ɛba fam wɔ Ghana sidi mu","maximumPrice":"Boɔ a ɛkorɔn wɔ Ghana sidi mu","minimumRating":"Nkyerɛkyerɛmu a ɛba fam","anyRating":"Nkyerɛkyerɛmu biara","stars4":"Nsoromma 4 anaa nea ɛboro so","stars3":"Nsoromma 3 anaa nea ɛboro so","stars2":"Nsoromma 2 anaa nea ɛboro so","availability":"Nea ɛwɔ hɔ","allAvailability":"Nea ɛwɔ hɔ nyinaa","inStock":"Ɛwɔ hɔ","soldOut":"Atɔn awie","discountedOnly":"Nneɛma a ne bo ate nko ara","sortProducts":"Hyehyɛ nneɛma","applyFilters":"Fa nea woapaw no di dwuma","clearFilters":"Pepa nea woapaw nyinaa","caughtUp":"Woawie amanneɛbɔ a ɛwɔ hɔ. Order ne account ho nsɛm foforo bɛda ha.","loadingNotifications":"Yɛrehwehwɛ amanneɛbɔ…","loadOlder":"Kyerɛ amanneɛbɔ dedaw","savedItems":"Nneɛma a woakora so","noSaved":"Wonnsiee nneɛma biara","tapHeart":"Mia koma no wɔ ade bi so na fa sie ha.","exploreProducts":"Hwe nneɛma","continueShopping":"Kɔ so tɔ nneɛma","welcome":"Akwaaba wɔ Kejetia Online Mall","signInToAccess":"Hyɛ mu na hwɛ w’ankasa account.","createAccount":"Bɔ account","joinMarketplace":"Bɛka Kejetia Online Mall ho","switchAccount":"Sesa account","buyerAccount":"Ɔtɔfoɔ account","manageOrders":"Tɔ nneɛma na hwɛ wo order","vendorAccount":"Adetɔnfoɔ account","openWorkspace":"Bue adetɔnfoɔ adwumayɛbea","businessAccount":"Adwuma account","createBusiness":"Bɔ adwuma account","settingsPrivacy":"Nhyehyɛe ne kokoamsɛm","helpSupport":"Mmoa ne wɔn a wɔboa","reportProblem":"Bɔ ɔhaw bi ho amanneɛ","accessibility":"Hwɛ ne sɛnea wobetumi de adi dwuma","logOut":"Fi mu","privacy":"Kokoamsɛm","terms":"Mmara","advertising":"Dawurubɔ","adChoices":"Dawurubɔ a wopaw","cookies":"Cookies","more":"Pii","premiumDeals":"Brand akɛse ho mfaso","premiumSubtitle":"Brand a agye din, mfaso soronko ne deal a bere sua wɔ Kejetia Market.","advertiseBrand":"Bɔ wo brand ho dawuru","savingsTitle":"Mfaso kɛse wɔ Brand Akɛse so","savingsSubtitle":"Tɔ nneɛma pa fi brand a wogye wɔn di wɔ Kejetia Market.","shopDeals":"Tɔ mfaso no seesei","promotedProducts":"Nneɛma a wɔahyɛ ho nkuran","discoverProducts":"Hwe nneɛma","sponsoredPlacement":"Dawurubɔ beae","promotedWillAppear":"Nneɛma a wɔahyɛ ho nkuran bɛda ha","approvedPlacements":"Dawurubɔ a wɔagye atom bɛda ha. Hwe gua no so nneɛma a ɛwɔ hɔ seesei.","videoAds":"Video dawurubɔ","dedicatedVideo":"Video dawurubɔ beae","approvedVideos":"Video dawurubɔ a wɔagye atom bɛda ha, a wɔayi afi mfonini dawurubɔ ho.","promoteVideo":"Fa video bɔ dawuru","examplePlacement":"BEA A WOBETUMI DE DAWURU","fashionStyle":"Ntade a ɛfata wo su","topElectronics":"Mfiri a ɛyɛ fɛ","homeBeauty":"Fie ne ahosiesie nneɛma","advertiseHere":"Bɔ dawuru ha","preview":"Hwɛ sɛnea ɛbɛyɛ","heroDescription":"Hwe da biara nneɛma, nea ɛyɛ foforo ne mpɔtam hɔ brand wɔ beae baako.","shopConfidence":"Tɔ wɔ ahotoso mu","directSellerContact":"Di nkitaho tẽẽ ne adetɔnfoɔ","moreChoice":"Nneɛma pii wɔ beae baako","nearbyVendors":"Fi adetɔnfoɔ a wɔbɛn wo","availableProducts":"Hwe nneɛma a adetɔnfoɔ wɔ wɔ gua yi so.","dealTag":"NNEƐMA A WƆAPAW AMA DA BIARA","dealHeadline1":"Nneɛma nketewa a ɛma wo ani gye.","dealHeadline2":"Boɔ a ɛyɛ fɛ.","dealDescription":"Hwe ade a ɛboa, ɛyɛ fɛ anaa ade foforo a w'ani bɛgye ho.","shopTheEdit":"Tɔ nneɛma a wɔapaw no","goodThings":"NNEƐMA PA","betterShopping":"Ɔkwan pa a wɔfa so tɔ nneɛma","vendorTransparency":"Adetɔnfoɔ ne nneɛma ho nsɛm pefee","deliveryOptions":"Akwan a wɔde nneɛma bɛba","checkoutDetails":"Wo ne adetɔnfoɔ nyɛ nhyehyɛe wɔ sika tua ne nneɛma a wɔde ba ho","flexiblePayments":"Akwan ahorow a wobɛtua ka","paymentOptions":"Akwan a ɛwɔ hɔ a wobɛtua ka","hereToHelp":"Yɛwɔ ha sɛ yɛbɛboa","supportWhenNeeded":"Mmoa bere a wuhia","loadingMore":"Yɛreyi nneɛma pii…","loadMoreProducts":"Kyerɛ nneɛma pii","loadMoreResults":"Kyerɛ nea wohwehwɛ no pii","saveProduct":"Fa ade yi sie","removeSaved":"Yi fi nneɛma a woakora so mu","newListing":"Ade foforo","verifiedBusiness":"Adwuma a wɔadi ho adanse","addAnother":"Fa foforo ka ho","closeProductDetails":"To ade no ho nsɛm mu","viewPhoto":"Hwɛ ade mfonini","productPhoto":"Mfonini","upToFivePhotos":"Wobetumi de mfonini 5 aka ho","listedOnKejetia":"Wɔtɔn no wɔ Kejetia Online Mall","ratingsReviews":"Nkyerɛkyerɛmu ne nsɛm a adetɔfo aka","noReviews":"Adetɔfo nnya nkaeɛ biara","readReviews":"Kenkan nsɛm a wɔaka","productDescriptionMissing":"Adetɔnfoɔ mmaa ade yi ho nsɛm. Bisa adetɔnfoɔ na woanya nneɛma ho nsɛm foforo ansa na woatɔ.","chooseSize":"Paw kɛse","chooseColour":"Paw kɔla","availabilityLabel":"Nea ɛwɔ hɔ","outOfStockNow":"Ɛnni hɔ seesei","checkAvailability":"Bisa adetɔnfoɔ sɛ ɛwɔ hɔ anaa","condition":"Tebea","vendorSpecified":"Adetɔnfoɔ na ɔkyerɛɛ","sku":"SKU","notProvided":"Wɔamfa amma","warranty":"Ahyɛde a ɛbɔ nneɛma ho ban","asStatedVendor":"Sɛnea adetɔnfoɔ aka","delivery":"Nneɛma a wɔde ba","deliveryCheckout":"Wo ne adetɔnfoɔ nsi nneɛma a wɔde ba ne ka ho gyinae","chooseSizeFirst":"Di kan paw kɛse bi.","chooseColourFirst":"Di kan paw kɔla bi.","outOfStock":"Ɛnni hɔ","saveWishlist":"Fa gu nneɛma a wopɛ mu","savedWishlist":"Wɔde akora nneɛma a wopɛ mu","customerFeedback":"ADETƆFO NSƐM","similarProducts":"Nneɛma a ɛte sɛ eyi","moreFinds":"Hwe nneɛma foforo wɔ gua no mu.","customerCare":"Adetɔfoɔ mmoa","helpCentre":"Mmoa beae","customerSupport":"Adetɔfoɔ mmoa","trackOrder":"Hwɛ wo order kwan","returnsRefunds":"San de ade kɔ na nya sika","getInTouch":"Wo ne yɛn nkasa","enquiries":"Nsɛm a wobisa","disputes":"Akasakasa","support":"Mmoa","forBusiness":"Ma nnwuma","becomeVendor":"Bɛyɛ adetɔnfoɔ wɔ Kejetia Online Mall","vendorGuide":"Adetɔnfoɔ akwankyerɛ","vendorPolicies":"Adetɔnfoɔ mmara","legal":"Mmara","privacyPolicy":"Kokoamsɛm ho nhyehyɛe","cookiePreferences":"Cookie nhyehyɛe","allPolicies":"Mmara nyinaa","socialMedia":"Nkitahodi sohyɛl media","whatsappSupport":"WhatsApp mmoa","allRightsReserved":"Wɔakora hokwan nyinaa so.","legalPolicies":"Mmara ne nhyehyɛe","filters":"Nneɛma a wobɛpaw","closeMessage":"Pepa nkra no","quickNavigation":"Nkwantin ntɛm","currentSpecialOffers":"MFASO SORONKO","currentNewArrivals":"NNEƐMA FOFORO","currentSavings":"MFASO KƐSE WƆ BRAND AKƐSE SO","shopToday":"TƆ NNEƐMA NNƐ!","discoverKejetia":"Hwe nneɛma pa wɔ Kejetia Online Mall","vendorsAcrossGhana":"Tɔ fi adetɔnfoɔ a wɔwɔ Ghana nyinaa","promoteBusiness":"Bɔ wo adwuma ho dawuru wɔ Kejetia Online Mall","openWorkspaceMenu":"Bue workspace menu","closeWorkspaceMenu":"To workspace menu mu","workspaceOverview":"Workspace ho nsɛm","settingsSecurity":"Nhyehyɛe ne ahobammɔ","trackMyOrders":"Hwɛ me order","exploreMarketplace":"Hwe gua no","termsConditions":"Mmara ne nhyehyɛe","scrollCategoriesBack":"Fa akuw no kɔ n'akyiri","scrollCategoriesForward":"Fa akuw no kɔ anim","priceMinShort":"Boɔ a ɛba fam","priceMaxShort":"Boɔ a ɛkorɔn","unread":"a wɔnnkenkan","savedCount":"wɔakora so","mainNavigation":"Nkwantin ahorow titiriw","chooseLanguage":"Paw kasa","allCategories":"Akuw nyinaa","allProducts":"Nneɛma nyinaa","home":"Fie","shop":"Tɔ nneɛma","category":"Kuw","brand":"Brand","marketplace":"Guadibea","browseProducts":"Hwe nneɛma","noSponsoredPromotions":"Dawurubɔ a wɔatua ho ka nni hɔ seesei","notifications":"Amanneɛbɔ","sponsored":"Wɔatua ho ka","sponsoredPromotions":"Dawurubɔ a wɔatua ho ka","spotlight":"KEJETIA NNEƐMA A ƐDA NSOW","worthLook":"Hwe yiye","viewMore":"Hwe pii","viewProducts":"Hwe nneɛma","viewProductDetails":"Hwɛ ade yi ho nsɛm","clearProductDetails":"Ade ho nsɛm pefee","knowWhatYouBuy":"Hu nea worebɔ ka ama","startSelling":"Fi ase tɔn","openBusinessWorkspace":"Bue adwuma adwumayɛbea","vendorStatus":"Adetɔnfoɔ tebea","outOfFive":"wɔ 5 mu","ratingsReviewsCount":"nkyerɛkyerɛmu/nsɛm","listingRatingsOnly":"Nkyerɛkyerɛmu wɔ ade yi ho, nanso adetɔfo nsɛm a wɔakyerɛw nni hɔ seesei.","noPublishedReviews":"Wɔmmaa adetɔfo nsɛm biara ho kwan sɛ wɔbɛda no adi wɔ ade yi ho.","contactSellerHeading":"Wo ne adetɔnfoɔ kasa fa adetɔ ho","contactSellerInstruction":"Di kan hwɛ sɛ ade no wɔ hɔ, paw ade no su, na wo ne adetɔnfoɔ nyɛ nhyehyɛe wɔ sika tua ne sɛnea wobɛfa ade no.","callSeller":"Frɛ adetɔnfoɔ","whatsappSeller":"WhatsApp adetɔnfoɔ","messageSeller":"Kɔma adetɔnfoɔ nkra"});
+Object.assign(translations.fr, {"premiumBrandDeal":"PUBLICITÉ DE GRANDE MARQUE","discoverMore":"Découvrir davantage","premiumPromotion":"PROMOTION PREMIUM","shopSmartSaveMore":"Achetez malin, économisez plus","welcomeDeals":"Offres de bienvenue","favouriteMarketplace":"Votre marketplace préférée","greatProductsSpecialPrices":"De bons produits à prix spéciaux","shopNow":"Acheter maintenant","filterProducts":"Filtrer les produits","allCategoriesOption":"Toutes les catégories","allBrands":"Toutes les marques","vendorType":"Type de vendeur","allBusinessTypes":"Tous les types d’activité","retail":"Détail","wholesale":"Vente en gros","suppliers":"Fournisseurs","manufacturers":"Fabricants","priceRange":"Fourchette de prix (GH₵)","minimumPrice":"Prix minimum en cedis ghanéens","maximumPrice":"Prix maximum en cedis ghanéens","minimumRating":"Note minimale","anyRating":"Toutes les notes","stars4":"4 étoiles et plus","stars3":"3 étoiles et plus","stars2":"2 étoiles et plus","availability":"Disponibilité","allAvailability":"Toutes les disponibilités","inStock":"En stock","soldOut":"Épuisé","discountedOnly":"Produits remisés uniquement","sortProducts":"Trier les produits","applyFilters":"Appliquer les filtres","clearFilters":"Effacer tous les filtres","caughtUp":"Vous êtes à jour. Les nouvelles commandes et actualités du compte apparaîtront ici.","loadingNotifications":"Chargement des notifications…","loadOlder":"Charger les anciennes notifications","savedItems":"Favoris","noSaved":"Aucun article enregistré","tapHeart":"Touchez le cœur d’un produit pour l’enregistrer ici.","exploreProducts":"Découvrir les produits","continueShopping":"Continuer les achats","welcome":"Bienvenue sur Kejetia Online Mall","signInToAccess":"Connectez-vous pour accéder à votre compte personnel.","createAccount":"Créer un compte","joinMarketplace":"Rejoindre Kejetia Online Mall","switchAccount":"Changer de compte","buyerAccount":"Compte acheteur","manageOrders":"Acheter et gérer vos commandes","vendorAccount":"Compte vendeur","openWorkspace":"Ouvrir l’espace vendeur","businessAccount":"Publicités et promotions","createBusiness":"Créer et gérer vos publicités","settingsPrivacy":"Paramètres et confidentialité","helpSupport":"Aide et assistance","reportProblem":"Signaler un problème","accessibility":"Affichage et accessibilité","logOut":"Se déconnecter","privacy":"Confidentialité","terms":"Conditions","advertising":"Publicité","adChoices":"Préférences publicitaires","cookies":"Cookies","more":"Plus","premiumDeals":"Offres des grandes marques","premiumSubtitle":"Grandes marques, offres exclusives et promotions à durée limitée sur Kejetia Market.","advertiseBrand":"Faites la publicité de votre marque","savingsTitle":"De grandes économies sur les grandes marques","savingsSubtitle":"Achetez des produits de qualité de marques fiables sur Kejetia Market.","shopDeals":"Découvrir les offres","promotedProducts":"Produits mis en avant","discoverProducts":"Découvrir les produits","sponsoredPlacement":"Emplacement sponsorisé","promotedWillAppear":"Les produits mis en avant apparaîtront ici","approvedPlacements":"Les annonces sponsorisées approuvées apparaîtront ici. Parcourez les produits actuellement disponibles.","videoAds":"Publicités vidéo","dedicatedVideo":"Publicités vidéo dédiées","approvedVideos":"Les campagnes vidéo approuvées apparaîtront ici, séparément des annonces illustrées.","promoteVideo":"Faites la promotion par vidéo","examplePlacement":"EXEMPLE D’EMPLACEMENT","fashionStyle":"La mode pour tous les styles","topElectronics":"Électronique de qualité","homeBeauty":"Maison et beauté","advertiseHere":"Annoncez ici","preview":"Aperçu","heroDescription":"Découvrez les essentiels du quotidien, de nouveaux coups de cœur et des marques locales au même endroit.","shopConfidence":"Achetez en confiance","directSellerContact":"Contactez directement les vendeurs","moreChoice":"Plus de choix, au même endroit","nearbyVendors":"Des vendeurs près de chez vous","availableProducts":"Découvrez les produits disponibles auprès des vendeurs de la marketplace.","dealTag":"LA SÉLECTION DU QUOTIDIEN","dealHeadline1":"De petites nouveautés.","dealHeadline2":"De jolis prix.","dealDescription":"Trouvez un article utile, beau ou simplement inattendu.","shopTheEdit":"Découvrir la sélection","goodThings":"DE BONNES CHOSES","betterShopping":"Une meilleure façon d’acheter","vendorTransparency":"Transparence des vendeurs et des produits","deliveryOptions":"Options de livraison","checkoutDetails":"Convenez directement du paiement et de la livraison avec le vendeur","flexiblePayments":"Paiements flexibles","paymentOptions":"Options de paiement disponibles","hereToHelp":"Nous sommes là pour vous aider","supportWhenNeeded":"De l’aide quand vous en avez besoin","loadingMore":"Chargement des produits…","loadMoreProducts":"Charger plus de produits","loadMoreResults":"Charger plus de résultats","saveProduct":"Enregistrer le produit","removeSaved":"Retirer des articles enregistrés","newListing":"Nouvelle annonce","verifiedBusiness":"Entreprise vérifiée","addAnother":"Ajouter un autre","closeProductDetails":"Fermer les détails du produit","viewPhoto":"Voir la photo du produit","productPhoto":"Photo","upToFivePhotos":"Jusqu’à 5 photos du produit","listedOnKejetia":"En vente sur Kejetia Online Mall","ratingsReviews":"Notes et avis","noReviews":"Aucun avis client pour le moment","readReviews":"Lire les avis","productDescriptionMissing":"Le vendeur n’a pas encore fourni de description. Contactez-le pour obtenir plus de détails sur le produit avant de commander.","chooseSize":"Choisir la taille","chooseColour":"Choisir la couleur","availabilityLabel":"Disponibilité","outOfStockNow":"Actuellement indisponible","checkAvailability":"Vérifier la disponibilité auprès du vendeur","condition":"État","vendorSpecified":"Indiqué par le vendeur","sku":"SKU","notProvided":"Non renseigné","warranty":"Garantie","asStatedVendor":"Selon les informations du vendeur","delivery":"Livraison","deliveryCheckout":"Confirmez directement avec le vendeur les modalités de livraison et les éventuels frais","chooseSizeFirst":"Veuillez d’abord choisir une taille.","chooseColourFirst":"Veuillez d’abord choisir une couleur.","outOfStock":"Indisponible","saveWishlist":"Enregistrer dans les favoris","savedWishlist":"Enregistré dans les favoris","customerFeedback":"AVIS CLIENTS","similarProducts":"Produits similaires","moreFinds":"D’autres trouvailles sur la marketplace.","customerCare":"Service client","helpCentre":"Centre d’aide","customerSupport":"Assistance client","trackOrder":"Suivre une commande","returnsRefunds":"Retours et remboursements","getInTouch":"Nous contacter","enquiries":"Renseignements","disputes":"Litiges","support":"Assistance","forBusiness":"Pour les entreprises","becomeVendor":"Devenir vendeur sur Kejetia Online Mall","vendorGuide":"Guide du vendeur","vendorPolicies":"Politiques des vendeurs","legal":"Mentions légales","privacyPolicy":"Politique de confidentialité","cookiePreferences":"Préférences des cookies","allPolicies":"Toutes les politiques","socialMedia":"Réseaux sociaux","whatsappSupport":"Assistance WhatsApp","allRightsReserved":"Tous droits réservés.","legalPolicies":"Mentions légales et politiques","filters":"Filtres","closeMessage":"Fermer le message","quickNavigation":"Navigation rapide","currentSpecialOffers":"OFFRES SPÉCIALES","currentNewArrivals":"NOUVEAUTÉS","currentSavings":"GRANDES ÉCONOMIES SUR LES GRANDES MARQUES","shopToday":"ACHETEZ AUJOURD’HUI !","discoverKejetia":"Découvrez de belles trouvailles sur Kejetia Online Mall","vendorsAcrossGhana":"Achetez auprès de vendeurs dans tout le Ghana","promoteBusiness":"Faites connaître votre entreprise sur Kejetia Online Mall","openWorkspaceMenu":"Ouvrir le menu de l’espace de travail","closeWorkspaceMenu":"Fermer le menu de l’espace de travail","workspaceOverview":"Vue d’ensemble de l’espace","settingsSecurity":"Paramètres et sécurité","trackMyOrders":"Suivre mes commandes","exploreMarketplace":"Explorer la marketplace","termsConditions":"Conditions générales","scrollCategoriesBack":"Faire défiler les catégories vers l’arrière","scrollCategoriesForward":"Faire défiler les catégories vers l’avant","priceMinShort":"Min","priceMaxShort":"Max","unread":"non lus","savedCount":"enregistrés","mainNavigation":"Navigation principale","chooseLanguage":"Choisir la langue","allCategories":"Toutes les catégories","allProducts":"Tous les produits","home":"Accueil","shop":"Boutique","category":"Catégorie","brand":"Marque","marketplace":"Marketplace","browseProducts":"Parcourir les produits","noSponsoredPromotions":"Aucune promotion sponsorisée n’est disponible pour le moment","notifications":"Notifications","sponsored":"Sponsorisé","sponsoredPromotions":"Promotions sponsorisées","spotlight":"SÉLECTION KEJETIA","worthLook":"À découvrir de plus près","viewMore":"Voir plus","viewProducts":"Voir les produits","viewProductDetails":"Voir les détails du produit","clearProductDetails":"Des détails clairs sur le produit","knowWhatYouBuy":"Sachez ce que vous achetez","startSelling":"Commencer à vendre","openBusinessWorkspace":"Gérer vos publicités","vendorStatus":"Statut du vendeur","outOfFive":"sur 5","ratingsReviewsCount":"notes/avis","listingRatingsOnly":"Cette annonce comporte des notes, mais les avis écrits ne sont pas disponibles à l’affichage pour le moment.","noPublishedReviews":"Aucun avis client n’a encore été publié pour ce produit.","contactSellerHeading":"Contacter le vendeur pour organiser l’achat","contactSellerInstruction":"Confirmez la disponibilité, les options du produit, la livraison et le paiement directement avec le vendeur avant d’acheter.","callSeller":"Appeler le vendeur","whatsappSeller":"Contacter sur WhatsApp","messageSeller":"Envoyer un message"});
+
+/** Accept only the action links the server builds for a promotion: dialer, WhatsApp, in-app message or a web address. */
+function safeAdActionHref(value: unknown): string {
+  if (typeof value !== "string" || !value || value.length > 2048) return "";
+  if (/^tel:\+233\d{9}$/.test(value) || /^\/messages\?productId=[a-f\d]{24}$/.test(value)) return value;
+  try {
+    const parsed = new URL(value);
+    return ["https:", "http:"].includes(parsed.protocol) ? parsed.toString() : "";
+  } catch { return ""; }
+}
 
 const categoryTranslations: Record<Language, Record<string, string>> = {
   en: {},
   tw: {
-    "Phones & tablets":"Telefon ne tablyɛt", Fashion:"Ntade ne ahosiesie", "Home & living":"Fie nneɛma", Computing:"Kɔmputa", Beauty:"Ahosiesie", Groceries:"Nnuan ne nneɛma a wɔtɔ daa", Appliances:"Fie mfiri", "Sports & outdoors":"Agodie ne abɔnten", "Baby & kids":"Mmɔfra ne nkokoaa", Automotive:"Kar ne akwantuo", "Books & stationery":"Nwoma ne kyerɛwdeɛ", "Health & wellness":"Apɔwmuden", "Pet supplies":"Mmoa a wɔyɛ fie", "Office supplies":"Adwumayɛbea nneɛma", "Jewelry & watches":"Ahosiesie ne dɔn", Furniture:"Fie dan nneɛma", "Garden & outdoors":"Turo ne abɔnten", "Food & drinks":"Nnuan ne anonne"
+    Electronics:"Mfiri a wɔde di dwuma", "Phones & tablets":"Telefon ne tablyɛt", Fashion:"Ntade ne ahosiesie", "Home & living":"Fie nneɛma", Computing:"Kɔmputa", Beauty:"Ahosiesie", Groceries:"Nnuan ne nneɛma a wɔtɔ daa", Appliances:"Fie mfiri", "Sports & outdoors":"Agodie ne abɔnten", "Baby & kids":"Mmɔfra ne nkokoaa", "Toys & games":"Agode ne agodie", Automotive:"Kar ne akwantuo", "Books & stationery":"Nwoma ne kyerɛwdeɛ", "Health & wellness":"Apɔwmuden", "Pet supplies":"Mmoa a wɔyɛ fie", "Office supplies":"Adwumayɛbea nneɛma", "Jewelry & watches":"Ahosiesie ne dɔn", Furniture:"Fie dan nneɛma", "Garden & outdoors":"Turo ne abɔnten", "Tools & hardware":"Nnwinnade ne hardware", "Food & drinks":"Nnuan ne anonne", Other:"Nneɛma afoforo"
   },
   fr: {
-    "Phones & tablets":"Téléphones et tablettes", Fashion:"Mode", "Home & living":"Maison et décoration", Computing:"Informatique", Beauty:"Beauté", Groceries:"Épicerie", Appliances:"Électroménager", "Sports & outdoors":"Sport et plein air", "Baby & kids":"Bébés et enfants", Automotive:"Automobile", "Books & stationery":"Livres et papeterie", "Health & wellness":"Santé et bien-être", "Pet supplies":"Articles pour animaux", "Office supplies":"Fournitures de bureau", "Jewelry & watches":"Bijoux et montres", Furniture:"Mobilier", "Garden & outdoors":"Jardin et plein air", "Food & drinks":"Aliments et boissons"
+    Electronics:"Électronique", "Phones & tablets":"Téléphones et tablettes", Fashion:"Mode", "Home & living":"Maison et décoration", Computing:"Informatique", Beauty:"Beauté", Groceries:"Épicerie", Appliances:"Électroménager", "Sports & outdoors":"Sport et plein air", "Baby & kids":"Bébés et enfants", "Toys & games":"Jouets et jeux", Automotive:"Automobile", "Books & stationery":"Livres et papeterie", "Health & wellness":"Santé et bien-être", "Pet supplies":"Articles pour animaux", "Office supplies":"Fournitures de bureau", "Jewelry & watches":"Bijoux et montres", Furniture:"Mobilier", "Garden & outdoors":"Jardin et plein air", "Tools & hardware":"Outils et quincaillerie", "Food & drinks":"Aliments et boissons", Other:"Autres produits"
   }
 };
 
@@ -123,7 +158,8 @@ function mapCatalogueItems(rawItems: unknown): MarketplaceProduct[] {
   });
   return validItems.map((item) => {
     const images = Array.isArray(item.images) ? item.images.filter((v): v is string => typeof v === "string" && v.trim().length > 0).slice(0, 5) : [];
-    const category = typeof item.category === "string" && item.category.trim() ? item.category.trim() : "General";
+    const rawCategory = typeof item.category === "string" && item.category.trim() ? item.category.trim() : "";
+    const category = normalizeMarketplaceCategory(rawCategory) || rawCategory || "Other";
     const sellerName = typeof item.sellerName === "string" && item.sellerName.trim()
       ? item.sellerName.trim() : typeof item.seller === "string" && item.seller.trim() ? item.seller.trim() : "Marketplace vendor";
     const storeName = typeof item.sellerStoreName === "string" ? item.sellerStoreName.trim() : "";
@@ -200,25 +236,15 @@ const HOMEPAGE_PROMOTION_SLOT_COUNT = 20;
 // Build responsive source-CDN candidates for the homepage hero. The Unsplash URLs
 // already point at a public image CDN, so let the browser choose the smallest
 // suitable crop instead of downloading the 1200px source on narrow screens.
-function getResponsiveHeroImageSrcSet(src: string): string | undefined {
-  if (!src.startsWith("https://images.unsplash.com/")) return undefined;
-
-  const original = new URL(src);
-  const originalWidth = Number(original.searchParams.get("w")) || 1200;
-  const originalHeight = Number(original.searchParams.get("h")) || 760;
-  return [480, 768, 1200].map((width) => {
-    const candidate = new URL(original);
-    candidate.searchParams.set("w", String(width));
-    candidate.searchParams.set("h", String(Math.round(width * originalHeight / originalWidth)));
-    candidate.searchParams.set("q", "75");
-    candidate.searchParams.set("auto", "format");
-    candidate.searchParams.set("fit", "crop");
-    return `${candidate.toString()} ${width}w`;
-  }).join(", ");
-}
 
 // The hero advances one card at a time: the right card becomes the next left card,
 // and the next item enters on the right. One shared indicator row controls the sequence.
+// The three approved mobile collections; each opens an existing category.
+const MOBILE_HERO_SLIDES = [
+  { eyebrow: "MARKET FRESH", title: "Find it in the market, from your phone", copy: "", cta: "Browse groceries", category: "Groceries", image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&h=760&q=80" },
+  { eyebrow: "FASHION", title: "Clothes, shoes and bags from local sellers", copy: "", cta: "Browse fashion", category: "Fashion", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=760&q=80" },
+  { eyebrow: "FURNITURE", title: "Pieces for the home, agreed directly with the seller", copy: "", cta: "Browse furniture", category: "Furniture", image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1200&h=760&q=80" },
+] as const;
 const HOME_HERO_SLIDES = [
   { eyebrow: "SHOP SMART, SAVE MORE", title: "Shop the Best Deals Across Ghana", copy: "Thousands of products from trusted sellers, all in one place.", cta: "Shop Now", href: "#products", image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1200&h=760&q=85", theme: "warm" },
   { eyebrow: "FRESH FINDS", title: "New Arrivals Just for You", copy: "Discover the latest products from sellers across Ghana.", cta: "Explore Now", href: "#products", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" },
@@ -231,10 +257,10 @@ const HOME_HERO_SLIDES = [
   { eyebrow: "GREAT VALUE, EVERY DAY", title: "Make Every Cedi Count", copy: "Compare finds and discover value from trusted marketplace sellers.", cta: "Shop Value Finds", href: "#products", image: "https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=1200&h=760&q=85", theme: "warm" },
   { eyebrow: "WELCOME TO KEJETIA", title: "Shopping Starts Here", copy: "Discover products, contact sellers and arrange your purchase.", cta: "Discover More", href: "#products", image: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" },
   { eyebrow: "EVERYTHING IN ONE PLACE", title: "Everything You Need, in One Mall", copy: "Explore a wide range of finds from businesses and vendors in one convenient marketplace.", cta: "Explore the Mall", href: "#products", image: "https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=1200&h=760&q=85", theme: "charcoal" },
-  { eyebrow: "GROW YOUR BUSINESS", title: "Grow Your Business Online", copy: "Put your business in front of more shoppers with a vendor store on Kejetia.", cta: "Become a Vendor", href: "/seller/onboarding", image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&h=760&q=85", theme: "white" },
+  { eyebrow: "GROW YOUR BUSINESS", title: "Grow Your Business Online", copy: "Post a personal ad with your existing account, or add an optional shop profile.", cta: "Start Selling", href: "/sell", image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&h=760&q=85", theme: "white" },
   { eyebrow: "FRESH FINDS FOR YOU", title: "Discover Your Next Favourite", copy: "Browse fashion, electronics, home essentials and more from marketplace vendors.", cta: "Explore Categories", href: "#categories", image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1200&h=760&q=85", theme: "orange" },
   { eyebrow: "SHOP WITH CONFIDENCE", title: "Find More. Compare More.", copy: "Explore your options, ask vendors questions and arrange purchases directly.", cta: "Explore Products", href: "#products", image: "https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=1200&h=760&q=85", theme: "charcoal" },
-  { eyebrow: "YOUR BUSINESS BELONGS HERE", title: "Your Shop Deserves to Be Seen", copy: "Create your vendor presence and showcase your approved listings to shoppers.", cta: "Open a Vendor Store", href: "/seller/onboarding", image: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1200&h=760&q=85", theme: "white" }
+  { eyebrow: "YOUR BUSINESS BELONGS HERE", title: "Your Shop Deserves to Be Seen", copy: "List your item, add your contact details and agree sales directly with buyers.", cta: "Post an Ad", href: "/sell", image: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1200&h=760&q=85", theme: "white" }
 
 ] as const;
 
@@ -323,7 +349,19 @@ const HEADER_ANNOUNCEMENT_GROUPS: readonly (readonly HeaderAnnouncement[])[] = [
 
 type SeoProductLink = { slug: string; name: string };
 
-export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: SeoProductLink[] }) {
+export default function HomePage({ seoProductLinks = [], initialCatalogueStatus = "unavailable", mobileLayout: phoneDevice = false }: { seoProductLinks?: SeoProductLink[]; initialCatalogueStatus?: "available" | "empty" | "unavailable"; mobileLayout?: boolean }) {
+  const router = useRouter();
+  // Phones are recognised on the server; a narrow window on any other device
+  // switches to the same single mobile storefront once the page has loaded.
+  const [narrowViewport, setNarrowViewport] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 767px)");
+    const update = () => setNarrowViewport(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  const mobileLayout = phoneDevice || narrowViewport;
   const [search, setSearch] = useState("");
   const [searchResultsVisible, setSearchResultsVisible] = useState(false);
   const [visualMatches, setVisualMatches] = useState<MarketplaceProduct[] | null>(null);
@@ -344,14 +382,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
   const imageSearchInputRef = useRef<HTMLInputElement | null>(null);
   const voiceRecorderRef = useRef<MediaRecorder | null>(null);
   const voiceChunksRef = useRef<Blob[]>([]);
-  const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [accountAuthLoading, setAccountAuthLoading] = useState(true);
   const [superAdminSessionState, setSuperAdminSessionState] = useState<"checking" | "signed-in" | "signed-out" | "unknown">("checking");
-  const [fullName, setFullName] = useState("");
-  const [accountRole, setAccountRole] = useState("");
-  const [sellerStatus, setSellerStatus] = useState("");
-  const [hasCompanyAccount, setHasCompanyAccount] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<Array<{ _id: string; title?: string; message?: string; body?: string; type?: string; read?: boolean; createdAt?: string | Date; link?: string }>>([]);
   const [notificationsUnreadCount, setNotificationsUnreadCount] = useState(0);
@@ -364,11 +395,25 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
   const [supportMenuOpen, setSupportMenuOpen] = useState(false);
   const pinnedDropdownsRef = useRef<Set<string>>(new Set());
+  const { isAuthenticated, loading: accountAuthLoading, profilePhotoUrl, fullName, accountRole, sellerStatus, hasCompanyAccount } = useMarketplaceSession();
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setAccountSwitcherOpen(false);
+      pinnedDropdownsRef.current.delete("accountMenu");
+    }
+  }, [isAuthenticated]);
 
   function closeDropdownByUser(key: string, setOpen: (open: boolean) => void) {
     pinnedDropdownsRef.current.delete(key);
     setOpen(false);
   }
+
+  // The mobile bottom bar's Menu button opens the existing workspace menu.
+  useEffect(() => {
+    const openMenu = () => { pinnedDropdownsRef.current.add("workspace"); setMobileMenu(true); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    window.addEventListener(MOBILE_MENU_EVENT, openMenu);
+    return () => window.removeEventListener(MOBILE_MENU_EVENT, openMenu);
+  }, []);
 
   function toggleDropdownByUser(key: string, isOpen: boolean, setOpen: (open: boolean) => void) {
     if (isOpen) {
@@ -384,7 +429,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     const hoverMenus = [
       { key: "workspace", selector: ".workspace-menu-row, .workspace-menu-panel", setOpen: setMobileMenu },
       { key: "filters", selector: ".header-filter-wrap, .mobile-filter-panel", setOpen: setHeaderFiltersOpen },
-      { key: "categories", selector: ".all-categories-wrap, #all-categories-menu", setOpen: setCategoryMenuOpen },
       // The backdrop is a page overlay, not part of the trigger-to-panel hover bridge.
       { key: "megaCategories", selector: ".kejetia-category-mega-wrap, .kejetia-category-mega-menu", setOpen: setMegaMenuOpen },
       { key: "languageMenu", selector: ".storefront-language-wrap", setOpen: setLanguageMenuOpen },
@@ -399,16 +443,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
         hoverCloseTimer = null;
       }
     }
-    const hoverMenuSelectors = [
-      ".workspace-menu-row, .workspace-menu-panel",
-      ".header-filter-wrap, .mobile-filter-panel",
-      ".all-categories-wrap, #all-categories-menu",
-      ".kejetia-category-mega-wrap, .kejetia-category-mega-menu",
-      ".storefront-language-wrap",
-      ".account-switcher-wrap",
-      ".saved-wrap, .mobile-saved-panel",
-      ".header-support-menu-wrap",
-    ];
     function closeDropdownsOutside(event: PointerEvent) {
       const target = event.target;
       if (!(target instanceof Element)) return;
@@ -436,10 +470,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
       if (!target.closest(".storefront-language-wrap")) {
         setLanguageMenuOpen(false);
         pinnedDropdownsRef.current.delete("languageMenu");
-      }
-      if (!target.closest(".all-categories-wrap, #all-categories-menu")) {
-        setCategoryMenuOpen(false);
-        pinnedDropdownsRef.current.delete("categories");
       }
       if (!target.closest(".kejetia-category-mega-wrap, .kejetia-category-mega-menu, .kejetia-category-backdrop")) {
         setMegaMenuOpen(false);
@@ -521,7 +551,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
       
       setHeaderFiltersOpen(false);
       setLanguageMenuOpen(false);
-      setCategoryMenuOpen(false);
       setMegaMenuOpen(false);
       setMobileMenu(false);
     }
@@ -537,58 +566,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
       document.removeEventListener("keydown", closeDropdownsOnEscape);
       clearHoverCloseTimer();
       if (hoverCloseTimer) clearTimeout(hoverCloseTimer);
-    };
-  }, []);
-  useEffect(() => {
-    let active = true;
-    let requestId = 0;
-    async function refreshAccountSession() {
-      const currentRequest = ++requestId;
-      setAccountAuthLoading(true);
-      try {
-        const response = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" });
-        const data = await response.json().catch(() => ({}));
-        if (!active || currentRequest !== requestId) return;
-        const user = response.ok && data?.authenticated === true ? data.user : null;
-        setIsAuthenticated(Boolean(user));
-        setProfilePhotoUrl(user?.profilePhotoUrl || null);
-        setFullName([user?.firstName || user?.legalFirstName, user?.surname || user?.lastName || user?.legalSurname].filter((part): part is string => typeof part === "string" && part.trim().length > 0).map(part => part.trim()).join(" "));
-        setAccountRole(String(user?.role || "").toLowerCase());
-        setSellerStatus(String(user?.sellerStatus || "").toLowerCase());
-        setHasCompanyAccount(Boolean(user?.advertiserAccount));
-        if (!user) {
-          setAccountSwitcherOpen(false);
-          pinnedDropdownsRef.current.delete("accountMenu");
-        }
-        if (!user) setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");
-      } catch {
-        if (active && currentRequest === requestId) {
-          setIsAuthenticated(false);
-          setProfilePhotoUrl(null);
-          setFullName("");
-          setAccountRole("");
-          setSellerStatus("");
-          setHasCompanyAccount(false);
-          setAccountSwitcherOpen(false);
-          pinnedDropdownsRef.current.delete("accountMenu");
-          setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu");
-        }
-      } finally {
-        if (active && currentRequest === requestId) setAccountAuthLoading(false);
-      }
-    }
-    function onVisibilityChange() {
-      if (document.visibilityState === "visible") void refreshAccountSession();
-    }
-    void refreshAccountSession();
-    window.addEventListener("focus", refreshAccountSession);
-    window.addEventListener("pageshow", refreshAccountSession);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => {
-      active = false;
-      window.removeEventListener("focus", refreshAccountSession);
-      window.removeEventListener("pageshow", refreshAccountSession);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, []);
   useEffect(() => {
@@ -626,7 +603,9 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
   }, []);
   
   const [catalogue, setCatalogue] = useState<MarketplaceProduct[]>([]);
-  const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "loaded" | "error">("loading");
+  const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "loaded" | "error">(
+    initialCatalogueStatus === "empty" ? "loaded" : initialCatalogueStatus === "unavailable" ? "error" : "loading",
+  );
   const [catalogueParams, setCatalogueParams] = useState("limit=24");
   const [catalogueQueryVersion, setCatalogueQueryVersion] = useState(0);
   const [catalogueOffset, setCatalogueOffset] = useState(0);
@@ -644,6 +623,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
   const [dealsOnly, setDealsOnly] = useState(false);
   const [sort, setSort] = useState("featured");
   const [wishlist, setWishlist] = useState<string[]>([]);
+  const [wishlistSavedAt, setWishlistSavedAt] = useState<Record<string, number>>({});
   const [wishlistReady, setWishlistReady] = useState(false);
   const [notice, setNotice] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<(Product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string; promotion?: MarketplacePromotion }) | null>(null);
@@ -664,9 +644,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [activeWorkspaceGroup, setActiveWorkspaceGroup] = useState<string | null>(null);
-  const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
-  const categoryMenuRef = useRef<HTMLDivElement | null>(null);
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [megaMenuActiveCategory, setMegaMenuActiveCategory] = useState("Featured");
   const [headerFiltersOpen, setHeaderFiltersOpen] = useState(false);
@@ -683,19 +660,53 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     return () => window.removeEventListener("kejetia:language-change", onLanguageChange);
   }, [language]);
   const [homeHeroIndex, setHomeHeroIndex] = useState(0);
+  // The main carousel has no arrows: it is moved by hand (swipe or drag), by its dots, or by itself.
+  const homeHeroDragRef = useRef<{ pointerId: number; startX: number; startY: number } | null>(null);
+  const homeHeroDraggedRef = useRef(false);
+  const [homeHeroManualAt, setHomeHeroManualAt] = useState(0);
+  const moveHomeHero = useCallback((direction: 1 | -1) => {
+    setHomeHeroIndex((current) => (current + direction + HOME_HERO_SLIDES.length) % HOME_HERO_SLIDES.length);
+    setHomeHeroManualAt(Date.now());
+  }, []);
 
   useEffect(() => {
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motionPreference.matches) return;
+    if (mobileLayout || motionPreference.matches) return;
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") setHomeHeroIndex((current) => (current + 1) % HOME_HERO_SLIDES.length);
     }, 6500);
     return () => window.clearInterval(timer);
-  }, []);
+    // Restarting the timer after a manual move gives the chosen slide its full time on screen.
+  }, [mobileLayout, homeHeroManualAt]);
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   useEffect(() => { try { window.localStorage.setItem("kejetia-language", language); } catch {} }, [language]);
   const [spotlightCollection, setSpotlightCollection] = useState<"featured" | "top-rated" | "new-arrivals" | "best-deals" | "popular-picks" | "black-friday" | "akwaaba" | "christmas" | "eid" | "akwasidae" | "lucky-day-sales" | "bronya-akyedee" | "otekokooso" | "opemsuo" | "flash-sale" | "limited-time" | "percentage-off">("featured");
-  const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;endAt:string}>>([]);
+  const [activeAdCampaigns, setActiveAdCampaigns] = useState<Array<{id:string;name:string;placement:string;creativeUrl:string;creativeText:string;destinationUrl:string;ctaType?:string;ctaLabel?:string;ctaHref?:string;textAnimation?:string;boostProductId?:string;endAt:string}>>([]);
+  // Boosted listings shown among the product cards with a Sponsored tag.
+  const [sponsoredListings, setSponsoredListings] = useState<Array<{ campaignId: string; product: MarketplaceProduct }>>([]);
+  const openContactOnDetailRef = useRef(false);
+  // "Contact vendor" on a card opens the product view at its contact buttons.
+  useEffect(() => {
+    if (!selectedProduct?.id || !openContactOnDetailRef.current) return;
+    openContactOnDetailRef.current = false;
+    const frame = window.requestAnimationFrame(() => document.getElementById("kj-product-contact")?.scrollIntoView({ block: "center" }));
+    return () => window.cancelAnimationFrame(frame);
+  }, [selectedProduct?.id]);
+  // Each boosted listing is read through the public product route, so it shows only while its shop is eligible.
+  useEffect(() => {
+    const boosts = activeAdCampaigns.filter(campaign => campaign.placement === "sponsored_product" && /^[a-f\d]{24}$/i.test(campaign.boostProductId || "")).slice(0, 6);
+    let cancelled = false;
+    void Promise.all(boosts.map(async campaign => {
+      try {
+        const response = await fetch("/api/products/" + encodeURIComponent(campaign.boostProductId || ""), { cache: "no-store" });
+        if (!response.ok) return null;
+        const payload = await response.json();
+        const [product] = mapCatalogueItems([payload?.item]);
+        return product ? { campaignId: campaign.id, product } : null;
+      } catch { return null; }
+    })).then(rows => { if (!cancelled) setSponsoredListings(rows.filter((row): row is { campaignId: string; product: MarketplaceProduct } => row !== null)); });
+    return () => { cancelled = true; };
+  }, [activeAdCampaigns]);
   const [activeFeaturedSeasonalKey, setActiveFeaturedSeasonalKey] = useState<string | null>(null);
   const previousFeaturedSeasonalKey = useRef<string | null | undefined>(undefined);
   const [activeAdIndex, setActiveAdIndex] = useState(0);
@@ -787,6 +798,8 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
   const [promoIndex, setPromoIndex] = useState(0);
   const [promoOrder, setPromoOrder] = useState<string[]>([]);
   const categoryRailRef = useRef<HTMLDivElement | null>(null);
+  const categoryRailDragRef = useRef<{ pointerId: number; startX: number; scrollLeft: number; dragging: boolean } | null>(null);
+  const suppressCategoryClickRef = useRef(false);
   const [categoryRailPaused, setCategoryRailPaused] = useState(false);
   const t = (key: string) => translations[language][key] || translations.en[key] || key;
   const conversationStarters = language === "tw"
@@ -871,7 +884,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     const player = assistantAudioRef.current;
     if (!player) return;
     // Slow the generated audio itself; prompt instructions alone do not control playback speed.
-    player.playbackRate = 0.78;
+    player.playbackRate = 1.0;
     if (!playAssistantAudioOnReadyRef.current) return;
     playAssistantAudioOnReadyRef.current = false;
     void player.play().catch(() => {
@@ -1034,10 +1047,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
   }, [spotlightCollection, spotlightRefreshVersion]);
 
   async function contactSellerOnWhatsApp(product: MarketplaceProduct) {
-    if (product.name.startsWith("DEMO —") && /demo only/i.test(product.seller || "")) {
-      setNotice("Demo");
-      return;
-    }
     const popup = window.open("about:blank", "_blank");
     if (popup) popup.opener = null;
     try {
@@ -1071,10 +1080,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
   }
 
   async function callSeller(product: MarketplaceProduct) {
-    if (product.name.startsWith("DEMO —") && /demo only/i.test(product.seller || "")) {
-      setNotice("Demo samples do not have real seller contact details.");
-      return;
-    }
     try {
       const response = await fetch("/api/products/" + encodeURIComponent(product.id), { cache: "no-store" });
       const payload = await response.json().catch(() => ({})) as {
@@ -1093,10 +1098,29 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     }
   }
 
+  // Featured products follow the shopper's own interests (saved and opened products on this
+  // device). A search, a chosen sort or a photo search keeps the order the shopper asked for.
+  // The order is fixed from what was known when the page opened, so cards never jump while
+  // the shopper saves or opens products; new interests apply on the next visit.
+  const [shopperPreferences, setShopperPreferences] = useState(emptyPreferences);
+  const [savedAtOpen, setSavedAtOpen] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      setShopperPreferences(parsePreferences(window.localStorage.getItem(PREFERENCE_STORAGE_KEY)));
+    } catch { /* Preferences stay empty. */ }
+  }, []);
+  useEffect(() => {
+    if (!selectedProduct?.id) return;
+    try {
+      const next = recordProductView(parsePreferences(window.localStorage.getItem(PREFERENCE_STORAGE_KEY)), selectedProduct);
+      window.localStorage.setItem(PREFERENCE_STORAGE_KEY, JSON.stringify(next));
+    } catch { /* Not remembered on this device. */ }
+  }, [selectedProduct?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const displayedProducts = useMemo(() => {
-    if (spotlightCollection === "featured") return filtered;
-    return spotlightProducts;
-  }, [filtered, spotlightCollection, spotlightProducts]);
+    if (spotlightCollection !== "featured") return spotlightProducts;
+    if (sort !== "featured" || visualMatches !== null || search.trim()) return filtered;
+    return rankProductsByPreference(filtered, shopperPreferences, filtered.filter((product) => savedAtOpen.includes(product.id)));
+  }, [filtered, spotlightCollection, spotlightProducts, sort, visualMatches, search, shopperPreferences, savedAtOpen]);
   useEffect(() => {
     if (catalogueStatus !== "loaded" || typeof window === "undefined") return;
     const requestedProductId = new URLSearchParams(window.location.search).get("product");
@@ -1177,9 +1201,15 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem("kejetia-market-saved-products");
-      if (saved) { const parsed: unknown = JSON.parse(saved); if (Array.isArray(parsed)) setWishlist(parsed.filter((id): id is string => typeof id === "string")); }
-    } catch { /* Ignore invalid saved-product data. */ }
+      const restored = restoreSavedItems(
+        window.localStorage.getItem(SAVED_PRODUCTS_KEY),
+        window.localStorage.getItem(SAVED_PRODUCT_TIMES_KEY),
+        Date.now(),
+      );
+      setWishlist(restored.ids);
+      setWishlistSavedAt(restored.savedAt);
+      setSavedAtOpen(restored.ids);
+    } catch { /* Ignore unavailable device storage. */ }
     setWishlistReady(true);
   }, []);
   useEffect(() => {
@@ -1222,8 +1252,24 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
   }, [accountAuthLoading, savedOpen]);
   useEffect(() => {
     if (!wishlistReady) return;
-    try { window.localStorage.setItem("kejetia-market-saved-products", JSON.stringify(wishlist)); } catch { /* Saved items remain in this session. */ }
-  }, [wishlist, wishlistReady]);
+    try {
+      window.localStorage.setItem(SAVED_PRODUCTS_KEY, JSON.stringify(wishlist));
+      window.localStorage.setItem(SAVED_PRODUCT_TIMES_KEY, JSON.stringify(wishlistSavedAt));
+    } catch { /* Saved items remain in this session. */ }
+  }, [wishlist, wishlistSavedAt, wishlistReady]);
+  useEffect(() => {
+    if (!wishlistReady || wishlist.length === 0) return;
+    const timestamps = wishlist.map((id) => wishlistSavedAt[id]).filter((value): value is number => typeof value === "number");
+    if (timestamps.length === 0) return;
+    const nextExpiry = Math.min(...timestamps) + SAVED_ITEM_LIFESPAN_MS;
+    const timer = window.setTimeout(() => {
+      const pruned = pruneSavedItems(wishlist, wishlistSavedAt, Date.now());
+      if (pruned.ids.length === wishlist.length) return;
+      setWishlist(pruned.ids);
+      setWishlistSavedAt(pruned.savedAt);
+    }, Math.max(0, nextExpiry - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [wishlist, wishlistSavedAt, wishlistReady]);
   useEffect(() => {
     if (!isAuthenticated) {
       setMessagesUnreadCount(0);
@@ -1644,14 +1690,17 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
 
   function toggleWishlist(id: string) {
     if (!isAuthenticated) {
-      window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved");
+      router.push("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved");
       return;
     }
-    setWishlist((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+    const next = toggleSavedItem({ ids: wishlist, savedAt: wishlistSavedAt }, id, Date.now());
+    setWishlist(next.ids);
+    setWishlistSavedAt(next.savedAt);
   }
 
+  const usedMegaMenuImageSources = new Set<string>();
   const megaMenuTileLabels = MEGA_MENU_SUBCATEGORY_LABELS[megaMenuActiveCategory] || MEGA_MENU_SUBCATEGORY_LABELS.Featured;
-  const megaMenuTiles = megaMenuTileLabels.map((label, index) => {
+  const megaMenuTiles = megaMenuTileLabels.map((label) => {
     const normalizedLabel = label.toLowerCase();
     const searchTokens = normalizedLabel
       .replace(/[^a-z0-9]+/g, " ")
@@ -1665,11 +1714,27 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
       .sort((left, right) => right.score - left.score)[0];
     const neededScore = searchTokens.length > 1 ? 2 : 1;
     const hintedImage = MEGA_MENU_IMAGE_HINTS.find((hint) => hint.keywords.some((keyword) => normalizedLabel.includes(keyword)));
-    const image = bestProduct && bestProduct.score >= neededScore && bestProduct.product.image
-      ? bestProduct.product.image
-      : hintedImage?.src || MEGA_MENU_DEFAULT_IMAGES[index % MEGA_MENU_DEFAULT_IMAGES.length];
+    const productImage = bestProduct && bestProduct.score >= neededScore ? bestProduct.product.image : undefined;
+    const image = [productImage, hintedImage?.src, ...MEGA_MENU_DEFAULT_IMAGES]
+      .find((candidate): candidate is string => typeof candidate === "string" && candidate.length > 0 && !usedMegaMenuImageSources.has(candidate));
+    if (image) usedMegaMenuImageSources.add(image);
     return { label, image };
   });
+
+  const openMegaCategoryMenu = () => {
+    setMegaMenuActiveCategory("Featured");
+    setMegaMenuOpen(true);
+    pinnedDropdownsRef.current.add("megaCategories");
+
+    setHeaderFiltersOpen(false);
+    pinnedDropdownsRef.current.delete("filters");
+    setLanguageMenuOpen(false);
+    pinnedDropdownsRef.current.delete("languageMenu");
+
+    window.requestAnimationFrame(() => {
+      document.querySelector(".kejetia-category-mega-wrap")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
 
   const applyMegaMenuSelection = (query: string, category: string) => {
     setSearch(query);
@@ -1679,55 +1744,47 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
     refreshCatalogueWithFilters({}, query, category, activeBusinessType);
     setMegaMenuOpen(false);
     pinnedDropdownsRef.current.delete("megaCategories");
-    setCategoryMenuOpen(false);
-    pinnedDropdownsRef.current.delete("categories");
-    setMegaMenuOpen(false); pinnedDropdownsRef.current.delete("megaCategories");
-    setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
     window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
   return (
-    <main className={`storefront-rebuild-v1${searchResultsVisible ? " storefront-search-active" : ""}`}>
+    <main className={`storefront-rebuild-v1${searchResultsVisible ? " storefront-search-active" : ""}${mobileLayout ? " kj-mobile-home" : ""}`}>
+      <link rel="preload" as="image" href={HOME_HERO_SLIDES[0].image} imageSrcSet={getResponsiveHeroImageSrcSet(HOME_HERO_SLIDES[0].image)} imageSizes="50vw" media={phoneDevice ? "not all" : "(min-width: 768px)"} fetchPriority="high" />
+      <link rel="preload" as="image" href={MOBILE_HERO_SLIDES[0].image} imageSrcSet={getResponsiveHeroImageSrcSet(MOBILE_HERO_SLIDES[0].image)} imageSizes="100vw" media={phoneDevice ? undefined : "(max-width: 767px)"} fetchPriority="high" />
       {(() => {
-        const liveTopStripAds = activeAdCampaigns.filter(c => c.placement === "top_strip" && (c.creativeText.trim() || /\.gif(?:[?#]|$)/i.test(c.creativeUrl)));
         const liveSpotlightAds = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl);
         const livePremiumAds = activeAdCampaigns.filter(c => ["festival_takeover", "brand_store"].includes(c.placement) && c.creativeUrl);
         const liveSponsoredProductAds = activeAdCampaigns.filter(c => ["sponsored_product", "category_feature"].includes(c.placement) && c.creativeUrl);
         const liveCouponAds = activeAdCampaigns.filter(c => c.placement === "deals_coupon" && (c.creativeText.trim() || c.creativeUrl));
         const liveVideoAds = activeAdCampaigns.filter(c => c.placement === "dedicated_video" && /\.(mp4|webm)(?:[?#]|$)/i.test(c.creativeUrl));
-        const liveHomeAdCount = liveTopStripAds.length + liveSpotlightAds.length + livePremiumAds.length + liveSponsoredProductAds.length + liveCouponAds.length + liveVideoAds.length;
+        const liveHomeAdCount = liveSpotlightAds.length + livePremiumAds.length + liveSponsoredProductAds.length + liveCouponAds.length + liveVideoAds.length;
         const safeAdDestination = (url: string) => {
           try {
             const parsed = new URL(url);
             return ["https:", "http:"].includes(parsed.protocol) ? parsed.toString() : "/advertise";
           } catch { return "/advertise"; }
         };
+        const adDestination = (ad: typeof activeAdCampaigns[number]) => safeAdActionHref(ad.ctaHref) || safeAdDestination(ad.destinationUrl);
         if (liveHomeAdCount === 0) return null;
         return <section className="kejetia-live-ad-campaigns" aria-label="Sponsored campaigns">
-          {liveTopStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcements">
-            <span className="campaign-announcement-tag">Sponsored</span>
-            <div className="campaign-announcement-track">
-              {liveTopStripAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={safeAdDestination(ad.destinationUrl)} campaignId={ad.id}>{ad.creativeText}{/\.gif(?:[?#]|$)/i.test(ad.creativeUrl) && <Image src={ad.creativeUrl} alt={ad.name} width={96} height={26} unoptimized style={{ width: 96, height: 26, objectFit: "contain", verticalAlign: "middle" }} />}</AdvertisingTrackedLink>)}
-            </div>
-          </div>}
           {liveSpotlightAds.length > 0 && <section className="campaign-premium-deals" aria-label="Sponsored homepage campaigns">
             <div className="campaign-section-heading campaign-premium-heading">
               <div className="campaign-premium-title-group"><h2><Megaphone size={22} /> Sponsored campaigns</h2><p className="campaign-premium-subtitle">Approved promotions from Kejetia advertisers.</p></div>
               <Link className="campaign-advertise-brand-cta" href="/advertise"><Megaphone size={19} /> Advertise your brand <ArrowRight size={18} /></Link>
             </div>
             <div className="campaign-premium-grid campaign-premium-reference-grid" aria-label="Sponsored homepage placements">
-              {liveSpotlightAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={safeAdDestination(ad.destinationUrl)} campaignId={ad.id} className="campaign-premium-tile">
+              {liveSpotlightAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={adDestination(ad)} campaignId={ad.id} className="campaign-premium-tile">
                 <Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />
                 <span className="campaign-image-shade" />
-                <span className="campaign-premium-copy"><small>Sponsored</small><strong>{ad.name}</strong>{ad.creativeText ? <span>{ad.creativeText}</span> : null}<span className="campaign-premium-discover">Learn more <ArrowRight size={14} /></span></span>
+                <span className="campaign-premium-copy"><small>Sponsored</small><strong>{ad.name}</strong>{ad.creativeText ? <span>{ad.creativeText}</span> : null}<span className="campaign-premium-discover">{ad.ctaLabel || "Learn more"} <ArrowRight size={14} /></span></span>
                 <span className="campaign-ad-tag">Ad</span>
               </AdvertisingTrackedLink>)}
             </div>
           </section>}
           {livePremiumAds.length > 0 && <section className="campaign-premium-deals" aria-label="Sponsored brand features">
-            <div className="campaign-section-heading campaign-premium-heading"><div className="campaign-premium-title-group"><h2><Crown size={22} /> Featured brands <span>Sponsored</span></h2></div></div>
+            <div className="campaign-section-heading campaign-premium-heading"><div className="campaign-premium-title-group"><h2><Crown size={22} /> <em className="kj-featured-word">Featured</em> brands <span>Sponsored</span></h2></div></div>
             <div className="campaign-premium-grid campaign-premium-reference-grid" aria-label="Sponsored brand placements">
-              {livePremiumAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={safeAdDestination(ad.destinationUrl)} campaignId={ad.id} className="campaign-premium-tile">
+              {livePremiumAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={adDestination(ad)} campaignId={ad.id} className="campaign-premium-tile">
                 <Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />
                 <span className="campaign-image-shade" />
                 <span className="campaign-premium-copy"><small><Crown size={13} /> Sponsored brand</small><strong>{ad.name}</strong>{ad.creativeText ? <span>{ad.creativeText}</span> : null}<span className="campaign-premium-discover">{t("discoverMore")} <ArrowRight size={14} /></span></span>
@@ -1738,7 +1795,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
           {liveSponsoredProductAds.length > 0 && <section className="campaign-premium-deals" aria-label="Sponsored products and category features">
             <div className="campaign-section-heading campaign-premium-heading"><div className="campaign-premium-title-group"><h2><Megaphone size={22} /> Promoted products <span>Sponsored</span></h2></div></div>
             <div className="campaign-premium-grid campaign-premium-reference-grid">
-              {liveSponsoredProductAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={safeAdDestination(ad.destinationUrl)} campaignId={ad.id} className="campaign-premium-tile">
+              {liveSponsoredProductAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={adDestination(ad)} campaignId={ad.id} className="campaign-premium-tile">
                 <Image src={ad.creativeUrl} alt={ad.name} fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />
                 <span className="campaign-image-shade" />
                 <span className="campaign-premium-copy"><small>{ad.placement === "category_feature" ? "Featured category" : "Sponsored product"}</small><strong>{ad.name}</strong>{ad.creativeText ? <span>{ad.creativeText}</span> : null}<span className="campaign-premium-discover">{t("discoverMore")} <ArrowRight size={14} /></span></span>
@@ -1747,7 +1804,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
             </div>
           </section>}
           {liveCouponAds.length > 0 && <section className="campaign-deal-tiles container" aria-label="Sponsored deals and coupons">
-            {liveCouponAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={safeAdDestination(ad.destinationUrl)} campaignId={ad.id} className="campaign-deal-tile campaign-deal-flash">
+            {liveCouponAds.map(ad => <AdvertisingTrackedLink key={ad.id} href={adDestination(ad)} campaignId={ad.id} className="campaign-deal-tile campaign-deal-flash">
               <span className="campaign-deal-icon">%</span><strong>{ad.name}</strong><small>{ad.creativeText || "Sponsored offer"}</small><span className="campaign-deal-cta">View offer <ArrowRight size={14} /></span><span className="campaign-ad-tag">Ad</span>
             </AdvertisingTrackedLink>)}
           </section>}
@@ -1756,7 +1813,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
             <div className="campaign-video-layout">
               {liveVideoAds.map(ad => <div className="campaign-video-feature" key={ad.id}>
                 <video src={ad.creativeUrl} className="campaign-video-player" muted playsInline controls preload="metadata" aria-label={ad.name} onLoadedMetadata={event => { if (Number.isFinite(event.currentTarget.duration) && event.currentTarget.duration > 15) event.currentTarget.currentTime = 15; }} onTimeUpdate={event => { if (event.currentTarget.currentTime >= 15) event.currentTarget.pause(); }} />
-                <div className="campaign-video-feature-meta"><div><strong>{ad.name}</strong><span className="campaign-ad-tag">Sponsored</span></div><AdvertisingTrackedLink href={safeAdDestination(ad.destinationUrl)} campaignId={ad.id} className="campaign-video-visit">Visit advertiser <ArrowRight size={14} /></AdvertisingTrackedLink></div>
+                <div className="campaign-video-feature-meta"><div><strong>{ad.name}</strong><span className="campaign-ad-tag">Sponsored</span></div><AdvertisingTrackedLink href={adDestination(ad)} campaignId={ad.id} className="campaign-video-visit">Visit advertiser <ArrowRight size={14} /></AdvertisingTrackedLink></div>
               </div>)}
             </div>
           </section>}
@@ -1769,169 +1826,113 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
       )}
 
 
-      <header className="header">
+      <MarketplaceHeader>
         <div className="market-announcement-carousel" role="region" aria-label="Kejetia Online Mall announcements and marketplace services">
-          <div className="market-announcement-lane market-announcement-lane-primary" aria-label="Marketplace announcements">
-            <div className="market-announcement-track">
-              <div className="market-announcement-marquee-track">
-                {HEADER_ANNOUNCEMENT_GROUPS.flatMap((group) => group).map((item, index) => <Link
-                  key={`primary-${index}-${item.title}`}
-                  href={item.href}
-                  className="market-announcement-promo"
-                  onClick={(event) => {
-                    if (item.href !== "#products") return;
-                    event.preventDefault();
-                    setSearchResultsVisible(true);
-                    window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-                  }}
-                >
-                  <span className="market-announcement-promo-icon" aria-hidden="true">
-                    {item.icon === "store" ? <Store size={14} strokeWidth={2} /> :
-                      item.icon === "message" ? <MessageCircle size={14} strokeWidth={2} /> :
-                      item.icon === "heart" ? <Heart size={14} strokeWidth={2} /> :
-                      item.icon === "shield" ? <ShieldCheck size={14} strokeWidth={2} /> :
-                      item.icon === "support" ? <Headphones size={14} strokeWidth={2} /> :
-                      <Sparkles size={14} strokeWidth={2} />}
-                  </span>
-                  <span className="market-announcement-promo-copy">
-                    <strong>{item.title}</strong><small>{item.detail}</small>
-                  </span>
-                  <span className="market-announcement-promo-arrow" aria-hidden="true">›</span>
-                </Link>)}
-                {HEADER_ANNOUNCEMENT_GROUPS.flatMap((group) => group).map((item, index) => <Link
-                  key={`primary-duplicate-${index}-${item.title}`}
-                  href={item.href}
-                  className="market-announcement-promo market-announcement-promo-clone"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  onClick={(event) => event.preventDefault()}
-                >
-                  <span className="market-announcement-promo-icon" aria-hidden="true">
-                    {item.icon === "store" ? <Store size={14} strokeWidth={2} /> :
-                      item.icon === "message" ? <MessageCircle size={14} strokeWidth={2} /> :
-                      item.icon === "heart" ? <Heart size={14} strokeWidth={2} /> :
-                      item.icon === "shield" ? <ShieldCheck size={14} strokeWidth={2} /> :
-                      item.icon === "support" ? <Headphones size={14} strokeWidth={2} /> :
-                      <Sparkles size={14} strokeWidth={2} />}
-                  </span>
-                  <span className="market-announcement-promo-copy">
-                    <strong>{item.title}</strong><small>{item.detail}</small>
-                  </span>
-                  <span className="market-announcement-promo-arrow" aria-hidden="true">›</span>
-                </Link>)}
-              </div>
-            </div>
-          </div>
-          <div className="market-announcement-lane market-announcement-lane-services" aria-label="Marketplace services">
-            <div className="market-announcement-service-viewport">
-              <div className="market-announcement-service-track">
-                <div className="market-announcement-service-item">
-                  <Store size={14} strokeWidth={2} aria-hidden="true" />
-                  <strong>Sell on Kejetia</strong>
-                  <span className="market-announcement-service-detail">List products · 1-month free trial</span>
-                  <Link href="/seller/register" className="market-announcement-service-action">Start <ArrowRight size={11} aria-hidden="true" /></Link>
-                </div>
-                <div className="market-announcement-service-item">
-                  <Building2 size={14} strokeWidth={2} aria-hidden="true" />
-                  <strong>Find trusted business partners</strong>
-                  <span className="market-announcement-service-detail">Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall.</span>
-                  <button type="button" className="market-announcement-service-action" onClick={() => {
-                    setSpotlightCollection("featured");
-                    resetFilters();
-                    setSearchResultsVisible(true);
-                    setHeaderFiltersOpen(false);
-                    pinnedDropdownsRef.current.delete("filters");
-                    setLanguageMenuOpen(false);
-                    pinnedDropdownsRef.current.delete("languageMenu");
-                    setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters");
-                    setLanguageMenuOpen(false); pinnedDropdownsRef.current.delete("languageMenu");
-                    window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-                  }}>Explore <ArrowRight size={11} aria-hidden="true" /></button>
-                </div>
-                <div className="market-announcement-service-item">
-                  <Volume2 size={14} strokeWidth={2} aria-hidden="true" />
-                  <strong>Kejetia AI</strong>
-                  <span className="market-announcement-service-detail">Ask in Twi or find products from a picture.</span>
-                  <button type="button" className="market-announcement-service-action" onClick={() => {
-                    setLanguage("tw");
-                    window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: "tw" }));
-                    setAssistantAutoSpeak(true);
-                    setAssistantQuestion("Mepa wo kyɛw, boa me ma menhu nneɛma wɔ Kejetia Market.");
-                    setAssistantAnswer("");
-                    setAssistantAnswerLanguage("tw");
-                    setAssistantAudioUrl("");
-                    setAssistantOpen(true);
-                    window.requestAnimationFrame(() => document.getElementById("kejetia-ai-assistant")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-                  }}>Try Kejetia AI <ArrowRight size={11} aria-hidden="true" /></button>
-                  <button type="button" className="market-announcement-service-action" onClick={() => imageSearchInputRef.current?.click()}><ImagePlus size={11} aria-hidden="true" /> Search by photo</button>
-                </div>
-                <div className="market-announcement-service-item">
-                  <Megaphone size={14} strokeWidth={2} aria-hidden="true" />
-                  <strong>Advertise with us</strong>
-                  <span className="market-announcement-service-detail">Promote products · Reviewed campaigns</span>
-                  <Link href="/advertiser/signup" className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></Link>
-                </div>
-                <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
-                  <Store size={14} strokeWidth={2} aria-hidden="true" /><strong>Sell on Kejetia</strong><span className="market-announcement-service-detail">List products · 1-month free trial</span><span className="market-announcement-service-action">Start <ArrowRight size={11} aria-hidden="true" /></span>
-                </div>
-                <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
-                  <Building2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Find trusted business partners</strong><span className="market-announcement-service-detail">Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall.</span><span className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></span>
-                </div>
-                <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
-                  <Volume2 size={14} strokeWidth={2} aria-hidden="true" /><strong>Kejetia AI</strong><span className="market-announcement-service-detail">Ask in Twi or find products from a picture.</span><span className="market-announcement-service-action">Try Kejetia AI · Search by photo</span>
-                </div>
-                <div className="market-announcement-service-item market-announcement-service-clone" aria-hidden="true">
-                  <Megaphone size={14} strokeWidth={2} aria-hidden="true" /><strong>Advertise with us</strong><span className="market-announcement-service-detail">Promote products · Reviewed campaigns</span><span className="market-announcement-service-action">Explore <ArrowRight size={11} aria-hidden="true" /></span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <MarketplaceAnnouncementMarquee
+            label="Marketplace announcements"
+            items={[<span key="kejetia-christmas-wish" className="kj-christmas-wish"><span className="kj-christmas-santa" role="img" aria-label="Santa Claus">🎅</span><span>Merry Christmas from Kejetia Online Mall! Wishing you joy, peace and wonderful finds this festive season.</span></span>, ...activeAdCampaigns.filter(ad => ad.placement === "top_strip" && ad.creativeText.trim()).map(ad => <AdvertisingTrackedLink key={`sponsored-${ad.id}`} href={safeAdActionHref(ad.ctaHref) || "/advertise"} campaignId={ad.id} className="market-announcement-promo kj-marquee-sponsored">
+              <span className="kj-marquee-sponsored-tag">Sponsored</span>
+              <AnimatedAnnouncementText text={ad.creativeText.trim()} animation={ad.textAnimation} />
+            </AdvertisingTrackedLink>), ...HEADER_ANNOUNCEMENT_GROUPS.flatMap((group) => group).map((item, index) => <Link
+              key={`primary-${index}-${item.title}`}
+              href={item.href}
+              className="market-announcement-promo"
+              onClick={(event) => {
+                if (item.href !== "#products") return;
+                event.preventDefault();
+                setSearchResultsVisible(true);
+                window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+              }}
+            >
+              <span className="market-announcement-promo-icon" aria-hidden="true">
+                {item.icon === "store" ? <Store size={14} strokeWidth={2} /> :
+                  item.icon === "message" ? <MessageCircle size={14} strokeWidth={2} /> :
+                  item.icon === "heart" ? <Heart size={14} strokeWidth={2} /> :
+                  item.icon === "shield" ? <ShieldCheck size={14} strokeWidth={2} /> :
+                  item.icon === "support" ? <Headphones size={14} strokeWidth={2} /> :
+                  <Sparkles size={14} strokeWidth={2} />}
+              </span>
+              <span className="market-announcement-promo-copy">
+                <strong>{item.title}</strong><small>{item.detail}</small>
+              </span>
+              <span className="market-announcement-promo-arrow" aria-hidden="true">›</span>
+            </Link>)]}
+          />
+          <MarketplaceAnnouncementPanel
+            id="marketplace-services"
+            label="Marketplace services"
+            className="market-announcement-lane-services"
+            viewportClassName="market-announcement-service-viewport"
+            trackClassName="market-announcement-service-track"
+            interval={6800}
+            items={[
+              <div className="market-announcement-service-item" key="sell-on-kejetia">
+                <Store size={14} strokeWidth={2} aria-hidden="true" />
+                <strong>Sell on Kejetia</strong>
+                <span className="market-announcement-service-detail">List products · 1-month free trial</span>
+                <Link href="/sell" className="market-announcement-service-action">Post an ad <ArrowRight size={11} aria-hidden="true" /></Link>
+              </div>,
+              <div className="market-announcement-service-item" key="trusted-business-partners">
+                <Building2 size={14} strokeWidth={2} aria-hidden="true" />
+                <strong>Find trusted business partners</strong>
+                <span className="market-announcement-service-detail">Discover brands, manufacturers, suppliers, wholesalers and retailers on Kejetia Online Mall.</span>
+                <button type="button" className="market-announcement-service-action" onClick={() => {
+                  setSpotlightCollection("featured");
+                  resetFilters();
+                  setSearchResultsVisible(true);
+                  setHeaderFiltersOpen(false);
+                  pinnedDropdownsRef.current.delete("filters");
+                  setLanguageMenuOpen(false);
+                  pinnedDropdownsRef.current.delete("languageMenu");
+                  window.requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+                }}>Explore <ArrowRight size={11} aria-hidden="true" /></button>
+              </div>,
+              <div className="market-announcement-service-item" key="kejetia-ai">
+                <Volume2 size={14} strokeWidth={2} aria-hidden="true" />
+                <strong>Kejetia AI</strong>
+                <span className="market-announcement-service-detail">Ask in Twi or find products from a picture.</span>
+                <button type="button" className="market-announcement-service-action" onClick={() => {
+                  setLanguage("tw");
+                  window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: "tw" }));
+                  setAssistantAutoSpeak(true);
+                  setAssistantQuestion("Mepa wo kyɛw, boa me ma menhu nneɛma wɔ Kejetia Market.");
+                  setAssistantAnswer("");
+                  setAssistantAnswerLanguage("tw");
+                  setAssistantAudioUrl("");
+                  setAssistantOpen(true);
+                  window.requestAnimationFrame(() => document.getElementById("kejetia-ai-assistant")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+                }}>Try Kejetia AI <ArrowRight size={11} aria-hidden="true" /></button>
+                <button type="button" className="market-announcement-service-action" onClick={() => imageSearchInputRef.current?.click()}><ImagePlus size={11} aria-hidden="true" /> Search by photo</button>
+              </div>,
+              <div className="market-announcement-service-item" key="advertise-with-us">
+                <Megaphone size={14} strokeWidth={2} aria-hidden="true" />
+                <strong>Advertise with us</strong>
+                <span className="market-announcement-service-detail">Promote products · Reviewed campaigns</span>
+                <Link href="/advertise" className="market-announcement-service-action">Explore advertising options <ArrowRight size={11} aria-hidden="true" /></Link>
+              </div>,
+            ]}
+          />
         </div>
         <div className={mobileMenu ? "container header-main workspace-menu-is-open" : "container header-main"}>
           <div className="workspace-menu-row">
-            <button type="button" className="icon-button workspace-menu-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} aria-controls="homepage-workspace-menu" onClick={() => { if (!mobileMenu) setActiveWorkspaceGroup(null); toggleDropdownByUser("workspace", mobileMenu, setMobileMenu); }}><Menu size={24} strokeWidth={2.2} /></button>
+            <button type="button" className="icon-button workspace-menu-toggle global-workspace-toggle" aria-label={mobileMenu ? "Close workspace menu" : "Open workspace menu"} aria-expanded={mobileMenu} aria-controls="homepage-workspace-menu" onClick={() => toggleDropdownByUser("workspace", mobileMenu, setMobileMenu)}><Menu size={24} strokeWidth={2.2} /></button>
             {mobileMenu && <div id="homepage-workspace-menu" className="workspace-menu-panel workspace-menu-panel-grouped" role="dialog" aria-label="Kejetia workspace menu">
-              <div className="workspace-menu-heading"><span className="section-kicker">KEJETIA WORKSPACE</span><button type="button" className="icon-button" aria-label="Close menu" onClick={() => { setActiveWorkspaceGroup(null); closeDropdownByUser("workspace", setMobileMenu); }}><X size={18}/></button></div>
-              <div className="workspace-menu-layout">
-                <div className="workspace-menu-groups" aria-label="Workspace categories">
-                  {[
-                    { id: "account", label: "My Account", icon: UserRound, items: [{ label: "Account details", href: "/account", icon: UserRound }, { label: "Saved items", href: "/?saved=1", icon: Heart }, { label: "Track my orders", href: "/orders", icon: PackageCheck }, { label: "Sign in or register", href: "/account", icon: LogIn }] },
-                    { id: "business", label: "Business", icon: Building2, items: [{ label: "Business account", href: "/advertise", icon: Building2 }, { label: "Create business account", href: "/advertiser/signup", icon: Store }, { label: "Advertise with Kejetia", href: "/advertiser/signup", icon: Megaphone }] },
-                    { id: "payments", label: "Payments", icon: CreditCard, items: [{ label: "Order history", href: "/orders", icon: PackageCheck }] },
-                    { id: "promotions", label: "Promotions", icon: Megaphone, items: [{ label: "Advertise with Kejetia", href: "/advertiser/signup", icon: Megaphone }, { label: "Business advertising portal", href: "/advertise", icon: Building2 }] },
-                    { id: "privacy", label: "Privacy", icon: ShieldCheck, items: [{ label: "Privacy Policy", href: "/privacy", icon: FileText }, { label: "Data & Security", href: "/settings/security", icon: ShieldCheck }, { label: "Cookie Preferences", href: "/cookies", icon: Cookie }, { label: "Your Data Rights", href: "/privacy", icon: FileText }] },
-                    { id: "settings", label: "Settings", icon: Settings, items: [{ label: "General settings", href: "/settings", icon: Settings }, { label: "Language preferences", href: "/settings/language", icon: Globe }, { label: "Password & sign-in security", href: "/settings/security", icon: ShieldCheck }, { label: "Device app lock", href: "/settings/app-lock", icon: LockKeyhole }, { label: "Display & accessibility", href: "/settings/display-accessibility", icon: Accessibility }] }
-                  ].map(group => {
-                    const Icon = group.icon;
-                    const active = activeWorkspaceGroup === group.id;
-                    return <div className="workspace-menu-group" data-active={active} key={group.id} onMouseEnter={() => setActiveWorkspaceGroup(group.id)}>
-                      <button type="button" className="workspace-menu-group-trigger" aria-expanded={active} aria-controls={`workspace-submenu-${group.id}`} onFocus={() => setActiveWorkspaceGroup(group.id)} onClick={() => setActiveWorkspaceGroup(current => current === group.id ? null : group.id)}>
-                        <Icon size={19} aria-hidden="true" /><span>{group.label}</span><ChevronRight className="workspace-menu-group-chevron" size={18} aria-hidden="true" />
-                      </button>
-                      {active && <div id={`workspace-submenu-${group.id}`} className="workspace-menu-submenu" aria-label={`${group.label} options`}>
-                        <strong className="workspace-menu-submenu-title"><Icon size={18} aria-hidden="true" />{group.label}</strong>
-                        {group.items.map(item => {
-                          const ItemIcon = item.icon;
-                          return <Link key={item.label} href={item.href} onClick={() => { setActiveWorkspaceGroup(null); closeDropdownByUser("workspace", setMobileMenu); }}><ItemIcon size={16} aria-hidden="true"/><span>{item.label}</span><ChevronRight className="workspace-menu-submenu-chevron" size={15} aria-hidden="true"/></Link>;
-                        })}
-                      </div>}
-                    </div>;
-                  })}
-                </div>
-              </div>
+              <WorkspaceMenuHeader onClose={() => closeDropdownByUser("workspace", setMobileMenu)} />
+              <WorkspaceMenuContent onNavigate={() => closeDropdownByUser("workspace", setMobileMenu)} />
             </div>}
           </div>
           <Link className="brand brand-logo-link brand-lockup-motion" href="/" aria-label="Kejetia Online Mall home">
             <Image
               className="kejetia-official-logo"
-              src="/kejetia-market-logo-380.webp"
+              src="/kejetia-market-logo-1140.webp"
               alt="KEJETIA MARKET ONLINE SHOPPING MALL"
-              width={380}
-              height={127}
+              width={1140}
+              height={380}
               sizes="(max-width: 380px) 120px, (max-width: 760px) 145px, 150px"
               unoptimized
               priority
             />
+            <span className="kejetia-christmas-hat" aria-hidden="true"><span /></span>
           </Link>
           <form className="search-bar kejetia-ai-search-bar" onSubmit={(event) => { event.preventDefault(); setSearchResultsVisible(true); if (search.trim()) void trackMarketplaceEvent("search"); setVisualMatches(null); void askAssistant(search); }}>
             <button type="button" className="search-tool-button search-add-button" aria-label="Add a product photo" title="Add a product photo" disabled={visualSearchLoading} onClick={() => imageSearchInputRef.current?.click()}>{visualSearchLoading ? <LoaderCircle size={19} className="search-spin" /> : <Plus size={22} strokeWidth={1.8} />}</button>
@@ -1939,7 +1940,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
             <input value={search} onChange={(event) => { setSearch(event.target.value); setVisualMatches(null); setSearchResultsVisible(false); }} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} />
             {search && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => {setSearch("");setVisualMatches(null);setSearchResultsVisible(false);refreshCatalogueWithFilters({}, "", activeCategory, activeBusinessType);}}><X size={16} /></button>}
             <button type="button" className="search-tool-button search-microphone-button" aria-label={voiceListening ? "Finish voice search" : "Start voice search"} title={voiceListening ? "Finish voice search" : `Voice search (${language === "tw" ? "Asante Twi" : language === "fr" ? "French" : "English"})`} disabled={voiceTranscribing} onClick={() => void startOrStopVoiceSearch()}>{voiceTranscribing ? <LoaderCircle size={19} className="search-spin" /> : <Mic size={19} fill={voiceListening ? "currentColor" : "none"} />}</button>
-            <button type="submit" className="search-submit-icon kejetia-ai-submit" aria-label="Ask Kejetia AI" title="Ask Kejetia AI" disabled={assistantBusy}><Sparkles size={21} strokeWidth={1.9} /></button>
+            <button type="submit" className="search-submit-icon kejetia-ai-submit" aria-label="Ask Kejetia AI" title="Ask Kejetia AI" disabled={assistantBusy}><Sparkles size={18} strokeWidth={1.9} /></button>
           </form>
           <div className="header-filter-wrap">
             <button type="button" className="header-filter-button" aria-label="Open product filters" aria-expanded={headerFiltersOpen} onClick={() => toggleDropdownByUser("filters", headerFiltersOpen, setHeaderFiltersOpen)}><SlidersHorizontal size={17}/><span>Filter</span></button>
@@ -1972,64 +1973,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                   <button type="button" role="menuitemradio" aria-checked={language === "fr"} className={language === "fr" ? "is-selected" : ""} onClick={() => { setLanguage("fr"); closeDropdownByUser("languageMenu", setLanguageMenuOpen); window.dispatchEvent(new CustomEvent("kejetia:language-change", { detail: "fr" })); }}>Français <span aria-hidden="true">{language === "fr" ? "✓" : ""}</span></button>
                 </div>}
               </div>
-            <Link
-              href={isAuthenticated ? "/messages" : "/account?returnTo=%2Fmessages"}
-              className="header-action messages-header-action"
-              aria-label={messagesUnreadCount > 0 ? `Messages, ${messagesUnreadCount} unread` : "Messages"}
-              title="Messages"
-            >
-              <span className="messages-head-icon"><MessageCircle />{messagesUnreadCount > 0 && <i>{messagesUnreadCount > 99 ? "99+" : messagesUnreadCount}</i>}</span>
-              <span>Messages</span>
-            </Link>
-            <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label={t("notifications")} aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>{t("notifications")}</span></button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label={t("notifications")}><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">{t("loadingNotifications")}</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">{t("caughtUp")}</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? t("loadingNotifications") : t("loadOlder")}</button></div>}</div>}</div>
-            <div className="saved-wrap">
-              <button type="button" className="header-action wishlist-head" aria-label={`Wishlist${wishlist.length ? `, ${wishlist.length} saved` : ""}`} aria-expanded={savedOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; } toggleDropdownByUser("wishlistMenu", savedOpen, setSavedOpen); setNotificationsOpen(false); setHeaderFiltersOpen(false); pinnedDropdownsRef.current.delete("filters"); }}>
-                <span className="saved-head-icon"><Heart fill={wishlist.length ? "currentColor" : "none"}/>{wishlist.length > 0 && <i>{wishlist.length > 99 ? "99+" : wishlist.length}</i>}</span><span className="wishlist-action-label">Wishlist</span>
-              </button>
-              {savedOpen && <div className="saved-panel" role="dialog" aria-label={t("savedItems")}>
-                <div className="saved-panel-heading"><strong>{t("savedItems")} ({wishlist.length})</strong><button type="button" aria-label={t("savedItems")} onClick={() => closeDropdownByUser("wishlistMenu", setSavedOpen)}><X size={16}/></button></div>
-                {wishlist.length === 0 ? <div className="saved-empty"><Heart size={28}/><strong>{t("noSaved")}</strong><p>{t("tapHeart")}</p><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("exploreProducts")}</button></div> : <div className="saved-items-list">{wishlist.map(id => {const product=catalogue.find(item=>item.id===id); if(!product)return null; return <div className="saved-product" key={id}><button type="button" className="saved-product-main" onClick={()=>{setSelectedProduct(product);setActivePhoto(0);setSelectedSize("");setSelectedColor("");setSavedOpen(false);pinnedDropdownsRef.current.delete("wishlistMenu");}}><MarketplaceImage src={product.image} alt={product.name}/><span><strong>{product.name}</strong><b>{ghanaCedis(productPricing(product).price)}</b></span></button><button type="button" className="saved-remove" onClick={()=>toggleWishlist(id)} aria-label={`Remove ${product.name} from saved items`}><X size={15}/></button></div>;})}</div>}
-                {wishlist.length > 0 && <div className="saved-panel-footer"><button type="button" onClick={() => {setSavedOpen(false);pinnedDropdownsRef.current.delete("wishlistMenu");document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("continueShopping")} <ArrowRight size={14}/></button></div>}
-                {wishlist.length === 0 ? <div className="saved-empty"><Heart size={28}/><strong>{t("noSaved")}</strong><p>{t("tapHeart")}</p><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("exploreProducts")}</button></div> : <div className="saved-items-list">{wishlist.map(id => {const product=catalogue.find(item=>item.id===id); if(!product)return null; return <div className="saved-product" key={id}><button type="button" className="saved-product-main" onClick={()=>{setSelectedProduct(product);setActivePhoto(0);setSelectedSize("");setSelectedColor("");closeDropdownByUser("wishlistMenu", setSavedOpen);}}><MarketplaceImage src={product.image} alt={product.name}/><span><strong>{product.name}</strong><b>{ghanaCedis(productPricing(product).price)}</b></span></button><button type="button" className="saved-remove" onClick={()=>toggleWishlist(id)} aria-label={`Remove ${product.name} from saved items`}><X size={15}/></button></div>;})}</div>}
-                {wishlist.length > 0 && <div className="saved-panel-footer"><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("continueShopping")} <ArrowRight size={14}/></button></div>}
-              </div>}
-            </div>
-            <div className="account-switcher-wrap">
-              <button type="button" className={`header-action account-header-action account-avatar-only ${isAuthenticated ? "account-avatar-authenticated" : "account-avatar-signed-out"}`} aria-label={accountAuthLoading ? "Checking account" : "Open account menu"} title={isAuthenticated ? fullName || "Account" : "Sign in or create an account"} aria-expanded={accountSwitcherOpen} onClick={() => { if (!isAuthenticated) { window.location.assign("/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"); return; } toggleDropdownByUser("accountMenu", accountSwitcherOpen, setAccountSwitcherOpen); setNotificationsOpen(false); }}>
-                {isAuthenticated && profilePhotoUrl ? <Image className="header-profile-photo" src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback"><UserRound size={22} strokeWidth={2} /></span>}
-                <span className="account-dropdown-indicator" aria-hidden="true"><ChevronDown size={13} strokeWidth={2.5} /></span><span className="account-profile-label">{isAuthenticated ? `Hi, ${(fullName || "").trim().split(/\s+/)[0] || "there"}` : "Sign In"}</span>
-              </button>
-              {accountSwitcherOpen && <div className="account-switcher-menu account-menu-expanded" role="menu" aria-label="Account menu">
-                {!isAuthenticated && <>
-                  <div className="account-switcher-current"><span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span><span><strong>{t("welcome")}</strong><small>{t("signInToAccess")}</small></span></div>
-                  <div className="account-switcher-divider" />
-                  <Link href="/account" role="menuitem" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}><LogIn size={17}/><span className="account-switcher-option-copy"><strong>Sign in</strong><small>Access your account and orders</small></span></Link>
-                  <Link href="/signup" role="menuitem" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}><UserRound size={17}/><span className="account-switcher-option-copy"><strong>{t("createAccount")}</strong><small>{t("joinMarketplace")}</small></span></Link>
-                </>}
-                {isAuthenticated && <>
-                <div className="account-switcher-current">{profilePhotoUrl ? <Image src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span>}<span><strong>{fullName || "Your account"}</strong><small>Kejetia Online Mall</small></span></div>
-                <div className="account-switcher-section-label">{t("switchAccount")}</div>
-                <Link href="/" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><ShoppingBag size={17}/><span className="account-switcher-option-copy"><strong>{t("buyerAccount")}</strong><small>{t("manageOrders")}</small></span></Link>
-                {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Store size={17}/><span className="account-switcher-option-copy"><strong>{t("vendorAccount")}</strong><small>{sellerStatus === "approved" ? t("openWorkspace") : sellerStatus ? `${t("vendorStatus")}: ${sellerStatus}` : t("openWorkspace")}</small></span></Link>}
-                <Link href={hasCompanyAccount ? "/advertise" : "/advertiser/signup"} role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Building2 size={17}/><span className="account-switcher-option-copy"><strong>{t("businessAccount")}</strong><small>{hasCompanyAccount ? t("openBusinessWorkspace") : t("createBusiness")}</small></span></Link>
-                <div className="account-switcher-divider" />
-                <Link href="/settings" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Settings size={17}/> {t("settingsPrivacy")}</Link>
-                <Link href="/help" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><CircleHelp size={17}/> {t("helpSupport")}</Link>
-                <Link href="/help" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Flag size={17}/> {t("reportProblem")}</Link>
-                <Link href="/settings/display-accessibility" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Accessibility size={17}/> {t("accessibility")}</Link>
-                <button type="button" role="menuitem" onClick={async () => { try { await fetch("/api/auth/signout", { method: "POST" }); } finally { window.location.assign("/account"); } }}><LogOut size={17}/> {t("logOut")}</button>
-                <div className="account-switcher-divider" />
-                <nav className="account-menu-footer-links" aria-label="Legal and information links">
-                  <Link href="/privacy" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("privacy")}</Link>
-                  <Link href="/terms" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("terms")}</Link>
-                  <Link href="/advertiser/signup" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("advertising")}</Link>
-                  <Link href="/advertiser-legal" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("adChoices")}</Link>
-                  <Link href="/cookies" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("cookies")}</Link>
-                  <Link href="/help" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("more")}</Link>
-                </nav>
-                </>}
-              </div>}
-            </div>
             <div className="header-support-menu-wrap" style={{ position: "relative", flex: "0 0 auto" }} onMouseEnter={() => setSupportMenuOpen(true)}>
             <button type="button" className="header-action header-support-action" aria-label="Open support menu" title="Support and help centre" aria-haspopup="menu" aria-expanded={supportMenuOpen} onClick={() => {
               toggleDropdownByUser("supportMenu", supportMenuOpen, setSupportMenuOpen);
@@ -2053,89 +1996,66 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               <Headphones size={18} strokeWidth={2} aria-hidden="true" />
               <span>Support</span>
             </button>
-            {supportMenuOpen && <div role="menu" aria-label="Kejetia customer support" className="kejetia-support-dropdown" style={{ position: "absolute", zIndex: 1200, top: "calc(100% + 8px)", right: 0, width: "min(292px, calc(100vw - 24px))", padding: "0 6px 6px", border: "1px solid #e5e7eb", borderRadius: "7px", background: "#fff", color: "#252525", boxShadow: "0 10px 28px rgba(0,0,0,.16)", overflow: "hidden" }}>
-              <div style={{ margin: "0 -6px 5px", padding: "8px 11px", background: "#f97316", color: "#fff", fontSize: "12px", fontWeight: 500, lineHeight: 1.3 }}>Customer support</div>
-              {[
-                { label: "Support centre", detail: "Account and shopping help", href: "/help", icon: <Headphones size={16} /> },
-                { label: "Kejetia AI Chat Bot", detail: "Ask questions and get guided help", href: "/support/ai", icon: <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><linearGradient id="kejetia-ai-sparkle-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#4285F4" /><stop offset="42%" stopColor="#A142F4" /><stop offset="72%" stopColor="#EA4335" /><stop offset="100%" stopColor="#FBBC04" /></linearGradient></defs><path d="M12 1.5C13.7 7.2 16.8 10.3 22.5 12C16.8 13.7 13.7 16.8 12 22.5C10.3 16.8 7.2 13.7 1.5 12C7.2 10.3 10.3 7.2 12 1.5Z" fill="url(#kejetia-ai-sparkle-gradient)" /></svg> },
-                { label: "Chat on WhatsApp", detail: "Get help through WhatsApp", href: "https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support", external: true, icon: <MessageCircle size={16} /> },
-                { label: "Email support", detail: "Email our customer care team", href: "mailto:support@kejetiaonlinemall.com", external: true, icon: <Headphones size={16} /> },
-                { label: "Safety centre", detail: "Shop safely and avoid scams", href: "/legal/support-policy", icon: <ShieldCheck size={16} /> },
-                { label: "Purchase guidance", detail: "Learn about buying, returns, and dispute resolution", href: "/legal/support-policy", icon: <PackageCheck size={16} /> }
-              ].map((item) => {
-                const style = { display: "flex", alignItems: "center", gap: "9px", width: "100%", minHeight: "38px", padding: "6px 8px", borderRadius: "5px", color: "#30343a", textDecoration: "none" as const, fontWeight: 400 };
-                const copy = <span style={{ display: "flex", flexDirection: "column", gap: "2px", textAlign: "left", minWidth: 0 }}><span style={{ fontSize: "12px", fontWeight: 400, lineHeight: 1.25 }}>{item.label}</span><small style={{ fontSize: "10px", fontWeight: 400, lineHeight: 1.25, color: "#737b85" }}>{item.detail}</small></span>;
-                if ("external" in item && item.external) return <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</a>;
-                return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => { setSupportMenuOpen(false); pinnedDropdownsRef.current.delete("supportMenu"); }}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</Link>;
-                if ("external" in item && item.external) return <a key={item.label} role="menuitem" href={item.href} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined} style={style} onClick={() => closeDropdownByUser("supportMenu", setSupportMenuOpen)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</a>;
-                return <Link key={item.label} role="menuitem" href={item.href} style={style} onClick={() => closeDropdownByUser("supportMenu", setSupportMenuOpen)}><span style={{ display: "inline-flex", color: "#59616b", flex: "0 0 auto" }}>{item.icon}</span>{copy}</Link>;
-              })}
-            </div>}
+            {supportMenuOpen && <MarketplaceSupportMenu onSelect={() => closeDropdownByUser("supportMenu", setSupportMenuOpen)} />}
           </div>
+            <MarketplaceMessagesLink
+              authenticated={isAuthenticated}
+              className="header-action messages-header-action"
+              ariaLabel={messagesUnreadCount > 0 ? `Messages, ${messagesUnreadCount} unread` : "Messages"}
+              title="Messages"
+            >
+              <span className="messages-head-icon"><MessageCircle />{messagesUnreadCount > 0 && <i>{messagesUnreadCount > 99 ? "99+" : messagesUnreadCount}</i>}</span>
+              <span>Messages</span>
+            </MarketplaceMessagesLink>
+            <div className="notification-wrap"><button type="button" className="header-action notification-trigger" aria-label={notificationsUnreadCount > 0 ? `${t("notifications")}, ${notificationsUnreadCount} ${t("unread")}` : t("notifications")} aria-expanded={notificationsOpen} onClick={() => { if (!isAuthenticated) { router.push("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications"); return; } setNotificationsOpen(v => !v); }}><Bell /><span>{t("notifications")}</span>{notificationsUnreadCount > 0 && <i className="kj-header-bell-badge" aria-hidden="true">{notificationsUnreadCount > 99 ? "99+" : notificationsUnreadCount}</i>}</button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label={t("notifications")}><div className="notification-panel-heading"><strong>Notifications{notificationsUnreadCount > 0 ? ` (${notificationsUnreadCount} unread)` : ""}</strong><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}><X size={17}/></button></div>{notificationsLoading && notifications.length === 0 && <p className="notification-panel-footer">{t("loadingNotifications")}</p>}{notificationsError && <p className="notification-panel-footer" role="alert">{notificationsError}</p>}{!notificationsLoading && !notificationsError && notifications.length === 0 && <p className="notification-panel-footer">{t("caughtUp")}</p>}{notifications.map(notification => <div className="notification-item" key={notification._id}><span className={notification.read === true ? "notification-dot system-dot" : "notification-dot"}/><div><strong>{notification.title || notification.type || "Kejetia Online Mall update"}</strong><p>{notification.message || notification.body || "You have a new notification."}</p>{notification.createdAt && <small>{new Date(String(notification.createdAt)).toLocaleString()}</small>}{notification.link && notification.link.startsWith("/") && <p><Link href={notification.link} onClick={() => setNotificationsOpen(false)}>View details</Link></p>}{notification.read !== true && <button type="button" className="notification-mark-read" onClick={() => void markNotificationRead(notification._id)}>Mark as read</button>}</div></div>)}{notificationsNextCursor && <div className="notification-panel-footer"><button type="button" onClick={() => void loadMoreNotifications()} disabled={notificationsLoading}>{notificationsLoading ? t("loadingNotifications") : t("loadOlder")}</button></div>}</div>}</div>
+            <div className="saved-wrap">
+              {savedOpen && <div className="saved-panel" role="dialog" aria-label={t("savedItems")}>
+                <div className="saved-panel-heading"><strong>{t("savedItems")}</strong><button type="button" aria-label={t("savedItems")} onClick={() => closeDropdownByUser("wishlistMenu", setSavedOpen)}><X size={16}/></button></div>
+                <p className="saved-panel-lifetime">Each saved item is removed after 24 hours.</p>
+                {wishlist.length === 0 ? <div className="saved-empty"><Heart size={28}/><strong>{t("noSaved")}</strong><p>{t("tapHeart")}</p><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("exploreProducts")}</button></div> : <div className="saved-items-list">{wishlist.map(id => {const product=catalogue.find(item=>item.id===id); if(!product)return null; return <div className="saved-product" key={id}><button type="button" className="saved-product-main" onClick={()=>{setSelectedProduct(product);setActivePhoto(0);setSelectedSize("");setSelectedColor("");closeDropdownByUser("wishlistMenu", setSavedOpen);}}><MarketplaceImage src={product.image} alt={product.name}/><span><strong>{product.name}</strong><b>{ghanaCedis(productPricing(product).price)}</b></span></button><button type="button" className="saved-remove" onClick={()=>toggleWishlist(id)} aria-label={`Remove ${product.name} from saved items`}><X size={15}/></button></div>;})}</div>}
+                {wishlist.length > 0 && <div className="saved-panel-footer"><button type="button" onClick={() => {closeDropdownByUser("wishlistMenu", setSavedOpen);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}}>{t("continueShopping")} <ArrowRight size={14}/></button></div>}
+              </div>}
+            </div>
+            <Link href={isAuthenticated ? "/sell" : "/account?returnTo=%2Fsell&authReason=sell"} className="header-action sell-header-action" aria-label="Sell on Kejetia" title="Sell on Kejetia"><Plus size={17} strokeWidth={2.5} aria-hidden="true" /><span>Sell</span></Link>
+            <div className="account-switcher-wrap">
+              <button type="button" className={`header-action account-header-action account-avatar-only ${isAuthenticated ? "account-avatar-authenticated" : "account-avatar-signed-out"}`} aria-label={accountAuthLoading ? "Checking account" : "Open account menu"} title={isAuthenticated ? fullName || "Account" : "Sign in or create an account"} aria-expanded={accountSwitcherOpen} onClick={() => { if (!isAuthenticated) { router.push("/account?returnTo=%2Faccount%3Fsection%3Dprofile&authReason=profile"); return; } toggleDropdownByUser("accountMenu", accountSwitcherOpen, setAccountSwitcherOpen); setNotificationsOpen(false); }}>
+                {isAuthenticated && profilePhotoUrl ? <Image className="header-profile-photo" src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback"><UserRound size={22} strokeWidth={2} /></span>}
+                <span className="account-dropdown-indicator" aria-hidden="true"><ChevronDown size={13} strokeWidth={2.5} /></span><span className="account-profile-label">{isAuthenticated ? `Hi, ${(fullName || "").trim().split(/\s+/)[0] || "there"}` : "Sign In"}</span>
+              </button>
+              {accountSwitcherOpen && <div className="account-switcher-menu account-menu-expanded" role="menu" aria-label="Account menu">
+                {!isAuthenticated && <>
+                  <div className="account-switcher-current"><span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span><span><strong>{t("welcome")}</strong><small>{t("signInToAccess")}</small></span></div>
+                  <div className="account-switcher-divider" />
+                  <Link href="/account" role="menuitem" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}><LogIn size={17}/><span className="account-switcher-option-copy"><strong>Sign in</strong><small>Access your account and orders</small></span></Link>
+                  <Link href="/signup" role="menuitem" onClick={() => { setAccountSwitcherOpen(false); pinnedDropdownsRef.current.delete("accountMenu"); }}><UserRound size={17}/><span className="account-switcher-option-copy"><strong>{t("createAccount")}</strong><small>{t("joinMarketplace")}</small></span></Link>
+                </>}
+                {isAuthenticated && <>
+                <div className="account-switcher-current">{profilePhotoUrl ? <Image src={profilePhotoUrl} alt="" width={40} height={40} unoptimized /> : <span className="account-avatar-fallback account-avatar-menu"><UserRound size={22} /></span>}<span><strong>{fullName || "Your account"}</strong><small>Kejetia Online Mall</small></span></div>
+                <div className="account-switcher-section-label">{t("switchAccount")}</div>
+                <Link href="/" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><ShoppingBag size={17}/><span className="account-switcher-option-copy"><strong>{t("buyerAccount")}</strong><small>{t("manageOrders")}</small></span></Link>
+                {(accountRole === "seller" || Boolean(sellerStatus)) && <Link href="/seller" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Store size={17}/><span className="account-switcher-option-copy"><strong>{t("vendorAccount")}</strong><small>{sellerStatus === "approved" ? t("openWorkspace") : sellerStatus ? `${t("vendorStatus")}: ${sellerStatus}` : t("openWorkspace")}</small></span></Link>}
+                <Link href="/advertise" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Building2 size={17}/><span className="account-switcher-option-copy"><strong>{t("businessAccount")}</strong><small>{hasCompanyAccount ? t("openBusinessWorkspace") : t("createBusiness")}</small></span></Link>
+                <div className="account-switcher-divider" />
+                <Link href="/settings" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Settings size={17}/> {t("settingsPrivacy")}</Link>
+                <Link href="/help" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><CircleHelp size={17}/> {t("helpSupport")}</Link>
+                <Link href="/help" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Flag size={17}/> {t("reportProblem")}</Link>
+                <Link href="/settings/display-accessibility" role="menuitem" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}><Accessibility size={17}/> {t("accessibility")}</Link>
+                <button type="button" role="menuitem" onClick={async () => { try { await fetch("/api/auth/signout", { method: "POST" }); } finally { router.push("/account"); } }}><LogOut size={17}/> {t("logOut")}</button>
+                <div className="account-switcher-divider" />
+                <nav className="account-menu-footer-links" aria-label="Legal and information links">
+                  <Link href="/privacy" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("privacy")}</Link>
+                  <Link href="/terms" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("terms")}</Link>
+                  <Link href="/advertise" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("advertising")}</Link>
+                  <Link href="/advertiser-legal" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("adChoices")}</Link>
+                  <Link href="/cookies" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("cookies")}</Link>
+                  <Link href="/help" onClick={() => closeDropdownByUser("accountMenu", setAccountSwitcherOpen)}>{t("more")}</Link>
+                </nav>
+                </>}
+              </div>}
+            </div>
           </div>
         </div>
-        <nav className="storefront-primary-nav" aria-label={t("mainNavigation")}>
-            <div className="storefront-nav-inner">
-              <div className="all-categories-wrap" ref={categoryMenuRef} onKeyDown={(event) => {
-                if (!categoryMenuOpen) return;
-                const items = Array.from(categoryMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
-                if (event.key === "Escape") {
-                  event.preventDefault();
-                  setCategoryMenuOpen(false);
-                  pinnedDropdownsRef.current.delete("categories");
-                  setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
-                  categoryMenuRef.current?.querySelector<HTMLButtonElement>(".all-categories-trigger")?.focus();
-                  return;
-                }
-                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-                  event.preventDefault();
-                  if (!items.length) return;
-                  const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
-                  const nextIndex = event.key === "ArrowDown"
-                    ? (currentIndex + 1) % items.length
-                    : (currentIndex <= 0 ? items.length - 1 : currentIndex - 1);
-                  items[nextIndex]?.focus();
-                } else if (event.key === "Home" || event.key === "End") {
-                  event.preventDefault();
-                  (event.key === "Home" ? items[0] : items[items.length - 1])?.focus();
-                }
-              }}>
-                <button type="button" className="all-categories-trigger" aria-expanded={categoryMenuOpen} aria-controls="all-categories-menu" onClick={() => toggleDropdownByUser("categories", categoryMenuOpen, setCategoryMenuOpen)} onKeyDown={(event) => {
-                  if (event.key === "ArrowDown" && !categoryMenuOpen) {
-                    event.preventDefault();
-                    pinnedDropdownsRef.current.add("categories");
-                    setCategoryMenuOpen(true);
-                    window.requestAnimationFrame(() => categoryMenuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus());
-                  } else if (event.key === "Escape" && categoryMenuOpen) {
-                    event.preventDefault();
-                    setCategoryMenuOpen(false);
-                    pinnedDropdownsRef.current.delete("categories");
-                    setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories");
-                  }
-                }}>
-                  <Menu size={19} strokeWidth={2.4} aria-hidden="true" />
-                  <span>{t("allCategories")}</span>
-                  <ChevronDown size={15} aria-hidden="true" />
-                </button>
-                {categoryMenuOpen && <div className="all-categories-menu" id="all-categories-menu" role="menu" aria-label="Shop all categories">
-                  <button type="button" role="menuitem" onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{t("allProducts")} <ArrowRight size={14}/></button>
-                  {categories.map(category => <button type="button" role="menuitem" key={category.name} onClick={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); setCategoryMenuOpen(false); pinnedDropdownsRef.current.delete("categories"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{categoryName(category.name)} <ArrowRight size={14}/></button>)}
-                </div>}
-              </div>
-              <Link className="storefront-nav-link is-current" href="/" aria-current="page">{t("home")}</Link>
-              <a className="storefront-nav-link" href="#deals">Deals</a>
-              <a className="storefront-nav-link" href="#products">Brand Stores</a>
-              <Link className="storefront-nav-link" href="/advertise">Promotions</Link>
-              <a className="storefront-nav-link" href="#products">New Arrivals</a>
-              <a className="storefront-nav-link" href="#products">Best Sellers</a>
-              <Link className="storefront-nav-link" href="/seller/onboarding">Sell on Kejetia</Link>
-              <span className="storefront-nav-spacer" />
-
-            </div>
-          </nav>
-
-
-      <section className="trust-strip kejetia-benefits-strip" aria-label="Why choose Kejetia Online Mall" style={{ display: "block", position: "relative", visibility: "visible", opacity: 1, height: 28, minHeight: 28, maxHeight: 28, margin: 0, padding: 0, backgroundColor: "#e5e7eb", backgroundImage: "none" }}>
+      <section className="trust-strip kejetia-benefits-strip" aria-label="Shop product categories">
         <div className="container trust-inner">
           <div className="kejetia-category-mega-wrap">
             <button
@@ -2144,10 +2064,8 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               aria-expanded={megaMenuOpen}
               aria-controls="kejetia-category-mega-menu"
               onClick={() => {
-                // Hover may already have opened the panel without pinning it.
-                // The first click should pin the open panel, not immediately close it.
-                const shouldClose = megaMenuOpen && pinnedDropdownsRef.current.has("megaCategories");
-                const nextOpen = !shouldClose;
+                // Clicking toggles the category menu whether it was opened by hover or click.
+                const nextOpen = !megaMenuOpen;
 
                 if (nextOpen) {
                   setMegaMenuActiveCategory("Featured");
@@ -2162,11 +2080,8 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                 pinnedDropdownsRef.current.delete("filters");
                 setLanguageMenuOpen(false);
                 pinnedDropdownsRef.current.delete("languageMenu");
-                setCategoryMenuOpen(false);
-                pinnedDropdownsRef.current.delete("categories");
                 closeDropdownByUser("filters", setHeaderFiltersOpen);
                 closeDropdownByUser("languageMenu", setLanguageMenuOpen);
-                closeDropdownByUser("categories", setCategoryMenuOpen);
               }}
             >
               <LayoutGrid size={17} strokeWidth={1.9} aria-hidden="true" />
@@ -2211,7 +2126,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                       aria-pressed={isActive}
                       onMouseEnter={() => setMegaMenuActiveCategory(category.name)}
                       onFocus={() => setMegaMenuActiveCategory(category.name)}
-                      onClick={() => setMegaMenuActiveCategory(category.name)}
+                      onClick={() => applyMegaMenuSelection("", category.name)}
                     >
                       <span className="kejetia-category-option-label"><CategoryIcon size={16} aria-hidden="true" /> {categoryName(category.name)}</span>
                       <ArrowRight size={14} aria-hidden="true" />
@@ -2237,7 +2152,9 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                       onClick={() => applyMegaMenuSelection(tile.label, megaMenuActiveCategory === "Featured" ? "All" : megaMenuActiveCategory)}
                     >
                       <span className="kejetia-category-tile-image">
-                        <MarketplaceImage src={tile.image} alt="" width={96} height={96} sizes="96px" loading={index > 4 ? "lazy" : "eager"} />
+                        {tile.image
+                          ? <MarketplaceImage src={tile.image} alt="" width={96} height={96} sizes="96px" loading={index > 4 ? "lazy" : "eager"} />
+                          : <span className="kejetia-category-tile-image-fallback" aria-hidden="true"><ShoppingBag size={22} /></span>}
                       </span>
                       <span className="kejetia-category-tile-label">{tile.label}</span>
                     </button>)}
@@ -2246,18 +2163,32 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               </section>
             </>}
           </div>
-          <div className="kejetia-benefits-heading">
-            <small>WHY KEJETIA</small>
-            <strong>Why choose Kejetia Online Mall?</strong>
-          </div>
-          <div className="kejetia-benefit-item"><Store size={21} strokeWidth={1.9} aria-hidden="true" /><span><b>Discover Ghanaian businesses</b><small>Brands and sellers in one place</small></span></div>
-          <div className="kejetia-benefit-item"><MessageCircle size={21} strokeWidth={1.9} aria-hidden="true" /><span><b>Contact sellers directly</b><small>Ask questions and arrange your purchase</small></span></div>
+          <nav className="kejetia-category-promo-links" aria-label="Featured shopping shortcuts">
+            <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("flash-sale"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">ϟ</span> Flash Sale</button>
+            <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("best-deals"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">◆</span> Top Deals</button>
+            <button type="button" className="kejetia-category-promo-link" onClick={() => { setSpotlightCollection("top-rated"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span aria-hidden="true">★</span> Best Sellers</button>
+            <a className="kejetia-category-promo-link" href="#featured-stores"><span aria-hidden="true">✓</span> Verified Stores</a>
+            <Link className="kejetia-category-promo-link" href="/jobs"><span aria-hidden="true">↗</span> Search Jobs</Link>
+          </nav>
         </div>
       </section>
-      </header>
+      </MarketplaceHeader>
 
-      <section className="fresh-home-hero" aria-label="Featured shopping collections">
-        <div className="fresh-home-pair">
+      {mobileLayout ? <MobileCollections slides={MOBILE_HERO_SLIDES} onBrowse={category => applyMegaMenuSelection("", category)} /> : <section className="fresh-home-hero" aria-label="Featured shopping collections">
+        <div className="fresh-home-pair"
+          onPointerDown={(event) => { if (event.pointerType === "mouse" && event.button !== 0) return; homeHeroDraggedRef.current = false; homeHeroDragRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY }; }}
+          onPointerUp={(event) => {
+            const drag = homeHeroDragRef.current;
+            homeHeroDragRef.current = null;
+            if (!drag || drag.pointerId !== event.pointerId) return;
+            const deltaX = event.clientX - drag.startX;
+            if (!isHomeHeroSwipe(deltaX, event.clientY - drag.startY)) return;
+            homeHeroDraggedRef.current = true;
+            moveHomeHero(deltaX < 0 ? 1 : -1);
+          }}
+          onPointerCancel={() => { homeHeroDragRef.current = null; }}
+          onClickCapture={(event) => { if (homeHeroDraggedRef.current) { homeHeroDraggedRef.current = false; event.preventDefault(); event.stopPropagation(); } }}
+          onDragStart={(event) => event.preventDefault()}>
           {([0, 1] as const).map((offset) => {
             const slideIndex = (homeHeroIndex + offset) % HOME_HERO_SLIDES.length;
             const slide = HOME_HERO_SLIDES[slideIndex];
@@ -2268,10 +2199,12 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                 className="fresh-home-card-image"
                 src={slide.image}
                 srcSet={getResponsiveHeroImageSrcSet(slide.image)}
-                sizes="50vw"
+                sizes="(max-width: 767px) 100vw, 50vw"
+                width={1200}
+                height={760}
                 alt=""
-                loading={slideIndex < 2 ? "eager" : "lazy"}
-                fetchPriority={slideIndex < 2 ? "high" : "auto"}
+                loading={slideIndex === 0 ? "eager" : "lazy"}
+                fetchPriority={slideIndex === 0 ? "high" : "auto"}
               />
               <span className="fresh-home-card-shade" aria-hidden="true" />
               <span className="fresh-home-card-copy">
@@ -2284,18 +2217,62 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
           })}
         </div>
         <div className="fresh-home-pagination" role="group" aria-label="Choose featured collection">
-          {HOME_HERO_SLIDES.map((slide, index) => <button key={slide.title} type="button" className={index === homeHeroIndex ? "is-active" : ""} aria-label={`Start featured collection rotation at item ${index + 1}`} aria-pressed={index === homeHeroIndex} onClick={() => setHomeHeroIndex(index)} />)}
+          {[0, 1, 2].map((dotIndex) => {
+            const groupStart = Math.floor(dotIndex * HOME_HERO_SLIDES.length / 3);
+            const activeDot = Math.min(2, Math.floor(homeHeroIndex * 3 / HOME_HERO_SLIDES.length));
+            return <button key={dotIndex} type="button" className={dotIndex === activeDot ? "is-active" : ""} aria-label={`Show featured collection group ${dotIndex + 1} of 3`} aria-pressed={dotIndex === activeDot} onClick={() => setHomeHeroIndex(groupStart)} />;
+          })}
         </div>
       </section>
 
-      <h1 className="homepage-seo-heading">Shop Products from Ghanaian Vendors on Kejetia Online Mall</h1>
+      }
+      {/* One category row per device, directly under the main carousel: the compact
+          swipe row on phones, the "Shop by Category" carousel on tablets and computers. */}
+      {mobileLayout ? <MobileCategoryRail active={activeCategory} categories={categories.map(category => ({ name: category.name, label: categoryName(category.name), image: getCategoryPhotography(category.name).src, imageAlt: getCategoryPhotography(category.name).alt }))} onSelect={name => applyMegaMenuSelection("", name)} /> :
+      <section className="category-rail" aria-label="Shop by category">
+        <div className="category-rail-inner">
+          <div className="category-rail-heading"><h2>Shop by Category</h2><button type="button" onClick={openMegaCategoryMenu}>View all categories <ArrowUpRight size={17} aria-hidden="true" /></button></div>
+          <div className="category-rail-carousel-shell" aria-label="Scrollable product categories">
+            <div id="category-rail-track" ref={categoryRailRef} className="category-rail-track" onPointerDown={(event) => { if (event.pointerType === "mouse" && event.button !== 0) return; categoryRailDragRef.current = { pointerId: event.pointerId, startX: event.clientX, scrollLeft: event.currentTarget.scrollLeft, dragging: false }; event.currentTarget.setPointerCapture(event.pointerId); setCategoryRailPaused(true); }} onPointerMove={(event) => { const drag = categoryRailDragRef.current; if (!drag || drag.pointerId !== event.pointerId) return; const delta = event.clientX - drag.startX; if (Math.abs(delta) > 4) drag.dragging = true; if (drag.dragging) { event.preventDefault(); event.currentTarget.scrollLeft = drag.scrollLeft - delta; } }} onPointerUp={(event) => { const drag = categoryRailDragRef.current; if (drag && drag.pointerId === event.pointerId) { if (drag.dragging) { suppressCategoryClickRef.current = true; window.setTimeout(() => { suppressCategoryClickRef.current = false; }, 0); } categoryRailDragRef.current = null; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); pauseCategoryRailTemporarily(); } }} onPointerCancel={() => { categoryRailDragRef.current = null; pauseCategoryRailTemporarily(); }} onClickCapture={(event) => { if (suppressCategoryClickRef.current) { event.preventDefault(); event.stopPropagation(); suppressCategoryClickRef.current = false; } }} onTouchStart={() => setCategoryRailPaused(true)} onTouchEnd={pauseCategoryRailTemporarily} onTouchCancel={pauseCategoryRailTemporarily} onMouseEnter={() => setCategoryRailPaused(true)} onMouseLeave={() => setCategoryRailPaused(false)} onFocus={() => setCategoryRailPaused(true)} onBlur={() => setCategoryRailPaused(false)}>
+              {categories.map((category) => { return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {const nextCategory = activeCategory === category.name ? "All" : category.name;setActiveCategory(nextCategory);refreshCatalogueWithFilters({}, search, nextCategory, activeBusinessType);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><span className="category-rail-photo"><MarketplaceImage src={getCategoryPhotography(category.name).src} alt={getCategoryPhotography(category.name).alt} width={72} height={72} sizes="72px" loading="lazy" /></span><span>{categoryName(category.name)}</span></button>; })}
+            </div>
+          </div>
+        </div>
+      </section>}
+
+      <section className="christmas-wishes-banner" aria-label="Christmas wishes from Kejetia Online Mall">
+        <div className="christmas-wishes-balloons" aria-hidden="true">
+          <span className="christmas-balloon balloon-red balloon-one" />
+          <span className="christmas-balloon balloon-gold balloon-two" />
+          <span className="christmas-balloon balloon-white balloon-three" />
+          <span className="christmas-balloon balloon-green balloon-four" />
+          <span className="christmas-balloon balloon-red balloon-five" />
+          <span className="christmas-balloon balloon-gold balloon-six" />
+          <span className="christmas-balloon balloon-white balloon-seven" />
+          <span className="christmas-balloon balloon-green balloon-eight" />
+          <span className="christmas-balloon balloon-red balloon-nine" />
+          <span className="christmas-balloon balloon-gold balloon-ten" />
+          <span className="christmas-balloon balloon-white balloon-eleven" />
+          <span className="christmas-balloon balloon-green balloon-twelve" />
+          <span className="christmas-balloon balloon-red balloon-thirteen" />
+          <span className="christmas-balloon balloon-gold balloon-fourteen" />
+        </div>
+        <span className="christmas-wishes-santa" role="img" aria-label="Santa Claus">🎅</span>
+        <div className="christmas-wishes-copy">
+          <p className="christmas-wishes-eyebrow">SEASON&apos;S GREETINGS</p>
+          <h1 className="homepage-seo-heading">Buy, Sell &amp; Find Jobs in Ghana | Kejetia Online Mall</h1>
+          <p>Wishing you joy, peace, and wonderful finds. Thank you for shopping and growing with Ghanaian vendors.</p>
+        </div>
+        <span className="christmas-wishes-fish" role="img" aria-label="Festive diving fish">🐟</span>
+        <span className="christmas-wishes-sparkle christmas-wishes-sparkle-one" aria-hidden="true">✦</span>
+        <span className="christmas-wishes-sparkle christmas-wishes-sparkle-two" aria-hidden="true">✧</span>
+      </section>
 
       {(() => {
-        const topStripAds = activeAdCampaigns.filter(c => c.placement === "top_strip" && (c.creativeText || /\.gif(?:[?#]|$)/i.test(c.creativeUrl)));
         const spotlightAds = activeAdCampaigns.filter(c => c.placement === "homepage_spotlight" && c.creativeUrl);
         const premiumAds = activeAdCampaigns.filter(c => ["festival_takeover", "brand_store"].includes(c.placement) && c.creativeUrl);
         const safeDestination = (url: string) => { try { const parsed = new URL(url); return ["https:", "http:"].includes(parsed.protocol) ? parsed.toString() : "/advertise"; } catch { return "/advertise"; } };
-        const destination = (c: typeof activeAdCampaigns[number]) => safeDestination(c.destinationUrl);
+        const destination = (c: typeof activeAdCampaigns[number]) => safeAdActionHref(c.ctaHref) || safeDestination(c.destinationUrl);
         const promoSlotCount = HOMEPAGE_PROMOTION_SLOT_COUNT;
         const spotlight = spotlightAds[activeAdIndex % promoSlotCount] ?? null;
         const premiumPageCount = Math.max(1, Math.ceil(premiumAds.length / premiumCardsPerPage));
@@ -2318,8 +2295,11 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                   <span className="campaign-ad-tag">Ad</span>
                 </AdvertisingTrackedLink>;
                 const womanSlide = slotIndex % 2 === 0;
+                const promotionImage = womanSlide
+                  ? "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=675&q=80"
+                  : "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1200&h=675&q=80";
                 return <Link href="#products" className={`campaign-premium-tile campaign-premium-slot campaign-premium-akwaaba ${womanSlide ? "campaign-premium-akwaaba-welcome" : "campaign-premium-akwaaba-deals"}`} key={`premium-slot-${slotIndex}`} aria-label={`Replaceable premium promotion slot ${slotIndex + 1}`}>
-                  <Image src={womanSlide ? "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=675&q=80" : "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1200&h=675&q=80"} alt="" fill sizes="(max-width: 760px) 100vw, 50vw" priority={slot === 0} fetchPriority={slot === 0 ? "high" : "auto"} unoptimized />
+                  <Image src={promotionImage} loader={({ src, width }) => getResponsiveHeroImageUrl(src, width)} alt="" fill sizes="(max-width: 760px) 100vw, 50vw" priority={slot === 0} fetchPriority={slot === 0 ? "high" : "auto"} />
                   <span className="campaign-image-shade" />
                   <span className="campaign-premium-copy"><small><Sparkles size={13} /> AKWAABA · {t("premiumPromotion")}</small><strong>{womanSlide ? t("shopSmartSaveMore") : t("welcomeDeals")}</strong><span>{womanSlide ? t("favouriteMarketplace") : t("greatProductsSpecialPrices")}</span><span className="campaign-premium-discover">{t("shopNow")} <ArrowRight size={14} /></span></span>
                   <span className="campaign-ad-tag">Akwaaba</span>
@@ -2327,15 +2307,10 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               })}
             </div>
           </section>
-          <section id="deals" className="campaign-deal-tiles container" aria-label="Shop promotions">
-            <button type="button" className="campaign-deal-tile campaign-deal-flash" onClick={() => { setSpotlightCollection("flash-sale"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className="campaign-deal-icon">ϟ</span><strong>Flash Sale</strong><small>Limited-time offers</small><span className="campaign-deal-cta">{t("shopNow")} <ArrowRight size={14}/></span></button>
-            <button type="button" className="campaign-deal-tile campaign-deal-black-friday" disabled={activeFeaturedSeasonalKey !== "black-friday"} aria-disabled={activeFeaturedSeasonalKey !== "black-friday"} onClick={() => { if (activeFeaturedSeasonalKey !== "black-friday") return; setSpotlightCollection("black-friday"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className="campaign-deal-icon">%</span><strong>Black Friday</strong><small>Biggest deals</small><span className="campaign-deal-cta">{t("shopNow")} <ArrowRight size={14}/></span></button>
-            <button type="button" className="campaign-deal-tile campaign-deal-christmas" disabled={activeFeaturedSeasonalKey !== "christmas"} aria-disabled={activeFeaturedSeasonalKey !== "christmas"} onClick={() => { if (activeFeaturedSeasonalKey !== "christmas") return; setSpotlightCollection("christmas"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className="campaign-deal-icon">✧</span><strong>Christmas Deals</strong><small>Seasonal favourites</small><span className="campaign-deal-cta">{t("shopNow")} <ArrowRight size={14}/></span></button>
-            <button type="button" className="campaign-deal-tile campaign-deal-top" onClick={() => { setSpotlightCollection("best-deals"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className="campaign-deal-icon">◆</span><strong>Top Deals</strong><small>Great prices</small><span className="campaign-deal-cta">{t("shopNow")} <ArrowRight size={14}/></span></button>
-            <button type="button" className="campaign-deal-tile campaign-deal-best" onClick={() => { setSpotlightCollection("top-rated"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className="campaign-deal-icon">★</span><strong>Best Sellers</strong><small>Popular picks</small><span className="campaign-deal-cta">{t("shopNow")} <ArrowRight size={14}/></span></button>
-            <a href="#featured-stores" className="campaign-deal-tile campaign-deal-verified"><span className="campaign-deal-icon">✓</span><strong>Verified Stores</strong><small>Shop with confidence</small><span className="campaign-deal-cta">View stores <ArrowRight size={14}/></span></a>
-          </section>
-          {topStripAds.length > 0 && <div className="campaign-announcement-strip" aria-label="Sponsored announcement"><span className="campaign-announcement-tag">AD</span><div className="campaign-announcement-track">{topStripAds.map((c,i)=><Link key={c.id} href={destination(c)}>{c.creativeText}{/\.gif(?:[?#]|$)/i.test(c.creativeUrl) && <Image src={c.creativeUrl} alt="" width={96} height={26} unoptimized style={{ width: 96, height: 26, objectFit: "contain", verticalAlign: "middle" }}/>}{i<topStripAds.length-1?<span aria-hidden="true">　•　</span>:null}</Link>)}</div><span className="campaign-announcement-label">Sponsored</span></div>}
+          {(activeFeaturedSeasonalKey === "black-friday" || activeFeaturedSeasonalKey === "christmas") && <section id="deals" className="campaign-deal-tiles container" aria-label="Seasonal promotions">
+            {activeFeaturedSeasonalKey === "black-friday" && <button type="button" className="campaign-deal-tile campaign-deal-black-friday" onClick={() => { setSpotlightCollection("black-friday"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className="campaign-deal-icon">%</span><strong>Black Friday</strong><small>Biggest deals</small><span className="campaign-deal-cta">{t("shopNow")} <ArrowRight size={14}/></span></button>}
+            {activeFeaturedSeasonalKey === "christmas" && <button type="button" className="campaign-deal-tile campaign-deal-christmas" onClick={() => { setSpotlightCollection("christmas"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className="campaign-deal-icon">✧</span><strong>Christmas Deals</strong><small>Seasonal favourites</small><span className="campaign-deal-cta">{t("shopNow")} <ArrowRight size={14}/></span></button>}
+          </section>}
           <section className={spotlight ? "campaign-savings-banner campaign-spotlight-carousel" : "campaign-savings-banner"} aria-label={spotlight ? "Homepage spotlight promotion carousel" : "Promote your products"}>
             {spotlight ? <>
               <AdvertisingTrackedLink href={destination(spotlight)} campaignId={spotlight.id} className="campaign-spotlight-slide" key={spotlight.id}>
@@ -2356,32 +2331,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
             </>}
           </section>
 
-          <section id="categories" className="storefront-reference-categories container" aria-labelledby="storefront-reference-categories-title">
-            <div className="storefront-reference-section-head">
-              <h2 id="storefront-reference-categories-title">Shop by Category</h2>
-              <button type="button" onClick={() => { setCategoryMenuOpen(true); document.querySelector(".all-categories-wrap")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>View all categories <ArrowUpRight size={17} aria-hidden="true" /></button>
-            </div>
-            <div className="storefront-reference-category-grid">
-              {categories.slice(0, 7).map((category) => {
-                const CategoryIcon = iconMap[category.icon] || ShoppingBag;
-                return <button type="button" className="storefront-reference-category-tile" key={category.name} onClick={() => {
-                  setActiveCategory(category.name);
-                  refreshCatalogueWithFilters({}, search, category.name, activeBusinessType);
-                  document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}>
-                  <span className="storefront-reference-category-icon"><CategoryIcon size={27} strokeWidth={1.8} aria-hidden="true" /></span>
-                  <strong>{categoryName(category.name)}</strong>
-                </button>;
-              })}
-              <button type="button" className="storefront-reference-category-tile storefront-reference-category-more" onClick={() => {
-                setCategoryMenuOpen(true);
-                document.querySelector(".all-categories-wrap")?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}>
-                <span className="storefront-reference-category-icon"><LayoutGrid size={27} strokeWidth={1.8} aria-hidden="true" /></span>
-                <strong>More categories</strong>
-              </button>
-            </div>
-          </section>
+
 
         </section>;
       })()}
@@ -2412,7 +2362,49 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
 
 
       <section id="products" className="section container product-section">
-        <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{language === "fr" ? "Produits à la une" : language === "tw" ? "Nneɛma a yɛapaw" : "Featured Products"}</h2><p>{language === "fr" ? "Sélectionnés pour vous" : language === "tw" ? "Wɔapaw ama wo" : "Handpicked for you"}</p>{activeCollectionStatus === "error" && <small className="catalogue-note" role="status">{spotlightCollection === "featured" ? "We couldn’t load products right now. Please try again shortly." : "This collection couldn’t be loaded. Please try again shortly."}</small>}</div><div className="product-controls"><span>{activeCollectionStatus === "loading" ? t("loadingProducts") : `${spotlightCollection === "featured" ? (visualMatches !== null ? filtered.length : catalogueTotal) : spotlightTotal} ${t("items")}`}</span></div></div>
+        <div className="marketplace-browse-layout">
+          <aside className="marketplace-filter-sidebar" aria-label="Filter products">
+            <div className="marketplace-filter-heading"><h2>Filter Products</h2><button type="button" onClick={resetFilters}>Clear All</button></div>
+            <details open className="marketplace-filter-group" aria-labelledby="mall-filter-category-heading">
+              <summary><h3 id="mall-filter-category-heading">Product Category</h3></summary>
+              <div className="marketplace-filter-options">
+                <label><input type="radio" name="mall-category-filter" checked={activeCategory === "All"} onChange={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); }}/><span>All categories</span></label>
+                {categories.slice(0, 8).map(category => <label key={category.name}><input type="radio" name="mall-category-filter" checked={activeCategory === category.name} onChange={() => { setActiveCategory(category.name); refreshCatalogueWithFilters({}, search, category.name, activeBusinessType); }}/><span>{categoryName(category.name)}</span></label>)}
+              </div>
+              <button type="button" className="marketplace-filter-show-all" onClick={openMegaCategoryMenu}>Show all categories <span aria-hidden="true">⌄</span></button>
+            </details>
+            <details open className="marketplace-filter-group" aria-labelledby="mall-filter-price-heading">
+              <summary><h3 id="mall-filter-price-heading">Price, GH₵</h3></summary>
+              <div className="marketplace-price-range">
+                <label><span className="visually-hidden">Minimum price in Ghana cedis</span><input type="number" min="0" max="1000000000" inputMode="numeric" value={minPrice} onChange={event => setMinPrice(event.target.value)} placeholder="min"/></label>
+                <span aria-hidden="true">—</span>
+                <label><span className="visually-hidden">Maximum price in Ghana cedis</span><input type="number" min="0" max="1000000000" inputMode="numeric" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} placeholder="max"/></label>
+              </div>
+              <div className="marketplace-filter-options marketplace-price-presets">
+                {[{label:"Under GH₵ 500",min:"",max:"500"},{label:"GH₵ 500 – 2,000",min:"500",max:"2000"},{label:"GH₵ 2,000 – 10,000",min:"2000",max:"10000"},{label:"More than GH₵ 10,000",min:"10000",max:""}].map(preset => <label key={preset.label}><input type="radio" name="mall-price-preset" checked={minPrice===preset.min && maxPrice===preset.max} onChange={() => { setMinPrice(preset.min); setMaxPrice(preset.max); refreshCatalogueWithFilters({minPrice:preset.min,maxPrice:preset.max}); }}/><span>{preset.label}</span></label>)}
+              </div>
+            </details>
+            <details open className="marketplace-filter-group" aria-labelledby="mall-filter-popular-heading">
+              <summary><h3 id="mall-filter-popular-heading">Popular Filters</h3></summary>
+              <label className="marketplace-filter-select-label">Brand
+                <select value={activeBrand} onChange={event => { setActiveBrand(event.target.value); refreshCatalogueWithFilters({brand:event.target.value}); }}>
+                  <option value="">All brands</option>{availableBrands.map(brand => <option key={brand} value={brand}>{brand}</option>)}
+                </select>
+              </label>
+              <label className="marketplace-filter-select-label">Minimum rating
+                <select value={minRating} onChange={event => { setMinRating(event.target.value); refreshCatalogueWithFilters({minRating:event.target.value}); }}>
+                  <option value="">Any rating</option><option value="4">4 stars &amp; up</option><option value="3">3 stars &amp; up</option><option value="2">2 stars &amp; up</option>
+                </select>
+              </label>
+              <div className="marketplace-filter-options">
+                <label><input type="checkbox" checked={stockStatus === "in-stock"} onChange={event => { const value=event.target.checked?"in-stock":""; setStockStatus(value); refreshCatalogueWithFilters({stockStatus:value}); }}/><span>In stock</span></label>
+                <label><input type="checkbox" checked={dealsOnly} onChange={event => { setDealsOnly(event.target.checked); refreshCatalogueWithFilters({dealsOnly:event.target.checked}); }}/><span>Deals and discounts</span></label>
+              </div>
+            </details>
+            <button type="button" className="marketplace-filter-apply" onClick={() => { refreshCatalogueWithFilters(); document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"}); }}>Apply Filters</button>
+          </aside>
+          <div className="marketplace-browse-main">
+        <div className="section-head"><div><span className="section-kicker">{t("productEyebrow")}</span><h2>{language === "fr" ? <>Produits <em className="kj-featured-word">à la une</em></> : language === "tw" ? <em className="kj-featured-word">Nneɛma a yɛapaw</em> : <><em className="kj-featured-word">Featured</em> Products</>}</h2><p>{spotlightCollection === "featured" && displayedProducts !== filtered ? (language === "fr" ? "Classés selon ce que vous enregistrez et consultez" : language === "tw" ? "Yɛahyehyɛ no sɛnea wokora na wohwɛ" : "Ordered by what you save and view") : (language === "fr" ? "Sélectionnés pour vous" : language === "tw" ? "Wɔapaw ama wo" : "Handpicked for you")}</p>{activeCollectionStatus === "error" && <small className="catalogue-note" role="status">{spotlightCollection === "featured" ? "We couldn’t load products right now. Please try again shortly." : "This collection couldn’t be loaded. Please try again shortly."}</small>}</div><div className="product-controls"><span>{activeCollectionStatus === "loading" ? t("loadingProducts") : `${spotlightCollection === "featured" ? (visualMatches !== null ? filtered.length : catalogueTotal) : spotlightTotal} ${t("items")}`}</span></div></div>
         {seoProductLinks.length > 0 && <nav className="seo-listing-links" aria-label="Browse current product listings"><span>Browse current listings: </span>{seoProductLinks.map((item, index) => <span key={item.slug}>{index > 0 ? " · " : ""}<a href={`/product/${encodeURIComponent(item.slug)}`}>{item.name}</a></span>)}</nav>}
         <div className="spotlight-collection-tabs" role="tablist" aria-label="Featured product collections">
           {([
@@ -2433,20 +2425,23 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
             ["flash-sale", "Flash Sale"],
             ["limited-time", language === "fr" ? "Offre à durée limitée" : language === "tw" ? "Mfaso a bere sua" : "Limited-Time Offers"],
             ["percentage-off", language === "fr" ? "Réductions en pourcentage" : language === "tw" ? "Boɔ a wɔate" : "Percentage-Off Sales"]
-          ] as const).filter(([key]) => !seasonalFeaturedKeys.has(key) || key === activeFeaturedSeasonalKey).map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={spotlightCollection === key} className={spotlightCollection === key ? "spotlight-collection-tab is-active" : "spotlight-collection-tab"} onClick={() => setSpotlightCollection(key)}>{label}</button>)}
+          ] as const).filter(([key]) => !seasonalFeaturedKeys.has(key) || key === activeFeaturedSeasonalKey).map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={spotlightCollection === key} className={`spotlight-collection-tab${spotlightCollection === key ? " is-active" : ""}${key === "featured" ? " is-featured-tab" : ""}`} onClick={() => setSpotlightCollection(key)}>{label}</button>)}
         </div>
         <div className="active-filters">{activeCategory !== "All" && <button onClick={() => { setActiveCategory("All"); refreshCatalogueWithFilters({}, search, "All", activeBusinessType); }}>{activeCategory} <X size={13} /></button>}{activeBusinessType && <button onClick={() => { setActiveBusinessType(""); refreshCatalogueWithFilters({}, search, activeCategory, ""); }}>{businessTypeLabels[activeBusinessType as SellerBusinessType] || activeBusinessType} <X size={13} /></button>}{activeBrand && <button onClick={() => { setActiveBrand(""); refreshCatalogueWithFilters({ brand: "" }); }}>Brand: {activeBrand} <X size={13} /></button>}{minPrice !== "" && <button onClick={() => { setMinPrice(""); refreshCatalogueWithFilters({ minPrice: "" }); }}>From GH₵{minPrice} <X size={13} /></button>}{maxPrice !== "" && <button onClick={() => { setMaxPrice(""); refreshCatalogueWithFilters({ maxPrice: "" }); }}>To GH₵{maxPrice} <X size={13} /></button>}{minRating !== "" && <button onClick={() => { setMinRating(""); refreshCatalogueWithFilters({ minRating: "" }); }}>{minRating}+ stars <X size={13} /></button>}{stockStatus && <button onClick={() => { setStockStatus(""); refreshCatalogueWithFilters({ stockStatus: "" }); }}>{stockStatus === "in-stock" ? "In stock" : "Sold out"} <X size={13} /></button>}{dealsOnly && <button onClick={() => { setDealsOnly(false); refreshCatalogueWithFilters({ dealsOnly: false }); }}>Discounted only <X size={13} /></button>}{search && <button onClick={() => { setSearch(""); refreshCatalogueWithFilters({}, "", activeCategory, activeBusinessType); }}>Search: {search} <X size={13} /></button>}</div>
         {displayedProducts.length ? <><div className="product-grid">
-          {displayedProducts.map((product) => {
+          {(() => {
+          const renderProductCard = (product: MarketplaceProduct, sponsoredCampaignId?: string) => {
           const productRecord = product as typeof product & { images?: string[]; description?: string; sizes?: string[]; colors?: string[]; options?: Record<string,string[]>; stock?: number; sku?: string; brand?: string; warranty?: string; shippingInfo?: string; condition?: string };
           
-          return <article key={product.id} className="product-card" data-product-id={product.id}>
+          const openProductDetails = (showContact: boolean) => { openContactOnDetailRef.current = showContact; setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); };
+          return <article key={sponsoredCampaignId ? "sponsored-" + sponsoredCampaignId : product.id} className="product-card" data-product-id={product.id} data-sponsored={sponsoredCampaignId ? "true" : undefined}>
             <div className={`product-image ${typeof productRecord.stock === "number" && productRecord.stock < 1 ? "product-image-sold-out" : ""}`}>
               <button type="button" className="product-image-open" onClick={() => { setSelectedProduct(productRecord); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }} aria-label={`View ${product.name}`}>
                 <MarketplaceImage src={product.image} alt={product.name} loading="lazy" />
               </button>
               {typeof productRecord.stock === "number" && productRecord.stock < 1 ? <span className="product-badge sold-out-badge">{t("soldOut")}</span> : <>{spotlightCollection === "featured" && product.featured === true && <span className="product-badge featured-product-badge">Featured</span>}{productPricing(product).hasDiscount && <span className="product-badge discount-percentage-badge">{productPricing(product).discountPercent}% OFF</span>}{activePromotionLabel(productRecord.promotion) && <span className="product-badge">{activePromotionLabel(productRecord.promotion)}</span>}{!productPricing(product).hasDiscount && !activePromotionLabel(productRecord.promotion) && product.badge && <span className="product-badge">{product.badge}</span>}</>}
               {typeof productRecord.stock === "number" && productRecord.stock < 1 && <span className="sold-out-overlay" aria-label="Sold out">{t("soldOut")}</span>}
+              {sponsoredCampaignId && <span className="kj-sponsored-badge">{t("sponsored")}</span>}
               <button className={`heart-button ${wishlist.includes(product.id) ? "is-saved" : ""}`} aria-label={wishlist.includes(product.id) ? t("removeSaved") : t("saveProduct")} onClick={(event) => { event.stopPropagation(); toggleWishlist(product.id); }}><Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} /></button>
             </div>
             <div className="product-info">
@@ -2459,14 +2454,23 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                 <span className="seller-name">Vendor: <strong>{product.seller || "Marketplace vendor"}</strong>{product.sellerBusinessVerified && <BadgeCheck size={13} aria-label={t("verifiedBusiness")} />}</span>
               </div>
               <p className="product-description-preview">{product.description?.trim() || "The vendor has not added a description yet. Contact the vendor to confirm product details and availability."}</p>
-              <div className="product-card-actions" aria-label="Seller contact and listing actions">
-                <button type="button" className="product-whatsapp-button" onClick={(event) => { event.stopPropagation(); void contactSellerOnWhatsApp(product); }}><MessageCircle size={13} /> WhatsApp</button>
-                <button type="button" className="product-call-button" onClick={(event) => { event.stopPropagation(); void callSeller(product); }}><Phone size={13} /> Call</button>
-                <button type="button" className="product-details-button" onClick={(event) => { event.stopPropagation(); window.location.assign("/messages?productId=" + encodeURIComponent(product.id)); }}><MessageCircle size={13} /> Message</button>
+              <div className="product-card-links">
+                <button type="button" className="product-card-link-details" aria-label={`View details: ${product.name}`} onClick={(event) => { event.stopPropagation(); openProductDetails(false); }}>View details</button>
+                <button type="button" className="product-card-link-contact" aria-label={`Contact vendor: ${product.name}`} onClick={(event) => { event.stopPropagation(); openProductDetails(true); }}>Contact vendor</button>
               </div>
             </div>
           </article>;
-        })}
+          };
+          // Sponsored listings sit among the product cards; with none to show, no slot is left empty.
+          const sponsoredSlots = visualMatches === null ? sponsoredSlotPositions(displayedProducts.length, sponsoredListings.length) : [];
+          return displayedProducts.flatMap((product, index) => {
+            const slot = sponsoredSlots.indexOf(index);
+            const card = renderProductCard(product);
+            if (slot < 0) return [card];
+            const sponsored = sponsoredListings[slot];
+            return [<SponsoredCardTracker key={"sponsored-" + sponsored.campaignId} campaignId={sponsored.campaignId}>{renderProductCard(sponsored.product, sponsored.campaignId)}</SponsoredCardTracker>, card];
+          });
+        })()}
         </div>{activeCollectionHasMore && <div className="catalogue-pagination"><button type="button" className="button button-primary" onClick={() => void (spotlightCollection === "featured" ? loadMoreProducts() : loadMoreSpotlightProducts())} disabled={spotlightCollection === "featured" ? catalogueLoadingMore : spotlightLoadingMore} aria-busy={spotlightCollection === "featured" ? catalogueLoadingMore : spotlightLoadingMore}>{(spotlightCollection === "featured" ? catalogueLoadingMore : spotlightLoadingMore) ? <><LoaderCircle size={16} className="search-spin"/> Loading products…</> : "Load more products"}</button></div>}</> : <div className="empty-state">
           {activeCollectionStatus === "loading" ? <>
             <LoaderCircle size={30} className="search-spin" />
@@ -2481,7 +2485,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
             <Store size={30} />
             <h3>{t("emptyCatalogueTitle")}</h3>
             <p>{t("emptyCatalogueDescription")}</p>
-            <Link href="/seller/onboarding" className="button button-primary">{t("startSelling")}</Link>
+            <Link href="/sell" className="button button-primary">{t("startSelling")}</Link>
           </> : <>
             <Search size={30} />
             <h3>{t("noMatches")}</h3>
@@ -2491,6 +2495,8 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
             <button className="button button-primary" onClick={resetFilters}>{t("showAll")}</button>
           </>}
         </div>}
+          </div>
+        </div>
       </section>
 
 
@@ -2498,7 +2504,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
         const sponsoredAds = activeAdCampaigns.filter(c => ["sponsored_product", "category_feature"].includes(c.placement) && c.creativeUrl);
         const videoAds = activeAdCampaigns.filter(c => c.placement === "dedicated_video" && /\.(mp4|webm|mov)(?:[?#]|$)/i.test(c.creativeUrl));
         const safeDestination = (url: string) => { try { const parsed = new URL(url); return ["https:", "http:"].includes(parsed.protocol) ? parsed.toString() : "/advertise"; } catch { return "/advertise"; } };
-        const destination = (c: typeof activeAdCampaigns[number]) => safeDestination(c.destinationUrl);
+        const destination = (c: typeof activeAdCampaigns[number]) => safeAdActionHref(c.ctaHref) || safeDestination(c.destinationUrl);
         const promoSlotCount = HOMEPAGE_PROMOTION_SLOT_COUNT;
         const safeSponsoredAdIndex = sponsoredAdIndex % promoSlotCount;
         const currentSponsoredAd = sponsoredAds[safeSponsoredAdIndex] ?? null;
@@ -2515,7 +2521,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
               {currentSponsoredAd ? <div className="campaign-sponsored-carousel"><AdvertisingTrackedLink href={destination(currentSponsoredAd)} campaignId={currentSponsoredAd.id} className="campaign-sponsored-product campaign-sponsored-slide" key={currentSponsoredAd.id}><span className="campaign-sponsored-image"><Image src={currentSponsoredAd.creativeUrl} alt={currentSponsoredAd.name} fill sizes="(max-width: 760px) 90vw, 520px" unoptimized/><span className="campaign-ad-tag">Ad</span></span><strong>{currentSponsoredAd.name}</strong><small>{t("sponsoredPlacement")}</small></AdvertisingTrackedLink>{<div className="campaign-sponsored-controls"><span>Promotion {safeSponsoredAdIndex + 1} of {promoSlotCount}</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous sponsored promotion" onClick={() => setSponsoredAdIndex(index => (index - 1 + promoSlotCount) % promoSlotCount)}>‹</button><button type="button" aria-label="Next sponsored promotion" onClick={() => setSponsoredAdIndex(index => (index + 1) % promoSlotCount)}>›</button></div></div>}</div> : safeSponsoredAdIndex >= sponsoredAds.length ? <div className="campaign-sponsored-carousel campaign-slot-placeholder"><Link href="/advertise" className="campaign-sponsored-product campaign-sponsored-slide"><span className="campaign-sponsored-image"><Image src="/assets/product-image-placeholder.svg" alt="Kejetia Market promotion placeholder" fill sizes="(max-width: 760px) 90vw, 520px" unoptimized/></span><strong>Promote your brand on Kejetia Market</strong><small>Placeholder slot · awaiting an approved promotion</small></Link></div> : currentCatalogueProduct ? <div className="campaign-sponsored-carousel campaign-catalogue-fallback"><button type="button" className="campaign-sponsored-product campaign-catalogue-product campaign-sponsored-slide" key={currentCatalogueProduct.id} onClick={() => { setSelectedProduct(currentCatalogueProduct); setActivePhoto(0); setSelectedSize(""); setSelectedColor(""); }}><span className="campaign-sponsored-image"><MarketplaceImage src={currentCatalogueProduct.image} alt={currentCatalogueProduct.name}/></span><strong>{currentCatalogueProduct.name}</strong><small>{currentCatalogueProduct.category} · {ghanaCedis(productPricing(currentCatalogueProduct).price)}</small></button>{catalogueCount > 1 && <div className="campaign-sponsored-controls"><span>Product {safeCatalogueIndex + 1} of {catalogueCount}</span><div className="campaign-carousel-controls"><button type="button" aria-label="Previous marketplace product" onClick={() => setSponsoredAdIndex(index => (index - 1 + catalogueCount) % catalogueCount)}>‹</button><button type="button" aria-label="Next marketplace product" onClick={() => setSponsoredAdIndex(index => (index + 1) % catalogueCount)}>›</button></div></div>}</div> : <div className="campaign-products-empty"><ShoppingBag size={22}/><strong>{t("promotedWillAppear")}</strong><span>{t("approvedPlacements")}</span><Link href="#products">{t("browseProducts")} <ArrowRight size={14}/></Link></div>}
             </section>}
             {videoAds.length > 0 && <section className="campaign-video-section" aria-label={t("dedicatedVideo")}>
-              <div className="campaign-section-heading"><h2><span className="campaign-video-icon">▶</span> {t("videoAds")} <span>Ad</span></h2><Link href="/advertise">View all <ArrowRight size={13}/></Link></div>
+              <div className="campaign-section-heading"><h2><span className="campaign-video-icon">▶</span> {t("videoAds")} <span>Ad</span></h2><Link href="/advertise">View all advertising options <ArrowRight size={13} aria-hidden="true" /></Link></div>
               {videoAds.length ? (() => { const currentVideoAd = videoAds[videoAdIndex % videoAds.length]; return <div className="campaign-video-layout">
                 <div className="campaign-video-feature" key={currentVideoAd.id}>
                   <video src={currentVideoAd.creativeUrl} className="campaign-video-player"
@@ -2549,7 +2555,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
           </section>}
           </div>}
           {featuredStores.length > 0 && <section id="featured-stores" className="campaign-brand-spotlight" aria-label="Sponsored brand and seller spotlight">
-            <div className="campaign-section-heading"><div><h2><Store size={21}/> Featured Stores <span>Sponsored</span></h2><p>Discover brands and sellers on Kejetia Market.</p></div><Link href="/advertise">Advertise your store <ArrowRight size={15}/></Link></div>
+            <div className="campaign-section-heading"><div><h2><Store size={21}/> <em className="kj-featured-word">Featured</em> Stores <span>Sponsored</span></h2><p>Discover brands and sellers on Kejetia Market.</p></div><Link href="/advertise">Advertise your store <ArrowRight size={15}/></Link></div>
             <div className="campaign-brand-grid">
               {featuredStores.length ? featuredStores.map(store => <AdvertisingTrackedLink href={destination(store)} campaignId={store.id} className="campaign-brand-card" key={store.id}><span className="campaign-brand-image"><Image src={store.creativeUrl} alt={store.name} fill sizes="(max-width: 760px) 44vw, 180px" unoptimized/></span><strong>{store.name}</strong><small>Sponsored store</small><span className="campaign-brand-cta">Visit store <ArrowRight size={13}/></span></AdvertisingTrackedLink>) : <Link href="/advertise" className="campaign-brand-empty"><Store size={26}/><strong>Your brand could appear here</strong><span>Book a sponsored store spotlight on Kejetia Market.</span><b>Advertise your store <ArrowRight size={14}/></b></Link>}
             </div>
@@ -2564,17 +2570,6 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
         </section>;
       })()}
 
-      <section className="category-rail" aria-label="Quick shop by category">
-        <div className="category-rail-inner">
-          <div className="category-rail-carousel-shell" aria-label="Scrollable product categories">
-            <button type="button" className="category-rail-arrow" aria-label={t("scrollCategoriesBack")} onClick={() => { pauseCategoryRailTemporarily(); categoryRailRef.current?.scrollBy({left:-240,behavior:"smooth"}); }}>‹</button>
-            <div id="category-rail-track" ref={categoryRailRef} className="category-rail-track" onPointerDown={() => setCategoryRailPaused(true)} onPointerUp={pauseCategoryRailTemporarily} onPointerCancel={pauseCategoryRailTemporarily} onTouchStart={() => setCategoryRailPaused(true)} onTouchEnd={pauseCategoryRailTemporarily} onTouchCancel={pauseCategoryRailTemporarily} onMouseEnter={() => setCategoryRailPaused(true)} onMouseLeave={() => setCategoryRailPaused(false)} onFocus={() => setCategoryRailPaused(true)} onBlur={() => setCategoryRailPaused(false)}>
-              {categories.map((category) => { const Icon = iconMap[category.icon] || ShoppingBag; return <button key={"rail-"+category.name} className={activeCategory === category.name ? "category-rail-card active" : "category-rail-card"} onClick={() => {const nextCategory = activeCategory === category.name ? "All" : category.name;setActiveCategory(nextCategory);refreshCatalogueWithFilters({}, search, nextCategory, activeBusinessType);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><Icon size={17}/><span>{categoryName(category.name)}</span></button>; })}
-            </div>
-            <button type="button" className="category-rail-arrow" aria-label={t("scrollCategoriesForward")} onClick={() => { pauseCategoryRailTemporarily(); categoryRailRef.current?.scrollBy({left:240,behavior:"smooth"}); }}>›</button>
-          </div>
-        </div>
-      </section>
 
 
 
@@ -2609,7 +2604,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                 {sizes.length>0 && <fieldset className="variant-field"><legend>{t("chooseSize")}</legend><div className="variant-options">{sizes.map((size:string)=><button type="button" className={selectedSize===size?"selected":""} key={size} onClick={()=>setSelectedSize(size)}>{size}</button>)}</div></fieldset>}
                 {colors.length>0 && <fieldset className="variant-field"><legend>{t("chooseColour")}</legend><div className="variant-options">{colors.map((color:string)=><button type="button" className={selectedColor===color?"selected":""} key={color} onClick={()=>setSelectedColor(color)}>{color}</button>)}</div></fieldset>}
                 <div className="detail-facts"><span><b>{t("availabilityLabel")}</b>{hasStockCount ? (stockCount > 0 ? `${stockCount} in stock` : t("outOfStockNow")) : t("checkAvailability")}</span><span><b>{t("condition")}</b>{detail.condition||t("vendorSpecified")}</span><span><b>{t("warranty")}</b>{detail.warranty||t("asStatedVendor")}</span><span><b>{t("delivery")}</b>{detail.shippingInfo||t("deliveryCheckout")}</span></div>
-                <section className="vendor-contact-panel" aria-label="Arrange purchase directly with seller">
+                <section className="vendor-contact-panel" id="kj-product-contact" aria-label="Arrange purchase directly with seller">
                   <h3>{t("contactSellerHeading")}</h3>
                   <p>{t("contactSellerInstruction")}</p>
                   <div className="conversation-starters-wrap">
@@ -2665,11 +2660,11 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
                       ))}
                     </div>
                   </div>
-                  {vendorContact?.phone && <p className="vendor-contact-phone"><Phone size={15}/> <a href={"tel:" + (vendorContact?.phone ?? "")}>{vendorContact?.phone}</a></p>}
+                  {vendorContact?.phone && <p className="vendor-contact-phone"><Phone size={15}/> <a href={"tel:" + (vendorContact?.phone ?? "")} data-product-id={detail.id} data-contact-channel="call">{vendorContact?.phone}</a></p>}
                   <div className="vendor-contact-actions">
-                    {vendorContact?.phone && <a className="button button-primary" href={"tel:" + (vendorContact?.phone ?? "")}><Phone size={16}/> {t("callSeller")}</a>}
-                    {vendorContact?.whatsappPhone && <a className="button button-soft" href={"https://wa.me/" + (vendorContact?.whatsappPhone ?? "").replace(/\D/g, "")} target="_blank" rel="noopener noreferrer"><MessageCircle size={16}/> {t("whatsappSeller")}</a>}
-                    <a className="button button-soft" href={"/messages?productId=" + encodeURIComponent(detail.id)}><MessageCircle size={16}/> {t("messageSeller")}</a>
+                    {vendorContact?.phone && <button type="button" className="button button-primary" data-product-id={detail.id} data-contact-channel="call" onClick={() => void callSeller(detail)}><Phone size={16}/> {t("callSeller")}</button>}
+                    {vendorContact?.whatsappPhone && <button type="button" className="button button-soft" data-product-id={detail.id} data-contact-channel="whatsapp" onClick={() => void contactSellerOnWhatsApp(detail)}><WhatsAppIcon size={17}/> {t("whatsappSeller")}</button>}
+                    <a className="button button-soft" data-product-id={detail.id} data-contact-channel="message" href={"/messages?productId=" + encodeURIComponent(detail.id)}><MessageCircle size={16}/> {t("messageSeller")}</a>
                     {!vendorContact?.phone && !vendorContact?.whatsappPhone && <p role="status">Seller contact details are not available for this listing yet.</p>}
                   </div>
                 </section>
@@ -2701,70 +2696,26 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
 
 
       
-<footer id="help" className="footer footer-premium kejetia-approved-footer">
-  <div className="container kejetia-footer-main">
-    <section className="kejetia-footer-brand" aria-label="Kejetia Online Mall">
-      <div className="footer-brand-name" role="img" aria-label="Kejetia Online Mall"><span className="footer-brand-kejetia">KEJETIA</span> <span className="footer-brand-market">ONLINE</span><span className="footer-brand-tagline">MALL</span></div>
-      <p>Discover quality finds from Ghanaian businesses and connect directly with vendors.</p>
-      <div className="kejetia-footer-social">
-        <h2>{t("socialMedia")}</h2>
-        <div className="kejetia-footer-social-icons" role="group" aria-label={t("socialMedia")}>
-          <a href="https://wa.me/233540992581?text=Hello%20Kejetia%20Market%20Support" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support" title="WhatsApp"><img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="WhatsApp logo" width="20" height="20" loading="lazy" /></a>
-          <span role="img" aria-label="Facebook" title="Facebook"><img src="https://cdn.simpleicons.org/facebook/1877F2" alt="Facebook logo" width="20" height="20" loading="lazy" /></span>
-          <span role="img" aria-label="X" title="X"><img src="https://cdn.simpleicons.org/x/FFFFFF" alt="X logo" width="18" height="18" loading="lazy" /></span>
-          <a href="https://www.tiktok.com/@kejetia.online.ma?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><img src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="TikTok logo" width="20" height="20" loading="lazy" /></a>
-          <span role="img" aria-label="Instagram" title="Instagram"><img src="https://cdn.simpleicons.org/instagram/E4405F" alt="Instagram logo" width="20" height="20" loading="lazy" /></span>
-          <span role="img" aria-label="LinkedIn" title="LinkedIn"><img src="https://cdn.simpleicons.org/linkedin/0A66C2" alt="LinkedIn logo" width="20" height="20" loading="lazy" /></span>
-        </div>
-      </div>
-    </section>
-    <section className="kejetia-footer-column" aria-labelledby="kejetia-footer-customer">
-      <h2 id="kejetia-footer-customer">Customer support</h2>
-      <Link href="/help">Help centre</Link>
-      <Link href="/legal/support-policy">Customer support</Link>
-      <Link href="/orders">Track an order</Link>
-      <Link href="/legal/returns">Returns &amp; refunds</Link>
-      <Link href="mailto:support@kejetiaonlinemall.com">Contact us</Link>
-    </section>
-    <section className="kejetia-footer-column" aria-labelledby="kejetia-footer-vendors">
-      <h2 id="kejetia-footer-vendors">Vendor resources</h2>
-      <Link href="/seller/register">Become a vendor</Link>
-      <Link href="/seller-guide">Vendor guide</Link>
-      <Link href="/seller-policies">Vendor policies</Link>
-      <Link href="/advertiser/signup">Promotion services</Link>
-      <Link href="/seller">Vendor workspace</Link>
-    </section>
-    <section className="kejetia-footer-column kejetia-footer-payment-column" aria-labelledby="kejetia-footer-payment">
-      <h2 id="kejetia-footer-payment">We accept</h2>
-      <p className="kejetia-footer-payment-copy">Available payment providers and local payment options</p>
-      <div className="kejetia-footer-payments" aria-label="Configured payment providers and methods">
-        <span className="kejetia-payment-logo kejetia-payment-paystack" role="img" aria-label="Paystack"><b>paystack</b></span>
-        <span className="kejetia-payment-logo kejetia-payment-flutterwave" role="img" aria-label="Flutterwave"><b>flutterwave</b></span>
-        <span className="kejetia-payment-logo kejetia-payment-mtn" role="img" aria-label="MTN Mobile Money"><b>MTN</b><small>MoMo</small></span>
-        <span className="kejetia-payment-logo kejetia-payment-telecel" role="img" aria-label="Telecel Cash"><b>Telecel</b><small>Cash</small></span>
-        <span className="kejetia-payment-logo kejetia-payment-at" role="img" aria-label="AT Money"><b>AT</b><small>Money</small></span>
-        <span className="kejetia-payment-logo kejetia-payment-visa" role="img" aria-label="Visa"><b>VISA</b></span>
-        <span className="kejetia-payment-logo kejetia-payment-mastercard" role="img" aria-label="Mastercard"><i></i><i></i><b>mastercard</b></span>
-      </div>
-      <Link href="/policies">Payment and platform policies</Link>
-    </section>
-    <section className="kejetia-footer-newsletter" aria-labelledby="kejetia-footer-newsletter-title">
-      <h2 id="kejetia-footer-newsletter-title">Stay in the loop</h2>
-      <p>Get marketplace news, new features and promotional updates.</p>
-      <p className="kejetia-newsletter-contact">Newsletter sign-up is not available yet. Contact support for marketplace updates.</p>
-      <a className="kejetia-newsletter-email-link" href="mailto:support@kejetiaonlinemall.com?subject=Newsletter%20updates">Contact support about updates</a>
-      <small>No subscription is created by clicking this link.</small>
-    </section>
-  </div>
-  <div className="container kejetia-footer-bottom">
-    <span>© {new Date().getFullYear()} Kejetia Online Mall. {t("allRightsReserved")}</span>
-    <nav aria-label="Legal links"><Link href="/policies">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/cookies">Cookie preferences</Link></nav>
-  </div>
-</footer>
+{mobileLayout && <MobileServicesFooter />}
+<MarketplaceFooter socialMediaLabel={t("socialMedia")} allRightsReservedLabel={t("allRightsReserved")} />
 
 
       {notice && <div role="status" className="toast"><span>{notice}</span><button aria-label={t("closeMessage")} onClick={() => setNotice("")}><X size={16} /></button></div>}
-      <nav className="mobile-bottom-nav" aria-label="Account and marketplace shortcuts">
+      {mobileLayout ? <MobileBottomNav
+        counts={{ wishlist: wishlist.length, messages: messagesUnreadCount }}
+        signedIn={accountAuthLoading ? undefined : isAuthenticated}
+        onWishlist={() => {
+          if (!isAuthenticated) { router.push("/account?returnTo=%2F%3Fsaved%3D1&authReason=saved"); return; }
+          setNotificationsOpen(false);
+          toggleDropdownByUser("wishlistMenu", savedOpen, setSavedOpen);
+        }}
+        onAccount={() => {
+          // Signed-out visitors go to sign in; signed-in users get the existing account menu.
+          if (!isAuthenticated) { router.push("/account"); return; }
+          setNotificationsOpen(false); setSavedOpen(false); pinnedDropdownsRef.current.delete("wishlistMenu");
+          toggleDropdownByUser("accountMenu", accountSwitcherOpen, setAccountSwitcherOpen);
+        }}
+      /> : <nav className="mobile-bottom-nav" aria-label="Account and marketplace shortcuts">
         <Link
           href={accountAuthLoading ? "/account" : isAuthenticated ? "/account?section=profile" : "/account"}
           aria-label={isAuthenticated ? "Profile" : "Sign in"}
@@ -2782,7 +2733,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
         <div className="notification-wrap mobile-bottom-notification-trigger">
           <button type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => {
             if (!isAuthenticated) {
-              window.location.assign("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications");
+              router.push("/account?returnTo=%2F%3Fnotifications%3D1&authReason=notifications");
               return;
             }
             setNotificationsOpen(value => !value);
@@ -2811,7 +2762,7 @@ export default function HomePage({ seoProductLinks = [] }: { seoProductLinks?: S
             <SlidersHorizontal aria-hidden="true" /><span>Filter</span>
           </button>
         </div>
-      </nav>
+      </nav>}
     </main>
   );
 }

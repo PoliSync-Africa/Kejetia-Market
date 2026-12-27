@@ -5,10 +5,13 @@ import Link from "next/link";
 import { ArrowLeft, Compass, PackagePlus, ShoppingCart, Sparkles, Store, Tag } from "lucide-react";
 import { prepareImageFileForUpload } from "@/lib/image-client";
 import { formatGhanaMobileInput } from "@/lib/ghana-mobile";
+import { MARKETPLACE_CATEGORY_NAMES, normalizeMarketplaceCategory } from "@/lib/category-taxonomy.mjs";
 import VendorSubscriptionPanel from "@/components/VendorSubscriptionPanel";
+import VendorListingInsights from "@/components/VendorListingInsights";
 
 type Product = {
   _id: string;
+  sellerId?: string;
   name: string;
   description?: string;
   price: number;
@@ -17,6 +20,8 @@ type Product = {
   lowStockThreshold?: number;
   status: string;
   category: string;
+  region?: string;
+  town?: string;
   images?: string[];
   image?: string;
   sizes?: string[];
@@ -29,6 +34,20 @@ type Product = {
   promotion?: { type?: string; status?: string; startsAt?: string | Date; endsAt?: string | Date; discountPrice?: number } | null;
 };
 
+
+/** Keep vendor stock-alert semantics identical in Home, filters and inventory rows. */
+function getLowStockThreshold(product: Pick<Product, "lowStockThreshold">): number {
+  const saved = Number(product.lowStockThreshold);
+  return Number.isFinite(saved) && saved >= 1 ? saved : 20;
+}
+
+function isLowStock(product: Pick<Product, "stock" | "lowStockThreshold">): boolean {
+  return product.stock > 0 && product.stock <= getLowStockThreshold(product);
+}
+
+function isOutOfStock(product: Pick<Product, "stock">): boolean {
+  return product.stock <= 0;
+}
 
 type SellerOrderTracking = {
   status?: string;
@@ -94,6 +113,7 @@ type SellerProfile = {
   shopLocation: string;
   townCity: string;
   storeName: string;
+  publishStoreName?: boolean;
   description: string;
   country: string;
   region: string;
@@ -107,6 +127,8 @@ type ProductForm = {
   name: string;
   description: string;
   category: string;
+  region: string;
+  town: string;
   price: string;
   discountPercent: string;
   promotionType: string;
@@ -124,7 +146,7 @@ type ProductForm = {
 };
 
 type PromotionEdit = { type: string; startsAt: string; endsAt: string; discountPercent: string };
-type ProductDetailsEdit = { name: string; description: string; price: string; images: string };
+type ProductDetailsEdit = { name: string; description: string; price: string; images: string; region: string; town: string };
 
 function toLocalDateTime(value: string | Date | undefined) {
   if (!value) return "";
@@ -138,6 +160,8 @@ const initialProduct: ProductForm = {
   name: "",
   description: "",
   category: "",
+  region: "",
+  town: "",
   price: "",
   discountPercent: "",
   promotionType: "none",
@@ -186,6 +210,7 @@ export default function SellerPage() {
     shopLocation: "",
     townCity: "",
     storeName: "",
+    publishStoreName: false,
     description: "",
     country: "Ghana",
     region: "",
@@ -198,10 +223,18 @@ export default function SellerPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [showManualListing, setShowManualListing] = useState(false);
-  const [showAiPlanNotice, setShowAiPlanNotice] = useState(false);
+  const [aiNotes, setAiNotes] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiMessage, setAiMessage] = useState("");
+  const [aiDraftApplied, setAiDraftApplied] = useState(false);
+  const [activeWorkspaceSection, setActiveWorkspaceSection] = useState<"home" | "listings" | "enquiries" | "promote" | "insights" | "shop">("home");
+  const [inventorySearch, setInventorySearch] = useState("");
+  const [inventoryFilter, setInventoryFilter] = useState<"all" | "active" | "low" | "paused" | "archived">("all");
+  const [boostOpenId, setBoostOpenId] = useState<string | null>(null);
+  const [boostBusyId, setBoostBusyId] = useState<string | null>(null);
+  const [boostNotes, setBoostNotes] = useState<Record<string, string>>({});
   const [uploadingPhoto, setUploadingPhoto] = useState<number | null>(null);
   const [certificateBusy, setCertificateBusy] = useState(false);
-  const [businessDocumentBusy, setBusinessDocumentBusy] = useState(false);
 
   const loadSellerOrders = useCallback(async (page = 1) => {
     setSellerOrdersLoading(true);
@@ -330,12 +363,25 @@ export default function SellerPage() {
     lucky_day_sales: "Lucky Day Sales",
   };
 
-  const lowStockProducts = products.filter((item) => {
-    const savedThreshold = Number(item.lowStockThreshold);
-    const threshold = Number.isFinite(savedThreshold) && savedThreshold >= 0 ? savedThreshold : 20;
-    return item.stock > 0 && item.stock <= threshold;
+  const canManageListings = sellerStatus === "approved";
+  const lowStockProducts = products.filter(isLowStock);
+  const outOfStockProducts = products.filter(isOutOfStock);
+  const inventoryTabs: Array<{ id: "all" | "active" | "low" | "paused" | "archived"; label: string; count: number }> = [
+    { id: "all", label: "All", count: products.length },
+    { id: "active", label: "Live", count: products.filter((item) => item.status === "active").length },
+    { id: "low", label: "Low or out of stock", count: products.filter((item) => item.status !== "archived" && (isLowStock(item) || isOutOfStock(item))).length },
+    { id: "paused", label: "Paused", count: products.filter((item) => item.status === "paused").length },
+    { id: "archived", label: "Archived", count: products.filter((item) => item.status === "archived").length },
+  ];
+  const inventoryQuery = inventorySearch.trim().toLowerCase();
+  const visibleInventory = products.filter((item) => {
+    if (inventoryQuery && !`${item.name} ${item.category}`.toLowerCase().includes(inventoryQuery)) return false;
+    if (inventoryFilter === "active") return item.status === "active";
+    if (inventoryFilter === "paused") return item.status === "paused";
+    if (inventoryFilter === "archived") return item.status === "archived";
+    if (inventoryFilter === "low") return item.status !== "archived" && (isLowStock(item) || isOutOfStock(item));
+    return true;
   });
-  const outOfStockProducts = products.filter((item) => item.stock <= 0);
   const activeProducts = products.filter((item) => item.status === "active");
   const currentPageOrderCounts = sellerOrders.reduce<Record<string, number>>((counts, order) => {
     counts[order.status] = (counts[order.status] || 0) + 1;
@@ -347,12 +393,18 @@ export default function SellerPage() {
     void load();
   }, [load]);
 
-  // Keep seller onboarding in the dedicated guided flow. Approved and pending
-  // sellers remain in this workspace; unsubmitted or rejected applications use
-  // the same five-step registration experience regardless of entry point.
+  useEffect(() => {
+    if (sellerStatus !== "approved") return;
+    const target = document.getElementById(`vendor-section-${activeWorkspaceSection}`);
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [activeWorkspaceSection, sellerStatus]);
+
+  // Approved and pending vendor applications remain in this workspace.
+  // Members without an approved shop use the one-screen Sell flow for personal
+  // listings or optional shop details; no second account is created.
   useEffect(() => {
     if (["not_applied", "not_seller", "rejected"].includes(sellerStatus)) {
-      window.location.replace("/seller/onboarding");
+      window.location.replace("/sell");
     }
   }, [sellerStatus]);
 
@@ -396,38 +448,6 @@ export default function SellerPage() {
       setMessage(error instanceof Error ? error.message : "Image upload service is unavailable. Please try again.");
     } finally {
       setUploadingPhoto(null);
-    }
-  }
-
-  async function onboard(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!identityDocuments.ghanaCardFront || !identityDocuments.ghanaCardBack || !identityDocuments.passportPhoto) {
-      setMessage("Upload the front and back of your Ghana Card and your passport-size photo before submitting.");
-      return;
-    }
-    setBusy(true);
-    setMessage("");
-
-    try {
-      const response = await fetch("/api/seller/onboard", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(profile),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (response.ok) setSellerStatus(data.status || "pending");
-      setMessage(data.message || data.error || "Application submitted.");
-
-      if (!response.ok) {
-        setMessage(data.error || "Unable to submit vendor application.");
-        return;
-      }
-      setMessage(data.message || "Vendor application submitted for review.");
-      await load();
-    } catch {
-      setMessage("Unable to submit vendor application. Please try again.");
-    } finally {
-      setBusy(false);
     }
   }
 
@@ -487,38 +507,6 @@ export default function SellerPage() {
     }
   }
 
-  async function uploadBusinessDocuments(files: File[]) {
-    if (!files.length) return;
-    setBusinessDocumentBusy(true); setMessage("");
-    try {
-      const keys: string[] = [];
-      for (const file of files) {
-        async function sendDocument(source: File) {
-          const body = new FormData();
-          body.append("file", source);
-          const response = await fetch("/api/seller/business-documents", { method: "POST", body });
-          const data = await response.json().catch(() => ({}));
-          return { response, data };
-        }
-
-        let result = await sendDocument(file);
-        const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-        if (!result.response.ok && result.response.status === 415 && !isPdf) {
-          const convertedFile = await prepareImageFileForUpload(file, "document");
-          result = await sendDocument(convertedFile);
-        }
-        if (!result.response.ok) throw new Error(result.data.error || ("Could not upload " + file.name + "."));
-        keys.push(String(result.data.key));
-      }
-      setProfile((current) => ({ ...current, businessDocumentKeys: [...current.businessDocumentKeys, ...keys] }));
-      setMessage(keys.length + " optional business document(s) uploaded. Photo images were optimized automatically; PDFs remain unchanged.");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to upload business documents.");
-    } finally {
-      setBusinessDocumentBusy(false);
-    }
-  }
-
   async function updateBusinessCertificate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setCertificateBusy(true);
@@ -541,7 +529,7 @@ export default function SellerPage() {
   async function saveInventory(item: Product) {
     const edit = inventoryEdits[item._id] || {
       stock: String(item.stock),
-      threshold: String(item.lowStockThreshold ?? 20),
+      threshold: String(getLowStockThreshold(item)),
     };
     if (edit.stock.trim() === "" || edit.threshold.trim() === "") {
       setMessage("Enter both stock quantity and low-stock alert threshold.");
@@ -579,6 +567,95 @@ export default function SellerPage() {
     }
   }
 
+  /** Kejetia AI Assist drafts the title, description and category; the vendor reviews everything before saving. */
+  async function runListingAssist() {
+    const notes = aiNotes.trim();
+    if (notes.length < 3) { setAiMessage("Tell Kejetia AI Assist what you are selling first."); return; }
+    setAiBusy(true);
+    setAiMessage("");
+    try {
+      const response = await fetch("/api/seller/products/ai-assist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ notes }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.draft) {
+        setAiMessage(data.error || "Kejetia AI Assist is not available right now. You can fill the form in yourself.");
+        return;
+      }
+      setProduct((current) => ({ ...current, name: data.draft.name, description: data.draft.description, category: data.draft.category || current.category }));
+      setAiDraftApplied(true);
+      setShowManualListing(true);
+      setAiMessage("");
+    } catch {
+      setAiMessage("Kejetia AI Assist is not available right now. You can fill the form in yourself.");
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
+  /** Quick stock change from the inventory row: one unit up or down, saved straight away. */
+  async function adjustStock(item: Product, change: 1 | -1) {
+    const stock = item.stock + change;
+    if (stock < 0) return;
+    setInventoryBusyId(item._id);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/seller/products/${encodeURIComponent(item._id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stock }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setMessage(data.error || "Unable to update stock.");
+        return;
+      }
+      setProducts((current) => current.map((productItem) => productItem._id === item._id ? { ...productItem, stock } : productItem));
+      setInventoryEdits((current) => {
+        const next = { ...current };
+        delete next[item._id];
+        return next;
+      });
+    } catch {
+      setMessage("Unable to update stock. Please try again.");
+    } finally {
+      setInventoryBusyId(null);
+    }
+  }
+
+  /** One-tap Boost: sends this listing for review as a Sponsored product. Nothing is charged here. */
+  async function boostListing(item: Product, days: 7 | 30) {
+    setBoostBusyId(item._id);
+    setBoostNotes((current) => ({ ...current, [item._id]: "" }));
+    try {
+      const response = await fetch(`/api/seller/products/${encodeURIComponent(item._id)}/boost`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ days }),
+      });
+      const data = await response.json().catch(() => ({}));
+      setBoostNotes((current) => ({ ...current, [item._id]: response.ok ? (data.message || "Boost sent for review. Nothing has been charged.") : (data.error || "The boost was not sent. Please try again.") }));
+    } catch {
+      setBoostNotes((current) => ({ ...current, [item._id]: "The boost was not sent. Check your connection and try again." }));
+    } finally {
+      setBoostBusyId(null);
+    }
+  }
+
+  /** Move one photo to the front so it becomes the cover shoppers see first. Saved with "Save details". */
+  function makeCoverPhoto(itemId: string, index: number) {
+    setProductDetailsEdits((current) => {
+      const draft = current[itemId];
+      if (!draft) return current;
+      const urls = draft.images.split(/\r?\n/).map((url) => url.trim()).filter(Boolean);
+      if (index <= 0 || index >= urls.length) return current;
+      const [cover] = urls.splice(index, 1);
+      return { ...current, [itemId]: { ...draft, images: [cover, ...urls].join("\n") } };
+    });
+  }
+
   function beginProductDetailsEdit(item: Product) {
     setProductDetailsEditId(item._id);
     setProductDetailsEdits((current) => ({
@@ -587,6 +664,8 @@ export default function SellerPage() {
         name: item.name || "",
         description: item.description || "",
         price: String(item.price ?? ""),
+        region: item.region || "",
+        town: item.town || "",
         images: (Array.isArray(item.images) && item.images.length ? item.images : item.image ? [item.image] : []).join("\n"),
       },
     }));
@@ -619,7 +698,7 @@ export default function SellerPage() {
       const response = await fetch(`/api/seller/products/${encodeURIComponent(item._id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, description, price, images }),
+        body: JSON.stringify({ name, description, price, images, region: draft.region, town: draft.town }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -628,7 +707,7 @@ export default function SellerPage() {
       }
       setProducts((current) => current.map((productItem) =>
         productItem._id === item._id
-          ? { ...productItem, name, description, price: Math.round(price * 100) / 100, images, image: images[0] || "" }
+          ? { ...productItem, name, description, price: Math.round(price * 100) / 100, region: draft.region, town: draft.town, images, image: images[0] || "" }
           : productItem
       ));
       setProductDetailsEditId(null);
@@ -932,7 +1011,7 @@ export default function SellerPage() {
             <span className="section-kicker">VENDOR CENTRE</span>
             <h1>Build your shop.</h1>
             <p>
-              {sellerStatus === "approved" ? "Manage your shop, orders and inventory from one place." : "Track your vendor application and manage your shop setup."}
+              {canManageListings ? "Manage your listings, direct deals and insights from one place." : "Start selling with this same account. A shop is optional."}
             </p>
           </div>
           <Link href="/account" className="button button-soft">
@@ -941,17 +1020,43 @@ export default function SellerPage() {
           {sellerStatus === "approved" && (
             <>
               <Link href="/seller/payouts" className="button button-soft">
-                Earnings &amp; payouts
+                View past order payouts
               </Link>
               <Link href="/seller/analytics" className="button button-soft">
                 Sales analytics
               </Link>
+              <Link href="/seller/subscription" className="button button-soft">Subscription</Link>
               <Link href="/seller/direct-deals" className="button button-soft">Direct deals</Link>
+              <Link href="/advertise" className="button button-soft">Ads &amp; promotions</Link>
+              {products[0]?.sellerId && /^[a-f\d]{24}$/i.test(products[0].sellerId) && <Link href={`/profile/${products[0].sellerId}`} className="button button-soft">View public profile</Link>}
             </>
           )}
         </div>
 
-        {sellerStatus === "approved" && <VendorSubscriptionPanel />}
+        {sellerStatus === "approved" && (
+          <nav className="vendor-centre-nav" aria-label="Vendor Centre sections">
+            {([
+              ["home", "Home"],
+              ["listings", "Listings"],
+              ["enquiries", "Enquiries"],
+              ["promote", "Promote"],
+              ["insights", "Insights"],
+              ["shop", "My Shop"],
+            ] as const).map(([section, label]) => (
+              <button
+                key={section}
+                type="button"
+                className={activeWorkspaceSection === section ? "is-active" : ""}
+                aria-current={activeWorkspaceSection === section ? "page" : undefined}
+                onClick={() => setActiveWorkspaceSection(section)}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        )}
+
+        {sellerStatus === "approved" && activeWorkspaceSection === "home" && <VendorSubscriptionPanel />}
 
         {sellerStatus === "pending" && (
           <section className="seller-review-panel">
@@ -966,7 +1071,8 @@ export default function SellerPage() {
                 <span className="seller-review-step">Vendor access after approval</span>
               </div>
               <div className="seller-review-actions">
-                <Link href="/" className="button button-primary">Continue shopping</Link>
+                <Link href="/sell" className="button button-primary">Post without a shop</Link>
+                <Link href="/sell" className="button button-soft">Set up a shop (optional)</Link>
                 <Link href="/account" className="button button-soft">Account settings</Link>
               </div>
             </div>
@@ -977,148 +1083,38 @@ export default function SellerPage() {
           <section className="dashboard-card"><div className="loading-card" role="status">Loading your Vendor Centre…</div></section>
         )}
 
-        {["not_applied", "not_seller", "rejected"].includes(sellerStatus) && (
+        {!canManageListings && ["not_applied", "not_seller", "rejected"].includes(sellerStatus) && (
           <section className="dashboard-card">
             <div className="card-heading">
               <Store />
               <div>
-                <h2>{sellerStatus === "pending" || sellerStatus === "loading" || sellerStatus === "error" ? "Vendor application status" : sellerStatus === "rejected" ? "Vendor application" : "Apply to become a vendor"}</h2>
-                <p>{sellerStatus === "pending" ? "Your application is under review. Product listing will unlock after approval." : sellerStatus === "loading" ? "Checking your vendor approval…" : sellerStatus === "error" ? "We could not retrieve your application status." : sellerStatus === "rejected" ? "Your application was not approved. Contact support for next steps." : "Apply to become a vendor separately from your buyer account. Product listings become available only after Super Admin approval."}</p>
+                <h2>Start selling on Kejetia</h2>
+                <p>Use your existing account. You do not need a separate vendor login, a shop, payout details, or Ghana Card verification to start posting personal items.</p>
               </div>
             </div>
-
-            {sellerStatus === "pending" || sellerStatus === "loading" || sellerStatus === "error" || sellerStatus === "suspended" ? (
-              <div className="loading-card" role={sellerStatus === "error" ? "alert" : "status"} aria-live="polite">
-                {sellerStatus === "pending" ? (
-                  <>
-                    <strong>Application received</strong>
-                    <p>Your vendor application is under review. You do not need to submit it again. We will update your Vendor Centre when the review is complete.</p>
-                  </>
-                ) : sellerStatus === "suspended" ? (
-                  <><strong>Vendor account suspended</strong><p>Your vendor access is suspended. Please contact support for assistance.</p></>
-                ) : sellerStatus === "error" ? (
-                  <p>{message || "Your application status could not be loaded. Refresh the page or sign in again."}</p>
-                ) : (
-                  <p>Checking your vendor application status. Please wait…</p>
-                )}
-              </div>
-            ) : (
-            <form className="form-stack" onSubmit={onboard}>
-              <h3>Identity verification</h3>
-              <p>Enter your legal details exactly as shown on your Ghana Card. Your details are used for vendor verification.</p>
-              <div className="form-grid">
-                <label className="field-label">Legal first name
-                  <input value={profile.legalFirstName} onChange={(event) => setProfile({ ...profile, legalFirstName: event.target.value })} autoComplete="given-name" required />
-                </label>
-                <label className="field-label">Legal surname
-                  <input value={profile.legalSurname} onChange={(event) => setProfile({ ...profile, legalSurname: event.target.value })} autoComplete="family-name" required />
-                </label>
-                <label className="field-label">Date of birth
-                  <input type="date" value={profile.dateOfBirth} onChange={(event) => setProfile({ ...profile, dateOfBirth: event.target.value })} required />
-                </label>
-                <label className="field-label">Ghana Card number
-                  <input placeholder="GHA-XXXXXXXXX-X" value={profile.ghanaCardNumber} onChange={(event) => setProfile({ ...profile, ghanaCardNumber: event.target.value.toUpperCase() })} pattern="GHA-[0-9]{9}-[0-9]" title="Use the format GHA-XXXXXXXXX-X" autoComplete="off" required />
-                </label>
-                <label className="field-label">Phone number
-                  <input type="tel" placeholder="+233xxxxxxxxx" value={formatGhanaMobileInput(profile.phone)} onChange={(event) => setProfile({ ...profile, phone: formatGhanaMobileInput(event.target.value) })} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} required />
-                </label>
-                <label className="field-label">GhanaPostGPS digital address
-                  <input placeholder="e.g. GA-123-4567" value={profile.ghanaPostGpsAddress} onChange={(event) => setProfile({ ...profile, ghanaPostGpsAddress: event.target.value.toUpperCase() })} required />
-                </label>
-              </div>
-              <div className="detail-form-note">
-                <b>Required identity documents</b>
-                <small>Upload the front and back of your Ghana Card and a passport-size photo. Do not upload these documents as public product images.</small>
-              </div>
-              <label className="field-label">Ghana Card front image
-                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { void uploadIdentityDocument("ghana-card-front", event.target.files?.[0]); event.target.value = ""; }} />
-                <small>{identityDocuments.ghanaCardFront ? "Front image received securely." : "Required — upload a clear front image."}</small>
-              </label>
-              <label className="field-label">Ghana Card back image
-                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { void uploadIdentityDocument("ghana-card-back", event.target.files?.[0]); event.target.value = ""; }} />
-                <small>{identityDocuments.ghanaCardBack ? "Back image received securely." : "Required — upload a clear back image."}</small>
-              </label>
-              <label className="field-label">Passport-size photo
-                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { void uploadIdentityDocument("passport-photo", event.target.files?.[0]); event.target.value = ""; }} />
-                <small>{identityDocuments.passportPhoto ? "Passport photo received securely." : "Required — upload a recent passport-size photo."}</small>
-              </label>
-              <h3>Shop location</h3>
-              <p>Tell customers where your shop is located. Provide a town or city and a clear shop address or landmark.</p>
-              <div className="form-grid">
-                <label className="field-label">Town / city
-                  <input placeholder="e.g. Techiman" value={profile.townCity} onChange={(event) => setProfile({ ...profile, townCity: event.target.value })} autoComplete="address-level2" required />
-                </label>
-                <label className="field-label">Shop location / street address
-                  <input placeholder="Street, market, shop number or landmark" value={profile.shopLocation} onChange={(event) => setProfile({ ...profile, shopLocation: event.target.value })} autoComplete="street-address" required />
-                </label>
-              </div>
-              <h3>Store details</h3>
-              <label className="field-label">Business type
-                <select value={profile.businessType} onChange={(event) => setProfile({ ...profile, businessType: event.target.value as SellerProfile["businessType"] })} required>
-                  <option value="retail">Retail</option>
-                  <option value="wholesale">Wholesale</option>
-                  <option value="suppliers">Suppliers</option>
-                  <option value="manufacturers">Manufacturers</option>
-                </select>
-              </label>
-              <input
-                placeholder="Store name"
-                value={profile.storeName}
-                onChange={(event) =>
-                  setProfile({ ...profile, storeName: event.target.value })
-                }
-                required
-              />
-              <textarea
-                placeholder="Store description"
-                value={profile.description}
-                onChange={(event) =>
-                  setProfile({ ...profile, description: event.target.value })
-                }
-                rows={4}
-              />
-              <div className="form-grid">
-                <input
-                  placeholder="Country"
-                  value={profile.country}
-                  onChange={(event) =>
-                    setProfile({ ...profile, country: event.target.value })
-                  }
-                  required
-                />
-                <label className="field-label">Region
-                  <select value={profile.region} onChange={(event) => setProfile({ ...profile, region: event.target.value })} required>
-                    <option value="">Select a region</option>
-                    {["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"].map((region) => <option key={region} value={region}>{region}</option>)}
-                  </select>
-                </label>
-              </div>
-              <label className="field-label">Business registration certificate number (optional)
-                <input value={profile.businessCertificateNumber} onChange={(event) => setProfile({ ...profile, businessCertificateNumber: event.target.value })} />
-              </label>
-              <section className="detail-form-note">
-                <b>Optional business documents</b>
-                <small>Upload a business registration certificate, tax document, business licence or other supporting document for verification. This is optional and does not prevent you from submitting your application. Documents are intended for private verification, not public product listings. PDF files stay as PDFs; readable raster photos are automatically converted to WebP.</small>
-                <label className="field-label">Choose supporting business documents (optional)
-                  <input type="file" accept=".pdf,application/pdf,image/*" multiple onChange={(event) => { void uploadBusinessDocuments(Array.from(event.target.files || [])); event.target.value = ""; }} disabled={businessDocumentBusy} />
-                </label>
-                {businessDocumentBusy && <small>Uploading documents securely…</small>}
-                {profile.businessDocumentKeys.length > 0 && <small>{profile.businessDocumentKeys.length} optional document(s) uploaded and attached to your application.</small>}
-              </section>
-              <label className="field-label">
-                <input type="checkbox" checked={profile.consent} onChange={(event) => { setProfile({ ...profile, consent: event.target.checked }); setIdentityAiConsent(event.target.checked); }} required />
-                I consent to Kejetia Online Mall using my identity and contact information for vendor verification, including using Google Gemini AI to compare the printed name and date of birth on my Ghana Card when I upload it. This text comparison is not an authenticity check.
-              </label>
-              <button className="button button-primary" disabled={busy}>
-                Submit vendor application
-              </button>
-            </form>
-            )}
+            <div className="form-grid">
+              <Link href="/sell" className="button button-primary">Post without a shop</Link>
+              <Link href="/sell" className="button button-soft">Set up a shop (optional)</Link>
+            </div>
+            <p className="muted">Listings are reviewed before they become public. You can set up a shop later without losing listings, messages or analytics.</p>
           </section>
         )}
 
+        {sellerStatus === "suspended" && (
+          <section className="dashboard-card" role="status">
+            <h2>Selling is unavailable for this account</h2>
+            <p>Contact Kejetia support if you believe this restriction is a mistake.</p>
+          </section>
+        )}
+
+        {sellerStatus === "error" && (
+          <section className="dashboard-card" role="alert">
+            <p>{message || "We could not load your account status."}</p>
+            <button type="button" className="button button-soft" onClick={() => void load()}>Try again</button>
+          </section>
+        )}
         {sellerStatus === "approved" && (
-          <section className="dashboard-card certificate-verification-card">
+          <section id="vendor-section-shop" className="dashboard-card certificate-verification-card" hidden={activeWorkspaceSection !== "shop"}>
             <div className="card-heading">
               <Store />
               <div>
@@ -1132,7 +1128,7 @@ export default function SellerPage() {
               </label>
               <label className="legal-consent">
                 <input type="checkbox" checked={identityAiConsent} onChange={(event) => setIdentityAiConsent(event.target.checked)} />
-                <span>I consent to Google Gemini AI comparing the printed name and date of birth on my Ghana Card with my account details. This is a text match, not an authenticity check.</span>
+                <span>I consent to Kejetia Online Mall using Google Gemini AI to compare the printed name and date of birth on my Ghana Card with my account details. This is a text match, not an authenticity check.</span>
               </label>
               <div className="form-grid">
                 <label className="field-label">Ghana Card front
@@ -1153,7 +1149,7 @@ export default function SellerPage() {
           </section>
         )}
         {sellerStatus === "approved" && (
-          <section className="dashboard-card certificate-verification-card">
+          <section className="dashboard-card certificate-verification-card" hidden={activeWorkspaceSection !== "shop"}>
           <div className="card-heading">
             <Store />
             <div>
@@ -1173,7 +1169,7 @@ export default function SellerPage() {
 
         {sellerStatus === "approved" && (
           <>
-          <details className="dashboard-card seller-explore-card">
+          <details className="dashboard-card seller-explore-card" hidden={activeWorkspaceSection !== "home"}>
             <summary className="card-heading">
               <Compass aria-hidden="true" />
               <div>
@@ -1182,14 +1178,14 @@ export default function SellerPage() {
               </div>
             </summary>
             <div className="detail-form-note">
-              <b>Your vendor account can shop, too</b>
-              <small>Browse products, compare offers, add items to your cart and place orders using the regular marketplace. Your Vendor Centre and shop management remain available when you return.</small>
+              <b>Your vendor account can browse, too</b>
+              <small>Explore listings, save items to your Wishlist, and contact vendors directly to arrange purchases. Your Vendor Centre and shop management remain available when you return.</small>
             </div>
             <div className="form-grid">
               <Link href="/" className="button button-primary"><ShoppingCart size={17} aria-hidden="true" /> Explore products &amp; shop</Link>
             </div>
           </details>
-          <section className="seller-overview-grid" aria-label="Vendor overview">
+          <section id="vendor-section-home" className="seller-overview-grid" aria-label="Vendor overview" hidden={activeWorkspaceSection !== "home"}>
             <article className="seller-overview-card seller-overview-primary">
               <span>Store status</span><strong>Approved</strong><small>Your shop is active on Kejetia Online Mall</small>
             </article>
@@ -1197,19 +1193,20 @@ export default function SellerPage() {
               <span>Products</span><strong>{products.length}</strong><small>Items in your catalogue</small>
             </article>
             <article className="seller-overview-card">
-              <span>Orders</span><strong>{sellerOrdersPagination?.totalItems ?? sellerOrders.length}</strong><small>Orders containing your products</small>
+              <span>Past orders</span><strong>{sellerOrdersPagination?.totalItems ?? sellerOrders.length}</strong><small>Existing recorded orders for your products</small>
             </article>
             <article className="seller-overview-card">
-              <span>Stock alerts</span><strong>{products.filter((item) => item.stock <= 20).length}</strong><small>Products at or below your 20-unit alert level</small>
+              <span>Stock alerts</span><strong>{lowStockProducts.length + outOfStockProducts.length}</strong><small>Low or out-of-stock listings, using each listing’s alert threshold</small>
             </article>
-            <nav className="seller-quick-links" aria-label="Vendor Centre shortcuts">
-              <a href="#seller-orders">Orders &amp; fulfilment</a>
-              <a href="#seller-add-product">Add product</a>
-              <a href="#seller-inventory">Inventory</a>
-              <Link href="/seller/payouts">Earnings &amp; payouts</Link>
+            <nav className="seller-quick-links" aria-label="Vendor Centre shortcuts" hidden={activeWorkspaceSection !== "home"}>
+              <button type="button" onClick={() => setActiveWorkspaceSection("enquiries")}>Enquiries &amp; direct deals</button>
+              <button type="button" onClick={() => setActiveWorkspaceSection("listings")}>Add product</button>
+              <button type="button" onClick={() => setActiveWorkspaceSection("listings")}>Inventory</button>
+              <Link href="/seller/payouts">Past order payouts</Link>
             </nav>
           </section>
-          <section className="dashboard-card seller-overview-card">
+          <div hidden={activeWorkspaceSection !== "home"}><VendorListingInsights id="vendor-listing-insights-home-title" enabled={sellerStatus === "approved" && activeWorkspaceSection === "home"} /></div>
+          <section id="vendor-section-insights" className="dashboard-card seller-overview-card" hidden={activeWorkspaceSection !== "insights"}>
             <div className="card-heading">
               <Store />
               <div>
@@ -1245,21 +1242,33 @@ export default function SellerPage() {
               <small>Order status counts cover only the currently loaded page, not your full order history. Sales and payout totals are not estimated from this limited view.</small>
             </div>
             <div className="form-grid">
-              <Link href="#seller-orders" className="button button-soft">View orders</Link>
-              <Link href="#seller-inventory" className="button button-soft">Manage inventory</Link>
-              <Link href="/seller/payouts" className="button button-soft">View earnings &amp; payouts</Link>
+              <button type="button" className="button button-soft" onClick={() => setActiveWorkspaceSection("enquiries")}>View enquiries &amp; orders</button>
+              <button type="button" className="button button-soft" onClick={() => setActiveWorkspaceSection("listings")}>Manage inventory</button>
+              <Link href="/seller/payouts" className="button button-soft">Past order payouts</Link>
             </div>
           </section>
+          <div hidden={activeWorkspaceSection !== "insights"}><VendorListingInsights id="vendor-listing-insights-insights-title" enabled={sellerStatus === "approved" && activeWorkspaceSection === "insights"} /></div>
           </>
         )}
 
         {sellerStatus === "approved" && (
-          <section id="seller-orders" className="dashboard-card seller-orders-card">
+          <section id="vendor-section-enquiries" className="dashboard-card seller-orders-card" hidden={activeWorkspaceSection !== "enquiries"}>
             <div className="card-heading">
               <Store />
               <div>
-                <h2>Orders &amp; fulfilment</h2>
-                <p>Orders containing your products, with your vendor-specific delivery updates.</p>
+                <h2>Enquiries &amp; direct deals</h2>
+                <p>Reply to interested customers in your secure inbox, or manage direct-deal conversations.</p>
+              </div>
+            </div>
+            <div className="form-grid" aria-label="Customer enquiries">
+              <Link href="/messages" className="button button-primary">Open messages inbox</Link>
+              <Link href="/seller/direct-deals" className="button button-soft">Manage direct deals</Link>
+            </div>
+            <div className="card-heading" style={{ marginTop: 24 }}>
+              <Store />
+              <div>
+                <h3>Existing order fulfilment records</h3>
+                <p>Previously recorded orders and their delivery updates, where applicable.</p>
               </div>
             </div>
 
@@ -1272,7 +1281,7 @@ export default function SellerPage() {
               </div>
             ) : sellerOrders.length === 0 ? (
               <div className="loading-card">
-                No vendor orders yet. Orders containing your products will appear here after customers place them.
+                No past orders recorded. New buyer deals happen directly via Call, WhatsApp, or Messages and can be logged in Direct Deals.
               </div>
             ) : (
               <>
@@ -1398,7 +1407,7 @@ export default function SellerPage() {
 
         {sellerStatus === "approved" && (
           <div className="seller-dashboard">
-          <section className="dashboard-card" id="seller-add-product">
+          <section id="vendor-section-listings" className="dashboard-card" hidden={activeWorkspaceSection !== "listings"}>
             <div className="card-heading">
               <PackagePlus />
               <div>
@@ -1412,26 +1421,25 @@ export default function SellerPage() {
                 <div className="seller-listing-choice-card seller-listing-choice-ai">
                   <div className="seller-listing-choice-icon"><Sparkles size={23} aria-hidden="true" /></div>
                   <div className="seller-listing-choice-content">
-                    <h3>Write with AI</h3>
-                    <p>Add product photos and a few notes. AI drafts a title, description, and category for you to review.</p>
-                    <small>Your listing is free to post. AI drafting requires a separate plan.</small>
-                    <button type="button" className="seller-listing-ai-button" onClick={() => setShowAiPlanNotice((shown) => !shown)} aria-expanded={showAiPlanNotice}>
-                      View AI plans
-                    </button>
-                    {showAiPlanNotice && (
-                      <div className="seller-listing-ai-notice" role="status">
-                        <strong>AI listing plans are not available here yet.</strong>
-                        <span>Posting a listing is free. You can continue with the manual form now; no AI plan is needed.</span>
-                      </div>
-                    )}
+                    <h3>Kejetia AI Assist</h3>
+                    <p>Type a few words about what you are selling. Kejetia AI Assist drafts the title, description and category for you to check and change.</p>
+                    <small>Your listing is free to post. Nothing is saved until you review the draft and press Save product.</small>
+                    <div className="kj-ai-assist-box">
+                      <label className="field-label" htmlFor="kj-ai-notes">What are you selling?</label>
+                      <textarea id="kj-ai-notes" maxLength={600} value={aiNotes} onChange={(event) => setAiNotes(event.target.value)} placeholder="e.g. Samsung A54 128GB, used, with charger and box" />
+                      <button type="button" className="seller-listing-ai-button" onClick={() => void runListingAssist()} disabled={aiBusy}>
+                        {aiBusy ? "Writing your draft…" : "Write my listing"}
+                      </button>
+                      {aiMessage && <div className="seller-listing-ai-notice" role="alert"><span>{aiMessage}</span></div>}
+                    </div>
                   </div>
                 </div>
                 <div className="seller-listing-choice-card">
                   <div className="seller-listing-choice-icon seller-listing-choice-icon-manual"><Tag size={23} aria-hidden="true" /></div>
                   <div className="seller-listing-choice-content">
                     <h3>Fill it in yourself</h3>
-                    <p>Go straight to the category and listing form. No AI plan is needed.</p>
-                    <button type="button" className="seller-listing-manual-button" onClick={() => { setShowAiPlanNotice(false); setShowManualListing(true); }}>
+                    <p>Go straight to the category and listing form and write everything yourself.</p>
+                    <button type="button" className="seller-listing-manual-button" onClick={() => { setAiDraftApplied(false); setShowManualListing(true); }}>
                       Fill in manually
                     </button>
                   </div>
@@ -1442,7 +1450,7 @@ export default function SellerPage() {
                 <div className="seller-listing-manual-heading">
                   <div>
                     <h3>Fill in your listing</h3>
-                    <p>Your listing is free to post. Add accurate details and genuine product photos.</p>
+                    <p>{aiDraftApplied ? "Kejetia AI Assist wrote the name, description and category below. Check every detail, then add your price, stock and genuine photos." : "Your listing is free to post. Add accurate details and genuine product photos."}</p>
                   </div>
                   <button type="button" className="seller-listing-back-button" onClick={() => setShowManualListing(false)}>Back to options</button>
                 </div>
@@ -1468,14 +1476,28 @@ export default function SellerPage() {
               <small className="checkout-note">Write a clear, accurate description including key features, intended use, materials or specifications, what is included, and any important limitations. Maximum 4,000 characters.</small>
 
               <div className="form-grid">
-                <input
-                  placeholder="Category"
-                  value={product.category}
+                <select
+                  aria-label="Product category"
+                  value={normalizeMarketplaceCategory(product.category)}
                   onChange={(event) =>
                     setProduct({ ...product, category: event.target.value })
                   }
                   required
-                />
+                >
+                  <option value="">Select category</option>
+                  {MARKETPLACE_CATEGORY_NAMES.map((category) => (
+                    <option key={category} value={category}>{category}</option>
+                  ))}
+                </select>
+                <label className="field-label">Region (optional)
+                  <select value={product.region} onChange={(event) => setProduct({ ...product, region: event.target.value })}>
+                    <option value="">Choose a region</option>
+                    {["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"].map((item) => <option key={item} value={item}>{item}</option>)}
+                  </select>
+                </label>
+                <label className="field-label">Town or city (optional)
+                  <input value={product.town} onChange={(event) => setProduct({ ...product, town: event.target.value })} maxLength={80} placeholder="e.g. Techiman" />
+                </label>
                 <input
                   placeholder="Price (GHS)"
                   type="number"
@@ -1706,7 +1728,17 @@ export default function SellerPage() {
         )}
 
         {sellerStatus === "approved" && (
-          <section id="seller-inventory" className="dashboard-card inventory-card">
+          <>
+          <section id="vendor-section-promote" className="dashboard-card" hidden={activeWorkspaceSection !== "promote"}>
+            <div className="card-heading"><Tag /><div><h2>Promote your listings</h2><p>Manage paid campaigns and sponsored placements using the existing promotions workflow.</p></div></div>
+            <div className="form-grid">
+              <Link href="/advertise" className="button button-primary">Ads &amp; promotions</Link>
+              <button type="button" className="button button-soft" onClick={() => {
+                setActiveWorkspaceSection("listings");
+              }}>Choose a listing to boost</button>
+            </div>
+          </section>
+          <section id="seller-inventory" className="dashboard-card inventory-card" hidden={activeWorkspaceSection !== "listings"}>
           <div className="card-heading">
             <Store />
             <div>
@@ -1722,15 +1754,51 @@ export default function SellerPage() {
               No inventory yet, or vendor approval is still pending.
             </div>
           ) : (
+            <>
+            <div className="kj-inventory-tools">
+              <label className="field-label" htmlFor="kj-inventory-search">Search your listings</label>
+              <input id="kj-inventory-search" type="search" value={inventorySearch} onChange={(event) => setInventorySearch(event.target.value)} placeholder="Search by name or category" />
+              <div className="kj-inventory-tabs" role="group" aria-label="Show listings">
+                {inventoryTabs.map((tab) => (
+                  <button type="button" key={tab.id} aria-pressed={inventoryFilter === tab.id} onClick={() => setInventoryFilter(tab.id)}>{tab.label} ({tab.count})</button>
+                ))}
+              </div>
+            </div>
+            {visibleInventory.length === 0 && <div className="loading-card" role="status">No listings match this search or filter.</div>}
             <div className="inventory-table">
-              {products.map((item) => (
+              {visibleInventory.map((item) => (
                 <div className="inventory-row" key={item._id}>
-                  <span>
-                    <b>{item.name}</b>
-                    <small>{item.category} · {item.status}</small>
-                    <small>{item.stock <= 0 ? "Out of stock" : item.stock <= (item.lowStockThreshold ?? 20) ? "Low stock" : "Stock healthy"}</small>
+                  <span className="kj-inventory-row-head">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- small vendor thumbnail from approved image storage */}
+                    {(item.images?.[0] || item.image) ? <img className="kj-inventory-thumb" src={item.images?.[0] || item.image} alt="" loading="lazy" width={52} height={52} /> : <i className="kj-inventory-thumb" aria-hidden="true" />}
+                    <span>
+                      <b>{item.name}</b>
+                      <small>{item.category} · {item.status}</small>
+                      <small>{isOutOfStock(item) ? "Out of stock" : isLowStock(item) ? "Low stock" : "Stock healthy"}</small>
+                    </span>
                   </span>
                   <b>GHS {item.price.toFixed(2)}</b>
+                  {item.status !== "archived" && (
+                    <div className="kj-inventory-quick">
+                      <span className="kj-stock-stepper" role="group" aria-label={`Stock for ${item.name}`}>
+                        <button type="button" aria-label={`Remove one from stock: ${item.name}`} disabled={inventoryBusyId === item._id || item.stock <= 0} onClick={() => void adjustStock(item, -1)}>−</button>
+                        <output aria-live="polite">{item.stock} in stock</output>
+                        <button type="button" aria-label={`Add one to stock: ${item.name}`} disabled={inventoryBusyId === item._id} onClick={() => void adjustStock(item, 1)}>+</button>
+                      </span>
+                      {item.status === "active" && <button type="button" className="kj-boost-button" aria-expanded={boostOpenId === item._id} onClick={() => setBoostOpenId((current) => current === item._id ? null : item._id)}>Boost</button>}
+                    </div>
+                  )}
+                  {boostOpenId === item._id && item.status === "active" && (
+                    <div className="kj-boost-panel">
+                      <strong>Boost this listing as a Sponsored product</strong>
+                      <span>It appears among the product cards with a Sponsored tag. Kejetia Market reviews it first; you pay only after approval, from Ads &amp; promotions. It starts about a day after you send it.</span>
+                      <div className="kj-boost-choices">
+                        <button type="button" className="button button-primary" disabled={boostBusyId === item._id} onClick={() => void boostListing(item, 7)}>{boostBusyId === item._id ? "Sending…" : "7 days · GH₵35"}</button>
+                        <button type="button" className="button button-soft" disabled={boostBusyId === item._id} onClick={() => void boostListing(item, 30)}>30 days · GH₵120</button>
+                      </div>
+                      {boostNotes[item._id] && <span role="status">{boostNotes[item._id]} <Link href="/advertise" className="text-link">Open Ads &amp; promotions</Link></span>}
+                    </div>
+                  )}
                   {item.status !== "archived" && (
                     <div className="form-grid">
                       <button type="button" className="button button-soft" onClick={() => beginProductDetailsEdit(item)} disabled={productDetailsBusyId === item._id}>
@@ -1753,12 +1821,30 @@ export default function SellerPage() {
                       <label className="field-label">Description
                         <textarea rows={4} maxLength={4000} value={productDetailsEdits[item._id].description} onChange={(event) => setProductDetailsEdits((current) => ({ ...current, [item._id]: { ...current[item._id], description: event.target.value } }))} />
                       </label>
+                      <div className="form-grid">
+                        <label className="field-label">Region (optional)
+                          <select value={productDetailsEdits[item._id].region} onChange={(event) => setProductDetailsEdits((current) => ({ ...current, [item._id]: { ...current[item._id], region: event.target.value } }))}>
+                            <option value="">Choose a region</option>
+                            {["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"].map((regionName) => <option key={regionName} value={regionName}>{regionName}</option>)}
+                          </select>
+                        </label>
+                        <label className="field-label">Town or city (optional)
+                          <input value={productDetailsEdits[item._id].town} onChange={(event) => setProductDetailsEdits((current) => ({ ...current, [item._id]: { ...current[item._id], town: event.target.value } }))} maxLength={80} />
+                        </label>
+                      </div>
                       <label className="field-label">Price (GHS)
                         <input type="number" min="0.01" step="0.01" value={productDetailsEdits[item._id].price} onChange={(event) => setProductDetailsEdits((current) => ({ ...current, [item._id]: { ...current[item._id], price: event.target.value } }))} />
                       </label>
                       <label className="field-label">Product photo URLs (one per line, up to five)
                         <textarea rows={3} value={productDetailsEdits[item._id].images} onChange={(event) => setProductDetailsEdits((current) => ({ ...current, [item._id]: { ...current[item._id], images: event.target.value } }))} placeholder="https://…" />
                       </label>
+                      {productDetailsEdits[item._id].images.split(/\r?\n/).filter((url) => url.trim()).length > 1 && (
+                        <div className="kj-inventory-tabs" role="group" aria-label="Choose the cover photo">
+                          {productDetailsEdits[item._id].images.split(/\r?\n/).filter((url) => url.trim()).map((url, photoIndex) => (
+                            <button type="button" key={url + photoIndex} aria-pressed={photoIndex === 0} onClick={() => makeCoverPhoto(item._id, photoIndex)}>{photoIndex === 0 ? "Cover photo" : `Use photo ${photoIndex + 1} as cover`}</button>
+                          ))}
+                        </div>
+                      )}
                       <div className="form-grid">
                         {[0, 1, 2, 3, 4].map((photoIndex) => (
                           <label className="field-label" key={photoIndex}>Upload/replace photo {photoIndex + 1}
@@ -1786,7 +1872,7 @@ export default function SellerPage() {
                           ...current,
                           [item._id]: {
                             stock: event.target.value,
-                            threshold: current[item._id]?.threshold ?? String(item.lowStockThreshold ?? 20),
+                            threshold: current[item._id]?.threshold ?? String(getLowStockThreshold(item)),
                           },
                         }))}
                       />
@@ -1796,7 +1882,7 @@ export default function SellerPage() {
                         type="number"
                         min="1"
                         step="1"
-                        value={inventoryEdits[item._id]?.threshold ?? String(item.lowStockThreshold ?? 20)}
+                        value={inventoryEdits[item._id]?.threshold ?? String(getLowStockThreshold(item))}
                         onChange={(event) => setInventoryEdits((current) => ({
                           ...current,
                           [item._id]: {
@@ -1862,8 +1948,10 @@ export default function SellerPage() {
                 </div>
               ))}
             </div>
+            </>
           )}
           </section>
+          </>
         )}
 
         {message && <div className="form-message">{message}</div>}

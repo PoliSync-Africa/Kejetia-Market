@@ -24,7 +24,7 @@
 .app-page.account-auth-wallpaper {
   min-height: calc(100svh - 110px);
   background:
-    radial-gradient(ellipse at 12% 15%, rgba(255, 90, 0, 0.07), transparent 32%),
+    radial-gradient(ellipse at 12% 15%, rgba(243, 111, 33, 0.07), transparent 32%),
     linear-gradient(135deg, #f8fafc 0%, #fff 48%, #f8fafc 100%) !important;
 }
 .account-auth-wallpaper > .app-shell {
@@ -70,7 +70,7 @@
   font-size: 0.94rem !important;
 }
 .account-auth-wallpaper .account-benefits svg {
-  color: #ff5a00;
+  color: #f36f21;
 }
 .account-auth-wallpaper .account-card,
 .app-page.account-auth-wallpaper .account-card {
@@ -121,9 +121,9 @@
 .account-auth-wallpaper .account-card select:focus,
 .account-auth-wallpaper .account-card textarea:focus,
 .account-auth-wallpaper .account-card :is(input, select, textarea):focus-visible {
-  border-color: #ff5a00 !important;
+  border-color: #f36f21 !important;
   outline: 0;
-  box-shadow: 0 0 0 3px rgba(255, 90, 0, 0.14) !important;
+  box-shadow: 0 0 0 3px rgba(243, 111, 33, 0.14) !important;
 }
 .account-auth-wallpaper .account-card .button,
 .account-auth-wallpaper .buyer-signup-promo .button,
@@ -134,8 +134,8 @@
   transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
 .account-auth-wallpaper .account-card .button-primary {
-  background: #ff5a00 !important;
-  border: 1px solid #ff5a00 !important;
+  background: #f36f21 !important;
+  border: 1px solid #f36f21 !important;
   color: #fff !important;
   box-shadow: none !important;
 }
@@ -176,7 +176,7 @@
   border-radius: 0 !important;
 }
 .account-auth-wallpaper :is(button, a, input, select, textarea):focus-visible {
-  outline: 3px solid rgba(255, 90, 0, 0.28);
+  outline: 3px solid rgba(243, 111, 33, 0.28);
   outline-offset: 2px;
 }
 @media (max-width: 860px) {

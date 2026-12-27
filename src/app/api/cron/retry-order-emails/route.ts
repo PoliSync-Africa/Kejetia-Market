@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
 import { retryPendingOrderEmails } from "@/lib/order-notifications";
+import { retryPendingVendorBillingNotifications } from "@/lib/vendor-billing-notifications";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -25,7 +26,8 @@ export async function POST(request: Request) {
   try {
     const db = await getDatabase();
     const result = await retryPendingOrderEmails(db, 50);
-    return NextResponse.json({ ok: true, ...result }, { headers: { "Cache-Control": "no-store" } });
+    const billingNotifications = await retryPendingVendorBillingNotifications(db, 50);
+    return NextResponse.json({ ok: true, ...result, billingNotifications }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Unable to retry queued order emails." }, { status: 503 });
   }

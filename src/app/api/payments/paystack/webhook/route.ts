@@ -1,13 +1,19 @@
 import { NextResponse } from "next/server";
+import { applyVerifiedVendorPayment, expectedPaymentAmountSubunit } from "@/lib/vendor-subscription-pricing.mjs";
 import { ObjectId } from "mongodb";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { createOrderNotification } from "@/lib/order-notifications";
+import { createVendorBillingNotification } from "@/lib/vendor-billing-notifications";
+import { storePendingVendorCardAuthorization } from "@/lib/vendor-card-auto-renewal.mjs";
 import { holdSellerPayoutsForManualReview } from "@/lib/seller-payout-accounting";
 import { amountToSubunit, calculateOrderPayableTotal, calculateOrderPlatformFee, markOrderPaid, verifyPaystackSignature } from "@/lib/payments";
 import type { Db, Document } from "mongodb";
 import { getPaystackApiUrl } from "@/lib/paystack-api-url.mjs";
 import { isValidStoredCampaignCreative } from "@/lib/campaign-media";
+import { isBoostCampaign } from "@/lib/kejetia-assist-rules.mjs";
+import { recordBusinessEvent } from "@/lib/business-events";
 import { recordAdvertisingPaymentLedger } from "@/lib/advertising-payment-ledger";
+import { activateVerifiedJobsPayment } from "@/lib/jobs-careers-activation.mjs";
 
 async function postWebhook(request: Request) {
   // Bound the webhook body before buffering it for signature verification.
@@ -63,6 +69,7 @@ async function postWebhook(request: Request) {
       status?: string;
       amount?: string | number;
       currency?: string;
+      authorization?: { authorization_code?: string; reusable?: boolean; channel?: string; last4?: string; exp_month?: string | number; exp_year?: string | number };
     };
   };
   try {
@@ -204,6 +211,10 @@ async function postWebhook(request: Request) {
     amount?: number | string;
     currency?: string;
     id?: number | string;
+    customer?: { email?: string };
+    paid_at?: string;
+    channel?: string;
+    authorization?: { authorization_code?: string; reusable?: boolean; channel?: string; last4?: string; exp_month?: string | number; exp_year?: string | number };
   } } | null;
   try {
     verifyResponse = await fetch(getPaystackApiUrl(`/transaction/verify/${encodeURIComponent(reference)}`), {
@@ -232,6 +243,107 @@ async function postWebhook(request: Request) {
   const client = await getMongoClient();
   const db = await getDatabase();
 
+  if (/^jobs-(seeker|hirer)-[a-f0-9]{24}-[a-f0-9]{10}$/i.test(String(reference))) {
+    const jobPayments = db.collection("job_careers_payments");
+    const jobPayment = await jobPayments.findOne({ reference });
+    if (!jobPayment) return new NextResponse("Jobs & Careers payment record not found yet", { status: 503 });
+    if (data.reference !== reference) return new NextResponse("Verified transaction reference does not match", { status: 409 });
+    const verifiedStatus = String(data.status).toLowerCase();
+
+    if (verifiedStatus === "success") {
+      try {
+        await activateVerifiedJobsPayment({ db, client, payment: jobPayment, transaction: data });
+      } catch (error) {
+        const code = error instanceof Error ? error.message : "";
+        if (["JOBS_PAYMENT_VERIFICATION_MISMATCH", "JOBS_PAYMENT_RECORD_INVALID", "JOBS_DRAFTS_CHANGED", "JOBS_PROFILE_INCOMPLETE", "JOBS_VACANCY_INCOMPLETE", "JOBS_PAYMENT_TYPE_INVALID", "JOBS_RENEWAL_AUTHORIZATION_MISSING", "JOBS_RENEWAL_TARGET_INVALID", "JOBS_RENEWAL_TARGET_CHANGED"].includes(code)) {
+          await jobPayments.updateOne({ _id: jobPayment._id, status: { $in: ["pending", "initializing", "initialization_unknown"] } }, {
+            $set: { status: "manual_review", providerStatus: "success_activation_blocked", lastVerifiedAt: new Date(), updatedAt: new Date() }
+          });
+          await db.collection("payment_reconciliation").updateOne(
+            { reference, provider: "paystack" },
+            { $setOnInsert: { reference, provider: "paystack", reason: "jobs_careers_webhook_activation_blocked", status: "manual_review", detectedAt: new Date(), userId: jobPayment.userId } },
+            { upsert: true }
+          );
+          try {
+            await db.collection("admin_audit_log").insertOne({
+              action: "jobs_careers_payment_manual_review",
+              actorRole: "system_webhook",
+              targetType: "jobs_careers_payment",
+              targetId: jobPayment._id,
+              reason: code,
+              createdAt: new Date()
+            });
+          } catch { /* Reconciliation record is the durable fallback. */ }
+          return NextResponse.json({ ok: true, jobsCareers: true, manualReview: true });
+        }
+        console.error("Jobs & Careers payment activation failed:", error);
+        return new NextResponse("Jobs & Careers activation temporarily unavailable", { status: 503 });
+      }
+      try {
+        await db.collection("payment_events").updateOne(
+          { key: `paystack:${reference}:${payload.event}` },
+          { $setOnInsert: { key: `paystack:${reference}:${payload.event}`, provider: "paystack", reference, receivedAt: new Date() } },
+          { upsert: true }
+        );
+      } catch { /* Payment activation is already committed; event logging is best-effort. */ }
+      return NextResponse.json({ ok: true, jobsCareers: true });
+    }
+
+    if (["failed", "abandoned"].includes(verifiedStatus)) {
+      await jobPayments.updateOne(
+        { _id: jobPayment._id, status: { $in: ["pending", "initializing", "initialization_unknown"] } },
+        { $set: { status: "failed", providerStatus: verifiedStatus, lastVerifiedAt: new Date(), updatedAt: new Date() } }
+      );
+      return NextResponse.json({ ok: true, jobsCareers: true, status: verifiedStatus });
+    }
+
+    if (verifiedStatus === "reversed") {
+      if (Number(data.amount) !== Number(jobPayment.amountSubunit) || String(data.currency || "").toUpperCase() !== "GHS") {
+        await jobPayments.updateOne({ _id: jobPayment._id }, { $set: { status: "manual_review", providerStatus: "reversal_details_mismatch", updatedAt: new Date() } });
+        await db.collection("payment_reconciliation").updateOne(
+          { reference, provider: "paystack" },
+          { $setOnInsert: { reference, provider: "paystack", reason: "jobs_careers_reversal_details_mismatch", status: "manual_review", detectedAt: new Date(), userId: jobPayment.userId } },
+          { upsert: true }
+        );
+        return NextResponse.json({ ok: true, jobsCareers: true, manualReview: true });
+      }
+      const session = client.startSession();
+      try {
+        await session.withTransaction(async () => {
+          await jobPayments.updateOne({ _id: jobPayment._id }, { $set: { status: "reversed", providerStatus: "reversed", reversedAt: new Date(), updatedAt: new Date() } }, { session });
+          await db.collection("job_vacancies").updateMany(
+            { paymentReference: reference, status: "published" },
+            { $set: { status: "payment_reversed", updatedAt: new Date() } },
+            { session }
+          );
+          await db.collection("job_seeker_profiles").updateMany(
+            { paymentReference: reference, status: "active" },
+            { $set: { status: "payment_reversed", discoverable: false, updatedAt: new Date() } },
+            { session }
+          );
+          await db.collection("payment_reconciliation").updateOne(
+            { reference, provider: "paystack" },
+            { $setOnInsert: { reference, provider: "paystack", reason: "jobs_careers_payment_reversed", status: "manual_review", detectedAt: new Date(), userId: jobPayment.userId } },
+            { upsert: true, session }
+          );
+          await db.collection("admin_audit_log").insertOne({
+            action: "jobs_careers_payment_reversed",
+            actorRole: "system_webhook",
+            targetType: "jobs_careers_payment",
+            targetId: jobPayment._id,
+            reason: "Verified Paystack reversal",
+            createdAt: new Date()
+          }, { session });
+        });
+      } catch (error) {
+        console.error("Jobs & Careers reversal could not be applied:", error);
+        return new NextResponse("Jobs & Careers reversal temporarily unavailable", { status: 503 });
+      } finally { await session.endSession(); }
+      return NextResponse.json({ ok: true, jobsCareers: true, status: "reversed" });
+    }
+
+    return new NextResponse("Jobs & Careers transaction status is inconclusive", { status: 503 });
+  }
 
   // Terminal statuses must be reconciled against any existing order or campaign.
   // In particular, a reversal after payment must be visible to manual reviewers.
@@ -423,7 +535,7 @@ async function postWebhook(request: Request) {
       return NextResponse.json({ ok: true, manualReview: true });
     }
     const subscriptionPlan = payment.plan === "yearly" ? "yearly" : "monthly";
-    const expectedSubscriptionAmount = subscriptionPlan === "yearly" ? 105000 : 10000;
+    const expectedSubscriptionAmount = expectedPaymentAmountSubunit(payment);
     if (Number(data.amount) !== expectedSubscriptionAmount || String(data.currency || "").toUpperCase() !== "GHS" ||
         Number(payment.amountSubunit) !== expectedSubscriptionAmount || String(payment.currency || "").toUpperCase() !== "GHS") {
       await payments.updateOne({ _id: payment._id, status: { $ne: "paid" } }, {
@@ -434,7 +546,16 @@ async function postWebhook(request: Request) {
       }, { upsert: true });
       return NextResponse.json({ ok: true, manualReview: true });
     }
-    if (payment.status === "paid") return NextResponse.json({ ok: true });
+    if (payment.status === "paid") {
+      try {
+        await storePendingVendorCardAuthorization({ db, userId: payment.userId, payment, authorization: data.authorization, now: new Date() });
+      } catch (error) {
+        console.error("Could not securely stage vendor card auto-renewal authorization:", error instanceof Error ? error.message : "unknown error");
+      }
+      const profile = await db.collection("seller_profiles").findOne({ userId: payment.userId, status: "approved" }, { projection: { "vendorSubscription.currentPeriodEndAt": 1 } });
+      await createVendorBillingNotification(db, { userId: payment.userId, reference, amountGhs: Number(payment.amountSubunit) / 100, plan: subscriptionPlan, periodEndAt: profile?.vendorSubscription?.currentPeriodEndAt });
+      return NextResponse.json({ ok: true });
+    }
     const session = client.startSession();
     try {
       await session.withTransaction(async () => {
@@ -444,29 +565,15 @@ async function postWebhook(request: Request) {
         const profile = await db.collection("seller_profiles").findOne({ userId: payment.userId, status: "approved" }, { session, projection: { vendorSubscription: 1 } });
         if (!profile) throw new Error("APPROVED_VENDOR_PROFILE_NOT_FOUND");
         const now = new Date();
-        const rawExistingEnd = profile.vendorSubscription?.currentPeriodEndAt;
-        const parsedExistingEnd = rawExistingEnd instanceof Date ? rawExistingEnd : typeof rawExistingEnd === "string" ? new Date(rawExistingEnd) : null;
-        const existingEnd = parsedExistingEnd && Number.isFinite(parsedExistingEnd.getTime()) ? parsedExistingEnd : now;
-        const periodStartAt = existingEnd > now ? existingEnd : now;
-        const periodDays = subscriptionPlan === "yearly" ? 365 : 30;
-        const periodEndAt = new Date(periodStartAt.getTime() + periodDays * 24 * 60 * 60 * 1000);
+        const applied = applyVerifiedVendorPayment(profile.vendorSubscription, { plan: subscriptionPlan, pricingTier: current.pricingTier, reference }, now);
+        if (!applied.ok) throw new Error("INTRODUCTORY_ENTITLEMENT_UNAVAILABLE");
+        const { periodStartAt, periodEndAt } = applied;
         const paymentUpdate = await payments.updateOne({ _id: payment._id, status: current.status }, {
           $set: { status: "paid", paidAt: now, providerTransactionId: String(data.id || ""), verifiedAmountSubunit: expectedSubscriptionAmount, verifiedCurrency: "GHS", updatedAt: now }
         }, { session });
         if (paymentUpdate.modifiedCount !== 1) throw new Error("VENDOR_SUBSCRIPTION_PAYMENT_CONFLICT");
         const profileUpdate = await db.collection("seller_profiles").updateOne({ userId: payment.userId, status: "approved" }, {
-          $set: {
-            "vendorSubscription.status": "active",
-            "vendorSubscription.currency": "GHS",
-            "vendorSubscription.monthlyPriceGhs": 100,
-            "vendorSubscription.yearlyPriceGhs": 1050,
-            "vendorSubscription.plan": subscriptionPlan,
-            "vendorSubscription.lastPaidPlan": subscriptionPlan,
-            "vendorSubscription.lastPaymentReference": reference,
-            "vendorSubscription.lastPaidPeriodStartAt": periodStartAt,
-            "vendorSubscription.currentPeriodEndAt": periodEndAt,
-            "vendorSubscription.updatedAt": now
-          },
+          $set: applied.set,
           $unset: { "vendorSubscription.transitionPeriod": "", "vendorSubscription.transitionStartedAt": "", "vendorSubscription.transitionIssuedBy": "" }
         }, { session });
         if (profileUpdate.matchedCount !== 1) throw new Error("VENDOR_SUBSCRIPTION_UPDATE_CONFLICT");
@@ -479,16 +586,35 @@ async function postWebhook(request: Request) {
         );
         await db.collection("admin_audit_log").insertOne({
           action: "vendor_subscription_payment_verified", actorId: payment.userId, actorRole: "system_webhook",
-          targetType: "vendor_subscription", targetId: payment.userId, reference, amountGhs: expectedSubscriptionAmount / 100, plan: subscriptionPlan,
+          targetType: "vendor_subscription", targetId: payment.userId, reference, amountGhs: expectedSubscriptionAmount / 100, plan: subscriptionPlan, pricingTier: applied.tier,
           currency: "GHS", periodStartAt, periodEndAt, createdAt: now
         }, { session });
       });
     } catch (error) {
+      if (error instanceof Error && error.message === "INTRODUCTORY_ENTITLEMENT_UNAVAILABLE") {
+        // Paid at the introductory price after that month's entitlement ended:
+        // never activate automatically; an administrator decides.
+        await payments.updateOne({ _id: payment._id, status: { $ne: "paid" } }, {
+          $set: { status: "manual_review", mismatchDetectedAt: new Date(), mismatchReason: "introductory_entitlement_unavailable", verifiedAmountSubunit: expectedSubscriptionAmount, verifiedCurrency: "GHS", updatedAt: new Date() }
+        });
+        await recordReconciliation(db, { reference, provider: "paystack" }, {
+          $setOnInsert: { reference, provider: "paystack", reason: "vendor_subscription_introductory_entitlement_unavailable", status: "manual_review", detectedAt: new Date() }
+        }, { upsert: true });
+        return NextResponse.json({ ok: true, manualReview: true });
+      }
       console.error("Vendor subscription webhook could not be applied:", error);
       return new NextResponse("Vendor subscription payment requires retry or manual reconciliation", { status: 503 });
     } finally {
       await session.endSession();
     }
+    try {
+      const verifiedPayment = await payments.findOne({ _id: payment._id });
+      await storePendingVendorCardAuthorization({ db, userId: payment.userId, payment: verifiedPayment, authorization: data.authorization, now: new Date() });
+    } catch (error) {
+      console.error("Could not securely stage vendor card auto-renewal authorization:", error instanceof Error ? error.message : "unknown error");
+    }
+    const paidProfile = await db.collection("seller_profiles").findOne({ userId: payment.userId, status: "approved" }, { projection: { "vendorSubscription.currentPeriodEndAt": 1 } });
+    await createVendorBillingNotification(db, { userId: payment.userId, reference, amountGhs: Number(payment.amountSubunit) / 100, plan: subscriptionPlan, periodEndAt: paidProfile?.vendorSubscription?.currentPeriodEndAt });
     return NextResponse.json({ ok: true });
   }
 
@@ -664,7 +790,7 @@ async function postWebhook(request: Request) {
     const validDates = !Number.isNaN(startAt.getTime()) && !Number.isNaN(endAt.getTime()) && endAt > startAt && endAt > new Date();
     const validCreative = campaign.placement === "top_strip"
       ? typeof campaign.creativeText === "string" && Boolean(campaign.creativeText.trim()) && campaign.creativeText.length <= 180 && !(typeof campaign.creativeUrl === "string" && campaign.creativeUrl)
-      : typeof campaign.creativeUrl === "string" && isValidStoredCampaignCreative(campaign.creativeUrl, String(campaign.advertiserUserId));
+      : isBoostCampaign(campaign) || (typeof campaign.creativeUrl === "string" && isValidStoredCampaignCreative(campaign.creativeUrl, String(campaign.advertiserUserId)));
     const eligible = campaign.status === "approved" && applicationApproved &&
       allowedPlacements.includes(String(campaign.placement)) && validDates && validCreative;
     const now = new Date();
@@ -710,6 +836,7 @@ async function postWebhook(request: Request) {
       persistedCampaign?.payment?.status === "paid" &&
       persistedCampaign?.payment?.reference === reference &&
       String(persistedCampaign?.payment?.transactionId || "") === String(campaignTransactionId);
+    if (paymentRecorded) await recordBusinessEvent(db, "payment_confirmation", `payment_confirmation:${campaign._id.toString()}`, { method: "paystack", placement: String(campaign.placement || ""), amount: typeof campaign.budget === "number" ? campaign.budget : undefined, campaignId: campaign._id.toString() });
     const expectedCampaignStatus = eligible
       ? nextStatus
       : String(campaign.status);

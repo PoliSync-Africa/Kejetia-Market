@@ -6,11 +6,7 @@ import { ensureSellerPayoutAccounting, holdSellerPayoutsForManualReview, markSel
 const uri = process.env.PAYOUT_TEST_MONGODB_URI;
 const dbName = process.env.PAYOUT_TEST_MONGODB_DB;
 
-test("real MongoDB payout accounting integration (explicit opt-in)", async (t) => {
-  if (!uri || !dbName) {
-    t.skip("Set PAYOUT_TEST_MONGODB_URI and PAYOUT_TEST_MONGODB_DB to run isolated integration tests.");
-    return;
-  }
+if (uri && dbName) test("real MongoDB payout accounting integration (explicit opt-in)", async () => {
 
   // Fail closed: this harness must never connect to the production Cluster0.
   let parsed;

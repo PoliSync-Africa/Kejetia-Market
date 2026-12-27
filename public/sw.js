@@ -63,20 +63,18 @@ self.addEventListener("fetch", (event) => {
 });
 
 
-// Push messages are delivered only to a subscription explicitly created by the user.
+// Keep lock-screen notifications brief and generic. Never display order details,
+// account information, or security-sensitive text in a push notification.
 self.addEventListener("push", (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = {}; }
-  const title = typeof data.title === "string" ? data.title.slice(0, 120) : "Kejetia Online Mall";
-  const body = typeof data.body === "string" ? data.body.slice(0, 240) : "You have an order update.";
   const rawUrl = typeof data.url === "string" ? data.url : "/orders";
   const target = rawUrl.startsWith("/") && !rawUrl.startsWith("//") ? rawUrl : "/orders";
-  const tag = typeof data.tag === "string" ? data.tag.slice(0, 100) : "kejetia-order-update";
-  event.waitUntil(self.registration.showNotification(title, {
-    body,
+  event.waitUntil(self.registration.showNotification("Kejetia Online Mall", {
+    body: "You have an update. Open the app to view it.",
     icon: "/icon-192.png",
     badge: "/icon-192.png",
-    tag,
+    tag: "kejetia-order-update",
     data: { url: target },
     renotify: false
   }));

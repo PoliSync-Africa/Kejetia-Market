@@ -27,8 +27,10 @@ test("header utility controls cannot be clipped by a fixed-height or nowrap head
 
 test("homepage footer remains visible in normal document flow on every viewport", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+  const footer = await readFile(new URL("../src/components/MarketplaceFooter.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/storefront-stability-fixes.css", import.meta.url), "utf8");
-  assert.match(home, /<footer id="help" className="footer footer-premium kejetia-approved-footer">/);
+  assert.match(home, /<MarketplaceFooter\b/);
+  assert.match(footer, /<footer id="help" className="footer footer-premium kejetia-approved-footer">/);
   assert.match(css, /footer\.kejetia-approved-footer \{[\s\S]*?display: block !important[\s\S]*?visibility: visible !important[\s\S]*?content-visibility: visible !important/);
   assert.match(css, /footer\.kejetia-approved-footer \.kejetia-footer-main \{[\s\S]*?display: grid !important[\s\S]*?overflow: visible !important/);
 });

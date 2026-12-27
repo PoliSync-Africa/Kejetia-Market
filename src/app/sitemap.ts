@@ -7,6 +7,7 @@ import { categories } from "../data/products";
 const publicRoutes = [
   { path: "/", changeFrequency: "daily", priority: 1 },
   { path: "/products", changeFrequency: "daily", priority: 0.9 },
+  { path: "/jobs", changeFrequency: "daily", priority: 0.85 },
   { path: "/about", changeFrequency: "monthly", priority: 0.7 },
   { path: "/buyer-safety", changeFrequency: "monthly", priority: 0.7 },
   { path: "/contact", changeFrequency: "monthly", priority: 0.6 },
@@ -52,6 +53,35 @@ const LIVE_LOCATION_REGIONS = [
   { slug: "western-north-region", value: "Western North", name: "Western North Region" },
 ] as const;
 
+async function getPublicJobListings(): Promise<Array<{ id: string; publishedAt?: Date; updatedAt?: Date }>> {
+  if (!process.env.MONGODB_URI) return [];
+  try {
+    const db = await getDatabase();
+    const now = new Date();
+    const listings = await db.collection("job_vacancies").find(
+      {
+        status: "published",
+        paymentStatus: "verified",
+        expiresAt: { $gt: now },
+        title: { $type: "string", $regex: /\S/ },
+      },
+      { projection: { _id: 1, publishedAt: 1, updatedAt: 1 } },
+    ).sort({ publishedAt: -1, _id: -1 }).limit(5000).toArray();
+    return listings.flatMap((listing) => {
+      const id = String(listing._id || "");
+      if (!ObjectId.isValid(id) || !/^[a-f0-9]{24}$/i.test(id)) return [];
+      return [{
+        id,
+        ...(listing.publishedAt instanceof Date ? { publishedAt: listing.publishedAt } : {}),
+        ...(listing.updatedAt instanceof Date ? { updatedAt: listing.updatedAt } : {}),
+      }];
+    });
+  } catch (error) {
+    console.error("[seo:sitemap] Failed to query public job URLs", error instanceof Error ? error.name : "unknown error");
+    return [];
+  }
+}
+
 async function getPublicProductSlugs(): Promise<Array<{ slug: string; updatedAt?: Date }>> {
   if (!process.env.MONGODB_URI) return [];
 
@@ -83,7 +113,7 @@ async function getPublicProductSlugs(): Promise<Array<{ slug: string; updatedAt?
 
     const objectIds = sellerIds.map((id) => new ObjectId(id));
     const approvedSellers = await db.collection("users").find(
-      { _id: { $in: objectIds }, role: "seller", sellerStatus: "approved" },
+      { _id: { $in: objectIds }, role: { $in: ["buyer", "seller"] }, sellerStatus: "approved" },
       { projection: { _id: 1 } },
     ).toArray();
     const approvedIds = approvedSellers.map((seller) => String(seller._id));
@@ -92,8 +122,13 @@ async function getPublicProductSlugs(): Promise<Array<{ slug: string; updatedAt?
     // Support legacy product records that store sellerId as either a string or MongoDB ObjectId.
     const approvedSellerIds = approvedSellers.flatMap((seller) => [String(seller._id), seller._id]);
     const products = await db.collection("products").find(
-      { status: "active", sellerId: { $in: approvedSellerIds }, slug: { $type: "string", $ne: "" } },
-      { projection: { slug: 1, updatedAt: 1 } },
+      {
+        status: "active",
+        sellerId: { $in: approvedSellerIds },
+        slug: { $type: "string", $regex: PUBLIC_SLUG_PATTERN },
+        name: { $type: "string", $regex: /\S/ },
+      },
+      { projection: { slug: 1, name: 1, updatedAt: 1 } },
     ).toArray();
 
     return products
@@ -125,12 +160,17 @@ async function getLiveCategorySlugs(): Promise<string[]> {
     const ids = [...new Set(profiles.map((profile) => String(profile.userId || "")).filter((id) => /^[a-f0-9]{24}$/i.test(id)))];
     if (!ids.length) return [];
     const sellers = await db.collection("users").find(
-      { _id: { $in: ids.map((id) => new ObjectId(id)) }, role: "seller", sellerStatus: "approved" },
+      { _id: { $in: ids.map((id) => new ObjectId(id)) }, role: { $in: ["buyer", "seller"] }, sellerStatus: "approved" },
       { projection: { _id: 1 } },
     ).toArray();
     const sellerIds = sellers.flatMap((seller) => [String(seller._id), seller._id]);
     if (!sellerIds.length) return [];
-    const liveCategories = await db.collection("products").distinct("category", { status: "active", sellerId: { $in: sellerIds } });
+    const liveCategories = await db.collection("products").distinct("category", {
+      status: "active",
+      sellerId: { $in: sellerIds },
+      slug: { $type: "string", $regex: PUBLIC_SLUG_PATTERN },
+      name: { $type: "string", $regex: /\S/ },
+    });
     const normalized = new Set(liveCategories.filter((value): value is string => typeof value === "string").map((value) => value.trim().toLowerCase()));
     const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     return categories.filter((category) => normalized.has(category.name.trim().toLowerCase())).map((category) => slugify(category.name));
@@ -162,7 +202,7 @@ async function getLiveLocationSlugs(): Promise<string[]> {
     const ids = [...new Set(profiles.map((profile) => String(profile.userId || "")).filter((id) => /^[a-f0-9]{24}$/i.test(id)))];
     if (!ids.length) return [];
     const sellers = await db.collection("users").find(
-      { _id: { $in: ids.map((id) => new ObjectId(id)) }, role: "seller", sellerStatus: "approved" },
+      { _id: { $in: ids.map((id) => new ObjectId(id)) }, role: { $in: ["buyer", "seller"] }, sellerStatus: "approved" },
       { projection: { _id: 1 } },
     ).toArray();
     const sellerIds = sellers.flatMap((seller) => [String(seller._id), seller._id]);
@@ -195,6 +235,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority,
   }));
   const products = await getPublicProductSlugs();
+  const publicJobs = await getPublicJobListings();
   const liveCategorySlugs = await getLiveCategorySlugs();
   const liveLocationSlugs = await getLiveLocationSlugs();
   const locationEntries: MetadataRoute.Sitemap = liveLocationSlugs.map((slug) => ({
@@ -213,5 +254,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
     ...(updatedAt ? { lastModified: updatedAt } : {}),
   }));
-  return [...staticEntries, ...locationEntries, ...categoryEntries, ...productEntries];
+  const jobEntries: MetadataRoute.Sitemap = publicJobs.map(({ id, publishedAt, updatedAt }) => ({
+    url: new URL(`/jobs/${encodeURIComponent(id)}`, siteUrl).toString(),
+    changeFrequency: "daily",
+    priority: 0.8,
+    ...((updatedAt || publishedAt) ? { lastModified: updatedAt || publishedAt } : {}),
+  }));
+  return [...staticEntries, ...locationEntries, ...categoryEntries, ...productEntries, ...jobEntries];
 }

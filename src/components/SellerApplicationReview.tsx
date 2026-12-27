@@ -16,6 +16,7 @@ type SellerApplication = {
   application: {
     dateOfBirth: string | null;
     ghanaCardNumberMasked: string | null;
+    ghanaCardReviewNote?: string | null;
     ghanaPostGpsAddress: string;
     shopLocation: string;
     townCity: string;
@@ -28,7 +29,6 @@ type SellerApplication = {
     companyName: string;
     dispatchLocation: string;
     referralSource: string;
-    phoneVerified: boolean;
     emailVerified: boolean;
     businessDocumentCount: number;
     identityDocuments?: { ghanaCardFront: boolean; ghanaCardBack: boolean; passportPhoto: boolean };
@@ -168,10 +168,10 @@ export default function SellerApplicationReview() {
                 <div><small>Stock / dispatch location</small><p style={{ margin: "3px 0" }}>{details.dispatchLocation || "Not supplied"}</p></div>
                 <div><small>Ghana Post GPS</small><p style={{ margin: "3px 0" }}>{details.ghanaPostGpsAddress || "Not supplied"}</p></div>
                 <div><small>Contact email</small><p style={{ margin: "3px 0" }}>{entry.applicant.email || "Not supplied"} · {details.emailVerified ? "Verified" : "Not verified"}</p></div>
-                <div><small>Contact phone</small><p style={{ margin: "3px 0" }}>{entry.applicant.phone || "Not supplied"} · {details.phoneVerified ? "Verified" : "Not verified"}</p></div>
+                <div><small>Contact phone</small><p style={{ margin: "3px 0" }}>{entry.applicant.phone || "Not supplied"} · Contact number</p></div>
                 <div><small>Referral source</small><p style={{ margin: "3px 0" }}>{details.referralSource || "Not supplied"}</p></div>
                 <div><small>Date of birth</small><p style={{ margin: "3px 0" }}>{details.dateOfBirth || "Not supplied"}</p></div>
-                <div><small>Ghana Card</small><p style={{ margin: "3px 0" }}>{details.ghanaCardNumberMasked || "Not supplied"}</p></div>
+                <div><small>Ghana Card</small><p style={{ margin: "3px 0" }}>{details.ghanaCardNumberMasked || "Not supplied (optional)"}</p>{details.ghanaCardReviewNote && <p style={{ margin: "3px 0" }}><strong>Check the card by eye:</strong> {details.ghanaCardReviewNote}</p>}</div>
                 <div><small>Business certificate</small><p style={{ margin: "3px 0" }}>{details.businessCertificateNumber || "Not provided"}</p></div>
                 <div><small>Business certificate documents</small><p style={{ margin: "3px 0", display: "flex", gap: 10, flexWrap: "wrap" }}>{details.businessDocumentCount > 0 ? Array.from({ length: Math.min(details.businessDocumentCount, 5) }, (_, index) => <a key={index} href={`/api/super-admin/seller-applications/${entry.id}/documents?kind=businessDocument&index=${index}`} target="_blank" rel="noreferrer">View certificate {index + 1}</a>) : details.ownershipType === "company" ? "Required — not received" : "Not provided (optional)"}</p></div>
                 <div><small>Identity documents</small><p style={{ margin: "3px 0", display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -197,18 +197,17 @@ export default function SellerApplicationReview() {
                   This application does not match a pending seller account (current account state: {entry.accountState ? `${entry.accountState.role} / ${entry.accountState.sellerStatus}` : "linked account not found"}). Refresh or investigate the account before making a decision.
                 </p>
               )}
-              {entry.reviewable && (!details.emailVerified || !details.phoneVerified || (details.ownershipType === "company" && details.businessDocumentCount === 0)) && (
+              {entry.reviewable && (!details.emailVerified || (details.ownershipType === "company" && details.businessDocumentCount === 0)) && (
                 <p className="form-message" role="status">
                   Approval is blocked until all requirements are met: {[
                     !details.emailVerified ? "email verification" : "",
-                    !details.phoneVerified ? "mobile verification" : "",
                     details.ownershipType === "company" && details.businessDocumentCount === 0 ? "company registration document" : ""
                   ].filter(Boolean).join(", ")}. The applicant can still be rejected with a reason where appropriate.
                 </p>
               )}
 
               <div style={{ display: "flex", gap: 9, flexWrap: "wrap" }}>
-                <button type="button" className="button button-primary" disabled={busy || Boolean(busyId) || !entry.reviewable || !details.emailVerified || !details.phoneVerified || (details.ownershipType === "company" && details.businessDocumentCount === 0)} onClick={() => void decide(entry, "approve")}>
+                <button type="button" className="button button-primary" disabled={busy || Boolean(busyId) || !entry.reviewable || !details.emailVerified || (details.ownershipType === "company" && details.businessDocumentCount === 0)} onClick={() => void decide(entry, "approve")}>
                   <CheckCircle2 size={16} /> {busy ? "Saving…" : "Approve seller"}
                 </button>
                 <button type="button" className="button button-soft" disabled={busy || Boolean(busyId) || !entry.reviewable} onClick={() => void decide(entry, "reject")}>

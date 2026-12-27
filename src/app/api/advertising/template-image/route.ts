@@ -49,7 +49,7 @@ export async function POST(request: Request) {
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return NextResponse.json({ error: "AI image regeneration is not configured yet. An administrator must add GEMINI_API_KEY to the server environment." }, { status: 503 });
+  if (!apiKey) return NextResponse.json({ error: "Kejetia AI Assist cannot adapt images right now. Your original image remains available." }, { status: 503 });
 
   const templateGuidance: Record<string, string> = {
     "hero-sale": "a dramatic, high-impact product hero image for a retail sale, clean studio lighting, energetic orange and warm golden background accents, product prominent and unobscured",
@@ -70,16 +70,16 @@ export async function POST(request: Request) {
       signal: AbortSignal.timeout(60_000)
     });
     const payload = await response.json().catch(() => ({})) as { candidates?: Array<{ content?: { parts?: Array<{ inlineData?: { mimeType?: string; data?: string }; inline_data?: { mime_type?: string; data?: string }; text?: string }> } }>; error?: { message?: string } };
-    if (!response.ok) return NextResponse.json({ error: response.status === 429 ? "Gemini is busy. Please try again shortly." : "Gemini could not regenerate this image. Try another photo." }, { status: response.status === 429 ? 429 : 502 });
+    if (!response.ok) return NextResponse.json({ error: response.status === 429 ? "Kejetia AI Assist is busy. Please try again shortly." : "Kejetia AI Assist could not adapt this image. Try another photo." }, { status: response.status === 429 ? 429 : 502 });
     const parts = payload.candidates?.[0]?.content?.parts || [];
     const imagePart = parts.find(part => part.inlineData?.data || part.inline_data?.data);
     const data = imagePart?.inlineData?.data || imagePart?.inline_data?.data;
     const generatedMime = imagePart?.inlineData?.mimeType || imagePart?.inline_data?.mime_type || "image/png";
     if (!isValidBase64ImageData(data, MAX_IMAGE_BYTES) || !mimeTypes.has(generatedMime)) {
-      return NextResponse.json({ error: "Gemini did not return a supported image within the size limit. Try another image." }, { status: 502, headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json({ error: "Kejetia AI Assist did not return a usable image. Try another image." }, { status: 502, headers: { "Cache-Control": "no-store" } });
     }
     return NextResponse.json({ imageBase64: data, mimeType: generatedMime }, { headers: { "Cache-Control": "no-store" } });
   } catch {
-    return NextResponse.json({ error: "Gemini image generation timed out or could not be reached. Your original image remains available." }, { status: 502 });
+    return NextResponse.json({ error: "Kejetia AI Assist timed out or could not be reached. Your original image remains available." }, { status: 502 });
   }
 }

@@ -32,6 +32,10 @@ test("active storefront provides direct seller contact and saved items, not cart
   assert.match(homepage, /t\("messageSeller"\)/);
   assert.match(homepage, /\/\?saved=1/);
   assert.doesNotMatch(homepage, /bag:"Cart"|bag:"Kɛntɛn"|bag:"Panier"/);
+  assert.doesNotMatch(homepage, /"addToCart"|"viewCart"|"inCart"|"cart":"Cart"|"cart":"Kɛntɛn"|"cart":"Panier"/, "legacy cart UI translations must be removed");
+  assert.doesNotMatch(homepage, /Convenient checkout|Details at checkout|shown at checkout|Paiement pratique|Détails au paiement/, "storefront must describe direct vendor arrangements, not checkout");
+  assert.match(homepage, /Contact vendors directly/);
+  assert.match(homepage, /Confirm delivery arrangements and any fees directly with the vendor/);
 });
 
 test("authentication continuations no longer preserve cart or checkout destinations", () => {

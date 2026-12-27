@@ -6,6 +6,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const sitemap = read("../src/app/sitemap.ts");
 const productPage = read("../src/app/product/[slug]/page.tsx");
 const productsLandingPage = read("../src/app/products/page.tsx");
+const productsStorefront = read("../src/app/products/ProductsStorefront.tsx");
 const productLookup = read("../src/lib/public-product-page.ts");
 const siteUrl = read("../src/lib/site-url.ts");
 const robots = read("../src/app/robots.ts");
@@ -24,19 +25,22 @@ test("sitemap includes only canonical product slugs from active products and app
   assert.ok(sitemap.includes("vendorSubscription: 1"));
   assert.ok(sitemap.includes("periodEnd > now"));
   assert.ok(sitemap.includes('["trial", "active"].includes(String(subscription?.status || ""))'));
-  assert.match(sitemap, /role: "seller", sellerStatus: "approved"/);
+  assert.match(sitemap, /role: \{ \$in: \["buyer", "seller"\] \}, sellerStatus: "approved"/);
   assert.match(sitemap, /PUBLIC_SLUG_PATTERN/);
   assert.match(sitemap, /new URL\(\`\/product\/\$\{encodeURIComponent\(slug\)\}\`, siteUrl\)/);
   assert.match(sitemap, /approvedSellerIds = approvedSellers\.flatMap\(\(seller\) => \[String\(seller\._id\), seller\._id\]\)/);
   assert.match(sitemap, /sellerId: \{ \$in: approvedSellerIds \}/);
-  assert.match(sitemap, /slug: \{ \$type: "string", \$ne: "" \}/);
+  assert.match(sitemap, /slug: \{ \$type: "string", \$regex: PUBLIC_SLUG_PATTERN \}/);
+  assert.match(sitemap, /name: \{ \$type: "string", \$regex: \/\\S\/ \}/);
+  assert.match(sitemap, /slug: \{ \$type: "string", \$regex: PUBLIC_SLUG_PATTERN \}/);
+  assert.match(sitemap, /distinct\("category", \{[\s\S]*?slug: \{ \$type: "string", \$regex: PUBLIC_SLUG_PATTERN \}[\s\S]*?name: \{ \$type: "string", \$regex: \/\\S\/ \}/);
   assert.match(sitemap, /catch(?: \(error\))? \{/);
 });
 
 test("product detail route validates slug and enforces public seller eligibility", () => {
   assert.ok(productLookup.includes("/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)"));
   assert.match(productLookup, /slug, status: "active"/);
-  assert.match(productLookup, /role: "seller", sellerStatus: "approved"/);
+  assert.match(productLookup, /role: \{ \$in: \["buyer", "seller"\] \}, sellerStatus: "approved"/);
   assert.match(productLookup, /businessType: \{ \$in: \["retail", "wholesale", "suppliers", "manufacturers"\] \}/);
   assert.match(productPage, /notFound\(\)/);
   assert.match(productPage, /alternates: \{ canonical \}/);
@@ -113,6 +117,19 @@ test("product listing landing page declares its own canonical URL", () => {
   assert.match(productsLandingPage, /alternates: \{ canonical: new URL\("\/products", getPublicSiteUrl\(\)\)\.toString\(\) \}/);
 });
 
+test("products landing page server-renders crawlable links to genuine eligible listings", () => {
+  assert.match(productsLandingPage, /getHomepageProductLinksResult/);
+  assert.match(productsLandingPage, /await getHomepageProductLinksResult\(\)/);
+  assert.match(productsLandingPage, /seoProductLinks=\{productResult\.links\}/);
+  assert.match(productsLandingPage, /initialCatalogueStatus=\{productResult\.status\}/);
+  assert.match(productsStorefront, /initialCatalogueStatus === "unavailable"/);
+  assert.match(productsStorefront, /initialCatalogueStatus === "available"/);
+  assert.match(productsStorefront, /Browse current product listings/);
+  assert.match(productsStorefront, /seoProductLinks\.map/);
+  assert.match(productsStorefront, /encodeURIComponent\(item\.slug\)/);
+  assert.match(productsStorefront, /useState\(initialCatalogueStatus === "available"\)/);
+});
+
 test("product metadata uses the site title template and includes safe Product structured data", () => {
   assert.match(productPage, /return \{\s*title,\s*description,/);
   assert.doesNotMatch(productPage, /\$\{title\} \| Kejetia Market/);
@@ -130,7 +147,7 @@ test("homepage emits crawlable links only for active products with approved subs
   assert.match(homepage, /getHomepageProductLinks/);
   assert.match(homepageSeo, /status: "approved", businessType: \{ \$in: allowedBusinessTypes \}/);
   assert.match(homepageSeo, /\["trial", "active"\]\.includes\(String\(subscription\?\.status \|\| ""\)\)/);
-  assert.match(homepageSeo, /role: "seller", sellerStatus: "approved"/);
+  assert.match(homepageSeo, /role: \{ \$in: \["buyer", "seller"\] \}, sellerStatus: "approved"/);
   assert.match(homepageSeo, /status: "active"/);
   assert.match(homepageSeo, /sellerId: \{ \$in: approvedSellerIds \}/);
   assert.match(homepageSeo, /limit\(12\)/);
@@ -165,7 +182,7 @@ test("regional landing pages cover all 16 regions and do not require GPS verific
   assert.doesNotMatch(locationPage, /GPS-verified vendors/);
   assert.match(locationPage, /status: "approved"/);
   assert.match(locationPage, /periodEnd > now/);
-  assert.match(locationPage, /role: "seller", sellerStatus: "approved"/);
+  assert.match(locationPage, /role: \{ \$in: \["buyer", "seller"\] \}, sellerStatus: "approved"/);
   assert.match(locationPage, /status: "active"/);
   assert.match(locationPage, /robots: \{ index: false, follow: true \}/);
   assert.match(locationPage, /"@type": "ItemList"/);

@@ -9,10 +9,10 @@ const sellerRegisterPage = read("../src/app/seller/register/page.tsx");
 const sellerOnboardingPage = read("../src/app/seller/onboarding/page.tsx");
 const signupRoute = read("../src/app/api/auth/signup/route.ts");
 
-test("customer signup is natural and vendor registration uses the seven-step seller onboarding flow", () => {
+test("customer signup is natural and seller setup is one screen with an optional shop", () => {
   assert.ok(accountPage.includes('href={signupContinuation || "/signup"}'));
   assert.match(accountPage, /params\.get\("accountType"\) === "seller"/);
-  assert.match(accountPage, /window\.location\.replace\("\/seller\/onboarding"\)/);
+  assert.match(accountPage, /window\.location\.replace\("\/sell"\)/);
   assert.doesNotMatch(accountPage, /className="auth-switch"/);
   assert.doesNotMatch(accountPage, /Buyer account|Create buyer account/);
   assert.match(accountPage, /Don&apos;t have an account\?/);
@@ -22,31 +22,25 @@ test("customer signup is natural and vendor registration uses the seven-step sel
   assert.match(accountPage, /params\.get\("mode"\) === "signup"/);
   assert.match(accountPage, /setMode\("signin"\); setMessage\(""/);
   assert.match(accountPage, /Want to sell on Kejetia Online Mall\?/);
-  assert.match(accountPage, /href="\/seller\/onboarding"/);
-  assert.match(sellerRegisterPage, /redirect\("\/seller\/onboarding"\)/);
-  assert.match(sellerOnboardingPage, /const STEPS = \[/);
-  assert.match(sellerOnboardingPage, /title: "Personal Details"/);
-  assert.match(sellerOnboardingPage, /title: "Verify Contact"/);
-  assert.match(sellerOnboardingPage, /title: "Business Details"/);
-  assert.match(sellerOnboardingPage, /title: "Optional Identity Verification"/);
-  assert.match(sellerOnboardingPage, /title: "Eligibility Consent"/);
-  assert.match(sellerOnboardingPage, /title: "Payout Setup"/);
-  assert.match(sellerOnboardingPage, /title: "Review & Submit"/);
-  assert.match(sellerOnboardingPage, /step === 6 && <section className="form-stack seller-registration-review"/);
+  assert.match(accountPage, /href="\/sell"/);
+  assert.match(sellerRegisterPage, /redirect\(\"\/sell\"\)/);
+  assert.doesNotMatch(sellerOnboardingPage, /const STEPS = \[/);
+  assert.match(sellerOnboardingPage, /Post without a shop/);
+  assert.match(sellerOnboardingPage, /Set up a shop \(optional\)/);
+  assert.match(sellerOnboardingPage, /Use one phone number for both calls and WhatsApp/);
+  assert.match(sellerOnboardingPage, /fetch\("\/api\/seller\/activate"/);
+  assert.doesNotMatch(sellerOnboardingPage, /payoutMethod|ghanaCardNumber|passportPhoto|trainingCourse/);
 });
-test("vendor registration requires email and mobile OTP verification before submit", () => {
+test("registration requires email OTP only and never requests phone OTP", () => {
   assert.match(accountPage, /\/api\/seller\/email-verification\/request/);
   assert.match(accountPage, /\/api\/seller\/email-verification\/verify/);
-  assert.match(accountPage, /\/api\/seller\/phone-verification\/request/);
-  assert.match(accountPage, /\/api\/seller\/phone-verification\/verify/);
+  assert.doesNotMatch(accountPage, /\/api\/seller\/phone-verification/);
   assert.match(accountPage, /emailVerificationChallengeId/);
-  assert.match(accountPage, /phoneVerificationChallengeId/);
-  assert.match(sellerOnboardingPage, /\/api\/seller\/email-verification\/request/);
-  assert.match(sellerOnboardingPage, /\/api\/seller\/phone-verification\/request/);
-  assert.match(sellerOnboardingPage, /Verify your mobile number before continuing/);
-  assert.match(sellerOnboardingPage, /disabled=\{busy \|\| !emailVerificationToken \|\| !phoneVerificationToken\}/);
+  assert.doesNotMatch(accountPage, /phoneVerificationChallengeId|phoneVerificationToken/);
+  assert.doesNotMatch(sellerOnboardingPage, /\/api\/seller\/email-verification\/request|\/api\/seller\/email-verification\/verify|\/api\/seller\/phone-verification|SMS verification code|phoneVerificationToken/);
+  assert.match(sellerOnboardingPage, /fetch\("\/api\/seller\/activate"/);
   assert.match(signupRoute, /Verify your email address before submitting your seller registration/);
-  assert.match(signupRoute, /Verify your mobile number before submitting your seller registration/);
+  assert.doesNotMatch(signupRoute, /Verify your mobile number before submitting your seller registration|phoneVerificationChallengeId|phoneVerificationToken/);
 });
 
 test("signup links use Kejetia brand orange and OTP buttons activate only for valid contact details", () => {
@@ -54,33 +48,24 @@ test("signup links use Kejetia brand orange and OTP buttons activate only for va
   assert.ok(accountPage.includes('style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }} onClick={() => { setMode("signin")'));
   assert.match(accountPage, /isValidSignupEmail =/);
   assert.match(accountPage, /test\(form\.email\.trim\(\)\)/);
-  assert.match(accountPage, /const hasSignupPhone = form\.phone\.trim\(\)\.length > 0/);
-  assert.match(accountPage, /const isValidSignupPhone = !hasSignupPhone/);
+
   assert.match(accountPage, /isValidSignupEmail \? "button-primary" : "button-soft"/);
-  assert.match(accountPage, /hasSignupPhone && isValidSignupPhone \? "button-primary" : "button-soft"/);
+
   assert.match(accountPage, /disabled=\{contactVerificationBusy \|\| !isValidSignupEmail\}/);
-  assert.match(accountPage, /!emailVerified \|\| !hasSignupPhone \|\| !isValidSignupPhone/);
+
 });
 
-test("buyer signup requires email OTP but allows phone verification to be skipped", () => {
+test("buyer signup requires email OTP and keeps phone OTP out of registration", () => {
   assert.match(accountPage, /An email address is required to create your account/);
-  assert.match(accountPage, /Verify Ghana mobile number \(optional\)/);
-  assert.match(accountPage, /Phone verification is optional/);
-  assert.doesNotMatch(accountPage, /Both an email address and a Ghana mobile number are required/);
-  assert.doesNotMatch(accountPage, /if \(!phoneVerified \|\| !phoneVerificationChallengeId \|\| !phoneVerificationToken\)/);
+  assert.doesNotMatch(accountPage, /\/api\/seller\/phone-verification|phoneVerificationChallengeId|phoneVerificationToken/);
   assert.match(accountPage, /emailVerificationChallengeId,\s*emailVerificationToken/);
-  assert.doesNotMatch(accountPage, /required\s+readOnly=\{phoneVerified\}/);
   assert.match(buyerSignupPage, /Verify your email \(required\)/);
-  assert.match(buyerSignupPage, /Phone verification is optional/);
-  assert.doesNotMatch(buyerSignupPage, /if \(!phoneVerified \|\| !phoneChallengeId \|\| !phoneToken\)/);
-  assert.match(signupRoute, /An email address is required to create an account/);
+  assert.doesNotMatch(buyerSignupPage, /phoneVerification|phoneChallenge|phoneCode|Send mobile code|Verify mobile/);
   assert.match(signupRoute, /Verify your email address before creating your account/);
-  assert.match(signupRoute, /Phone OTP is mandatory for sellers, but optional for buyer accounts/);
-  assert.match(signupRoute, /if \(wantsSeller && \(!phoneVerificationChallengeId \|\| !phoneVerificationToken\)\)/);
+  assert.doesNotMatch(signupRoute, /Phone OTP is mandatory for sellers|phoneVerificationChallengeId|phoneVerificationToken/);
   assert.match(signupRoute, /verified: true,/);
   assert.match(signupRoute, /emailVerificationRequired: false/);
   assert.match(signupRoute, /verificationTokenHash: emailVerificationTokenHash/);
-  assert.match(signupRoute, /verificationTokenHash: tokenHash/);
   assert.match(accountPage, /Choose a password with an uppercase letter, a lowercase letter, a number and a special character/);
   assert.match(accountPage, /form\.password !== form\.confirmPassword/);
 });
@@ -100,4 +85,12 @@ test("deletion cancellation cannot clear a generic account suspension", () => {
   assert.match(signinRoute, /if \(user && user\.disabledAt && !cancellableDeletion\)/);
   assert.match(lifecycleRoute, /disabledByAccountDeletion: true/);
   assert.match(settingsRoute, /disabledByAccountDeletion: true/);
+});
+
+test("successful signup shows a first-name personalized welcome with marketplace awareness", () => {
+  assert.match(buyerSignupPage, /setRegistrationComplete\(true\)/);
+  assert.match(buyerSignupPage, /Hello \{form\.firstName\.trim\(\) \|\| "there"\}, welcome to Kejetia Online Mall!/);
+  assert.match(buyerSignupPage, /buy products, sell your items, and find exciting job opportunities/);
+  assert.match(buyerSignupPage, /The CEO &amp; Management Team/);
+  assert.match(buyerSignupPage, /Continue to Kejetia Online Mall/);
 });

@@ -34,19 +34,6 @@ const content: Record<string, EditorialContent> = {
       { heading: "If something goes wrong", paragraphs: ["For direct sales, contact the vendor promptly and keep a record of your communications. Kejetia cannot reverse a direct payment it did not process. Report suspected fraud or a policy concern to support@kejetiaonlinemall.com. Any transaction actually processed through a separate platform payment flow is subject to the terms shown for that transaction."] },
     ],
   },
-  faq: {
-    eyebrow: "FREQUENTLY ASKED QUESTIONS",
-    title: "Frequently asked questions",
-    intro: "Quick answers about discovering products, contacting vendors and using Kejetia Online Mall.",
-    sections: [
-      { heading: "How do I buy a product?", paragraphs: ["Open a listing and contact the vendor. Confirm availability, condition, the final price, payment method and delivery or collection directly before agreeing to buy."] },
-      { heading: "Does Kejetia handle direct-sale payments?", paragraphs: ["No. For ordinary open-marketplace sales, buyers and vendors arrange payment and fulfilment directly. Kejetia does not collect those direct-sale proceeds or promise recovery of money paid directly to a vendor."] },
-      { heading: "Are product prices and availability guaranteed?", paragraphs: ["No. Listings may change and stock may sell out. Confirm the current price and availability with the vendor before paying."] },
-      { heading: "How can I sell on Kejetia?", paragraphs: ["Start with the vendor registration page and review the vendor guide and vendor policies. Registration and listings are subject to the platform's eligibility, verification and approval requirements."], bullets: ["Vendor registration", "Vendor guide", "Vendor policies"] },
-      { heading: "How much does a vendor subscription cost?", paragraphs: ["The published vendor policy states GH₵100 monthly or GH₵1,050 yearly, with a 30-day trial for newly approved vendors and no grace period after expiry. Check the current vendor policy and payment flow before subscribing."] },
-      { heading: "How do I contact support?", paragraphs: ["Email support@kejetiaonlinemall.com for platform-related questions or to report a concern. Do not include passwords, one-time codes or mobile-money PINs."] },
-    ],
-  },
   "shopping-in-ghana": {
     eyebrow: "GHANA SHOPPING GUIDE",
     title: "A practical guide to shopping with marketplace vendors in Ghana",
@@ -79,7 +66,7 @@ export default function PublicEditorialPage({ pageKey }: { pageKey: keyof typeof
             <h2 style={{ fontSize: 21, margin: "0 0 12px" }}>{section.heading}</h2>
             {section.paragraphs?.map((paragraph) => <p key={paragraph} style={{ lineHeight: 1.75, margin: "0 0 12px" }}>{paragraph}</p>)}
             {section.bullets && <ul style={{ paddingLeft: 24, lineHeight: 1.8 }}>{section.bullets.map((item) => {
-              if (item === "Vendor registration") return <li key={item}><Link href="/seller/onboarding" style={{ color: "#f05a00" }}>Vendor registration</Link></li>;
+              if (item === "Vendor registration") return <li key={item}><Link href="/sell" style={{ color: "#f05a00" }}>Start selling</Link></li>;
               if (item === "Vendor guide") return <li key={item}><Link href="/seller-guide" style={{ color: "#f05a00" }}>Vendor guide</Link></li>;
               if (item === "Vendor policies") return <li key={item}><Link href="/seller-policies" style={{ color: "#f05a00" }}>Vendor policies</Link></li>;
               return <li key={item}>{item}</li>;

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getDatabase } from "@/lib/mongodb";
 import { toPublicProduct } from "@/lib/public-product";
+import { resolveVendorListingDisplay } from "@/lib/vendor-listing-display";
 
 export const dynamic = "force-dynamic";
 
@@ -21,14 +22,57 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     const sellerIdObject = ObjectId.isValid(rawSellerId) ? new ObjectId(rawSellerId) : null;
     if (!sellerIdObject) return NextResponse.json({ error: "Product not found." }, { status: 404 });
 
+    if (product.sellerMode === "personal" || product.sellerMode === "shop") {
+      const [owner, shopProfile] = await Promise.all([
+        db.collection("users").findOne({
+          _id: sellerIdObject,
+          $or: [{ role: "buyer" }, { role: "seller", sellerStatus: { $nin: ["approved", "suspended"] } }],
+          sellerStatus: { $ne: "suspended" },
+          disabledAt: null,
+          suspendedAt: null,
+          "accountGovernance.status": { $ne: "suspended" }
+        }, { projection: { _id: 1, role: 1, phone: 1, whatsappPhone: 1, sellerStatus: 1 } }),
+        db.collection("marketplace_seller_profiles").findOne(
+          { userId: sellerIdObject },
+          { projection: { storeName: 1, phone: 1, whatsappPhone: 1, region: 1, townCity: 1 } }
+        )
+      ]);
+      if (!owner) return NextResponse.json({ error: "Product not found." }, { status: 404 });
+      const storeName = product.sellerMode === "shop"
+        ? (typeof product.storeName === "string" && product.storeName.trim()
+          ? product.storeName.trim()
+          : (typeof shopProfile?.storeName === "string" ? shopProfile.storeName.trim() : ""))
+        : "";
+      const sellerDisplayName = storeName || (typeof product.sellerName === "string" && product.sellerName.trim() ? product.sellerName.trim() : "Kejetia member");
+      const publicItem = toPublicProduct(product, { seller: sellerDisplayName, storeName, sellerStoreName: storeName, sellerBusinessVerified: false });
+      const phone = typeof product.sellerPhone === "string" && product.sellerPhone.trim()
+        ? product.sellerPhone.trim()
+        : (product.sellerMode === "personal"
+          ? (typeof owner.phone === "string" ? owner.phone.trim() : "")
+          : (typeof shopProfile?.phone === "string" && shopProfile.phone.trim() ? shopProfile.phone.trim() : (typeof owner.phone === "string" ? owner.phone.trim() : "")));
+      const whatsappPhone = typeof product.sellerWhatsappPhone === "string" && product.sellerWhatsappPhone.trim()
+        ? product.sellerWhatsappPhone.trim()
+        : (product.sellerMode === "personal"
+          ? (typeof owner.whatsappPhone === "string" ? owner.whatsappPhone.trim() : "")
+          : (typeof shopProfile?.whatsappPhone === "string" && shopProfile.whatsappPhone.trim() ? shopProfile.whatsappPhone.trim() : (typeof owner.whatsappPhone === "string" ? owner.whatsappPhone.trim() : "")));
+      return NextResponse.json({
+        item: publicItem,
+        vendorContact: { phone, whatsappPhone, whatsappSameAsPhone: false },
+        sellerLocation: {
+          region: typeof product.sellerRegion === "string" ? product.sellerRegion : shopProfile?.region || "",
+          townCity: typeof product.sellerTownCity === "string" ? product.sellerTownCity : shopProfile?.townCity || ""
+        }
+      }, { headers: { "Cache-Control": "no-store" } });
+    }
+
     const [sellerProfile, sellerUser] = await Promise.all([
       db.collection("seller_profiles").findOne(
         { status: "approved", $or: [{ userId: rawSellerId }, { userId: sellerIdObject }] },
-        { projection: { status: 1, storeName: 1, publishStoreName: 1, userId: 1, businessType: 1, phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1, vendorSubscription: 1 } },
+        { projection: { status: 1, storeName: 1, publishStoreName: 1, userId: 1, businessType: 1, phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1, region: 1, townCity: 1, vendorSubscription: 1 } },
       ),
       db.collection("users").findOne(
-        { _id: sellerIdObject, role: "seller", sellerStatus: "approved" },
-        { projection: { _id: 1, businessVerified: 1, phone: 1 } },
+        { _id: sellerIdObject, role: { $in: ["buyer", "seller"] }, sellerStatus: "approved" },
+        { projection: { _id: 1, businessVerified: 1, displayName: 1, firstName: 1, surname: 1, phone: 1, whatsappPhone: 1 } },
       ),
     ]);
 
@@ -37,29 +81,38 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       return NextResponse.json({ error: "Product not found." }, { status: 404 });
     }
 
+    const whatsappSameAsPhone = sellerProfile.whatsappSameAsPhone !== false;
     const subscription = sellerProfile.vendorSubscription;
     const periodEnd = subscription?.currentPeriodEndAt instanceof Date ? subscription.currentPeriodEndAt : null;
     if (!periodEnd || periodEnd <= new Date() || !["trial", "active"].includes(String(subscription?.status || ""))) {
       return NextResponse.json({ error: "Product not found." }, { status: 404 });
     }
-    const publishStoreName = sellerProfile.publishStoreName === true && typeof sellerProfile.storeName === "string";
-    const storeName = publishStoreName ? sellerProfile.storeName.trim() : "";
+    const publicShop = sellerProfile.publishStoreName === true;
+    const display = resolveVendorListingDisplay({
+      shopName: publicShop ? sellerProfile.storeName : "",
+      displayName: sellerUser.displayName,
+      firstName: sellerUser.firstName,
+      surname: sellerUser.surname,
+      shopPhone: publicShop ? sellerProfile.phone : "",
+      personalPhone: product.sellerPhone || sellerUser.phone,
+      shopWhatsapp: publicShop ? (whatsappSameAsPhone ? (sellerProfile.phone || sellerProfile.whatsappPhone) : sellerProfile.whatsappPhone) : "",
+      personalWhatsapp: product.sellerWhatsappPhone || sellerUser.whatsappPhone,
+      shopRegion: publicShop ? sellerProfile.region : "",
+      shopTown: publicShop ? sellerProfile.townCity : "",
+      listingRegion: product.region,
+      listingTown: product.town,
+    });
+    const storeName = publicShop && typeof sellerProfile.storeName === "string" ? sellerProfile.storeName.trim() : "";
     const publicItem = toPublicProduct(product, {
-      seller: storeName,
+      seller: display.sellerName,
       storeName,
-      sellerStoreName: storeName,
+      sellerStoreName: display.sellerName,
+      sellerLocation: display.location,
       sellerBusinessVerified: sellerUser.businessVerified === true,
     });
-    const phone = typeof sellerProfile.phone === "string" && sellerProfile.phone.trim()
-      ? sellerProfile.phone.trim()
-      : (typeof sellerUser.phone === "string" ? sellerUser.phone.trim() : "");
-    const whatsappSameAsPhone = sellerProfile.whatsappSameAsPhone !== false;
-    const whatsappPhone = typeof sellerProfile.whatsappPhone === "string" && sellerProfile.whatsappPhone.trim()
-      ? sellerProfile.whatsappPhone.trim()
-      : (whatsappSameAsPhone ? phone : "");
     return NextResponse.json({
       item: publicItem,
-      vendorContact: { phone, whatsappPhone, whatsappSameAsPhone }
+      vendorContact: { phone: display.phone, whatsappPhone: display.whatsappPhone, whatsappSameAsPhone, storeName: display.sellerName, location: display.location }
     }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "The product catalogue is temporarily unavailable." }, { status: 503 });

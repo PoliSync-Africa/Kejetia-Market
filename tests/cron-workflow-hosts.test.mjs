@@ -24,6 +24,11 @@ const schedules = [
     workflow: "../.github/workflows/purge-scheduled-account-deletions.yml",
     route: "../src/app/api/cron/purge-scheduled-account-deletions/route.ts",
     endpoint: "/api/cron/purge-scheduled-account-deletions"
+  },
+  {
+    workflow: "../.github/workflows/send-birthday-wishes.yml",
+    route: "../src/app/api/cron/send-birthday-wishes/route.ts",
+    endpoint: "/api/cron/send-birthday-wishes"
   }
 ];
 
@@ -39,6 +44,13 @@ test("scheduled cron jobs call the direct Render origin and match an authenticat
     assert.match(route, /if \(!authorized\(request\)\)/, item.route);
     assert.match(route, /timingSafeEqual/, item.route);
   }
+});
+
+test("birthday cron supplies origin verification for the currently deployed Render middleware", () => {
+  const workflow = read("../.github/workflows/send-birthday-wishes.yml");
+  assert.match(workflow, /ORIGIN_VERIFY_SECRET: \$\{\{ secrets\.ORIGIN_VERIFY_SECRET \}\}/);
+  assert.match(workflow, /if \[ -z "\$ORIGIN_VERIFY_SECRET" \]/);
+  assert.match(workflow, /x-kejetia-origin-verify: \$ORIGIN_VERIFY_SECRET/);
 });
 
 test("scheduled workflows fail fast when CRON_SECRET is empty", () => {

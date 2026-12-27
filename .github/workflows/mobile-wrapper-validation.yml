@@ -41,7 +41,7 @@ jobs:
       - name: Assemble debug APK
         run: gradle -p mobile/android assembleDebug
       - name: Upload Android debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: kejetia-android-debug-apk
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
@@ -65,7 +65,7 @@ jobs:
         working-directory: mobile/ios
         run: ditto -c -k --sequesterRsrc --keepParent "build/DerivedData/Build/Products/Debug-iphonesimulator/Kejetia Online Mall.app" kejetia-ios-simulator-app.zip
       - name: Upload iOS simulator app
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: kejetia-ios-simulator-app
           path: mobile/ios/kejetia-ios-simulator-app.zip

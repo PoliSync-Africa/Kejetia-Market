@@ -5,7 +5,11 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { validateCampaignCreativeUrl } from "@/lib/campaign-media";
+import { isBoostCampaign, normalizeTextAnimation } from "@/lib/kejetia-assist-rules.mjs";
 import { readJsonBodyLimited } from "@/lib/request-body";
+import { resolveCampaignCta } from "@/lib/advertising-cta";
+import { quoteAdCampaign } from "@/lib/advertising-rules.mjs";
+import { ADS_FROZEN_MESSAGE, isAdvertisingFrozen } from "@/lib/advertising-account";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -54,29 +58,22 @@ export async function PATCH(request: Request) {
   const creativeUrl = typeof body.creativeUrl === "string" ? body.creativeUrl.trim() : "";
   const creativeText = valueText(body.creativeText, 180);
   const templateId = valueText(body.templateId, 40);
-  const rawDestinationUrl = valueText(body.destinationUrl, 1000);
-  let destinationUrl = "";
-  if (rawDestinationUrl) {
-    try {
-      const parsedDestination = new URL(rawDestinationUrl);
-      if (!["http:", "https:"].includes(parsedDestination.protocol) || !parsedDestination.hostname) throw new Error("invalid URL");
-      destinationUrl = parsedDestination.toString();
-    } catch {
-      return NextResponse.json({ error: "Enter a valid destination link beginning with https:// or http://." }, { status: 400 });
-    }
-  }
   const startAt = validDate(body.startAt);
   const endAt = validDate(body.endAt);
-  const budget = body.budget === null || body.budget === undefined || body.budget === "" ? null : Number(body.budget);
   const placements = ["top_strip", "homepage_spotlight", "sponsored_search", "sponsored_product", "category_feature", "brand_store", "festival_takeover", "deals_coupon", "wholesale_spotlight"];
 
   if (!name || !placements.includes(placement) || !objective || !startAt || !endAt || endAt <= startAt) {
     return NextResponse.json({ error: "Provide a campaign name, valid placement, objective and valid start/end dates." }, { status: 400 });
   }
   if (startAt.getTime() < Date.now() - 60_000) return NextResponse.json({ error: "Campaign start time cannot be in the past." }, { status: 400 });
-  if (budget !== null && (!Number.isFinite(budget) || budget < 0)) return NextResponse.json({ error: "Budget must be a valid non-negative amount." }, { status: 400 });
 
   const db = await getDatabase();
+  if (await isAdvertisingFrozen(db, user._id)) return NextResponse.json({ error: ADS_FROZEN_MESSAGE }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  const cta = await resolveCampaignCta(db, body, user._id.toString());
+  if (!cta.ok) return NextResponse.json({ error: cta.error }, { status: 400 });
+  const destinationUrl = cta.destinationUrl;
+  // The price comes from the approved rate card, never from the advertiser.
+  const quote = quoteAdCampaign(placement, startAt, endAt);
   if (placement !== "top_strip") {
     const settings = await db.collection("platform_settings").findOne(({ _id: "advertising_template_settings" } as unknown as Filter<Document>));
     const availableTemplates = Array.isArray(settings?.templates) ? settings.templates : [
@@ -89,6 +86,7 @@ export async function PATCH(request: Request) {
   const campaigns = db.collection("advertising_campaigns");
   const campaign = await campaigns.findOne({ _id: new ObjectId(id), advertiserUserId: user._id });
   if (!campaign) return NextResponse.json({ error: "Campaign not found for this account." }, { status: 404 });
+  if (isBoostCampaign(campaign)) return NextResponse.json({ error: "A boost follows its listing and cannot be edited here. Change the listing in your Vendor Centre instead." }, { status: 409, headers: { "Cache-Control": "no-store" } });
   if (!["pending_review", "rejected"].includes(campaign.status)) {
     return NextResponse.json({ error: "Only campaigns awaiting review or rejected campaigns can be edited. Active or approved campaigns require support." }, { status: 409 });
   }
@@ -132,8 +130,8 @@ export async function PATCH(request: Request) {
     },
     {
       $set: {
-        name, placement, objective, templateId: placement === "top_strip" ? null : templateId, creativeUrl: storedCreativeUrl, creativeText, destinationUrl, startAt, endAt,
-        budget: budget === null ? null : Math.round(budget * 100) / 100,
+        name, placement, objective, templateId: placement === "top_strip" ? null : templateId, creativeUrl: storedCreativeUrl, creativeText, destinationUrl, textAnimation: placement === "top_strip" ? normalizeTextAnimation(body.textAnimation) : "none", ctaType: cta.ctaType, ctaTarget: cta.ctaTarget, startAt, endAt,
+        budget: quote ? quote.amount : null,
         status: "pending_review",
         updatedAt: now
       },

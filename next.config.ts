@@ -33,6 +33,11 @@ const nextConfig: NextConfig = {
       ...(r2PublicImagePattern ? [r2PublicImagePattern] : []),
     ],
   },
+  // Ads are created from an ordinary buyer or vendor login, so the former
+  // stand-alone business sign-up address now opens the ads page.
+  async redirects() {
+    return [{ source: "/advertiser/signup", destination: "/advertise", permanent: false }];
+  },
   async headers() {
     return [
       {

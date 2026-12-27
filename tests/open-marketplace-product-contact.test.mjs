@@ -23,7 +23,8 @@ test("product detail directs buyers to the seller instead of adding to cart", ()
   assert.match(modal, /t\("messageSeller"\)/);
   assert.match(modal, /href=\{"tel:" \+ \(vendorContact\?\.phone \?\? ""\)\}/,
     "seller phone links should remain null-safe");
-  assert.match(modal, /https:\/\/wa\.me\//);
+  assert.match(modal, /contactSellerOnWhatsApp\(detail\)/);
+  assert.match(homepage, /https:\/\/wa\.me\//);
   assert.match(modal, /href=\{"\/messages\?productId=" \+ encodeURIComponent\(detail\.id\)\}/,
     "buyers should be able to message the seller about the selected listing");
   assert.doesNotMatch(modal, /addToCart\(detail\.id\)/,
@@ -32,20 +33,20 @@ test("product detail directs buyers to the seller instead of adding to cart", ()
     "missing seller contact details should be communicated without fabricating contact data");
 });
 
-test("direct seller contact comes only from an eligible public seller listing", () => {
+test("personal and shop listing contacts are owner-scoped and subscription-gated where required", () => {
   assert.match(productDetailRoute, /status:\s*"active"/);
-  assert.match(productDetailRoute, /role:\s*"seller",\s*sellerStatus:\s*"approved"/);
-  assert.match(productDetailRoute, /status:\s*"approved",\s*\$or:/);
+  assert.match(productDetailRoute, /product\.sellerMode === "personal" \|\| product\.sellerMode === "shop"/);
+  assert.match(productDetailRoute, /role: \{ \$in: \["buyer", "seller"\] \}/);
+  assert.match(productDetailRoute, /sellerStatus: "approved"/);
   assert.match(productDetailRoute, /sellerProfile\.status !== "approved"/);
   assert.match(productDetailRoute, /ALLOWED_BUSINESS_TYPES\.includes/);
   assert.match(productDetailRoute, /vendorSubscription/);
-  assert.match(productDetailRoute, /const phone = typeof sellerProfile\.phone/);
-  assert.match(productDetailRoute, /const whatsappSameAsPhone = sellerProfile\.whatsappSameAsPhone !== false/);
-  assert.match(productDetailRoute, /const whatsappPhone = typeof sellerProfile\.whatsappPhone/);
-  assert.match(productDetailRoute, /\(whatsappSameAsPhone \? phone : ""\)/);
+  assert.match(productDetailRoute, /product\.sellerPhone \|\| sellerUser\.phone/);
+  assert.match(productDetailRoute, /product\.sellerWhatsappPhone \|\| sellerUser\.whatsappPhone/);
+  assert.match(productDetailRoute, /storeName/);
+  assert.match(productDetailRoute, /vendorContact/);
   assert.match(productDetailRoute, /"Cache-Control":\s*"no-store"/);
 });
-
 
 test("seller contact includes a multilingual interactive conversation starter rail", () => {
   assert.match(homepage, /conversationStarters = language === "tw"/, "suggestions should support Asante Twi");
@@ -79,13 +80,16 @@ test("public product detail pages display available seller phone, WhatsApp and i
 });
 
 
-test("vendor registration supports separate phone-call and WhatsApp contacts with a same-number option", () => {
+test("optional shop setup keeps phone and WhatsApp separate by default", () => {
   const onboarding = read("../src/app/seller/onboarding/page.tsx");
-  assert.match(onboarding, /aria-label="Customer contact options"/);
-  assert.match(onboarding, /Use the same phone number for calls and WhatsApp/);
-  assert.match(onboarding, /checked=\{form\.whatsappSameAsPhone\}/);
-  assert.match(onboarding, /onChange=\{\(event\) => update\("whatsappSameAsPhone", event\.target\.checked\)\}/);
-  assert.match(onboarding, /!form\.whatsappSameAsPhone && <label className="field-label">WhatsApp contact number/);
-  assert.match(onboarding, /whatsappPhone: form\.whatsappSameAsPhone \? formatGhanaMobileInput\(form\.phone\) : formatGhanaMobileInput\(form\.whatsappPhone\)/);
-  assert.match(onboarding, /if \(!form\.whatsappSameAsPhone && !normalizeGhanaMobile\(form\.whatsappPhone\)\)/);
+  const activationApi = read("../src/app/api/seller/activate/route.ts");
+  assert.ok(onboarding.includes('aria-label="Customer contact options"'));
+  assert.ok(onboarding.includes("Use one phone number for both calls and WhatsApp"));
+  assert.ok(onboarding.includes("useState(false)"));
+  assert.ok(onboarding.includes("checked={whatsappSameAsPhone}"));
+  assert.ok(onboarding.includes("disabled={whatsappSameAsPhone}"));
+  assert.ok(activationApi.includes("const whatsappSameAsPhone = body.whatsappSameAsPhone === true"));
+  assert.ok(activationApi.includes("const shopWhatsapp = whatsappSameAsPhone ? (shopPhone || personalPhone) : separateWhatsapp;"));
+  assert.ok(activationApi.includes("if (!whatsappSameAsPhone && rawShopWhatsapp && !separateWhatsapp)"));
+  assert.ok(activationApi.includes("whatsappPhone: shopWhatsapp"));
 });

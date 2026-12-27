@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const route = read("../src/app/api/messages/route.ts");
 const homepage = read("../src/app/HomePageClient.tsx");
+const messagesLink = read("../src/components/MarketplaceMessagesLink.tsx");
 const client = read("../src/components/MessagesClient.tsx");
 const page = read("../src/app/messages/page.tsx");
 const workspace = read("../src/app/workspace/page.tsx");
@@ -56,7 +57,8 @@ test("messages stay in the inbox and do not create notification-center records",
 
 test("header keeps the messages inbox separate from notifications and displays unread counts", () => {
   assert.ok(homepage.includes('className="header-action messages-header-action"'));
-  assert.ok(homepage.includes('href={isAuthenticated ? "/messages" : "/account?returnTo=%2Fmessages"}'));
+  assert.ok(homepage.includes("<MarketplaceMessagesLink"));
+  assert.ok(messagesLink.includes('authenticated ? "/messages" : "/account?returnTo=%2Fmessages"'));
   assert.ok(homepage.includes('className="notification-wrap"'));
   assert.ok(homepage.includes('setMessagesUnreadCount(unreadCount)'));
   assert.ok(homepage.includes('className="messages-head-icon"'));

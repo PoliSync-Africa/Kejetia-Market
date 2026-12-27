@@ -1,0 +1,317 @@
+/* One responsive header grid shared by the storefront and Jobs. Direct children are stable layout slots. */
+.marketplace-header-frame { display:block; width:100%; min-width:0; }
+.marketplace-header-frame :is(.marketplace-header-main,.header-main.container) {
+ box-sizing:border-box !important; display:grid !important;
+ grid-template-columns:40px 150px minmax(160px,1fr) 82px max-content !important;
+ grid-template-areas:"menu logo search filter actions" !important;
+ align-items:center !important; gap:10px !important; width:100% !important;
+ min-width:0 !important; height:auto !important; min-height:64px !important; max-height:none !important;
+ padding:8px 16px !important; margin-inline:auto !important;
+}
+.marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .workspace-menu-row { grid-area:menu !important; position:relative !important; min-width:0 !important; }
+.marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .brand-logo-link, .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .jobs-header-brand-group { grid-area:logo !important; display:flex !important; align-items:center !important; width:100% !important; max-width:150px !important; min-width:0 !important; }
+.marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .brand-logo-link img, .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .jobs-header-brand-group img { display:block !important; width:100% !important; max-width:150px !important; height:auto !important; max-height:42px !important; object-fit:contain !important; }
+.marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .search-bar.kejetia-ai-search-bar { grid-area:search !important; width:100% !important; max-width:none !important; min-width:0 !important; }
+.marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .header-filter-wrap { grid-area:filter !important; grid-row:1 !important; grid-column:4 !important; display:flex !important; align-items:center !important; justify-content:center !important; min-width:0 !important; position:relative !important; }
+.marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .header-actions { grid-area:actions !important; display:flex !important; align-items:center !important; justify-content:flex-end !important; gap:clamp(6px,1vw,14px) !important; min-width:0 !important; }
+.marketplace-header-frame .workspace-menu-panel, .marketplace-header-frame .header-filter-panel, .marketplace-header-frame .jobs-header-popover { z-index:1400 !important; }
+.marketplace-header-frame .header-filter-panel, .marketplace-header-frame .jobs-filter-popover { max-width:min(92vw,380px) !important; max-height:min(70vh,620px) !important; overflow:auto !important; }
+@media (min-width:761px) and (max-width:1099px) {
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) { grid-template-columns:40px 130px minmax(0,1fr) 82px !important; grid-template-areas:"menu logo search filter" "actions actions actions actions" !important; gap:8px !important; padding:8px 14px !important; }
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .brand-logo-link, .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .jobs-header-brand-group { max-width:130px !important; }
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .brand-logo-link img, .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .jobs-header-brand-group img { max-width:130px !important; }
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .header-actions { display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr)) !important; width:100% !important; gap:4px !important; overflow-x:auto !important; }
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .header-actions > * { min-width:0 !important; }
+}
+@media (max-width:760px) {
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) { grid-template-columns:44px minmax(0,1fr) 44px !important; grid-template-areas:"menu logo filter" "search search search" "actions actions actions" !important; gap:8px !important; padding:8px 12px !important; }
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .brand-logo-link { max-width:150px !important; }
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .brand-logo-link img { max-width:150px !important; max-height:38px !important; }
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .header-filter-wrap { grid-area:filter !important; grid-row:1 !important; grid-column:3 !important; width:44px !important; min-width:44px !important; max-width:44px !important; justify-self:end !important; }
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .header-actions { display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr)) !important; width:100% !important; gap:4px !important; }
+ /* Mall has seven action slots including the compact Sell shortcut; Jobs keeps its five. */
+ .marketplace-header-frame .header-main.container > .header-actions:has(> .saved-wrap) { grid-template-columns:repeat(7,minmax(0,1fr)) !important; }
+ .marketplace-header-frame .header-main.container > .header-actions:has(> .saved-wrap) > :is(.storefront-language-wrap,.header-support-menu-wrap,.messages-header-action,.notification-wrap,.saved-wrap,.sell-header-action,.account-switcher-wrap) { min-width:0 !important; }
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .header-actions > * { min-width:0 !important; width:100% !important; }
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .header-actions :is(.header-action,.jobs-header-action,.jobs-header-icon-action,.jobs-profile-action) { display:flex !important; align-items:center !important; justify-content:center !important; gap:4px !important; min-width:0 !important; width:100% !important; padding:5px 2px !important; font-size:clamp(9px,2.7vw,11px) !important; white-space:normal !important; text-align:center !important; }
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .header-actions :is(.header-action,.jobs-header-action,.jobs-header-icon-action,.jobs-profile-action) span { overflow-wrap:anywhere !important; }
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .search-bar.kejetia-ai-search-bar { min-height:44px !important; height:44px !important; }
+ .marketplace-header-frame .workspace-menu-panel, .marketplace-header-frame .jobs-workspace-popover { position:absolute !important; top:calc(100% + 8px) !important; left:0 !important; width:min(88vw,340px) !important; max-width:88vw !important; max-height:70vh !important; overflow:auto !important; }
+ .marketplace-header-frame .header-filter-panel, .marketplace-header-frame .jobs-filter-popover { position:absolute !important; top:calc(100% + 8px) !important; right:0 !important; left:auto !important; width:min(90vw,360px) !important; max-width:90vw !important; }
+}
+@media (max-width:360px) {
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) { grid-template-columns:40px minmax(0,1fr) 40px !important; gap:6px !important; padding-inline:8px !important; }
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .header-filter-wrap { grid-area:filter !important; grid-row:1 !important; grid-column:3 !important; width:40px !important; min-width:40px !important; max-width:40px !important; }
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .header-actions { grid-template-columns:repeat(5,minmax(0,1fr)) !important; }
+ .marketplace-header-frame .header-main.container > .header-actions:has(> .saved-wrap) { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .header-actions :is(.header-action,.jobs-header-action,.jobs-header-icon-action,.jobs-profile-action) { font-size:9px !important; }
+}
+
+
+/* Final shared header contract: page styles may customize content, never geometry. */
+.marketplace-header-frame .jobs-announcement.market-announcement-carousel {
+ display:grid !important;
+ grid-template-columns:minmax(0, 2fr) minmax(300px, 1fr) !important;
+ align-items:stretch !important;
+ width:100% !important;
+ min-height:42px !important;
+ height:auto !important;
+ overflow:hidden !important;
+ background:#F36F21 !important;
+ color:#fff !important;
+}
+.marketplace-header-frame .jobs-announcement.market-announcement-carousel > .kj-announcement-marquee,
+.marketplace-header-frame .jobs-announcement.market-announcement-carousel > .market-announcement-lane-primary {
+ min-width:0 !important;
+ width:100% !important;
+ min-height:42px !important;
+ height:100% !important;
+}
+.marketplace-header-frame .jobs-announcement.market-announcement-carousel > .market-announcement-lane-services {
+ display:flex !important;
+ min-width:0 !important;
+ width:100% !important;
+ min-height:42px !important;
+ height:100% !important;
+ overflow:hidden !important;
+ background:#202124 !important;
+ color:#fff !important;
+}
+.marketplace-header-frame .jobs-announcement .kj-announcement-marquee {
+ display:flex !important;
+ align-items:center !important;
+ min-width:0 !important;
+ width:100% !important;
+ min-height:42px !important;
+ height:100% !important;
+ background:#F36F21 !important;
+ color:#fff !important;
+}
+.marketplace-header-frame .jobs-announcement .kj-marquee-viewport {
+ min-width:0 !important;
+ min-height:42px !important;
+ height:100% !important;
+}
+.marketplace-header-frame .jobs-announcement .kj-marquee-item {
+ color:#fff !important;
+ font-size:12px !important;
+ font-weight:650 !important;
+}
+.marketplace-header-frame .jobs-announcement .market-announcement-service-item {
+ box-sizing:border-box !important;
+ display:flex !important;
+ align-items:center !important;
+ justify-content:center !important;
+ gap:9px !important;
+ min-width:0 !important;
+ min-height:42px !important;
+ height:100% !important;
+ padding:6px 12px !important;
+ background:#202124 !important;
+ color:#fff !important;
+}
+.marketplace-header-frame .jobs-announcement .market-announcement-service-item strong {
+ color:#fff !important;
+ font-size:11px !important;
+}
+.marketplace-header-frame .jobs-announcement .market-announcement-service-detail {
+ color:#D8DCE2 !important;
+ font-size:10px !important;
+}
+.marketplace-header-frame .jobs-announcement .market-announcement-service-action {
+ color:#fff !important;
+ font-size:10px !important;
+ font-weight:750 !important;
+}
+.marketplace-header-frame .jobs-announcement .market-announcement-service-action:hover {
+ color:#F36F21 !important;
+}
+.marketplace-header-frame .jobs-mall-header.header-main {
+ box-sizing:border-box !important;
+ grid-template-columns:40px 150px minmax(160px,1fr) 82px max-content !important;
+ grid-template-areas:"menu logo search filter actions" !important;
+ align-items:center !important;
+ gap:10px !important;
+ min-height:64px !important;
+ height:auto !important;
+ padding:8px 16px !important;
+ margin-inline:auto !important;
+ border:0 !important;
+ border-bottom:1px solid #E2E7EF !important;
+ background:#fff !important;
+ color:#202124 !important;
+}
+.marketplace-header-frame .jobs-header-identity {
+ grid-area:logo !important;
+ width:100% !important;
+ max-width:150px !important;
+ min-width:0 !important;
+}
+.marketplace-header-frame .jobs-header-identity .jobs-mall-brand img {
+ display:block !important;
+ width:100% !important;
+ max-width:150px !important;
+ height:auto !important;
+ max-height:42px !important;
+ object-fit:contain !important;
+}
+.marketplace-header-frame .jobs-mall-header-search {
+ grid-area:search !important;
+ grid-column:auto !important;
+ grid-row:auto !important;
+ width:100% !important;
+ min-width:0 !important;
+ min-height:40px !important;
+ border:1px solid #D5D9DE !important;
+ border-radius:0 !important;
+ background:#fff !important;
+ box-shadow:none !important;
+}
+.marketplace-header-frame .jobs-mall-header-search button {
+ min-height:34px !important;
+ border-radius:0 !important;
+ background:#168447 !important;
+ color:#fff !important;
+}
+.marketplace-header-frame .jobs-mall-header-links {
+ grid-area:actions !important;
+ grid-column:auto !important;
+ grid-row:auto !important;
+ display:flex !important;
+ align-items:center !important;
+ justify-content:flex-end !important;
+ gap:clamp(6px,1vw,14px) !important;
+ min-width:0 !important;
+ flex-wrap:nowrap !important;
+}
+.marketplace-header-frame .jobs-mall-header-links .jobs-header-action,
+.marketplace-header-frame .jobs-mall-header-links .jobs-header-icon-action,
+.marketplace-header-frame .jobs-mall-header-links .jobs-profile-action {
+ min-width:0 !important;
+ min-height:36px !important;
+ padding:6px 8px !important;
+ border:1px solid transparent !important;
+ border-radius:0 !important;
+ background:transparent !important;
+ color:#202124 !important;
+ font-size:12px !important;
+}
+.marketplace-header-frame .jobs-mall-header-links .jobs-header-action:hover,
+.marketplace-header-frame .jobs-mall-header-links .jobs-header-icon-action:hover {
+ background:#F5F6F7 !important;
+ color:#F36F21 !important;
+}
+@media (min-width:761px) and (max-width:1099px) {
+ .marketplace-header-frame .jobs-announcement.market-announcement-carousel {
+  grid-template-columns:minmax(0, 1fr) minmax(240px, 0.9fr) !important;
+ }
+ .marketplace-header-frame .jobs-mall-header.header-main {
+  grid-template-columns:40px 130px minmax(0,1fr) 82px !important;
+  grid-template-areas:"menu logo search filter" "actions actions actions actions" !important;
+  gap:8px !important;
+  padding:8px 14px !important;
+ }
+ .marketplace-header-frame .jobs-mall-header-links {
+  grid-column:1/-1 !important;
+  grid-row:2 !important;
+  justify-content:space-around !important;
+  width:100% !important;
+ }
+}
+@media (max-width:760px) {
+ .marketplace-header-frame .jobs-announcement.market-announcement-carousel {
+  grid-template-columns:minmax(0,1fr) !important;
+  grid-template-rows:minmax(38px,auto) minmax(38px,auto) !important;
+ }
+ .marketplace-header-frame .jobs-announcement.market-announcement-carousel > .kj-announcement-marquee,
+ .marketplace-header-frame .jobs-announcement.market-announcement-carousel > .market-announcement-lane-primary,
+ .marketplace-header-frame .jobs-announcement.market-announcement-carousel > .market-announcement-lane-services {
+  min-height:38px !important;
+  height:auto !important;
+ }
+ .marketplace-header-frame .jobs-announcement .market-announcement-service-detail {
+  display:none !important;
+ }
+ .marketplace-header-frame .jobs-announcement .market-announcement-service-item {
+  min-height:38px !important;
+  padding:5px 8px !important;
+ }
+ .marketplace-header-frame .jobs-mall-header.header-main {
+  grid-template-columns:44px minmax(0,1fr) 44px !important;
+  grid-template-areas:"menu logo filter" "search search search" "actions actions actions" !important;
+  gap:8px !important;
+  padding:8px 12px !important;
+ }
+ .marketplace-header-frame .jobs-header-identity {
+  max-width:150px !important;
+ }
+ .marketplace-header-frame .jobs-header-identity .jobs-mall-brand img {
+  max-width:150px !important;
+  max-height:38px !important;
+ }
+ .marketplace-header-frame .jobs-mall-header-search {
+  grid-column:1/-1 !important;
+  grid-row:2 !important;
+  min-height:44px !important;
+  height:44px !important;
+ }
+ .marketplace-header-frame .jobs-mall-header-links {
+  grid-column:1/-1 !important;
+  grid-row:3 !important;
+  display:grid !important;
+  grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+  justify-content:stretch !important;
+  gap:4px !important;
+  width:100% !important;
+ }
+ .marketplace-header-frame .jobs-mall-header-links .jobs-header-action,
+ .marketplace-header-frame .jobs-mall-header-links .jobs-header-icon-action,
+ .marketplace-header-frame .jobs-mall-header-links .jobs-profile-action {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:100% !important;
+  min-width:0 !important;
+  padding:5px 2px !important;
+  font-size:clamp(9px,2.7vw,11px) !important;
+  white-space:normal !important;
+  text-align:center !important;
+ }
+}
+@media (max-width:360px) {
+ .marketplace-header-frame .jobs-announcement.market-announcement-carousel {
+  grid-template-columns:minmax(0,1fr) !important;
+ }
+ .marketplace-header-frame .jobs-mall-header.header-main {
+  grid-template-columns:40px minmax(0,1fr) 40px !important;
+  gap:6px !important;
+  padding:8px !important;
+ }
+ .marketplace-header-frame .jobs-mall-header-links .jobs-header-action,
+ .marketplace-header-frame .jobs-mall-header-links .jobs-header-icon-action,
+ .marketplace-header-frame .jobs-mall-header-links .jobs-profile-action {
+  font-size:9px !important;
+ }
+}
+
+
+/* Sidebar-only filtering: remove the now-hidden filter grid cell on Mall and Jobs. */
+.marketplace-header-frame :is(.marketplace-header-main,.header-main.container) {
+ grid-template-columns:40px 150px minmax(160px,1fr) max-content !important;
+ grid-template-areas:"menu logo search actions" !important;
+}
+.marketplace-header-frame :is(.marketplace-header-main,.header-main.container) > .header-actions { grid-area:actions !important; }
+html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header {
+ grid-template-columns:40px 165px minmax(220px,1fr) max-content !important;
+ grid-template-areas:"menu logo search actions" !important;
+}
+@media (max-width:760px) {
+ .marketplace-header-frame :is(.marketplace-header-main,.header-main.container) {
+  grid-template-columns:44px minmax(0,1fr) !important;
+  grid-template-areas:"menu logo" "search search" "actions actions" !important;
+ }
+ html body main.jobs-page .jobs-shell .marketplace-header-frame .jobs-mall-header {
+  grid-template-columns:44px minmax(0,1fr) !important;
+  grid-template-areas:"menu logo" "search search" "actions actions" !important;
+ }
+}

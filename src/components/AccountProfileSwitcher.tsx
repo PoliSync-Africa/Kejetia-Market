@@ -7,11 +7,9 @@ import { usePathname } from "next/navigation";
 import { Building2, ChevronDown, CircleUserRound, Store, LogIn, UserPlus } from "lucide-react";
 
 type User = { firstName?: string; legalFirstName?: string; profilePhotoUrl?: string | null; role?: string; sellerStatus?: string };
-type Company = { _id?: string; businessName?: string; status?: string };
 
 export default function AccountProfileSwitcher() {
   const [user, setUser] = useState<User | null>(null);
-  const [companies, setCompanies] = useState<Company[]>([]);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -29,21 +27,12 @@ export default function AccountProfileSwitcher() {
         const currentUser = me.ok && meData?.authenticated === true ? meData.user : null;
         setUser(currentUser || null);
         if (!currentUser) {
-          setCompanies([]);
           setOpen(false);
           return;
-        }
-        const apps = await fetch("/api/advertising/applications", { cache: "no-store", credentials: "same-origin" });
-        if (apps.ok) {
-          const appData = await apps.json().catch(() => ({}));
-          if (active && currentRequest === requestId && Array.isArray(appData.items)) {
-            setCompanies(appData.items.filter((item: Company) => item && typeof item.businessName === "string"));
-          }
         }
       } catch {
         if (active && currentRequest === requestId) {
           setUser(null);
-          setCompanies([]);
           setOpen(false);
         }
       }
@@ -99,8 +88,8 @@ export default function AccountProfileSwitcher() {
           <CircleUserRound size={15} /><span className="profile-option"><strong>Customer Account</strong><small>Shop, contact vendors and manage saved items</small></span>
           
         </Link>
-        <Link role="menuitem" href={companies.length > 0 ? "/advertise" : "/advertiser/signup"} onClick={() => setOpen(false)} className={onCompanyArea ? "is-active" : ""}>
-          <Building2 size={15} /><span className="profile-option"><strong>Business Account</strong><small>Advertisements, billing and campaign reports</small></span>
+        <Link role="menuitem" href="/advertise" onClick={() => setOpen(false)} className={onCompanyArea ? "is-active" : ""}>
+          <Building2 size={15} /><span className="profile-option"><strong>Ads &amp; promotions</strong><small>Create ads, pay and see campaign reports</small></span>
           
         </Link>
         <Link role="menuitem" href="/seller" onClick={() => setOpen(false)} className={onSellerArea ? "is-active" : ""}>

@@ -62,9 +62,9 @@ test("advanced catalogue filters are validated and applied before pagination", (
 test("catalogue responses include approved seller type without leaking private store names or SKUs", () => {
   assert.doesNotMatch(publicProduct, /"sku"/);
   assert.match(publicProduct, /"sellerBusinessType"/);
-  assert.match(catalogueRoute, /sellerBusinessType:\s*sellerProfiles\.get\(String\(item\.sellerId\)\)\?\.businessType/);
+  assert.match(catalogueRoute, /sellerBusinessType:\s*sellerProfile\?\.businessType/);
   assert.match(catalogueRoute, /profile\.publishStoreName === true/);
-  assert.match(catalogueRoute, /seller: storeName/);
+  assert.match(catalogueRoute, /seller: sellerDisplayName/);
 });
 
 test("storefront trusts the server-calculated effective price and never applies a second seller discount", () => {
@@ -101,38 +101,45 @@ test("desktop and mobile filter panels submit filter values to the server", () =
 
 test("header seller CTA reaches the dedicated onboarding workflow through its registration route", () => {
   const sellerRegisterRoute = read("../src/app/seller/register/page.tsx");
-  assert.match(storefront, /className="market-announcement-service-track"[\s\S]*?href="\/seller\/register" className="market-announcement-service-action">Start/);
-  assert.match(sellerRegisterRoute, /redirect\("\/seller\/onboarding"\)/);
+  assert.match(storefront, /trackClassName="market-announcement-service-track"[\s\S]*?href="\/sell" className="market-announcement-service-action"/);
+  assert.doesNotMatch(storefront, /href="\/seller\/register"/);
+  assert.match(sellerRegisterRoute, /redirect\("\/sell"\)/);
 });
 
 
 test("homepage footer uses the approved compact marketplace layout and responsive brand marks", () => {
-  const footerStart = storefront.indexOf('<footer id="help"');
-  const footerEnd = storefront.indexOf("</footer>", footerStart);
-  const disabledGuardStart = storefront.lastIndexOf("{false && (", footerStart);
+  const footerFile = readFileSync(new URL("../src/components/MarketplaceFooter.tsx", import.meta.url), "utf8");
+  const footerStart = footerFile.indexOf('<footer id="help"');
+  const footerEnd = footerFile.indexOf("</footer>", footerStart);
+  const footerCallIndex = storefront.indexOf("<MarketplaceFooter");
+  const disabledGuardStart = storefront.lastIndexOf("{false && (", footerCallIndex);
   const disabledGuardEnd = storefront.indexOf("</>\n      )}", disabledGuardStart);
   assert.ok(footerStart >= 0 && footerEnd > footerStart, "homepage footer markup must exist");
-  assert.ok(disabledGuardStart < 0 || disabledGuardEnd < footerStart, "homepage footer must not be inside the disabled legacy storefront guard");
-  assert.doesNotMatch(storefront.slice(footerStart, footerEnd), /action="mailto:[^"]+"[^>]*method="get"/, "newsletter must not use a mailto GET form");
-  assert.match(storefront.slice(footerStart, footerEnd), /kejetia-newsletter-email-link/);
-  assert.doesNotMatch(storefront.slice(footerStart, footerEnd), /className="sr-only"/);
-  assert.match(storefront, /className="footer footer-premium kejetia-approved-footer"/);
-  assert.match(storefront, /aria-labelledby="kejetia-footer-customer"/);
-  assert.match(storefront, /aria-labelledby="kejetia-footer-vendors"/);
-  assert.match(storefront, /aria-labelledby="kejetia-footer-payment"/);
-  assert.match(storefront, /aria-labelledby="kejetia-footer-newsletter-title"/);
-  assert.match(storefront, /cdn\.simpleicons\.org\/whatsapp\/25D366/);
-  assert.match(storefront, /cdn\.simpleicons\.org\/facebook\/1877F2/);
-  assert.match(storefront, /cdn\.simpleicons\.org\/x\/FFFFFF/);
-  assert.match(storefront, /cdn\.simpleicons\.org\/tiktok\/FFFFFF/);
-  assert.match(storefront, /cdn\.simpleicons\.org\/instagram\/E4405F/);
-  assert.match(storefront, /cdn\.simpleicons\.org\/linkedin\/0A66C2/);
-  assert.match(storefront, /kejetia-payment-mtn/);
-  assert.match(storefront, /kejetia-payment-telecel/);
-  assert.match(storefront, /kejetia-payment-at/);
-  const publicFooter = storefront.slice(storefront.indexOf('<footer id="help"'), storefront.indexOf('</footer>', storefront.indexOf('<footer id="help"')));
-  assert.match(publicFooter, /aria-label="Paystack"/);
-  assert.match(publicFooter, /aria-label="Flutterwave"/);
+  assert.ok(disabledGuardStart < 0 || disabledGuardEnd < footerCallIndex, "homepage footer must not be inside the disabled legacy storefront guard");
+  assert.doesNotMatch(footerFile.slice(footerStart, footerEnd), /action="mailto:[^"]+"[^>]*method="get"/, "newsletter must not use a mailto GET form");
+  assert.match(footerFile.slice(footerStart, footerEnd), /kejetia-newsletter-email-link/);
+  assert.doesNotMatch(footerFile.slice(footerStart, footerEnd), /className="sr-only"/);
+  assert.match(storefront, /<MarketplaceFooter\b/);
+  assert.match(footerFile, /className="footer footer-premium kejetia-approved-footer"/);
+  assert.match(footerFile, /aria-labelledby="kejetia-footer-customer"/);
+  assert.match(footerFile, /aria-labelledby="kejetia-footer-vendors"/);
+  assert.match(footerFile, /aria-labelledby="kejetia-footer-payment"/);
+  assert.match(footerFile, /aria-labelledby="kejetia-footer-newsletter-title"/);
+  assert.doesNotMatch(footerFile, /cdn\.simpleicons\.org/, "footer logos must not load from another website");
+  assert.match(footerFile, /<SocialBrandIcon brand="whatsapp"/);
+  assert.match(footerFile, /<SocialBrandIcon brand="facebook"/);
+  assert.match(footerFile, /<SocialBrandIcon brand="x"/);
+  assert.match(footerFile, /<SocialBrandIcon brand="tiktok"/);
+  assert.match(footerFile, /<SocialBrandIcon brand="instagram"/);
+  assert.match(footerFile, /<SocialBrandIcon brand="linkedin"/);
+  assert.match(footerFile, /kejetia-payment-mtn/);
+  assert.match(footerFile, /kejetia-payment-telecel/);
+  assert.match(footerFile, /kejetia-payment-at/);
+  const publicFooter = footerFile.slice(footerStart, footerEnd);
+  assert.doesNotMatch(publicFooter, /paystack|flutterwave/i, "the footer must not list Paystack or Flutterwave");
+  assert.match(publicFooter, /<PaymentBrandLogo brand="mtn"/);
+  assert.match(publicFooter, /<PaymentBrandLogo brand="visa"/);
+  assert.match(publicFooter, /<PaymentBrandLogo brand="mastercard"/);
   assert.match(publicFooter, /aria-label="MTN Mobile Money"/);
   assert.match(publicFooter, /aria-label="Telecel Cash"/);
   assert.match(publicFooter, /aria-label="AT Money"/);

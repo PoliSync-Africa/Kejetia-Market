@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import WorkspaceMenuContent from "./WorkspaceMenuContent";
+import WorkspaceMenuHeader from "./WorkspaceMenuHeader";
 import { usePathname } from "next/navigation";
 import {
-  Menu, X, ShieldCheck, PackageCheck, Languages, Fingerprint,
-  Store, Sparkles, Headphones, Building2, Home, LayoutDashboard,
-  WalletCards, Megaphone, Scale, LockKeyhole, KeyRound, ClipboardList, Package, Settings, Activity, ReceiptText
+  Menu, ShieldCheck, PackageCheck, Languages, Fingerprint,
+  Store, Home, LayoutDashboard,
+  WalletCards, Megaphone, LockKeyhole, KeyRound, ClipboardList, Package, Settings, Activity
 } from "lucide-react";
 
 type AccessMode = "checking" | "general" | "super-admin" | "staff";
@@ -34,6 +36,13 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
     window.addEventListener("kejetia:language-change", onLanguageChange);
     return () => window.removeEventListener("kejetia:language-change", onLanguageChange);
   }, [initialLanguage]);
+
+  // The mobile bottom bar's Menu button opens this same menu on inner pages.
+  useEffect(() => {
+    const openMenu = () => setOpen(true);
+    window.addEventListener("kejetia:open-workspace-menu", openMenu);
+    return () => window.removeEventListener("kejetia:open-workspace-menu", openMenu);
+  }, []);
 
   function changeLanguage(value: string) {
     if (value !== "en" && value !== "tw" && value !== "fr") return;
@@ -79,14 +88,12 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
     { id: "super-admin-home", href: "/super-admin", label: "Home", icon: Home },
     { id: "super-admin-overview", href: "/super-admin", label: "Dashboard overview", icon: LayoutDashboard },
     { id: "super-admin-staff", href: "/admin/staff", label: "Accounts & staff", icon: ShieldCheck },
-    { id: "super-admin-finance", href: "/admin/finance", label: "Marketplace finance", icon: WalletCards },
-    { id: "super-admin-reconciliation", href: "/admin/reconciliation", label: "Seller reconciliation", icon: ReceiptText },
+    { id: "super-admin-finance", href: "/admin/finance", label: "Vendor subscriptions & revenue", icon: WalletCards },
     { id: "super-admin-advertising", href: "/admin/advertising", label: "Advertising review", icon: Megaphone },
-    { id: "super-admin-disputes", href: "/super-admin/disputes", label: "Order disputes", icon: Scale },
     { id: "super-admin-step-up", href: "/super-admin/step-up", label: "Password & authenticator verification", icon: LockKeyhole },
     { id: "super-admin-sellers", href: "/admin/accounts", label: "Seller applications", icon: Store },
     { id: "super-admin-products", href: "/admin/products", label: "Products & inventory", icon: Package },
-    { id: "super-admin-orders", href: "/admin/orders", label: "Orders & fulfilment", icon: PackageCheck },
+    { id: "super-admin-orders", href: "/admin/orders", label: "Historical order records", icon: PackageCheck },
     { id: "super-admin-settings", href: "/admin/settings", label: "Platform settings", icon: Settings },
     { id: "super-admin-health", href: "/super-admin/system-health", label: "System health", icon: Activity },
     { id: "super-admin-audit-logs", href: "/admin/audit-logs", label: "Audit & security", icon: ClipboardList }
@@ -109,11 +116,11 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
         <Menu size={24} strokeWidth={2.2} />
       </button>
       {open && (
-        <nav id="global-workspace-panel" className="global-workspace-panel" aria-label={accessMode === "super-admin" || accessMode === "staff" ? "Administrative dashboard menu" : "Kejetia workspace"}>
-          <div className="global-workspace-heading">
-            <span>{accessMode === "super-admin" ? "SUPER ADMIN DASHBOARD" : accessMode === "staff" ? "ADMIN DASHBOARD" : "KEJETIA WORKSPACE"}</span>
-            <button type="button" aria-label="Close workspace menu" onClick={close}><X size={17} /></button>
-          </div>
+        <nav id="global-workspace-panel" className="global-workspace-panel workspace-menu-panel-grouped" aria-label={accessMode === "super-admin" || accessMode === "staff" ? "Administrative dashboard menu" : "Kejetia workspace"}>
+          <WorkspaceMenuHeader
+            label={accessMode === "super-admin" ? "SUPER ADMIN DASHBOARD" : accessMode === "staff" ? "ADMIN DASHBOARD" : "KEJETIA WORKSPACE"}
+            onClose={close}
+          />
           {accessMode === "checking" ? (
             <p role="status" style={{ padding: "10px 14px", margin: 0 }}>Checking account access…</p>
           ) : accessMode === "super-admin" ? (
@@ -127,20 +134,9 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
               return <Link href={item.href} key={item.id} onClick={close}><Icon size={17} /> {item.label}</Link>;
             }) : <p role="status" style={{ padding: "10px 14px", margin: 0 }}>No dashboard items are assigned to this staff account.</p>
           ) : (
-            <>
-              <Link href="/" onClick={close}><Home size={17} /> Home</Link>
-              <Link href="/advertise" onClick={close}><Building2 size={17} /> Company account</Link>
-              <Link href="/seller" onClick={close}><Store size={17} /> Seller account</Link>
-              <Link href="/settings" onClick={close}><ShieldCheck size={17} /> Settings &amp; security</Link>
-              <Link href="/orders" onClick={close}><PackageCheck size={17} /> Track my orders</Link>
-              <Link href="/direct-deals" onClick={close}><KeyRound size={17} /> Retrieve a direct deal</Link>
-              <Link href="/advertiser/signup" onClick={close}><Sparkles size={17} /> Advertise with us</Link>
-              <Link href="/privacy" onClick={close}><ShieldCheck size={17} /> Privacy policy</Link>
-              <Link href="/terms" onClick={close}><PackageCheck size={17} /> Terms &amp; conditions</Link>
-              <Link href="/help" onClick={close}><Headphones size={17} /> Help centre &amp; support</Link>
-            </>
+            <WorkspaceMenuContent onNavigate={close} />
           )}
-          <div className="global-workspace-settings">
+          {(accessMode === "super-admin" || accessMode === "staff") && <div className="global-workspace-settings">
             <label><Languages size={17} /><span>Language</span><select aria-label="Workspace language" value={language} onChange={event => changeLanguage(event.target.value)}><option value="en">English</option><option value="tw">Asante Twi</option><option value="fr">Français</option></select></label>
             <Link href="/settings/language" onClick={close}><Languages size={17} /> Language preferences</Link>
             {accessMode === "super-admin" ? (
@@ -153,7 +149,7 @@ export default function GlobalWorkspaceMenu(props: { accessMode: AccessMode; sta
                 <Link href="/forgot-password" onClick={close}><KeyRound size={17} /> Password recovery</Link>
               </>
             )}
-          </div>
+          </div>}
         </nav>
       )}
       </div>

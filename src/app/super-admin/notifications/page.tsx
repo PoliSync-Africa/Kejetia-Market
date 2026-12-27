@@ -16,11 +16,11 @@ const sections = [
  ]},
  { title: "Reports & intelligence", description: "Open reporting dashboards and marketplace performance insights.", links: [
   { label: "Reports & analytics", detail: "Marketplace performance, search visibility and AI insights", href: "/super-admin/analytics", icon: BarChart3 },
-  { label: "Finance reports", detail: "Paid orders, platform fees and seller net totals", href: "/admin/finance", icon: WalletCards },
-  { label: "Order disputes", detail: "Review buyer disputes and record decisions", href: "/super-admin/disputes", icon: FileText }
+  { label: "Vendor subscriptions & revenue", detail: "Verified subscription payments and preserved historical financial records", href: "/admin/finance", icon: WalletCards },
+  { label: "Historical order records", detail: "Inspect legacy order records for audit purposes; new buyer-vendor sales are arranged directly", href: "/admin/orders", icon: FileText }
  ]},
  { title: "Marketplace updates & operations", description: "Check operational queues and campaign activity that may need attention.", links: [
-  { label: "Orders & fulfilment", detail: "Monitor order processing and exceptions", href: "/admin/orders", icon: RefreshCw },
+  { label: "Historical order records", detail: "Review legacy order and fulfilment records without implying a new Kejetia checkout", href: "/admin/orders", icon: RefreshCw },
   { label: "Promotions & advertising", detail: "Review campaign submissions and advertising operations", href: "/super-admin/advertising", icon: Megaphone },
   { label: "Products & inventory", detail: "Review listings, categories, discounts and moderation", href: "/admin/products", icon: PackageCheck }
  ]}

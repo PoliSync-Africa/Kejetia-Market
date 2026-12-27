@@ -5,6 +5,8 @@ import { getDatabase } from "@/lib/mongodb";
 import { canUseAdvertiserSelfService } from "@/lib/role-permissions.mjs";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { isValidStoredCampaignCreative } from "@/lib/campaign-media";
+import { isBoostCampaign } from "@/lib/kejetia-assist-rules.mjs";
+import { ADS_FROZEN_MESSAGE, isAdvertisingFrozen } from "@/lib/advertising-account";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +31,7 @@ export async function POST(request: Request) {
   if (!secret) return NextResponse.json({ error: "Paystack checkout is not configured." }, { status: 503 });
 
   const db = await getDatabase();
+  if (await isAdvertisingFrozen(db, user._id)) return NextResponse.json({ error: ADS_FROZEN_MESSAGE }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const campaigns = db.collection("advertising_campaigns");
   const campaign = await campaigns.findOne({ _id: new ObjectId(campaignId), advertiserUserId: user._id });
   if (!campaign) return NextResponse.json({ error: "Campaign not found for this business account." }, { status: 404 });
@@ -49,6 +52,8 @@ export async function POST(request: Request) {
     if (typeof campaign.creativeText !== "string" || !campaign.creativeText.trim() || campaign.creativeText.length > 180 || (typeof campaign.creativeUrl === "string" && campaign.creativeUrl)) {
       return NextResponse.json({ error: "The top-carousel text must be present and no longer than 180 characters before payment." }, { status: 409 });
     }
+  } else if (isBoostCampaign(campaign)) {
+    // A boost shows the vendor's own live listing, so it carries no uploaded image.
   } else if (typeof campaign.creativeUrl !== "string" || !isValidStoredCampaignCreative(campaign.creativeUrl, user._id.toString())) {
     return NextResponse.json({ error: "Upload a valid campaign image through Kejetia Market before payment. The image must be stored in your account's approved R2 campaign folder." }, { status: 409 });
   }

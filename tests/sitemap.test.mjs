@@ -32,7 +32,7 @@ test("sitemap metadata route lists canonical public information pages", () => {
 });
 
 test("robots explicitly allow public vendor discovery and exact noindex utility pages to search crawlers", () => {
-  assert.ok(robots.includes('const publicVendorPaths = ["/", "/seller/onboarding", "/seller-guide", "/seller-policies"]'));
+  assert.ok(robots.includes('const publicVendorPaths = ["/", "/jobs", "/seller/onboarding", "/seller-guide", "/seller-policies"]'));
   assert.ok(robots.includes('const noindexLandingPaths = ["/workspace$", "/seller$", "/settings$"]'));
   assert.ok(robots.includes('"/seller/"'), "Nested vendor workspace routes must remain disallowed");
 
@@ -60,4 +60,33 @@ test("sitemap remains an exact public read-only discovery endpoint", () => {
   assert.match(middleware, /"\/sitemap\.xml"/);
   assert.match(middleware, /\["GET", "HEAD"\]\.includes\(request\.method\.toUpperCase\(\)\)/);
   assert.match(middleware, /PUBLIC_DISCOVERY_PATHS\.has\(pathname\)/);
+});
+
+
+test("only live, paid, published job vacancies are exposed for search indexing", () => {
+  assert.match(sitemap, /async function getPublicJobListings/);
+  assert.match(sitemap, /collection\("job_vacancies"\)/);
+  assert.match(sitemap, /status:\s*"published"/);
+  assert.match(sitemap, /paymentStatus:\s*"verified"/);
+  assert.match(sitemap, /expiresAt:\s*\{\s*\$gt:\s*now\s*\}/);
+  assert.match(sitemap, /jobEntries/);
+  assert.match(sitemap, /\/jobs\//);
+});
+
+test("individual job detail pages expose safe public metadata and JobPosting structured data", () => {
+  const jobPage = read("../src/app/jobs/[id]/page.tsx");
+  assert.match(jobPage, /export async function generateMetadata/);
+  assert.match(jobPage, /application\/ld\+json/);
+  assert.match(jobPage, /JobPosting/);
+  assert.match(jobPage, /paymentStatus:\s*"verified"/);
+  assert.match(jobPage, /status:\s*"published"/);
+  assert.match(jobPage, /expiresAt:\s*\{\s*\$gt:\s*now\s*\}/);
+  assert.match(jobPage, /index:\s*true/);
+  assert.doesNotMatch(jobPage, /ownerId|paymentReference|applicantIds|privateNotes|customerEmail|authorizationCode/);
+});
+
+test("public job cards link to their canonical indexable detail pages", () => {
+  const jobsPage = read("../src/app/jobs/page.tsx");
+  assert.ok(jobsPage.includes("encodeURIComponent(job.id)"));
+  assert.ok(jobsPage.includes('className="jobs-vacancy-title-link"'));
 });

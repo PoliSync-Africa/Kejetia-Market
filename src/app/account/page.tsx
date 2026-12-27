@@ -4,6 +4,8 @@ import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import MarketplaceImage from "@/components/MarketplaceImage";
 import { prepareImageFileForUpload } from "@/lib/image-client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import AuthModeToggle from "@/components/AuthModeToggle";
 import { canReviewAdvertising, canManageStaff } from "@/lib/role-permissions.mjs";
 import { formatGhanaMobileInput, normalizeGhanaMobilePhone } from "@/lib/ghana-mobile";
 import { Camera, Copy, Share2, LogIn, LogOut, ShoppingBag, ShieldCheck, Store, UserRound, Megaphone, Eye, EyeOff, CheckCircle2, Circle } from "lucide-react";
@@ -14,6 +16,7 @@ type BusinessType = "retail" | "wholesale" | "suppliers" | "manufacturers";
 type SellerDocuments = { cardFront: File | null; cardBack: File | null; passportPhoto: File | null };
 
 export default function AccountPage() {
+  const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [form, setForm] = useState({ firstName: "", surname: "", identifier: "", email: "", phone: "", password: "", confirmPassword: "", dateOfBirth: "", ghanaCardNumber: "", businessType: "retail" as BusinessType, sellerConsent: false, legalConsent: false, ghanaPostGpsAddress: "", shopLocation: "", townCity: "", storeName: "", description: "", country: "Ghana", region: "", businessCertificateNumber: "" });
   const [signupAccountType] = useState<"buyer" | "seller">("buyer");
@@ -29,20 +32,14 @@ export default function AccountPage() {
   const [busy, setBusy] = useState(false);
   const [contactVerificationBusy, setContactVerificationBusy] = useState(false);
   const [emailVerificationCode, setEmailVerificationCode] = useState("");
-  const [phoneVerificationCode, setPhoneVerificationCode] = useState("");
   const [emailVerificationChallengeId, setEmailVerificationChallengeId] = useState("");
   const [emailVerificationToken, setEmailVerificationToken] = useState("");
-  const [phoneVerificationChallengeId, setPhoneVerificationChallengeId] = useState("");
-  const [phoneVerificationToken, setPhoneVerificationToken] = useState("");
   const [emailVerified, setEmailVerified] = useState(false);
-  const [phoneVerified, setPhoneVerified] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [profileLinkMessage, setProfileLinkMessage] = useState("");
   const [pendingPhoto, setPendingPhoto] = useState<string | null>(null);
   const photoInput = useRef<HTMLInputElement>(null);
   const isValidSignupEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
-  const hasSignupPhone = form.phone.trim().length > 0;
-  const isValidSignupPhone = !hasSignupPhone || normalizeGhanaMobilePhone(form.phone) !== null;
   const passwordRequirements = [
     { label: "8–128 characters", met: form.password.length >= 8 && form.password.length <= 128 },
     { label: "At least one uppercase letter (A–Z)", met: /[A-Z]/.test(form.password) },
@@ -67,15 +64,14 @@ export default function AccountPage() {
     const requestedReturnToForSignup = params.get("returnTo");
     const requestedReasonParam = params.get("authReason") || "";
     const requestedReasonForSignup = allowedAuthReasons.includes(requestedReasonParam) ? requestedReasonParam : null;
-    const allowedReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"];
-    const safeReturnToForSignup = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"].includes(requestedReturnToForSignup || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnToForSignup || "") ? requestedReturnToForSignup : null;
+    const safeReturnToForSignup = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(requestedReturnToForSignup || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnToForSignup || "") ? requestedReturnToForSignup : null;
     setSignupContinuation(safeReturnToForSignup ? `/signup?returnTo=${encodeURIComponent(safeReturnToForSignup)}${requestedReasonForSignup ? `&authReason=${encodeURIComponent(requestedReasonForSignup)}` : ""}` : "/signup");
     if (params.get("google") === "mfa-required") {
       window.location.replace("/account/mfa");
       return;
     }
     if (params.get("accountType") === "seller" || params.get("continue") === "seller") {
-      window.location.replace("/seller/onboarding");
+      window.location.replace("/sell");
       return;
     }
     if (params.get("mode") === "signup") {
@@ -103,7 +99,7 @@ export default function AccountPage() {
         const authenticatedUser = response.ok && data.authenticated === true && data.user ? data.user : null;
         setUser(authenticatedUser);
         if (authenticatedUser && new URLSearchParams(window.location.search).get("continue") === "seller") {
-          window.location.replace(authenticatedUser.role === "seller" ? "/seller" : "/seller/onboarding");
+          window.location.replace(authenticatedUser.role === "seller" ? "/seller" : "/sell");
         }
       } catch {
         if (active && requestId === latestRequest) setUser(null);
@@ -158,32 +154,11 @@ export default function AccountPage() {
       const response = await fetch("/api/seller/email-verification/verify", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store", body: JSON.stringify({ email: form.email.trim(), challengeId: emailVerificationChallengeId, code: emailVerificationCode }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data.verified !== true || typeof data.verificationToken !== "string") throw new Error(data.error || "Email verification failed.");
-      setEmailVerificationToken(data.verificationToken); setEmailVerified(true); setPhoneVerified(false); setPhoneVerificationToken(""); setPhoneVerificationChallengeId(""); setMessage("Email address verified successfully.");
+      setEmailVerificationToken(data.verificationToken); setEmailVerified(true); setMessage("Email address verified successfully.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Email verification failed."); }
     finally { setContactVerificationBusy(false); }
   }
 
-  async function requestPhoneCode() {
-    setContactVerificationBusy(true); setMessage("");
-    try {
-      const response = await fetch("/api/seller/phone-verification/request", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store", body: JSON.stringify({ email: form.email.trim(), phone: form.phone.trim(), emailVerificationChallengeId, emailVerificationToken }) });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || typeof data.challengeId !== "string") throw new Error(data.error || "Could not send the mobile verification code.");
-      setPhoneVerificationChallengeId(data.challengeId); setPhoneVerificationToken(""); setPhoneVerificationCode(""); setPhoneVerified(false); setMessage(data.message || "Mobile verification code sent.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not send the mobile verification code."); }
-    finally { setContactVerificationBusy(false); }
-  }
-
-  async function verifyPhoneCode() {
-    setContactVerificationBusy(true); setMessage("");
-    try {
-      const response = await fetch("/api/seller/phone-verification/verify", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store", body: JSON.stringify({ challengeId: phoneVerificationChallengeId, code: phoneVerificationCode }) });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || data.verified !== true || typeof data.verificationToken !== "string") throw new Error(data.error || "Mobile verification failed.");
-      setPhoneVerificationToken(data.verificationToken); setPhoneVerified(true); setMessage("Mobile number verified successfully.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Mobile verification failed."); }
-    finally { setContactVerificationBusy(false); }
-  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (mode === "signup") {
@@ -232,8 +207,6 @@ export default function AccountPage() {
           phone: form.phone,
           emailVerificationChallengeId,
           emailVerificationToken,
-          phoneVerificationChallengeId,
-          phoneVerificationToken,
           password: form.password,
           accountType: "seller",
           businessType: sellerDetails.businessType,
@@ -274,8 +247,6 @@ export default function AccountPage() {
           phone: form.phone,
           emailVerificationChallengeId,
           emailVerificationToken,
-          phoneVerificationChallengeId,
-          phoneVerificationToken,
           password: form.password,
           dateOfBirth: form.dateOfBirth,
           accountType: "buyer",
@@ -294,14 +265,14 @@ export default function AccountPage() {
       const data = await response.json().catch(() => ({}));
       if (mode === "signin" && data.mfaRequired === true) {
         const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
-        const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
-        window.location.assign(safeReturnTo ? "/account/mfa?returnTo=" + encodeURIComponent(safeReturnTo) : "/account/mfa");
+        const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
+        router.push(safeReturnTo ? "/account/mfa?returnTo=" + encodeURIComponent(safeReturnTo) : "/account/mfa");
         return;
       }
       if (data.requiresEmailVerification === true) {
         const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
-        const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
-        window.location.assign(`/verify-email?email=${encodeURIComponent(data.email || form.email || form.identifier)}${safeReturnTo ? `&returnTo=${encodeURIComponent(safeReturnTo)}` : ""}`);
+        const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
+        router.push(`/verify-email?email=${encodeURIComponent(data.email || form.email || form.identifier)}${safeReturnTo ? `&returnTo=${encodeURIComponent(safeReturnTo)}` : ""}`);
         return;
       }
 
@@ -327,26 +298,26 @@ export default function AccountPage() {
 
       const continueToSeller = new URLSearchParams(window.location.search).get("continue") === "seller";
       if (continueToSeller && (mode === "signin" || mode === "signup")) {
-        window.location.assign(data.user?.role === "seller" ? "/seller" : "/seller/onboarding");
+        router.push(data.user?.role === "seller" ? "/seller" : "/sell");
         return;
       }
       const redirectParams = new URLSearchParams(window.location.search);
       const requestedReturnTo = redirectParams.get("returnTo");
-        const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
+        const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(requestedReturnTo || "") || /^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i.test(requestedReturnTo || "") ? requestedReturnTo : null;
       if (safeReturnTo) {
-        window.location.assign(safeReturnTo);
+        router.push(safeReturnTo);
         return;
       }
       if (mode === "signup" && signupAccountType === "seller") {
-        window.location.assign("/seller");
+        router.push("/seller");
         return;
       }
       if (mode === "signup") {
-        window.location.assign("/");
+        router.push("/");
         return;
       }
       if (mode === "signin" && data.user?.advertiserAccount) {
-        window.location.assign("/advertise");
+        router.push("/advertise");
         return;
       }
       setMessage((current) => current || data.message || "Welcome to Kejetia Online Mall.");
@@ -452,7 +423,7 @@ export default function AccountPage() {
     }
   }
 
-  return <main className={`app-page ${!authLoading && !user ? "account-auth-wallpaper" : ""}`}>
+  return <main className={`app-page kj-auth-screen ${!authLoading && !user ? "account-auth-wallpaper" : ""}`}>
     <div className="app-shell">
       <div className="account-layout">
         <section className="account-intro">
@@ -480,15 +451,17 @@ export default function AccountPage() {
             <div className="account-actions">
               <Link className="button button-primary" href="/?saved=1">View saved items</Link>
               <Link className="button button-soft" href="/orders">My orders</Link>
-              {user.role === "buyer" && <Link className="button button-soft" href="/seller/register"><Store size={16} /> Apply to become a seller</Link>}
+              {user.role === "buyer" && <Link className="button button-soft" href="/sell"><Store size={16} /> Start selling</Link>}
               <Link className="button button-soft" href="/settings">Settings</Link>
-              {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/advertise"><Megaphone size={16} /> Business &amp; advertising portal</Link>}
+              {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/account/complaints"><ShieldCheck size={16} /> Complaints &amp; reports</Link>}
+              {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/advertise"><Megaphone size={16} /> Ads &amp; promotions</Link>}
               {canManageStaff(user.role) && <><Link className="button button-soft" href="/admin/staff"><ShieldCheck size={16} /> Staff access</Link><Link className="button button-soft" href="/admin/advertising"><Megaphone size={16} /> Advertising review</Link></>}
               {canReviewAdvertising(user.role, user.staffPermissions) && user.role !== "super_admin" && <Link className="button button-soft" href="/admin/advertising"><ShieldCheck size={16} /> Advertising review</Link>}
               {user.role === "seller" && <Link className="button button-soft" href="/seller"><Store size={16} /> Vendor Centre</Link>}
               <button className="button button-dark" onClick={signOut}><LogOut size={16} /> Sign out</button>
             </div>
           </> : <>
+            <AuthModeToggle active={mode} signInHref="/account" signUpHref={signupContinuation || "/signup"} busy={busy} />
             <h2>{mode === "signin" ? "Welcome back" : "Create your account"}</h2>
             <p className="muted">{mode === "signin" ? "Enter your email or phone number and password." : "Create an account to shop and manage orders."}</p>
 
@@ -512,9 +485,6 @@ export default function AccountPage() {
                         setEmailVerified(false);
                         setEmailVerificationChallengeId("");
                         setEmailVerificationToken("");
-                        setPhoneVerified(false);
-                        setPhoneVerificationChallengeId("");
-                        setPhoneVerificationToken("");
                       }}
                       type="email" autoComplete="email" inputMode="email" maxLength={254}
                       aria-describedby="signup-contact-guidance" required
@@ -526,17 +496,13 @@ export default function AccountPage() {
                       value={form.phone}
                       onChange={e => {
                         setForm({...form, phone:formatGhanaMobileInput(e.target.value)});
-                        setPhoneVerified(false);
-                        setPhoneVerificationChallengeId("");
-                        setPhoneVerificationToken("");
                       }}
                       type="tel" autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13}
                       placeholder="+233241234567 (optional)" aria-describedby="signup-contact-guidance"
-                      readOnly={phoneVerified}
                     />
                   </label>
                   <small id="signup-contact-guidance" className="muted form-grid-full">
-                    Email verification is required. Phone verification is optional; leave the number blank or verify it now, and you can verify it later in account settings.
+                    Email verification is required. A phone number is optional and is collected for contact only.
                   </small>
                   <div className="contact-verification-panel form-grid-full">
                       <div className="contact-verification-item">
@@ -550,22 +516,6 @@ export default function AccountPage() {
                               <div className="verification-code-row">
                                 <input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={emailVerificationCode} onChange={e => setEmailVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" />
                                 <button type="button" className="button button-primary" disabled={contactVerificationBusy || emailVerificationCode.length !== 6} onClick={verifyEmailCode}>Verify email</button>
-                              </div>
-                            )}
-                          </>
-                        )}
-                      </div>
-                      <div className="contact-verification-item">
-                        <strong>{phoneVerified ? "Mobile number verified" : "Verify Ghana mobile number (optional)"}</strong>
-                        {!phoneVerified && (
-                          <>
-                            <button type="button" className={`button ${hasSignupPhone && isValidSignupPhone ? "button-primary" : "button-soft"}`} disabled={contactVerificationBusy || !emailVerified || !hasSignupPhone || !isValidSignupPhone} onClick={requestPhoneCode}>
-                              {contactVerificationBusy ? "Please wait…" : phoneVerificationChallengeId ? "Resend mobile code" : "Send mobile code"}
-                            </button>
-                            {phoneVerificationChallengeId && (
-                              <div className="verification-code-row">
-                                <input aria-label="Mobile verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={phoneVerificationCode} onChange={e => setPhoneVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" />
-                                <button type="button" className="button button-primary" disabled={contactVerificationBusy || phoneVerificationCode.length !== 6} onClick={verifyPhoneCode}>Verify mobile</button>
                               </div>
                             )}
                           </>
@@ -628,8 +578,8 @@ export default function AccountPage() {
               </p>
               {mode === "signup" && <section className="seller-invitation" aria-labelledby="seller-invitation-heading" style={{ marginTop: 20, padding: 20, border: "2px solid var(--brand-orange-contrast)", borderRadius: 16, textAlign: "center" }}>
                 <h3 id="seller-invitation-heading">Want to sell on Kejetia Online Mall?</h3>
-                <p className="muted">Join our marketplace and start selling your products to customers.</p>
-                <Link className="button button-primary" href="/seller/onboarding" style={{ background: "var(--brand-orange-contrast)", border: "2px solid var(--brand-orange-contrast)", color: "#ffffff", justifyContent: "center" }}><Store size={16} /> Sign up as a vendor</Link>
+                <p className="muted">Use your existing Kejetia account to post a personal ad or set up an optional shop.</p>
+                <Link className="button button-primary" href="/sell" style={{ background: "var(--brand-orange-contrast)", border: "2px solid var(--brand-orange-contrast)", color: "#ffffff", justifyContent: "center" }}><Store size={16} /> Post an ad</Link>
               </section>}
             </form>
           </>}

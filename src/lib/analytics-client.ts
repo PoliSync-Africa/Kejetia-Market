@@ -2,7 +2,7 @@
 
 import { normalizeAnalyticsPublicPath } from "@/lib/analytics-path-policy";
 
-export type MarketplaceAnalyticsEvent = "page_view" | "product_view" | "search" | "add_to_cart" | "begin_checkout" | "purchase" | "sign_up";
+export type MarketplaceAnalyticsEvent = "page_view" | "product_view" | "search" | "contact_click" | "add_to_cart" | "begin_checkout" | "purchase" | "sign_up";
 
 const PREFERENCES_KEY = "kejetia-cookie-preferences";
 const VISITOR_KEY = "kejetia-analytics-visitor";
@@ -52,6 +52,31 @@ export async function trackMarketplaceEvent(event: MarketplaceAnalyticsEvent) {
   } catch { /* Analytics must never interrupt shopping if storage or network is unavailable. */ }
 }
 
+
+export type VendorListingMetricEvent = "view" | "call" | "whatsapp" | "message";
+
+export async function trackVendorListingEvent(productId: string, event: VendorListingMetricEvent) {
+  if (typeof window === "undefined" || !/^[a-f0-9]{24}$/i.test(productId)) return;
+  if (!consented()) {
+    clearAnalyticsIdentifiers();
+    return;
+  }
+  try {
+    let visitorId = localStorage.getItem(VISITOR_KEY);
+    if (!visitorId) { visitorId = makeId(); localStorage.setItem(VISITOR_KEY, visitorId); }
+    const path = normalizeAnalyticsPublicPath(window.location.pathname || "/");
+    if (!path) return;
+    await fetch("/api/analytics/listing-event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      credentials: "same-origin",
+      keepalive: true,
+      body: JSON.stringify({ consent: true, productId, event, visitorId, path })
+    });
+  } catch {
+    // Listing analytics must never interrupt browsing or contact actions.
+  }
+}
 
 export async function trackAdvertisingEvent(campaignId: string, event: "impression" | "click") {
   if (typeof window === "undefined" || !/^[a-f0-9]{24}$/i.test(campaignId)) return;

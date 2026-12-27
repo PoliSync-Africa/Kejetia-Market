@@ -19,21 +19,16 @@ test("premium carousel themes use charcoal, white and orange, not red background
   const css = await readFile(new URL("../src/app/premium-interface-polish.css", import.meta.url), "utf8");
   assert.match(css, /\.fresh-home-card--charcoal\s*\{\s*background:\s*#262626/);
   assert.match(css, /\.fresh-home-card--white\s*\{\s*background:\s*#ffffff/);
-  assert.match(css, /\.fresh-home-card--white \.fresh-home-card-copy > b\s*\{[\s\S]*?background:\s*#ff5a00/);
+  assert.match(css, /\.fresh-home-card--white \.fresh-home-card-copy > b\s*\{[\s\S]*?background:\s*#f36f21/);
   assert.match(css, /\.product-card\s*\{[\s\S]*?background:\s*#ffffff/);
   assert.match(css, /\.product-badge\.discount-percentage-badge\s*\{\s*background:\s*#c62828/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
 
-test("demo catalogue contains exactly 10 curated labelled samples and preserves the safe fallback gate", async () => {
+test("public catalogue does not synthesize products when there are no approved real listings", async () => {
   const api = await readFile(new URL("../src/app/api/products/route.ts", import.meta.url), "utf8");
-  assert.match(api, /Array\.from\(\{ length: 10 \}/);
-  assert.match(api, /description: "Demo"/);
-  assert.match(api, /seller: "Demo"/);
-  assert.match(api, /sellerStoreName: "Demo"/);
-  assert.match(api, /const canUseDemoCatalogue = !query && !category && !businessType && !brand/);
-  assert.match(api, /if \(total === 0 && canUseDemoCatalogue\) return demoCatalogueResponse\(limit, offset\);/);
-  assert.match(api, /const hasMore = nextOffset < DEMO_CATALOGUE_PRODUCTS.length/);
-  assert.match(api, /length: 10/);
-  assert.match(api, /nextOffset: hasMore \? nextOffset : null/);
+  assert.doesNotMatch(api, /DEMO_CATALOGUE|demoCatalogueResponse|canUseDemoCatalogue|source: "demo"|isDemo: true/);
+  assert.match(api, /items: \[\]/);
+  assert.match(api, /source: "database"/);
+  assert.match(api, /Catalogue is temporarily unavailable/);
 });

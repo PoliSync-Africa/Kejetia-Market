@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { collectPrivateSellerDocumentKeys } from "../src/lib/seller-private-document-keys.mjs";
+import { collectComplaintEvidenceKeys, collectPrivateSellerDocumentKeys } from "../src/lib/seller-private-document-keys.mjs";
 
 const OWNER = "0123456789abcdef01234567";
 const OTHER_OWNER = "89abcdef0123456701234567";
@@ -73,4 +73,19 @@ test("scheduled deletion removes owned private objects before it deletes seller 
   assert.match(route, /private_document_key_unscoped/);
   assert.match(route, /private_document_storage_not_configured/);
   assert.match(route, /private_document_deletion_failed/);
+});
+
+test("account deletion removes only the complaint photos the deleted person uploaded", () => {
+  const mine = `complaint-evidence/${OWNER}/a1.jpg`;
+  const keys = collectComplaintEvidenceKeys([
+    { evidenceKeys: [mine, mine, `complaint-evidence/${OTHER_OWNER}/b1.jpg`, `complaint-evidence/${OWNER}/../${OTHER_OWNER}/c.jpg`, `seller-verification/${OWNER}/card.jpg`, 7] },
+    { evidenceKeys: "not-a-list" },
+    null,
+  ], OWNER);
+  assert.deepEqual(keys, [mine]);
+  assert.deepEqual(collectComplaintEvidenceKeys(undefined, OWNER), []);
+
+  const route = read("../src/app/api/cron/purge-scheduled-account-deletions/route.ts");
+  assert.ok(route.indexOf("collectComplaintEvidenceKeys(") < route.indexOf("new DeleteObjectCommand"));
+  assert.match(route, /evidenceKeys: \[\], evidenceRemovedAt: now/);
 });

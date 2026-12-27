@@ -4,6 +4,7 @@ import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client
 import { getCurrentUser } from "@/lib/auth";
 import { ImageProcessingError, MAX_IMAGE_UPLOAD_BYTES, normalizeImageBuffer } from "@/lib/image-processing";
 import { verifyGhanaCardNameAndDob } from "@/lib/seller-ghana-card-ai";
+import { resolveGhanaCardCheck } from "@/lib/seller-identity-review.mjs";
 import { createGhanaCardApplicantDetailsFingerprint } from "@/lib/seller-ghana-card-normalization";
 
 export const runtime = "nodejs";
@@ -95,6 +96,8 @@ export async function POST(request: Request) {
   }
   let ghanaCardAiModel = "";
   let ghanaCardApplicantDetailsFingerprint = "";
+  let ghanaCardAutomaticMatch = false;
+  let ghanaCardManualReviewReason: string | null = null;
   if (requestedType === "ghana-card-front") {
     const applicantFirstName = typeof form.get("applicantFirstName") === "string" ? String(form.get("applicantFirstName")).trim() : "";
     const applicantSurname = typeof form.get("applicantSurname") === "string" ? String(form.get("applicantSurname")).trim() : "";
@@ -103,29 +106,22 @@ export async function POST(request: Request) {
     if (!applicantFirstName || !applicantSurname || !/^\d{4}-\d{2}-\d{2}$/.test(applicantDateOfBirth) || !aiConsent) {
       return NextResponse.json({ error: "Provide your name, date of birth and consent to AI Ghana Card text verification before uploading the card front." }, { status: 400 });
     }
+    ghanaCardApplicantDetailsFingerprint = createGhanaCardApplicantDetailsFingerprint(user._id.toString(), applicantFirstName, applicantSurname, applicantDateOfBirth);
+    // The automatic text check never rejects a card: one it cannot confirm is
+    // saved and passed to a person for review instead.
+    let cardCheck;
     try {
       const match = await verifyGhanaCardNameAndDob(file, applicantFirstName, applicantSurname, applicantDateOfBirth);
       ghanaCardAiModel = match.model;
-      ghanaCardApplicantDetailsFingerprint = createGhanaCardApplicantDetailsFingerprint(user._id.toString(), applicantFirstName, applicantSurname, applicantDateOfBirth);
-      if (!match.nameMatch) {
-        return NextResponse.json({ error: "The name read from your Ghana Card does not match your registration name. Check and correct your first name and surname to match the card, then re-upload the card front. If your name is genuinely recorded differently, contact Kejetia Online Mall Support for help." }, { status: 422 });
-      }
-      if (!match.dateOfBirthMatch) {
-        return NextResponse.json({ error: "The date of birth read from your Ghana Card does not match the date you entered. Correct your date of birth to match the card, then re-upload the card front. If you believe the card was read incorrectly, upload a clearer image or contact Kejetia Online Mall Support." }, { status: 422 });
-      }
+      cardCheck = resolveGhanaCardCheck(match);
     } catch (error) {
-      const code = error instanceof Error ? error.message : "";
-      if (code === "GHANA_CARD_AI_NOT_CONFIGURED") {
-        return NextResponse.json({ error: "AI Ghana Card verification is not configured. Seller document upload is temporarily unavailable; please contact support." }, { status: 503 });
-      }
-      if (code === "GHANA_CARD_AI_UNREADABLE" || code === "GHANA_CARD_IMAGE_INVALID") {
-        return NextResponse.json({ error: "We couldn't read your Ghana Card clearly. Please re-upload a sharp, well-lit photo of the entire front of the card with no glare or cropped edges. If the error continues, check that your name and date of birth are entered exactly as printed, then contact Kejetia Online Mall Support for help." }, { status: 422 });
-      }
-      if (code === "GHANA_CARD_AI_QUOTA") {
-        return NextResponse.json({ error: "Ghana Card checking is temporarily busy. Your card has not been accepted. Please try uploading it again later; if this keeps happening, contact Kejetia Online Mall Support." }, { status: 503 });
-      }
-      return NextResponse.json({ error: "We couldn't complete Ghana Card checking because of a temporary service error. Your card has not been accepted. Please try again; if it happens again, contact Kejetia Online Mall Support and tell them 'Ghana Card verification error' so they can help you correct it." }, { status: 503 });
+      cardCheck = resolveGhanaCardCheck({ errorCode: error instanceof Error && error.message ? error.message : "GHANA_CARD_AI_UNAVAILABLE" });
     }
+    if (!cardCheck.accepted) {
+      return NextResponse.json({ error: "The Ghana Card front is not a usable picture. Upload a JPG, PNG or WebP photo of the card." }, { status: 422 });
+    }
+    ghanaCardAutomaticMatch = cardCheck.automaticMatch;
+    ghanaCardManualReviewReason = cardCheck.manualReviewReason;
   }
 
   const sourceBytes = Buffer.from(await file.arrayBuffer());
@@ -185,7 +181,10 @@ export async function POST(request: Request) {
               ghanaCardNumber: submittedGhanaCardNumber,
               identityVerificationStatus: "pending_review",
             } : {}),
-            ...(requestedType === "ghana-card-front" ? {
+            ...(requestedType === "ghana-card-front" && !ghanaCardAutomaticMatch ? {
+              ghanaCardManualReview: { reason: ghanaCardManualReviewReason || "automatic_check_unavailable", cardFrontKey: key, flaggedAt: new Date() },
+            } : {}),
+            ...(requestedType === "ghana-card-front" && ghanaCardAutomaticMatch ? {
               ghanaCardAiVerification: {
                 nameMatch: true,
                 dateOfBirthMatch: true,
@@ -197,7 +196,9 @@ export async function POST(request: Request) {
               }
             } : {}),
             updatedAt: new Date()
-          }
+          },
+          // A new card front replaces whichever earlier check result no longer applies.
+          ...(requestedType === "ghana-card-front" ? { $unset: ghanaCardAutomaticMatch ? { ghanaCardManualReview: "" } : { ghanaCardAiVerification: "" } } : {}),
         }
       : { $setOnInsert: { userId: user._id, createdAt: new Date() }, $addToSet: { businessDocumentKeys: key }, $set: { updatedAt: new Date() } };
     await db.collection("seller_profiles").updateOne({ userId: user._id }, profileUpdate, { upsert: true });

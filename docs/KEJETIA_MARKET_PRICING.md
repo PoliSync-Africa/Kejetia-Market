@@ -2,9 +2,10 @@
 
 ## Vendor subscription plans
 
-- Monthly vendor subscription: **GH₵100**.
-- Yearly vendor subscription: **GH₵1,050**.
-- Newly approved vendors receive a 30-day trial beginning at application approval. Existing vendors receive a one-time 30-day transition period anchored to the rollout date.
+- Introductory offer: **GH₵40 per month** for up to three paid months, charged one month at a time (GH₵120 instead of GH₵255). A missed month cannot be used later.
+- Standard monthly vendor subscription: **GH₵85**.
+- Annual vendor subscription: **GH₵960** (equivalent to GH₵80 per month).
+- Newly approved vendors receive a 30-day trial beginning when their first listing is approved. Existing vendors receive a one-time 30-day transition period anchored to the rollout date.
 - Paystack-confirmed payment is required to activate or renew a paid plan. Both trials and paid periods receive a seven-day advance renewal reminder.
 - There is no grace period after expiry. The shop and listings are hidden at expiry and restored only after verified renewal; manually paused or rejected listings are not restored automatically.
 - New successful sales have no platform commission. Preserve historical order, payment, payout, refund, and ledger records without retroactive repricing.

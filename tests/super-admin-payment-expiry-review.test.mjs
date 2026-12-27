@@ -27,13 +27,13 @@ test("review-note endpoint audits a note but cannot mark payment resolved or rel
   assert.match(post, /payment status remains unresolved/i);
 });
 
-test("payment-expiry review page enforces step-up MFA and is linked from the Super Admin dashboard", async () => {
+test("legacy payment-expiry review remains protected but is not promoted in the direct-sale Super Admin dashboard", async () => {
   const page = await read("../src/app/super-admin/payment-expiry-review/page.tsx");
   const dashboard = await read("../src/app/super-admin/page.tsx");
   const panel = await read("../src/app/super-admin/payment-expiry-review/PaymentExpiryReviewPanel.tsx");
   assert.match(page, /getCurrentSuperAdmin\(\{ requireRecentMfa: true \}\)/);
   assert.match(page, /\/super-admin\/step-up\?next=%2Fsuper-admin%2Fpayment-expiry-review/);
-  assert.match(dashboard, /\/super-admin\/payment-expiry-review/);
+  assert.doesNotMatch(dashboard, /href: "\/super-admin\/payment-expiry-review"/);
   assert.match(panel, /Record audit note/);
   assert.match(panel, /does not mark payment as paid\/failed, cancel an order, or release reserved inventory/);
 });

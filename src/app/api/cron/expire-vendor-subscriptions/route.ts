@@ -198,8 +198,8 @@ async function expireSubscriptions(request: Request) {
       await sendBrevoEmail({
         to: user.email,
         subject: "Kejetia Market vendor renewal reminder",
-        textContent: "Hello " + String(user.firstName || "Vendor") + ", your Kejetia Market " + label + " ends on " + endDate + ". Renew before expiry to keep your shop and listings visible. Monthly: GH₵100. Yearly: GH₵1,050.",
-        htmlContent: "<p>Hello " + safeName + ",</p><p>Your Kejetia Market " + label + " ends on <strong>" + endDate + "</strong>. Renew before expiry to keep your shop and listings visible.</p><p>Monthly: <strong>GH₵100</strong>. Yearly: <strong>GH₵1,050</strong>.</p>"
+        textContent: "Hello " + String(user.firstName || "Vendor") + ", your Kejetia Market " + label + " ends on " + endDate + ". Renew before expiry to keep your shop and listings visible. Eligible vendors pay an introductory GH₵40 per month for their first three paid months, charged one month at a time; the standard price is then GH₵85 per month. Annual plan: GH₵960 per year.",
+        htmlContent: "<p>Hello " + safeName + ",</p><p>Your Kejetia Market " + label + " ends on <strong>" + endDate + "</strong>. Renew before expiry to keep your shop and listings visible.</p><p>Eligible vendors pay an introductory <strong>GH₵40 per month</strong> for their first three paid months, charged one month at a time; the standard price is then <strong>GH₵85 per month</strong>. Annual plan: <strong>GH₵960 per year</strong>.</p>"
       });
       await db.collection("seller_profiles").updateOne(
         { _id: profile._id, "vendorSubscription.currentPeriodEndAt": endAt },

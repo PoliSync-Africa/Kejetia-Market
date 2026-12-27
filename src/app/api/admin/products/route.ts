@@ -3,10 +3,12 @@ import { ObjectId } from "mongodb";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
+import { vendorTrialWindow } from "@/lib/vendor-subscription-pricing.mjs";
 
 export const dynamic = "force-dynamic";
 const PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 100;
+const NO_STORE = { "Cache-Control": "no-store" };
 
 function escapeRegex(value: string) {
   return value.replace(/[.*+?^\u0024{}()|[\]\\]/g, "\\$&");
@@ -14,7 +16,7 @@ function escapeRegex(value: string) {
 
 export async function GET(request: Request) {
   const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
-  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: NO_STORE });
   const params = new URL(request.url).searchParams;
   const page = Number(params.get("page") || 1);
   const pageSize = Number(params.get("pageSize") || PAGE_SIZE);
@@ -33,11 +35,27 @@ export async function GET(request: Request) {
     filter.$or = conditions;
   }
   const db = await getDatabase();
+  try {
+    await db.collection("admin_audit_log").insertOne({
+      actorId: admin._id,
+      actorType: "super_admin",
+      action: "super_admin_product_list_viewed",
+      targetType: "product_collection",
+      statusFilter: status,
+      page,
+      pageSize,
+      hasSearchQuery: Boolean(q),
+      createdAt: new Date()
+    });
+  } catch {
+    return NextResponse.json({ error: "Product records are unavailable because access could not be audited." }, { status: 503, headers: NO_STORE });
+  }
   const [totalItems, products, counts] = await Promise.all([
     db.collection("products").countDocuments(filter),
     db.collection("products").find(filter, { projection: { name: 1, sku: 1, category: 1, price: 1, currency: 1, stock: 1, lowStockThreshold: 1, status: 1, sellerId: 1, sellerName: 1, storeName: 1, updatedAt: 1, createdAt: 1, images: 1, image: 1 } }).sort({ updatedAt: -1, _id: -1 }).skip((page - 1) * pageSize).limit(pageSize).toArray(),
     Promise.all(["active", "suspended", "pending_review", "removed"].map(async key => [key, await db.collection("products").countDocuments({ status: key })] as const))
   ]);
+
   return NextResponse.json({
     items: products.map(product => ({
       id: product._id.toString(),
@@ -56,12 +74,12 @@ export async function GET(request: Request) {
     })),
     counts: Object.fromEntries(counts),
     pagination: { page, pageSize, totalItems, totalPages: Math.ceil(totalItems / pageSize) }
-  }, { headers: { "Cache-Control": "no-store" } });
+  }, { headers: NO_STORE });
 }
 
 export async function PATCH(request: Request) {
   const admin = await getCurrentSuperAdmin({ requireRecentMfa: true });
-  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (!admin) return NextResponse.json({ error: "Super Admin access with recent MFA is required." }, { status: 403, headers: NO_STORE });
   const parsed = await readJsonObjectLimited(request, 8 * 1024);
   if (parsed.kind === "too_large") return NextResponse.json({ error: "Request body is too large." }, { status: 413 });
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
@@ -81,7 +99,7 @@ export async function PATCH(request: Request) {
     await session.withTransaction(async () => {
       const current = await db.collection("products").findOne(
         { _id: targetId },
-        { session, projection: { status: 1, reviewReturnStatus: 1 } }
+        { session, projection: { status: 1, reviewReturnStatus: 1, sellerId: 1 } }
       );
       if (!current) { outcome = "not_found"; return; }
       const allowedTransitions: Record<string, string[]> = {
@@ -119,6 +137,37 @@ export async function PATCH(request: Request) {
         action: current.status === "pending_review" && status === "active" ? "product_listing_approved" : status === "removed" ? "product_listing_rejected" : status === "suspended" ? "product_suspended" : "product_restored",
         targetType: "product", targetId, reason, previousStatus: current.status, nextStatus, createdAt: now
       }, { session });
+      // The vendor's 30-day free trial starts at the exact moment their first
+      // listing is approved. The guard makes it start once: later approvals,
+      // repeated requests and vendors who already had a trial or a paid period
+      // never match it.
+      if (current.status === "pending_review" && status === "active" && typeof current.sellerId === "string" && ObjectId.isValid(current.sellerId)) {
+        const trial = vendorTrialWindow(now);
+        const trialStart = await db.collection("seller_profiles").updateOne(
+          {
+            userId: new ObjectId(current.sellerId), status: "approved",
+            "vendorSubscription.status": "pending_first_listing",
+            "vendorSubscription.trialStartedAt": { $exists: false },
+            "vendorSubscription.currentPeriodEndAt": { $exists: false }
+          },
+          { $set: {
+            "vendorSubscription.status": "trial",
+            "vendorSubscription.trialStartedAt": trial.trialStartedAt,
+            "vendorSubscription.trialEndsAt": trial.trialEndsAt,
+            "vendorSubscription.currentPeriodEndAt": trial.trialEndsAt,
+            "vendorSubscription.trialFirstApprovedListingId": targetId,
+            "vendorSubscription.updatedAt": now
+          } },
+          { session }
+        );
+        if (trialStart.modifiedCount === 1) {
+          await db.collection("admin_audit_log").insertOne({
+            actorId: admin._id, actorType: "super_admin", action: "vendor_trial_started",
+            targetType: "vendor_subscription", targetId: new ObjectId(current.sellerId), firstApprovedListingId: targetId,
+            trialStartedAt: trial.trialStartedAt, trialEndsAt: trial.trialEndsAt, createdAt: now
+          }, { session });
+        }
+      }
       outcome = "updated";
     });
   } finally {
@@ -128,5 +177,5 @@ export async function PATCH(request: Request) {
   const finalOutcome = getOutcome();
   if (finalOutcome === "not_found") return NextResponse.json({ error: "Product not found." }, { status: 404 });
   if (finalOutcome !== "updated") return NextResponse.json({ error: "Product status changed or is not eligible for this action. Refresh and review it before retrying." }, { status: 409 });
-  return NextResponse.json({ ok: true, id, status }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ ok: true, id, status }, { headers: NO_STORE });
 }

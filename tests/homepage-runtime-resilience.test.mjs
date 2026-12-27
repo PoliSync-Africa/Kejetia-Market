@@ -22,7 +22,7 @@ test("storefront distinguishes loading, catalogue failure, empty approved catalo
   assert.match(homePage, /spotlightCollection === "featured" && catalogue.length === 0 \?/);
   assert.match(homePage, /emptyCatalogueTitle:/);
   assert.match(homePage, /emptyCatalogueDescription:/);
-  assert.ok(homePage.includes('href="/seller/onboarding"'));
+  assert.ok(homePage.includes('href="/sell"'));
 });
 
 test("official homepage header logo bypasses the failing Next.js image optimizer", () => {
@@ -31,7 +31,7 @@ test("official homepage header logo bypasses the failing Next.js image optimizer
   const imageEnd = homePage.indexOf("/>", imageStart);
   assert.notEqual(imageEnd, -1);
   const image = homePage.slice(imageStart, imageEnd);
-  assert.match(image, /src="\/kejetia-market-logo-380\.webp"/);
+  assert.match(image, /src="\/kejetia-market-logo-1140\.webp"/);
   assert.match(image, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
   assert.ok(image.includes("unoptimized"));
 });
@@ -41,4 +41,17 @@ test("storefront has a recoverable client error boundary", () => {
   assert.match(errorBoundary, /onClick={reset}/);
   assert.match(errorBoundary, /window\.location\.reload\(\)/);
   assert.match(errorBoundary, /Your account and orders have not been changed/);
+});
+
+
+test("homepage server catalogue state distinguishes a confirmed empty catalogue from database unavailability", () => {
+  const homeRoute = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+  const seoProducts = readFileSync(new URL("../src/lib/homepage-seo-products.ts", import.meta.url), "utf8");
+  assert.match(homeRoute, /getHomepageProductLinksResult/);
+  assert.match(homeRoute, /initialCatalogueStatus=\{initialCatalogueStatus\}/);
+  assert.match(seoProducts, /status: "available" \| "empty" \| "unavailable"/);
+  assert.match(seoProducts, /status: "unavailable", links: \[\]/);
+  assert.match(seoProducts, /"vendorSubscription\.currentPeriodEndAt": \{ \$gt: now \}/, "filter expired subscriptions in the database before materializing seller profiles");
+  assert.match(seoProducts, /status: "empty", links: \[\]/);
+  assert.match(homePage, /initialCatalogueStatus === "empty" \? "loaded" : initialCatalogueStatus === "unavailable" \? "error" : "loading"/);
 });

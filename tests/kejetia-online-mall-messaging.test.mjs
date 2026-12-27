@@ -41,7 +41,7 @@ test("account welcome emails are personalized and distinguish account type and n
   assert.match(welcome, /strong, unique password/);
   assert.match(welcome, /install it from your browser/);
   assert.match(vendorWelcome, /Your vendor account has been created successfully/);
-  assert.match(vendorWelcome, /Account status: Pending review/);
+  assert.match(vendorWelcome, /Account status: Approved/);
   assert.match(verificationRoute, /sendAccountWelcomeEmail/);
 });
 
@@ -62,24 +62,27 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   const advertise = read("../src/app/advertise/AdvertiseClient.tsx");
   const account = read("../src/app/account/page.tsx");
   const orders = read("../src/app/orders/page.tsx");
-  assert.match(layout, /title:\s*\{\s*default: "Kejetia Online Mall/);
+  assert.ok(layout.includes('default: "Buy, Sell & Find Jobs in Ghana | Kejetia Online Mall"'));
   assert.match(layout, /applicationName: "Kejetia Online Mall"/);
   assert.match(manifest, /"name": "Kejetia Online Mall"/);
-  assert.match(manifest, /"theme_color": "#FF5A00"/);
+  assert.match(manifest, /"theme_color": "#F36F21"/);
   assert.match(home, /Shop from vendors across Ghana/);
   assert.match(home, /Vendor and product transparency/);
   assert.match(home, /Product description has not been provided by the vendor yet/);
   assert.match(home, /Vendor Account/);
   assert.match(llms, /# Kejetia Online Mall/);
   assert.doesNotMatch(home, /Discover great finds at Kejetia Market/);
-  assert.match(home, /footer-brand-market">ONLINE<\/span><span className="footer-brand-tagline">MALL/);
+  assert.match(home + "\n" + read("../src/components/MarketplaceFooter.tsx"), /footer-brand-market">ONLINE<\/span><span className="footer-brand-tagline">MALL/);
   assert.match(guide, /<h1>Vendor Guide<\/h1>/);
   assert.match(guide, /VENDOR CENTRE/);
   assert.doesNotMatch(guide, /<h1>Seller Guide<\/h1>|SELLER CENTRE|seller account|Kejetia Market Online Shopping Mall/i);
   assert.match(vendorPolicies, /<h1>Vendor Policies<\/h1>/);
   assert.match(vendorPolicies, /VENDOR CENTRE/);
   assert.doesNotMatch(vendorPolicies, /<h1>Seller Policies<\/h1>|SELLER CENTRE|apply to sellers|Kejetia Market Online Shopping Mall|seller proceeds|seller payouts/i);
-  assert.match(onboarding, /VENDOR REGISTRATION · KEJETIA ONLINE MALL/);
+  assert.match(onboarding, /START SELLING/);
+  assert.match(onboarding, /Sell with your Kejetia account/);
+  assert.match(onboarding, /Set up a shop \(optional\)/);
+  assert.match(onboarding, /Post without a shop/);
   assert.doesNotMatch(onboarding, /SELL ON KEJETIA MARKET|eligible to register as sellers|Seller mobile number|existing Google sign-in|eligible seller earnings|A seller document could not|seller proceeds|seller account|Seller guide|Seller policies|Seller policies and guidelines/i);
   assert.doesNotMatch(help, /KEJETIA MARKET CUSTOMER CARE|connect with sellers|Sellers should keep|seller onboarding|Seller centre|Seller policies|seller&apos;s private information/i);
   assert.doesNotMatch(settings, /Kejetia Market Online Shopping Mall|Seller and shop updates|shop and seller activity|public seller\/shop profile/i);
@@ -110,14 +113,14 @@ test("shared navigation, registration completion and authenticator labels use cu
   const serviceWorker = read("../public/sw.js");
 
   assert.match(sharedHeader, /className="kejetia-official-logo"/);
-  assert.match(sharedHeader, /src="\/kejetia-market-logo-380\.webp"/);
+  assert.match(sharedHeader, /src="\/kejetia-market-logo-1140\.webp"/);
   assert.match(sharedHeader, /alt="KEJETIA MARKET ONLINE SHOPPING MALL"/);
   assert.match(sharedHeader, /aria-label="Kejetia Market branding"/);
   assert.doesNotMatch(sharedHeader, /kejetia-original-brand-card/);
-  assert.ok(sharedHeader.includes('src="/kejetia-market-logo-380.webp"'));
+  assert.ok(sharedHeader.includes('src="/kejetia-market-logo-1140.webp"'));
   assert.ok(sharedHeader.includes('alt="KEJETIA MARKET ONLINE SHOPPING MALL"'));
   assert.ok(sharedHeader.includes('className="kejetia-official-logo"'));
-  assert.ok(sharedHeader.includes('src="/kejetia-market-logo-380.webp"'));
+  assert.ok(sharedHeader.includes('src="/kejetia-market-logo-1140.webp"'));
   assert.ok(sharedHeader.includes('alt="KEJETIA MARKET ONLINE SHOPPING MALL"'));
   // The approved horizontal logo already contains the tagline; avoid requiring the retired text-only lockup.
   assert.doesNotMatch(sharedHeader, /kejetia-global-tagline/);
@@ -133,7 +136,9 @@ test("shared navigation, registration completion and authenticator labels use cu
   assert.match(accessibility, /supported Kejetia Online Mall screens/);
   assert.match(payoutRoute, /Contact Kejetia Online Mall support/);
   assert.match(superAdminMfaSetup, /Add Kejetia Online Mall to an authenticator app/);
-  assert.match(serviceWorker, /: "Kejetia Online Mall"/);
+  assert.match(serviceWorker, /showNotification\("Kejetia Online Mall"/);
+  assert.match(serviceWorker, /body: "You have an update\. Open the app to view it\."/);
+  assert.doesNotMatch(serviceWorker, /data\.(?:title|body)/);
 });
 
 
@@ -148,18 +153,23 @@ test("vendor-facing workspace and messages use the approved brand and vendor ter
   const returnsPolicy = read("../src/app/legal/returns/page.tsx");
 
   assert.match(vendorWorkspace, /VENDOR CENTRE/);
-  assert.match(vendorWorkspace, /Vendor application status/);
-  assert.match(vendorWorkspace, /Apply to become a vendor/);
-  assert.match(vendorWorkspace, /Vendor account suspended/);
-  assert.match(vendorWorkspace, /Submit vendor application/);
-  assert.match(vendorWorkspace, /Your vendor application has been received/);
+  assert.match(vendorWorkspace, /Start selling on Kejetia/);
+  assert.match(vendorWorkspace, /Use your existing account/);
+  assert.match(vendorWorkspace, /Post without a shop/);
+  assert.match(vendorWorkspace, /Set up a shop \(optional\)/);
+  assert.match(vendorWorkspace, /Selling is unavailable for this account/);
   assert.doesNotMatch(vendorWorkspace, /Kejetia Market Online Shopping Mall/);
   assert.match(vendorPayouts, /Vendor Centre/);
-  assert.match(vendorPayouts, /VENDOR CENTRE \/ FINANCE/);
-  assert.match(vendorPayouts, /Vendor account/);
+  assert.match(vendorPayouts, /VENDOR CENTRE \/ DIRECT SALES/);
+  assert.match(vendorPayouts, /Customers pay you directly/);
+  assert.match(vendorPayouts, /Kejetia does not collect or distribute payment for direct marketplace sales/);
+  assert.doesNotMatch(vendorPayouts, /Eligible for settlement review|Held pending delivery \/ review|Previously settled|Your vendor balance/);
+  assert.match(vendorPayouts, /Open marketplace/);
+  assert.match(vendorWorkspace, /Past order payouts/);
+  assert.doesNotMatch(vendorWorkspace, /Earnings &amp; payouts/);
   assert.match(vendorAnalytics, /VENDOR CENTRE \/ PERFORMANCE/);
   assert.match(vendorAnalytics, /Vendor account/);
-  assert.match(workspace, /Open a vendor shop/);
+  assert.match(workspace, /Manage your approved vendor shop and product listings/);
   assert.match(workspace, /Vendor guide/);
   assert.match(workspace, /Vendor policies/);
   assert.match(onboardingApi, /Your vendor account is already approved\. Use the Vendor Centre/);

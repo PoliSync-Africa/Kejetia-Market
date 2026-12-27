@@ -7,7 +7,7 @@ test("homepage product cards expose description, store/vendor identity and Whats
   assert.match(home, /className="product-description-preview"/);
   assert.match(home, /className="seller-store-label seller-store-search"/);
   assert.match(home, /Vendor: <strong>\{product\.seller \|\| "Marketplace vendor"\}/);
-  assert.match(home, /className="product-whatsapp-button"/);
+  assert.match(home, /className="product-card-link-contact"/);
   assert.match(home, /async function contactSellerOnWhatsApp\(product: MarketplaceProduct\)/);
   assert.match(home, /contact\.whatsappPhone \|\| \(contact\.whatsappSameAsPhone \? contact\.phone : ""\)/);
   assert.match(home, /Listed price:/);
@@ -22,10 +22,9 @@ test("homepage catalogue is visible independently of carousel/search interaction
   assert.match(css, /html body main\.storefront-rebuild-v1 > #products\.product-section \.product-grid\s*\{[\s\S]*?display: grid !important;[\s\S]*?visibility: visible !important;/);
 });
 
-test("demo products never offer a fake vendor WhatsApp link", async () => {
+test("homepage does not contain synthetic demo-product behaviour", async () => {
   const home = await readFile(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
-  assert.ok(home.includes("product.name.startsWith(\"DEMO —\") && /demo only/i.test(product.seller || \"\")"));
-  assert.match(home, /Demo samples do not have real seller contact details/);
+  assert.doesNotMatch(home, /DEMO —|Demo samples do not have real seller contact details/);
 });
 
 test("first homepage carousel click navigates to the catalogue without requiring a second click", async () => {

@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
+import { VENDOR_SUBSCRIPTION_PRICING } from "@/lib/vendor-subscription-pricing.mjs";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { ObjectId } from "mongodb";
 import { getCurrentSuperAdmin } from "@/lib/super-admin-auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { sendBrevoEmail } from "@/lib/brevo-email";
+import { describeGhanaCardManualReview } from "@/lib/seller-identity-review.mjs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -49,7 +51,6 @@ export async function GET() {
         dateOfBirth: 1,
         ghanaCardNumber: 1,
         phone: 1,
-        phoneVerifiedAt: 1,
         ghanaPostGpsAddress: 1,
         shopLocation: 1,
         dispatchLocation: 1,
@@ -64,6 +65,8 @@ export async function GET() {
         referralSource: 1,
         businessDocumentKeys: 1,
         ghanaCardFrontKey: 1,
+        ghanaCardManualReview: 1,
+        identityVerificationStatus: 1,
         ghanaCardBackKey: 1,
         passportPhotoKey: 1,
         identityDocuments: 1,
@@ -104,6 +107,7 @@ export async function GET() {
       application: {
         dateOfBirth: typeof profile.dateOfBirth === "string" ? profile.dateOfBirth : null,
         ghanaCardNumberMasked: maskGhanaCardNumber(profile.ghanaCardNumber),
+        ghanaCardReviewNote: describeGhanaCardManualReview(profile.ghanaCardManualReview?.reason),
         ghanaPostGpsAddress: typeof profile.ghanaPostGpsAddress === "string" ? profile.ghanaPostGpsAddress : "",
         shopLocation: typeof profile.shopLocation === "string" ? profile.shopLocation : "",
         townCity: typeof profile.townCity === "string" ? profile.townCity : "",
@@ -128,7 +132,6 @@ export async function GET() {
         companyName: typeof profile.companyName === "string" ? profile.companyName : "",
         dispatchLocation: typeof profile.dispatchLocation === "string" ? profile.dispatchLocation : "",
         referralSource: typeof profile.referralSource === "string" ? profile.referralSource : "",
-        phoneVerified: Boolean(profile.phoneVerifiedAt),
         emailVerified: Boolean(user?.emailVerifiedAt || user?.verified === true),
         submittedAt: profile.submittedAt || profile.createdAt || profile.updatedAt || null
       }
@@ -180,16 +183,16 @@ export async function POST(request: Request) {
   const nextStatus = decision === "approve" ? "approved" : "rejected";
   const session = client.startSession();
 
-  let outcome: "saved" | "not_found" | "conflict" | "phone_not_verified" | "email_not_verified" | "company_document_missing" | "age_not_eligible" = "conflict";
+  let outcome: "saved" | "not_found" | "conflict" | "email_not_verified" | "company_document_missing" | "age_not_eligible" = "conflict";
   let notificationEmail = "";
   let notificationName = "";
-  const getOutcome = (): "saved" | "not_found" | "conflict" | "phone_not_verified" | "email_not_verified" | "company_document_missing" | "age_not_eligible" => outcome;
+  const getOutcome = (): "saved" | "not_found" | "conflict" | "email_not_verified" | "company_document_missing" | "age_not_eligible" => outcome;
   try {
     await session.withTransaction(async () => {
       outcome = "conflict";
       const profile = await db.collection("seller_profiles").findOne(
         { _id: profileId, status: "pending" },
-        { session, projection: { userId: 1, businessType: 1, businessDocumentKeys: 1, ownershipType: 1, phoneVerifiedAt: 1, storeName: 1, dateOfBirth: 1, vendorSubscription: 1 } }
+        { session, projection: { userId: 1, businessType: 1, businessDocumentKeys: 1, ownershipType: 1, storeName: 1, dateOfBirth: 1, vendorSubscription: 1 } }
       );
       if (!profile) {
         outcome = "not_found";
@@ -198,10 +201,6 @@ export async function POST(request: Request) {
       if (!(profile.userId instanceof ObjectId)) return;
       if (decision === "approve" && !isEligibleSellerAge(profile.dateOfBirth, reviewedAt)) {
         outcome = "age_not_eligible";
-        return;
-      }
-      if (decision === "approve" && !profile.phoneVerifiedAt) {
-        outcome = "phone_not_verified";
         return;
       }
       if (decision === "approve" && profile.ownershipType === "company" && (!Array.isArray(profile.businessDocumentKeys) || profile.businessDocumentKeys.length === 0)) {
@@ -246,19 +245,19 @@ export async function POST(request: Request) {
         : null;
       const hasCurrentPaidSubscription = ["active", "paid"].includes(String(profile.vendorSubscription?.status || "")) &&
         Boolean(existingPeriodEnd && Number.isFinite(existingPeriodEnd.getTime()) && existingPeriodEnd > reviewedAt);
-      const trialEndAt = new Date(reviewedAt.getTime() + 30 * 24 * 60 * 60 * 1000);
+      // A vendor who already had a trial or a paid period never gets a second trial.
+      const awaitingFirstListing = !profile.vendorSubscription?.trialStartedAt && !existingPeriodEnd;
       const profileUpdate = await db.collection("seller_profiles").updateOne(
         { _id: profileId, status: "pending" },
         {
           $set: {
-            ...(decision === "approve" && !hasCurrentPaidSubscription ? {
-              "vendorSubscription.status": "trial",
-              "vendorSubscription.trialStartedAt": reviewedAt,
-              "vendorSubscription.trialEndsAt": trialEndAt,
-              "vendorSubscription.currentPeriodEndAt": trialEndAt,
-              "vendorSubscription.currency": "GHS",
-              "vendorSubscription.monthlyPriceGhs": 100,
-              "vendorSubscription.yearlyPriceGhs": 1050,
+            ...(decision === "approve" && !hasCurrentPaidSubscription && awaitingFirstListing ? {
+              // The 30-day trial starts later, when the first listing is approved.
+              "vendorSubscription.status": "pending_first_listing",
+              "vendorSubscription.currency": VENDOR_SUBSCRIPTION_PRICING.currency,
+              "vendorSubscription.monthlyPriceGhs": VENDOR_SUBSCRIPTION_PRICING.standardMonthlyPriceGhs,
+              "vendorSubscription.introductoryMonthlyPriceGhs": VENDOR_SUBSCRIPTION_PRICING.introductoryMonthlyPriceGhs,
+              "vendorSubscription.yearlyPriceGhs": VENDOR_SUBSCRIPTION_PRICING.annualPriceGhs,
               "vendorSubscription.updatedAt": reviewedAt,
             } : {}),
             status: nextStatus,
@@ -292,9 +291,6 @@ export async function POST(request: Request) {
     const committedOutcome = getOutcome();
     if (committedOutcome === "not_found") {
       return NextResponse.json({ error: "This vendor application is no longer pending or could not be found." }, { status: 404, headers: NO_STORE });
-    }
-    if (committedOutcome === "phone_not_verified") {
-      return NextResponse.json({ error: "Mobile verification is required before approving this vendor. Ask the applicant to verify the application phone number, then refresh the review list." }, { status: 409, headers: NO_STORE });
     }
     if (committedOutcome === "email_not_verified") {
       return NextResponse.json({ error: "Email verification is required before approving this vendor. Ask the applicant to verify the application email, then refresh the review list." }, { status: 409, headers: NO_STORE });

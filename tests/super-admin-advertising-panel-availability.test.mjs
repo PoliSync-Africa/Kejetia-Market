@@ -6,6 +6,6 @@ const dashboard = await readFile(new URL("../src/app/super-admin/page.tsx", impo
 
 test("Business Account advertising review is exposed as an available Super Admin panel", () => {
   assert.match(dashboard, /title: "Business Account advertising review"[\s\S]*?href: "\/admin\/advertising"[\s\S]*?status: "Campaign approval"/);
-  assert.match(dashboard, /"Limited write access", "Campaign approval"\]\s*\.includes\(panel\.status\)/);
+  assert.match(dashboard, /const available = \[[\s\S]*?"Campaign approval"[\s\S]*?\]\.includes\(panel\.status\)/);
   assert.match(dashboard, /available \? <Link href=\{panel\.href\} className="admin-dashboard-panel-link">Open panel/);
 });

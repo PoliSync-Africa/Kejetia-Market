@@ -17,13 +17,11 @@ test("pricing API uses environment-aware database selection and the transactiona
   assert.doesNotMatch(helper, /version:\s*Number\(pricing\.version/, "do not trust a client-provided version");
 });
 
-test("real MongoDB pricing audit rollback and concurrency integration (explicit opt-in)", async (t) => {
-  const uri = process.env.PRICING_TEST_MONGODB_URI;
-  const dbName = process.env.PRICING_TEST_MONGODB_DB;
-  if (!uri || !dbName) {
-    t.skip("Set PRICING_TEST_MONGODB_URI and PRICING_TEST_MONGODB_DB to run against isolated MongoDB.");
-    return;
-  }
+const pricingIntegrationUri = process.env.PRICING_TEST_MONGODB_URI;
+const pricingIntegrationDb = process.env.PRICING_TEST_MONGODB_DB;
+if (pricingIntegrationUri && pricingIntegrationDb) test("real MongoDB pricing audit rollback and concurrency integration (explicit opt-in)", async () => {
+  const uri = pricingIntegrationUri;
+  const dbName = pricingIntegrationDb;
 
   let parsed;
   try {

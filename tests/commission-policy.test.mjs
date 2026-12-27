@@ -31,8 +31,8 @@ test("open marketplace disables new orders while preserving historical commissio
 });
 test("subscription pricing and renewal policy are consistent across customer-facing documents", () => {
   for (const document of [readme, pricing, legal, terms, supportPolicy, sellerPolicies, sellerGuide]) {
-    assert.ok(document.includes("GH₵100"), "monthly price must be disclosed");
-    assert.ok(document.includes("GH₵1,050"), "yearly price must be disclosed");
+    assert.ok(document.includes("GH₵85"), "monthly price must be disclosed");
+    assert.ok(document.includes("GH₵960"), "yearly price must be disclosed");
     assert.ok(/30-day trial|30-day trial beginning|30-day trial from approval/.test(document), "trial policy must be disclosed");
     assert.ok(/no grace period|no grace period after expiry/i.test(document), "zero-day grace must be disclosed");
     assert.ok(/seven-day|Seven-day|seven day/i.test(document), "advance reminder must be disclosed");

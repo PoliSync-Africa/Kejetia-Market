@@ -2,14 +2,15 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/mongodb";
+import { getVendorListingLeads } from "@/lib/vendor-listing-analytics";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  if (user.role !== "seller" || user.sellerStatus !== "approved") {
-    return NextResponse.json({ error: "Approved seller access required." }, { status: 403 });
+  if (user.role === "staff" || user.sellerStatus === "suspended") {
+    return NextResponse.json({ error: "Analytics access is not available for this account." }, { status: 403 });
   }
 
   const sellerId = user._id.toString();
@@ -95,10 +96,13 @@ export async function GET() {
     .sort((a, b) => a.month.localeCompare(b.month))
     .map(({ orderIds, ...item }) => ({ ...item, orderCount: orderIds.size, grossSales: round(item.grossSales) }));
 
+  const leads = await getVendorListingLeads(db, sellerId, sellerIds);
+
   return NextResponse.json({
     currency: "GHS",
     period: { from: since.toISOString(), to: new Date().toISOString() },
     summary: { grossSales: round(grossSales), unitsSold, paidOrders: allOrders.size },
+    leads,
     topProducts: products,
     monthly,
     note: "Sales are based on verified paid orders for your products only, for the most recent 12-month period. Gross sales are not seller net proceeds or payout amounts."

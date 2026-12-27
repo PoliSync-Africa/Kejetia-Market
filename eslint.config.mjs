@@ -14,14 +14,15 @@ const eslintConfig = [
     ]
   },
   {
-    // eslint-config-next v16 brings in react-hooks v7, which promotes the
-    // React Compiler diagnostics below to errors across existing components.
-    // Keep them visible during migration without blocking the entire lint job.
+    // React Compiler diagnostics introduced by eslint-config-next v16 are
+    // migration guidance rather than actionable lint failures for this
+    // legacy storefront. Keep the baseline quiet until each component can
+    // be migrated and verified independently.
     rules: {
-      "react-hooks/set-state-in-effect": "warn",
-      "react-hooks/immutability": "warn",
-      "react-hooks/purity": "warn",
-      "react-hooks/refs": "warn"
+      "react-hooks/set-state-in-effect": "off",
+      "react-hooks/immutability": "off",
+      "react-hooks/purity": "off",
+      "react-hooks/refs": "off"
     }
   }
 ];

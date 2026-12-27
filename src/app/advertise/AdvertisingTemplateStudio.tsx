@@ -127,9 +127,9 @@ export default function AdvertisingTemplateStudio({ businessName, templateId: se
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload.imageBase64) throw new Error(payload.error || "Image regeneration failed.");
       const generated = new window.Image();
-      await new Promise<void>((resolve, reject) => { generated.onload = () => resolve(); generated.onerror = () => reject(new Error("Gemini returned an image that could not be previewed.")); generated.src = `data:${payload.mimeType || "image/png"};base64,${payload.imageBase64}`; });
+      await new Promise<void>((resolve, reject) => { generated.onload = () => resolve(); generated.onerror = () => reject(new Error("Kejetia AI Assist returned an image that could not be previewed.")); generated.src = `data:${payload.mimeType || "image/png"};base64,${payload.imageBase64}`; });
       previewImageRef.current = generated; drawPreview(generated);
-      setNotice("Gemini prepared an adapted image. Review the fixed-layout banner, edit the text, or upload a different photo.");
+      setNotice("Kejetia AI Assist prepared an adapted image. Review the fixed-layout banner, edit the text, or upload a different photo.");
     } catch (error) { setProblem(error instanceof Error ? error.message : "Image regeneration failed. Your original upload is still available."); }
     finally { setBusy(false); }
   }
@@ -159,14 +159,14 @@ export default function AdvertisingTemplateStudio({ businessName, templateId: se
       <label className="field-label">Offer / supporting text <input value={offer} onChange={event => { setOffer(event.target.value.slice(0, 90)); setAccepted(false); onCreativeReady("", templateId); }} maxLength={90} disabled={disabled || busy} /></label>
     </div>
     <label className="field-label">Call-to-action <select value={cta} onChange={event => { setCta(event.target.value); setAccepted(false); onCreativeReady("", templateId); }} disabled={disabled || busy}><option>SHOP NOW</option><option>EXPLORE NOW</option><option>DISCOVER DEALS</option><option>LEARN MORE</option><option>VIEW COLLECTION</option></select></label>
-    <div className="advertise-creative-preview" style={{ background: "#fff7ed", padding: 8 }}>
+    <div className="advertise-creative-preview" style={{ background: "#FFF4ED", padding: 8 }}>
       {imageUrl ? <Image src={imageUrl} alt="Live preview of the fixed-layout promotional banner" width={1200} height={628} unoptimized style={{ display: "block", width: "100%", height: "auto", borderRadius: 8 }} /> : <div style={{ padding: 32, textAlign: "center" }}><ImagePlus size={32} /><p>Upload an image to preview your banner.</p></div>}
       <canvas ref={canvasRef} width={1200} height={628} style={{ display: "none" }} />
     </div>
     {problem && <p className="form-message form-error" role="alert">{problem}</p>}
     {notice && <p className="form-message" role="status">{notice}</p>}
     <div className="form-grid">
-      <button type="button" className="button" onClick={() => void regenerate()} disabled={disabled || busy || !sourceFile || !templateId}><RefreshCw size={16} />{busy ? "Working…" : "Regenerate with Gemini"}</button>
+      <button type="button" className="button" onClick={() => void regenerate()} disabled={disabled || busy || !sourceFile || !templateId}><RefreshCw size={16} />{busy ? "Working…" : "Regenerate with Kejetia AI Assist"}</button>
       <button type="button" className="button button-primary" onClick={() => void acceptBanner()} disabled={disabled || busy || !imageUrl}><CheckCircle2 size={16} />{accepted ? "Banner accepted" : "Accept banner preview"}</button>
     </div>
     <p className="muted-copy"><Eye size={14} style={{ display: "inline", verticalAlign: "text-bottom" }} /> Accepting uploads the composed banner for your campaign draft; it does not publish the ad. You may re-upload or regenerate before submitting for review.</p>

@@ -11,8 +11,7 @@ const originHeaders = { "x-kejetia-origin-verify": originSecret || "" };
 const uri = process.env.MONGODB_URI;
 const dbName = process.env.MONGODB_DB || "kejetia_delivery_api_test";
 
-test("auto-confirm-delivery route authenticates, guards payouts, commits, and rolls back", {
-  skip: !enabled ? "Set RUN_DELIVERY_INTEGRATION=true to run against an isolated test database." : false,
+if (enabled) test("auto-confirm-delivery route authenticates, guards payouts, commits, and rolls back", {
   timeout: 90_000
 }, async () => {
   assert.ok(secret, "test-only CRON_SECRET is required");

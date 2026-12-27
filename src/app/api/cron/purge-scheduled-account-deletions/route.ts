@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { DeleteObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import type { ObjectId } from "mongodb";
 import { getDatabase } from "@/lib/mongodb";
-import { collectPrivateSellerDocumentKeys } from "@/lib/seller-private-document-keys.mjs";
+import { collectComplaintEvidenceKeys, collectPrivateSellerDocumentKeys } from "@/lib/seller-private-document-keys.mjs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -115,7 +115,16 @@ export async function POST(request: Request) {
       continue;
     }
 
-    if (documentKeys.keys.length > 0) {
+    // Complaint photos this person uploaded are private files too: remove them
+    // and drop the references so no dangling key stays on the complaint record.
+    const filedComplaints = await db.collection("user_complaints").find(
+      { reporterId: user._id, "evidenceKeys.0": { $exists: true } },
+      { projection: { evidenceKeys: 1 } }
+    ).toArray();
+    const evidenceKeys = collectComplaintEvidenceKeys(filedComplaints, sellerId);
+    const privateKeys = [...documentKeys.keys, ...evidenceKeys];
+
+    if (privateKeys.length > 0) {
       const bucket = process.env.R2_PRIVATE_BUCKET_NAME;
       const endpoint = process.env.R2_ENDPOINT;
       const accessKeyId = process.env.R2_ACCESS_KEY_ID;
@@ -135,7 +144,7 @@ export async function POST(request: Request) {
       let storageDeletionFailed = false;
       try {
         const results = await Promise.allSettled(
-          documentKeys.keys.map((Key) =>
+          privateKeys.map((Key) =>
             storageClient.send(new DeleteObjectCommand({ Bucket: bucket, Key }))
           )
         );
@@ -150,6 +159,12 @@ export async function POST(request: Request) {
         await deferScheduledDeletion(db, user._id, now, "private_document_deletion_failed");
         deferred += 1;
         continue;
+      }
+      if (evidenceKeys.length > 0) {
+        await db.collection("user_complaints").updateMany(
+          { reporterId: user._id },
+          { $set: { evidenceKeys: [], evidenceRemovedAt: now } }
+        );
       }
     }
 
