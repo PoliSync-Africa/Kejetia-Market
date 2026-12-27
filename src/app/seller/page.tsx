@@ -390,6 +390,8 @@ export default function SellerPage() {
 
   // Load the authenticated seller workspace once on mount.
   useEffect(() => {
+    const requestedSection = new URLSearchParams(window.location.search).get("section");
+    if (requestedSection === "listings") setActiveWorkspaceSection("listings");
     void load();
   }, [load]);
 
