@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const source = async path => readFile(new URL(path, import.meta.url), "utf8");
 
-test("vendor contact clicks are consent-gated and do not transmit contact details", async () => {
+test("vendor contact clicks are measured as cookieless aggregates without transmitting contact details", async () => {
   const tracker = await source("../src/components/MarketplaceAnalyticsTracker.tsx");
   const client = await source("../src/lib/analytics-client.ts");
   const events = await source("../src/lib/marketplace-analytics.ts");
