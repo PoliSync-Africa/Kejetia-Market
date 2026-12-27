@@ -35,7 +35,7 @@ export default function WorkspaceMenuContent({ onNavigate }: WorkspaceMenuConten
       { label: "Complaints & reports", href: "/account/complaints", icon: ShieldCheck },
       { label: "Safety centre", href: "/legal/support-policy", icon: ShieldCheck },
     ]},
-    // Ads are managed from the same buyer or vendor login; there is no separate business sign-up.
+    // Ads and promotions are managed from the same Kejetia member account.
     { title: "Ads & promotions", items: [
       { label: "Create and manage ads", href: "/advertise", icon: Megaphone },
     ]},
