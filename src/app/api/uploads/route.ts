@@ -35,7 +35,7 @@ export async function POST(request: Request) {
       approvedSellingAccess = Boolean(profile);
     }
     if (!approvedSellingAccess) {
-      return NextResponse.json({ error: "Enable selling on your Kejetia account before uploading ad photos." }, { status: 403 });
+      return NextResponse.json({ error: "Enable personal selling on this account before uploading ad photos." }, { status: 403 });
     }
   }
   if (purpose === "campaign" && !canUseAdvertiserSelfService(user.role, user.sellerStatus)) {
