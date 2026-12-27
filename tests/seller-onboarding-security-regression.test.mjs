@@ -83,7 +83,8 @@ test("pending, unapproved, and non-seller accounts cannot access or publish sell
 test("personal listings do not require Ghana Card or AI identity uploads", () => {
   const sell = read("../src/app/sell/page.tsx");
   const listingApi = read("../src/app/api/listings/route.ts");
-  assert.doesNotMatch(sell, /Ghana Card|identityFiles|passport upload/i);
+  // The page may explain that identity documents are not needed; it must not collect them.
+  assert.doesNotMatch(sell, /type=["\x27]file["\x27]|identityFiles|ghanaCardNumber|passportUpload/i);
   assert.doesNotMatch(listingApi, /ghanaCardNumber|identityFiles|businessDocuments/);
   assert.match(sell, /I confirm that I am at least 21 years old/);
 });
