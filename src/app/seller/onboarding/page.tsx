@@ -53,21 +53,12 @@ export default function SellerOnboardingPage() {
   },[router]);
 
   async function postWithoutShop() {
-    setBusy(true); setMessage("");
-    try {
-      const response = await fetch("/api/seller/activate", {
-        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ mode:"personal" })
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || "Your account could not be enabled for personal selling.");
-      router.push("/sell");
-    } catch(error) {
-      setMessage(error instanceof Error ? error.message : "Your account could not be enabled for personal selling.");
-    } finally { setBusy(false); }
+    router.push("/sell");
   }
 
   async function submit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (mode === "personal") { router.push("/sell"); return; }
     if (mode === "shop" && shopName.trim().length < 2) {
       setMessage("Enter a shop name, or choose Post without a shop.");
       return;
