@@ -439,7 +439,7 @@ export async function GET(request: NextRequest) {
         discountPercent,
         promotionLabel,
         promotion,
-        sellerStoreName: display.sellerName,
+        sellerStoreName: storeName,
         sellerBusinessType: profile?.businessType,
         sellerBusinessVerified: seller?.businessVerified === true,
         sellerLocation: display.location
