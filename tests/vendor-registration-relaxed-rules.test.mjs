@@ -47,7 +47,10 @@ test("Ghana Card verification is not required for personal listings", () => {
   assert.doesNotMatch(sell, /Ghana Card|verifyIdentityNow|identityFiles/);
   assert.match(sell, /I confirm that I am at least 21 years old/);
 });
-test("skipping the Ghana Card leaves the review step complete", () => {
-  assert.match(wizard, /ageEligibilityConsent && legalConsent && \(!verifyIdentityNow \|\| sellerConsent\) \? "Eligibility and policy consent confirmed\."/);
-  assert.match(wizard, /Identity verification: skipped\. It is optional/);
+test("personal listing review can proceed without identity-document verification", () => {
+  const sell = read("../src/app/sell/page.tsx");
+  const listings = read("../src/app/api/listings/route.ts");
+  assert.doesNotMatch(sell, /Ghana Card|Identity verification/);
+  assert.match(listings, /ageConfirmed/);
+  assert.match(listings, /status: "pending_review"/);
 });
