@@ -60,9 +60,9 @@ test("public branding and storefront language consistently use Kejetia Online Ma
   assert.match(llms, /# Kejetia Online Mall/);
   assert.match(guide, /Vendor Guide/);
   assert.match(policies, /Vendor Policies/);
-  assert.match(legacyOnboarding, /redirect\\("\\/sell"\\)/);
+  assert.match(legacyOnboarding, /redirect\("\/sell"\)/);
   assert.match(sell, /SELL ON KEJETIA/);
-  assert.match(home, /href="\\/sell"/);
+  assert.match(home, /href="\/sell"/);
 });
 test("shared navigation, registration completion and authenticator labels use current branding", () => {
   const sharedHeader = read("../src/components/KejetiaBrandHeader.tsx");
