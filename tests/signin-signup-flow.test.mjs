@@ -19,18 +19,14 @@ test("customer signup stays natural and new seller entry uses the one-screen Sel
   assert.match(sell, /fetch\\("\\/api\\/auth\\/me"/);
   assert.match(sell, /Submit listing for review/);
 });
-test("registration requires email OTP only and never requests phone OTP", () => {
-  assert.match(accountPage, /\/api\/seller\/email-verification\/request/);
-  assert.match(accountPage, /\/api\/seller\/email-verification\/verify/);
-  assert.doesNotMatch(accountPage, /\/api\/seller\/phone-verification/);
-  assert.match(accountPage, /emailVerificationChallengeId/);
-  assert.doesNotMatch(accountPage, /phoneVerificationChallengeId|phoneVerificationToken/);
-  assert.match(sellerOnboardingPage, /\/api\/seller\/email-verification\/request/);
-  assert.doesNotMatch(sellerOnboardingPage, /\/api\/seller\/phone-verification|SMS verification code|phoneVerificationToken/);
-  assert.match(signupRoute, /Verify your email address before submitting your seller registration/);
-  assert.doesNotMatch(signupRoute, /Verify your mobile number before submitting your seller registration|phoneVerificationChallengeId|phoneVerificationToken/);
+test("shared account signup uses email verification while personal selling uses the authenticated account", () => {
+  assert.match(accountPage, /emailVerificationChallengeId|emailVerificationToken/);
+  assert.doesNotMatch(accountPage, /\\/api\\/seller\\/phone-verification/);
+  assert.match(signupRoute, /emailVerificationChallengeId/);
+  assert.match(signupRoute, /emailVerificationToken/);
+  assert.doesNotMatch(signupRoute, /phoneVerificationChallengeId|phoneVerificationToken/);
+  assert.match(sellerOnboardingPage, /redirect\\("\\/sell"\\)/);
 });
-
 test("signup links use Kejetia brand orange and OTP buttons activate only for valid contact details", () => {
   assert.ok(accountPage.includes('href={signupContinuation || "/signup"} style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }}'));
   assert.ok(accountPage.includes('style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }} onClick={() => { setMode("signin")'));
