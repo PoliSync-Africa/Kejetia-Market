@@ -7,7 +7,7 @@ const buyerSignup = read("../src/app/signup/page.tsx");
 const account = read("../src/app/account/page.tsx");
 const home = read("../src/app/HomePageClient.tsx");
 const switcher = read("../src/components/AccountProfileSwitcher.tsx");
-const sellerOnboarding = read("../src/app/seller/onboarding/page.tsx");
+const sellerOnboarding = read("../src/app/sell/page.tsx");
 const signupApi = read("../src/app/api/auth/signup/route.ts");
 const storefrontCss = read("../src/app/pro-storefront.css");
 const settingsPage = read("../src/app/settings/page.tsx");
@@ -34,14 +34,16 @@ test("buyer signup is a dedicated buyer-only page, separate from sign-in and sel
   assert.doesNotMatch(buyerSignup, /Ghana Card number|passport-size photo|business certificate document/i);
 });
 
-test("legacy signup URLs route selling intent to the shared Sell flow", () => {
-  const sell = read("../src/app/sell/page.tsx");
+test("legacy signup URLs route to the standalone buyer page while seller entry routes to the unified My Ads flow", () => {
   assert.match(account, /params\.get\("accountType"\) === "seller" \|\| params\.get\("continue"\) === "seller"/);
   assert.match(account, /window\.location\.replace\("\/sell"\)/);
-  assert.match(sellerOnboarding, /redirect\("\/sell"\)/);
-  assert.match(sell, /Post an ad/);
-  assert.match(sell, /Use my shop profile on this listing/);
+  assert.match(account, /params\.get\("mode"\) === "signup"/);
+  assert.ok(account.includes("setSignupContinuation(safeReturnToForSignup ? `/signup?returnTo="));
+  assert.match(account, /window\.location\.replace\(`\/signup\$\{signupParams\.size/);
+  assert.match(sellerOnboarding, /fetch\("\/api\/seller\/activate"/);
+  assert.doesNotMatch(sellerOnboarding, /\/api\/auth\/signup/);
 });
+
 test("public account menus send ordinary signups to the dedicated buyer route", () => {
   assert.match(home, /href="\/signup" role="menuitem"/);
   assert.match(switcher, /href="\/signup"/);
