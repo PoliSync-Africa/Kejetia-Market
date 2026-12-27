@@ -24,8 +24,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unsupported image upload purpose." }, { status: 400 });
   }
   const purpose = purposeHeader;
-  if (purpose === "product" && (user.role !== "seller" || user.sellerStatus !== "approved")) {
-    return NextResponse.json({ error: "Approved seller access is required to upload product images." }, { status: 403 });
+  if (purpose === "product") {
+    const personalAccount = user.role === "buyer" && user.sellerStatus !== "suspended";
+    const approvedShopAccount = user.role === "seller" && user.sellerStatus === "approved";
+    if (!personalAccount && !approvedShopAccount) {
+      return NextResponse.json({ error: "A signed-in personal account or approved shop account is required to upload ad photos." }, { status: 403 });
+    }
   }
   if (purpose === "campaign" && !canUseAdvertiserSelfService(user.role, user.sellerStatus)) {
     return NextResponse.json({ error: "Eligible buyer or seller access is required to upload campaign images." }, { status: 403 });
