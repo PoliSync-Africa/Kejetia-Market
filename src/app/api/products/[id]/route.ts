@@ -38,6 +38,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       return NextResponse.json({ error: "Product not found." }, { status: 404 });
     }
 
+    const whatsappSameAsPhone = sellerProfile.whatsappSameAsPhone !== false;
     const subscription = sellerProfile.vendorSubscription;
     const periodEnd = subscription?.currentPeriodEndAt instanceof Date ? subscription.currentPeriodEndAt : null;
     if (!periodEnd || periodEnd <= new Date() || !["trial", "active"].includes(String(subscription?.status || ""))) {
@@ -68,7 +69,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     });
     return NextResponse.json({
       item: publicItem,
-      vendorContact: { phone: display.phone, whatsappPhone: display.whatsappPhone, whatsappSameAsPhone: sellerProfile.whatsappSameAsPhone !== false, storeName: display.sellerName, location: display.location }
+      vendorContact: { phone: display.phone, whatsappPhone: display.whatsappPhone, whatsappSameAsPhone, storeName: display.sellerName, location: display.location }
     }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "The product catalogue is temporarily unavailable." }, { status: 503 });
