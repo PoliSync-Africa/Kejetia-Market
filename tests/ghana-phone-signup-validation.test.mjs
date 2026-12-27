@@ -99,5 +99,6 @@ test("personal listing phone input preserves pasted input for server validation"
   const listings = read("../src/app/api/listings/route.ts");
   assert.match(sell, /Call number<input required type="tel" maxLength=\{40\}/);
   assert.match(listings, /normalizeGhanaMobilePhone/);
-  assert.match(listings, /if \(!phone\)/);
+  assert.match(listings, /normalizeGhanaMobilePhone\(typeof body\.phone === "string" \? body\.phone : user\.phone \|\| ""\)/);
+  assert.match(listings, /!phone \|\|/);
 });
