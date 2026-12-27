@@ -8,12 +8,12 @@ test("Vendor Centre enquiries route into secure messaging and direct deals", asy
   const messagesApi = await readFile(new URL("../src/app/api/messages/route.ts", import.meta.url), "utf8");
   const messagesClient = await readFile(new URL("../src/components/MessagesClient.tsx", import.meta.url), "utf8");
   const dealsPage = await readFile(new URL("../src/app/seller/direct-deals/page.tsx", import.meta.url), "utf8");
-  assert.match(vendorPage, /href="\\/messages"/);
-  assert.match(vendorPage, /href="\\/seller\\/direct-deals"/);
-  assert.match(messagesPage, /<MessagesClient\\s*\\/>/);
-  assert.match(messagesApi, /getCurrentUser\\(\\)/);
-  assert.match(messagesClient, /params\\.get\\("productId"\\)/);
-  assert.match(messagesClient, /params\\.get\\("conversationId"\\)/);
+  assert.match(vendorPage, /href="\/messages"/);
+  assert.match(vendorPage, /href="\/seller\/direct-deals"/);
+  assert.match(messagesPage, /<MessagesClient\s*\/>/);
+  assert.match(messagesApi, /getCurrentUser\(\)/);
+  assert.match(messagesClient, /params\.get\("productId"\)/);
+  assert.match(messagesClient, /params\.get\("conversationId"\)/);
   assert.match(dealsPage, /Generate replacement code/);
   assert.match(vendorPage, /Past order payouts/);
 });
