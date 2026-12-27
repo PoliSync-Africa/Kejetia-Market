@@ -107,5 +107,5 @@ test("direct product contact respects a separate WhatsApp number setting", () =>
   const route = read("../src/app/api/products/[id]/route.ts");
   assert.match(route, /const whatsappSameAsPhone = sellerProfile\.whatsappSameAsPhone !== false/);
   assert.match(route, /shopWhatsapp: publicShop \? \(whatsappSameAsPhone \? \(sellerProfile\.phone \|\| sellerProfile\.whatsappPhone\) : sellerProfile\.whatsappPhone\) : ""/);
-  assert.match(route, /personalWhatsapp: sellerUser\.whatsappPhone/);
+  assert.match(route, /personalWhatsapp: product.sellerWhatsappPhone \|\| sellerUser\.whatsappPhone/);
 });
