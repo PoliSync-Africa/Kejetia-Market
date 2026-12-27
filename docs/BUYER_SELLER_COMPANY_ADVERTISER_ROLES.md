@@ -19,13 +19,13 @@ This document defines the intended responsibilities, interface experience, and s
 ## 2. Buyer / Customer
 
 ### Purpose
-A buyer browses the marketplace, purchases products, pays for orders, and receives deliveries. Public registration must create a buyer account by default.
+A member browses the open marketplace, contacts independent vendors, and arranges ordinary purchases directly with the vendor. The same account can also post personal listings; a shop is optional. Public registration must create a buyer account by default.
 
 ### Responsibilities
-- Provide accurate account, contact, payment, and delivery details.
-- Review product information, seller details, prices, delivery terms, and applicable fees before placing an order.
-- Pay through supported payment channels and cooperate with legitimate order verification.
-- Use reviews, complaints, returns, and disputes honestly and respectfully.
+- Keep account and contact details accurate and secure.
+- Review listing details, vendor information, price, condition and availability before agreeing to a direct transaction.
+- Agree payment, delivery or collection terms directly with the vendor; ordinary marketplace purchases are not processed through a Kejetia buyer checkout.
+- Use reports and support channels honestly and respectfully, and keep relevant transaction records.
 - Protect credentials, report suspected fraud, and comply with marketplace rules.
 
 ### Interface experience
@@ -36,23 +36,25 @@ A buyer browses the marketplace, purchases products, pays for orders, and receiv
 - Own profile, saved addresses, preferences, reviews, and account security settings.
 
 ### Registration flow
-- The public registration page must offer two explicit choices: **Buyer** and **Seller**.
-- Buyer registration collects the required personal details, email address, password, date of birth, and legal acceptance. Email verification with a one-time code is mandatory before account creation. A Ghana mobile number and phone OTP verification are optional; buyers may skip phone verification and complete it later in account settings. Buyer registration creates a buyer account only and must not grant seller privileges.
-- Seller registration is one complete guided process: collect the account credentials and personal details, date of birth, phone, Ghana Card number, GhanaPostGPS address, town/city, region, shop location, store name, business type, store description, required Ghana Card front/back images, passport-size photo, and seller-verification consent. The business registration certificate is optional.
-- The seller account and seller profile must be created atomically in the same registration request. The user is created with role `seller` and seller status `pending`; the seller profile is also `pending`. Do not create a buyer account first and ask the user to repeat their details in a separate application.
-- Identity documents must be validated and stored in private document storage, never public product-image storage. Super Admin reviewers may view the three identity images only through an authenticated, application-scoped endpoint; never expose bucket keys or public URLs. If registration fails after temporary document upload, attempt cleanup and do not leave a partially created user/profile.
-- The server validates the date of birth and calculates age. Seller applicants must be at least 18. A client-submitted age is never trusted.
-- Seller functionality remains unavailable until Super Admin approval. An existing buyer may still start seller onboarding later through the Seller Centre; that separate upgrade path must validate the DOB already stored on their account.
+
+- Public signup creates one personal account with role `buyer` by default. The account can browse, contact vendors and post personal listings; selling does not require a second account.
+- Ordinary account registration requires first name, surname, email, password, date of birth, email verification and acceptance of the current legal policies. The minimum age for ordinary account creation is 18. A Ghana mobile number is optional contact information; phone OTP is not part of registration.
+- A signed-in member can post and manage personal listings with the same account. Shop setup is optional and can be completed later. Personal listings use personal contact details and listing location when shop details are absent.
+- Phone-call and WhatsApp contact values are independent. A blank WhatsApp value must not silently fall back to the phone-call number.
+- New listings are moderated separately from account creation and remain unpublished until approved. Creating an account or starting a listing does not guarantee publication.
+- Existing approved shop profiles and account records must remain unchanged when a member starts personal selling or optionally adds shop details.
+- All listing, Direct Deals and analytics operations must be scoped to the authenticated owner. A user must never gain access to another member's records by changing a client-supplied identifier.
+- Any separate vendor/shop eligibility requirements must be enforced server-side and must not be confused with the ordinary 18+ personal-account registration requirement.
 
 ### Access boundaries
 - Buyers can access and update only their own profile, saved items, eligible historical orders, and reviews.
 - Buyers cannot modify listings or inventory, access other customers' private information, approve their own refunds, alter fees, or access company, advertiser, staff, or platform administration records.
-- Becoming a seller requires a separate onboarding and approval process.
+- Personal listing access does not require a second account or a separate shop-approval process. Optional shop features, subscriptions and other restricted capabilities remain subject to their applicable server-side eligibility and payment rules.
 
 ## 3. Seller / Merchant
 
 ### Purpose
-A seller is an individual or business approved to list products and fulfil orders on the marketplace.
+A vendor is a member who lists products or services for discovery on the marketplace. A vendor may use personal listings without a shop or optionally configure a shop using the same account.
 
 ### Responsibilities
 - Provide accurate identity and business details and complete required verification.
