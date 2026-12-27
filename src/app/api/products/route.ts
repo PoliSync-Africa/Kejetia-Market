@@ -429,7 +429,7 @@ export async function GET(request: NextRequest) {
         shopPhone: sellerProfile?.phone,
         personalPhone: item.sellerPhone || sellerUser?.phone,
         shopWhatsapp: sellerProfile?.whatsappSameAsPhone === true ? sellerProfile?.phone : sellerProfile?.whatsappPhone,
-        personalWhatsapp: sellerUser?.whatsappPhone,
+        personalWhatsapp: item.sellerWhatsappPhone || sellerUser?.whatsappPhone,
         shopRegion: sellerProfile?.region,
         shopTown: sellerProfile?.townCity,
         listingRegion: item.region,
