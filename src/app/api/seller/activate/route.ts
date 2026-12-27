@@ -109,6 +109,25 @@ export async function POST(request: Request) {
       }
       return NextResponse.json({ error: "Shop details could not be saved. Please try again." }, { status: 503, headers: NO_STORE });
     }
+
+    const publicProfiles = db.collection("marketplace_seller_profiles");
+    const existingPublic = await publicProfiles.findOne({ userId: user._id }, { projection: { storeSlug: 1, storeName: 1 } });
+    const baseSlug = slugify(shopName) || "shop";
+    let storeSlug = existingPublic?.storeName === shopName && typeof existingPublic?.storeSlug === "string" ? existingPublic.storeSlug : "";
+    if (!storeSlug) {
+      for (let suffix = 1; suffix <= 100; suffix++) {
+        const candidate = suffix === 1 ? baseSlug : baseSlug + "-" + suffix;
+        const collision = await publicProfiles.findOne({ storeSlug: candidate, userId: { $ne: user._id } }, { projection: { _id: 1 } });
+        if (!collision) { storeSlug = candidate; break; }
+      }
+    }
+    if (!storeSlug) return NextResponse.json({ error: "Unable to create a public shop URL. Choose another shop name or try again." }, { status: 409, headers: NO_STORE });
+    const publicPhone = shopPhone || personalPhone;
+    await publicProfiles.updateOne(
+      { userId: user._id },
+      { $set: { userId: user._id, storeName: shopName, storeSlug, description, phone: publicPhone, whatsappPhone: shopWhatsapp, whatsappSameAsPhone, region, townCity: town, updatedAt: now }, $setOnInsert: { createdAt: now } },
+      { upsert: true }
+    );
   }
 
   return NextResponse.json({
