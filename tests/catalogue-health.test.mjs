@@ -103,9 +103,13 @@ test("featured collection ranking and filters run server-side before catalogue p
 });
 
 
-test("direct product contact respects a separate WhatsApp number setting", () => {
+test("direct product contact uses listing details for personal ads and respects optional shop WhatsApp settings", () => {
   const route = read("../src/app/api/products/[id]/route.ts");
-  assert.match(route, /const whatsappSameAsPhone = sellerProfile\.whatsappSameAsPhone !== false/);
-  assert.match(route, /shopWhatsapp: publicShop \? \(whatsappSameAsPhone \? \(sellerProfile\.phone \|\| sellerProfile\.whatsappPhone\) : sellerProfile\.whatsappPhone\) : ""/);
-  assert.match(route, /personalWhatsapp: product.sellerWhatsappPhone \|\| sellerUser\.whatsappPhone/);
+  assert.match(route, /if \(product\.sellerMode === "personal"\)/);
+  assert.match(route, /product\.sellerPhone[\s\S]*owner\.phone/);
+  assert.match(route, /product\.sellerWhatsappPhone/);
+  assert.match(route, /if \(product\.sellerMode === "shop"\)/);
+  assert.match(route, /sellerProfile\.whatsappSameAsPhone !== false/);
+  assert.match(route, /sellerProfile\.whatsappPhone \|\| shopProfile\?\.whatsappPhone/);
+  assert.match(route, /vendorContact: \{ phone: display\.phone, whatsappPhone: display\.whatsappPhone/);
 });
