@@ -4,7 +4,6 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDatabase, getMongoClient } from "@/lib/mongodb";
 import { readJsonObjectLimited } from "@/lib/limited-json";
 import { DIRECT_DEAL_CODE_TTL_MS, generateDirectDealCode, hashDirectDealCode, normalizeDirectDealInput } from "@/lib/direct-deals";
-import { ensurePersonalSellerProfile, PersonalSellingAccessError } from "@/lib/personal-selling";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -23,17 +22,18 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: NO_STORE });
   const db = await getDatabase();
-  if (user.role === "staff" || user.sellerStatus === "suspended") return NextResponse.json({ error: "Direct-deal access is not available for this account." }, { status: 403, headers: NO_STORE });
+  if (!["buyer", "seller"].includes(user.role) || user.sellerStatus === "suspended") return NextResponse.json({ error: "Direct-deal access is not available for this account." }, { status: 403, headers: NO_STORE });
   const filter = { $or: [{ sellerId: user._id }, { buyerId: user._id }] };
   const items = await db.collection("direct_deals").find(filter, { projection: { codeHash: 0 } })
     .sort({ updatedAt: -1, _id: -1 }).limit(100).toArray();
-  return NextResponse.json({ items: items.map((item) => ({ ...item, viewerIsVendor: String(item.sellerId) === user._id.toString() })) }, { headers: NO_STORE });
+  const viewerId = user._id.toString();
+  return NextResponse.json({ items: items.map(item => ({ ...item, viewerIsVendor: String(item.sellerId) === viewerId })) }, { headers: NO_STORE });
 }
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: NO_STORE });
-  if (user.role === "staff" || user.sellerStatus === "suspended") return NextResponse.json({ error: "This account is not eligible to record direct deals." }, { status: 403, headers: NO_STORE });
+  if (!["buyer", "seller"].includes(user.role) || user.sellerStatus === "suspended") return NextResponse.json({ error: "Sign in with a normal Kejetia account to record a direct deal." }, { status: 403, headers: NO_STORE });
   const parsed = await readJsonObjectLimited(request, 8 * 1024);
   if (parsed.kind === "too_large") return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: NO_STORE });
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: NO_STORE });
@@ -44,11 +44,13 @@ export async function POST(request: Request) {
   const buyer = input.buyerEmail ? await db.collection("users").findOne({
     email: input.buyerEmail,
     role: { $in: ["buyer", "seller"] },
+    sellerStatus: { $ne: "suspended" },
     emailVerifiedAt: { $exists: true },
     disabledAt: { $exists: false },
     suspendedAt: { $exists: false }
   }, { projection: { _id: 1 } }) : null;
   if (input.buyerEmail && !buyer) return NextResponse.json({ error: "Unable to create this deal. Confirm the buyer email or leave it blank to save an unlinked deal record." }, { status: 400, headers: NO_STORE });
+  if (buyer && buyer._id.toString() === user._id.toString()) return NextResponse.json({ error: "You cannot record a direct deal with your own account." }, { status: 400, headers: NO_STORE });
 
   let code = "";
   let dealId: ObjectId | null = null;
@@ -151,7 +153,7 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: NO_STORE });
-  if (user.role === "staff" || user.sellerStatus === "suspended") return NextResponse.json({ error: "This account is not eligible to update direct deals." }, { status: 403, headers: NO_STORE });
+  if (!["buyer", "seller"].includes(user.role) || user.sellerStatus === "suspended") return NextResponse.json({ error: "Direct-deal access is not available for this account." }, { status: 403, headers: NO_STORE });
   const parsed = await readJsonObjectLimited(request, 2 * 1024);
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Invalid request body." }, { status: parsed.kind === "too_large" ? 413 : 400, headers: NO_STORE });
   const id = typeof parsed.value.id === "string" ? parsed.value.id : "";
