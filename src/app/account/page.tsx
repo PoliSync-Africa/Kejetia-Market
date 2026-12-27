@@ -432,7 +432,7 @@ export default function AccountPage() {
           <p>Sign in securely to manage your account, orders and shopping preferences.</p>
           <div className="account-benefits">
             <span><ShoppingBag size={18} /> Saved items and orders</span>
-            <span><Store size={18} /> Seller tools</span>
+            <span><Store size={18} /> Buying and selling</span>
             <span><UserRound size={18} /> Secure access</span>
           </div>
         </section>
@@ -442,7 +442,7 @@ export default function AccountPage() {
           {authLoading ? <div className="account-loading" role="status" aria-live="polite"><h2>Checking your account…</h2><p className="muted">Please wait while we securely verify your sign-in status.</p></div> : user ? <>
             <div className="signed-in-badge">Signed in</div>
             <div className="profile-photo-editor"><div className="profile-photo-preview">{(pendingPhoto || user.profilePhotoUrl) ? <MarketplaceImage src={pendingPhoto || user.profilePhotoUrl || ""} alt={pendingPhoto ? "Selected profile photo preview" : "Profile photo"} fallbackSrc="/icons/icon-192.svg" /> : <UserRound size={34} />}</div><div className="profile-photo-copy"><h2>Hello, {user.firstName}</h2><p className="muted">{pendingPhoto ? "Previewing a new photo. Your current photo stays active until you save." : "Your saved photo stays on your account until you choose and save a replacement."}</p><input ref={photoInput} className="profile-photo-input" type="file" accept="image/*" onChange={selectProfilePhoto} /><button type="button" className="button button-soft" disabled={photoBusy} onClick={() => photoInput.current?.click()}><Camera size={16}/>{photoBusy ? "Preparing preview…" : pendingPhoto ? "Choose a different photo" : user.profilePhotoUrl ? "Change profile photo" : "Add profile photo"}</button>{pendingPhoto && <div className="profile-photo-actions"><button type="button" className="button button-primary" disabled={photoBusy} onClick={saveProfilePhoto}>{photoBusy ? "Saving…" : "Save photo"}</button><button type="button" className="button button-soft" disabled={photoBusy} onClick={cancelProfilePhoto}>Cancel</button></div>}</div></div>
-            <p className="muted">Role: {user.role}{user.sellerStatus && user.sellerStatus !== "not_seller" ? ` · Seller: ${user.sellerStatus}` : ""}{user.businessType ? ` · Business: ${user.businessType}` : ""}</p>
+            <p className="muted">Kejetia member account · Buying · Selling · Advertising</p>
             <div className="account-actions">
               <button type="button" className="button button-soft" onClick={copyProfileLink} disabled={!user._id && !user.id}><Copy size={16}/> Copy profile link</button>
               <button type="button" className="button button-soft" onClick={shareProfileLink} disabled={!user._id && !user.id}><Share2 size={16}/> Share profile</button>
@@ -451,13 +451,13 @@ export default function AccountPage() {
             <div className="account-actions">
               <Link className="button button-primary" href="/?saved=1">View saved items</Link>
               <Link className="button button-soft" href="/orders">My orders</Link>
-              {user.role === "buyer" && <Link className="button button-soft" href="/sell"><Store size={16} /> Start selling</Link>}
+              {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/sell"><Store size={16} /> My listings</Link>}
               <Link className="button button-soft" href="/settings">Settings</Link>
               {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/account/complaints"><ShieldCheck size={16} /> Complaints &amp; reports</Link>}
               {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/advertise"><Megaphone size={16} /> Ads &amp; promotions</Link>}
               {canManageStaff(user.role) && <><Link className="button button-soft" href="/admin/staff"><ShieldCheck size={16} /> Staff access</Link><Link className="button button-soft" href="/admin/advertising"><Megaphone size={16} /> Advertising review</Link></>}
               {canReviewAdvertising(user.role, user.staffPermissions) && user.role !== "super_admin" && <Link className="button button-soft" href="/admin/advertising"><ShieldCheck size={16} /> Advertising review</Link>}
-              {user.role === "seller" && <Link className="button button-soft" href="/seller"><Store size={16} /> Vendor Centre</Link>}
+              
               <button className="button button-dark" onClick={signOut}><LogOut size={16} /> Sign out</button>
             </div>
           </> : <>
