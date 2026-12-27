@@ -157,8 +157,9 @@ test("the vendor screen shows the offer wording and states that nothing is charg
   assert.match(panel, /GH₵960<small>\/ year/);
   assert.match(panel, /nothing is charged automatically/);
   assert.doesNotMatch(panel, /GH₵100|GH₵1,050/);
-  assert.match(panel, /href="\/sell\?view=post">Start free trial · GH₵0/);
-  assert.doesNotMatch(panel, /href="\/seller\/listings"/);
+  assert.match(panel, /href="\\/seller\\?section=listings">Add your first listing · GH₵0/);
+  assert.match(panel, /href="\\/seller\\?section=listings">Manage listings/);
+  assert.doesNotMatch(panel, /href="\\/seller\\/listings"/);
 });
 
 test("seller onboarding keeps phone and WhatsApp separate until the vendor ticks the option", () => {
