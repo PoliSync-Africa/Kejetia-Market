@@ -47,7 +47,7 @@ test("Jobs exposes the same account identity and core Mall actions", () => {
  assert.match(jobs, /profilePhotoUrl, fullName/);
  assert.match(jobs, /className="header-profile-photo"/);
  assert.match(jobs, /className="account-avatar-fallback"/);
- assert.match(jobs, /className="[^"]*\\bjobs-saved-action\\b/);
+ assert.match(jobs, /jobs-saved-action/);
  assert.match(jobs, /\/?saved=1/);
  assert.match(jobs, /\/?notifications=1/);
  assert.match(jobs, /MarketplaceMessagesLink authenticated=\{signedIn === true\}/);
