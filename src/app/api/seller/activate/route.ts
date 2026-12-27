@@ -111,9 +111,9 @@ export async function POST(request: Request) {
     }
 
     const publicProfiles = db.collection("marketplace_seller_profiles");
-    const existingPublic = await publicProfiles.findOne({ userId: user._id }, { projection: { storeSlug: 1 } });
+    const existingPublic = await publicProfiles.findOne({ userId: user._id }, { projection: { storeSlug: 1, storeName: 1 } });
     const baseSlug = slugify(shopName) || "shop";
-    let storeSlug = typeof existingPublic?.storeSlug === "string" ? existingPublic.storeSlug : "";
+    let storeSlug = existingPublic?.storeName === shopName && typeof existingPublic?.storeSlug === "string" ? existingPublic.storeSlug : "";
     if (!storeSlug) {
       for (let suffix = 1; suffix <= 100; suffix++) {
         const candidate = suffix === 1 ? baseSlug : baseSlug + "-" + suffix;
