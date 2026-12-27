@@ -9,6 +9,9 @@ test("public marketplace measurement runs without optional analytics consent or 
   const client = await read("../src/lib/analytics-client.ts");
   assert.match(tracker, /trackAnonymousMarketplaceEvent/);
   assert.match(tracker, /trackAnonymousVendorListingEvent/);
+  assert.ok(tracker.includes(String.raw`wa\.me\/`));
+  assert.ok(tracker.includes(String.raw`whatsapp\.com\/`));
+  assert.ok(tracker.includes(String.raw`messages(?:\?|$)`));
   assert.doesNotMatch(tracker, /if \(!readConsent\(\)\)\s*\{\s*clearAnalyticsIdentifiers\(\);\s*return;/);
   assert.match(client, /\/api\/analytics\/anonymous-event/);
   assert.match(client, /\/api\/analytics\/anonymous-listing-event/);
