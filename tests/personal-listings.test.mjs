@@ -56,6 +56,7 @@ test("one account can create and retrieve direct deals with ownership checks", (
   assert.match(api, /!\["buyer", "seller"\]\.includes\(user\.role\)/);
   assert.match(api, /role: \{ \$in: \["buyer", "seller"\] \}/);
   assert.match(api, /buyer\._id\.toString\(\) === user\._id\.toString\(\)/);
+  assert.match(api, /You cannot record a direct deal with your own account/);
   assert.match(retrieve, /const ownerFilter = \{ \$or: \[\{ buyerId: user\._id \}, \{ sellerId: user\._id \}\] \}/);
   assert.match(page, /KEJETIA MEMBER WORKSPACE/);
   assert.doesNotMatch(page, /Only approved vendors can create and manage direct deals/);
