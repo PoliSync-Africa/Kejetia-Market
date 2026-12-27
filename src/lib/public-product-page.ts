@@ -94,7 +94,7 @@ export async function getEligiblePublicProduct(slug: string): Promise<PublicProd
     return {
       ...product,
       seller: display.sellerName,
-      sellerStoreName: display.sellerName,
+      sellerStoreName: storeName,
       sellerBusinessVerified: seller.businessVerified === true,
       sellerLocation: display.location,
       vendorContact: { phone: display.phone, whatsappPhone: display.whatsappPhone, storeName, sellerName: display.sellerName, region: display.region, townCity: display.town, businessVerified: seller.businessVerified === true }
