@@ -93,7 +93,8 @@ test("a vendor whose trial expired without paying keeps the introductory offer",
 
 test("every vendor gets the introductory offer once, including vendors who paid the earlier prices", () => {
   const earlierPayer = { status: "active", plan: "monthly", lastPaidPlan: "monthly", lastPaymentReference: "vendor-sub-old", currentPeriodEndAt: days(4) };
-  assert.equal(quoteVendorSubscription(earlierPayer, "monthly", now).amountGhs, 45);\n  assert.equal(quoteVendorSubscription(earlierPayer, "business", now).amountGhs, 85);
+  assert.equal(quoteVendorSubscription(earlierPayer, "monthly", now).amountGhs, 45);
+  assert.equal(quoteVendorSubscription(earlierPayer, "business", now).amountGhs, 85);
   let subscription = earlierPayer;
   let at = now;
   for (let month = 0; month < 3; month++) { subscription = pay(subscription, "monthly", at).next; at = days(-1, subscription.currentPeriodEndAt); }
