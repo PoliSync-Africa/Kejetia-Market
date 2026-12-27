@@ -18,7 +18,7 @@ test("vendor contact clicks are measured as cookieless aggregates without transm
   assert.match(events, /"contact_click"/);
   assert.match(route, /safeEventName\(body\.event\)/);
   assert.match(route, /body\.anonymous !== true/);
-  assert.match(route, /private_or_invalid_event/);
+  assert.match(route, /unsupported_or_private_event/);
   assert.doesNotMatch(tracker, /phoneNumber|messageText|destinationPhone/);
 });
 
