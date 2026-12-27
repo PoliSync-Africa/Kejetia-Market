@@ -39,7 +39,7 @@ test("phone number must be exactly +233 followed by nine digits", () => {
 test("shared Ghana phone helper enforces only +233 and exactly nine following digits", () => {
   assert.ok(phoneUtility.includes('return /^\\+233\\d{9}$/.test(value) ? value : null;'));
   assert.ok(phoneUtility.includes('if (trimmed.startsWith("+") || digits.startsWith("233"))'));
-  assert.ok(phoneUtility.includes('return "+" + digits.slice(0, 12);'));
+  assert.ok(phoneUtility.includes('return "+" + digits;'));
 });
 
 test("buyer signup and account signup enforce the exact 13-character phone format", () => {
@@ -54,14 +54,16 @@ test("buyer signup and account signup enforce the exact 13-character phone forma
   assert.ok(signupRoute.includes("exact format +233xxxxxxxxx"));
 });
 
-test("personal listing contact numbers use the shared Ghana phone validator", () => {
-  const sell = read("../src/app/sell/page.tsx");
-  const listings = read("../src/app/api/listings/route.ts");
-  assert.match(sell, /Call number<input required type="tel"/);
-  assert.match(sell, /WhatsApp number \(optional\)/);
-  assert.match(listings, /normalizeGhanaMobilePhone\(typeof body\.phone === "string" \? body\.phone : user\.phone \|\| ""\)/);
-  assert.match(listings, /normalizeGhanaMobilePhone\(whatsappInput\)/);
+test("seller onboarding enforces the exact +233 format in the UI and API", () => {
+  assert.ok(sellerPage.includes('[+]233[0-9]{9}'));
+  assert.ok(sellerPage.includes("minLength={13}"));
+  assert.ok(sellerPage.includes('pattern="[+]233[0-9]{9}"'));
+  assert.ok(sellerPage.includes("formatGhanaMobileInput"));
+  assert.ok(sellerOnboardRoute.includes("exact format +233xxxxxxxxx"));
+  assert.match(sellerOnboardRoute, /normalizeGhanaMobilePhone\(submittedPhone\)/);
+  assert.ok(sellerOnboardRoute.includes("exact format +233xxxxxxxxx"));
 });
+
 test("settings and advertiser signup enforce the exact +233 format", () => {
   for (const page of [settingsPage, advertiserPage]) {
     assert.ok(page.includes('[+]233[0-9]{9}'));
@@ -85,20 +87,19 @@ test("phone sign-in, staff creation, and seller profile use the same strict coun
   assert.ok(staffPage.includes("formatGhanaMobileInput"));
   assert.ok(staffRoute.includes("submittedPhone && !phone"));
   assert.ok(staffRoute.includes("exact format +233xxxxxxxxx"));
-  assert.ok(sellerWorkspacePage.includes('pattern="[+]233[0-9]{9}"'));
-  assert.ok(sellerWorkspacePage.includes("formatGhanaMobileInput"));
+  assert.ok(sellerPage.includes('pattern="[+]233[0-9]{9}"'));
+  assert.ok(sellerPage.includes("formatGhanaMobileInput"));
 });
 
-test("personal listing submission does not require a payout destination", () => {
-  const sell = read("../src/app/sell/page.tsx");
-  assert.match(sell, /Submit listing for review/);
-  assert.doesNotMatch(sell, /payoutAccountNumber|payoutBankCode|payoutProvider|Payout Setup|payoutMethod/);
+test("vendor registration no longer collects a payout destination", () => {
+  // Buyers pay vendors directly, so registration must not ask for bank or mobile-money payout details.
+  assert.doesNotMatch(sellerPage, /payoutAccountNumber|payoutBankCode|payoutProvider|Payout Setup/);
+  assert.doesNotMatch(sellerPage, /payoutMethod|payoutProvider|payoutAccountNumber|payoutBankCode/);
 });
-test("personal listing phone input preserves pasted input for server validation", () => {
-  const sell = read("../src/app/sell/page.tsx");
-  const listings = read("../src/app/api/listings/route.ts");
-  assert.match(sell, /Call number<input required type="tel" maxLength=\{40\}/);
-  assert.match(listings, /normalizeGhanaMobilePhone/);
-  assert.match(listings, /normalizeGhanaMobilePhone\(typeof body\.phone === "string" \? body\.phone : user\.phone \|\| ""\)/);
-  assert.match(listings, /!phone \|\|/);
+
+test("vendor registration phone input preserves overlong pasted numbers for validation", () => {
+  assert.ok(phoneUtility.includes("export function formatGhanaMobileInput(value: string)"));
+  assert.ok(phoneUtility.includes('return "+" + digits;'));
+  assert.ok(phoneUtility.includes("return digits;"));
+  assert.doesNotMatch(phoneUtility, /digits\.slice\(0,/);
 });
