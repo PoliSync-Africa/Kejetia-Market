@@ -14,7 +14,8 @@ test("buyer and advertiser registration use the shared stylesheet while selling 
   assert.match(legacyVendor, /Set up a shop/);
   assert.match(legacyVendor, /Post without a shop/);
   assert.match(legacyVendor, /whatsappSameAsPhone/);
-  assert.match(sell, /className="dashboard-card"/);
+  assert.match(sell, /className="personal-ad-composer"/);
+  assert.match(sell, /className="my-ads-panel"/);
   assert.match(advertiser, /advertiser-signup-page/);
 });
 test("registration polish standardizes cards, inputs, actions, and progress indicators", () => {
