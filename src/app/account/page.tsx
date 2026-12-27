@@ -457,7 +457,7 @@ export default function AccountPage() {
               {(user.role === "buyer" || user.role === "seller") && <Link className="button button-soft" href="/advertise"><Megaphone size={16} /> Ads &amp; promotions</Link>}
               {canManageStaff(user.role) && <><Link className="button button-soft" href="/admin/staff"><ShieldCheck size={16} /> Staff access</Link><Link className="button button-soft" href="/admin/advertising"><Megaphone size={16} /> Advertising review</Link></>}
               {canReviewAdvertising(user.role, user.staffPermissions) && user.role !== "super_admin" && <Link className="button button-soft" href="/admin/advertising"><ShieldCheck size={16} /> Advertising review</Link>}
-              {user.role === "seller" && <Link className="button button-soft" href="/seller"><Store size={16} /> Vendor Centre</Link>}
+              
               <button className="button button-dark" onClick={signOut}><LogOut size={16} /> Sign out</button>
             </div>
           </> : <>
