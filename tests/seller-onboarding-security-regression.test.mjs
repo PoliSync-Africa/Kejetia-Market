@@ -153,15 +153,11 @@ test("shop-name migration rejects extra partial-filter and index options", () =>
 });
 
 
-test("vendor registration copy matches automatic approval and email-only OTP", () => {
-  const faq = read("../src/app/faq/page.tsx");
-  const registrationDocs = read("../docs/SELLER_REGISTRATION_FLOW.md");
-  assert.match(onboardingPage, /Confirm your email address with a one-time code/);
-  assert.match(onboardingPage, /phone OTP is not required during registration/);
-  assert.match(onboardingPage, /Where did you hear about Kejetia Online Mall\? <strong>Required<\/strong>/);
-  assert.match(onboardingPage, /if \(!form\.referralSource\)/);
-  assert.doesNotMatch(onboardingPage, /Confirm your email address and Ghana phone number with one-time passwords/);
-  assert.match(faq, /vendor account is approved automatically when the required registration and eligibility checks succeed/);
-  assert.match(registrationDocs, /the vendor account is automatically approved/);
-  assert.doesNotMatch(registrationDocs, /average review time of five business days|pending-review status|Super Admin approval remains required before product publishing/);
+test("personal selling copy uses the existing account and does not promise vendor approval", () => {
+  const sell = read("../src/app/sell/page.tsx");
+  const legacy = read("../src/app/seller/onboarding/page.tsx");
+  assert.match(legacy, /redirect\\("\\/sell"\\)/);
+  assert.match(sell, /Use your existing Kejetia account/);
+  assert.match(sell, /All new listings are reviewed before publication/);
+  assert.match(sell, /Listing submitted for review/);
 });
