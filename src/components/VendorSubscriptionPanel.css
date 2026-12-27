@@ -52,3 +52,12 @@
 .vendor-subscription-alert[role=alert]{border-color:#e8b5b5;background:#fff6f6;color:#8e2929}
 @media(max-width:760px){.vendor-subscription-panel{padding:19px!important;border-radius:15px!important}.vendor-subscription-heading{gap:12px}.vendor-subscription-shield{flex-basis:40px;width:40px;height:40px}.vendor-subscription-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.vendor-subscription-stat{min-height:78px;padding:12px}.vendor-subscription-stat strong{font-size:14px}.vendor-subscription-plans{grid-template-columns:minmax(0,1fr)}.vendor-subscription-section-heading{align-items:flex-start;flex-direction:column}.vendor-subscription-plan-detail{min-height:0}.vendor-subscription-checkout-summary{align-items:flex-start;flex-direction:column}.vendor-subscription-actions{display:grid;grid-template-columns:minmax(0,1fr)}.vendor-subscription-actions .button{width:100%}}
 @media(prefers-reduced-motion:reduce){.vendor-subscription-spinner{animation:none}.vendor-subscription-plan{transition:none}}
+
+/* Four subscription choices are deliberately stacked as full-width vertical cards. */
+.vendor-subscription-plans{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+.vendor-subscription-plan{width:100%;min-height:0;padding:19px 22px}
+.vendor-subscription-plan.is-selected{padding:18px 21px}
+.vendor-subscription-plan-body{gap:8px;padding-right:34px}
+.vendor-subscription-plan-detail{min-height:0}
+.vendor-subscription-plan.is-unavailable{opacity:.62;cursor:not-allowed}
+.vendor-subscription-plan.is-unavailable input{cursor:not-allowed}
