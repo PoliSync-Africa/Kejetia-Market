@@ -249,7 +249,7 @@ export async function POST(request: Request) {
 
   const firstName = textValue(body.firstName).slice(0, 60);
   const surname = textValue(body.surname).slice(0, 60);
-  const wantsSeller = body.accountType === "seller";
+  const wantsSeller = false;
   const payoutMethod = wantsSeller ? textValue(body.payoutMethod || "later").toLowerCase() : "later";
   const payoutProvider = textValue(body.payoutProvider).slice(0, 60);
   const payoutBankName = textValue(body.payoutBankName).slice(0, 100);
