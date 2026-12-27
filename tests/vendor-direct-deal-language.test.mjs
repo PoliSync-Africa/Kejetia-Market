@@ -16,8 +16,8 @@ test("Vendor Centre uses direct-deal language and separates historical order rec
 
 test("Payouts page explains that direct deals do not create Kejetia payouts", () => {
   const page = read("../src/app/seller/payouts/page.tsx");
-  assert.match(page, /This page applies only to past recorded orders/);
-  assert.match(page, /Kejetia does not hold buyer money for new direct-deal sales agreed through Call, WhatsApp, or Messages/);
+  assert.match(page, /This page is for historical platform-recorded order payouts only/);
+  assert.match(page, /Kejetia does not hold a vendor balance or schedule a payout for these sales/);
   assert.match(page, /do not create a Kejetia payout/);
 });
 
@@ -28,11 +28,11 @@ test("the merged Sell header shortcut preserves the existing mobile bottom navig
   assert.deepEqual(MOBILE_DESTINATIONS.map(item => item.label), ["Home", "Categories", "Wishlist", "Messages", "Account"]);
 });
 
-test("onboarding keeps the six-step label accurate and phone verification copy remains contact-only", () => {
+test("onboarding is an optional same-account flow and phone details remain contact-only", () => {
   const vendor = read("../src/app/seller/page.tsx");
   const onboarding = read("../src/app/seller/onboarding/page.tsx");
-  assert.match(vendor, /same six-step registration experience/);
-  assert.doesNotMatch(vendor, /same five-step registration experience/);
+  assert.match(vendor, /Manage your listings, direct deals and insights from one place/);
+  assert.doesNotMatch(vendor, /same six-step registration experience|same five-step registration experience/);
   assert.match(onboarding, /Phone numbers here are optional contact details/);
   assert.doesNotMatch(onboarding, /phone OTP is not required|no SMS verification is needed during registration/);
   assert.doesNotMatch(onboarding, /Verify your phone|Send phone verification code|Phone verification code/);
