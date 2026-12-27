@@ -10,6 +10,8 @@ const callbackPage = read("../src/app/seller/subscription/callback/page.tsx");
 
 test("free-trial action opens the real Vendor Centre listing section, never a missing route", () => {
   assert.doesNotMatch(panel, /href=["']\/seller\/listings["']/);
+  assert.match(panel, /status\?\.status === "awaiting_first_listing"/);
+  assert.match(panel, /status\?\.status === "trial" && plan === "trial"/);
   assert.match(panel, /href=["']\/seller\?section=listings["']/);
   assert.match(panel, /Add your first listing/);
   assert.match(sellerPage, /new URLSearchParams\(window\.location\.search\)\.get\(["']section["']\)/);
