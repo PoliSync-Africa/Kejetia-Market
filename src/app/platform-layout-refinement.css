@@ -291,3 +291,12 @@ main.app-page td { color: #30363d; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) {
   .vendor-centre-nav button { transition: none; }
 }
+
+/* Consistent vertical rhythm for shared form groups. */
+main.app-page .form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+main.app-page .form-stack > :is(label, input, select, textarea, fieldset) { min-width: 0; }
