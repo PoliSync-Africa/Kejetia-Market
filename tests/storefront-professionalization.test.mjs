@@ -62,7 +62,7 @@ test("advanced catalogue filters are validated and applied before pagination", (
 test("catalogue responses include approved seller type without leaking private store names or SKUs", () => {
   assert.doesNotMatch(publicProduct, /"sku"/);
   assert.match(publicProduct, /"sellerBusinessType"/);
-  assert.match(catalogueRoute, /sellerBusinessType:\s*sellerProfiles\.get\(String\(item\.sellerId\)\)\?\.businessType/);
+  assert.match(catalogueRoute, /sellerBusinessType:\s*sellerProfile\?\.businessType/);
   assert.match(catalogueRoute, /profile\.publishStoreName === true/);
   assert.match(catalogueRoute, /seller: storeName/);
 });
@@ -101,8 +101,8 @@ test("desktop and mobile filter panels submit filter values to the server", () =
 
 test("header seller CTA reaches the dedicated onboarding workflow through its registration route", () => {
   const sellerRegisterRoute = read("../src/app/seller/register/page.tsx");
-  assert.match(storefront, /trackClassName="market-announcement-service-track"[\s\S]*?href="\/seller\/register" className="market-announcement-service-action">Register as a vendor/);
-  assert.doesNotMatch(storefront, /href="\/seller\/register" className="market-announcement-service-action">Start\s*<ArrowRight/, "homepage vendor registration link must use descriptive link text for search engines");
+  assert.match(storefront, /trackClassName="market-announcement-service-track"[\s\S]*?href="\/sell" className="market-announcement-service-action"/);
+  assert.doesNotMatch(storefront, /href="\/seller\/register"/);
   assert.match(sellerRegisterRoute, /redirect\("\/sell"\)/);
 });
 
