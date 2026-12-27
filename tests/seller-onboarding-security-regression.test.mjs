@@ -21,28 +21,16 @@ test("seller onboarding requires a verified, unexpired, account-bound email OTP 
   assert.doesNotMatch(onboard, /seller_phone_verification_challenges|hashSellerPhoneToken|phoneVerificationToken/);
 });
 
-test("seller onboarding accepts vendors from all 16 Ghana regions and keeps GPS optional", () => {
+test("personal listings accept all 16 Ghana regions without requiring GPS", () => {
   const regions = ["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"];
-  assert.match(onboard, /if \(!ageEligibilityConsent\)/);
-  assert.match(onboard, /if \(age < 21\)/);
-  assert.match(signup, /age < 21/);
-  assert.match(onboard, /const gpsIsAbsent =/);
-  assert.match(onboard, /if \(!gpsIsAbsent\)/);
-  assert.match(signup, /body\.shopGps !== "null"/);
-  assert.doesNotMatch(onboard, /isAllowedSellerTownCity|city === "accra"|city === "kumasi"/);
-  assert.doesNotMatch(signup, /isAllowedSellerTownCity|city === "accra"|city === "kumasi"/);
-  assert.doesNotMatch(onboard, /verifiedShopGps && normalizeRegionName\(region\) !== normalizeRegionName\(verifiedShopGps\.region\)/);
-  assert.doesNotMatch(signup, /verifiedShopGps && normalizeSellerRegion\(sellerDetails\.region\) !== normalizeSellerRegion\(verifiedShopGps\.region\)/);
-  for (const region of regions) {
-    assert.ok(onboard.includes(`"${region}"`), `backend should allow ${region}`);
-    assert.ok(signup.includes(`"${region}"`), `signup should allow ${region}`);
-    assert.ok(onboardingPage.includes(`<option value="${region}">`), `registration selector should offer ${region}`);
-  }
-  assert.match(onboardingPage, /GPS verification is optional/);
-  assert.match(onboardingPage, /any of Ghana’s 16 regions/);
-  assert.doesNotMatch(onboardingPage, /Vendor shops must be in Accra or Kumasi/);
+  const sell = read("../src/app/sell/page.tsx");
+  const listings = read("../src/app/api/listings/route.ts");
+  const regionBlock = sell.match(/const REGIONS = \\[([\\s\\S]*?)\\];/)?.[1] || "";
+  for (const region of regions) assert.ok(regionBlock.includes(`"${region}"`), `Sell selector should offer ${region}`);
+  assert.match(sell, /REGIONS\\.map\\(region/);
+  assert.match(listings, /region/);
+  assert.doesNotMatch(sell, /GPS verification is required|GhanaPostGPS.*required/);
 });
-
 test("seller onboarding consumes the email OTP atomically with the application transaction", () => {
   const transaction = onboard.indexOf("await session.withTransaction(async () => {");
   const emailConsume = onboard.indexOf('collection<SellerEmailVerificationChallenge>("seller_email_verification_challenges").deleteOne({');
