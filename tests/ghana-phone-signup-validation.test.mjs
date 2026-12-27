@@ -94,12 +94,10 @@ test("personal listing submission does not require a payout destination", () => 
   assert.match(sell, /Submit listing for review/);
   assert.doesNotMatch(sell, /payoutAccountNumber|payoutBankCode|payoutProvider|Payout Setup|payoutMethod/);
 });
-test("vendor registration phone input preserves overlong pasted numbers for validation", () => {
-  const helperStart = sellerPage.indexOf("function formatGhanaMobileInput(value: string)");
-  const helperEnd = sellerPage.indexOf("\n}\n", helperStart) + 2;
-  assert.ok(helperStart >= 0 && helperEnd > helperStart);
-  const helper = sellerPage.slice(helperStart, helperEnd);
-  assert.ok(helper.includes('return "+" + digits;'));
-  assert.ok(helper.includes("return digits;"));
-  assert.doesNotMatch(helper, /digits\.slice\(/);
+test("personal listing phone input preserves pasted input for server validation", () => {
+  const sell = read("../src/app/sell/page.tsx");
+  const listings = read("../src/app/api/listings/route.ts");
+  assert.match(sell, /Call number<input required type="tel" maxLength=\{40\}/);
+  assert.match(listings, /normalizeGhanaMobilePhone/);
+  assert.match(listings, /if \\(!phone\\)/);
 });
