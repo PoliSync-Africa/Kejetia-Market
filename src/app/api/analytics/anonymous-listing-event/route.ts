@@ -26,11 +26,11 @@ export async function POST(request: Request) {
     body = parsed as Record<string, unknown>;
   } catch { return NextResponse.json({ error: "Provide a valid anonymous listing event." }, { status: 400, headers: PRIVATE_HEADERS }); }
   if (body.anonymous !== true) return NextResponse.json({ accepted: false }, { status: 202, headers: PRIVATE_HEADERS });
-  const event = normalizeListingMetricEvent(body.event);
+  const counter = normalizeListingMetricEvent(body.event);
   const productId = typeof body.productId === "string" && /^[a-f0-9]{24}$/i.test(body.productId) ? body.productId.toLowerCase() : null;
   const path = normalizeAnalyticsPublicPath(body.path);
   const segments = typeof body.path === "string" ? body.path.split("/").filter(Boolean) : [];
-  if (!event || !productId || !path || (body.event === "view" && (segments.length < 2 || !["product", "products", "item"].includes(segments[0].toLowerCase())))) {
+  if (!counter || !productId || !path || (body.event === "view" && (segments.length < 2 || !["product", "products", "item"].includes(segments[0].toLowerCase())))) {
     return NextResponse.json({ accepted: false, reason: "invalid_or_private_listing_event" }, { status: 202, headers: PRIVATE_HEADERS });
   }
   const db = await getDatabase();
@@ -50,10 +50,9 @@ export async function POST(request: Request) {
   const profileEligible = Boolean(profile && periodEnd && periodEnd > new Date() && ["trial", "active"].includes(String(subscription?.status || "")));
   if (!(isPersonalListing && personalOwner) && (!seller || !profileEligible)) return NextResponse.json({ accepted: false, reason: "listing_not_eligible" }, { status: 202, headers: PRIVATE_HEADERS });
   const day = utcDayStart(new Date());
-  const bucket = [day.toISOString().slice(0, 10), productId, event].join(":");
+  const bucket = [day.toISOString().slice(0, 10), productId, counter].join(":");
   const allowed = await consumeAuthRateLimit(db, "anonymous-listing-analytics:" + bucket, 10000, 24 * 60 * 60 * 1000);
   if (!allowed) return NextResponse.json({ accepted: false, reason: "aggregate_limit_reached" }, { status: 202, headers: PRIVATE_HEADERS });
-  const counter = event;
   const now = new Date();
   await db.collection("vendor_listing_daily_metrics").updateOne(
     { productId, day },
