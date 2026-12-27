@@ -9,7 +9,7 @@ import {
   canManageStaff
 } from "../src/lib/role-permissions.mjs";
 
-test("advertiser self-service is limited to buyer and eligible seller accounts", () => {
+test("all ordinary member accounts can use advertiser self-service unless suspended", () => {
   assert.equal(canUseAdvertiserSelfService("buyer"), true);
   assert.equal(canUseAdvertiserSelfService("seller", "pending"), true);
   assert.equal(canUseAdvertiserSelfService("seller", "approved"), true);
@@ -19,10 +19,10 @@ test("advertiser self-service is limited to buyer and eligible seller accounts",
   assert.equal(canUseAdvertiserSelfService("legacy_admin"), false);
 });
 
-test("seller onboarding is limited to buyers and sellers who may apply", () => {
+test("optional shop setup is available to all ordinary member accounts", () => {
   assert.equal(canStartSellerOnboarding("buyer"), true);
   assert.equal(canStartSellerOnboarding("seller", "pending"), true);
-  assert.equal(canStartSellerOnboarding("seller", "approved"), false);
+  assert.equal(canStartSellerOnboarding("seller", "approved"), true);
   assert.equal(canStartSellerOnboarding("seller", "suspended"), false);
   assert.equal(canStartSellerOnboarding("staff"), false);
   assert.equal(canStartSellerOnboarding("super_admin"), false);
@@ -100,4 +100,12 @@ test("workspace hamburger uses shared authenticated access state for privileged 
   assert.match(menuSource, /staffPermissions\.includes\("advertising:review"\)/);
   assert.match(menuSource, /superAdminItems\.map/);
   assert.doesNotMatch(menuSource.slice(menuSource.indexOf('accessMode === "super-admin" ?'), menuSource.indexOf('accessMode === "staff" ?')), /href="\/privacy"|href="\/terms"|href="\/help"/);
+});
+
+test("legacy buyer and seller roles have identical member selling and advertising access", () => {
+  for (const role of ["buyer", "seller"]) {
+    assert.equal(canUseAdvertiserSelfService(role, "approved"), true, role);
+    assert.equal(canAccessSellerOnboarding(role), true, role);
+    assert.equal(canStartSellerOnboarding(role, "approved"), true, role);
+  }
 });
