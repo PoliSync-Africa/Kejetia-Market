@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const home = readFileSync(new URL("../src/app/HomePageClient.tsx", import.meta.url), "utf8");
+const workspaceMenu = readFileSync(new URL("../src/components/WorkspaceMenuContent.tsx", import.meta.url), "utf8");
+const bootstrap = readFileSync(new URL("../src/components/DisplayPreferencesBootstrap.tsx", import.meta.url), "utf8");
 const layout = readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
 const displayPage = readFileSync(new URL("../src/app/settings/display-accessibility/page.tsx", import.meta.url), "utf8");
 const themeStyles = readFileSync(new URL("../src/app/display-preferences.css", import.meta.url), "utf8");
