@@ -1,4 +1,4 @@
-export type VendorSubscriptionPlan = "monthly" | "yearly";
+export type VendorSubscriptionPlan = "monthly" | "yearly" | "business";
 export type VendorPricingTier = "introductory" | "standard" | "annual";
 type SubscriptionLike = Record<string, unknown> | null | undefined;
 
