@@ -110,8 +110,10 @@ test("direct product contact uses listing details for personal ads and respects 
   assert.match(route, /if \(product\.sellerMode === "personal" \|\| product\.sellerMode === "shop"\)/);
   assert.match(route, /product\.sellerPhone[\s\S]*owner\.phone/);
   assert.match(route, /product\.sellerWhatsappPhone/);
-  assert.match(route, /if \(product\.sellerMode === "shop"\)/);
-  assert.match(route, /sellerProfile\.whatsappSameAsPhone !== false/);
-  assert.match(route, /sellerProfile\.whatsappPhone \|\| shopProfile\?\.whatsappPhone/);
+  assert.match(route, /product\.sellerMode === "personal"\s*\?/);
+  assert.match(route, /owner\.whatsappPhone/);
+  assert.match(route, /const whatsappSameAsPhone = sellerProfile\.whatsappSameAsPhone !== false/);
+  assert.match(route, /shopWhatsapp: publicShop \? \(whatsappSameAsPhone \?/);
+  assert.match(route, /personalWhatsapp: product\.sellerWhatsappPhone \|\| sellerUser\.whatsappPhone/);
   assert.match(route, /vendorContact: \{ phone: display\.phone, whatsappPhone: display\.whatsappPhone/);
 });
