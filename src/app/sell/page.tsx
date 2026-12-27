@@ -1,35 +1,80 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Store } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ImagePlus, Camera, Plus, Search, Store, Trash2 } from "lucide-react";
+import { prepareImageFileForUpload } from "@/lib/image-client";
+import { formatGhanaMobileInput } from "@/lib/ghana-mobile";
 import { MARKETPLACE_CATEGORY_NAMES } from "@/lib/category-taxonomy.mjs";
+import "./personal-listings.css";
 
-type Listing = { _id?: string; name?: string; category?: string; price?: number; status?: string; sellerMode?: string };
-type Profile = { storeName?: string; storeSlug?: string; description?: string; phone?: string; whatsappPhone?: string; region?: string; townCity?: string };
-type Leads = { periods: Record<"7d" | "30d" | "90d", { views: number; callClicks: number; whatsappClicks: number; messageClicks: number; totalContactClicks: number }>; byProduct: Array<{ productId: string; productName: string; views: number; callClicks: number; whatsappClicks: number; messageClicks: number; totalContactClicks: number; contactRate: number }>; note: string };
-type Draft = { name: string; description: string; category: string; price: string; phone: string; whatsappPhone: string; region: string; townCity: string; imageUrl: string; storeName: string; storeDescription: string };
-const REGIONS = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
-const EMPTY: Draft = { name: "", description: "", category: "", price: "", phone: "", whatsappPhone: "", region: "", townCity: "", imageUrl: "", storeName: "", storeDescription: "" };
+type ListingStatus = "active" | "pending_review" | "draft" | "paused" | "sold" | "rejected" | string;
+type Listing = { _id: string; name?: string; category?: string; price?: number; status?: ListingStatus; images?: string[]; image?: string; updatedAt?: string; draft?: boolean };
+type Profile = { storeName?: string; storeSlug?: string; phone?: string; whatsappPhone?: string; region?: string; townCity?: string };
+type StatusFilter = "All" | "Ready" | "Drafts" | "Paused" | "Sold";
+type AdDraft = { name: string; description: string; category: string; price: string; condition: string; images: string[]; phone: string; whatsappPhone: string; region: string; townCity: string };
+const REGIONS = ["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"];
+const EMPTY: AdDraft = { name:"", description:"", category:"", price:"", condition:"Used", images:[], phone:"", whatsappPhone:"", region:"", townCity:"" };
+const STEPS = ["Photos", "Details", "Price", "Location & contact", "Review"];
+const FILTERS: StatusFilter[] = ["All", "Ready", "Drafts", "Paused", "Sold"];
+
+function statusFor(item: Listing): StatusFilter {
+  if (item.draft || item.status === "draft") return "Drafts";
+  if (item.status === "paused" || item.status === "inactive") return "Paused";
+  if (item.status === "sold") return "Sold";
+  if (item.status === "active") return "Ready";
+  return "All";
+}
+function statusLabel(item: Listing) {
+  if (item.draft || item.status === "draft") return "Draft";
+  if (item.status === "pending_review") return "Under review";
+  if (item.status === "paused" || item.status === "inactive") return "Paused";
+  if (item.status === "sold") return "Sold";
+  if (item.status === "active") return "Ready";
+  return String(item.status || "Unknown").replaceAll("_"," ");
+}
+
+function qualityScore(draft: AdDraft) {
+  let score = 0;
+  if (draft.images.length) score += 30;
+  if (draft.name.trim().length >= 8) score += 15;
+  if (draft.description.trim().length >= 40) score += 15;
+  if (draft.category) score += 10;
+  if (Number(draft.price) > 0) score += 10;
+  if (draft.condition) score += 5;
+  if (draft.region && draft.townCity.trim()) score += 10;
+  if (draft.phone.trim()) score += 5;
+  return score;
+}
 
 export default function SellPage() {
-  const [draft, setDraft] = useState<Draft>(EMPTY);
+  const [draft, setDraft] = useState<AdDraft>(EMPTY);
   const [items, setItems] = useState<Listing[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [useShopProfile, setUseShopProfile] = useState(false);
-  const [ageConfirmed, setAgeConfirmed] = useState(false);
-  const [leads, setLeads] = useState<Leads | null>(null);
+  const [authenticated, setAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
-  const [authenticated, setAuthenticated] = useState(false);
+  const [filter, setFilter] = useState<StatusFilter>("All");
+  const [search, setSearch] = useState("");
+  const [screen, setScreen] = useState<"my-ads" | "post">("my-ads");
+  const [step, setStep] = useState(0);
+  const [draftId, setDraftId] = useState("");
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
+  const [autoSaveState, setAutoSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [statusBusyId, setStatusBusyId] = useState<string | null>(null);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const score = useMemo(() => qualityScore(draft), [draft]);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const auth = await fetch("/api/auth/me", { cache: "no-store" });
+      const auth = await fetch("/api/auth/me", { cache:"no-store" });
       const authData = await auth.json().catch(() => ({}));
-      if (!auth.ok || authData.authenticated !== true || !["buyer", "seller"].includes(authData.user?.role)) {
+      if (!auth.ok || authData.authenticated !== true || !["buyer","seller"].includes(authData.user?.role)) {
         window.location.replace("/account?returnTo=%2Fsell&authReason=sell");
         return;
       }
@@ -38,119 +83,181 @@ export default function SellPage() {
         return;
       }
       setAuthenticated(true);
-      const response = await fetch("/api/listings", { cache: "no-store" });
+      const response = await fetch("/api/listings", { cache:"no-store" });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || "Unable to load your listings.");
+      if (!response.ok) throw new Error(data.error || "Unable to load your ads.");
       setItems(Array.isArray(data.items) ? data.items : []);
-      setLeads(data.leads && data.leads.periods ? data.leads as Leads : null);
       const saved = data.profile as Profile | null;
       setProfile(saved);
-      setDraft(current => ({
-        ...current,
-        phone: current.phone || saved?.phone || authData.user?.phone || "",
-        whatsappPhone: current.whatsappPhone || saved?.whatsappPhone || "",
-        region: current.region || saved?.region || "",
-        townCity: current.townCity || saved?.townCity || "",
-        storeName: current.storeName || saved?.storeName || "",
-        storeDescription: current.storeDescription || saved?.description || ""
-      }));
+      setDraft(current => ({ ...current, phone:current.phone || saved?.phone || authData.user?.phone || "", whatsappPhone:current.whatsappPhone || saved?.whatsappPhone || "", region:current.region || saved?.region || "", townCity:current.townCity || saved?.townCity || "" }));
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to load your listings.");
-    } finally {
-      setLoading(false);
-    }
+      setMessage(error instanceof Error ? error.message : "Unable to load your ads.");
+    } finally { setLoading(false); }
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("view") === "post") setScreen("post");
+  }, []);
 
-  function change<K extends keyof Draft>(key: K, value: Draft[K]) {
-    setDraft(current => ({ ...current, [key]: value }));
-  }
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setMessage("");
+  const saveDraft = useCallback(async (value: AdDraft, existingId: string) => {
+    if (!value.name.trim() && !value.description.trim() && !value.images.length && !value.category && !value.price) return;
+    setAutoSaveState("saving");
     try {
       const response = await fetch("/api/listings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...draft, ageConfirmed, useShopProfile, storeName: useShopProfile ? draft.storeName : "", storeDescription: useShopProfile ? draft.storeDescription : "", price: Number(draft.price) })
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({ intent:"draft", draftId:existingId, ...value })
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || "Unable to submit this listing.");
-      setMessage("Listing submitted for review. It will appear publicly after approval.");
-      setDraft(current => ({ ...EMPTY, phone: current.phone, whatsappPhone: current.whatsappPhone, region: current.region, townCity: current.townCity, storeName: current.storeName, storeDescription: current.storeDescription }));
-      await load();
+      if (!response.ok) throw new Error(data.error || "Draft could not be saved.");
+      if (typeof data.draftId === "string") setDraftId(data.draftId);
+      setAutoSaveState("saved");
+    } catch { setAutoSaveState("error"); }
+  }, []);
+
+  useEffect(() => {
+    if (!authenticated || uploading || busy) return;
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => { void saveDraft(draft, draftId); }, 900);
+    return () => { if (saveTimer.current) clearTimeout(saveTimer.current); };
+  }, [draft, draftId, authenticated, uploading, busy, saveDraft]);
+
+  function change<K extends keyof AdDraft>(key: K, value: AdDraft[K]) {
+    setDraft(current => ({ ...current, [key]:value }));
+  }
+
+  async function uploadFiles(files: FileList | null) {
+    if (!files?.length) return;
+    const remaining = Math.max(0, 5 - draft.images.length);
+    if (!remaining) { setMessage("You can add up to five photos."); return; }
+    setUploading(true); setMessage("");
+    try {
+      const selected = Array.from(files).slice(0, remaining);
+      const urls: string[] = [];
+      for (const original of selected) {
+        const file = await prepareImageFileForUpload(original, "product");
+        const form = new FormData();
+        form.append("file", file);
+        const response = await fetch("/api/uploads", { method:"POST", headers:{"x-upload-purpose":"product"}, body:form });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || typeof data.url !== "string") throw new Error(data.error || "A photo could not be uploaded.");
+        urls.push(data.url);
+      }
+      setDraft(current => ({ ...current, images:[...current.images, ...urls].slice(0,5) }));
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to submit this listing.");
+      setMessage(error instanceof Error ? error.message : "Photo upload failed.");
     } finally {
-      setBusy(false);
+      setUploading(false);
+      if (photoInput.current) photoInput.current.value = "";
+      if (cameraInput.current) cameraInput.current.value = "";
     }
   }
 
-  return <main className="app-page">
+  function removePhoto(url: string) { change("images", draft.images.filter(item => item !== url)); }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (step < 4) { setStep(current => Math.min(4,current+1)); return; }
+    if (!ageConfirmed) { setMessage("Confirm that you are at least 21 years old to post this advertisement."); return; }
+    if (!draft.images.length) { setStep(0); setMessage("Add at least one photo before submitting."); return; }
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/listings", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({ ...draft, price:Number(draft.price), ageConfirmed:true, useShopProfile:false, draftId })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Unable to submit your ad.");
+      setMessage("Your ad has been submitted for review. It will appear publicly after approval.");
+      setDraft(EMPTY); setDraftId(""); setAgeConfirmed(false); setStep(0); setScreen("my-ads");
+      await load();
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to submit your ad."); }
+    finally { setBusy(false); }
+  }
+
+  function continueDraft(item: Listing) {
+    if (!item.draft) return;
+    setDraft({
+      name:item.name || "", description:(item as Listing & {description?:string}).description || "",
+      category:item.category || "", price:String(item.price || ""), condition:"Used",
+      images:Array.isArray(item.images) ? item.images : [], phone:draft.phone, whatsappPhone:draft.whatsappPhone,
+      region:draft.region, townCity:draft.townCity
+    });
+    setDraftId(item._id); setStep(0); setMessage("Draft loaded. Continue editing your ad.");
+    window.scrollTo({ top:0, behavior:"smooth" });
+  }
+
+  async function updateStatus(item: Listing, status: "active" | "paused" | "sold") {
+    setStatusBusyId(item._id); setMessage("");
+    try {
+      const response = await fetch("/api/listings", { method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ listingId:item._id, status }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Ad status could not be updated.");
+      setItems(current => current.map(row => row._id === item._id ? { ...row, status } : row));
+    } catch(error) {
+      setMessage(error instanceof Error ? error.message : "Ad status could not be updated.");
+    } finally { setStatusBusyId(null); }
+  }
+
+  const visibleItems = items.filter(item => {
+    const matchesFilter = filter === "All" || statusFor(item) === filter;
+    const matchesSearch = !search.trim() || (item.name || "").toLowerCase().includes(search.trim().toLowerCase());
+    return matchesFilter && matchesSearch;
+  });
+
+  return <main className="app-page personal-listings-page">
     <div className="app-shell">
-      <Link href="/" className="back-link"><ArrowLeft size={16} /> Kejetia Online Mall</Link>
+      <Link href="/" className="back-link"><ArrowLeft size={16}/> Kejetia Online Mall</Link>
       <header className="page-title">
-        <div><span className="section-kicker">SELL ON KEJETIA</span><h1>Post an ad</h1><p>Use your existing Kejetia account. A shop is optional; without one, your personal display name and listing contact details are used.</p></div>
-        {profile?.storeName && <span className="account-role"><Store size={15} /> {profile.storeName}</span>}
+        <div><span className="section-kicker">ONE KEJETIA ACCOUNT</span><h1>{screen === "post" ? "Post an ad" : "My Ads"}</h1><p>{screen === "post" ? "Start with photos. You can post as yourself without registering a shop." : "Manage your personal advertisements. Post as yourself immediately; a public shop is optional."}</p></div>
+        {screen === "my-ads" && <button type="button" className="button button-primary" onClick={() => { setStep(0); setScreen("post"); window.scrollTo({top:0,behavior:"smooth"}); }}><Plus size={16}/> Post an ad</button>}
+      {screen === "post" && <button type="button" className="button button-soft" onClick={() => setScreen("my-ads")}>Back to My Ads</button>}
+      {profile?.storeName && <span className="account-role"><Store size={15}/> {profile.storeName}</span>}
       </header>
 
-      {profile?.storeSlug && <p><Link className="button button-soft" href={"/shop/" + profile.storeSlug}>View public shop</Link></p>}
       {message && <p className="form-message" role="status">{message}</p>}
-      {authenticated && <section className="dashboard-card">
-        <div className="card-heading"><Store aria-hidden="true" /><div><h2>Listing details</h2><p>Buyers contact you directly by phone, WhatsApp or Kejetia Messages. All new listings are reviewed before publication.</p></div></div>
-        <form className="form-grid" onSubmit={submit}>
-          <label>Ad title<input required maxLength={160} value={draft.name} onChange={e => change("name", e.target.value)} /></label>
-          <label>Category<select required value={draft.category} onChange={e => change("category", e.target.value)}><option value="">Choose a category</option>{MARKETPLACE_CATEGORY_NAMES.map(category => <option key={category} value={category}>{category}</option>)}</select></label>
-          <label>Description<textarea required rows={4} maxLength={4000} value={draft.description} onChange={e => change("description", e.target.value)} /></label>
-          <label>Price (GH₵)<input required type="number" min="0.01" max="1000000000" step="0.01" value={draft.price} onChange={e => change("price", e.target.value)} /></label>
-          <label>Photo URL (optional)<input type="url" maxLength={2048} placeholder="https://…" value={draft.imageUrl} onChange={e => change("imageUrl", e.target.value)} /></label>
-          <div className="detail-form-note"><strong>Your contact and location</strong><small>Call number is required. WhatsApp is optional and remains separate unless you enter the same number.</small></div>
-          <label>Call number<input required type="tel" maxLength={40} placeholder="+233…" value={draft.phone} onChange={e => change("phone", e.target.value)} /></label>
-          <label>WhatsApp number (optional)<input type="tel" maxLength={40} placeholder="+233…" value={draft.whatsappPhone} onChange={e => change("whatsappPhone", e.target.value)} /></label>
-          <label>Region<select required value={draft.region} onChange={e => change("region", e.target.value)}><option value="">Choose a region</option>{REGIONS.map(region => <option key={region} value={region}>{region}</option>)}</select></label>
-          <label>Town or city<input required maxLength={120} value={draft.townCity} onChange={e => change("townCity", e.target.value)} /></label>
-          <details className="detail-form-note">
-            <summary>Set up a shop (optional)</summary>
-            <p>Use a shop name and description for your public shop identity. Leave this option off to post as an individual, even if you have a saved shop profile.</p>
-            <label><input type="checkbox" checked={useShopProfile} onChange={e => setUseShopProfile(e.target.checked)} /> Use my shop profile on this listing</label>
-            <label>Shop name<input maxLength={120} value={draft.storeName} onChange={e => change("storeName", e.target.value)} /></label>
-            <label>Shop description<textarea rows={3} maxLength={1000} value={draft.storeDescription} onChange={e => change("storeDescription", e.target.value)} /></label>
-          </details>
-          <label><input type="checkbox" required checked={ageConfirmed} onChange={e => setAgeConfirmed(e.target.checked)} /> I confirm that I am at least 21 years old.</label>
-          <button className="button button-primary" type="submit" disabled={busy}>{busy ? "Submitting…" : "Submit listing for review"}</button>
+      {screen === "post" && authenticated && <section className="dashboard-card personal-ad-composer" aria-labelledby="post-ad-title">
+        <div className="personal-ad-composer-heading">
+          <div><span className="section-kicker">STEP {step+1} OF 5</span><h2 id="post-ad-title">{STEPS[step]}</h2></div>
+          <span className="ad-quality" aria-live="polite"><strong>Ad quality</strong><span>{score}%</span></span>
+        </div>
+        <div className="ad-step-progress" aria-label={`Step ${step+1} of 5`}><span style={{width:`${((step+1)/5)*100}%`}}/></div>
+        <form onSubmit={submit}>
+          {step === 0 && <section className="ad-step" aria-label="Photos">
+            <p className="muted">Clear photos help people understand what you are advertising. Add up to five.</p>
+            <div className="ad-photo-actions">
+              <button type="button" className="button button-primary" onClick={() => photoInput.current?.click()} disabled={uploading}><ImagePlus size={17}/> Add photos</button>
+              <button type="button" className="button button-soft" onClick={() => cameraInput.current?.click()} disabled={uploading}><Camera size={17}/> Take photo</button>
+              <input ref={photoInput} hidden type="file" accept="image/*" multiple onChange={(event:ChangeEvent<HTMLInputElement>) => void uploadFiles(event.target.files)}/>
+              <input ref={cameraInput} hidden type="file" accept="image/*" capture="environment" onChange={(event:ChangeEvent<HTMLInputElement>) => void uploadFiles(event.target.files)}/>
+            </div>
+            {uploading && <p className="muted" role="status">Optimising and uploading photos…</p>}
+            <div className="ad-photo-grid">{draft.images.map((url,index) => <figure key={url}><img src={url} alt={`Ad photo ${index+1}`}/><button type="button" aria-label={`Remove photo ${index+1}`} onClick={() => removePhoto(url)}><Trash2 size={15}/></button></figure>)}</div>
+            <small className="muted">{draft.images.length} of 5 photos added</small>
+          </section>}
+          {step === 1 && <section className="ad-step"><label>Ad title<input required minLength={3} maxLength={160} value={draft.name} onChange={e => change("name",e.target.value)} placeholder="What are you advertising?"/></label><label>Category<select required value={draft.category} onChange={e => change("category",e.target.value)}><option value="">Choose a category</option>{MARKETPLACE_CATEGORY_NAMES.map(category => <option key={category} value={category}>{category}</option>)}</select></label><label>Description<textarea required minLength={10} maxLength={4000} rows={5} value={draft.description} onChange={e => change("description",e.target.value)} placeholder="Describe the item, condition and important details."/></label><label>Condition<select value={draft.condition} onChange={e => change("condition",e.target.value)}><option>Used</option><option>New</option><option>Refurbished</option></select></label></section>}
+          {step === 2 && <section className="ad-step"><label>Price (GH₵)<input required type="number" min="0.01" max="1000000000" step="0.01" value={draft.price} onChange={e => change("price",e.target.value)} placeholder="0.00"/></label><p className="muted">Buyers contact you directly to agree on payment and delivery. Kejetia does not add cart or checkout to this flow.</p></section>}
+          {step === 3 && <section className="ad-step"><label>Region<select required value={draft.region} onChange={e => change("region",e.target.value)}><option value="">Choose a region</option>{REGIONS.map(region => <option key={region}>{region}</option>)}</select></label><label>Town or city<input required maxLength={120} value={draft.townCity} onChange={e => change("townCity",e.target.value)} placeholder="Enter your town or city"/></label><label>Phone for calls<input required type="tel" value={draft.phone} onChange={e => change("phone",formatGhanaMobileInput(e.target.value))} placeholder="+233…"/></label><label>WhatsApp number (optional)<input type="tel" value={draft.whatsappPhone} onChange={e => change("whatsappPhone",formatGhanaMobileInput(e.target.value))} placeholder="Leave blank if unavailable"/></label><p className="muted">Your personal name and contact details are shown on this listing unless you later choose a shop identity.</p></section>}
+          {step === 4 && <section className="ad-step"><h3>Review your ad</h3><div className="ad-review"><div className="ad-review-photos">{draft.images.slice(0,3).map((url,i)=><img key={url} src={url} alt={`Preview ${i+1}`}/>)}</div><h3>{draft.name || "Your ad title"}</h3><p>{draft.description || "Your description"}</p><strong>GH₵ {Number(draft.price || 0).toLocaleString("en-GH")}</strong><p>{draft.townCity}{draft.region ? `, ${draft.region}` : ""}</p><small>Posted by you · Personal listing</small></div><label className="ad-age-confirm"><input type="checkbox" checked={ageConfirmed} onChange={e => setAgeConfirmed(e.target.checked)}/> I confirm that I am at least 21 years old.</label></section>}
+          <div className="ad-step-actions">
+            {step > 0 && <button type="button" className="button button-soft" onClick={() => setStep(current => Math.max(0,current-1))}><ChevronLeft size={16}/> Back</button>}
+            <span className="autosave-status" role="status">{autoSaveState === "saving" ? "Saving draft…" : autoSaveState === "saved" ? "Draft saved" : autoSaveState === "error" ? "Draft not saved — check connection" : "Drafts save automatically"}</span>
+            <button type="submit" className="button button-primary" disabled={busy || uploading}>{busy ? "Submitting…" : step === 4 ? "Submit ad for review" : "Continue"}{step < 4 && <ChevronRight size={16}/>}</button>
+          </div>
         </form>
       </section>}
 
-      <section className="dashboard-card" aria-labelledby="personal-listing-insights">
-        <div className="card-heading"><CheckCircle2 aria-hidden="true" /><div><h2 id="personal-listing-insights">Listing views &amp; contacts</h2><p>Account-scoped activity for listings you own, over the last 30 days.</p></div></div>
-        {leads ? <><div className="form-grid">
-          <article className="loading-card"><small>Listing views</small><h3>{leads.periods["30d"].views.toLocaleString("en-GH")}</h3></article>
-          <article className="loading-card"><small>Call clicks</small><h3>{leads.periods["30d"].callClicks.toLocaleString("en-GH")}</h3></article>
-          <article className="loading-card"><small>WhatsApp taps</small><h3>{leads.periods["30d"].whatsappClicks.toLocaleString("en-GH")}</h3></article>
-          <article className="loading-card"><small>Message enquiries</small><h3>{leads.periods["30d"].messageClicks.toLocaleString("en-GH")}</h3></article>
-        </div><p className="form-message" role="note">{leads.note}</p></> : <p className="muted">Listing metrics are not available yet.</p>}
-      </section>
+      {screen === "my-ads" && <section className="dashboard-card my-ads-panel" aria-labelledby="my-ads-title">
+        <div className="card-heading"><Store aria-hidden="true"/><div><h2 id="my-ads-title">My Ads</h2><p>Manage your personal advertisements from this account.</p></div></div>
+        <div className="my-ads-toolbar"><label className="my-ads-search"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search your ads" aria-label="Search your ads"/></label><Link href="/seller/onboarding?mode=shop" className="button button-soft"><Store size={16}/> Set up a shop <span>Optional</span></Link></div>
+        <div className="my-ads-filters" role="tablist" aria-label="Filter ads by status">
+          {FILTERS.map(value => <button type="button" role="tab" aria-selected={filter===value} className={filter===value ? "is-active" : ""} key={value} onClick={() => setFilter(value)}>{value}</button>)}
+        </div>
+        {loading ? <p className="muted" role="status">Loading your ads…</p> : visibleItems.length === 0 ? <div className="my-ads-empty"><p>{search ? "No ads match your search." : "You have not posted any ads yet."}</p><button type="button" className="button button-primary" onClick={() => {setStep(0); setScreen("post"); window.scrollTo({top:0,behavior:"smooth"});}}>Post an ad</button></div> : <div className="my-ads-list">{visibleItems.map(item => <article className="my-ad-row" key={item._id}><div className="my-ad-thumb">{(item.images?.[0] || item.image) ? <img src={item.images?.[0] || item.image} alt=""/> : <ImagePlus size={20}/>}</div><div className="my-ad-copy"><strong>{item.name || "Untitled draft"}</strong><small>{item.category || "Category not selected"} · {item.price ? `GH₵ ${Number(item.price).toLocaleString("en-GH")}` : "Price not set"}</small><span className={`my-ad-status status-${statusFor(item).toLowerCase()}`}>{statusLabel(item)}</span></div>{item.draft ? <button type="button" className="button button-soft" onClick={() => continueDraft(item)}>Continue draft</button> : item.status === "active" ? <div className="my-ad-actions"><button type="button" className="button button-soft" disabled={statusBusyId === item._id} onClick={() => void updateStatus(item,"paused")}>Pause</button><button type="button" className="button button-soft" disabled={statusBusyId === item._id} onClick={() => void updateStatus(item,"sold")}>Mark sold</button></div> : item.status === "paused" ? <div className="my-ad-actions"><button type="button" className="button button-soft" disabled={statusBusyId === item._id} onClick={() => void updateStatus(item,"active")}>Resume</button><button type="button" className="button button-soft" disabled={statusBusyId === item._id} onClick={() => void updateStatus(item,"sold")}>Mark sold</button></div> : null}</article>)}</div>}
+      </section>}
 
-      <section className="dashboard-card">
-        <div className="card-heading"><CheckCircle2 aria-hidden="true" /><div><h2>Your listings</h2><p>Review status is shown here. Only approved listings appear on the public marketplace.</p></div></div>
-        {loading ? <p className="muted" role="status">Loading your listings…</p> : items.length === 0 ? <p className="muted">You have not submitted any listings yet.</p> : <div className="inventory-table">{items.map((item, index) => {
-          const metric = leads?.byProduct?.find(row => row.productId === item._id);
-          return <article className="seller-order-row" key={item._id || index}>
-            <strong>{item.name || "Untitled listing"}</strong>
-            <small>{item.category || "Category pending"} · GH₵ {Number(item.price || 0).toLocaleString("en-GH")}</small>
-            <small>Last 30 days: {metric?.views ?? 0} views · {metric?.callClicks ?? 0} calls · {metric?.whatsappClicks ?? 0} WhatsApp taps · {metric?.messageClicks ?? 0} messages</small>
-            <span className="seller-order-status">{String(item.status || "unknown").replaceAll("_", " ")}</span>
-          </article>;
-        })}</div>}
-      </section>
-      <div className="form-actions" style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-        <Link href="/seller/direct-deals" className="button button-soft">Open Direct Deals</Link>
-        <Link href="/messages" className="button button-soft">Open Messages</Link>
-      </div>
-      <p className="form-message" role="note">No cart, checkout, payout account or mandatory Ghana Card verification is required to submit a personal listing. Do not share sensitive identity documents in listing descriptions.</p>
+      {screen === "my-ads" && <section className="dashboard-card personal-shop-prompt"><div><h2>Want a public shop?</h2><p>Shop setup is optional. Your personal ads can be posted without registering a shop.</p></div><Link href="/seller/onboarding?mode=shop" className="button button-soft">Set up a shop <span>Optional</span></Link><button type="button" className="button button-primary" onClick={() => {setStep(0); setScreen("post"); window.scrollTo({top:0,behavior:"smooth"});}}>Post without a shop</button></section>}
+      {screen === "my-ads" && <p className="form-message" role="note">New ads are reviewed before publication. There is no buyer cart or checkout in this direct-contact marketplace flow.</p>}
     </div>
   </main>;
 }
