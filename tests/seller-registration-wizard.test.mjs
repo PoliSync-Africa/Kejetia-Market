@@ -71,7 +71,7 @@ test("personal selling uses a one-screen optional shop setup without payout or K
   assert.match(businessDocuments, /identityVerificationStatus: "pending_review"/);
 });
 test("seller entry uses the shared Kejetia account page and keeps the optional selling setup separate", () => {
-  assert.ok(authPage.includes('redirect("/seller/onboarding")'));
+  assert.ok(authPage.includes('redirect("/sell")'));
   assert.match(accountPage, /Create an account to shop and manage orders/);
   assert.match(accountPage, /continueToSeller/);
   assert.ok(accountPage.includes('router.push(data.user?.role === "seller" ? "/seller" : "/sell")'));
