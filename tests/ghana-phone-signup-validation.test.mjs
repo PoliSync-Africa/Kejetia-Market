@@ -54,16 +54,14 @@ test("buyer signup and account signup enforce the exact 13-character phone forma
   assert.ok(signupRoute.includes("exact format +233xxxxxxxxx"));
 });
 
-test("seller onboarding enforces the exact +233 format in the UI and API", () => {
-  assert.ok(sellerPage.includes('[+]233[0-9]{9}'));
-  assert.ok(sellerPage.includes("minLength={13}"));
-  assert.ok(sellerPage.includes("maxLength={13}"));
-  assert.ok(sellerPage.includes('return /^\\+233\\d{9}$/.test(value) ? value : "";'));
-  assert.ok(sellerPage.includes("exact format +233xxxxxxxxx"));
-  assert.match(sellerOnboardRoute, /normalizeGhanaMobilePhone\(submittedPhone\)/);
-  assert.ok(sellerOnboardRoute.includes("exact format +233xxxxxxxxx"));
+test("personal listing contact numbers use the shared Ghana phone validator", () => {
+  const sell = read("../src/app/sell/page.tsx");
+  const listings = read("../src/app/api/listings/route.ts");
+  assert.match(sell, /Call number<input required type="tel"/);
+  assert.match(sell, /WhatsApp number \\(optional\\)/);
+  assert.match(listings, /normalizeGhanaMobilePhone\\(typeof body\\.phone === "string" \\? body\\.phone : user\\.phone \\|\\| ""\\)/);
+  assert.match(listings, /normalizeGhanaMobilePhone\\(whatsappInput\\)/);
 });
-
 test("settings and advertiser signup enforce the exact +233 format", () => {
   for (const page of [settingsPage, advertiserPage]) {
     assert.ok(page.includes('[+]233[0-9]{9}'));
