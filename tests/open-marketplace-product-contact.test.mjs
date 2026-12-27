@@ -33,20 +33,21 @@ test("product detail directs buyers to the seller instead of adding to cart", ()
     "missing seller contact details should be communicated without fabricating contact data");
 });
 
-test("direct seller contact comes only from an eligible public seller listing", () => {
-  assert.match(productDetailRoute, /status:\s*"active"/);
-  assert.match(productDetailRoute, /role:\s*"seller",\s*sellerStatus:\s*"approved"/);
-  assert.match(productDetailRoute, /status:\s*"approved",\s*\$or:/);
-  assert.match(productDetailRoute, /sellerProfile\.status !== "approved"/);
-  assert.match(productDetailRoute, /ALLOWED_BUSINESS_TYPES\.includes/);
+test("personal listings expose owner contact while shop listings remain subscription-gated", () => {
+  assert.match(productDetailRoute, /product\.sellerMode === "personal"/);
+  assert.match(productDetailRoute, /role: "buyer"/);
+  assert.match(productDetailRoute, /sellerStatus: \{ \$ne: "suspended" \}/);
+  assert.match(productDetailRoute, /disabledAt: null/);
+  assert.match(productDetailRoute, /suspendedAt: null/);
+  assert.match(productDetailRoute, /personalPhone: product\.sellerPhone \|\| owner\.phone/);
+  assert.match(productDetailRoute, /personalWhatsapp: product\.sellerWhatsappPhone \|\| ""/);
+  assert.match(productDetailRoute, /product\.sellerMode === "shop"/);
   assert.match(productDetailRoute, /vendorSubscription/);
-  assert.match(productDetailRoute, /const phone = typeof sellerProfile\.phone/);
-  assert.match(productDetailRoute, /const whatsappSameAsPhone = sellerProfile\.whatsappSameAsPhone !== false/);
-  assert.match(productDetailRoute, /const whatsappPhone = typeof sellerProfile\.whatsappPhone/);
-  assert.match(productDetailRoute, /\(whatsappSameAsPhone \? phone : ""\)/);
+  assert.match(productDetailRoute, /\["trial", "active"\]/);
+  assert.match(productDetailRoute, /ALLOWED_BUSINESS_TYPES/);
+  assert.match(productDetailRoute, /vendorContact: \{ phone, whatsappPhone, whatsappSameAsPhone: false \}/);
   assert.match(productDetailRoute, /"Cache-Control":\s*"no-store"/);
 });
-
 
 test("seller contact includes a multilingual interactive conversation starter rail", () => {
   assert.match(homepage, /conversationStarters = language === "tw"/, "suggestions should support Asante Twi");
