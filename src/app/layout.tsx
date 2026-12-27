@@ -36,6 +36,7 @@ import RouteAwareWorkspaceUi from "@/components/RouteAwareWorkspaceUi";
 import AppLockGuard from "@/components/AppLockGuard";
 import MarketplaceAnalyticsTracker from "@/components/MarketplaceAnalyticsTracker";
 import MetaPixelTracker from "@/components/MetaPixelTracker";
+import DisplayPreferencesBootstrap from "@/components/DisplayPreferencesBootstrap";
 import { getPublicSiteUrl } from "@/lib/site-url";
 
 // Middleware assigns a fresh CSP nonce to every HTML response. These shared
@@ -116,7 +117,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
         <link rel="ard" href="/.well-known/ard.json" />
         {/* Use the system font stack to avoid a render-blocking third-party font stylesheet. */}
       </head>
-      <body><PwaRegister /><PwaInstallPrompt /><PwaPushNotifications /><CookieConsentBanner /><RouteAwareWorkspaceUi /><AppLockGuard /><MarketplaceAnalyticsTracker /><MetaPixelTracker />{children}<SupportButton /><BackToTopButton /></body>
+      <body><DisplayPreferencesBootstrap /><PwaRegister /><PwaInstallPrompt /><PwaPushNotifications /><CookieConsentBanner /><RouteAwareWorkspaceUi /><AppLockGuard /><MarketplaceAnalyticsTracker /><MetaPixelTracker />{children}<SupportButton /><BackToTopButton /></body>
     </html>
   );
 }
