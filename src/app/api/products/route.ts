@@ -418,7 +418,24 @@ export async function GET(request: NextRequest) {
       const profileStoreName = sellerStoreNames.get(String(item.sellerId)) || "";
       const listingStoreName = typeof item.storeName === "string" ? item.storeName.trim() : "";
       const storeName = profileStoreName || listingStoreName;
-      const sellerDisplayName = storeName || (typeof item.sellerName === "string" && item.sellerName.trim() ? item.sellerName.trim() : "Kejetia member");
+      const sellerId = String(item.sellerId);
+      const sellerProfile = sellerProfiles.get(sellerId);
+      const sellerUser = sellerUsers.get(sellerId);
+      const display = resolveVendorListingDisplay({
+        shopName: storeName,
+        displayName: sellerUser?.displayName,
+        firstName: sellerUser?.firstName,
+        surname: sellerUser?.surname,
+        shopPhone: sellerProfile?.phone,
+        personalPhone: sellerUser?.phone,
+        shopWhatsapp: sellerProfile?.whatsappSameAsPhone === true ? sellerProfile?.phone : sellerProfile?.whatsappPhone,
+        personalWhatsapp: sellerUser?.whatsappPhone,
+        shopRegion: sellerProfile?.region,
+        shopTown: sellerProfile?.townCity,
+        listingRegion: item.region,
+        listingTown: item.town
+      });
+      const sellerDisplayName = display.sellerName;
       return toPublicProduct(item, {
         seller: sellerDisplayName,
         price: displayPrice,
@@ -427,7 +444,7 @@ export async function GET(request: NextRequest) {
         promotionLabel,
         promotion,
         sellerStoreName: storeName,
-        sellerBusinessType: sellerProfiles.get(String(item.sellerId))?.businessType,
+        sellerBusinessType: sellerProfile?.businessType,
         sellerBusinessVerified: sellerBusinessVerified.get(String(item.sellerId)) === true,
         sellerLocation: display.location
       });
