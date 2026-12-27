@@ -153,7 +153,7 @@ export async function GET(request: NextRequest) {
           disabledAt: null,
           suspendedAt: null,
           "accountGovernance.status": { $ne: "suspended" }
-        }, { projection: { _id: 1 } }).toArray()
+        }, { projection: { _id: 1, businessVerified: 1, displayName: 1, firstName: 1, surname: 1, phone: 1, whatsappPhone: 1 } }).toArray()
       : [];
     const personalSellerIds = personalUsers.map((user) => String(user._id));
     const eligibleSellerIds = [...new Set([...approvedSellerIds, ...personalSellerIds])];
@@ -170,14 +170,16 @@ export async function GET(request: NextRequest) {
         { headers: { "Cache-Control": "no-store" } },
       );
     }
-    baseFilter.sellerId = { $in: eligibleSellerIds };
+    baseFilter.$and = [
+      ...(Array.isArray(baseFilter.$and) ? baseFilter.$and as Record<string, unknown>[] : []),
+      { $or: [
+        { sellerMode: { $ne: "shop" }, sellerId: { $in: eligibleSellerIds } },
+        { sellerMode: "shop", sellerId: { $in: approvedSellerIds } }
+      ] }
+    ];
+    delete baseFilter.sellerId;
 
-    const sellerUsers = new Map(approvedUsers.map((user) => [String(user._id), user]));
-    const sellerBusinessVerified = new Map(approvedUsers.map((user) => [
-      String(user._id),
-      user.businessVerified === true
-    ]));
-
+    const sellerUsers = new Map([...approvedUsers, ...personalUsers].map((user) => [String(user._id), user]));
     // Evaluate effective promotion pricing before filtering, sorting, counting, or
     // pagination. This keeps price/deal filters consistent with displayed prices.
     const nowMs = Date.now();
@@ -411,20 +413,35 @@ export async function GET(request: NextRequest) {
       const promotionLabel = pricing.promotionWindowActive && typeof promotionType === "string"
         ? promotionLabels[promotionType] || null
         : null;
-      const profileStoreName = sellerStoreNames.get(String(item.sellerId)) || "";
-      const listingStoreName = typeof item.storeName === "string" ? item.storeName.trim() : "";
-      const storeName = profileStoreName || listingStoreName;
-      const sellerDisplayName = storeName || (typeof item.sellerName === "string" && item.sellerName.trim() ? item.sellerName.trim() : "Kejetia member");
+      const sellerId = String(item.sellerId);
+      const profile = sellerProfiles.get(sellerId);
+      const seller = sellerUsers.get(sellerId);
+      const publicShop = item.sellerMode === "shop" && profile?.publishStoreName === true;
+      const display = resolveVendorListingDisplay({
+        shopName: publicShop ? profile?.storeName : "",
+        displayName: seller?.displayName,
+        firstName: seller?.firstName,
+        surname: seller?.surname,
+        shopPhone: publicShop ? profile?.phone : "",
+        personalPhone: item.sellerPhone || seller?.phone,
+        shopWhatsapp: publicShop ? (profile?.whatsappSameAsPhone !== false ? (profile?.phone || profile?.whatsappPhone) : profile?.whatsappPhone) : "",
+        personalWhatsapp: item.sellerWhatsappPhone || seller?.whatsappPhone,
+        shopRegion: publicShop ? profile?.region : "",
+        shopTown: publicShop ? profile?.townCity : "",
+        listingRegion: item.sellerRegion || item.region,
+        listingTown: item.sellerTownCity || item.town,
+      });
+      const storeName = publicShop && typeof profile?.storeName === "string" ? profile.storeName.trim() : "";
       return toPublicProduct(item, {
-        seller: sellerDisplayName,
+        seller: display.sellerName,
         price: displayPrice,
         previousPrice: displayPrice < listPrice ? listPrice : undefined,
         discountPercent,
         promotionLabel,
         promotion,
         sellerStoreName: storeName,
-        sellerBusinessType: sellerProfiles.get(String(item.sellerId))?.businessType,
-        sellerBusinessVerified: sellerBusinessVerified.get(String(item.sellerId)) === true,
+        sellerBusinessType: profile?.businessType,
+        sellerBusinessVerified: seller?.businessVerified === true,
         sellerLocation: display.location
       });
     });
