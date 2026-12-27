@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   const bucket = [day.toISOString().slice(0, 10), productId, event].join(":");
   const allowed = await consumeAuthRateLimit(db, "anonymous-listing-analytics:" + bucket, 10000, 24 * 60 * 60 * 1000);
   if (!allowed) return NextResponse.json({ accepted: false, reason: "aggregate_limit_reached" }, { status: 202, headers: PRIVATE_HEADERS });
-  const counter = event === "view" ? "views" : event === "call" ? "callClicks" : event === "whatsapp" ? "whatsappClicks" : "messageClicks";
+  const counter = event;
   const now = new Date();
   await db.collection("vendor_listing_daily_metrics").updateOne(
     { productId, day },
