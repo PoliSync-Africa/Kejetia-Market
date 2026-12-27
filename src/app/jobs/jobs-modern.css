@@ -4660,3 +4660,16 @@ html body main.jobs-page .jobs-category-rail-inner button:focus-visible { outlin
   html body main.jobs-page .jobs-filter-sidebar-heading > button { font-size:11px !important; }
   html body main.jobs-page .jobs-listings-heading h2 { font-size:22px !important; }
 }
+
+
+/* Public job titles are crawlable detail links while preserving the existing card design. */
+.jobs-vacancy-card .jobs-vacancy-title-link {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 0.18em;
+}
+.jobs-vacancy-card .jobs-vacancy-title-link:hover,
+.jobs-vacancy-card .jobs-vacancy-title-link:focus-visible {
+  color: #B94D0B;
+  text-decoration: underline;
+}
