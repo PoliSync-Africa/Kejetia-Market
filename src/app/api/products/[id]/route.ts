@@ -68,7 +68,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         listingTown: product.sellerTownCity || product.town
       });
       const storeName = publicShop ? String(sellerProfile.storeName).trim() : "";
-      const publicItem = toPublicProduct(product, { seller: display.sellerName, storeName, sellerStoreName: display.sellerName, sellerBusinessVerified: owner.businessVerified === true, sellerLocation: display.location });
+      const publicItem = toPublicProduct(product, { seller: display.sellerName, storeName, sellerStoreName: storeName, sellerBusinessVerified: owner.businessVerified === true, sellerLocation: display.location });
       return NextResponse.json({ item: publicItem, vendorContact: { phone: display.phone, whatsappPhone: display.whatsappPhone, whatsappSameAsPhone: sellerProfile.whatsappSameAsPhone !== false }, sellerLocation: { region: display.region, townCity: display.town } }, { headers: { "Cache-Control": "no-store" } });
     }
 
