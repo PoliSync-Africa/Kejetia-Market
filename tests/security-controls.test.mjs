@@ -106,7 +106,19 @@ test("user-provided content is not injected as raw HTML in TSX", () => {
     ...sourceFiles("src/components", new Set([".tsx"]))
   ];
   for (const path of files) {
-    assert.doesNotMatch(readFileSync(path, "utf8"), /dangerouslySetInnerHTML/, "Review raw HTML injection in " + path);
+    const source = readFileSync(path, "utf8");
+    if (!source.includes("dangerouslySetInnerHTML")) continue;
+
+    // JSON-LD is the one intentional server-rendered script payload. Keep this
+    // exception narrow: it must be the static application/ld+json element,
+    // populated only from JSON.stringify output with "<" escaped to prevent
+    // an untrusted value from terminating the script element.
+    const isEscapedJobJsonLd =
+      path.endsWith("src/app/jobs/[id]/page.tsx") &&
+      /const jsonLd = JSON\\.stringify\\(structuredData\\)\\.replace\\(\\/</.test(source) &&
+      source.includes('.replace(/</g, "\\\\u003c")') &&
+      source.includes('<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />');
+    assert.ok(isEscapedJobJsonLd, "Review raw HTML injection in " + path);
   }
 });
 
