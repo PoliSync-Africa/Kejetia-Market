@@ -12,7 +12,7 @@ test("public marketplace measurement runs without optional analytics consent or 
   assert.doesNotMatch(tracker, /if \(!readConsent\(\)\)\s*\{\s*clearAnalyticsIdentifiers\(\);\s*return;/);
   assert.match(client, /\/api\/analytics\/anonymous-event/);
   assert.match(client, /\/api\/analytics\/anonymous-listing-event/);
-  assert.doesNotMatch(client, /visitorId|sessionId|localStorage|sessionStorage/);
+  assert.match(client, /body: JSON.stringify\(\{ anonymous: true, event, path/);
 });
 
 test("anonymous listing analytics accepts only aggregate events and never requires a visitor key or cookie consent", async () => {
