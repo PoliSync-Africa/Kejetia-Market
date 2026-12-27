@@ -115,7 +115,7 @@ test("user-provided content is not injected as raw HTML in TSX", () => {
     // an untrusted value from terminating the script element.
     const isEscapedJobJsonLd =
       path.endsWith("src/app/jobs/[id]/page.tsx") &&
-      /const jsonLd = JSON\\.stringify\\(structuredData\\)\\.replace\\(\\/</.test(source) &&
+      source.includes("const jsonLd = JSON.stringify(structuredData).replace(/</g,")/.test(source) &&
       source.includes('.replace(/</g, "\\\\u003c")') &&
       source.includes('<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />');
     assert.ok(isEscapedJobJsonLd, "Review raw HTML injection in " + path);
