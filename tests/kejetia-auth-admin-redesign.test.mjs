@@ -25,7 +25,10 @@ test("every rendered account-access screen opts into the authentication layer", 
   for (const page of ["forgot-password", "reset-password", "verify-email", "super-admin/login", "super-admin/step-up", "super-admin/mfa/setup", "super-admin/setup", "signup", "advertiser/signup"]) {
     assert.match(await read(`src/app/${page}/page.tsx`), /kj-auth-screen|account-auth-wallpaper/, page);
   }
-  assert.match(await read("src/app/seller/onboarding/page.tsx"), /redirect\("\/sell"\)/);
+  const onboarding = await read("src/app/seller/onboarding/page.tsx");
+  assert.match(onboarding, /fetch\("\/api\/seller\/onboard"/);
+  assert.match(onboarding, /fetch\("\/api\/seller\/activate"/);
+  assert.match(onboarding, /Post without a shop/);
   assert.match(await read("src/app/sell/page.tsx"), /api\/auth\/me/);
   assert.match(await read("src/app/account/page.tsx"), /app-page kj-auth-screen/);
 });
