@@ -30,9 +30,9 @@ test("personal listings support an optional separate WhatsApp contact", () => {
   const sell = read("../src/app/sell/page.tsx");
   const listings = read("../src/app/api/listings/route.ts");
   assert.match(sell, /Call number/);
-  assert.match(sell, /WhatsApp number \\(optional\\)/);
+  assert.match(sell, /WhatsApp number \(optional\)/);
   assert.match(listings, /whatsappInput/);
-  assert.match(listings, /normalizeGhanaMobilePhone\\(whatsappInput\\)/);
+  assert.match(listings, /normalizeGhanaMobilePhone\(whatsappInput\)/);
   assert.doesNotMatch(sell, /whatsappSameAsPhone/);
 });
 test("approved vendor applications wait for their first approved listing before the 30-day trial", () => {
