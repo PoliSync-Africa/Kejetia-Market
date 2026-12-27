@@ -1,6 +1,6 @@
 /* User-controlled display preferences. Keep the marketplace's orange brand accent. */
-html { --km-text-scale: 1; }
-body { font-size: calc(14px * var(--km-text-scale, 1)); }
+html { --km-text-scale: 1; font-size: calc(16px * var(--km-text-scale, 1)); }
+body { font-size: 0.875rem; }
 
 html[data-km-display="dark"] {
   color-scheme: dark;
