@@ -42,12 +42,11 @@ test("a local Ghana number typed with a leading 0 becomes +233", () => {
   assert.equal(formatGhanaMobileInput("233241234567"), "+233241234567");
 });
 
-test("Ghana Card verification is only requested when the vendor ticks it", () => {
-  assert.match(signup, /const verifyIdentityNow = body\.verifyIdentityNow === true \|\| body\.verifyIdentityNow === "true";/);
-  assert.match(onboard, /const verifyIdentityNow = body\?\.verifyIdentityNow === true;/);
-  assert.match(wizard, /setVerifyIdentityNow\(false\);/);
+test("Ghana Card verification is not required for personal listings", () => {
+  const sell = read("../src/app/sell/page.tsx");
+  assert.doesNotMatch(sell, /Ghana Card|verifyIdentityNow|identityFiles/);
+  assert.match(sell, /I confirm that I am at least 21 years old/);
 });
-
 test("skipping the Ghana Card leaves the review step complete", () => {
   assert.match(wizard, /ageEligibilityConsent && legalConsent && \(!verifyIdentityNow \|\| sellerConsent\) \? "Eligibility and policy consent confirmed\."/);
   assert.match(wizard, /Identity verification: skipped\. It is optional/);
