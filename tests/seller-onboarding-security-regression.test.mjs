@@ -25,9 +25,9 @@ test("personal listings accept all 16 Ghana regions without requiring GPS", () =
   const regions = ["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"];
   const sell = read("../src/app/sell/page.tsx");
   const listings = read("../src/app/api/listings/route.ts");
-  const regionBlock = sell.match(/const REGIONS = \\[([\\s\\S]*?)\\];/)?.[1] || "";
+  const regionBlock = sell.match(/const REGIONS = \[([\s\S]*?)\];/)?.[1] || "";
   for (const region of regions) assert.ok(regionBlock.includes(`"${region}"`), `Sell selector should offer ${region}`);
-  assert.match(sell, /REGIONS\\.map\\(region/);
+  assert.match(sell, /REGIONS\.map\(region/);
   assert.match(listings, /region/);
   assert.doesNotMatch(sell, /GPS verification is required|GhanaPostGPS.*required/);
 });
@@ -156,7 +156,7 @@ test("shop-name migration rejects extra partial-filter and index options", () =>
 test("personal selling copy uses the existing account and does not promise vendor approval", () => {
   const sell = read("../src/app/sell/page.tsx");
   const legacy = read("../src/app/seller/onboarding/page.tsx");
-  assert.match(legacy, /redirect\\("\\/sell"\\)/);
+  assert.match(legacy, /redirect\("\/sell"\)/);
   assert.match(sell, /Use your existing Kejetia account/);
   assert.match(sell, /All new listings are reviewed before publication/);
   assert.match(sell, /Listing submitted for review/);
