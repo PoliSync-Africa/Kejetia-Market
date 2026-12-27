@@ -93,6 +93,6 @@ export async function isSellerStoreNameTaken(
   if (!normalized) return false;
 
   const query: Record<string, unknown> = { storeNameNormalized: normalized };
-  if (excludeUserId !== undefined) query.userId = { $ne: excludeUserId };
+  if (excludeUserId !== undefined) query.$nor = [{ userId: excludeUserId }, { userId: String(excludeUserId) }];
   return Boolean(await db.collection("seller_profiles").findOne(query, { projection: { _id: 1 } }));
 }
