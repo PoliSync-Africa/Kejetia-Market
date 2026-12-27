@@ -34,7 +34,7 @@ export async function trackAnonymousMarketplaceEvent(event: Extract<MarketplaceA
     const params = new URLSearchParams(window.location.search);
     const campaign = params.get("utm_source");
     const source = campaign ? campaign.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40) || "campaign" : "direct";
-    await fetch("/api/analytics/anonymous-event", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, credentials: "same-origin", keepalive: true, body: JSON.stringify({ anonymous: true, event, path, width: window.innerWidth, source }) });
+    await fetch("/api/analytics/anonymous-event", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, credentials: "omit", keepalive: true, body: JSON.stringify({ anonymous: true, event, path, width: window.innerWidth, source }) });
   } catch { /* Analytics must never interrupt browsing. */ }
 }
 
@@ -43,7 +43,7 @@ export async function trackAnonymousVendorListingEvent(productId: string, event:
   const path = normalizeAnalyticsPublicPath(window.location.pathname || "/");
   if (!path) return;
   try {
-    await fetch("/api/analytics/anonymous-listing-event", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, credentials: "same-origin", keepalive: true, body: JSON.stringify({ anonymous: true, productId, event, path }) });
+    await fetch("/api/analytics/anonymous-listing-event", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, credentials: "omit", keepalive: true, body: JSON.stringify({ anonymous: true, productId, event, path }) });
   } catch { /* Listing analytics must never interrupt contact actions. */ }
 }
 
