@@ -8,6 +8,9 @@ const api = read("../src/app/api/listings/route.ts");
 const onboarding = read("../src/app/seller/onboarding/page.tsx");
 const uploads = read("../src/app/api/uploads/route.ts");
 const styles = read("../src/app/sell/personal-listings.css");
+const catalogue = read("../src/app/api/products/route.ts");
+const productDetail = read("../src/app/api/products/[id]/route.ts");
+const publicPage = read("../src/lib/public-product-page.ts");
 
 test("personal ad composer opens at Step 1 of 5: Photos with camera and multi-photo upload", () => {
   assert.match(sell, /const STEPS = \["Photos", "Details", "Price", "Location & contact", "Review"\]/);
@@ -47,6 +50,10 @@ test("personal ads require moderation, photos, age confirmation and support up t
   assert.match(api, /ageConfirmed = body\.ageConfirmed === true/);
   assert.match(api, /status: "pending_review"/);
   assert.match(api, /sellerMode: "personal"/);
+  assert.match(api, /region, town: townCity/);
+  assert.match(catalogue, /personalPhone: item.sellerPhone \|\| seller\?\.phone/);
+  assert.match(productDetail, /personalPhone: product.sellerPhone \|\| sellerUser\.phone/);
+  assert.match(publicPage, /personalWhatsapp: product.sellerWhatsappPhone \|\| seller\.whatsappPhone/);
   assert.match(uploads, /user\.role === "buyer" && user\.sellerStatus === "approved"/);
   assert.match(uploads, /seller_profiles/);
 });
