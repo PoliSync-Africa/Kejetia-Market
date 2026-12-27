@@ -43,17 +43,17 @@ export async function POST(request: Request) {
   if (parsed.kind === "too_large") return NextResponse.json({ error: "Request body is too large." }, { status: 413, headers: NO_STORE });
   if (parsed.kind !== "ok") return NextResponse.json({ error: "Invalid request body." }, { status: 400, headers: NO_STORE });
   const input = normalizeDirectDealInput(parsed.value);
-  if (!input) return NextResponse.json({ error: "Check the deal, buyer email, price, quantity, and delivery details." }, { status: 400, headers: NO_STORE });
+  if (!input) return NextResponse.json({ error: "Check the deal details, optional buyer email, price, quantity, and delivery details." }, { status: 400, headers: NO_STORE });
 
   const db = await getDatabase();
-  const buyer = await db.collection("users").findOne({
+  const buyer = input.buyerEmail ? await db.collection("users").findOne({
     email: input.buyerEmail,
     role: "buyer",
     emailVerifiedAt: { $exists: true },
     disabledAt: { $exists: false },
     suspendedAt: { $exists: false }
-  }, { projection: { _id: 1 } });
-  if (!buyer) return NextResponse.json({ error: "Unable to create this deal. Confirm the buyer email and try again." }, { status: 400, headers: NO_STORE });
+  }, { projection: { _id: 1 } }) : null;
+  if (input.buyerEmail && !buyer) return NextResponse.json({ error: "Unable to create this deal. Confirm the buyer email or leave it blank to save an unlinked deal record." }, { status: 400, headers: NO_STORE });
 
   let code = "";
   let dealId: ObjectId | null = null;
@@ -105,7 +105,7 @@ export async function POST(request: Request) {
             await db.collection("direct_deals").insertOne({
               _id: candidateDealId,
               sellerId: user._id,
-              buyerId: buyer._id,
+              ...(buyer ? { buyerId: buyer._id } : {}),
               sellerName: [user.firstName, user.surname].filter(Boolean).join(" ").slice(0, 120),
               productDescription: input.productDescription,
               quantity: input.quantity,

@@ -621,6 +621,12 @@ export default function JobsPage() {
       </div>
 
       </MarketplaceHeader>
+      <nav className="jobs-category-rail" aria-label="Browse jobs by category">
+        <div className="jobs-category-rail-inner">
+          <button type="button" className={categoryFilter === "all" ? "active" : ""} aria-pressed={categoryFilter === "all"} onClick={() => { setCategoryFilter("all"); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>All jobs</button>
+          {JOB_CATEGORIES.map(category => <button type="button" key={category} className={categoryFilter === category ? "active" : ""} aria-pressed={categoryFilter === category} onClick={() => { setCategoryFilter(category); document.getElementById("jobs-listings")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>{category}</button>)}
+        </div>
+      </nav>
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <span className="jobs-eyebrow">KEJETIA CAREERS</span>
@@ -654,10 +660,13 @@ export default function JobsPage() {
         </section>
       </div>}
 
-      <section className="jobs-filter-panel" aria-label="Search and filter job listings">
-    <form className="jobs-search jobs-listing-search" onSubmit={searchJobs}><Search size={19}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search job titles, skills or locations" aria-label="Search published jobs"/><button type="submit">Search jobs</button></form>
-    <div className="jobs-advanced-filters" role="group" aria-label="Advanced job filters">
-      <label>Categories<select value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)} aria-label="Filter by job category">
+      <div className="jobs-results-layout jobs-marketplace-browse-layout">
+        <aside className="jobs-filter-sidebar" aria-label="Filter jobs">
+          <div className="jobs-filter-sidebar-heading"><h2><SlidersHorizontal size={20} aria-hidden="true"/> Filter Jobs</h2><button type="button" onClick={() => { setLocationFilter(""); setRegionFilter("all"); setDistrictFilter("all"); setCategoryFilter("all"); setSalaryMinFilter(""); setSalaryMaxFilter(""); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setQuery(""); void loadJobs("").catch(reason => setError(reason instanceof Error ? reason.message : "Filters could not be cleared.")); }}>Clear All</button></div>
+    <details open className="jobs-filter-group">
+      <summary><strong>Job filters</strong></summary>
+      <div className="jobs-advanced-filters" role="group" aria-label="Advanced job filters">
+      <label>Job Category<select value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)} aria-label="Filter by job category">
         <option value="all">All categories</option>{JOB_CATEGORIES.map(category => <option key={category} value={category}>{category}</option>)}
       </select></label>
       <label>Location<input value={locationFilter} onChange={event => setLocationFilter(event.target.value)} placeholder="City, town or keyword" aria-label="Filter by location"/></label>
@@ -677,11 +686,12 @@ export default function JobsPage() {
       </select></label>
       <button type="button" className="jobs-clear-filters" onClick={() => { setLocationFilter(""); setRegionFilter("all"); setDistrictFilter("all"); setCategoryFilter("all"); setSalaryMinFilter(""); setSalaryMaxFilter(""); setEmploymentTypeFilter("all"); setWorkplaceFilter("all"); setQuery(""); void loadJobs("").catch(reason => setError(reason instanceof Error ? reason.message : "Filters could not be cleared.")); }}>Clear Filters</button>
     </div>
-      </section>
-
-      <div className="jobs-results-layout"><div className="jobs-main-column">
+    </details>
+          <button type="button" className="jobs-filter-apply jobs-sidebar-apply" onClick={() => document.getElementById("jobs-listings")?.scrollIntoView({behavior:"smooth",block:"start"})}>Apply Filters</button>
+        </aside>
+        <div className="jobs-main-column">
       <section className="jobs-listings" id="jobs-listings">
-        <div className="jobs-listings-heading"><div><span className="jobs-section-label">FIND YOUR NEXT ROLE</span><h2>Explore published jobs</h2><p>Browse current vacancies and narrow the results to the opportunity you want.</p></div><span className="jobs-results-count">{visibleJobs.length} {visibleJobs.length === 1 ? "job" : "jobs"}</span></div>
+        <div className="jobs-listings-heading"><div><span className="jobs-section-label">FIND YOUR NEXT ROLE</span><h2>Explore <span className="jobs-heading-accent">published jobs</span></h2><p>Browse current vacancies and narrow the results to the opportunity you want.</p></div><span className="jobs-results-count">{visibleJobs.length} {visibleJobs.length === 1 ? "job" : "jobs"}</span></div>
 
         {visibleJobs.length === 0 ? <div className="jobs-no-results"><BriefcaseBusiness size={25}/><strong>No published vacancies found</strong><p>Try another search, or save a vacancy draft if you are hiring.</p></div> : <div className="jobs-vacancy-grid">{visibleJobs.map(job => {
           const methods = Array.isArray(job.applicationMethods) ? job.applicationMethods : [];

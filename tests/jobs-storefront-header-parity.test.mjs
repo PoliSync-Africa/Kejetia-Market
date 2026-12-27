@@ -77,13 +77,15 @@ test("Mall and Jobs use the same messages control and signed-out return destinat
 });
 
 
-test("Jobs hides only Mall category-rail variants and retains the shared header controls", async () => {
-  assert.match(css, /body:has\(main\.jobs-page\)\s+:is\(\.trust-strip\.kejetia-benefits-strip,\s*\.kejetia-benefits-strip,\s*\.category-rail\)\s*\{\s*display:\s*none\s*!important;/);
+test("Jobs restores its own grey category bar while retaining shared header controls", async () => {
+  assert.doesNotMatch(css, /body:has\(main\.jobs-page\)\s+:is\(\.trust-strip\.kejetia-benefits-strip,\s*\.kejetia-benefits-strip,\s*\.category-rail\)\s*\{\s*display:\s*none\s*!important;/);
   assert.match(jobs, /<MarketplaceHeader className="jobs-header-shell">/);
   assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
+  assert.match(jobs, /className="jobs-category-rail" aria-label="Browse jobs by category"/);
+  assert.match(jobs, /JOB_CATEGORIES\.map\(category => <button/);
   assert.match(jobs, /className="container header-main marketplace-header-main jobs-mall-header"/);
   assert.match(jobs, /className="header-actions jobs-mall-header-links"/);
-  assert.doesNotMatch(jobs, /className="[^"]*\btrust-strip\b[^"]*"/, "Jobs must not render the Mall-only category strip itself");
+  assert.doesNotMatch(jobs, /className="[^"]*\btrust-strip\b[^"]*"/, "Jobs uses its own job-category rail rather than the Mall product strip");
   assert.match(storefront, /className="trust-strip kejetia-benefits-strip"/, "Mall category navigation must remain rendered");
 });
 
@@ -102,7 +104,7 @@ test("Jobs uses the exact shared two-lane announcement header, without a duplica
   assert.match(jobs, /className="header-actions jobs-mall-header-links"/);
   assert.match(jobs, /className="storefront-country-flag" role="img" aria-label="Ghana flag"/);
   assert.match(css, /\.marketplace-header-frame/);
-  assert.match(css, /@media \(max-width: 760px\)[\s\S]*grid-template-areas:\s*"menu logo filter" "search search search" "actions actions actions"/);
+  assert.match(sharedResponsive, /@media \(max-width:760px\)[\s\S]*grid-template-areas:"menu logo" "search search" "actions actions"/);
   assert.match(storefront, /<MarketplaceHeader>/, "The Mall source remains unchanged");
 });
 
@@ -164,11 +166,11 @@ test("Jobs tablet header keeps a compact 100px nav and Mall-order utility action
 
 test("Jobs keeps the shared grey category bar and removes the duplicate employment-category rail", () => {
   assert.doesNotMatch(jobs, /className="jobs-secondary-nav"/);
-  assert.match(jobs, /className="jobs-filter-panel" aria-label="Search and filter job listings"/);
+  assert.match(jobs, /className="jobs-filter-sidebar" aria-label="Filter jobs"/);
   assert.match(jobs, /className="jobs-advanced-filters" role="group" aria-label="Advanced job filters"/);
-  assert.match(css, /jobs-filter-panel[\s\S]*?background:#fff!important/);
-  assert.match(css, /jobs-filter-panel \.jobs-clear-filters \{ background:#F36F21!important; color:#fff!important/);
-  assert.match(css, /@media \(max-width:760px\)[\s\S]*?jobs-filter-panel \.jobs-advanced-filters \{ grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
+  assert.match(css, /jobs-filter-sidebar[\s\S]*?background:#fff!important/);
+  assert.match(css, /jobs-filter-sidebar \.jobs-sidebar-apply \{ width:100%!important; min-height:44px!important/);
+  assert.match(css, /@media \(max-width:760px\)[\s\S]*?jobs-filter-sidebar \.jobs-advanced-filters \{ grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
 });
 
 
@@ -210,7 +212,7 @@ test("Jobs header container is normalized at tablet and mobile breakpoints", () 
 
 test("Jobs filter panel stays within desktop viewport and reflows on mobile", () => {
   const finalCss = css.slice(css.lastIndexOf("/* Single search/filter panel replaces the duplicate employment-category rail."));
-  assert.match(finalCss, /\.jobs-filter-panel[\s\S]*?width:\s*calc\(100% - 100px\)!important/);
+  assert.match(finalCss, /\.jobs-marketplace-browse-layout[\s\S]*?width:min\(100% - 72px,1540px\)!important/);
   assert.match(finalCss, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
   assert.match(finalCss, /@media \(max-width:760px\)[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
   assert.match(finalCss, /@media \(max-width:380px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/);
@@ -222,7 +224,7 @@ test("Jobs header keeps Mall-sized announcement bands without a duplicate catego
   const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
   assert.match(jobs, /className="jobs-announcement market-announcement-carousel"/);
   assert.doesNotMatch(jobs, /className="jobs-secondary-nav"/);
-  assert.match(jobs, /className="jobs-filter-panel"/);
+  assert.match(jobs, /className="jobs-filter-sidebar"/);
   const finalCss = css.slice(css.lastIndexOf("/* Jobs header geometry is owned by the shared MarketplaceHeader frame."));
   assert.match(finalCss, /grid-template-rows:\s*48px 50px\s*!important;[\s\S]*?height:\s*98px\s*!important/);
   assert.match(finalCss, /grid-template-rows:\s*98px\s*!important;[\s\S]*?height:\s*98px\s*!important/);
@@ -341,7 +343,7 @@ test("Jobs filter panel is the single replacement for duplicated category button
   const jobs = await readFile(new URL("../src/app/jobs/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/app/jobs/jobs-modern.css", import.meta.url), "utf8");
   assert.doesNotMatch(jobs, /className="jobs-secondary-nav"/);
-  assert.match(jobs, /className="jobs-filter-panel"/);
+  assert.match(jobs, /className="jobs-filter-sidebar"/);
   assert.match(css, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
   assert.match(css, /@media \(max-width:760px\)[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
   assert.match(css, /@media \(max-width:380px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/);
