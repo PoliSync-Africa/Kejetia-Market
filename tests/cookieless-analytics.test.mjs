@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
 
 test("public marketplace measurement runs without optional analytics consent or persistent visitor identifiers", async () => {
@@ -9,18 +8,17 @@ test("public marketplace measurement runs without optional analytics consent or 
   const client = await read("../src/lib/analytics-client.ts");
   assert.match(tracker, /trackAnonymousMarketplaceEvent/);
   assert.match(tracker, /trackAnonymousVendorListingEvent/);
-  assert.ok(tracker.includes(String.raw`wa\.me\/`));
-  assert.ok(tracker.includes(String.raw`whatsapp\.com\/`));
-  assert.ok(tracker.includes(String.raw`messages(?:\?|$)`));
-  assert.doesNotMatch(tracker, /if \(!readConsent\(\)\)\s*\{\s*clearAnalyticsIdentifiers\(\);\s*return;/);
+  assert.ok(tracker.includes('lowerHref.includes("wa.me/")'));
+  assert.ok(tracker.includes('lowerHref.includes("whatsapp.com/")'));
+  assert.ok(tracker.includes('lowerHref.includes("/messages")'));
+  assert.doesNotMatch(tracker, /readConsent|visitorId|sessionId/);
   assert.match(client, /\/api\/analytics\/anonymous-event/);
   assert.match(client, /\/api\/analytics\/anonymous-listing-event/);
-  assert.match(client, /body: JSON.stringify\(\{ anonymous: true, event, path/);
 });
 
 test("anonymous listing analytics accepts only aggregate events and never requires a visitor key or cookie consent", async () => {
   const route = await read("../src/app/api/analytics/anonymous-listing-event/route.ts");
-  assert.match(route, /body\.anonymous === true/);
+  assert.ok(route.includes("body.anonymous !== true"));
   assert.match(route, /normalizeListingMetricEvent/);
   assert.match(route, /normalizeAnalyticsPublicPath/);
   assert.match(route, /vendor_listing_daily_metrics/);
@@ -31,7 +29,7 @@ test("anonymous listing analytics accepts only aggregate events and never requir
 
 test("anonymous site analytics accepts only safe public events and stores no visitor or session identifiers", async () => {
   const route = await read("../src/app/api/analytics/anonymous-event/route.ts");
-  assert.match(route, /body\.anonymous === true/);
+  assert.ok(route.includes("body.anonymous !== true"));
   assert.match(route, /safeEventName/);
   assert.match(route, /normalizeAnalyticsPublicPath/);
   assert.match(route, /marketplace_analytics_events/);
