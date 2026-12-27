@@ -15,20 +15,15 @@ test("public analytics ingestion requires explicit consent and validates events"
   assert.doesNotMatch(route, /request\.headers\.get\(["']x-forwarded-for["']\)/);
 });
 
-test("analytics tracker does not run until stored optional analytics consent is true", async () => {
+test("public analytics tracker records anonymous aggregates without optional analytics consent", async () => {
   const tracker = await source("../src/components/MarketplaceAnalyticsTracker.tsx");
-  assert.match(tracker, /readConsent\(\)/);
-  assert.match(tracker, /analytics === true/);
-  assert.match(tracker, /kejetia-cookie-preferences-updated/);
-  // Accept equivalent formatting while still requiring the event handler to invoke tracking.
-  assert.match(tracker, /const onConsent = \(\) => \{\s*void track\(\);\s*\}/);
-  assert.match(tracker, /if \(!active\) return;/);
-  assert.match(tracker, /if \(!readConsent\(\)\)/);
-  assert.match(tracker, /isAnalyticsPublicPath\(currentPath\)/);
-  assert.match(tracker, /trackMarketplaceEvent/);
+  assert.match(tracker, /trackAnonymousMarketplaceEvent/);
+  assert.match(tracker, /trackAnonymousVendorListingEvent/);
+  assert.doesNotMatch(tracker, /readConsent|PREFERENCES_KEY|visitorId|sessionId/);
   const client = await source("../src/lib/analytics-client.ts");
-  assert.match(client, /\/api\/analytics\/events/);
-  assert.doesNotMatch(tracker, /useSearchParams/);
+  assert.match(client, /\/api\/analytics\/anonymous-event/);
+  assert.match(client, /\/api\/analytics\/anonymous-listing-event/);
+  assert.match(client, /trackAdvertisingEvent/);
 });
 
 test("all privileged analytics endpoints verify Super Admin access", async () => {
