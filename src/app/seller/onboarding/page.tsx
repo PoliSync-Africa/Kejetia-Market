@@ -51,6 +51,20 @@ export default function SellerOnboardingPage() {
     return () => { active = false; };
   },[router]);
 
+  async function postWithoutShop() {
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/seller/activate", {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ mode:"personal" })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Your account could not be enabled for personal selling.");
+      router.push("/sell");
+    } catch(error) {
+      setMessage(error instanceof Error ? error.message : "Your account could not be enabled for personal selling.");
+    } finally { setBusy(false); }
+  }
+
   async function submit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (mode === "shop" && shopName.trim().length < 2) {
@@ -97,7 +111,7 @@ export default function SellerOnboardingPage() {
             <p className="muted">No bank or MoMo payout details, Ghana Card, identity documents or training are required here. Shop setup is optional. For clarity, phone OTP is not required during registration, and no SMS verification is needed during registration; your account phone is used only as a contact number.</p>
           </> : <p className="muted">You can start posting ads now using your personal identity. Shop setup can be completed later from My Ads.</p>}
           <div className="selling-setup-actions">
-            <button type="button" className="button button-soft" onClick={() => { if (mode === "shop") setMode("personal"); else router.push("/sell"); }}>Post without a shop</button>
+            <button type="button" className="button button-soft" onClick={() => void postWithoutShop()} disabled={busy}>Post without a shop</button>
             <button type="submit" className="button button-primary" disabled={busy}>{busy ? "Saving…" : mode === "shop" ? "Save optional shop" : "Continue as yourself"}</button>
           </div>
         </form>
