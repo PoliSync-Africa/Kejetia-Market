@@ -9,6 +9,7 @@ const globals = readFileSync(new URL("../src/app/globals.css", import.meta.url),
 const account = readFileSync(new URL("../src/app/account/page.tsx", import.meta.url), "utf8");
 const advertiser = readFileSync(new URL("../src/app/advertiser/signup/page.tsx", import.meta.url), "utf8");
 const signup = readFileSync(new URL("../src/app/api/auth/signup/route.ts", import.meta.url), "utf8");
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 test("legacy onboarding redirects to the shared responsive Sell workspace", () => {
   const legacy = read("../src/app/seller/onboarding/page.tsx");
