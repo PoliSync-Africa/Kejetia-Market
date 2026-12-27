@@ -58,18 +58,13 @@ export default function WorkspacePage() {
    .finally(() => { if (active) setLoading(false); });
   return () => { active = false; };
  }, []);
- const isApprovedSeller = sellerStatus === "approved";
  const filtered = useMemo(() => {
   const q = query.trim().toLowerCase();
   return groups.map(group => ({
    ...group,
-   links: group.links
-    .map(link => link.title === "Start selling" && isApprovedSeller
-     ? { ...link, description: "Manage your approved vendor shop and product listings." }
-     : link)
-    .filter(link => !q || (group.title + " " + link.title + " " + link.description).toLowerCase().includes(q))
+   links: group.links.filter(link => !q || (group.title + " " + link.title + " " + link.description).toLowerCase().includes(q))
   })).filter(group => group.links.length);
- }, [query, isApprovedSeller]);
+ }, [query]);
  const role = user ? "Member account" : "Guest workspace";
  const signedIn = Boolean(user);
  return <main className="workspace-page"><div className="workspace-shell">
