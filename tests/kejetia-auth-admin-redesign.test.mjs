@@ -25,8 +25,8 @@ test("every rendered account-access screen opts into the authentication layer", 
   for (const page of ["forgot-password", "reset-password", "verify-email", "super-admin/login", "super-admin/step-up", "super-admin/mfa/setup", "super-admin/setup", "signup", "advertiser/signup"]) {
     assert.match(await read(`src/app/${page}/page.tsx`), /kj-auth-screen|account-auth-wallpaper/, page);
   }
-  assert.match(await read("src/app/seller/onboarding/page.tsx"), /redirect\\("\\/sell"\\)/);
-  assert.match(await read("src/app/sell/page.tsx"), /api\\/auth\\/me/);
+  assert.match(await read("src/app/seller/onboarding/page.tsx"), /redirect\("\/sell"\)/);
+  assert.match(await read("src/app/sell/page.tsx"), /api\/auth\/me/);
   assert.match(await read("src/app/account/page.tsx"), /app-page kj-auth-screen/);
 });
 test("the Sign In / Sign Up toggle links to the existing flows and marks the active side", async () => {
