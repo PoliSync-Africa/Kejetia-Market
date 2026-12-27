@@ -23,7 +23,7 @@ test("anonymous listing analytics accepts only aggregate events and never requir
   assert.match(route, /normalizeListingMetricEvent/);
   assert.match(route, /normalizeAnalyticsPublicPath/);
   assert.match(route, /vendor_listing_daily_metrics/);
-  assert.match(route, /const counter = event;/);
+  assert.match(route, /const counter = normalizeListingMetricEvent\(body\.event\);/);
   assert.match(route, /\$inc/);
   assert.doesNotMatch(route, /visitorId|visitorKey|sessionId|hashIdentifier|makeListingDedupKey/);
   assert.doesNotMatch(route, /body\.consent/);
