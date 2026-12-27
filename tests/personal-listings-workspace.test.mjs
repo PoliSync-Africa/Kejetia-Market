@@ -54,8 +54,8 @@ test("personal ads require moderation, photos, age confirmation and support up t
   assert.match(catalogue, /personalPhone: item.sellerPhone \|\| seller\?\.phone/);
   assert.match(productDetail, /personalPhone: product.sellerPhone \|\| sellerUser\.phone/);
   assert.match(publicPage, /personalWhatsapp: product.sellerWhatsappPhone \|\| seller\.whatsappPhone/);
-  assert.match(uploads, /user\.role === "buyer" && user\.sellerStatus === "approved"/);
-  assert.match(uploads, /seller_profiles/);
+  assert.match(uploads, /user\.role === "buyer" && user\.sellerStatus !== "suspended"/);
+  assert.match(uploads, /approvedShopAccount = user\.role === "seller" && user\.sellerStatus === "approved"/);
 });
 
 test("optional shop setup stays on the same account and does not require payout or identity documents", () => {
