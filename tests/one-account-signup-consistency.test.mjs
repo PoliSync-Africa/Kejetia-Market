@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const signup = read("../src/app/signup/page.tsx");
+const signupRoute = read("../src/app/api/auth/signup/route.ts");
 const account = read("../src/app/account/page.tsx");
 
 test("standalone signup exposes a working required legal-consent control", () => {
@@ -23,7 +24,7 @@ test("signup selling invitation accurately describes the same-account personal l
   assert.match(signup, /Start selling with your account/);
   assert.match(signup, /Use this same account to post personal listings/);
   assert.match(signup, /shop setup is optional/);
-  assert.match(signup, /const wantsSeller = false;/);
+  assert.match(signupRoute, /const wantsSeller = false;/);
   assert.doesNotMatch(signup, /Vendor approval is a separate process/);
 });
 
