@@ -28,6 +28,10 @@ function applyStoredPreferences() {
     root.classList.toggle("km-large-targets", Boolean(prefs.largeTargets));
     root.classList.toggle("km-pause-autoplay", Boolean(prefs.pauseAutoplay));
     root.classList.toggle("km-screen-reader", Boolean(prefs.screenReader));
+    document.querySelectorAll<HTMLVideoElement>("video[autoplay]").forEach((video) => {
+      if (prefs.pauseAutoplay) video.pause();
+      else void video.play().catch(() => undefined);
+    });
   } catch {
     // Invalid or unavailable local preferences must not prevent the marketplace loading.
   }
