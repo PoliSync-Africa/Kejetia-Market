@@ -37,8 +37,8 @@ test("Vendor Centre enquiries route into the existing secure messaging and direc
   assert.ok(directDealsPage.includes("Buyer’s verified account email (optional)"));
   assert.match(directDealsPage, /Generate replacement code/);
   const onboarding = await readFile(new URL("../src/app/seller/onboarding/page.tsx", import.meta.url), "utf8");
-  assert.match(onboarding, /seller-email-verification/);
-  assert.doesNotMatch(onboarding, /seller-phone-verification/);
-  assert.equal(onboarding.split("onClick={() => void requestEmailCode()}").length - 1, 1);
-  assert.equal(onboarding.split("onClick={() => void verifyEmailCode()}").length - 1, 1);
+  assert.match(onboarding, /Post without a shop/);
+  assert.match(onboarding, /Set up a shop \\(optional\\)/);
+  assert.doesNotMatch(onboarding, /seller-email-verification|seller-phone-verification|requestEmailCode|verifyEmailCode/);
+  assert.doesNotMatch(onboarding, /email verification code|SMS verification code/);
 });
