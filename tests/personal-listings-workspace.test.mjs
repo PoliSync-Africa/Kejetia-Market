@@ -75,3 +75,18 @@ test("390px mobile filter bar scrolls horizontally without page-level horizontal
   assert.match(styles, /\.personal-listings-page\{[^}]*overflow-x:clip/);
   assert.match(styles, /@media\(max-width:600px\)/);
 });
+
+
+test("one general signup account can buy, post listings and access advertising without vendor registration", () => {
+  const signup = readFileSync(new URL("../src/app/api/auth/signup/route.ts", import.meta.url), "utf8");
+  const account = readFileSync(new URL("../src/app/account/page.tsx", import.meta.url), "utf8");
+  const sellPage = readFileSync(new URL("../src/app/sell/page.tsx", import.meta.url), "utf8");
+  assert.match(signup, /one general account/i);
+  assert.match(signup, /body\.accountType === "seller"/);
+  assert.match(account, /Kejetia member account · Buying · Selling · Advertising/);
+  assert.match(account, /href="\/advertise"/);
+  assert.match(sellPage, /at least 18 years old to post this advertisement/);
+  assert.doesNotMatch(sellPage, /window\.location\.replace\("\/seller"\)/);
+  assert.doesNotMatch(api, /Use Vendor Centre to post under your approved shop and subscription/);
+  assert.doesNotMatch(api, /Use Vendor Centre to manage approved shop listings/);
+});
