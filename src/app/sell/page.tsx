@@ -82,13 +82,6 @@ export default function SellPage() {
         window.location.replace("/seller");
         return;
       }
-      if (authData.user?.role === "buyer" && authData.user?.sellerStatus !== "approved") {
-        const activation = await fetch("/api/seller/activate", {
-          method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ mode:"personal" })
-        });
-        const activationData = await activation.json().catch(() => ({}));
-        if (!activation.ok) throw new Error(activationData.error || "Enable selling on this account before posting.");
-      }
       setAuthenticated(true);
       const response = await fetch("/api/listings", { cache:"no-store" });
       const data = await response.json().catch(() => ({}));
