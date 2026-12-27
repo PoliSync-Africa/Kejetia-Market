@@ -50,7 +50,7 @@ test("Ghana Card verification is not required for personal listings", () => {
 test("personal listing review can proceed without identity-document verification", () => {
   const sell = read("../src/app/sell/page.tsx");
   const listings = read("../src/app/api/listings/route.ts");
-  assert.doesNotMatch(sell, /Ghana Card|Identity verification/);
+  assert.doesNotMatch(sell, /type=["\x27]file["\x27]|identityFiles|ghanaCardNumber|verifyIdentityNow/i);
   assert.match(listings, /ageConfirmed/);
   assert.match(listings, /status: "pending_review"/);
 });
