@@ -47,17 +47,17 @@ test("registration pages do not render a standalone authentication logo", () => 
 });
 
 test("legacy seller registration route does not render a duplicate header and redirects to Sell", () => {
-  assert.match(wizard, /redirect\\("\\/sell"\\)/);
+  assert.match(wizard, /redirect\("\/sell"\)/);
   const sell = read("../src/app/sell/page.tsx");
   assert.match(sell, /Kejetia Online Mall/);
-  assert.doesNotMatch(sell, /seller-brand-lockup|icon-192\\.png/);
+  assert.doesNotMatch(sell, /seller-brand-lockup|icon-192\.png/);
 });
 test("one-account Sell page replaces the retired multi-step vendor wizard", () => {
   const sell = read("../src/app/sell/page.tsx");
   const listingApi = read("../src/app/api/listings/route.ts");
-  assert.match(wizard, /redirect\\("\\/sell"\\)/);
+  assert.match(wizard, /redirect\("\/sell"\)/);
   assert.match(sell, /Post an ad/);
-  assert.match(sell, /Set up a shop \\(optional\\)/);
+  assert.match(sell, /Set up a shop \(optional\)/);
   assert.match(sell, /Use my shop profile on this listing/);
   assert.match(sell, /Your listings/);
   assert.match(listingApi, /status: "pending_review"/);
@@ -65,19 +65,19 @@ test("one-account Sell page replaces the retired multi-step vendor wizard", () =
 });
 test("seller entry uses the shared account and routes members to the one-screen Sell flow", () => {
   const sell = read("../src/app/sell/page.tsx");
-  assert.match(authPage, /redirect\\("\\/sell"\\)/);
+  assert.match(authPage, /redirect\("\/sell"\)/);
   assert.match(accountPage, /continueToSeller/);
-  assert.match(accountPage, /router\\.push\\(data\\.user\\?\\.role === "seller" \\? "\\/seller" : "\\/sell"\\)/);
-  assert.match(wizard, /redirect\\("\\/sell"\\)/);
-  assert.match(sell, /fetch\\("\\/api\\/auth\\/me"/);
-  assert.match(sell, /fetch\\("\\/api\\/listings"/);
+  assert.match(accountPage, /router\.push\(data\.user\?\.role === "seller" \? "\/seller" : "\/sell"\)/);
+  assert.match(wizard, /redirect\("\/sell"\)/);
+  assert.match(sell, /fetch\("\/api\/auth\/me"/);
+  assert.match(sell, /fetch\("\/api\/listings"/);
 });
 test("shared account registration uses email OTP and Sell relies on the authenticated account", () => {
   const sell = read("../src/app/sell/page.tsx");
   assert.match(signup, /emailVerificationChallengeId/);
   assert.match(signup, /emailVerificationToken/);
   assert.doesNotMatch(signup, /phoneVerificationChallengeId|phoneVerificationToken/);
-  assert.match(sell, /fetch\\("\\/api\\/auth\\/me"/);
+  assert.match(sell, /fetch\("\/api\/auth\/me"/);
   assert.doesNotMatch(sell, /phoneVerificationChallengeId|phoneVerificationToken|SMS verification code/);
 });
 test("individual and company applications are validated and persist dispatch/referral details", () => {
@@ -149,7 +149,7 @@ test("one-screen Sell flow does not persist sensitive registration drafts in bro
   const sell = read("../src/app/sell/page.tsx");
   assert.doesNotMatch(sell, /sessionStorage|localStorage|safeDraftFromForm/);
   assert.match(sell, /useState<Draft>/);
-  assert.match(sell, /fetch\\("\\/api\\/listings"/);
+  assert.match(sell, /fetch\("\/api\/listings"/);
 });
 test("email verification return target is a whitelisted same-origin seller or account destination", () => {
   assert.match(verifyEmail, /requestedReturnTo === "\/seller\/register\?continue=seller"/);
