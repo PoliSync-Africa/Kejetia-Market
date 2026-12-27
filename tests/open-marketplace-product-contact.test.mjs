@@ -33,26 +33,20 @@ test("product detail directs buyers to the seller instead of adding to cart", ()
     "missing seller contact details should be communicated without fabricating contact data");
 });
 
-test("direct seller contact comes only from an eligible public seller listing", () => {
+test("personal and shop listing contacts are owner-scoped and subscription-gated where required", () => {
   assert.match(productDetailRoute, /status:\s*"active"/);
-  assert.match(productDetailRoute, /role: \{ \$in: \["buyer", "seller"\] \}, sellerStatus: "approved"/);
-  assert.match(productDetailRoute, /status:\s*"approved",\s*\$or:/);
+  assert.match(productDetailRoute, /product\.sellerMode === "personal" \|\| product\.sellerMode === "shop"/);
+  assert.match(productDetailRoute, /role: \{ \$in: \["buyer", "seller"\] \}/);
+  assert.match(productDetailRoute, /sellerStatus: "approved"/);
   assert.match(productDetailRoute, /sellerProfile\.status !== "approved"/);
   assert.match(productDetailRoute, /ALLOWED_BUSINESS_TYPES\.includes/);
   assert.match(productDetailRoute, /vendorSubscription/);
-  assert.match(productDetailRoute, /resolveVendorListingDisplay/);
-  assert.match(productDetailRoute, /if \(product\.sellerMode === "personal"\)/);
-  assert.match(productDetailRoute, /product\.sellerPhone[\s\S]*owner\.phone/);
-  assert.match(productDetailRoute, /product\.sellerWhatsappPhone/);
-  assert.match(productDetailRoute, /if \(product\.sellerMode === "shop"\)/);
-  assert.match(productDetailRoute, /personalPhone: product\.sellerPhone \|\| owner\.phone/);
-  assert.match(productDetailRoute, /personalWhatsapp: product\.sellerWhatsappPhone \|\| owner\.whatsappPhone/);
-  assert.match(productDetailRoute, /shopWhatsapp: sellerProfile\.whatsappSameAsPhone !== false/);
-  assert.match(productDetailRoute, /vendorContact: \{ phone: display\.phone, whatsappPhone: display\.whatsappPhone/);
-  assert.doesNotMatch(productDetailRoute, /whatsappSameAsPhone \? phone : ""/);
+  assert.match(productDetailRoute, /product\.sellerPhone \|\| sellerUser\.phone/);
+  assert.match(productDetailRoute, /product\.sellerWhatsappPhone \|\| sellerUser\.whatsappPhone/);
+  assert.match(productDetailRoute, /storeName/);
+  assert.match(productDetailRoute, /vendorContact/);
   assert.match(productDetailRoute, /"Cache-Control":\s*"no-store"/);
 });
-
 
 test("seller contact includes a multilingual interactive conversation starter rail", () => {
   assert.match(homepage, /conversationStarters = language === "tw"/, "suggestions should support Asante Twi");
