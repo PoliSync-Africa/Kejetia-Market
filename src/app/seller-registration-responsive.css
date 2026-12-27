@@ -1309,3 +1309,54 @@
 .app-page.account-auth-wallpaper.buyer-signup-page .registration-footer svg {
   color: #b84300 !important;
 }
+
+
+/* Compact, high-contrast choices for one-screen personal/shop setup. */
+.seller-onboarding-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #d7d7d7;
+  border-radius: 12px;
+  background: #fff;
+  color: #202020;
+  text-align: left;
+  cursor: pointer;
+}
+.seller-onboarding-choice.is-selected {
+  border-color: #f26a21;
+  box-shadow: 0 0 0 1px #f26a21;
+  background: #fff8f2;
+}
+.seller-onboarding-choice > span {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+}
+.seller-onboarding-choice strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.seller-onboarding-choice small {
+  color: #555;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+
+/* Same-account optional shop setup. */
+.optional-label{display:inline-block;margin-left:8px;padding:4px 9px;border:1px solid #F6C7A8;border-radius:999px;color:#B54708;font-size:12px;vertical-align:middle}
+.selling-mode-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.selling-mode-option{display:flex;align-items:flex-start;gap:12px;min-width:0;padding:16px;border:1px solid #D9DEE5;border-radius:12px;background:#fff;text-align:left;color:#344054;cursor:pointer}
+.selling-mode-option.selected{border-color:#F36F21;background:#FFF7F1;box-shadow:0 0 0 1px #F36F21}
+.selling-mode-option>svg{flex:0 0 auto;color:#D95E16}
+.selling-mode-option span{display:grid;gap:5px;min-width:0}
+.selling-mode-option small,.same-number-choice small{display:block;color:#667085;font-size:12px;line-height:1.5}
+.same-number-choice{display:flex!important;grid-template-columns:auto 1fr!important;align-items:flex-start;gap:10px!important}
+.same-number-choice input{margin-top:4px;accent-color:#F36F21}
+.same-number-choice span{display:grid;gap:4px}
+.selling-setup-actions{display:flex;gap:10px;flex-wrap:wrap}
+.selling-setup-actions .button{flex:1 1 180px}
+@media(max-width:600px){.selling-mode-options{grid-template-columns:1fr}.selling-setup-actions{flex-direction:column}.selling-setup-actions .button{width:100%}}

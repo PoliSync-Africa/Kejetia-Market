@@ -20,12 +20,16 @@ test("seller registration responsive styles are scoped to the onboarding route",
   assert.match(styles, /prefers-reduced-motion/);
 });
 
-test("seller onboarding progress reaches 100 percent on the final step", () => {
-  assert.match(wizard, /const stepPercent = Math\.round\(\(step \/ \(STEPS\.length - 1\)\) \* 100\)/);
-  assert.equal(Math.round((0 / (6 - 1)) * 100), 0, "progress starts at 0% on the first page");
-  assert.equal(Math.round(((6 - 1) / (6 - 1)) * 100), 100, "progress reaches 100% on the final page");
+test("seller onboarding is one screen with compact responsive optional-shop choices", () => {
+  assert.doesNotMatch(wizard, /const STEPS = \[/);
+  assert.doesNotMatch(wizard, /const stepPercent/);
+  assert.match(wizard, /Post without a shop/);
+  assert.match(wizard, /Set up a shop \(optional\)/);
+  assert.match(wizard, /seller-onboarding-choice/);
+  assert.match(wizard, /Use one phone number for both calls and WhatsApp/);
+  assert.match(styles, /\.seller-onboarding-choice/);
+  assert.match(styles, /#f26a21/);
 });
-
 test("seller age validation uses UTC calendar dates consistently", () => {
   assert.match(signup, /const todayUtc = new Date\(Date\.UTC\(today\.getUTCFullYear\(\), today\.getUTCMonth\(\), today\.getUTCDate\(\)\)\)/);
   assert.match(signup, /todayUtc\.getUTCFullYear\(\) - birth\.getUTCFullYear\(\)/);

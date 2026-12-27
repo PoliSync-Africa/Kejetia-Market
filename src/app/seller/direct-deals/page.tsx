@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Copy, KeyRound, PlusCircle, RefreshCw, ShieldCheck } from "lucide-react";
 
-type Deal = { _id: string; productDescription: string; quantity: number; agreedPrice: number; currency: string; buyerId?: string; status: string; originTown?: string; destinationTown?: string; destinationAddress?: string; deliveryPersonName?: string; deliveryPersonPhone?: string; deliveryNotes?: string; updatedAt?: string; createdAt?: string };
+type Deal = { _id: string; productDescription: string; quantity: number; agreedPrice: number; currency: string; buyerId?: string; viewerIsVendor?: boolean; status: string; originTown?: string; destinationTown?: string; destinationAddress?: string; deliveryPersonName?: string; deliveryPersonPhone?: string; deliveryNotes?: string; updatedAt?: string; createdAt?: string };
 type Draft = { buyerEmail: string; productDescription: string; quantity: string; agreedPrice: string; currency: "GHS"; deliveryPersonName: string; deliveryPersonPhone: string; originTown: string; destinationTown: string; destinationAddress: string; deliveryNotes: string };
 const EMPTY: Draft = { buyerEmail: "", productDescription: "", quantity: "1", agreedPrice: "", currency: "GHS", deliveryPersonName: "", deliveryPersonPhone: "", originTown: "", destinationTown: "", destinationAddress: "", deliveryNotes: "" };
 
@@ -33,7 +33,7 @@ export default function SellerDirectDealsPage() {
         window.location.replace("/account?returnTo=%2Fseller%2Fdirect-deals&authReason=orders");
         return;
       }
-      if (authData.user?.role !== "seller" || authData.user?.sellerStatus !== "approved") {
+      if (!authData.user) {
         setMessage("Only approved vendors can create and manage direct deals.");
         setItems([]);
         return;

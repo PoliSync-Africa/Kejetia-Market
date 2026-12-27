@@ -23,7 +23,7 @@ const groups = [
   { title: "Messages", description: "Message vendors and agree on payment and delivery directly.", href: "/messages", icon: MessageCircle }
  ]},
  { title: "Sell & promote", subtitle: "Tools for vendors and advertisers.", links: [
-  { title: "Open a vendor shop", description: "Complete vendor onboarding and manage your shop.", href: "/seller", icon: Store },
+  { title: "Start selling", description: "Post an ad with your existing account or add an optional shop profile.", href: "/sell", icon: Store },
   { title: "Vendor guide", description: "Learn how to list and manage products.", href: "/seller-guide", icon: FileText },
   { title: "Vendor policies", description: "Review marketplace rules for vendors.", href: "/seller-policies", icon: ShieldCheck },
   { title: "Seller agreement", description: "Review vendor terms and responsibilities.", href: "/legal#seller-agreement", icon: FileText },
@@ -71,7 +71,7 @@ export default function WorkspacePage() {
   return groups.map(group => ({
    ...group,
    links: group.links
-    .map(link => link.title === "Open a vendor shop" && isApprovedSeller
+    .map(link => link.title === "Start selling" && isApprovedSeller
      ? { ...link, description: "Manage your approved vendor shop and product listings." }
      : link)
     .filter(link => !q || (group.title + " " + link.title + " " + link.description).toLowerCase().includes(q))

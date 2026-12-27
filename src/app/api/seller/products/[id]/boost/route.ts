@@ -19,7 +19,7 @@ const NO_STORE = { "Cache-Control": "no-store" };
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in to boost a listing." }, { status: 401, headers: NO_STORE });
-  if (user.role !== "seller" || user.sellerStatus !== "approved") return NextResponse.json({ error: "Boost is for approved vendors." }, { status: 403, headers: NO_STORE });
+  if (user.role === "staff" || user.sellerStatus === "suspended") return NextResponse.json({ error: "This account cannot promote listings." }, { status: 403, headers: NO_STORE });
   const { id } = await context.params;
   if (!ObjectId.isValid(id)) return NextResponse.json({ error: "This listing is not in your shop." }, { status: 400, headers: NO_STORE });
   const parsed = await readJsonObjectLimited(request, 1024);
@@ -48,7 +48,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const applications = db.collection("advertiser_applications");
   let application = await applications.findOne({ userId: user._id, status: { $in: ["pending", "approved"] } }, { sort: { status: 1, createdAt: -1 } });
   if (!application) {
-    const profile = await db.collection("seller_profiles").findOne({ userId: user._id }, { projection: { storeName: 1, phone: 1 } });
+    const profile = await db.collection("seller_profiles").findOne({ $or: [{ userId: user._id }, { userId: user._id.toString() }] }, { projection: { storeName: 1, phone: 1 } });
     const businessName = (typeof profile?.storeName === "string" && profile.storeName.trim() ? profile.storeName.trim() : `${user.firstName} ${user.surname}`.trim()).slice(0, 160);
     const phone = (typeof profile?.phone === "string" && profile.phone.trim() ? profile.phone.trim() : user.phone || "").slice(0, 40);
     const email = (user.email || "").slice(0, 254);

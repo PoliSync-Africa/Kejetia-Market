@@ -7,7 +7,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 test("public catalogue restricts listings to active products from approved seller accounts", () => {
   const route = read("../src/app/api/products/route.ts");
   assert.match(route, /status:\s*"active"/);
-  assert.match(route, /role:\s*"seller",\s*sellerStatus:\s*"approved"/);
+  assert.match(route, /role:\s*\{\s*\$in:\s*\["buyer",\s*"seller"\]\s*\},\s*sellerStatus:\s*"approved"/);
   assert.match(route, /baseFilter\.sellerId\s*=\s*\{\s*\$in:\s*approvedSellerIds\s*\}/);
   assert.match(route, /if \(!approvedSellerIds\.length\)/);
 });
@@ -42,7 +42,7 @@ test("public health endpoint does not disclose provider or authentication config
 
 test("direct product details enforce approved seller and business-type eligibility", () => {
   const route = read("../src/app/api/products/[id]/route.ts");
-  assert.match(route, /role:\s*"seller",\s*sellerStatus:\s*"approved"/);
+  assert.match(route, /role:\s*\{\s*\$in:\s*\["buyer",\s*"seller"\]\s*\},\s*sellerStatus:\s*"approved"/);
   assert.match(route, /status:\s*"approved",\s*\$or:/);
   assert.match(route, /sellerProfile\.status !== "approved"/);
   assert.match(route, /ALLOWED_BUSINESS_TYPES\.includes/);
@@ -106,6 +106,6 @@ test("featured collection ranking and filters run server-side before catalogue p
 test("direct product contact respects a separate WhatsApp number setting", () => {
   const route = read("../src/app/api/products/[id]/route.ts");
   assert.match(route, /const whatsappSameAsPhone = sellerProfile\.whatsappSameAsPhone !== false/);
-  assert.match(route, /typeof sellerProfile\.whatsappPhone === "string" && sellerProfile\.whatsappPhone\.trim\(\)/);
-  assert.match(route, /\(whatsappSameAsPhone \? phone : ""\)/);
+  assert.match(route, /shopWhatsapp: publicShop \? \(whatsappSameAsPhone \? \(sellerProfile\.phone \|\| sellerProfile\.whatsappPhone\) : sellerProfile\.whatsappPhone\) : ""/);
+  assert.match(route, /personalWhatsapp: sellerUser\.whatsappPhone/);
 });

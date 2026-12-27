@@ -24,8 +24,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unsupported image upload purpose." }, { status: 400 });
   }
   const purpose = purposeHeader;
-  if (purpose === "product" && (user.role !== "seller" || user.sellerStatus !== "approved")) {
-    return NextResponse.json({ error: "Approved seller access is required to upload product images." }, { status: 403 });
+  if (purpose === "product") {
+    let approvedSellingAccess = user.role === "seller" && user.sellerStatus === "approved";
+    if (!approvedSellingAccess && user.role === "buyer" && user.sellerStatus === "approved") {
+      const userId = user._id.toString();
+      const profile = await (await getDatabase()).collection("seller_profiles").findOne({
+        status: "approved",
+        $or: [{ userId: user._id }, { userId }]
+      }, { projection: { _id: 1 } });
+      approvedSellingAccess = Boolean(profile);
+    }
+    if (!approvedSellingAccess) {
+      return NextResponse.json({ error: "Enable selling on your Kejetia account before uploading ad photos." }, { status: 403 });
+    }
   }
   if (purpose === "campaign" && !canUseAdvertiserSelfService(user.role, user.sellerStatus)) {
     return NextResponse.json({ error: "Eligible buyer or seller access is required to upload campaign images." }, { status: 403 });

@@ -9,7 +9,7 @@ const sellerRegisterPage = read("../src/app/seller/register/page.tsx");
 const sellerOnboardingPage = read("../src/app/seller/onboarding/page.tsx");
 const signupRoute = read("../src/app/api/auth/signup/route.ts");
 
-test("customer signup is natural and vendor registration uses the six-step seller onboarding flow", () => {
+test("customer signup is natural and seller setup is one screen with an optional shop", () => {
   assert.ok(accountPage.includes('href={signupContinuation || "/signup"}'));
   assert.match(accountPage, /params\.get\("accountType"\) === "seller"/);
   assert.match(accountPage, /window\.location\.replace\("\/seller\/onboarding"\)/);
@@ -24,15 +24,12 @@ test("customer signup is natural and vendor registration uses the six-step selle
   assert.match(accountPage, /Want to sell on Kejetia Online Mall\?/);
   assert.match(accountPage, /href="\/seller\/onboarding"/);
   assert.match(sellerRegisterPage, /redirect\("\/seller\/onboarding"\)/);
-  assert.match(sellerOnboardingPage, /const STEPS = \[/);
-  assert.match(sellerOnboardingPage, /title: "Personal Details"/);
-  assert.match(sellerOnboardingPage, /title: "Verify Contact"/);
-  assert.match(sellerOnboardingPage, /title: "Business Details"/);
-  assert.match(sellerOnboardingPage, /title: "Optional Identity Verification"/);
-  assert.match(sellerOnboardingPage, /title: "Eligibility Consent"/);
-  assert.doesNotMatch(sellerOnboardingPage, /title: "Payout Setup"/);
-  assert.match(sellerOnboardingPage, /title: "Review & Submit"/);
-  assert.match(sellerOnboardingPage, /step === 5 && <section className="form-stack seller-registration-review"/);
+  assert.doesNotMatch(sellerOnboardingPage, /const STEPS = \[/);
+  assert.match(sellerOnboardingPage, /Post without a shop/);
+  assert.match(sellerOnboardingPage, /Set up a shop \(optional\)/);
+  assert.match(sellerOnboardingPage, /Use one phone number for both calls and WhatsApp/);
+  assert.match(sellerOnboardingPage, /fetch\("\/api\/seller\/activate"/);
+  assert.doesNotMatch(sellerOnboardingPage, /payoutMethod|ghanaCardNumber|passportPhoto|trainingCourse/);
 });
 test("registration requires email OTP only and never requests phone OTP", () => {
   assert.match(accountPage, /\/api\/seller\/email-verification\/request/);
@@ -40,8 +37,8 @@ test("registration requires email OTP only and never requests phone OTP", () => 
   assert.doesNotMatch(accountPage, /\/api\/seller\/phone-verification/);
   assert.match(accountPage, /emailVerificationChallengeId/);
   assert.doesNotMatch(accountPage, /phoneVerificationChallengeId|phoneVerificationToken/);
-  assert.match(sellerOnboardingPage, /\/api\/seller\/email-verification\/request/);
-  assert.doesNotMatch(sellerOnboardingPage, /\/api\/seller\/phone-verification|SMS verification code|phoneVerificationToken/);
+  assert.doesNotMatch(sellerOnboardingPage, /\/api\/seller\/email-verification\/request|\/api\/seller\/email-verification\/verify|\/api\/seller\/phone-verification|SMS verification code|phoneVerificationToken/);
+  assert.match(sellerOnboardingPage, /fetch\("\/api\/seller\/activate"/);
   assert.match(signupRoute, /Verify your email address before submitting your seller registration/);
   assert.doesNotMatch(signupRoute, /Verify your mobile number before submitting your seller registration|phoneVerificationChallengeId|phoneVerificationToken/);
 });

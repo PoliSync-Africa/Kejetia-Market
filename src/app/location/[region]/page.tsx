@@ -66,7 +66,7 @@ async function getListings(regionValue: string, regionName: string): Promise<Lis
     const ids = [...new Set(profiles.map((profile) => String(profile.userId || "")).filter((id) => /^[a-f0-9]{24}$/i.test(id)))];
     if (!ids.length) return [];
     const sellers = await db.collection("users").find(
-      { _id: { $in: ids.map((id) => new ObjectId(id)) }, role: "seller", sellerStatus: "approved" },
+      { _id: { $in: ids.map((id) => new ObjectId(id)) }, role: { $in: ["buyer", "seller"] }, sellerStatus: "approved" },
       { projection: { _id: 1 } },
     ).toArray();
     const sellerIds = sellers.flatMap((seller) => [String(seller._id), seller._id]);

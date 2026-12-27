@@ -160,6 +160,8 @@ test("the vendor screen shows the offer wording and states that nothing is charg
 
 test("seller onboarding keeps phone and WhatsApp separate until the vendor ticks the option", () => {
   const onboarding = read("../src/app/seller/onboarding/page.tsx");
-  assert.match(onboarding, /whatsappSameAsPhone: false,/);
+  const personalSelling = read("../src/lib/personal-selling.ts");
+  assert.match(onboarding, /useState\(false\)/);
   assert.match(onboarding, /Use one phone number for both calls and WhatsApp/);
+  assert.match(personalSelling, /whatsappSameAsPhone: false/);
 });

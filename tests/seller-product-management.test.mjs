@@ -7,8 +7,9 @@ const productRoute = read("../src/app/api/seller/products/[id]/route.ts");
 const sellerPage = read("../src/app/seller/page.tsx");
 const catalogueRoute = read("../src/app/api/products/route.ts");
 
-test("seller product edits are restricted to the authenticated seller and validated fields", () => {
-  assert.match(productRoute, /user\.role !== "seller" \|\| user\.sellerStatus !== "approved"/);
+test("listing edits are scoped to the authenticated owner and validated fields", () => {
+  assert.doesNotMatch(productRoute, /user\.role !== "seller" \|\| user\.sellerStatus !== "approved"/);
+  assert.match(productRoute, /user\.role === "staff" \|\| user\.sellerStatus === "suspended"/);
   assert.match(productRoute, /findOne\(\{ _id: new ObjectId\(id\), sellerId: user\._id\.toString\(\) \}\)/);
   assert.match(productRoute, /Product name must be between 1 and 160 characters/);
   assert.match(productRoute, /Product description must be between 1 and 4,000 characters/);
