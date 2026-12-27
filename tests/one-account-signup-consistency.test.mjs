@@ -41,3 +41,8 @@ test("account profile presents one member account with buying, selling and adver
   assert.match(account, /Buying and selling/);
   assert.doesNotMatch(account, /Role:|Vendor status:|Seller tools|Vendor Centre/);
 });
+
+test("successful account creation automatically redirects to the homepage", () => {
+  assert.match(signup, /window\.location\.assign\("\/"\)/);
+  assert.doesNotMatch(signup, /Continue to Kejetia Online Mall/);
+});
