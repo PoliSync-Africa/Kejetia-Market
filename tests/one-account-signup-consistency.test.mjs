@@ -39,5 +39,5 @@ test("account profile presents one member account with vendor status, not separa
   assert.match(account, /Business type:/);
   assert.match(account, /Post a listing/);
   assert.match(account, /Vendor tools/);
-  assert.doesNotMatch(account, /Role: \\{user\\.role\\}|Seller tools|· Seller:/);
+  assert.doesNotMatch(account, /Role: \{user\.role\}|Seller tools|· Seller:/);
 });
