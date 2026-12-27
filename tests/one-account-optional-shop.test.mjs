@@ -74,13 +74,14 @@ test("personal listing contact details fall back without merging phone and Whats
 
 test("seller onboarding is one-screen optional shop setup with a skip path", () => {
   const onboarding = read("../src/app/seller/onboarding/page.tsx");
+  const sellPage = read("../src/app/sell/page.tsx");
   assert.doesNotMatch(onboarding, /const STEPS = \[/);
-  assert.match(onboarding, /Post without a shop/);
-  assert.match(onboarding, /Set up a shop \(optional\)/);
-  assert.doesNotMatch(onboarding, /Payout Setup|Passport-size photo|Ghana Card front|Ghana Card back/);
-  assert.match(onboarding, /shopName/);
-  assert.match(onboarding, /shopPhone/);
-  assert.match(onboarding, /shopWhatsapp/);
+  assert.match(onboarding, /redirect\("\/sell"\)/);
+  assert.match(sellPage, /Set up a shop \(optional\)/);
+  assert.match(sellPage, /Use my shop profile on this listing/);
+  assert.match(sellPage, /Call number/);
+  assert.match(sellPage, /WhatsApp number \(optional\)/);
+  assert.doesNotMatch(sellPage, /Payout Setup|Passport-size photo|Ghana Card front|Ghana Card back/);
   const activationApi = read("../src/app/api/seller/activate/route.ts");
   assert.match(activationApi, /ensurePersonalSellerProfile/);
   assert.doesNotMatch(activationApi, /payoutMethod|bankAccount|momoNumber|ghanaCardNumber/);
