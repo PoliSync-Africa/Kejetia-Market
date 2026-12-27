@@ -44,7 +44,7 @@ test("listing event endpoint validates consent, active product ownership, privat
   assert.match(route, /createdAt: \{ \$lte: cutoff \}/);
   assert.match(route, /vendor_listing_daily_metrics/);
   assert.match(route, /vendor_listing_metric_dedup/);
-  assert.match(route, /role: "seller", sellerStatus: "approved"/);
+  assert.match(route, /role: \{ \$in: \["buyer", "seller"\] \}, sellerStatus: "approved"/);
   assert.match(route, /seller_profiles/);
   assert.match(route, /vendorSubscription/);
   assert.doesNotMatch(route, /marketplace_analytics_events/);
@@ -74,11 +74,11 @@ test("vendor analytics returns seller-scoped lead periods and renders listing in
   const analyticsPage = await source("../src/app/seller/analytics/page.tsx");
   const vendorCentre = await source("../src/app/seller/page.tsx");
   const cards = await source("../src/components/VendorListingInsights.tsx");
-  assert.match(route, /user\.role !== "seller" \|\| user\.sellerStatus !== "approved"/);
+  assert.doesNotMatch(route, /user\.role !== "seller" \|\| user\.sellerStatus !== "approved"/);
   assert.match(route, /getVendorListingLeads\(db, sellerId, sellerIds\)/);
   const leadsRoute = await source("../src/app/api/seller/analytics/leads/route.ts");
   const helper = await source("../src/lib/vendor-listing-analytics.ts");
-  assert.match(leadsRoute, /user\.role !== "seller" \|\| user\.sellerStatus !== "approved"/);
+  assert.doesNotMatch(leadsRoute, /user\.role !== "seller" \|\| user\.sellerStatus !== "approved"/);
   assert.match(helper, /sellerId, day: \{ \$gte: from, \$lte: today \}/);
   assert.match(helper, /periods: \{ "7d": leads7d, "30d": leads30d, "90d": leads90d \}/);
   assert.match(helper, /contactRate:/);
