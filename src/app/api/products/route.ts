@@ -136,8 +136,29 @@ export async function GET(request: NextRequest) {
       : [];
     const approvedSellerIds = approvedUsers.map((user) => String(user._id));
 
-    // Never expose active product records from unapproved, suspended, or profile-less sellers.
-    if (!approvedSellerIds.length) {
+    // Personal listings use the same account identity but do not require a shop
+    // profile or vendor subscription. Publication still requires moderation.
+    const personalOwnerIds = await db.collection("products").distinct("sellerId", {
+      status: "active",
+      sellerMode: { $in: ["personal", "shop"] }
+    });
+    const personalOwnerObjectIds = personalOwnerIds
+      .filter((id): id is string => typeof id === "string" && /^[a-f0-9]{24}$/i.test(id))
+      .map((id) => new ObjectId(id));
+    const personalUsers = personalOwnerObjectIds.length
+      ? await db.collection("users").find({
+          _id: { $in: personalOwnerObjectIds },
+          $or: [{ role: "buyer" }, { role: "seller", sellerStatus: { $nin: ["approved", "suspended"] } }],
+          sellerStatus: { $ne: "suspended" },
+          disabledAt: null,
+          suspendedAt: null,
+          "accountGovernance.status": { $ne: "suspended" }
+        }, { projection: { _id: 1, businessVerified: 1, displayName: 1, firstName: 1, surname: 1, phone: 1, whatsappPhone: 1 } }).toArray()
+      : [];
+    const personalSellerIds = personalUsers.map((user) => String(user._id));
+    const eligibleSellerIds = [...new Set([...approvedSellerIds, ...personalSellerIds])];
+
+    if (!eligibleSellerIds.length) {
       return NextResponse.json(
         {
           items: [],
@@ -149,9 +170,16 @@ export async function GET(request: NextRequest) {
         { headers: { "Cache-Control": "no-store" } },
       );
     }
-    baseFilter.sellerId = { $in: approvedSellerIds };
+    baseFilter.$and = [
+      ...(Array.isArray(baseFilter.$and) ? baseFilter.$and as Record<string, unknown>[] : []),
+      { $or: [
+        { sellerMode: { $ne: "shop" }, sellerId: { $in: eligibleSellerIds } },
+        { sellerMode: "shop", sellerId: { $in: approvedSellerIds } }
+      ] }
+    ];
+    delete baseFilter.sellerId;
 
-    const sellerUsers = new Map(approvedUsers.map((user) => [String(user._id), user]));
+    const sellerUsers = new Map([...approvedUsers, ...personalUsers].map((user) => [String(user._id), user]));
     const sellerBusinessVerified = new Map(approvedUsers.map((user) => [
       String(user._id),
       user.businessVerified === true
@@ -393,7 +421,7 @@ export async function GET(request: NextRequest) {
       const sellerId = String(item.sellerId);
       const profile = sellerProfiles.get(sellerId);
       const seller = sellerUsers.get(sellerId);
-      const publicShop = profile?.publishStoreName === true;
+      const publicShop = item.sellerMode === "shop" && profile?.publishStoreName === true;
       const display = resolveVendorListingDisplay({
         shopName: publicShop ? profile?.storeName : "",
         displayName: seller?.displayName,
@@ -405,20 +433,20 @@ export async function GET(request: NextRequest) {
         personalWhatsapp: item.sellerWhatsappPhone || seller?.whatsappPhone,
         shopRegion: publicShop ? profile?.region : "",
         shopTown: publicShop ? profile?.townCity : "",
-        listingRegion: item.region,
-        listingTown: item.town,
+        listingRegion: item.sellerRegion || item.region,
+        listingTown: item.sellerTownCity || item.town,
       });
-      const storeName = display.sellerName;
+      const storeName = publicShop && typeof profile?.storeName === "string" ? profile.storeName.trim() : "";
       return toPublicProduct(item, {
-        seller: storeName,
+        seller: display.sellerName,
         price: displayPrice,
         previousPrice: displayPrice < listPrice ? listPrice : undefined,
         discountPercent,
         promotionLabel,
         promotion,
-        sellerStoreName: storeName,
-        sellerBusinessType: sellerProfiles.get(String(item.sellerId))?.businessType,
-        sellerBusinessVerified: sellerBusinessVerified.get(String(item.sellerId)) === true,
+        sellerStoreName: display.sellerName,
+        sellerBusinessType: profile?.businessType,
+        sellerBusinessVerified: seller?.businessVerified === true,
         sellerLocation: display.location
       });
     });
