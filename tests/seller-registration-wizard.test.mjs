@@ -81,7 +81,7 @@ test("account registration keeps Ghana phone validation and email OTP policy wit
   assert.doesNotMatch(signup, /phoneVerificationChallengeId|phoneVerificationToken|seller_phone_verification_challenges|hashSellerPhoneToken/);
   assert.match(signup, /emailVerificationChallengeId/);
   assert.match(signup, /emailVerificationToken/);
-  assert.match(signup, /Seller passwords must include an uppercase letter, a lowercase letter, a number and a special character/i);
+  assert.match(signup, /Password must include an uppercase letter, a lowercase letter, a number and a special character/i);
   assert.match(signup, /seller_email_verification_challenges/);
   assert.match(onboard, /age < 21/);
   assert.match(onboard, /verifyShopGpsLocation/);
