@@ -35,7 +35,7 @@ export async function getEligiblePublicProduct(slug: string): Promise<PublicProd
     { projection: {
       _id: 1, name: 1, slug: 1, description: 1, category: 1, price: 1, currency: 1,
       images: 1, image: 1, brand: 1, stock: 1, sellerId: 1, sellerMode: 1, sellerName: 1,
-      sellerPhone: 1, sellerWhatsappPhone: 1, sellerRegion: 1, sellerTownCity: 1, storeName: 1
+      sellerPhone: 1, sellerWhatsappPhone: 1, sellerRegion: 1, sellerTownCity: 1, region: 1, town: 1, storeName: 1
     } },
   );
   if (!product || !ObjectId.isValid(String(product.sellerId || ""))) return null;
