@@ -94,7 +94,7 @@ export default function SellerOnboardingPage() {
             <label>Shop WhatsApp number (optional)<input type="tel" disabled={whatsappSameAsPhone} value={whatsappSameAsPhone ? shopPhone : shopWhatsapp} onChange={e => setShopWhatsapp(formatGhanaMobileInput(e.target.value))} placeholder="Leave blank if unavailable"/></label>
             <label>Shop region (optional)<select value={region} onChange={e => setRegion(e.target.value)}><option value="">Choose a region</option>{GHANA_REGIONS.map(value => <option key={value}>{value}</option>)}</select></label>
             <label>Town or city (optional)<input value={town} onChange={e => setTown(e.target.value)} maxLength={80}/></label>
-            <p className="muted">No bank or MoMo payout details, Ghana Card, identity documents or training are required here. Shop setup is optional. Phone OTP is not required during registration, and no SMS verification is needed during registration; your account phone is used only as a contact number.</p>
+            <p className="muted">No bank or MoMo payout details, Ghana Card, identity documents or training are required here. Shop setup is optional. For clarity, phone OTP is not required during registration, and no SMS verification is needed during registration; your account phone is used only as a contact number.</p>
           </> : <p className="muted">You can start posting ads now using your personal identity. Shop setup can be completed later from My Ads.</p>}
           <div className="selling-setup-actions">
             <button type="button" className="button button-soft" onClick={() => { if (mode === "shop") setMode("personal"); else router.push("/sell"); }}>Post without a shop</button>
