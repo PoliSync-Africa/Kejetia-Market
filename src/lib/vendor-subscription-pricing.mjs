@@ -7,7 +7,7 @@ export const VENDOR_SUBSCRIPTION_PRICING = Object.freeze({
   trialDays: 30,
   monthlyPeriodDays: 30,
   annualPeriodDays: 365,
-  introductoryMonthlyPriceGhs: 40,
+  introductoryMonthlyPriceGhs: 45,
   introductoryMonths: 3,
   standardMonthlyPriceGhs: 85,
   annualPriceGhs: 960,
@@ -41,11 +41,7 @@ export function resolveNextPeriodStart(subscription, now) {
   return existingEnd && existingEnd > now ? existingEnd : now;
 }
 
-/**
- * Three consecutive 30-day introductory opportunities begin with the first
- * introductory payment. A month that passes unpaid is lost, not banked.
- * Every vendor gets the offer once, including vendors who paid earlier prices.
- */
+/** Three consecutive 30-day introductory opportunities begin with the first introductory payment. */
 export function resolveIntroductoryOffer(subscription, now) {
   const pricing = VENDOR_SUBSCRIPTION_PRICING;
   const sub = subscription || {};
@@ -56,13 +52,8 @@ export function resolveIntroductoryOffer(subscription, now) {
   const slot = startedAt ? Math.floor((periodStart.getTime() - startedAt.getTime()) / (pricing.monthlyPeriodDays * DAY_MS)) : 0;
   if (monthsPaid >= pricing.introductoryMonths) return none("introductory_months_used", slot);
   if (slot < 0 || slot >= pricing.introductoryMonths) return none("introductory_window_ended", slot);
-  return {
-    eligible: true,
-    reason: "eligible",
-    slot,
-    monthsPaid,
-    monthsRemaining: Math.min(pricing.introductoryMonths - monthsPaid, pricing.introductoryMonths - slot)
-  };
+  return { eligible: true, reason: "eligible", slot, monthsPaid,
+    monthsRemaining: Math.min(pricing.introductoryMonths - monthsPaid, pricing.introductoryMonths - slot) };
 }
 
 /** The price and period of the next checkout for the chosen plan. */
@@ -70,18 +61,14 @@ export function quoteVendorSubscription(subscription, plan, now) {
   const pricing = VENDOR_SUBSCRIPTION_PRICING;
   const periodStartAt = resolveNextPeriodStart(subscription, now);
   if (plan === "yearly") {
-    return {
-      plan: "yearly", tier: "annual", amountGhs: pricing.annualPriceGhs, amountSubunit: pricing.annualPriceGhs * 100,
-      introductorySlot: null, periodStartAt, periodEndAt: new Date(periodStartAt.getTime() + pricing.annualPeriodDays * DAY_MS)
-    };
+    return { plan: "yearly", tier: "annual", amountGhs: pricing.annualPriceGhs, amountSubunit: pricing.annualPriceGhs * 100,
+      introductorySlot: null, periodStartAt, periodEndAt: new Date(periodStartAt.getTime() + pricing.annualPeriodDays * DAY_MS) };
   }
-  const offer = resolveIntroductoryOffer(subscription, now);
+  const offer = plan === "business" ? { eligible: false, slot: null } : resolveIntroductoryOffer(subscription, now);
   const amountGhs = offer.eligible ? pricing.introductoryMonthlyPriceGhs : pricing.standardMonthlyPriceGhs;
-  return {
-    plan: "monthly", tier: offer.eligible ? "introductory" : "standard", amountGhs, amountSubunit: amountGhs * 100,
+  return { plan: "monthly", tier: offer.eligible ? "introductory" : "standard", amountGhs, amountSubunit: amountGhs * 100,
     introductorySlot: offer.eligible ? offer.slot : null, periodStartAt,
-    periodEndAt: new Date(periodStartAt.getTime() + pricing.monthlyPeriodDays * DAY_MS)
-  };
+    periodEndAt: new Date(periodStartAt.getTime() + pricing.monthlyPeriodDays * DAY_MS) };
 }
 
 /** The only amount a stored checkout may be verified for. NaN never matches. */
@@ -107,18 +94,13 @@ export function applyVerifiedVendorPayment(subscription, payment, now) {
   const periodStartAt = resolveNextPeriodStart(subscription, now);
   const periodEndAt = new Date(periodStartAt.getTime() + (yearly ? pricing.annualPeriodDays : pricing.monthlyPeriodDays) * DAY_MS);
   const set = {
-    "vendorSubscription.status": "active",
-    "vendorSubscription.currency": pricing.currency,
+    "vendorSubscription.status": "active", "vendorSubscription.currency": pricing.currency,
     "vendorSubscription.monthlyPriceGhs": pricing.standardMonthlyPriceGhs,
     "vendorSubscription.introductoryMonthlyPriceGhs": pricing.introductoryMonthlyPriceGhs,
     "vendorSubscription.yearlyPriceGhs": pricing.annualPriceGhs,
-    "vendorSubscription.plan": plan,
-    "vendorSubscription.lastPaidPlan": plan,
-    "vendorSubscription.lastPaidTier": tier,
-    "vendorSubscription.lastPaidAmountGhs": amountSubunit / 100,
-    "vendorSubscription.lastPaymentReference": payment.reference,
-    "vendorSubscription.lastPaidPeriodStartAt": periodStartAt,
-    "vendorSubscription.currentPeriodEndAt": periodEndAt,
+    "vendorSubscription.plan": plan, "vendorSubscription.lastPaidPlan": plan, "vendorSubscription.lastPaidTier": tier,
+    "vendorSubscription.lastPaidAmountGhs": amountSubunit / 100, "vendorSubscription.lastPaymentReference": payment.reference,
+    "vendorSubscription.lastPaidPeriodStartAt": periodStartAt, "vendorSubscription.currentPeriodEndAt": periodEndAt,
     "vendorSubscription.updatedAt": now
   };
   if (tier === "introductory") {
