@@ -40,7 +40,8 @@ test("legacy signup URLs route to the standalone buyer page while seller signup 
   assert.match(account, /params\.get\("mode"\) === "signup"/);
   assert.ok(account.includes("setSignupContinuation(safeReturnToForSignup ? `/signup?returnTo="));
   assert.match(account, /window\.location\.replace\(`\/signup\$\{signupParams\.size/);
-  assert.match(sellerOnboarding, /\/api\/auth\/signup/);
+  assert.match(sellerOnboarding, /fetch\("\/api\/seller\/activate"/);
+  assert.doesNotMatch(sellerOnboarding, /\/api\/auth\/signup/);
 });
 
 test("public account menus send ordinary signups to the dedicated buyer route", () => {
