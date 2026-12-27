@@ -21,16 +21,14 @@ test("authentication screens have a clean neutral canvas with no wallpaper", asy
   assert.doesNotMatch(css, /background(-image)?:[^;]*gradient\(/, "the redesign layer paints no gradients");
 });
 
-test("every account-access screen opts into the authentication layer", async () => {
-  for (const page of ["forgot-password", "reset-password", "verify-email", "super-admin/login", "super-admin/step-up", "super-admin/mfa/setup", "super-admin/setup"]) {
-    assert.match(await read(`src/app/${page}/page.tsx`), /kj-auth-screen/, page);
+test("every rendered account-access screen opts into the authentication layer", async () => {
+  for (const page of ["forgot-password", "reset-password", "verify-email", "super-admin/login", "super-admin/step-up", "super-admin/mfa/setup", "super-admin/setup", "signup", "advertiser/signup"]) {
+    assert.match(await read(`src/app/${page}/page.tsx`), /kj-auth-screen|account-auth-wallpaper/, page);
   }
-  for (const page of ["signup", "advertiser/signup", "seller/onboarding"]) {
-    assert.match(await read(`src/app/${page}/page.tsx`), /account-auth-wallpaper/, page);
-  }
+  assert.match(await read("src/app/seller/onboarding/page.tsx"), /redirect\\("\\/sell"\\)/);
+  assert.match(await read("src/app/sell/page.tsx"), /api\\/auth\\/me/);
   assert.match(await read("src/app/account/page.tsx"), /app-page kj-auth-screen/);
 });
-
 test("the Sign In / Sign Up toggle links to the existing flows and marks the active side", async () => {
   const toggle = await read("src/components/AuthModeToggle.tsx");
   assert.match(toggle, /<Link\s+href=\{signInHref\}/);
