@@ -240,14 +240,16 @@ export async function POST(request: Request) {
 
   if (!body) return jsonError("Invalid request.");
 
-  const requestedAccountType = body.accountType === "seller" ? "seller" : body.accountType === "buyer" || body.accountType === undefined ? "buyer" : null;
-  if (!requestedAccountType || (requestedAccountType === "seller" && !isMultipart) || (requestedAccountType === "buyer" && isMultipart)) {
-    return jsonError("Choose Buyer or Seller and use the matching registration form.", 400);
+  if (isMultipart || body.accountType === "seller") {
+    return jsonError("Kejetia uses one general account. Create your account once; buying, selling and advertising are available from that account.", 400);
+  }
+  if (body.accountType !== undefined && body.accountType !== "buyer") {
+    return jsonError("Use one general Kejetia account for buying, selling and advertising.", 400);
   }
 
   const firstName = textValue(body.firstName).slice(0, 60);
   const surname = textValue(body.surname).slice(0, 60);
-  const wantsSeller = body.accountType === "seller";
+  const wantsSeller = false;
   const payoutMethod = wantsSeller ? textValue(body.payoutMethod || "later").toLowerCase() : "later";
   const payoutProvider = textValue(body.payoutProvider).slice(0, 60);
   const payoutBankName = textValue(body.payoutBankName).slice(0, 100);

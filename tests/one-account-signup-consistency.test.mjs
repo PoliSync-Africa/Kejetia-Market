@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const signup = read("../src/app/signup/page.tsx");
+const signupRoute = read("../src/app/api/auth/signup/route.ts");
 const account = read("../src/app/account/page.tsx");
 
 test("standalone signup exposes a working required legal-consent control", () => {
@@ -23,6 +24,7 @@ test("signup selling invitation accurately describes the same-account personal l
   assert.match(signup, /Start selling with your account/);
   assert.match(signup, /Use this same account to post personal listings/);
   assert.match(signup, /shop setup is optional/);
+  assert.match(signupRoute, /const wantsSeller = false;/);
   assert.doesNotMatch(signup, /Vendor approval is a separate process/);
 });
 
@@ -33,11 +35,9 @@ test("ordinary account age requirement remains distinct from vendor eligibility"
 });
 
 
-test("account profile presents one member account with vendor status, not separate buyer/seller roles", () => {
-  assert.match(account, /Account: Member/);
-  assert.match(account, /Vendor status:/);
-  assert.match(account, /Business type:/);
+test("account profile presents one member account with buying, selling and advertising", () => {
+  assert.match(account, /Kejetia member account · Buying · Selling · Advertising/);
   assert.match(account, /Post a listing/);
-  assert.match(account, /Vendor tools/);
-  assert.doesNotMatch(account, /Role: \{user\.role\}|Seller tools|· Seller:/);
+  assert.match(account, /Buying and selling/);
+  assert.doesNotMatch(account, /Role:|Vendor status:|Seller tools|Vendor Centre/);
 });

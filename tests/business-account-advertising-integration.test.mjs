@@ -50,9 +50,10 @@ test("Super Admin advertising API remains MFA-protected and exposes Business Acc
   assert.match(superAdminPanel, /Vendor Promotions/);
 });
 
-test("Ads are reached from the Customer and Vendor accounts, with no separate Business Account sign-up", async () => {
-  assert.match(profileSwitcher, /<strong>Customer Account<\/strong>/);
-  assert.match(profileSwitcher, /<strong>Vendor Account<\/strong>/);
+test("Ads are reached from the one Kejetia member account, with no buyer/vendor account switch", async () => {
+  assert.match(profileSwitcher, /<strong>My account<\/strong>/);
+  assert.match(profileSwitcher, /<strong>My listings<\/strong>/);
+  assert.doesNotMatch(profileSwitcher, /Customer Account|Vendor Account|Switch to/);
   assert.match(profileSwitcher, /<strong>Ads &amp; promotions<\/strong>/);
   assert.doesNotMatch(profileSwitcher, /advertiser\/signup|Business Account/);
   const nextConfig = await read("../next.config.ts");
@@ -60,7 +61,7 @@ test("Ads are reached from the Customer and Vendor accounts, with no separate Bu
   const sharedMenu = await read("../src/components/WorkspaceMenuContent.tsx");
   const vendorCentre = await read("../src/app/seller/page.tsx");
   const accountPage = await read("../src/app/account/page.tsx");
-  assert.doesNotMatch(sharedMenu, /advertiser\/signup|Create business account/);
+  assert.doesNotMatch(sharedMenu, /advertiser\/signup|Create business account|Vendor Centre/);
   assert.match(vendorCentre, /<Link href="\/advertise" className="button button-soft">Ads &amp; promotions<\/Link>/);
   assert.match(accountPage, /href="\/advertise"><Megaphone size=\{16\} \/> Ads &amp; promotions<\/Link>/);
   assert.match(advertisePage, /router\.replace\("\/account\?returnTo=%2Fadvertise"\)/);

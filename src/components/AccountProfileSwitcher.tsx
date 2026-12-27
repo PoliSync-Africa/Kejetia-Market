@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Building2, ChevronDown, CircleUserRound, Store, LogIn, UserPlus } from "lucide-react";
+import { ChevronDown, CircleUserRound, LogIn, UserPlus, ShoppingBag, Megaphone } from "lucide-react";
 
 type User = { firstName?: string; legalFirstName?: string; profilePhotoUrl?: string | null; role?: string; sellerStatus?: string };
 
@@ -63,8 +63,8 @@ export default function AccountProfileSwitcher() {
   }, []);
 
 
-  const onCompanyArea = pathname.startsWith("/advertise");
-  const onSellerArea = pathname.startsWith("/seller");
+  const onAdsArea = pathname.startsWith("/advertise");
+  const onListingsArea = pathname.startsWith("/sell");
 
   return (
     <div ref={root} className="account-profile-switcher">
@@ -73,7 +73,7 @@ export default function AccountProfileSwitcher() {
         <strong className="account-display-name">{user ? user.firstName || user.legalFirstName || "My account" : "Profile"}</strong>
         <ChevronDown size={17} />
       </button>
-      {open && <div className="account-profile-menu" role="menu" aria-label="Switch account profile">
+      {open && <div className="account-profile-menu" role="menu" aria-label="Kejetia account menu">
         {!user ? <>
           <p className="account-profile-menu-title">Welcome to Kejetia Online Mall</p>
           <Link role="menuitem" href="/account" onClick={() => setOpen(false)}>
@@ -83,18 +83,15 @@ export default function AccountProfileSwitcher() {
             <UserPlus size={15} /><span className="profile-option"><strong>Create account</strong><small>Join Kejetia Online Mall</small></span>
           </Link>
         </> : <>
-        <p className="account-profile-menu-title">Switch to</p>
-        <Link role="menuitem" href="/" onClick={() => setOpen(false)} className={!onCompanyArea && !onSellerArea ? "is-active" : ""}>
-          <CircleUserRound size={15} /><span className="profile-option"><strong>Customer Account</strong><small>Shop, contact vendors and manage saved items</small></span>
-          
+        <p className="account-profile-menu-title">My Kejetia account</p>
+        <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className={!onAdsArea && !onListingsArea ? "is-active" : ""}>
+          <CircleUserRound size={15} /><span className="profile-option"><strong>My account</strong><small>Buying, selling, profile and saved items</small></span>
         </Link>
-        <Link role="menuitem" href="/advertise" onClick={() => setOpen(false)} className={onCompanyArea ? "is-active" : ""}>
-          <Building2 size={15} /><span className="profile-option"><strong>Ads &amp; promotions</strong><small>Create ads, pay and see campaign reports</small></span>
-          
+        <Link role="menuitem" href="/sell" onClick={() => setOpen(false)} className={onListingsArea ? "is-active" : ""}>
+          <ShoppingBag size={15} /><span className="profile-option"><strong>My listings</strong><small>Post and manage personal listings</small></span>
         </Link>
-        <Link role="menuitem" href="/seller" onClick={() => setOpen(false)} className={onSellerArea ? "is-active" : ""}>
-          <Store size={15} /><span className="profile-option"><strong>Vendor Account</strong><small>Store, listings and sales</small></span>
-          
+        <Link role="menuitem" href="/advertise" onClick={() => setOpen(false)} className={onAdsArea ? "is-active" : ""}>
+          <Megaphone size={15} /><span className="profile-option"><strong>Ads &amp; promotions</strong><small>Create promotions and view campaign reports</small></span>
         </Link>
         </>}
       </div>}

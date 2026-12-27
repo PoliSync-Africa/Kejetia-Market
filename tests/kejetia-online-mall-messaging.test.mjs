@@ -142,7 +142,7 @@ test("shared navigation, registration completion and authenticator labels use cu
 });
 
 
-test("vendor-facing workspace and messages use the approved brand and vendor terminology", () => {
+test("workspace presents one member account and shared selling tools", () => {
   const vendorWorkspace = read("../src/app/seller/page.tsx");
   const vendorPayouts = read("../src/app/seller/payouts/page.tsx");
   const vendorAnalytics = read("../src/app/seller/analytics/page.tsx");
@@ -169,9 +169,11 @@ test("vendor-facing workspace and messages use the approved brand and vendor ter
   assert.doesNotMatch(vendorWorkspace, /Earnings &amp; payouts/);
   assert.match(vendorAnalytics, /VENDOR CENTRE \/ PERFORMANCE/);
   assert.match(vendorAnalytics, /Vendor account/);
-  assert.match(workspace, /Manage your approved vendor shop and product listings/);
-  assert.match(workspace, /Vendor guide/);
-  assert.match(workspace, /Vendor policies/);
+  assert.match(workspace, /Member account/);
+  assert.match(workspace, /Tools to post listings and promote your offers/);
+  assert.match(workspace, /Listing guide/);
+  assert.match(workspace, /Marketplace listing policies/);
+  assert.doesNotMatch(workspace, /approved vendor shop|vendor status lookup|Vendor approval/);
   assert.match(onboardingApi, /Your vendor account is already approved\. Use the Vendor Centre/);
   assert.match(onboardingApi, /Vendor registration is currently available in Ghana only/);
   assert.match(adminApplicationApi, /A valid vendor application ID is required/);
