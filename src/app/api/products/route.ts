@@ -427,7 +427,7 @@ export async function GET(request: NextRequest) {
         firstName: sellerUser?.firstName,
         surname: sellerUser?.surname,
         shopPhone: sellerProfile?.phone,
-        personalPhone: sellerUser?.phone,
+        personalPhone: item.sellerPhone || sellerUser?.phone,
         shopWhatsapp: sellerProfile?.whatsappSameAsPhone === true ? sellerProfile?.phone : sellerProfile?.whatsappPhone,
         personalWhatsapp: sellerUser?.whatsappPhone,
         shopRegion: sellerProfile?.region,
