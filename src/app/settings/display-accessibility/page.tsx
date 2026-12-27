@@ -17,6 +17,7 @@ function applyPreferences(prefs: DisplayPrefs) {
   root.classList.toggle("km-high-contrast", prefs.highContrast);
   root.classList.toggle("km-large-targets", prefs.largeTargets);
   root.classList.toggle("km-pause-autoplay", prefs.pauseAutoplay);
+  root.classList.toggle("km-screen-reader", prefs.screenReader);
 }
 
 export default function DisplayAccessibilityPage() {
