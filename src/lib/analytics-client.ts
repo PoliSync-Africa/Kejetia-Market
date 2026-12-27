@@ -24,6 +24,29 @@ export function clearAnalyticsIdentifiers() {
   try { window.sessionStorage.removeItem(SESSION_KEY); } catch { /* Storage may be disabled. */ }
 }
 
+
+ // Cookieless operational measurement: no browser storage or cross-page visitor identifier.
+export async function trackAnonymousMarketplaceEvent(event: Extract<MarketplaceAnalyticsEvent, "page_view" | "product_view" | "search" | "contact_click">) {
+  if (typeof window === "undefined") return;
+  const path = normalizeAnalyticsPublicPath(window.location.pathname || "/");
+  if (!path) return;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const campaign = params.get("utm_source");
+    const source = campaign ? campaign.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40) || "campaign" : "direct";
+    await fetch("/api/analytics/anonymous-event", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, credentials: "same-origin", keepalive: true, body: JSON.stringify({ anonymous: true, event, path, width: window.innerWidth, source }) });
+  } catch { /* Analytics must never interrupt browsing. */ }
+}
+
+export async function trackAnonymousVendorListingEvent(productId: string, event: VendorListingMetricEvent) {
+  if (typeof window === "undefined" || !/^[a-f0-9]{24}$/i.test(productId)) return;
+  const path = normalizeAnalyticsPublicPath(window.location.pathname || "/");
+  if (!path) return;
+  try {
+    await fetch("/api/analytics/anonymous-listing-event", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, credentials: "same-origin", keepalive: true, body: JSON.stringify({ anonymous: true, productId, event, path }) });
+  } catch { /* Listing analytics must never interrupt contact actions. */ }
+}
+
 export async function trackMarketplaceEvent(event: MarketplaceAnalyticsEvent) {
   if (typeof window === "undefined") return;
   if (!consented()) {
