@@ -404,7 +404,7 @@ export default function SellerPage() {
   // the same six-step registration experience regardless of entry point.
   useEffect(() => {
     if (["not_applied", "not_seller", "rejected"].includes(sellerStatus)) {
-      window.location.replace("/seller/onboarding");
+      window.location.replace("/sell");
     }
   }, [sellerStatus]);
 
@@ -1071,8 +1071,8 @@ export default function SellerPage() {
                 <span className="seller-review-step">Vendor access after approval</span>
               </div>
               <div className="seller-review-actions">
-                <Link href="/seller/onboarding" className="button button-primary">Post without a shop</Link>
-                <Link href="/seller/onboarding" className="button button-soft">Set up a shop (optional)</Link>
+                <Link href="/sell" className="button button-primary">Post without a shop</Link>
+                <Link href="/seller/onboarding?mode=shop" className="button button-soft">Set up a shop (optional)</Link>
                 <Link href="/account" className="button button-soft">Account settings</Link>
               </div>
             </div>
@@ -1093,8 +1093,8 @@ export default function SellerPage() {
               </div>
             </div>
             <div className="form-grid">
-              <Link href="/seller/onboarding" className="button button-primary">Post without a shop</Link>
-              <Link href="/seller/onboarding" className="button button-soft">Set up a shop (optional)</Link>
+              <Link href="/sell" className="button button-primary">Post without a shop</Link>
+              <Link href="/seller/onboarding?mode=shop" className="button button-soft">Set up a shop (optional)</Link>
             </div>
             <p className="muted">Listings are reviewed before they become public. You can set up a shop later without losing listings, messages or analytics.</p>
           </section>
