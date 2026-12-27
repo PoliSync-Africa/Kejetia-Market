@@ -81,7 +81,7 @@ export default function SellerOnboardingPage() {
     } finally { setBusy(false); }
   }
 
-  return <main className="app-page account-auth-wallpaper">
+  return <main className="app-page account-auth-wallpaper seller-registration-wallpaper">
     <div className="app-shell">
       <Link href="/sell" className="back-link"><ArrowLeft size={16}/> Back to My Ads</Link>
       <header className="page-title"><div><span className="section-kicker">START SELLING · Sell with your Kejetia account</span><h1>Set up a shop <span className="optional-label">Optional</span></h1><p>Set up a shop (optional). Keep using your existing account. You can post personal ads without setting up a public shop.</p></div></header>
