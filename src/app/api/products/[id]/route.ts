@@ -45,7 +45,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
     if (product.sellerMode === "shop") {
       const [owner, sellerProfile, shopProfile] = await Promise.all([
-        db.collection("users").findOne({ _id: sellerIdObject, role: { $in: ["buyer", "seller"] }, sellerStatus: "approved", disabledAt: null, suspendedAt: null, "accountGovernance.status": { $ne: "suspended" } }, { projection: { _id: 1, businessVerified: 1, phone: 1 } }),
+        db.collection("users").findOne({ _id: sellerIdObject, role: { $in: ["buyer", "seller"] }, sellerStatus: "approved", disabledAt: null, suspendedAt: null, "accountGovernance.status": { $ne: "suspended" } }, { projection: { _id: 1, businessVerified: 1, phone: 1, whatsappPhone: 1 } }),
         db.collection("seller_profiles").findOne({ status: "approved", businessType: { $in: ALLOWED_BUSINESS_TYPES }, $or: [{ userId: rawSellerId }, { userId: sellerIdObject }] }, { projection: { status: 1, storeName: 1, publishStoreName: 1, businessType: 1, phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1, region: 1, townCity: 1, vendorSubscription: 1 } }),
         db.collection("marketplace_seller_profiles").findOne({ userId: sellerIdObject }, { projection: { storeName: 1, phone: 1, whatsappPhone: 1, whatsappSameAsPhone: 1, region: 1, townCity: 1 } })
       ]);
@@ -61,7 +61,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         shopPhone: sellerProfile.phone || shopProfile?.phone,
         personalPhone: product.sellerPhone || owner.phone,
         shopWhatsapp: sellerProfile.whatsappSameAsPhone !== false ? (sellerProfile.phone || shopProfile?.phone) : (sellerProfile.whatsappPhone || shopProfile?.whatsappPhone),
-        personalWhatsapp: product.sellerWhatsappPhone || owner.phone,
+        personalWhatsapp: product.sellerWhatsappPhone || "",
         shopRegion: sellerProfile.region || shopProfile?.region,
         shopTown: sellerProfile.townCity || shopProfile?.townCity,
         listingRegion: product.sellerRegion || product.region,
@@ -69,7 +69,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       });
       const storeName = publicShop ? String(sellerProfile.storeName).trim() : "";
       const publicItem = toPublicProduct(product, { seller: display.sellerName, storeName, sellerStoreName: display.sellerName, sellerBusinessVerified: owner.businessVerified === true, sellerLocation: display.location });
-      return NextResponse.json({ item: publicItem, vendorContact: { phone: display.phone, whatsappPhone: display.whatsappPhone, whatsappSameAsPhone: sellerProfile.whatsappSameAsPhone !== false }, sellerLocation: { region: display.region, townCity: display.townCity } }, { headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json({ item: publicItem, vendorContact: { phone: display.phone, whatsappPhone: display.whatsappPhone, whatsappSameAsPhone: sellerProfile.whatsappSameAsPhone !== false }, sellerLocation: { region: display.region, townCity: display.town } }, { headers: { "Cache-Control": "no-store" } });
     }
 
     const [sellerProfile, sellerUser] = await Promise.all([
