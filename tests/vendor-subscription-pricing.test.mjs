@@ -20,8 +20,8 @@ function pay(subscription, plan, at) {
   return { quote, applied, next };
 }
 
-test("published prices: GH₵40 introductory for 3 months, GH₵85 monthly, GH₵960 yearly, 30-day trial", () => {
-  assert.equal(VENDOR_SUBSCRIPTION_PRICING.introductoryMonthlyPriceGhs, 40);
+test("published prices: GH₵45 introductory for 3 months, GH₵85 monthly, GH₵960 yearly, 30-day trial", () => {
+  assert.equal(VENDOR_SUBSCRIPTION_PRICING.introductoryMonthlyPriceGhs, 45);
   assert.equal(VENDOR_SUBSCRIPTION_PRICING.introductoryMonths, 3);
   assert.equal(VENDOR_SUBSCRIPTION_PRICING.standardMonthlyPriceGhs, 85);
   assert.equal(VENDOR_SUBSCRIPTION_PRICING.annualPriceGhs, 960);
@@ -42,11 +42,11 @@ test("a vendor with no approved listing has no trial and nothing to pay; a start
   assert.equal(isAwaitingFirstListing(undefined), false);
 });
 
-test("each introductory month is charged GH₵40 on its own, never GH₵120 upfront", () => {
+test("each introductory month is charged GH₵45 on its own, never GH₵120 upfront", () => {
   const quote = quoteVendorSubscription({ status: "trial", currentPeriodEndAt: days(3) }, "monthly", now);
   assert.equal(quote.tier, "introductory");
-  assert.equal(quote.amountGhs, 40);
-  assert.equal(quote.amountSubunit, 4000);
+  assert.equal(quote.amountGhs, 45);
+  assert.equal(quote.amountSubunit, 4500);
   assert.equal(quote.periodEndAt.getTime() - quote.periodStartAt.getTime(), 30 * DAY);
 });
 
@@ -60,17 +60,17 @@ test("three paid introductory months, then the standard GH₵85 applies", () => 
     subscription = next;
     at = days(-1, subscription.currentPeriodEndAt); // renews one day before each expiry
   }
-  assert.deepEqual(charged, [40, 40, 40, 85, 85]);
+  assert.deepEqual(charged, [45, 45, 45, 85, 85]);
   assert.equal(subscription.introductoryMonthsPaid, 3);
 });
 
 test("a missed introductory month is lost and cannot be banked", () => {
   const first = pay({ status: "trial", currentPeriodEndAt: now }, "monthly", now);
-  assert.equal(first.quote.amountGhs, 40);
+  assert.equal(first.quote.amountGhs, 45);
   // Month two passes unpaid; the vendor returns during month three.
   const late = days(65);
   const third = pay(first.next, "monthly", late);
-  assert.equal(third.quote.amountGhs, 40);
+  assert.equal(third.quote.amountGhs, 45);
   assert.equal(third.next.introductoryMonthsPaid, 2);
   // The skipped month does not come back: the next month is the standard price.
   const fourth = quoteVendorSubscription(third.next, "monthly", days(-1, third.next.currentPeriodEndAt));
@@ -87,13 +87,13 @@ test("after all three introductory opportunities pass unpaid, the price is GH₵
 
 test("a vendor whose trial expired without paying keeps the introductory offer", () => {
   const quote = quoteVendorSubscription({ status: "expired", trialStartedAt: days(-200), currentPeriodEndAt: days(-170) }, "monthly", now);
-  assert.equal(quote.amountGhs, 40);
+  assert.equal(quote.amountGhs, 45);
   assert.equal(quote.periodStartAt.getTime(), now.getTime());
 });
 
 test("every vendor gets the introductory offer once, including vendors who paid the earlier prices", () => {
   const earlierPayer = { status: "active", plan: "monthly", lastPaidPlan: "monthly", lastPaymentReference: "vendor-sub-old", currentPeriodEndAt: days(4) };
-  assert.equal(quoteVendorSubscription(earlierPayer, "monthly", now).amountGhs, 40);
+  assert.equal(quoteVendorSubscription(earlierPayer, "monthly", now).amountGhs, 45);
   let subscription = earlierPayer;
   let at = now;
   for (let month = 0; month < 3; month++) { subscription = pay(subscription, "monthly", at).next; at = days(-1, subscription.currentPeriodEndAt); }
@@ -149,8 +149,8 @@ test("the server prices the checkout and the trial starts at first listing appro
 
 test("the vendor screen shows the offer wording and states that nothing is charged automatically", () => {
   const panel = read("../src/components/VendorSubscriptionPanel.tsx");
-  assert.match(panel, /Introductory Offer — GH₵40\/month for 3 months/);
-  assert.match(panel, /Total for three months: GH₵120 instead of GH₵255/);
+  assert.match(panel, /Introductory Offer — GH₵45\/month for 3 months/);
+  assert.match(panel, /Total for three months: GH₵135 instead of GH₵255/);
   assert.match(panel, /Save GH₵135 — 52\.94% off/);
   assert.match(panel, /Annual Plan — GH₵960\/year/);
   assert.match(panel, /Save GH₵60 — 5\.88% off/);
