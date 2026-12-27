@@ -30,5 +30,5 @@ test("signup selling invitation accurately describes the same-account personal l
 test("ordinary account age requirement remains distinct from vendor eligibility", () => {
   assert.match(signup, /You must be at least 18/);
   assert.match(signup, /accountType: "buyer"/);
-  assert.match(signup, /You can set up a shop later/);
+  assert.match(signup, /shop setup is optional/);
 });
