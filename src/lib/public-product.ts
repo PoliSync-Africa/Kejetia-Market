@@ -12,10 +12,10 @@ const PUBLIC_PRODUCT_FIELDS = [
   "colors",
   "brand",
   "condition",
-  "warranty",
-  "shippingInfo",
   "region",
   "town",
+  "warranty",
+  "shippingInfo",
   "stock",
   "rating",
   "reviews",
@@ -35,9 +35,9 @@ const PUBLIC_DERIVED_FIELDS = new Set([
   "promotionLabel",
   "promotion",
   "sellerStoreName",
-  "sellerLocation",
   "sellerBusinessType",
   "sellerBusinessVerified",
+  "sellerLocation",
   "storeName",
 ]);
 
