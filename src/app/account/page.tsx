@@ -432,7 +432,7 @@ export default function AccountPage() {
           <p>Sign in securely to manage your account, orders and shopping preferences.</p>
           <div className="account-benefits">
             <span><ShoppingBag size={18} /> Saved items and orders</span>
-            <span><Store size={18} /> Vendor tools</span>
+            <span><Store size={18} /> Buying and selling</span>
             <span><UserRound size={18} /> Secure access</span>
           </div>
         </section>
