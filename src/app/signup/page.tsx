@@ -193,7 +193,15 @@ export default function BuyerSignupPage() {
             <h2 id="buyer-legal-heading">Terms and privacy</h2>
             <p>Review the policies that apply to your personal shopping account.</p>
             <ul className="legal-document-links"><li><Link href="/legal#terms">Terms and Conditions</Link></li><li><Link href="/legal#buyer-agreement">Buyer Agreement</Link></li><li><Link href="/legal#privacy">Privacy Policy</Link></li><li><Link href="/legal#refunds">Refunds and Returns</Link></li></ul>
-            <p className="muted">Your consent selection is shown beside the Google sign-up option above.</p>
+            <label className="legal-consent">
+              <input
+                type="checkbox"
+                checked={form.legalConsent}
+                onChange={e => setForm(current => ({ ...current, legalConsent: e.target.checked }))}
+                required
+              />
+              <span>I agree to the Terms and Conditions and applicable policies.</span>
+            </label>
           </section>}
           {step > 0 && <button type="button" className="button button-soft full" disabled={busy} onClick={() => { setStep(current => current - 1); setMessage(""); setError(false); }}>Back</button>}
           <button className="button button-primary full" type="submit" disabled={busy || (step === 2 && (!form.legalConsent || !emailVerified))}>{busy ? "Creating your account…" : step === 0 ? "Continue to account security" : step === 1 ? "Continue to terms" : "Create account"}</button>
@@ -203,7 +211,7 @@ export default function BuyerSignupPage() {
         </>}
       </section>
       <section className="buyer-signup-promo" aria-label="Vendor registration"><p className="buyer-signup-promo-title">Want to sell on Kejetia?</p><Link className="vendor-registration-cta" href="/sell"><Store size={21} strokeWidth={2.4} /><span>Start selling with your account</span><ChevronRight size={19} strokeWidth={2.5} /></Link></section>
-      <p className="registration-footer"><ShieldCheck size={19} aria-hidden="true" /><span>Your personal details are handled securely. Vendor approval is a separate process.</span></p>
+      <p className="registration-footer"><ShieldCheck size={19} aria-hidden="true" /><span>Your details are handled securely. Use this same account to post personal listings; shop setup is optional. New listings are reviewed before publication.</span></p>
     </div>
   </main>;
 }
