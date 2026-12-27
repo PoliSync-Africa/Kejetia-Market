@@ -395,6 +395,23 @@ export default function SellerRegistrationPage() {
     }
   }
 
+  function renderEmailVerificationControls(heading: string, description: string, verifiedMessage: string) {
+    return (
+      <div className="seller-email-verification">
+        <div><h3>{heading}</h3><p className="muted">{description}</p></div>
+        <button type="button" className="button button-soft" onClick={() => void requestEmailCode()} disabled={otpBusy || !form.email || Boolean(emailVerificationToken)}>{otpBusy ? "Sending…" : emailVerificationToken ? "Email verified" : emailChallengeId ? "Resend email code" : "Send email verification code"}</button>
+        {emailChallengeId && !emailVerificationToken && <div className="form-grid">
+          <label className="field-label">Email verification code
+            <input value={emailCode} onChange={(event) => setEmailCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" required />
+          </label>
+          <div className="seller-code-actions"><button type="button" className="button button-primary" onClick={() => void verifyEmailCode()} disabled={otpBusy}>{otpBusy ? "Checking…" : "Verify email"}</button></div>
+        </div>}
+        {emailOtpMessage && <p className={emailVerificationToken ? "form-message is-success" : "form-message"} role="status" aria-live="polite">{emailOtpMessage}</p>}
+        {emailVerificationToken && <p className="seller-verified-line"><Check size={16} /> {verifiedMessage}</p>}
+      </div>
+    );
+  }
+
   function validateStep() {
     setMessage("");
     if (!formRef.current?.reportValidity()) return false;
@@ -678,19 +695,7 @@ export default function SellerRegistrationPage() {
         <label className="field-label">Account email address
           <input type="email" value={form.email} autoComplete="email" readOnly required />
         </label>
-        <div className="seller-phone-verification">
-          <h3>Verify your account email</h3>
-          <p className="muted">Email verification is required before a pending vendor account can pass the approval checks.</p>
-          <button type="button" className="button button-soft" onClick={() => void requestEmailCode()} disabled={otpBusy || !form.email || Boolean(emailVerificationToken)}>{otpBusy ? "Sending…" : emailVerificationToken ? "Email verified" : emailChallengeId ? "Resend email code" : "Send email verification code"}</button>
-          {emailChallengeId && !emailVerificationToken && <div className="form-grid">
-            <label className="field-label">Email verification code
-              <input value={emailCode} onChange={(event) => setEmailCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" required />
-            </label>
-            <div className="seller-code-actions"><button type="button" className="button button-primary" onClick={() => void verifyEmailCode()} disabled={otpBusy}>{otpBusy ? "Checking…" : "Verify email"}</button></div>
-          </div>}
-          {emailOtpMessage && <p className={emailVerificationToken ? "form-message is-success" : "form-message"} role="status" aria-live="polite">{emailOtpMessage}</p>}
-          {emailVerificationToken && <p className="seller-verified-line"><Check size={16} /> Email address verified.</p>}
-        </div>
+        {renderEmailVerificationControls("Verify your account email", "Email verification is required before a pending vendor account can pass the approval checks.", "Email address verified.")}
       </div>
       <Link className="button button-primary" href="/seller">Continue to Vendor Centre</Link>
       <Link className="button button-soft" href="/account">Account</Link>
@@ -744,18 +749,7 @@ export default function SellerRegistrationPage() {
               <input type="email" value={form.email} onChange={(event) => changeEmail(event.target.value)} autoComplete="email" maxLength={254} required readOnly={isExistingAccount || Boolean(emailVerificationToken)} />
               <small className="muted">Every account needs a unique email address. Once verified, the email cannot be changed for this registration.</small>
             </label>
-            <div className="seller-phone-verification">
-              <div><h3>Verify your email address</h3><p className="muted">Enter the six-digit code sent to your email. It expires in 10 minutes.</p></div>
-              <button type="button" className="button button-soft" onClick={() => void requestEmailCode()} disabled={otpBusy || !form.email || Boolean(emailVerificationToken)}>{otpBusy ? "Sending…" : emailVerificationToken ? "Email verified" : emailChallengeId ? "Resend email code" : "Send email verification code"}</button>
-              {emailChallengeId && !emailVerificationToken && <div className="form-grid">
-                <label className="field-label">Email verification code
-                  <input value={emailCode} onChange={(event) => setEmailCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" required />
-                </label>
-                <div className="seller-code-actions"><button type="button" className="button button-primary" onClick={() => void verifyEmailCode()} disabled={otpBusy}>{otpBusy ? "Checking…" : "Verify email"}</button></div>
-              </div>}
-              {emailOtpMessage && <p className={emailVerificationToken ? "form-message is-success" : "form-message"} role="status" aria-live="polite">{emailOtpMessage}</p>}
-              {emailVerificationToken && <p className="seller-verified-line"><Check size={16} /> Email address verified and locked.</p>}
-            </div>
+            {renderEmailVerificationControls("Verify your email address", "Enter the six-digit code sent to your email. It expires in 10 minutes.", "Email address verified and locked.")}
             <label className="field-label"><span>Ghana Phone number <strong>Required</strong></span>
               <input type="tel" value={formatGhanaMobileInput(form.phone)} onChange={(event) => update("phone", formatGhanaMobileInput(event.target.value))} autoComplete="tel" inputMode="tel" pattern="[+]233[0-9]{9}" minLength={13} maxLength={13} placeholder="+233xxxxxxxxx" aria-describedby="seller-phone-help" required />
               <small id="seller-phone-help" className="muted">Enter exactly 13 characters: +233 followed by nine digits. Use the exact format +233xxxxxxxxx. This is a contact number only; no SMS verification is needed during registration.</small>
