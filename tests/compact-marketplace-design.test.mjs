@@ -8,7 +8,7 @@ test("subscription choices are compact four-column cards on desktop and remain r
   const css = read("../src/components/VendorSubscriptionPanel.css");
   assert.match(css, /grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(css, /@media\s*\(max-width:\s*1100px\)[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
-  assert.match(css, /@media\s*\(max-width:\s*640px\)[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(css, /@media\s*\(max-width:\s*420px\)[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/);
   assert.match(css, /\.vendor-subscription-price\s*\{[^}]*font-size:\s*2[0-4]px/);
 });
 
