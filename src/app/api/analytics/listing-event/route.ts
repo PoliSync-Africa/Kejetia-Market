@@ -80,7 +80,7 @@ export async function POST(request: Request) {
   const isPersonalListing = product.sellerMode === "personal" || product.sellerMode === "shop";
   const [seller, profile, personalOwner] = await Promise.all([
     db.collection("users").findOne(
-      { _id: new ObjectId(sellerId), role: "seller", sellerStatus: "approved" },
+      { _id: new ObjectId(sellerId), role: { $in: ["buyer", "seller"] }, sellerStatus: "approved" },
       { projection: { _id: 1 } },
     ),
     db.collection("seller_profiles").findOne(
