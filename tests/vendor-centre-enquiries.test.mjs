@@ -38,7 +38,7 @@ test("Vendor Centre enquiries route into the existing secure messaging and direc
   assert.match(directDealsPage, /Generate replacement code/);
   const onboarding = await readFile(new URL("../src/app/seller/onboarding/page.tsx", import.meta.url), "utf8");
   assert.match(onboarding, /Post without a shop/);
-  assert.match(onboarding, /Set up a shop \\(optional\\)/);
+  assert.match(onboarding, /Set up a shop \(optional\)/);
   assert.doesNotMatch(onboarding, /seller-email-verification|seller-phone-verification|requestEmailCode|verifyEmailCode/);
   assert.doesNotMatch(onboarding, /email verification code|SMS verification code/);
 });
