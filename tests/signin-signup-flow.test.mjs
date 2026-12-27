@@ -87,10 +87,7 @@ test("deletion cancellation cannot clear a generic account suspension", () => {
   assert.match(settingsRoute, /disabledByAccountDeletion: true/);
 });
 
-test("successful signup shows a first-name personalized welcome with marketplace awareness", () => {
-  assert.match(buyerSignupPage, /setRegistrationComplete\(true\)/);
-  assert.match(buyerSignupPage, /Hello \{form\.firstName\.trim\(\) \|\| "there"\}, welcome to Kejetia Online Mall!/);
-  assert.match(buyerSignupPage, /buy products, sell your items, and find exciting job opportunities/);
-  assert.match(buyerSignupPage, /The CEO &amp; Management Team/);
-  assert.match(buyerSignupPage, /Continue to Kejetia Online Mall/);
+test("successful signup automatically opens the homepage", () => {
+  assert.match(buyerSignupPage, /window\.location\.assign\("\/"\)/);
+  assert.doesNotMatch(buyerSignupPage, /setRegistrationComplete\(true\)|Continue to Kejetia Online Mall/);
 });
