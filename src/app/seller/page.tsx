@@ -1006,32 +1006,28 @@ export default function SellerPage() {
           <ArrowLeft size={16} /> Kejetia Online Mall
         </Link>
 
-        <div className="page-title">
-          <div>
+        <header className="page-title vendor-page-heading">
+          <div className="vendor-page-heading-copy">
             <span className="section-kicker">VENDOR CENTRE</span>
-            <h1>Build your shop.</h1>
+            <h1>Vendor dashboard</h1>
             <p>
-              {canManageListings ? "Manage your listings, direct deals and insights from one place." : "Start selling with this same account. A shop is optional."}
+              {canManageListings ? "Manage your listings, direct deals and insights from one place." : "Start selling with your Kejetia account. A public shop is optional."}
             </p>
           </div>
-          <Link href="/account" className="button button-soft">
-            Account
-          </Link>
-          {sellerStatus === "approved" && (
-            <>
-              <Link href="/seller/payouts" className="button button-soft">
-                View past order payouts
-              </Link>
-              <Link href="/seller/analytics" className="button button-soft">
-                Sales analytics
-              </Link>
-              <Link href="/seller/subscription" className="button button-soft">Subscription</Link>
-              <Link href="/seller/direct-deals" className="button button-soft">Direct deals</Link>
-              <Link href="/advertise" className="button button-soft">Ads &amp; promotions</Link>
-              {products[0]?.sellerId && /^[a-f\d]{24}$/i.test(products[0].sellerId) && <Link href={`/profile/${products[0].sellerId}`} className="button button-soft">View public profile</Link>}
-            </>
-          )}
-        </div>
+          <div className="vendor-page-actions" aria-label="Vendor account actions">
+            <Link href="/account" className="button button-soft">Account</Link>
+            {sellerStatus === "approved" && (
+              <>
+                <Link href="/seller/payouts" className="button button-soft">View past order payouts</Link>
+                <Link href="/seller/analytics" className="button button-soft">Sales analytics</Link>
+                <Link href="/seller/subscription" className="button button-soft">Subscription</Link>
+                <Link href="/seller/direct-deals" className="button button-soft">Direct deals</Link>
+                <Link href="/advertise" className="button button-soft">Ads &amp; promotions</Link>
+                {products[0]?.sellerId && /^[a-f\d]{24}$/i.test(products[0].sellerId) && <Link href={`/profile/${products[0].sellerId}`} className="button button-soft">Public profile</Link>}
+              </>
+            )}
+          </div>
+        </header>
 
         {sellerStatus === "approved" && (
           <nav className="vendor-centre-nav" aria-label="Vendor Centre sections">
