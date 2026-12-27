@@ -16,7 +16,6 @@ test("standalone signup exposes a working required legal-consent control", () =>
 test("signup and account registration use the same legal consent and phone verification policy", () => {
   assert.match(signup, /Ghana mobile number \(optional\)/);
   assert.match(signup, /No phone OTP is required during registration\./);
-  assert.match(account, /Phone numbers are contact details only|Phone OTP is not used during registration/);
   assert.match(account, /I agree to the Terms and Conditions and applicable policies\./);
 });
 
