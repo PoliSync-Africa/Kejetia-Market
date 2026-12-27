@@ -9,6 +9,7 @@ type DisplayPrefs = {
   highContrast?: boolean;
   largeTargets?: boolean;
   pauseAutoplay?: boolean;
+  screenReader?: boolean;
 };
 
 function applyStoredPreferences() {
@@ -26,6 +27,7 @@ function applyStoredPreferences() {
     root.classList.toggle("km-high-contrast", Boolean(prefs.highContrast));
     root.classList.toggle("km-large-targets", Boolean(prefs.largeTargets));
     root.classList.toggle("km-pause-autoplay", Boolean(prefs.pauseAutoplay));
+    root.classList.toggle("km-screen-reader", Boolean(prefs.screenReader));
   } catch {
     // Invalid or unavailable local preferences must not prevent the marketplace loading.
   }
