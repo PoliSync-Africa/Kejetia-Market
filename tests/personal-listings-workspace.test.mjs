@@ -59,7 +59,7 @@ test("personal ads require moderation, photos, age confirmation and support up t
 });
 
 test("optional shop setup stays on the same account and does not require payout or identity documents", () => {
-  assert.match(onboarding, /Set up your shop/);
+  assert.match(onboarding, /Set up a shop/);
   assert.match(onboarding, /Optional/);
   assert.match(onboarding, /Post without a shop/);
   assert.match(onboarding, /mode,shopName,description/);
