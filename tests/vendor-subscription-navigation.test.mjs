@@ -12,7 +12,7 @@ test("free-trial action opens the real Vendor Centre listing section, never a mi
   assert.doesNotMatch(panel, /href=["']\/seller\/listings["']/);
   assert.match(panel, /href=["']\/seller\?section=listings["']/);
   assert.match(panel, /Add your first listing/);
-  assert.match(sellerPage, /searchParams\.get\(["']section["']\)/);
+  assert.match(sellerPage, /new URLSearchParams\(window\.location\.search\)\.get\(["']section["']\)/);
   assert.match(sellerPage, /setActiveWorkspaceSection\(["']listings["']\)/);
   assert.match(sellerPage, /id="vendor-section-listings"/);
 });
