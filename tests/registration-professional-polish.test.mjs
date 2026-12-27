@@ -11,8 +11,11 @@ test("buyer and advertiser registration use the shared stylesheet while selling 
   const advertiser = read("../src/app/advertiser/signup/page.tsx");
   assert.match(buyer, /import "\.\.\/seller-registration-responsive\.css";/);
   assert.match(advertiser, /import "\.\.\/\.\.\/seller-registration-responsive\.css";/);
-  assert.match(legacyVendor, /redirect\("\/sell"\)/);
-  assert.match(sell, /className="dashboard-card"/);
+  assert.match(legacyVendor, /Set up a shop/);
+  assert.match(legacyVendor, /Post without a shop/);
+  assert.match(legacyVendor, /whatsappSameAsPhone/);
+  assert.match(sell, /className="dashboard-card personal-ad-composer"/);
+  assert.match(sell, /className="dashboard-card my-ads-panel"/);
   assert.match(advertiser, /advertiser-signup-page/);
 });
 test("registration polish standardizes cards, inputs, actions, and progress indicators", () => {

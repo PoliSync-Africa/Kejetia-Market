@@ -46,40 +46,53 @@ test("registration pages do not render a standalone authentication logo", () => 
   }
 });
 
-test("legacy seller registration route does not render a duplicate header and redirects to Sell", () => {
-  assert.match(wizard, /redirect\("\/sell"\)/);
-  const sell = read("../src/app/sell/page.tsx");
-  assert.match(sell, /Kejetia Online Mall/);
-  assert.doesNotMatch(sell, /seller-brand-lockup|icon-192\.png/);
+test("seller registration does not repeat the global header logo", () => {
+  assert.doesNotMatch(wizard, /className="seller-brand-lockup"/);
+  assert.ok(!wizard.includes('src="/icon-192.png"'));
+  assert.match(wizard, /Sell with your Kejetia account/);
 });
-test("one-account Sell page replaces the retired multi-step vendor wizard", () => {
-  const sell = read("../src/app/sell/page.tsx");
-  const listingApi = read("../src/app/api/listings/route.ts");
-  assert.match(wizard, /redirect\("\/sell"\)/);
-  assert.match(sell, /Post an ad/);
-  assert.match(sell, /Set up a shop \(optional\)/);
-  assert.match(sell, /Use my shop profile on this listing/);
-  assert.match(sell, /Your listings/);
-  assert.match(listingApi, /status: "pending_review"/);
-  assert.match(listingApi, /ageConfirmed/);
+
+test("personal selling uses a one-screen optional shop setup without payout or KYC requirements", () => {
+  assert.doesNotMatch(wizard, /const STEPS = \[|const stepPercent =/);
+  assert.match(wizard, /Sell with your Kejetia account/);
+  assert.match(wizard, /Post without a shop/);
+  assert.match(wizard, /Set up a shop \(optional\)/);
+  assert.match(wizard, /Use one phone number for both calls and WhatsApp/);
+  assert.match(wizard, /checked=\{whatsappSameAsPhone\}/);
+  assert.match(wizard, /fetch\(\"\/api\/seller\/activate\"/);
+  assert.match(wizard, /GHANA_REGIONS/);
+  assert.match(wizard, /No bank or MoMo payout details, Ghana Card, identity documents or training are required here/);
+  assert.doesNotMatch(wizard, /payoutMethod|ghanaCardNumber|passportPhoto|identityVerificationStatus|trainingCourse|sessionStorage|localStorage/);
+  assert.ok(wizard.includes('className={mode === "personal" ? "seller-onboarding-choice is-selected" : "seller-onboarding-choice"}'));
+  assert.ok(wizard.includes('className={mode === "shop" ? "seller-onboarding-choice is-selected" : "seller-onboarding-choice"}'));
+  assert.match(sellerPage, /canManageListings/);
+  assert.match(sellerPage, /Optional identity verification/);
+  assert.match(sellerPage, /identityVerificationStatus === "pending_review"/);
+  assert.match(businessDocuments, /identityVerificationStatus: "pending_review"/);
 });
-test("seller entry uses the shared account and routes members to the one-screen Sell flow", () => {
-  const sell = read("../src/app/sell/page.tsx");
-  assert.match(authPage, /redirect\("\/sell"\)/);
+test("seller entry uses the shared Kejetia account page and keeps the optional selling setup separate", () => {
+  assert.ok(authPage.includes('redirect("/sell")'));
+  assert.match(accountPage, /Create an account to shop and manage orders/);
   assert.match(accountPage, /continueToSeller/);
-  assert.match(accountPage, /router\.push\(data\.user\?\.role === "seller" \? "\/seller" : "\/sell"\)/);
-  assert.match(wizard, /redirect\("\/sell"\)/);
-  assert.match(sell, /fetch\("\/api\/auth\/me"/);
-  assert.match(sell, /fetch\("\/api\/listings"/);
+  assert.ok(accountPage.includes('router.push(data.user?.role === "seller" ? "/seller" : "/sell")'));
+  assert.ok(wizard.includes('fetch("/api/seller/onboard"'));
+  assert.ok(wizard.includes('fetch("/api/seller/activate"'));
 });
-test("shared account registration uses email OTP and Sell relies on the authenticated account", () => {
-  const sell = read("../src/app/sell/page.tsx");
+
+test("account registration keeps Ghana phone validation and email OTP policy without onboarding OTP controls", () => {
+  assert.ok(signup.includes("normalizeGhanaMobilePhone(submittedPhone)"));
+  assert.ok(signup.toLowerCase().includes("exact format +233xxxxxxxxx"));
+  assert.doesNotMatch(wizard, /phoneVerificationChallengeId|phoneVerificationToken|SMS verification code|Send SMS verification code|requestEmailCode|verifyEmailCode|emailVerificationToken/);
+  assert.doesNotMatch(signup, /phoneVerificationChallengeId|phoneVerificationToken|seller_phone_verification_challenges|hashSellerPhoneToken/);
   assert.match(signup, /emailVerificationChallengeId/);
   assert.match(signup, /emailVerificationToken/);
-  assert.doesNotMatch(signup, /phoneVerificationChallengeId|phoneVerificationToken/);
-  assert.match(sell, /fetch\("\/api\/auth\/me"/);
-  assert.doesNotMatch(sell, /phoneVerificationChallengeId|phoneVerificationToken|SMS verification code/);
+  assert.match(signup, /Password must include an uppercase letter, a lowercase letter, a number and a special character/i);
+  assert.match(signup, /seller_email_verification_challenges/);
+  assert.match(onboard, /age < 21/);
+  assert.match(onboard, /verifyShopGpsLocation/);
+  assert.doesNotMatch(onboard, /phoneVerificationChallengeId|phoneVerificationToken|seller_phone_verification_challenges/);
 });
+
 test("individual and company applications are validated and persist dispatch/referral details", () => {
   assert.match(signup, /OWNERSHIP_TYPES/);
   assert.match(signup, /ownershipType === "company"/);
@@ -103,14 +116,16 @@ test("email OTP is rate-limited, expires, uses hashed single-use tokens and chec
   assert.match(emailHelper, /kejetia:seller-email-token:v1:/);
 });
 
-test("personal listing submission confirms moderation rather than vendor approval", () => {
-  const sell = read("../src/app/sell/page.tsx");
-  const listingApi = read("../src/app/api/listings/route.ts");
-  assert.match(sell, /Listing submitted for review/);
-  assert.match(sell, /It will appear publicly after approval/);
-  assert.match(listingApi, /status: "pending_review"/);
-  assert.doesNotMatch(sell, /Your shop has been successfully created|Vendor Centre is ready/);
+test("legacy seller confirmation email remains clear about listing moderation", () => {
+  assert.match(confirmationPage, /Your shop has been successfully created/);
+  assert.match(confirmationPage, /Your Vendor Centre is ready/);
+  assert.match(confirmationPage, /listing moderation/);
+  assert.match(confirmationEmail, /Your vendor account has been created successfully/);
+  assert.match(confirmationEmail, /Account status: Approved/);
+  assert.match(confirmationEmail, /Each new listing is reviewed separately/);
+  assert.match(confirmationEmail, /never share your password or OTP with anyone/);
 });
+
 test("legacy seller phone OTP endpoints are retired and cannot be used during registration", () => {
   assert.match(phoneRequest, /status:\s*410/);
   assert.match(phoneRequest, /Phone OTP is not available through registration/);
@@ -145,24 +160,26 @@ test("seller approval is blocked until email and applicable company document che
   assert.match(reviewUi, /details\.ownershipType === "company" && details\.businessDocumentCount === 0/);
 });
 
-test("one-screen Sell flow does not persist sensitive registration drafts in browser storage", () => {
-  const sell = read("../src/app/sell/page.tsx");
-  assert.doesNotMatch(sell, /sessionStorage|localStorage|safeDraftFromForm/);
-  assert.match(sell, /useState<Draft>/);
-  assert.match(sell, /fetch\("\/api\/listings"/);
+test("optional selling setup does not store personal account secrets in browser storage", () => {
+  assert.doesNotMatch(wizard, /sessionStorage|localStorage|safeDraftFromForm|password|ghanaCardNumber|payoutMethod/);
+  assert.match(wizard, /Post without a shop/);
+  assert.ok(wizard.includes("Set up a shop (optional)"));
 });
+
 test("email verification return target is a whitelisted same-origin seller or account destination", () => {
   assert.match(verifyEmail, /requestedReturnTo === "\/seller\/register\?continue=seller"/);
   assert.match(verifyEmail, /requestedReturnTo === "\/seller"/);
   assert.match(verifyEmail, /window\.location\.assign\(returnTo\)/);
 });
-test("one-screen Sell flow does not show obsolete wizard stages or password collection", () => {
-  const sell = read("../src/app/sell/page.tsx");
-  assert.doesNotMatch(sell, /seller-stepper-scroll|seller-stepper|passwordChecks|showConfirmPassword/);
-  assert.match(sell, /Post an ad/);
-  assert.match(sell, /Call number/);
-  assert.match(sell, /Submit listing for review/);
+test("optional shop choice cards are compact, accessible and high contrast", () => {
+  const optionalShopStyles = read("../src/app/seller-registration-responsive.css");
+  assert.ok(wizard.includes('className={mode === "personal" ? "seller-onboarding-choice is-selected" : "seller-onboarding-choice"}'));
+  assert.ok(wizard.includes('className={mode === "shop" ? "seller-onboarding-choice is-selected" : "seller-onboarding-choice"}'));
+  assert.ok(optionalShopStyles.includes(".seller-onboarding-choice"));
+  assert.ok(optionalShopStyles.includes(".seller-onboarding-choice"));
+  assert.ok(!wizard.includes("const STEPS = ["));
 });
+
 test("all registration and recovery flows share one accessible vivid orange accent", () => {
   assert.match(registrationStyles, /\.account-auth-wallpaper \.account-card \.button-primary[\s\S]*?background: var\(--brand-orange-contrast\) !important/);
   assert.match(registrationStyles, /accent-color: var\(--brand-orange-contrast\) !important/);

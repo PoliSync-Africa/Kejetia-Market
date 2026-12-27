@@ -42,15 +42,15 @@ test("a local Ghana number typed with a leading 0 becomes +233", () => {
   assert.equal(formatGhanaMobileInput("233241234567"), "+233241234567");
 });
 
-test("Ghana Card verification is not required for personal listings", () => {
-  const sell = read("../src/app/sell/page.tsx");
-  assert.doesNotMatch(sell, /type=["\x27]file["\x27]|verifyIdentityNow|identityFiles|ghanaCardNumber/i);
-  assert.match(sell, /I confirm that I am at least 21 years old/);
+test("Ghana Card verification is only requested when the vendor ticks it", () => {
+  assert.match(signup, /const verifyIdentityNow = body\.verifyIdentityNow === true \|\| body\.verifyIdentityNow === "true";/);
+  assert.match(onboard, /const verifyIdentityNow = body\?\.verifyIdentityNow === true;/);
+  assert.doesNotMatch(wizard, /setVerifyIdentityNow|identityAiConsent|verifyIdentityNow/);
+  assert.match(wizard, /Ghana Card, identity documents or training are required here/);
 });
-test("personal listing review can proceed without identity-document verification", () => {
-  const sell = read("../src/app/sell/page.tsx");
-  const listings = read("../src/app/api/listings/route.ts");
-  assert.doesNotMatch(sell, /type=["\x27]file["\x27]|identityFiles|ghanaCardNumber|verifyIdentityNow/i);
-  assert.match(listings, /ageConfirmed/);
-  assert.match(listings, /status: "pending_review"/);
+
+test("skipping the Ghana Card leaves the review step complete", () => {
+  assert.match(wizard, /Post without a shop/);
+  assert.match(wizard, /No bank or MoMo payout details, Ghana Card, identity documents or training are required here/);
+  assert.doesNotMatch(wizard, /ageEligibilityConsent|sellerConsent|verifyIdentityNow/);
 });

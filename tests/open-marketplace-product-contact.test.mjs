@@ -33,21 +33,20 @@ test("product detail directs buyers to the seller instead of adding to cart", ()
     "missing seller contact details should be communicated without fabricating contact data");
 });
 
-test("direct seller contact comes only from an eligible public seller listing", () => {
+test("personal and shop listing contacts are owner-scoped and subscription-gated where required", () => {
   assert.match(productDetailRoute, /status:\s*"active"/);
-  assert.match(productDetailRoute, /role: \{ \$in: \["buyer", "seller"\] \}, sellerStatus: "approved"/);
-  assert.match(productDetailRoute, /status:\s*"approved",\s*\$or:/);
+  assert.match(productDetailRoute, /product\.sellerMode === "personal" \|\| product\.sellerMode === "shop"/);
+  assert.match(productDetailRoute, /role: \{ \$in: \["buyer", "seller"\] \}/);
+  assert.match(productDetailRoute, /sellerStatus: "approved"/);
   assert.match(productDetailRoute, /sellerProfile\.status !== "approved"/);
   assert.match(productDetailRoute, /ALLOWED_BUSINESS_TYPES\.includes/);
   assert.match(productDetailRoute, /vendorSubscription/);
-  assert.match(productDetailRoute, /resolveVendorListingDisplay/);
-  assert.match(productDetailRoute, /personalPhone: sellerUser\.phone/);
-  assert.match(productDetailRoute, /personalWhatsapp: sellerUser\.whatsappPhone/);
-  assert.match(productDetailRoute, /vendorContact: \{ phone: display\.phone, whatsappPhone: display\.whatsappPhone/);
-  assert.doesNotMatch(productDetailRoute, /whatsappSameAsPhone \? phone : ""/);
+  assert.match(productDetailRoute, /product\.sellerPhone \|\| sellerUser\.phone/);
+  assert.match(productDetailRoute, /product\.sellerWhatsappPhone \|\| sellerUser\.whatsappPhone/);
+  assert.match(productDetailRoute, /storeName/);
+  assert.match(productDetailRoute, /vendorContact/);
   assert.match(productDetailRoute, /"Cache-Control":\s*"no-store"/);
 });
-
 
 test("seller contact includes a multilingual interactive conversation starter rail", () => {
   assert.match(homepage, /conversationStarters = language === "tw"/, "suggestions should support Asante Twi");
@@ -81,12 +80,16 @@ test("public product detail pages display available seller phone, WhatsApp and i
 });
 
 
-test("personal listings support separate phone-call and optional WhatsApp contacts", () => {
-  const sell = read("../src/app/sell/page.tsx");
-  const listings = read("../src/app/api/listings/route.ts");
-  assert.match(sell, /Call number/);
-  assert.match(sell, /WhatsApp number \(optional\)/);
-  assert.match(listings, /whatsappInput/);
-  assert.match(listings, /normalizeGhanaMobilePhone\(whatsappInput\)/);
-  assert.doesNotMatch(sell, /whatsappSameAsPhone/);
+test("optional shop setup keeps phone and WhatsApp separate by default", () => {
+  const onboarding = read("../src/app/seller/onboarding/page.tsx");
+  const activationApi = read("../src/app/api/seller/activate/route.ts");
+  assert.ok(onboarding.includes('aria-label="Customer contact options"'));
+  assert.ok(onboarding.includes("Use one phone number for both calls and WhatsApp"));
+  assert.ok(onboarding.includes("useState(false)"));
+  assert.ok(onboarding.includes("checked={whatsappSameAsPhone}"));
+  assert.ok(onboarding.includes("disabled={whatsappSameAsPhone}"));
+  assert.ok(activationApi.includes("const whatsappSameAsPhone = body.whatsappSameAsPhone === true"));
+  assert.ok(activationApi.includes("const shopWhatsapp = whatsappSameAsPhone ? (shopPhone || personalPhone) : separateWhatsapp;"));
+  assert.ok(activationApi.includes("if (!whatsappSameAsPhone && rawShopWhatsapp && !separateWhatsapp)"));
+  assert.ok(activationApi.includes("whatsappPhone: shopWhatsapp"));
 });

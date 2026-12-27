@@ -31,7 +31,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
           disabledAt: null,
           suspendedAt: null,
           "accountGovernance.status": { $ne: "suspended" }
-        }, { projection: { _id: 1, role: 1, phone: 1, sellerStatus: 1 } }),
+        }, { projection: { _id: 1, role: 1, phone: 1, whatsappPhone: 1, sellerStatus: 1 } }),
         db.collection("marketplace_seller_profiles").findOne(
           { userId: sellerIdObject },
           { projection: { storeName: 1, phone: 1, whatsappPhone: 1, region: 1, townCity: 1 } }
@@ -47,10 +47,14 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       const publicItem = toPublicProduct(product, { seller: sellerDisplayName, storeName, sellerStoreName: storeName, sellerBusinessVerified: false });
       const phone = typeof product.sellerPhone === "string" && product.sellerPhone.trim()
         ? product.sellerPhone.trim()
-        : (typeof shopProfile?.phone === "string" && shopProfile.phone.trim() ? shopProfile.phone.trim() : (typeof owner.phone === "string" ? owner.phone.trim() : ""));
+        : (product.sellerMode === "personal"
+          ? (typeof owner.phone === "string" ? owner.phone.trim() : "")
+          : (typeof shopProfile?.phone === "string" && shopProfile.phone.trim() ? shopProfile.phone.trim() : (typeof owner.phone === "string" ? owner.phone.trim() : "")));
       const whatsappPhone = typeof product.sellerWhatsappPhone === "string" && product.sellerWhatsappPhone.trim()
         ? product.sellerWhatsappPhone.trim()
-        : (product.sellerMode === "shop" && typeof shopProfile?.whatsappPhone === "string" ? shopProfile.whatsappPhone.trim() : "");
+        : (product.sellerMode === "personal"
+          ? (typeof owner.whatsappPhone === "string" ? owner.whatsappPhone.trim() : "")
+          : (typeof shopProfile?.whatsappPhone === "string" && shopProfile.whatsappPhone.trim() ? shopProfile.whatsappPhone.trim() : (typeof owner.whatsappPhone === "string" ? owner.whatsappPhone.trim() : "")));
       return NextResponse.json({
         item: publicItem,
         vendorContact: { phone, whatsappPhone, whatsappSameAsPhone: false },
@@ -90,9 +94,9 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       firstName: sellerUser.firstName,
       surname: sellerUser.surname,
       shopPhone: publicShop ? sellerProfile.phone : "",
-      personalPhone: sellerUser.phone,
+      personalPhone: product.sellerPhone || sellerUser.phone,
       shopWhatsapp: publicShop ? (whatsappSameAsPhone ? (sellerProfile.phone || sellerProfile.whatsappPhone) : sellerProfile.whatsappPhone) : "",
-      personalWhatsapp: sellerUser.whatsappPhone,
+      personalWhatsapp: product.sellerWhatsappPhone || sellerUser.whatsappPhone,
       shopRegion: publicShop ? sellerProfile.region : "",
       shopTown: publicShop ? sellerProfile.townCity : "",
       listingRegion: product.region,

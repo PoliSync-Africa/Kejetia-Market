@@ -1020,7 +1020,7 @@ export default function SellerPage() {
           {sellerStatus === "approved" && (
             <>
               <Link href="/seller/payouts" className="button button-soft">
-                Past order payouts
+                View past order payouts
               </Link>
               <Link href="/seller/analytics" className="button button-soft">
                 Sales analytics

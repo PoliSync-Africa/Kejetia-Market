@@ -25,6 +25,8 @@ export default function BuyerSignupPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
   const [signInHref, setSignInHref] = useState("/account");
+  const [registrationComplete, setRegistrationComplete] = useState(false);
+  const [successReturnTo, setSuccessReturnTo] = useState("/");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -131,9 +133,9 @@ export default function BuyerSignupPage() {
       void trackMarketplaceEvent("sign_up");
       const redirectParams = new URLSearchParams(window.location.search);
       const requestedReturnTo = redirectParams.get("returnTo");
-      const normalizedReturnTo = requestedReturnTo;
-      const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(normalizedReturnTo || "") || String(requestedReturnTo || "").match(/^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i) ? normalizedReturnTo : null;
-      window.location.assign(safeReturnTo || "/");
+      const safeReturnTo = ["/orders", "/?saved=1", "/?notifications=1", "/account?section=profile", "/messages", "/advertise"].includes(requestedReturnTo || "") || String(requestedReturnTo || "").match(/^\/messages\?(?:productId|conversationId)=[a-f\d]{24}$/i) ? requestedReturnTo : null;
+      setSuccessReturnTo(safeReturnTo || "/");
+      setRegistrationComplete(true);
     } catch (e) {
       setError(true); setMessage(e instanceof Error ? e.message : "We couldn't reach the account service. Check your connection and try again.");
     } finally { setBusy(false); }
@@ -150,6 +152,14 @@ export default function BuyerSignupPage() {
         <h1 style={{ textAlign: "center", marginBottom: 8 }}>Create your Kejetia account</h1>
         <p className="muted" style={{ textAlign: "center", margin: "0 auto 24px", maxWidth: 480 }}>Create a personal account to shop, save favourites, track orders and manage deliveries.</p>
         <AuthModeToggle active="signup" signInHref={signInHref} signUpHref="/signup" busy={busy || otpBusy} />
+        {registrationComplete ? <section aria-live="polite" style={{ textAlign: "center", padding: "24px 8px 12px" }}>
+          <CheckCircle2 size={48} color="var(--brand-orange-contrast)" aria-hidden="true" style={{ margin: "0 auto 16px" }} />
+          <h2 style={{ marginBottom: 10 }}>Hello {form.firstName.trim() || "there"}, welcome to Kejetia Online Mall!</h2>
+          <p className="muted" style={{ maxWidth: 440, margin: "0 auto 12px" }}>Thank you for joining our growing community. Here, you can <strong>buy products, sell your items, and find exciting job opportunities</strong> — all in one place.</p>
+          <p className="muted" style={{ margin: "0 auto 22px" }}>We’re delighted to have you with us!</p>
+          <p style={{ fontWeight: 600, marginBottom: 22 }}>The CEO &amp; Management Team<br /><span className="muted" style={{ fontWeight: 400 }}>Kejetia Online Mall — Buy, Sell &amp; Find Jobs.</span></p>
+          <button type="button" className="button button-primary full" onClick={() => window.location.assign(successReturnTo)}>Continue to Kejetia Online Mall</button>
+        </section> : <>
         <div aria-label="Signup progress" style={{ marginBottom: 24 }}>
           <p className="muted" style={{ textAlign: "center", fontWeight: 600 }}>Step {step + 1} of 3</p>
           <ol style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, padding: 0, margin: 0, listStyle: "none" }}>
@@ -190,6 +200,7 @@ export default function BuyerSignupPage() {
           {message && <div className={`form-message ${error ? "form-error" : ""}`} role={error ? "alert" : "status"}>{message}</div>}
           <p className="muted" style={{ textAlign: "center", margin: 0 }}>Already have an account? <Link href={signInHref} style={{ color: "var(--brand-orange-contrast)", fontWeight: 600 }}>Sign in</Link></p>
         </form>
+        </>}
       </section>
       <section className="buyer-signup-promo" aria-label="Vendor registration"><p className="buyer-signup-promo-title">Want to sell on Kejetia?</p><Link className="vendor-registration-cta" href="/sell"><Store size={21} strokeWidth={2.4} /><span>Start selling with your account</span><ChevronRight size={19} strokeWidth={2.5} /></Link></section>
       <p className="registration-footer"><ShieldCheck size={19} aria-hidden="true" /><span>Your personal details are handled securely. Vendor approval is a separate process.</span></p>

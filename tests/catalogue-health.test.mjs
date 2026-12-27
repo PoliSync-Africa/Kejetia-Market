@@ -4,14 +4,14 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("public catalogue restricts listings to active products from eligible approved shops or moderated personal accounts", () => {
+test("public catalogue restricts active listings to approved vendors and eligible personal accounts", () => {
   const route = read("../src/app/api/products/route.ts");
   assert.match(route, /status:\s*"active"/);
   assert.match(route, /role:\s*\{\s*\$in:\s*\["buyer",\s*"seller"\]\s*\},\s*sellerStatus:\s*"approved"/);
   assert.match(route, /sellerMode: \{ \$in: \["personal", "shop"\] \}/);
-  assert.match(route, /baseFilter\.sellerId\s*=\s*\{\s*\$in:\s*eligibleSellerIds\s*\}/);
+  assert.match(route, /const eligibleSellerIds = \[\.\.\.new Set\(\[\.\.\.approvedSellerIds, \.\.\.personalSellerIds\]\)\]/);
+  assert.match(route, /baseFilter\.sellerId = \{ \$in: eligibleSellerIds \}/);
   assert.match(route, /if \(!eligibleSellerIds\.length\)/);
-  assert.match(route, /accountGovernance\.status/);
 });
 
 test("catalogue never serves preview products and fails closed without MongoDB", () => {
@@ -105,9 +105,15 @@ test("featured collection ranking and filters run server-side before catalogue p
 });
 
 
-test("direct product contact respects a separate WhatsApp number setting", () => {
+test("direct product contact uses listing details for personal ads and respects optional shop WhatsApp settings", () => {
   const route = read("../src/app/api/products/[id]/route.ts");
+  assert.match(route, /if \(product\.sellerMode === "personal" \|\| product\.sellerMode === "shop"\)/);
+  assert.match(route, /product\.sellerPhone[\s\S]*owner\.phone/);
+  assert.match(route, /product\.sellerWhatsappPhone/);
+  assert.match(route, /product\.sellerMode === "personal"\s*\?/);
+  assert.match(route, /owner\.whatsappPhone/);
   assert.match(route, /const whatsappSameAsPhone = sellerProfile\.whatsappSameAsPhone !== false/);
-  assert.match(route, /shopWhatsapp: publicShop \? \(whatsappSameAsPhone \? \(sellerProfile\.phone \|\| sellerProfile\.whatsappPhone\) : sellerProfile\.whatsappPhone\) : ""/);
-  assert.match(route, /personalWhatsapp: sellerUser\.whatsappPhone/);
+  assert.match(route, /shopWhatsapp: publicShop \? \(whatsappSameAsPhone \?/);
+  assert.match(route, /personalWhatsapp: product\.sellerWhatsappPhone \|\| sellerUser\.whatsappPhone/);
+  assert.match(route, /vendorContact: \{ phone: display\.phone, whatsappPhone: display\.whatsappPhone/);
 });

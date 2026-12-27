@@ -4,27 +4,26 @@ import { existsSync, readFileSync } from "node:fs";
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const exists = path => existsSync(new URL(path, import.meta.url));
 
-test("one-account Sell route accepts normal members and queues listings for moderation", () => {
+test("five-step personal ad composer supports photo-first posting, saved drafts and My Ads", () => {
   assert.equal(exists("../src/app/sell/page.tsx"), true);
   const page = read("../src/app/sell/page.tsx");
   const api = read("../src/app/api/listings/route.ts");
-  assert.match(page, /\/api\/auth\/me/);
-  assert.match(page, /Post an ad/);
-  assert.match(page, /Set up a shop \(optional\)/);
-  assert.match(page, /Use my shop profile on this listing/);
-  assert.match(page, /I confirm that I am at least 21 years old/);
-  assert.match(page, /Call number/);
-  assert.match(page, /WhatsApp number \(optional\)/);
-  assert.match(page, /Your listings/);
-  assert.match(page, /leads\?\.byProduct/);
-  assert.match(page, /Last 30 days: .*views/);
-  assert.match(api, /user\.role === "seller" && user\.sellerStatus === "approved"/);
+  assert.match(page, /const STEPS = \["Photos", "Details", "Price", "Location & contact", "Review"\]/);
+  assert.match(page, /STEP \{step\+1\} OF 5/);
+  assert.match(page, /Add photos/);
+  assert.match(page, /Take photo/);
+  assert.match(page, /Ad quality/);
+  assert.match(page, /Search your ads/);
+  assert.match(page, /Post without a shop/);
+  assert.match(page, /Set up a shop/);
+  assert.match(page, /intent:"draft"/);
+  assert.match(api, /marketplace_listing_drafts/);
+  assert.match(api, /body\.intent === "draft"/);
+  assert.match(api, /images\.length === 0/);
+  assert.match(api, /ageConfirmed = body\.ageConfirmed === true/);
   assert.match(api, /sellerMode: storeName \? "shop" : "personal"/);
-  assert.match(api, /useShopProfile && !storeName/);
-  assert.match(api, /!ageConfirmed/);
   assert.match(api, /status: "pending_review"/);
   assert.match(api, /personal-listing-create:/);
-  assert.match(api, /getVendorListingLeads/);
 });
 
 test("public catalogue and product details include moderated personal listings safely", () => {

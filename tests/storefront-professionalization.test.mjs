@@ -99,10 +99,10 @@ test("desktop and mobile filter panels submit filter values to the server", () =
   assert.match(storefront, /setSearch\(store\); refreshCatalogueWithFilters\(\{\}, store\)/);
 });
 
-test("header selling CTA reaches the one-account Sell flow", () => {
+test("header seller CTA reaches the dedicated onboarding workflow through its registration route", () => {
   const sellerRegisterRoute = read("../src/app/seller/register/page.tsx");
-  assert.match(storefront, /trackClassName="market-announcement-service-track"[\s\S]*?href="\/sell" className="market-announcement-service-action">Post an ad/);
-  assert.doesNotMatch(storefront, /href="\/seller\/register" className="market-announcement-service-action"/, "new selling entry points must not route through the legacy vendor registration screen");
+  assert.match(storefront, /trackClassName="market-announcement-service-track"[\s\S]*?href="\/sell" className="market-announcement-service-action"/);
+  assert.doesNotMatch(storefront, /href="\/seller\/register"/);
   assert.match(sellerRegisterRoute, /redirect\("\/sell"\)/);
 });
 
