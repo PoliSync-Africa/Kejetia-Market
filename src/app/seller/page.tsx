@@ -1011,14 +1011,14 @@ export default function SellerPage() {
             <span className="section-kicker">VENDOR CENTRE</span>
             <h1>Vendor dashboard</h1>
             <p>
-              {canManageListings ? "Manage your listings, direct deals and shop performance." : "Start selling with your Kejetia account. A public shop is optional."}
+              {canManageListings ? "Manage your listings, direct deals and insights from one place." : "Start selling with your Kejetia account. A public shop is optional."}
             </p>
           </div>
           <div className="vendor-page-actions" aria-label="Vendor account actions">
             <Link href="/account" className="button button-soft">Account</Link>
             {sellerStatus === "approved" && (
               <>
-                <Link href="/seller/payouts" className="button button-soft">Past order payouts</Link>
+                <Link href="/seller/payouts" className="button button-soft">View past order payouts</Link>
                 <Link href="/seller/analytics" className="button button-soft">Sales analytics</Link>
                 <Link href="/seller/subscription" className="button button-soft">Subscription</Link>
                 <Link href="/seller/direct-deals" className="button button-soft">Direct deals</Link>
