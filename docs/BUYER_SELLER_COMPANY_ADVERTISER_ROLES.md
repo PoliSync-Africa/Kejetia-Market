@@ -19,13 +19,13 @@ This document defines the intended responsibilities, interface experience, and s
 ## 2. Buyer / Customer
 
 ### Purpose
-A buyer browses the marketplace, purchases products, pays for orders, and receives deliveries. Public registration must create a buyer account by default.
+A member browses the open marketplace, contacts independent vendors, and arranges ordinary purchases directly with the vendor. The same account can also post personal listings; a shop is optional. Public registration must create a buyer account by default.
 
 ### Responsibilities
-- Provide accurate account, contact, payment, and delivery details.
-- Review product information, seller details, prices, delivery terms, and applicable fees before placing an order.
-- Pay through supported payment channels and cooperate with legitimate order verification.
-- Use reviews, complaints, returns, and disputes honestly and respectfully.
+- Keep account and contact details accurate and secure.
+- Review listing details, vendor information, price, condition and availability before agreeing to a direct transaction.
+- Agree payment, delivery or collection terms directly with the vendor; ordinary marketplace purchases are not processed through a Kejetia buyer checkout.
+- Use reports and support channels honestly and respectfully, and keep relevant transaction records.
 - Protect credentials, report suspected fraud, and comply with marketplace rules.
 
 ### Interface experience
@@ -49,12 +49,12 @@ A buyer browses the marketplace, purchases products, pays for orders, and receiv
 ### Access boundaries
 - Buyers can access and update only their own profile, saved items, eligible historical orders, and reviews.
 - Buyers cannot modify listings or inventory, access other customers' private information, approve their own refunds, alter fees, or access company, advertiser, staff, or platform administration records.
-- Becoming a seller requires a separate onboarding and approval process.
+- Personal listing access does not require a second account or a separate shop-approval process. Optional shop features, subscriptions and other restricted capabilities remain subject to their applicable server-side eligibility and payment rules.
 
 ## 3. Seller / Merchant
 
 ### Purpose
-A seller is an individual or business approved to list products and fulfil orders on the marketplace.
+A vendor is a member who lists products or services for discovery on the marketplace. A vendor may use personal listings without a shop or optionally configure a shop using the same account.
 
 ### Responsibilities
 - Provide accurate identity and business details and complete required verification.
