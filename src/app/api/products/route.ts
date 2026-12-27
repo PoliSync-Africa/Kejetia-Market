@@ -180,11 +180,6 @@ export async function GET(request: NextRequest) {
     delete baseFilter.sellerId;
 
     const sellerUsers = new Map([...approvedUsers, ...personalUsers].map((user) => [String(user._id), user]));
-    const sellerBusinessVerified = new Map(approvedUsers.map((user) => [
-      String(user._id),
-      user.businessVerified === true
-    ]));
-
     // Evaluate effective promotion pricing before filtering, sorting, counting, or
     // pagination. This keeps price/deal filters consistent with displayed prices.
     const nowMs = Date.now();
