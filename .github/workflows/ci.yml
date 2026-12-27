@@ -1,5 +1,5 @@
 name: Kejetia Market CI
-# Node 24 matches the current Capacitor CLI engine requirement.
+# Node 24 matches the current Capacitor CLI engine requirement; this run verifies the one-account Sell regression updates.
 
 on:
   push:
