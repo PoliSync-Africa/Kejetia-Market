@@ -33,10 +33,11 @@ export async function GET() {
     db.collection("products").find({ sellerId: userId }, { projection: { name: 1, description: 1, category: 1, price: 1, status: 1, images: 1, image: 1, createdAt: 1, updatedAt: 1, sellerMode: 1 } }).sort({ updatedAt: -1 }).limit(100).toArray(),
     db.collection("marketplace_listing_drafts").find({ userId: user._id }, { projection: { name: 1, description: 1, category: 1, price: 1, condition: 1, images: 1, phone: 1, whatsappPhone: 1, region: 1, townCity: 1, updatedAt: 1 } }).sort({ updatedAt: -1 }).limit(50).toArray()
   ]);
-  const items = [
+  const items: Array<{ _id: string; draft: boolean; updatedAt?: Date | string; [key: string]: unknown }> = [
     ...products.map(item => ({ ...item, _id: item._id.toString(), draft: false })),
     ...drafts.map(item => ({ ...item, _id: item._id.toString(), status: "draft", draft: true }))
-  ].sort((a,b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime());
+  ];
+  items.sort((a,b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime());
   return NextResponse.json({ profile: profile ? { ...profile, _id: undefined } : null, items }, { headers: NO_STORE });
 }
 
