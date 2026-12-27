@@ -80,14 +80,12 @@ test("public product detail pages display available seller phone, WhatsApp and i
 });
 
 
-test("vendor registration supports separate phone-call and WhatsApp contacts with a same-number option", () => {
-  const onboarding = read("../src/app/seller/onboarding/page.tsx");
-  assert.match(onboarding, /aria-label="Customer contact options"/);
-  assert.match(onboarding, /Use one phone number for both calls and WhatsApp/);
-  assert.match(onboarding, /checked=\{form\.whatsappSameAsPhone\}/);
-  assert.match(onboarding, /onChange=\{\(event\) => update\("whatsappSameAsPhone", event\.target\.checked\)\}/);
-  assert.match(onboarding, /!form\.whatsappSameAsPhone && <label className="field-label">WhatsApp contact number/);
-  assert.match(onboarding, /whatsappPhone: form\.whatsappSameAsPhone \? formatGhanaMobileInput\(form\.phone\) : formatGhanaMobileInput\(form\.whatsappPhone\)/);
-  // WhatsApp is optional when it is not the call number: only a number that was typed is validated.
-  assert.match(onboarding, /if \(!form\.whatsappSameAsPhone && form\.whatsappPhone\.trim\(\) && !normalizeGhanaMobile\(form\.whatsappPhone\)\)/);
+test("personal listings support separate phone-call and optional WhatsApp contacts", () => {
+  const sell = read("../src/app/sell/page.tsx");
+  const listings = read("../src/app/api/listings/route.ts");
+  assert.match(sell, /Call number/);
+  assert.match(sell, /WhatsApp number \\(optional\\)/);
+  assert.match(listings, /whatsappInput/);
+  assert.match(listings, /normalizeGhanaMobilePhone\\(whatsappInput\\)/);
+  assert.doesNotMatch(sell, /whatsappSameAsPhone/);
 });
