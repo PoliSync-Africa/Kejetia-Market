@@ -1310,6 +1310,30 @@
   color: #b84300 !important;
 }
 
+/* Same-account optional shop choice cards. */
+.seller-onboarding-choice{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-width:0;
+  padding:14px;
+  border:1px solid #D7DCE2;
+  border-radius:12px;
+  background:#fff;
+  color:#202124;
+  text-align:left;
+  cursor:pointer;
+}
+.seller-onboarding-choice.is-selected{
+  border-color:#F36F21;
+  box-shadow:0 0 0 1px #F36F21;
+  background:#FFF8F2;
+}
+.seller-onboarding-choice>span{display:grid;flex:1;gap:4px;min-width:0}
+.seller-onboarding-choice strong{font-size:14px;font-weight:600}
+.seller-onboarding-choice small{color:#555;font-size:12px;line-height:1.45}
+.seller-onboarding-choice:focus-visible{outline:2px solid #202124;outline-offset:3px}
 /* Same-account optional shop setup. */
 .optional-label{display:inline-block;margin-left:8px;padding:4px 9px;border:1px solid #F6C7A8;border-radius:999px;color:#B54708;font-size:12px;vertical-align:middle}
 .selling-mode-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}
