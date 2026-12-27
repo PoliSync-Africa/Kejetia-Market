@@ -28,7 +28,7 @@ test("seller onboarding is one screen with compact responsive optional-shop choi
   assert.match(wizard, /seller-onboarding-choice/);
   assert.match(wizard, /Use one phone number for both calls and WhatsApp/);
   assert.match(styles, /\.seller-onboarding-choice/);
-  assert.match(styles, /#f26a21/);
+  assert.match(styles, /#F36F21/);
 });
 test("seller age validation uses UTC calendar dates consistently", () => {
   assert.match(signup, /const todayUtc = new Date\(Date\.UTC\(today\.getUTCFullYear\(\), today\.getUTCMonth\(\), today\.getUTCDate\(\)\)\)/);
