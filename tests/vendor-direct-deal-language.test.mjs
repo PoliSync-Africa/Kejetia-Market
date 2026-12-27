@@ -21,10 +21,10 @@ test("Payouts page explains that direct deals do not create Kejetia payouts", ()
   assert.match(page, /do not create a Kejetia payout/);
 });
 
-test("approved mobile navigation remains unchanged and no Sell shortcut is added", () => {
+test("the merged Sell header shortcut preserves the existing mobile bottom navigation", () => {
   const home = read("../src/app/HomePageClient.tsx");
-  assert.doesNotMatch(home, /sell-header-action/);
-  assert.ok(!home.includes('href="/sell"'));
+  assert.match(home, /sell-header-action/);
+  assert.ok(home.includes('href="/sell"'));
   assert.deepEqual(MOBILE_DESTINATIONS.map(item => item.label), ["Home", "Categories", "Wishlist", "Messages", "Account"]);
 });
 
