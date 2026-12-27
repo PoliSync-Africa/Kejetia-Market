@@ -216,7 +216,7 @@ test("approved homepage paid-promotion layout keeps content ordered and seller C
   const products = home.indexOf('id="products"');
   const paidZone = home.indexOf('className="homepage-paid-promotions');
   const category = home.indexOf('className="category-rail"');
-  const sellerRegisterCta = home.indexOf('href="/seller/register" className="market-announcement-service-action"');
+  const sellerRegisterCta = home.indexOf('href="/sell" className="market-announcement-service-action"');
   const headerEnd = home.indexOf("</MarketplaceHeader>");
   assert.ok(premium >= 0 && dealTiles > premium && campaignBanner > dealTiles && products > campaignBanner, "premium cards, deal tiles, sponsored campaign banner, and featured products should appear in order");
   const hero = home.indexOf('className="fresh-home-hero"');

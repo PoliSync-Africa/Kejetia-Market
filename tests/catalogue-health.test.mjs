@@ -4,12 +4,14 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("public catalogue restricts listings to active products from approved seller accounts", () => {
+test("public catalogue restricts listings to active products from eligible approved shops or moderated personal accounts", () => {
   const route = read("../src/app/api/products/route.ts");
   assert.match(route, /status:\s*"active"/);
   assert.match(route, /role:\s*"seller",\s*sellerStatus:\s*"approved"/);
-  assert.match(route, /baseFilter\.sellerId\s*=\s*\{\s*\$in:\s*approvedSellerIds\s*\}/);
-  assert.match(route, /if \(!approvedSellerIds\.length\)/);
+  assert.match(route, /sellerMode: \{ \$in: \["personal", "shop"\] \}/);
+  assert.match(route, /baseFilter\.sellerId\s*=\s*\{\s*\$in:\s*eligibleSellerIds\s*\}/);
+  assert.match(route, /if \(!eligibleSellerIds\.length\)/);
+  assert.match(route, /accountGovernance\.status/);
 });
 
 test("catalogue never serves preview products and fails closed without MongoDB", () => {

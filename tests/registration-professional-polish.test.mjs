@@ -4,17 +4,17 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("buyer, vendor, and advertiser registration share the registration stylesheet", () => {
+test("buyer and advertiser registration use the shared stylesheet while selling uses the one-account flow", () => {
   const buyer = read("../src/app/signup/page.tsx");
-  const vendor = read("../src/app/seller/onboarding/page.tsx");
+  const sell = read("../src/app/sell/page.tsx");
+  const legacyVendor = read("../src/app/seller/onboarding/page.tsx");
   const advertiser = read("../src/app/advertiser/signup/page.tsx");
-
   assert.match(buyer, /import "\.\.\/seller-registration-responsive\.css";/);
-  assert.match(vendor, /import "\.\.\/\.\.\/seller-registration-responsive\.css";/);
   assert.match(advertiser, /import "\.\.\/\.\.\/seller-registration-responsive\.css";/);
+  assert.match(legacyVendor, /redirect\("\/sell"\)/);
+  assert.match(sell, /className="dashboard-card"/);
   assert.match(advertiser, /advertiser-signup-page/);
 });
-
 test("registration polish standardizes cards, inputs, actions, and progress indicators", () => {
   const styles = read("../src/app/seller-registration-responsive.css");
 

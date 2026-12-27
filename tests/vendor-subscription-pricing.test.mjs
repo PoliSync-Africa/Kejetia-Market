@@ -158,8 +158,10 @@ test("the vendor screen shows the offer wording and states that nothing is charg
   assert.doesNotMatch(panel, /GH₵100|GH₵1,050/);
 });
 
-test("seller onboarding keeps phone and WhatsApp separate until the vendor ticks the option", () => {
-  const onboarding = read("../src/app/seller/onboarding/page.tsx");
-  assert.match(onboarding, /whatsappSameAsPhone: false,/);
-  assert.match(onboarding, /Use one phone number for both calls and WhatsApp/);
+test("personal listings keep phone and WhatsApp as separate contact fields", () => {
+  const sell = read("../src/app/sell/page.tsx");
+  assert.match(sell, /phone: string/);
+  assert.match(sell, /whatsappPhone: string/);
+  assert.match(sell, /WhatsApp number \(optional\)/);
+  assert.doesNotMatch(sell, /whatsappSameAsPhone/);
 });
