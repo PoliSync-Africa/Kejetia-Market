@@ -31,3 +31,13 @@ test("ordinary account age requirement remains distinct from vendor eligibility"
   assert.match(signup, /accountType: "buyer"/);
   assert.match(signup, /shop setup is optional/);
 });
+
+
+test("account profile presents one member account with vendor status, not separate buyer/seller roles", () => {
+  assert.match(account, /Account: Member/);
+  assert.match(account, /Vendor status:/);
+  assert.match(account, /Business type:/);
+  assert.match(account, /Post a listing/);
+  assert.match(account, /Vendor tools/);
+  assert.doesNotMatch(account, /Role: \{user\.role\}|Seller tools|· Seller:/);
+});
