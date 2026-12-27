@@ -17,12 +17,11 @@ test("legacy onboarding redirects to the shared responsive Sell workspace", () =
   assert.match(sell, /className="app-page"/);
   assert.match(sell, /className="dashboard-card"/);
 });
-test("seller onboarding progress reaches 100 percent on the final step", () => {
-  assert.match(wizard, /const stepPercent = Math\.round\(\(step \/ \(STEPS\.length - 1\)\) \* 100\)/);
-  assert.equal(Math.round((0 / (6 - 1)) * 100), 0, "progress starts at 0% on the first page");
-  assert.equal(Math.round(((6 - 1) / (6 - 1)) * 100), 100, "progress reaches 100% on the final page");
+test("one-screen Sell flow has no obsolete multi-step progress indicator", () => {
+  const sell = read("../src/app/sell/page.tsx");
+  assert.match(sell, /Post an ad/);
+  assert.doesNotMatch(sell, /STEPS|stepPercent|seller-stepper/);
 });
-
 test("seller age validation uses UTC calendar dates consistently", () => {
   assert.match(signup, /const todayUtc = new Date\(Date\.UTC\(today\.getUTCFullYear\(\), today\.getUTCMonth\(\), today\.getUTCDate\(\)\)\)/);
   assert.match(signup, /todayUtc\.getUTCFullYear\(\) - birth\.getUTCFullYear\(\)/);
