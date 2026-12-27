@@ -1,0 +1,293 @@
+/* Kejetia platform-wide layout refinement.
+   Shared operational UI defaults; storefront-specific marketing sections are untouched. */
+:root {
+  --km-page-max: 1280px;
+  --km-page-gutter: clamp(16px, 3vw, 32px);
+  --km-space-page: 28px;
+  --km-card-radius: 10px;
+  --km-card-border: #e2e5e9;
+  --km-card-shadow: 0 1px 3px rgba(32, 33, 36, .045);
+  --km-copy-size: 14px;
+  --km-copy-line: 1.5;
+}
+
+main.app-page {
+  min-width: 0;
+  padding: 28px 0 48px;
+  background: #f6f7f8;
+  color: #202124;
+  font-family: var(--km-font-sans, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-size: var(--km-copy-size);
+  line-height: var(--km-copy-line);
+}
+
+.app-page .app-shell {
+  width: min(var(--km-page-max), calc(100% - (2 * var(--km-page-gutter))));
+  max-width: var(--km-page-max);
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.app-page .app-shell > .page-title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 0;
+  margin: 0 0 20px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid #e2e5e9;
+}
+
+.app-page .app-shell > .page-title h1 {
+  margin: 6px 0 7px;
+  color: #202124;
+  font-size: clamp(24px, 2vw, 30px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+.app-page .app-shell > .page-title p {
+  max-width: 680px;
+  margin: 0;
+  color: #626a73;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.app-page .app-shell > .page-title .section-kicker {
+  color: #c85b19;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .11em;
+}
+
+.vendor-page-heading-copy { min-width: 0; }
+.vendor-page-actions {
+  display: flex;
+  flex: 0 1 560px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+.vendor-page-actions .button {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid #dfe3e7;
+  border-radius: 7px;
+  background: #fff;
+  color: #30363d;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.vendor-page-actions .button:hover {
+  border-color: #f0a16f;
+  background: #fff8f3;
+  color: #8d3d10;
+  transform: none;
+  box-shadow: none;
+}
+
+.app-page .back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 18px;
+  color: #555f68;
+  font-size: 13px;
+  font-weight: 500;
+}
+.app-page .back-link:hover { color: #a9470d; }
+
+main.app-page :is(.dashboard-card, .card, .panel, .settings-card, .workspace-card,
+  .stat-card, .form-card, .account-card, .table-card, .content-card,
+  .account-panel, .seller-card, .vendor-card) {
+  min-width: 0;
+  border: 1px solid var(--km-card-border);
+  border-radius: var(--km-card-radius);
+  background: #fff;
+  box-shadow: var(--km-card-shadow);
+}
+
+main.app-page .card-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+main.app-page .card-heading h2,
+main.app-page .card-heading h3 {
+  margin: 0 0 5px;
+  color: #202124;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -.015em;
+}
+main.app-page .card-heading p {
+  margin: 0;
+  color: #626a73;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+main.app-page :is(p, li, label, small, td, th) {
+  text-wrap: pretty;
+}
+main.app-page :is(input, select, textarea) {
+  border-radius: 7px;
+  font-size: 14px;
+}
+main.app-page :is(.button, .btn) {
+  min-height: 40px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: 0;
+  box-shadow: none;
+}
+main.app-page :is(.button-soft, .btn-soft) {
+  border: 1px solid #dfe3e7;
+  background: #fff;
+  color: #30363d;
+}
+main.app-page :is(.button-soft, .btn-soft):hover {
+  border-color: #f0a16f;
+  background: #fff8f3;
+  color: #8d3d10;
+  transform: none;
+  box-shadow: none;
+}
+main.app-page table { width: 100%; border-collapse: separate; border-spacing: 0; }
+main.app-page th {
+  color: #48515a;
+  background: #f5f6f7;
+  font-size: 12px;
+  font-weight: 600;
+}
+main.app-page td { color: #30363d; font-size: 13px; }
+
+.vendor-centre-nav {
+  position: static;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 18px;
+  padding: 5px;
+  overflow-x: auto;
+  border: 1px solid #e2e5e9;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: none;
+  scrollbar-width: thin;
+}
+.vendor-centre-nav button {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  color: #48515a;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 550;
+}
+.vendor-centre-nav button.is-active,
+.vendor-centre-nav button[aria-current="page"] {
+  color: #fff;
+  background: #f36f21;
+  font-weight: 600;
+}
+.vendor-centre-nav button:hover:not(.is-active) {
+  color: #8d3d10;
+  background: #fff4ed;
+}
+
+.vendor-subscription-panel {
+  padding: 24px !important;
+  border-radius: 10px !important;
+  box-shadow: var(--km-card-shadow) !important;
+}
+.vendor-subscription-heading { padding-bottom: 18px; gap: 16px; }
+.vendor-subscription-heading h2 {
+  margin: 5px 0 6px;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -.03em;
+}
+.vendor-subscription-heading p { font-size: 14px; line-height: 1.5; }
+.vendor-subscription-eyebrow,
+.vendor-subscription-section-heading > div > span {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .1em;
+}
+.vendor-subscription-overview {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 22px;
+}
+.vendor-subscription-stat {
+  min-height: 78px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #f8f9fa;
+}
+.vendor-subscription-stat span { font-size: 12px; font-weight: 500; }
+.vendor-subscription-stat strong { font-size: 15px; font-weight: 600; }
+.vendor-subscription-section-heading { margin: 22px 0 12px; }
+.vendor-subscription-section-heading h3 { font-size: 18px; font-weight: 600; }
+.vendor-subscription-plan {
+  padding: 16px 18px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+.vendor-subscription-plan.is-selected { padding: 15px 17px; }
+.vendor-subscription-plan-name { font-size: 14px; font-weight: 600; }
+.vendor-subscription-price { font-size: 25px; font-weight: 650; letter-spacing: -.5px; }
+.vendor-subscription-plan-detail { font-size: 13px; }
+.vendor-subscription-plan-foot { font-size: 12px; font-weight: 550; }
+.vendor-subscription-actions .button { min-height: 42px; font-size: 13px; }
+
+@media (max-width: 900px) {
+  .app-page .app-shell > .page-title {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .vendor-page-actions {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    width: 100%;
+  }
+}
+@media (max-width: 760px) {
+  main.app-page { padding: 18px 0 32px; }
+  .app-page .app-shell > .page-title { gap: 12px; margin-bottom: 14px; padding-bottom: 14px; }
+  .app-page .app-shell > .page-title h1 { font-size: 24px; letter-spacing: -.025em; }
+  .app-page .app-shell > .page-title p { font-size: 13px; }
+  .vendor-page-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .vendor-page-actions .button { width: 100%; min-width: 0; white-space: normal; text-align: center; }
+  .vendor-centre-nav { gap: 3px; margin-bottom: 14px; }
+  .vendor-centre-nav button { min-height: 40px; padding-inline: 12px; font-size: 12px; }
+  .vendor-subscription-panel { padding: 17px !important; }
+  .vendor-subscription-heading h2 { font-size: 22px; }
+  .vendor-subscription-overview { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .vendor-subscription-stat { min-height: 68px; }
+  main.app-page :is(.dashboard-card, .card, .panel, .settings-card, .workspace-card,
+    .stat-card, .form-card, .account-card, .table-card, .content-card) {
+    border-radius: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vendor-centre-nav button { transition: none; }
+}
