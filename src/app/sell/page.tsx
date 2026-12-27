@@ -78,10 +78,6 @@ export default function SellPage() {
         window.location.replace("/account?returnTo=%2Fsell&authReason=sell");
         return;
       }
-      if (authData.user?.role === "seller" && authData.user?.sellerStatus === "approved") {
-        window.location.replace("/seller");
-        return;
-      }
       setAuthenticated(true);
       const response = await fetch("/api/listings", { cache:"no-store" });
       const data = await response.json().catch(() => ({}));
@@ -158,7 +154,7 @@ export default function SellPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (step < 4) { setStep(current => Math.min(4,current+1)); return; }
-    if (!ageConfirmed) { setMessage("Confirm that you are at least 21 years old to post this advertisement."); return; }
+    if (!ageConfirmed) { setMessage("Confirm that you are at least 18 years old to post this advertisement."); return; }
     if (!draft.images.length) { setStep(0); setMessage("Add at least one photo before submitting."); return; }
     setBusy(true); setMessage("");
     try {
@@ -238,7 +234,7 @@ export default function SellPage() {
           {step === 1 && <section className="ad-step"><label>Ad title<input required minLength={3} maxLength={160} value={draft.name} onChange={e => change("name",e.target.value)} placeholder="What are you advertising?"/></label><label>Category<select required value={draft.category} onChange={e => change("category",e.target.value)}><option value="">Choose a category</option>{MARKETPLACE_CATEGORY_NAMES.map(category => <option key={category} value={category}>{category}</option>)}</select></label><label>Description<textarea required minLength={10} maxLength={4000} rows={5} value={draft.description} onChange={e => change("description",e.target.value)} placeholder="Describe the item, condition and important details."/></label><label>Condition<select value={draft.condition} onChange={e => change("condition",e.target.value)}><option>Used</option><option>New</option><option>Refurbished</option></select></label></section>}
           {step === 2 && <section className="ad-step"><label>Price (GH₵)<input required type="number" min="0.01" max="1000000000" step="0.01" value={draft.price} onChange={e => change("price",e.target.value)} placeholder="0.00"/></label><p className="muted">Buyers contact you directly to agree on payment and delivery. Kejetia does not add cart or checkout to this flow.</p></section>}
           {step === 3 && <section className="ad-step"><label>Region<select required value={draft.region} onChange={e => change("region",e.target.value)}><option value="">Choose a region</option>{REGIONS.map(region => <option key={region}>{region}</option>)}</select></label><label>Town or city<input required maxLength={120} value={draft.townCity} onChange={e => change("townCity",e.target.value)} placeholder="Enter your town or city"/></label><label>Phone for calls<input required type="tel" value={draft.phone} onChange={e => change("phone",formatGhanaMobileInput(e.target.value))} placeholder="+233…"/></label><label>WhatsApp number (optional)<input type="tel" value={draft.whatsappPhone} onChange={e => change("whatsappPhone",formatGhanaMobileInput(e.target.value))} placeholder="Leave blank if unavailable"/></label><p className="muted">Your personal name and contact details are shown on this listing unless you later choose a shop identity.</p></section>}
-          {step === 4 && <section className="ad-step"><h3>Review your ad</h3><div className="ad-review"><div className="ad-review-photos">{draft.images.slice(0,3).map((url,i)=><img key={url} src={url} alt={`Preview ${i+1}`}/>)}</div><h3>{draft.name || "Your ad title"}</h3><p>{draft.description || "Your description"}</p><strong>GH₵ {Number(draft.price || 0).toLocaleString("en-GH")}</strong><p>{draft.townCity}{draft.region ? `, ${draft.region}` : ""}</p><small>Posted by you · Personal listing</small></div><label className="ad-age-confirm"><input type="checkbox" checked={ageConfirmed} onChange={e => setAgeConfirmed(e.target.checked)}/> I confirm that I am at least 21 years old.</label></section>}
+          {step === 4 && <section className="ad-step"><h3>Review your ad</h3><div className="ad-review"><div className="ad-review-photos">{draft.images.slice(0,3).map((url,i)=><img key={url} src={url} alt={`Preview ${i+1}`}/>)}</div><h3>{draft.name || "Your ad title"}</h3><p>{draft.description || "Your description"}</p><strong>GH₵ {Number(draft.price || 0).toLocaleString("en-GH")}</strong><p>{draft.townCity}{draft.region ? `, ${draft.region}` : ""}</p><small>Posted by you · Personal listing</small></div><label className="ad-age-confirm"><input type="checkbox" checked={ageConfirmed} onChange={e => setAgeConfirmed(e.target.checked)}/> I confirm that I am at least 18 years old.</label></section>}
           <div className="ad-step-actions">
             {step > 0 && <button type="button" className="button button-soft" onClick={() => setStep(current => Math.max(0,current-1))}><ChevronLeft size={16}/> Back</button>}
             <span className="autosave-status" role="status">{autoSaveState === "saving" ? "Saving draft…" : autoSaveState === "saved" ? "Draft saved" : autoSaveState === "error" ? "Draft not saved — check connection" : "Drafts save automatically"}</span>
