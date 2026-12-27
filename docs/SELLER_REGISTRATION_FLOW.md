@@ -28,13 +28,14 @@ Vendor/shop eligibility is distinct from ordinary personal-account signup. Where
 - OTP codes are stored as HMAC hashes, expire after 10 minutes, have rate limits and bounded failed attempts. Verification tokens are random, stored as hashes, expire, and are consumed when the seller application is submitted.
 - Email provider configuration is required for registration verification. Email OTP uses Brevo; missing provider configuration fails closed rather than pretending verification succeeded. Birthday wishes use SMS notifications; password recovery currently uses email OTP. The legacy seller phone-OTP endpoints are retired. Any future phone OTP must be purpose-scoped to birthday wishes or password recovery, never registration.
 
-## Verification, documents and review controls
+## Shop eligibility, documents and review controls
 
-- Ghana Card number/front/back and passport-size photo are optional at signup. Vendors who skip identity verification can submit the request later from the Vendor Centre; no identity badge is awarded unless the required review is completed. Company applicants must still supply the applicable company registration document; the business certificate number field remains optional.
+- Ordinary personal-account registration is available from age 18. A member can post personal listings without shop setup; those listings remain subject to listing moderation.
+- Shop/vendor onboarding is a separate optional capability on the same account. The applicable shop eligibility rules (including the current vendor age threshold) are enforced by the server and must not be presented as a requirement for ordinary account signup or personal listings.
+- Ghana Card identity verification and related documents may be submitted through the applicable shop verification workflow. Business certificate number is optional unless a specific company-document rule applies. An identity badge is not awarded until the required review is completed.
 - Identity files remain in private storage and are never served as public product images.
-- Age eligibility is checked by the client and by the seller APIs. Step 5 records the explicit 21+ confirmation with acceptance of the seller agreement.
-- Seller application data, account status changes and challenge consumption are kept within the existing transactional flow for signed-in users; duplicate or already-submitted applications remain blocked.
-- Vendor-account approval is automatic after the server validates date of birth, age, email verification and applicable company-document checks. Product listings remain pending moderation until separately approved; listing review must not be described as a pending vendor-account approval.
+- Seller/shop application data, account status changes and challenge consumption remain within the existing transactional flow for signed-in users; duplicate or already-submitted applications remain blocked.
+- Where the current shop application flow automatically approves an eligible vendor account, the server must first validate date of birth, age, email verification and applicable company-document checks. Product listings remain pending moderation until separately approved. Do not confuse listing moderation with shop eligibility.
 
 ## Confirmation email
 
@@ -59,8 +60,9 @@ Do not commit credentials. Before production rollout, test each delivery service
 - [ ] Verify email OTP delivery, expiry, wrong-code limits and resend throttling for registration.
 - [ ] Confirm registration never requests or accepts phone OTP; any future phone OTP flow must be explicitly scoped to birthday wishes or password recovery.
 - [ ] Test duplicate email/phone rejection and confirm the verified email cannot be changed or its token reused.
-- [ ] Test the age boundary (under 21 and 21+), all 16 Ghana regions and town/city acceptance with GPS both omitted and supplied, optional business certificate number, and applicable Company document validation.
-- [ ] Test both new seller signup and a signed-in buyer applying without creating a duplicate account.
+- [ ] Test ordinary personal-account age boundaries (under 18 and 18+) separately from the shop/vendor eligibility age boundary.
+- [ ] Test all 16 Ghana regions and town/city acceptance with GPS both omitted and supplied for shop onboarding, optional business certificate number, and applicable company-document validation.
+- [ ] Test personal listing creation with no shop configured and optional shop setup from the same signed-in account without creating a duplicate account.
 - [ ] Confirm KYC files stay private and product APIs reject pending sellers.
 - [ ] Verify the deployed flow against this document after each registration UI or API change.
 - [ ] Confirm provider configuration and run controlled end-to-end tests before declaring registration fully production-verified.
