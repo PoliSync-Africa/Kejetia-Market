@@ -23,7 +23,7 @@ test("customer signup is natural and seller setup is one screen with an optional
   assert.match(accountPage, /setMode\("signin"\); setMessage\(""/);
   assert.match(accountPage, /Want to sell on Kejetia Online Mall\?/);
   assert.match(accountPage, /href="\/seller\/onboarding"/);
-  assert.match(sellerRegisterPage, /redirect\("\/seller\/onboarding"\)/);
+  assert.match(sellerRegisterPage, /redirect\(\"\/sell\"\)/);
   assert.doesNotMatch(sellerOnboardingPage, /const STEPS = \[/);
   assert.match(sellerOnboardingPage, /Post without a shop/);
   assert.match(sellerOnboardingPage, /Set up a shop \(optional\)/);
