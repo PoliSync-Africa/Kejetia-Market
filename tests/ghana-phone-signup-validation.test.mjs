@@ -39,7 +39,7 @@ test("phone number must be exactly +233 followed by nine digits", () => {
 test("shared Ghana phone helper enforces only +233 and exactly nine following digits", () => {
   assert.ok(phoneUtility.includes('return /^\\+233\\d{9}$/.test(value) ? value : null;'));
   assert.ok(phoneUtility.includes('if (trimmed.startsWith("+") || digits.startsWith("233"))'));
-  assert.ok(phoneUtility.includes('return "+" + digits.slice(0, 12);'));
+  assert.ok(phoneUtility.includes('return "+" + digits;'));
 });
 
 test("buyer signup and account signup enforce the exact 13-character phone format", () => {
