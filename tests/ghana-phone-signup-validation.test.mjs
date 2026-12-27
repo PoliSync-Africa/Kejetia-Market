@@ -58,9 +58,9 @@ test("personal listing contact numbers use the shared Ghana phone validator", ()
   const sell = read("../src/app/sell/page.tsx");
   const listings = read("../src/app/api/listings/route.ts");
   assert.match(sell, /Call number<input required type="tel"/);
-  assert.match(sell, /WhatsApp number \\(optional\\)/);
-  assert.match(listings, /normalizeGhanaMobilePhone\\(typeof body\\.phone === "string" \\? body\\.phone : user\\.phone \\|\\| ""\\)/);
-  assert.match(listings, /normalizeGhanaMobilePhone\\(whatsappInput\\)/);
+  assert.match(sell, /WhatsApp number \(optional\)/);
+  assert.match(listings, /normalizeGhanaMobilePhone\(typeof body\.phone === "string" \? body\.phone : user\.phone \|\| ""\)/);
+  assert.match(listings, /normalizeGhanaMobilePhone\(whatsappInput\)/);
 });
 test("settings and advertiser signup enforce the exact +233 format", () => {
   for (const page of [settingsPage, advertiserPage]) {
@@ -99,5 +99,5 @@ test("personal listing phone input preserves pasted input for server validation"
   const listings = read("../src/app/api/listings/route.ts");
   assert.match(sell, /Call number<input required type="tel" maxLength=\{40\}/);
   assert.match(listings, /normalizeGhanaMobilePhone/);
-  assert.match(listings, /if \\(!phone\\)/);
+  assert.match(listings, /if \(!phone\)/);
 });
