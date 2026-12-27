@@ -159,7 +159,7 @@ export default function VendorSubscriptionPanel() {
           <span className="vendor-subscription-plan-name">Monthly plan</span>
           <strong className="vendor-subscription-price">{introductoryOffer ? "GH₵40" : "GH₵85"}<small>/ month</small></strong>
           {introductoryOffer
-            ? <span className="vendor-subscription-plan-detail">Introductory rate for three paid months. {status?.introductory.monthsRemaining} introductory month(s) remaining, then GH₵85/month.</span>
+            ? <span className="vendor-subscription-plan-detail">Introductory Offer — GH₵40/month for 3 months. Total for three months: GH₵120 instead of GH₵255. Save GH₵135 — 52.94% off. {status?.introductory.monthsRemaining} introductory month(s) remaining, then GH₵85/month.</span>
             : <span className="vendor-subscription-plan-detail">Flexible monthly renewal at the standard rate.</span>}
           <span className="vendor-subscription-plan-foot">Billed monthly</span>
         </span>
@@ -168,7 +168,7 @@ export default function VendorSubscriptionPanel() {
       <label className={`vendor-subscription-plan ${plan === "yearly" ? "is-selected" : ""}`}>
         <input type="radio" name="subscription-plan" value="yearly" checked={plan === "yearly"} onChange={() => setPlan("yearly")} disabled={busy} />
         <span className="vendor-subscription-plan-body">
-          <span className="vendor-subscription-plan-name">Annual plan <em>Save GH₵60</em></span>
+          <span className="vendor-subscription-plan-name">Annual Plan — GH₵960/year <em>Save GH₵60 — 5.88% off</em></span>
           <strong className="vendor-subscription-price">GH₵960<small>/ year</small></strong>
           <span className="vendor-subscription-plan-detail">Equivalent to GH₵80 per month, compared with GH₵1,020 at the standard monthly rate.</span>
           <span className="vendor-subscription-plan-foot">One payment for 12 months</span>
@@ -181,11 +181,11 @@ export default function VendorSubscriptionPanel() {
       <p>For {plan === "yearly" ? "12 months" : "one month"}. Payment deadline: <strong>{status.daysRemaining > 0 ? formatDate(status.currentPeriodEndAt) : "now — your shop stays hidden until payment is verified"}</strong>.</p>
     </div>}
 
-    {status && status.daysRemaining > 0 && status.daysRemaining <= 7 && <p className="vendor-subscription-alert" role="status">Your {status.status === "trial" ? "free trial" : "subscription"} ends in {status.daysRemaining} day(s). Renew before expiry to keep your shop and listings visible.</p>}
+    {status && status.daysRemaining > 0 && status.daysRemaining <= 7 && <p className="vendor-subscription-alert" role="status">Renewal reminder: your {status.status === "trial" ? "free trial" : "subscription"} ends in {status.daysRemaining} day(s). Renew before expiry to keep your shop and listings visible.</p>}
 
     <label className="vendor-subscription-consent">
       <input type="checkbox" checked={autoRenewConsent} onChange={(event) => setAutoRenewConsent(event.target.checked)} disabled={busy} />
-      <span><strong>Optional: register interest in card auto-renewal</strong><small>Automatic charges are not enabled. You will not be charged again automatically unless this feature is fully activated and you provide the required consent.</small></span>
+      <span><strong>Optional: register interest in card auto-renewal</strong><small>Automatic charges are not enabled; nothing is charged automatically. You will not be charged again automatically unless this feature is fully activated and you provide the required consent.</small></span>
     </label>
 
     <div className="vendor-subscription-actions">
