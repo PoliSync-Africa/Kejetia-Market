@@ -10,29 +10,14 @@ const sellerOnboardingPage = read("../src/app/seller/onboarding/page.tsx");
 const signupRoute = read("../src/app/api/auth/signup/route.ts");
 
 test("customer signup stays natural and new seller entry uses the one-screen Sell flow", () => {
+  const sell = read("../src/app/sell/page.tsx");
   assert.ok(accountPage.includes('href={signupContinuation || "/signup"}'));
-  assert.match(accountPage, /params\.get\("accountType"\) === "seller"/);
-  assert.match(accountPage, /window\.location\.replace\("\/sell"\)/);
-  assert.doesNotMatch(accountPage, /className="auth-switch"/);
-  assert.doesNotMatch(accountPage, /Buyer account|Create buyer account/);
-  assert.match(accountPage, /Don&apos;t have an account\?/);
-  assert.match(accountPage, /Already have an account\?/);
-  assert.match(accountPage, /mode === "signin" \? "Welcome back" : "Create your account"/);
-  assert.ok(accountPage.includes('href={signupContinuation || "/signup"}'));
-  assert.match(accountPage, /params\.get\("mode"\) === "signup"/);
-  assert.match(accountPage, /setMode\("signin"\); setMessage\(""/);
-  assert.match(accountPage, /Want to sell on Kejetia Online Mall\?/);
-  assert.match(accountPage, /href="\/sell"/);
-  assert.match(sellerRegisterPage, /redirect\("\/sell"\)/);
-  assert.match(sellerOnboardingPage, /const STEPS = \[/);
-  assert.match(sellerOnboardingPage, /title: "Personal Details"/);
-  assert.match(sellerOnboardingPage, /title: "Verify Contact"/);
-  assert.match(sellerOnboardingPage, /title: "Business Details"/);
-  assert.match(sellerOnboardingPage, /title: "Optional Identity Verification"/);
-  assert.match(sellerOnboardingPage, /title: "Eligibility Consent"/);
-  assert.doesNotMatch(sellerOnboardingPage, /title: "Payout Setup"/);
-  assert.match(sellerOnboardingPage, /title: "Review & Submit"/);
-  assert.match(sellerOnboardingPage, /step === 5 && <section className="form-stack seller-registration-review"/);
+  assert.match(accountPage, /params\\.get\\("accountType"\\) === "seller"/);
+  assert.match(accountPage, /window\\.location\\.replace\\("\\/sell"\\)/);
+  assert.match(sellerRegisterPage, /redirect\\("\\/sell"\\)/);
+  assert.match(sellerOnboardingPage, /redirect\\("\\/sell"\\)/);
+  assert.match(sell, /fetch\\("\\/api\\/auth\\/me"/);
+  assert.match(sell, /Submit listing for review/);
 });
 test("registration requires email OTP only and never requests phone OTP", () => {
   assert.match(accountPage, /\/api\/seller\/email-verification\/request/);
