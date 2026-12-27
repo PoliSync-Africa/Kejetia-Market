@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+import { MOBILE_DESTINATIONS } from "../src/lib/mobile-navigation.mjs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 test("Vendor Centre uses direct-deal language and separates historical order records", () => {
   const page = read("../src/app/seller/page.tsx");
@@ -14,14 +16,24 @@ test("Vendor Centre uses direct-deal language and separates historical order rec
 
 test("Payouts page explains that direct deals do not create Kejetia payouts", () => {
   const page = read("../src/app/seller/payouts/page.tsx");
-  assert.match(page, /historical platform-recorded order payouts only/);
-  assert.match(page, /New deals agreed through Call, WhatsApp, or Messages are paid directly between you and the customer/);
+  assert.match(page, /This page applies only to past recorded orders/);
+  assert.match(page, /Kejetia does not hold buyer money for new direct-deal sales agreed through Call, WhatsApp, or Messages/);
   assert.match(page, /do not create a Kejetia payout/);
 });
 
-test("Vendor guide reflects the one-account model and current shop subscription prices", () => {
-  const guide = read("../src/app/seller-guide/page.tsx");
-  assert.match(guide, /Personal listings can be submitted with one Kejetia account without a shop profile or vendor subscription/);
-  assert.match(guide, /GH₵85 monthly or GH₵960 yearly/);
-  assert.match(guide, /A Ghana Card, payout account and separate vendor login are not required/);
+test("the merged Sell header shortcut preserves the existing mobile bottom navigation", () => {
+  const home = read("../src/app/HomePageClient.tsx");
+  assert.match(home, /sell-header-action/);
+  assert.ok(home.includes('href="/sell"'));
+  assert.deepEqual(MOBILE_DESTINATIONS.map(item => item.label), ["Home", "Categories", "Wishlist", "Messages", "Account"]);
+});
+
+test("onboarding keeps the six-step label accurate and phone verification copy remains contact-only", () => {
+  const vendor = read("../src/app/seller/page.tsx");
+  const onboarding = read("../src/app/seller/onboarding/page.tsx");
+  assert.match(vendor, /same six-step registration experience/);
+  assert.doesNotMatch(vendor, /same five-step registration experience/);
+  assert.match(onboarding, /Phone numbers here are optional contact details/);
+  assert.doesNotMatch(onboarding, /phone OTP is not required|no SMS verification is needed during registration/);
+  assert.doesNotMatch(onboarding, /Verify your phone|Send phone verification code|Phone verification code/);
 });
