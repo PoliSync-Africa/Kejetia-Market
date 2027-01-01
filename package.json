@@ -26,7 +26,7 @@
     "auth-rate-limits:migrate": "node scripts/migrate-auth-rate-limit-indexes.mjs"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1197.0",
+    "@aws-sdk/client-s3": "^3.1198.0",
     "@sentry/nextjs": "^11.29.0",
     "lucide-react": "^1.96.0",
     "mongodb": "^8.0.0",
